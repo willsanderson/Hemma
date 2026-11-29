@@ -1,5 +1,5 @@
 
-const PANEL_VERSION = "2.5.3";
+const PANEL_VERSION = "2.5.4";
 const SETUP_KEY = "hemma_panel_setup";
 const TEMPLATES_URL = "/api/hemma/templates";
 const TEMPLATES_URL_STATIC = "/hemma_panel/hemma-templates.json";

@@ -3668,7 +3668,7 @@ class HemmaNativePanel extends HTMLElement {
     const card = (r) => {
       const sub = (r.kind === "player" ? [r.subtitle] : [r.source, r.subtitle]).map((x) => String(x || "").trim()).filter(Boolean).join(" · ");
       const c = r.controls || {}, ctl = (!r.kind || r.kind === "player") && (c.toggle || c.next || c.prev);
-      return `<div class="np" data-np="${esc(r.entity)}" data-kind="${esc(r.kind || "")}"${r.art ? ` style="--npa:url('${String(r.art).replace(/'/g, "%27")}')"` : ""}><span class="art"${r.art ? ` style="background-image:url('${String(r.art).replace(/'/g, "%27")}')"` : ""}></span><div class="meta"><b>${esc(r.title || "")}</b><span>${esc(sub)}</span><div class="trk"><i></i></div></div>`
+      return `<div class="np" data-np="${esc(r.entity)}" data-kind="${esc(r.kind || "")}"${r.art ? ` style="--npa:url('${escU(r.art)}')"` : ""}><span class="art"${r.art ? ` style="background-image:url('${escU(r.art)}')"` : ""}></span><div class="meta"><b>${esc(r.title || "")}</b><span>${esc(sub)}</span><div class="trk"><i></i></div></div>`
         + (ctl ? `<div class="ctl">${c.prev ? `<button type="button" data-a="prev" aria-label="${esc(T("media.previous", "Previous"))}">${npg("prev")}</button>` : ""}${c.toggle ? `<button type="button" data-a="toggle" aria-label="${esc(T("media.play", "Play"))}">${npg(r.playing ? "pause" : "play")}</button>` : ""}${c.next ? `<button type="button" data-a="next" aria-label="${esc(T("media.next", "Next"))}">${npg("next")}</button>` : ""}</div>` : "") + `</div>`;
     };
     return head + `<div class="nps">${list.map(card).join("")}</div>`;

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.5.4
+
+A small follow-up to the HACS review.
+
+- Poster and artwork links in the Recently Added screensaver and the Now Playing card are escaped before they go into the page.
+- The example dashboards point room photos at Studio's upload or `/config/hemma/rooms/` instead of the old public folder.
+
 ## 2.5.3
 
 Your room photos are private now, plus fixes from the HACS review.

@@ -6726,7 +6726,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       $('.tt b').textContent = clean(it.title);
       $('.tt span').textContent = line2(it);
       tint(url(it.poster || it.fanart), (c, light) => { $('.bg').style.setProperty('--c', c); layer.style.setProperty('--c', c); layer.classList.toggle('lt', light); });
-      $('.row').innerHTML = items.map((x, k) => k === idx ? '' : `<button type="button" class="cd" data-k="${k}"><i style="background-image:url('${url(x.poster || x.fanart)}')"></i><span><b>${esc(clean(x.title))}</b><small>${esc(line2(x))}</small></span></button>`).join('');
+      $('.row').innerHTML = items.map((x, k) => k === idx ? '' : `<button type="button" class="cd" data-k="${k}"><i style="background-image:url('${escU(url(x.poster || x.fanart))}')"></i><span><b>${esc(clean(x.title))}</b><small>${esc(line2(x))}</small></span></button>`).join('');
       $('.row').querySelectorAll('.cd').forEach((b) => { b.onclick = (e) => { e.stopPropagation(); touched = Date.now(); show(Number(b.dataset.k)); }; });
       $('.row').scrollLeft = 0;
     };
