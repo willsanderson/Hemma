@@ -6109,7 +6109,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       return Array.isArray(m) ? [...new Set(m.flatMap((x) => expand(x, seen)))] : [id];
     };
     const ll = saverLL(), views = (ll && ll.views) || [], groupOf = (v) => ((((v.cards || [])[0]) || {}).variables || {}).light_group_entity;
-    const slug = (x) => String(x || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+    const slug = (x) => { const s = String(x || '').trim().toLowerCase(); return s.replace(/[^a-z0-9]+/g, '') || s.replace(/[^\p{L}\p{N}]+/gu, ''); };
     const nameOf = (v) => { const t = String(v.title || v.path || ''), a = Object.values(hs.areas || {}).find((x) => slug(x.name) === slug(t) || slug(x.area_id) === slug(t)); return a ? a.name : t.replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()); };
     const homeV = views.find((v) => (v.path || '') === 'home'), allG = homeV && groupOf(homeV);
     const roomScopes = views.filter((v) => v !== homeV && groupOf(v) && S[groupOf(v)]).map((v) => [nameOf(v), [groupOf(v)], expand(groupOf(v))]).slice(0, 6);

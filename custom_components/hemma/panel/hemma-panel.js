@@ -2814,7 +2814,7 @@ const roomSensors = (hass, key, chips) => {
   const c = (chips && chips[key]) || {};
   const S = (hass && hass.states) || {};
   const cls = (id) => ((S[id] || {}).attributes || {}).device_class;
-  const slug = (t) => String(t || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "");
+  const slug = (t) => { const s = String(t || "").trim().toLowerCase(); return s.replace(/[^a-z0-9]+/g, "") || s.replace(/[^\p{L}\p{N}]+/gu, ""); };
   const want = String(key || "").replace(/^room_/, "");
   const areas = (hass && hass.areas) || {};
   const ents = (hass && hass.entities) || {};
@@ -3074,7 +3074,7 @@ function retargetRoutes(root, urlPath, rooms, extras) {
         .map((r) => {
           const route = { url: `/${urlPath}/${r.path}`, label: r.name, icon: roomIcon(r.name), glyph: roomGlyph(r.name, r) };
           const m = (r.variables || {}).motion_entity;
-          const slug = String(r.name || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "");
+          const slug = ((s) => s.replace(/[^a-z0-9]+/g, "") || s.replace(/[^\p{L}\p{N}]+/gu, ""))(String(r.name || "").trim().toLowerCase());
           // The global helper is a mute switch: absent means nothing to mute.
           route.badge = { show: "[[[ const b = states['input_boolean.hemma_motion_badges'];"
             + " if (b && b.state !== 'on') return false;"
@@ -11663,7 +11663,7 @@ class HemmaPanel extends HTMLElement {
   async _createPreview(o) {
     const { plan, title, picked } = o;
     const rooms = [blankRoom(_sx("Home"), "home", "home-demo")];
-    picked.forEach((name) => rooms.push(blankRoom(name, slug(name), demoPhoto(name))));
+    picked.forEach((name) => rooms.push(blankRoom(name, this._roomPath(name, rooms), demoPhoto(name))));
     let n = 0, failed = null;
     if (plan.fill) {
       try {
@@ -11759,7 +11759,7 @@ class HemmaPanel extends HTMLElement {
       prog.at(1);
 
       const rooms = (prep && prep.rooms) || [blankRoom(_sx("Home"), "home", "home-demo")];
-      if (!prep) picked.forEach((name) => rooms.push(blankRoom(name, slug(name), demoPhoto(name))));
+      if (!prep) picked.forEach((name) => rooms.push(blankRoom(name, this._roomPath(name, rooms), demoPhoto(name))));
       const look = (prep && prep.plan) || {};
       const wx = Object.keys(this._hass.states).filter((e) => e.indexOf("weather.") === 0).sort()
         .find((e) => this._hass.states[e].state !== "unavailable");
@@ -13831,7 +13831,7 @@ class HemmaPanel extends HTMLElement {
     });
     if (!picked) return;
     const name = picked.value;
-    const path = slug(name);
+    const path = /[a-z0-9]/i.test(name) ? slug(name) : this._roomPath(name, rooms);
     if (rooms.some((r) => r.path === path)) {
       return this._status(_sx("a room with path \"{path}\" already exists", { path }), "err");
     }
@@ -16989,10 +16989,20 @@ class HemmaPanel extends HTMLElement {
     this._markDirty();
   }
 
+  _roomPath(name, rooms) {
+    let base = slug(name);
+    if (!/[a-z0-9]/i.test(String(name || ""))) {
+      const n = String(name || "").trim().toLowerCase(), a = Object.values((this._hass && this._hass.areas) || {}).find((x) => String(x.name || "").trim().toLowerCase() === n);
+      if (a) base = slug(a.area_id);
+    }
+    let path = base, i = 2;
+    while (rooms.some((r) => r.path === path)) path = base + "-" + i++;
+    return path;
+  }
+
   _embedAddRoom(name) {
     const rooms = this._state.compact.rooms;
-    let path = slug(name), n = 2;
-    while (rooms.some((r) => r.path === path)) path = slug(name) + "-" + n++;
+    const path = this._roomPath(name, rooms);
     rooms.push(blankRoom(name.trim(), path, demoPhoto(name)));
     const fresh = rooms[rooms.length - 1];
     const src = rooms.find((r) => r !== fresh && r.variables && Object.keys(r.variables).length);

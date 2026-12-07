@@ -19,6 +19,11 @@ const EMBED_C = `
   .detailbar > :not(.back):not(h3) { grid-column: 3 !important; grid-row: 1 !important; justify-self: end !important; }
   .detailbar .back { background: none !important; box-shadow: none !important; padding-left: 2px !important; height: 30px !important; color: rgba(235,235,245,.6) !important; font-weight: 500 !important; }
   .detailbar h3 { position: static !important; transform: none !important; width: auto !important; max-width: none !important; min-width: max-content !important; overflow: visible !important; text-overflow: clip !important; white-space: nowrap !important; flex: none !important; margin: 0 !important; text-align: center !important; font-size: 17px !important; line-height: 22px !important; font-weight: 600 !important; letter-spacing: -.01em !important; }
+  :host(.is-light) { --el-card: #fff !important; --hv-panel: #fff !important; --card-tint: #fff !important; --ink: #000 !important; --ink-2: rgba(60,60,67,.6) !important; --ink-3: rgba(60,60,67,.3) !important; --hair: rgba(60,60,67,.18) !important; color-scheme: light; }
+  :host(.is-light) section.card { background: #fff !important; }
+  :host(.is-light) .band.detail .card.grouped > .subtitle.subtitle, :host(.is-light) .sidehead.phonehead { color: rgba(60,60,67,.6) !important; }
+  :host(.is-light) section.card .row > label, :host(.is-light) .detailbar h3 { color: #000 !important; }
+  :host(.is-light) section.card .row > input, :host(.is-light) section.card .combo input, :host(.is-light) .detailbar .back { color: rgba(60,60,67,.6) !important; }
 `;
 const NP_MIN = "input_boolean.hemma_now_playing_minimized";
 const PV_DEV = { desktop: [1440, 900, 22], tablet: [1180, 820, 18], phone: [393, 852, 55] };
@@ -1453,6 +1458,25 @@ const CSS = `
   :host(.glass) .ed.ed { --edp: #262628; --edc: #38383b; }
   :host(.glass) .ed.ed::before { display: none; }
   :host(.lt) .ed.ed, :host(.glass.gd) .ed.ed, :host(.lt) .ed .er1 button, :host(.lt) .ed .eur button, :host(.glass.gd) .ed .er1 button, :host(.glass.gd) .ed .eur button { color: #fff; }
+  :host(.edl) .ed.ed.ed { --edp: #f2f2f7; --edc: #fff; background: var(--edp); color: #000; box-shadow: 0 -10px 40px rgba(0,0,0,.16); }
+  :host(.edl) .ed .er1 button, :host(.edl) .ed .eur button { color: #000; }
+  :host(.edl) .ed .er1 .edx, :host(.edl) .ed .er1 .edhi { background: rgba(118,118,128,.14); }
+  :host(.edl) .ed .grab { background: rgba(60,60,67,.3); }
+  :host(.edl) .ed .edchg { color: #000; background: rgba(255,255,255,.92); box-shadow: 0 6px 20px rgba(0,0,0,.12), inset 0 0 0 .5px rgba(0,0,0,.08); }
+  :host(.edl) .edhist .hh button { background: rgba(118,118,128,.14); }
+  :host(.edl) .edhist .hh button.bk.bk, :host(.edl) .adb.adb { background: none; color: rgba(60,60,67,.6); }
+  :host(.edl) .edhist .act:hover, :host(.edl) .ent:hover, :host(.edl) .ent:focus-visible, :host(.edl) .edcl .rva:hover { background: rgba(0,0,0,.04); }
+  :host(.edl) .rr + .rr::before, :host(.edl) .ent + .ent::before { background: rgba(60,60,67,.18); }
+  :host(.edl) .rr.hi { background: rgba(0,0,0,.06); }
+  :host(.edl) .rr .tx small, :host(.edl) .ent .tx span, :host(.edl) .edadd .none, :host(.edl) .edadd .gt { color: rgba(60,60,67,.6); }
+  :host(.edl) .rr .kt, :host(.edl) .kd { background: rgba(118,118,128,.14); color: rgba(60,60,67,.75); }
+  :host(.edl) .edadd .g, :host(.edl) .edsk .skg { background: #fff; }
+  :host(.edl) .srch, :host(.edl) .edsr { background: rgba(118,118,128,.12); color: rgba(60,60,67,.6); }
+  :host(.edl) .srch input, :host(.edl) .edsr input { color: #000; }
+  :host(.edl) .pl { background: rgba(118,118,128,.16); }
+  :host(.edl) .edsk .skh, :host(.edl) .edsk .skg b, :host(.edl) .edsk .skg em { background: rgba(0,0,0,.08); }
+  :host(.edl) .edsk .skg .skd { background: rgba(0,0,0,.06); }
+  :host(.edl) .edcl .rv { background: rgba(118,118,128,.14); }
   :host(.glass.gd) .er1 .edx, :host(.glass.gd) .eur { background: rgba(118,118,128,.14); }
   :host(.glass.gd) .edsr { background: rgba(118,118,128,.14); color: rgba(60,60,67,.6); }
   :host(.glass.gd) .edsr input { color: #000; }
@@ -1768,8 +1792,7 @@ class HemmaNativePanel extends HTMLElement {
       this._host.classList.toggle("gd", c.contains("hg-ink-d") && !c.contains("hemma-hv"));
       this._host.classList.toggle("nco", c.contains("hemma-nc-open"));
       this._host.classList.toggle("bdc", c.contains("hv-bd-color"));
-      const st = this._studioWarm;
-      if (st && st._embedLight) { st._embedLight = false; st.classList.remove("is-light"); }
+      this._edLight();
     };
     this._htmlMo = new MutationObserver(grain);
     this._htmlMo.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
@@ -1778,7 +1801,7 @@ class HemmaNativePanel extends HTMLElement {
     this._mqp = window.matchMedia("(max-width: 768px), (pointer: coarse) and (max-height: 500px)");
     this._mql = window.matchMedia("(orientation: landscape) and (min-width: 601px)");
     if (PV) PVD = PV;
-    const dev = () => { this._host.classList.toggle("tab", PV ? PVD === "tablet" : this._mq.matches); this._host.classList.toggle("ph", PV ? PVD === "phone" : this._mqp.matches); this._host.classList.toggle("phl", !PV && this._mqp.matches && this._mql.matches); this._host.classList.toggle("pe", this._host.classList.contains("ph") || this._host.classList.contains("tab")); };
+    const dev = () => { this._host.classList.toggle("tab", PV ? PVD === "tablet" : this._mq.matches); this._host.classList.toggle("ph", PV ? PVD === "phone" : this._mqp.matches); this._host.classList.toggle("phl", !PV && this._mqp.matches && this._mql.matches); this._host.classList.toggle("pe", this._host.classList.contains("ph") || this._host.classList.contains("tab")); this._edLight(); };
     const insets = () => {
       const ph = PVD === "phone", E = document.documentElement.style;
       [[this._host.style, "--sat", "--sab"], [E, "--hemma-sat", "--hemma-sab"], [E, "--app-safe-area-inset-top", "--app-safe-area-inset-bottom"]].forEach(([st, t, b]) => {
@@ -1885,6 +1908,14 @@ class HemmaNativePanel extends HTMLElement {
     } catch (e) {}
   }
 
+  _edLight() {
+    const H = this._hass || {}, dark = typeof (H.themes || {}).darkMode === "boolean" ? H.themes.darkMode : window.matchMedia("(prefers-color-scheme: dark)").matches;
+    const on = !dark && this._host.classList.contains("pe");
+    this._host.classList.toggle("edl", on);
+    const st = this._studioWarm;
+    if (st && !!st._embedLight !== on) { st._embedLight = on; st.classList.toggle("is-light", on); }
+  }
+
   _darkNow() {
     if (typeof this._pvDark === "boolean") return this._pvDark;
     const H = this._hass || {};
@@ -1893,6 +1924,7 @@ class HemmaNativePanel extends HTMLElement {
 
   _hvSet() {
     this._host.style.setProperty("--twk", String({ wide: 1.15, xwide: 1.3 }[(this._dashV || {}).hemma_tile_width] || 1));
+    this._edLight();
     const V = this._dashV, H = this._hass;
     if (!V || !window._hemmaHV || !H) return;
     this._fontSet(V.font);
@@ -2281,10 +2313,10 @@ class HemmaNativePanel extends HTMLElement {
         ["cards", "card"].forEach((k) => c[k] && walk(c[k]));
       };
       walk(cards);
-      const slug = (x) => String(x || "").toLowerCase().replace(/[^a-z0-9]+/g, "");
+      const slug = (x) => { const s = String(x || "").trim().toLowerCase(); return s.replace(/[^a-z0-9]+/g, "") || s.replace(/[^\p{L}\p{N}]+/gu, ""); };
       const area = Object.values(this._hass.areas || {}).find((a) => slug(a.name) === slug(v.title || v.path) || slug(a.area_id) === slug(v.path));
       const name = (typeof room.name === "string" && room.name.indexOf("[[[") < 0 && room.name.trim()) || (area && area.name) || v.title || String(v.path).replace(/[-_]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
-      rooms.push({ id: v.path, name, area: area ? area.area_id : null, image: (room.variables || {}).image || "", icon: (room.variables || {}).room_icon || null, sensors: this._sensorsOf(room.variables || {}), V: room.variables || {}, tiles, cards: raw });
+      rooms.push({ id: v.path, name, area: area ? area.area_id : null, image: (room.variables || {}).image || "", icon: (room.variables || {}).room_icon || null, sensors: this._sensorsOf(room.variables || {}), V: room.variables || {}, tiles, cards: raw, sort: !cards.some((c) => c && c.type === "custom:hemma-smart-row" && c.sort === false) });
     }
     return rooms;
   }
@@ -2747,6 +2779,7 @@ class HemmaNativePanel extends HTMLElement {
     const onHome = /^home\|/.test(key), off = (c) => { if (!onHome) return false; const v = (c.V || {}).enabled; return v === false || v === "false"; };
     list = (list || []).filter((c) => ed || !off(c));
     const a = this._arrange(key, list);
+    if (litFirst && /^(room|home)\|/.test(key)) { const nm = key.split("|")[1], rm = ((this._layout || {}).rooms || []).find((r) => r.name === nm); if (rm && rm.sort === false) litFirst = false; }
     const son = (c) => this._sortOn(c.entity + "|" + this._kind(c), this._kindState(c).on), l = litFirst && !a.ordered && !ed ? a.list.filter(son).concat(a.list.filter((c) => !son(c))) : a.list;
     if (!l.length && !ed) return "";
     return `<div class="grid" data-k="${esc(key)}">${l.map((c) => { this._cards.push(c); const h = this._cardHtml(c, this._cards.length - 1); return off(c) ? h.replace('class="t', `data-hid="${esc(T("native.hidden", "Hidden"))}" class="t hid`) : h; }).join("")}${ed && /^(home|room)\|/.test(key) ? `<button type="button" class="t add" data-add="${esc(key)}"><span class="ic"><i style="--i:${PLUS}"></i></span><span class="tx"><b>${esc(T("native.add", "Add"))}</b></span></button>` : ""}</div>`;
@@ -2870,6 +2903,7 @@ class HemmaNativePanel extends HTMLElement {
       s.style.setProperty("background", "transparent", "important");
       if (s._edCss) setTimeout(() => s.shadowRoot.appendChild(s._edCss), 0);
       this._studioWarm = s;
+      this._edLight();
       return s;
     })();
     try { return await this._edWarming; } finally { this._edWarming = null; }
@@ -7158,7 +7192,7 @@ class HemmaNativePanel extends HTMLElement {
       if (!dot || !r) return;
       let on = !!(m && S[m] && S[m].state === "on");
       if (!m && window.hemmaRoomSensors) {
-        const R = window.hemmaRoomSensors(this._hass, "room_" + String(r.name || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, ""), null);
+        const R = window.hemmaRoomSensors(this._hass, "room_" + ((s) => s.replace(/[^a-z0-9]+/g, "") || s.replace(/[^\p{L}\p{N}]+/gu, ""))(String(r.name || "").trim().toLowerCase()), null);
         on = R.occupancy.some((id) => S[id] && S[id].state === "on");
       }
       const mute = S["input_boolean.hemma_motion_badges"];

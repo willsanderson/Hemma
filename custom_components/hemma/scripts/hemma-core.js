@@ -916,6 +916,7 @@ window.hemmaMenuGlass = {
       try { var ha = document.querySelector('home-assistant'), x = ha && ha.hass && ha.hass.auth && ha.hass.auth.external; if (x && x.fireMessage) x.fireMessage({ type: 'theme-update' }); } catch (e) {}
     }, wait);
   }
+  function slowS() { return window.matchMedia('(pointer: coarse)').matches ? 1.5 : 12; }
   function paint(mode) {
     var h = document.documentElement;
     if (!cfg.on) return;
@@ -936,7 +937,8 @@ window.hemmaMenuGlass = {
     if (mode === 'boot' || fresh) { h.style.transition = 'none'; requestAnimationFrame(function () { requestAnimationFrame(function () { if (h.style.transition === 'none') h.style.removeProperty('transition'); }); }); }
     if (fresh) getComputedStyle(h).getPropertyValue('--hv-bg');
     else if (mode === 'boot') {}
-    else if (mode === 'slow') h.style.transition = ['--hv-bg', '--hv-alb', '--hv-alb-k', '--hp-a', '--hp-c', '--hp-d'].map(function (k) { return k + ' 12s cubic-bezier(.45, 0, .55, 1)'; }).join(', ');
+    // iOS restyles every element on every frame of this fade and gets killed for memory well before 12s (#105).
+    else if (mode === 'slow') h.style.transition = ['--hv-bg', '--hv-alb', '--hv-alb-k', '--hp-a', '--hp-c', '--hp-d'].map(function (k) { return k + (slowS() > 2 ? ' 12s' : ' 1.5s') + ' cubic-bezier(.45, 0, .55, 1)'; }).join(', ');
     else if (c !== lastC && h.style.transition) h.style.removeProperty('transition');
     lastC = c;
     h.style.setProperty('--hv-bg', c);
@@ -952,7 +954,7 @@ window.hemmaMenuGlass = {
     metaBase = top ? 'rgb(' + top.join(',') + ')' : (light || c);
     meta(metaOver || metaBase);
     appTheme(light);
-    if (mode === 'slow') window._hemmaThemePing(13000); else { topApply(); ext(400); }
+    if (mode === 'slow') window._hemmaThemePing(slowS() * 1000 + 1000); else { topApply(); ext(400); }
     // The icons take the background's own hue, so they shift with it frame for frame, darker by day and lighter at night to stay legible.
     var src = bgAlbum ? 'var(--hv-bg)' : album ? 'rgb(' + album.join(',') + ')' : '';
     if (album) h.style.setProperty('--hv-album-accent', dark || white ? 'oklch(from ' + src + ' 0.86 max(calc(c * 1.8), 0.05) h)' : 'oklch(from ' + src + ' 0.42 max(calc(c * 2.4), 0.06) h)');
@@ -1451,7 +1453,7 @@ window.hemmaMenuGlass = {
     const ha = document.querySelector('home-assistant');
     const S = (ha && ha.hass && ha.hass.states) || {};
     const cls = (id) => ((S[id] || {}).attributes || {}).device_class;
-    const slug = (t) => String(t || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '');
+    const slug = (t) => { const s = String(t || '').trim().toLowerCase(); return s.replace(/[^a-z0-9]+/g, '') || s.replace(/[^\p{L}\p{N}]+/gu, ''); };
     const want = String(key || '').replace(/^room_/, '');
     const areas = (hass && hass.areas) || {};
     const devs = (hass && hass.devices) || {};
@@ -4983,7 +4985,7 @@ window.hemmaMenuGlass = {
       page.classList.toggle('compact', this._compact());
       // A room has its sensors where Home has its badges, from the phone's chip row for that room.
       const roomOn = k === 'home' && !!this._catRoom;
-      this._roomKey = roomOn ? 'room_' + String(this._catRoom).trim().toLowerCase().replace(/[^a-z0-9]+/g, '') : null;
+      this._roomKey = roomOn ? 'room_' + (function (s) { return s.replace(/[^a-z0-9]+/g, '') || s.replace(/[^\p{L}\p{N}]+/gu, ''); })(String(this._catRoom).trim().toLowerCase()) : null;
       // The chip row is one card and changes with the room, so it never waits for a slide as the tiles do.
       if (slid && !roomOn) this._chipsLater = true;
       // Sliding, the switch of header row waits for the slide, which first holds the page being left where it is: done now, it dropped that page for a frame.
@@ -15787,7 +15789,7 @@ window.hemmaMenuGlass = {
   };
 
   function seq(p, n) { var o = []; for (var i = 1; i <= n; i++) o.push(p + i); return o; }
-  function keyOf(name) { return 'room_' + String(name || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, ''); }
+  function keyOf(name) { var s = String(name || '').trim().toLowerCase(); return 'room_' + (s.replace(/[^a-z0-9]+/g, '') || s.replace(/[^\p{L}\p{N}]+/gu, '')); }
   function ids(v) {
     if (!v) return [];
     if (Array.isArray(v)) return v.filter(function (x) { return typeof x === 'string' && x.indexOf('.') > 0; });
