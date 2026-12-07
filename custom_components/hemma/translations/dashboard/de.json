@@ -1632,7 +1632,7 @@
 	"native.undo": "Widerrufen",
 	"native.redo": "Wiederholen",
 	"native.history": "Versionsverlauf",
-	"native.no_studio": "Hemma Studio ist nicht verfügbar.",
+	"native.no_studio": "Die Einstellungen sind gerade nicht verfügbar.",
 	"native.no_dash": "Dieses Dashboard konnte nicht zum Bearbeiten geöffnet werden.",
 	"native.old_dash": "{name} (alt)",
 	"native.setting_up": "Dein Zuhause wird eingerichtet…",

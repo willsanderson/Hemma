@@ -630,6 +630,15 @@ const CSS = `
   .edwait { position: absolute; inset: 0; display: grid; place-items: center; }
   .edwait:not(.msg)::after { content: ""; width: 26px; height: 26px; border-radius: 50%; border: 2.5px solid rgba(255,255,255,.2); border-top-color: rgba(255,255,255,.85); animation: edspin .8s linear infinite; }
   .edwait.msg { padding: 24px; text-align: center; color: rgba(255,255,255,.7); font-size: 15px; }
+  .edfail { display: flex; flex-direction: column; align-items: center; gap: 18px; max-width: 300px; }
+  .edfail p { margin: 0; line-height: 1.4; }
+  .edretry { all: unset; box-sizing: border-box; height: 44px; padding: 0 22px; border-radius: 22px; font-size: 16px; font-weight: 600; color: #fff; background: rgba(255,255,255,.14); cursor: pointer; }
+  .edretry:active { opacity: .6; }
+  .edretry:focus-visible { box-shadow: 0 0 0 2px rgba(255,255,255,.6); }
+  :host(.edl) .edwait.msg { color: rgba(60,60,67,.75); }
+  :host(.edl) .edwait:not(.msg)::after { border-color: rgba(0,0,0,.12); border-top-color: rgba(0,0,0,.55); }
+  :host(.edl) .edretry { color: #000; background: rgba(118,118,128,.14); }
+  :host(.edl) .edretry:focus-visible { box-shadow: 0 0 0 2px rgba(0,0,0,.4); }
   @keyframes edspin { to { transform: rotate(360deg); } }
   .al { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; background: rgba(28,30,28,.22); animation: alf .2s ease; }
   .al.out { opacity: 0; transition: opacity .18s ease; }
@@ -2840,10 +2849,22 @@ class HemmaNativePanel extends HTMLElement {
     if (cur) { ed.querySelector(".edroom span").textContent = cur; ed.querySelector(".edroom i").style.setProperty("--i", this._roomIconFor(cur)); }
     ed.querySelector(".edq").disabled = true;
     if (!this._host.classList.contains("pe")) { const show = this._edPanel !== false; this._host.classList.toggle("edp", show); if (show) requestAnimationFrame(() => requestAnimationFrame(() => ed.classList.add("in"))); }
-    const fail = (msg) => { const w = ed.querySelector(".edsk"); if (w) { w.className = "edwait msg"; w.textContent = msg; } };
+    const fail = (msg) => {
+      const w = ed.querySelector(".edsk") || ed.querySelector(".edwait");
+      if (!w) return;
+      w.className = "edwait msg";
+      w.innerHTML = `<div class="edfail"><p>${esc(msg)}</p><button type="button" class="edretry">${esc(T("studio.try_again", "Try Again"))}</button></div>`;
+      w.querySelector(".edretry").onclick = () => {
+        const keep = [...ed.classList], tt = (ed.querySelector(".edtt") || {}).textContent;
+        if (this._studioWarm && !this._studioWarm._state) this._studioWarm = null;
+        const p = this._edOpen(), ne = this._root.querySelector(".ed");
+        if (ne && ne !== ed) { keep.forEach((c) => ne.classList.add(c)); const t2 = ne.querySelector(".edtt"); if (t2 && tt) t2.textContent = tt; }
+        p.catch(() => {});
+      };
+    };
     let s = null;
     try { s = await this._edStudio(); } catch (e) { s = null; }
-    if (!s) return fail(T("native.no_studio", "Settings aren't available right now. Reload the page to try again."));
+    if (!s) return fail(T("native.no_studio", "Settings aren't available right now."));
     await new Promise((r) => setTimeout(r, 500));
     if (!this._edit || !ed.isConnected) return;
     this._edReady = false;

@@ -1632,7 +1632,7 @@
   "native.undo": "Annuler",
   "native.redo": "Rétablir",
   "native.history": "Historique des versions",
-  "native.no_studio": "Les réglages ne sont pas disponibles pour le moment. Rechargez la page pour réessayer.",
+  "native.no_studio": "Les réglages ne sont pas disponibles pour le moment.",
   "native.no_dash": "Impossible d'ouvrir ce tableau de bord pour le modifier.",
   "native.old_dash": "{name} (ancien)",
   "native.setting_up": "Configuration de votre maison…",

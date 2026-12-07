@@ -1632,7 +1632,7 @@
   "native.undo": "Undo",
   "native.redo": "Redo",
   "native.history": "Version History",
-  "native.no_studio": "Settings aren't available right now. Reload the page to try again.",
+  "native.no_studio": "Settings aren't available right now.",
   "native.no_dash": "This dashboard couldn't be opened for editing.",
   "native.old_dash": "{name} (Old)",
   "native.setting_up": "Setting up your home…",

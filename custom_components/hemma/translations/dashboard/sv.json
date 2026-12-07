@@ -1632,7 +1632,7 @@
 	"native.undo": "Ångra",
 	"native.redo": "Gör om",
 	"native.history": "Versionshistorik",
-	"native.no_studio": "Inställningarna är inte tillgängliga just nu. Ladda om sidan och försök igen.",
+	"native.no_studio": "Inställningarna är inte tillgängliga just nu.",
 	"native.no_dash": "Den här instrumentpanelen kunde inte öppnas för redigering.",
 	"native.old_dash": "{name} (gammal)",
 	"native.setting_up": "Ditt hem ställs in…",
