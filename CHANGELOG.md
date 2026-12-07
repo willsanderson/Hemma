@@ -63,6 +63,7 @@ Hemma gets a new home. The dashboard is rebuilt from the ground up as a full-scr
 - Usage by Device says No Response for a plug that isn't reporting, as Apple Home does.
 - On phones, pages pushed from a popup (Usage by Device, Disks, Docker, System Settings) use the same rounded container as the popup itself, with rows inset to fit its corners.
 - Chart readouts are solid and easy to read, and the Day, Week and Month controls glide without overshooting.
+- Glass with a gradient or color backdrop slides between rooms as smoothly as Minimal.
 - **Match Background** accent now works with Glass too, when the backdrop is a gradient or a color. The sidebar and navigation bar take their color from the background.
 - **Temperature steps.** A thermostat tile can step in whole or half degrees, whatever the thermostat itself reports. Set it on the tile in Dashboard Settings.
 
