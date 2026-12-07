@@ -61,7 +61,7 @@ views:
     cards:
 
       # BACKGROUND — no configuration needed. Uses the same room photo the
-      # desktop dashboard loads from /config/www/hemma/rooms/ (light + -night
+      # desktop dashboard loads from /config/hemma/rooms/ (light + -night
       # variants), anchored to the top, with the gradient below it colored by
       # sampling the photo itself.
       - type: custom:button-card

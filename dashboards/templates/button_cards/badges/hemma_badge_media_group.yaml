@@ -240,7 +240,9 @@ hemma_badge_media_group:
         variables?.entity_13, variables?.entity_14
       ].filter(Boolean);
 
-      const activeCount = eids.filter(e => isActive(e)).length + Number(variables?.pc_count || 0);
+      let activeCount = eids.filter(e => isActive(e)).length + Number(variables?.pc_count || 0);
+      const NPV = window._hemmaLastNPV;
+      if (window._hemmaNP && NPV) { try { activeCount = (window._hemmaNP(states, NPV) || []).filter(r => r && r.entity && (r.playing || r.state === 'paused')).length; } catch (e) {} }
       const T = window._hemmaT || ((k, en, v) => String(en).replace(/\{(\w+)\}/g,
         (m, p) => (v && Object.prototype.hasOwnProperty.call(v, p) ? String(v[p]) : m)));
       const sub = activeCount === 0 ? T('media.none_playing', 'None Playing')

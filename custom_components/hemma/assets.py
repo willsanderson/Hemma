@@ -26,7 +26,7 @@ _LOGGER = logging.getLogger(__name__)
 
 # prefix: (blur at the top, blur at the bottom, ramp start, ramp end), at 1600px wide.
 # Browsers keep the old photo under the same URL: changing a recipe means bumping its ?v= (hemma_room, hemma_mobile_bg, core preload and mobile backdrop, panel previews).
-SOFT = {"rooms-soft/": (8, 18, 0.30, 0.85), "rooms-glass/": (6, 8, 0.38, 0.82), "rooms-even/": (16, 16, 0.0, 1.0)}
+SOFT = {"rooms-soft/": (7, 13, 0.30, 0.85), "rooms-glass/": (6, 8, 0.38, 0.82), "rooms-even/": (16, 16, 0.0, 1.0)}
 _soft_lock = threading.Lock()
 # Older installers copied the demo photos into www/hemma/rooms; an untouched copy must not hide a newer shipped photo.
 RETIRED_DEMO = frozenset({

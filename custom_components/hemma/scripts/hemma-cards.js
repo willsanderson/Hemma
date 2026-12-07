@@ -35,6 +35,16 @@
   const STATUS_POP_STYLE = { 'hemma-vacuum-panel': '--popup-min-width: 300px; --popup-max-width: 300px; --popup-min-width-narrow: 300px; --hemma-popup-radius: 34px; --hemma-popup-tint: rgba(0, 0, 5, 0.16);' };
   const colorOf = (key) => (COLORS[key] ? `var(--hemma-color-${key}, ${COLORS[key]})` : 'var(--hemma-color-neutral, #CDCDCF)');
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const swapHTML = (e, v) => {
+    if (!e || e._html === v) return false;
+    e._html = v;
+    const t = document.createElement('template'); t.innerHTML = v;
+    const own = (n) => [...n.childNodes].map((c) => (c.nodeType === 1 ? '<' + c.tagName + '.' + c.className : c.nodeValue)).join('|');
+    const fits = (a, b) => own(a) === own(b) && a.attributes.length === b.attributes.length && [...a.attributes].every((x) => b.getAttribute(x.name) === x.value);
+    const patch = (a, b) => { const x = [...a.children], y = [...b.children]; x.forEach((n, i) => { if (n.outerHTML === y[i].outerHTML) return; if (n.children.length && fits(n, y[i])) patch(n, y[i]); else n.replaceWith(y[i]); }); };
+    if (e.children.length && own(e) === own(t.content)) patch(e, t.content); else e.innerHTML = v;
+    return true;
+  };
   const escU = (s) => esc(String(s == null ? '' : s).replace(/['"()\\]/g, (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase()));
 
   // One subscription per connection, shared by every card on the page.
@@ -403,11 +413,52 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     .lr .pl > .fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--lc); pointer-events: none; transition: width .4s cubic-bezier(0.32, 0.72, 0, 1), background-color .4s ease; }
     .lr.drag .pl > .fill { transition: background-color .4s ease; }
     .lr.on .pl > .fill::after { content: ""; position: absolute; right: 6px; top: 9px; bottom: 9px; width: 4px; border-radius: 2px; background: rgba(255,255,255,0.9); }
-    .picker { position: absolute; inset: 0; padding: 26px 22px 20px; box-sizing: border-box; display: grid; grid-template-rows: auto 1fr auto; gap: 16px; justify-items: center; }
-    .wheelbig { width: 220px; height: 220px; border-radius: 50%; align-self: center; cursor: default; touch-action: none; border: 0; padding: 0;
-      background: radial-gradient(circle, #fff 0%, rgba(var(--hv-pk, 255,255,255),0) 68%), conic-gradient(from 90deg, #ff3b30, #ffcc00, #34c759, #00c3d0, #0088ff, #af52de, #ff3b30); }
-    .kbar { width: 100%; height: 56px; border-radius: 999px; align-self: center; cursor: default; touch-action: none; border: 0; padding: 0;
-      background: linear-gradient(90deg, ${kelvinRgb(2000)}, ${kelvinRgb(3500)}, #fff, ${kelvinRgb(6500)}); }
+    .picker { position: absolute; inset: 0; z-index: 4; padding: 14px 14px 18px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; overflow: hidden; }
+    .picker::-webkit-scrollbar { display: none; }
+    .wrap.picking > :not(.picker) { visibility: hidden !important; pointer-events: none !important; }
+    @media (max-width: 768px) {
+      .picker { position: fixed; inset: auto 0 0 0; top: calc(var(--hemma-sat, env(safe-area-inset-top, 0px)) + 10px); border-radius: 30px 30px 0 0; padding-bottom: calc(18px + var(--hemma-sab, env(safe-area-inset-bottom, 0px))); background: color-mix(in oklab, var(--hv-bg, #333) 18%, rgb(28 28 30)); box-shadow: 0 -10px 40px rgba(0,0,0,.3); animation: pkup .42s cubic-bezier(.32,.72,0,1); }
+      .picker .cd { background: rgba(255,255,255,0.07); }
+      .picker .cd .fl.fl, .picker .cd .sws.sws { flex: none; height: 200px; min-height: 0; max-height: none; }
+      .picker .cd.cd:first-of-type { flex: 0 1 auto; }
+    }
+    @keyframes pkup { from { transform: translateY(100%); } to { transform: none; } }
+    .picker .ph { display: flex; align-items: center; justify-content: space-between; flex: none; }
+    .picker .ph b { font-size: 17px; font-weight: 600; }
+    .picker .ph button { all: unset; box-sizing: border-box; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .picker .ph .px { background: rgba(var(--hv-pk, 255,255,255),0.14); }
+    .picker .ph .pk { background: var(--hemma-color-orange, #FF9230); color: #fff; }
+    .picker .ph i.sfx, .picker .ph i.sfc { display: block; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15.4919 15.5008'%3E%3Cpath d='M14.0014 0.270525L0.25774 14.0121C-0.069664 14.3395-0.0800148 14.9113 0.25774 15.2491C0.603734 15.5847 1.16518 15.5847 1.50294 15.2491L15.2363 1.51572C15.5719 1.17797 15.5823 0.606169 15.2363 0.270525C14.8882-0.0568789 14.3371-0.0672297 14.0014 0.270525ZM15.2363 14.0121L1.50294 0.270525C1.16518-0.0568789 0.593384-0.0672297 0.25774 0.270525C-0.069664 0.616519-0.069664 1.17797 0.25774 1.51572L14.0014 15.2491C14.3267 15.5847 14.8985 15.5847 15.2363 15.2491C15.5719 14.901 15.5719 14.3395 15.2363 14.0121Z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15.4919 15.5008'%3E%3Cpath d='M14.0014 0.270525L0.25774 14.0121C-0.069664 14.3395-0.0800148 14.9113 0.25774 15.2491C0.603734 15.5847 1.16518 15.5847 1.50294 15.2491L15.2363 1.51572C15.5719 1.17797 15.5823 0.606169 15.2363 0.270525C14.8882-0.0568789 14.3371-0.0672297 14.0014 0.270525ZM15.2363 14.0121L1.50294 0.270525C1.16518-0.0568789 0.593384-0.0672297 0.25774 0.270525C-0.069664 0.616519-0.069664 1.17797 0.25774 1.51572L14.0014 15.2491C14.3267 15.5847 14.8985 15.5847 15.2363 15.2491C15.5719 14.901 15.5719 14.3395 15.2363 14.0121Z'/%3E%3C/svg%3E") center / contain no-repeat; width: 16.5px; height: 16.5px; }
+    .picker .ph i.sfc { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16.8217 17.2244'%3E%3Cpath d='M6.36795 17.2244C6.7864 17.2244 7.11572 17.0422 7.35187 16.6797L16.5731 2.16239C16.7575 1.8785 16.8217 1.65481 16.8217 1.43111C16.8217 0.900714 16.4715 0.540148 15.9307 0.540148C15.5433 0.540148 15.3258 0.670687 15.0917 1.04562L6.32444 15.0114L1.7756 9.05286C1.52909 8.71933 1.29082 8.57844 0.932367 8.57844C0.389508 8.57844 0 8.9576 0 9.49835C0 9.72626 0.097377 9.97488 0.28389 10.2131L5.34665 16.659C5.64913 17.0464 5.94739 17.2244 6.36795 17.2244Z'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16.8217 17.2244'%3E%3Cpath d='M6.36795 17.2244C6.7864 17.2244 7.11572 17.0422 7.35187 16.6797L16.5731 2.16239C16.7575 1.8785 16.8217 1.65481 16.8217 1.43111C16.8217 0.900714 16.4715 0.540148 15.9307 0.540148C15.5433 0.540148 15.3258 0.670687 15.0917 1.04562L6.32444 15.0114L1.7756 9.05286C1.52909 8.71933 1.29082 8.57844 0.932367 8.57844C0.389508 8.57844 0 8.9576 0 9.49835C0 9.72626 0.097377 9.97488 0.28389 10.2131L5.34665 16.659C5.64913 17.0464 5.94739 17.2244 6.36795 17.2244Z'/%3E%3C/svg%3E"); width: 18px; height: 18.4px; }
+    .picker .cd { background: rgba(var(--hv-pd, 0,0,0),0.3); border-radius: 24px; padding: 12px; display: flex; flex-direction: column; gap: 12px; flex: none; }
+    .picker .cd:first-of-type { flex: 1 1 auto; min-height: 0; }
+    .picker .fx { position: relative; flex: 1 1 auto; min-height: 0; max-height: 200px; display: flex; flex-direction: column; }
+    .picker .fx::after { content: ""; position: absolute; inset: 0; border-radius: 16px; box-shadow: inset 0 0 0 2.5px rgba(255,255,255,.28); pointer-events: none; z-index: 2; }
+    .picker .sg { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: rgba(var(--hv-pk, 255,255,255),0.08); border-radius: 999px; padding: 3px; flex: none; }
+    .picker .sg .sgk { position: absolute; left: 0; top: 3px; bottom: 3px; width: 0; border-radius: 999px; background: rgba(var(--hv-pk, 255,255,255),0.22); box-shadow: 0 1px 3px rgba(0,0,0,.2), inset 0 .5px 0 rgba(255,255,255,.18); pointer-events: none; }
+    .picker .sg button { all: unset; position: relative; z-index: 1; padding: 8px 0; border-radius: 999px; text-align: center; font-size: 13.5px; font-weight: 500; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: font-weight .2s; }
+    .picker .sg button.on { font-weight: 600; }
+    .picker .fl { position: relative; flex: 1 1 auto; min-height: 110px; max-height: 260px; border-radius: 16px; touch-action: none; cursor: crosshair; }
+    .picker .fl.col { background: radial-gradient(farthest-side, #fff, rgba(255,255,255,0)), conic-gradient(from 90deg, #ff3b30, #ffcc00, #34c759, #00c3d0, #0088ff, #af52de, #ff3b30); }
+    .picker .fl .hd { position: absolute; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%; box-shadow: 0 0 0 3px #fff, 0 2px 8px rgba(0,0,0,.35); pointer-events: none; }
+    .picker .sws { flex: 1 1 auto; min-height: 110px; max-height: 200px; display: flex; gap: 8px; margin-right: -12px; padding-right: 12px; overflow-x: auto; overflow-y: hidden; border-radius: 16px 0 0 16px; scroll-padding-left: 0; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; touch-action: pan-x; }
+    .picker .sws::-webkit-scrollbar { display: none; }
+    .picker .sws .scol { flex: 0 0 calc((100% - 36px) / 4.15); display: flex; flex-direction: column; scroll-snap-align: start; overflow: hidden; }
+    .picker .sws .scol:first-child { border-radius: 16px 0 0 16px; } .picker .sws .scol:last-child { border-radius: 0 16px 16px 0; }
+    .picker .sws button + button { box-shadow: inset 0 .5px 0 rgba(0,0,0,.28); }
+    .picker .fx.swx::after { display: none; }
+    .picker .sws button { all: unset; flex: 1; position: relative; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .picker .sws button.sel::after { content: ""; position: absolute; inset: 3px; border-radius: 8px; box-shadow: 0 0 0 2.5px rgba(255,255,255,.95), 0 0 8px rgba(0,0,0,.25); }
+    .picker .lbl2 { font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: rgba(var(--hv-pk2, 235,235,245),0.6); }
+    .picker .br { display: flex; gap: 10px; align-items: center; }
+    .picker .bt { position: relative; flex: 1; height: 40px; border-radius: 20px; overflow: hidden; background: rgba(var(--hv-pk, 255,255,255),0.1); touch-action: none; cursor: pointer; }
+    .picker .bt i { position: absolute; left: 0; top: 0; bottom: 0; background: #fff; border-radius: 20px 0 0 20px; }
+    .picker .pc { flex: none; min-width: 58px; height: 40px; border-radius: 11px; display: grid; place-items: center; background: rgba(var(--hv-pk, 255,255,255),0.1); font-size: 15px; font-variant-numeric: tabular-nums; }
+    .picker hr { border: 0; height: .5px; margin: 0; background: rgba(var(--hv-pk, 255,255,255),0.14); }
+    .picker .pr { display: flex; gap: 12px; align-items: center; }
+    .picker .big { flex: none; width: 64px; height: 64px; border-radius: 16px; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.3); }
+    .picker .dots { flex: 1; display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+    .picker .dots button { all: unset; aspect-ratio: 1; border-radius: 50%; cursor: pointer; box-shadow: inset 0 0 0 .5px rgba(0,0,0,.18); -webkit-tap-highlight-color: transparent; }
     button:focus-visible { outline: 2px solid rgba(var(--hv-pk, 255,255,255),0.7); outline-offset: 2px; }
     @media (max-width: 768px) { .main { display: flex; flex-direction: column; align-items: center; gap: 0; padding-top: 36px; padding-bottom: calc(68px + max(20px, var(--hemma-sab, env(safe-area-inset-bottom, 0px)))); } .main > .h { gap: 7px; margin-top: calc(var(--hemma-hd-nudge, 16px) + 18px); } .main > .cap { flex: none; width: 122px; height: min(342px, max(200px, calc(100svh - var(--hemma-sat, env(safe-area-inset-top, 0px)) - max(20px, var(--hemma-sab, env(safe-area-inset-bottom, 0px))) - 335px))); min-height: 0; max-height: none; border-radius: 40px; margin: auto 0; } .main > .cap:has(~ .sw) { margin-bottom: 0; } .main > .sw { align-self: stretch; margin: 45px -22px auto; } .h b { font-size: 28px; font-weight: 500; } .h span { font-size: 17px; font-weight: 500; } }
     :host { --sab: 0px; --hemma-pop-tile-r: 26px; }
@@ -422,7 +473,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     }
     @media (min-width: 769px) and (hover: hover) { .cap { width: 96px; border-radius: 32px; } }
     @media (min-width: 769px) and (pointer: coarse) {
-      .wrap { height: min(729px, calc(100svh - 90px)); }
+      .wrap { height: min(660px, calc(100svh - 160px)); }
       .main { padding: 44px 22px 104px; gap: 24px; }
       .cap { width: 120px; max-height: 344px; border-radius: 40px; }
       .sw { --d: 57px; --in: 31px; }
@@ -582,7 +633,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       st.textContent = on ? v + '%' : (this._hass.formatEntityState ? this._hass.formatEntityState({ ...this._hass.states[this._config.entity], state: 'off' }) : 'Off');
       if (root.querySelector('.wrap.deep')) this._rows();
     }
-    _sync() { this._remember(); if (this._local == null) this._localColor = null; this._paint(); }
+    _sync() { this._remember(); if (this._local == null && !(this._lcUntil > Date.now())) this._localColor = null; this._paint(); }
     _rows() {
       const lst = this.shadowRoot.querySelector('.lst');
       if (!lst) return;
@@ -605,10 +656,10 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
           return a || (f && !/^lights?$/i.test(f.trim()) ? f : g.split('.')[1].replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()));
         };
         top.forEach((g) => {
-          const leaves = unitsOf(S, g).filter((id) => ids.includes(id) && !used.has(id));
+          const one = ids.includes(g), leaves = (one ? [g] : unitsOf(S, g).filter((id) => ids.includes(id))).filter((id) => !used.has(id));
           if (!leaves.length) return;
           leaves.forEach((id) => used.add(id));
-          const grp = memsOf(S, g).length > 0, last = secs[secs.length - 1];
+          const grp = !one && memsOf(S, g).length > 0, last = secs[secs.length - 1];
           if (!grp && last && !last.name) last.ids.push(...leaves); else secs.push({ name: grp ? title(g) : '', ids: leaves });
         });
         ids = secs.flatMap((x) => x.ids);
@@ -691,30 +742,107 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       });
     }
     _picker(color) {
-      const main = this.shadowRoot.querySelector('.main');
+      const main = this.shadowRoot.querySelector('.main'), S = this._hass.states, ids = this._ids(), md = this._modes();
+      const st0 = ids.map((id) => S[id]).find((x) => x && x.state === 'on') || S[ids[0]] || { attributes: {} }, a0 = st0.attributes || {};
+      const kLo = a0.min_color_temp_kelvin || 2000, kHi = a0.max_color_temp_kelvin || 6500;
+      const orig = st0.state !== 'on' ? { off: true } : Object.assign({ brightness: a0.brightness }, a0.color_mode === 'color_temp' && a0.color_temp_kelvin ? { color_temp_kelvin: a0.color_temp_kelvin } : a0.hs_color ? { hs_color: a0.hs_color.slice() } : {});
+      const origCss = lightColor(st0);
+      const tabs = [md.color && 'color', md.temp && 'temp', 'swatch'].filter(Boolean);
+      let tab = color && md.color ? 'color' : md.temp ? 'temp' : tabs[0], done = false;
+      let cur = null, pct = st0.state === 'on' && a0.brightness ? Math.max(1, Math.round(a0.brightness / 2.55)) : 100;
+      const ksteps = [0, .25, .5, .75, 1].map((f) => kelvinRgb(Math.round(kLo + (kHi - kLo) * f)));
+      const PRE = (md.color ? [{ color_temp_kelvin: 2200 }, { color_temp_kelvin: 2700 }, { color_temp_kelvin: 4000 }, { color_temp_kelvin: 6500 }, { hs_color: [8, 30] }, { hs_color: [30, 70] }, { hs_color: [48, 60] }, { hs_color: [130, 60] }, { hs_color: [190, 70] }, { hs_color: [225, 80] }, { hs_color: [275, 60] }, { hs_color: [320, 55] }]
+        : [0, .1, .2, .3, .45, .6, .7, .8, .9, 1].map((f) => ({ color_temp_kelvin: Math.round(kLo + (kHi - kLo) * f) }))).filter((f) => md.color || f.color_temp_kelvin);
+      const X = '<i class="sfx" aria-hidden="true"></i>';
+      const OK = '<i class="sfc" aria-hidden="true"></i>';
+      const tl = { color: T('lights.color', 'Color'), temp: T('lights.temperature', 'Temperature'), swatch: T('lights.swatch', 'Swatch') };
       const p = document.createElement('div');
       p.className = 'page picker';
-      p.innerHTML = `<div class="h"><b>${esc(color ? T('lights.color', 'Color') : T('lights.whites', 'Whites'))}</b></div>`
-        + (color ? `<button type="button" class="wheelbig" aria-label="${esc(T('lights.color', 'Color'))}"></button>` : `<button type="button" class="kbar" aria-label="${esc(T('lights.whites', 'Whites'))}"></button>`)
-        + `<button type="button" class="pill">${esc(T('lights.done', 'Done'))}</button>`;
-      const pad = p.querySelector(color ? '.wheelbig' : '.kbar');
-      const pick = (ev) => {
-        const r = pad.getBoundingClientRect();
-        let f;
-        if (color) {
-          const x = ev.clientX - r.left - r.width / 2, y = ev.clientY - r.top - r.height / 2;
-          f = { hs_color: [Math.round((Math.atan2(y, x) * 180 / Math.PI + 360) % 360), Math.round(Math.min(100, Math.hypot(x, y) / (r.width / 2) * 100))] };
-        } else {
-          f = { color_temp_kelvin: Math.round(2000 + Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)) * 4500) };
+      p.setAttribute('data-hemma-nodismiss', '');
+      p.innerHTML = `<div class="ph"><button type="button" class="px" aria-label="${esc(T('native.cancel', 'Cancel'))}">${X}</button><b>${esc(T('lights.light_color', 'Light Color'))}</b><button type="button" class="pk" aria-label="${esc(T('lights.done', 'Done'))}">${OK}</button></div>`
+        + `<div class="cd">${tabs.length > 1 ? `<div class="sg">${tabs.map((t) => `<button type="button" data-t="${t}">${esc(tl[t])}</button>`).join('')}</div>` : ''}<div class="fx"></div></div>`
+        + `<div class="cd"><div class="lbl2">${esc(T('lights.brightness', 'Brightness'))}</div><div class="br"><div class="bt" role="slider" aria-label="${esc(T('lights.brightness', 'Brightness'))}"><i></i></div><div class="pc"></div></div><hr><div class="pr"><div class="big"></div><div class="dots">${PRE.map((f, i) => `<button type="button" data-p="${i}" style="background:${favCss(f)}" aria-label="${esc(T('lights.favorite', 'Favorite {n}', { n: i + 1 }))}"></button>`).join('')}</div></div></div>`;
+      const fx = p.querySelector('.fx'), big = p.querySelector('.big'), bt = p.querySelector('.bt'), pcEl = p.querySelector('.pc');
+      const paintBig = () => { big.style.background = `linear-gradient(135deg, ${cur ? favCss(cur) : origCss} 0 50%, ${origCss} 50% 100%)`; };
+      const paintBri = () => { bt.querySelector('i').style.width = pct + '%'; pcEl.textContent = pct + '%'; bt.setAttribute('aria-valuenow', pct); };
+      const instant = ids.every((id) => ((((S[id] || {}).attributes || {}).supported_features || 0) & 32));
+      const apply = (f) => { cur = f; this._localColor = favCss(f); this._lcUntil = Date.now() + 2000; this._paint(); paintBig(); clearTimeout(this._ct); this._ct = setTimeout(() => this._setColor(instant ? Object.assign({ transition: 0 }, f) : f), 120); };
+      const draw = () => {
+        p.querySelectorAll('.sg button').forEach((b) => b.classList.toggle('on', b.dataset.t === tab));
+        if (tab === 'swatch') {
+          const cols = [];
+          const ks = [kLo, Math.round(kLo + (kHi - kLo) * .3), Math.round(kLo + (kHi - kLo) * .6), kHi];
+          if (md.temp) [0, 1, 2, 3].forEach((c) => cols.push([0, 1, 2, 3].map((r) => ({ color_temp_kelvin: Math.round(kLo + (kHi - kLo) * Math.min(1, (r * 4 + c) / 15)) }))));
+          if (md.color) [330, 0, 25, 45, 60, 90, 130, 165, 190, 210, 235, 265, 290].forEach((h) => cols.push([100, 70, 45, 22].map((sat) => ({ hs_color: [h, sat] }))));
+          const same = (a, b) => !!a && !!b && JSON.stringify(a) === JSON.stringify(b);
+          fx.innerHTML = `<div class="sws">${cols.map((col, ci) => `<div class="scol">${col.map((f, ri) => `<button type="button" data-c="${ci}" data-r="${ri}" style="background:${favCss(f)}"${same(f, cur) ? ' class="sel"' : ''}></button>`).join('')}</div>`).join('')}</div>`;
+          const sws = fx.querySelector('.sws'); fx.classList.add('swx');
+          sws.querySelectorAll('button').forEach((b) => { b.onclick = () => { sws.querySelectorAll('button.sel').forEach((x) => x.classList.remove('sel')); b.classList.add('sel'); apply(cols[+b.dataset.c][+b.dataset.r]); }; });
+          void ks;
+          return;
         }
-        this._localColor = favCss(f); this._paint();
-        clearTimeout(this._ct); this._ct = setTimeout(() => this._setColor(f), 120);
+        fx.classList.remove('swx');
+        const col = tab === 'color';
+        fx.innerHTML = `<div class="fl${col ? ' col' : ''}"${col ? '' : ` style="background:linear-gradient(90deg, ${ksteps.join(', ')})"`}><i class="hd"></i></div>`;
+        const fl = fx.querySelector('.fl'), hd = fl.querySelector('.hd');
+        const place = () => {
+          const f = cur || orig;
+          if (col && f.hs_color) { const t = f.hs_color[0] * Math.PI / 180, r = Math.min(1, f.hs_color[1] / 100); hd.style.left = (50 + Math.cos(t) * r * 50) + '%'; hd.style.top = (50 + Math.sin(t) * r * 50) + '%'; }
+          else if (!col && f.color_temp_kelvin) { hd.style.left = ((f.color_temp_kelvin - kLo) / Math.max(1, kHi - kLo) * 100) + '%'; hd.style.top = '50%'; }
+          else { hd.style.left = '50%'; hd.style.top = '50%'; }
+          hd.style.background = f && !f.off ? favCss(f) : '#fff';
+        };
+        const pick = (ev) => {
+          const r = fl.getBoundingClientRect(), fxp = Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)), fyp = Math.max(0, Math.min(1, (ev.clientY - r.top) / r.height));
+          let f;
+          if (col) { const x = (fxp - .5) * 2, y = (fyp - .5) * 2; f = { hs_color: [Math.round((Math.atan2(y, x) * 180 / Math.PI + 360) % 360), Math.round(Math.min(100, Math.hypot(x, y) * 100))] }; }
+          else f = { color_temp_kelvin: Math.round(kLo + fxp * (kHi - kLo)) };
+          apply(f); place();
+        };
+        fl.addEventListener('pointerdown', (ev) => { fl.setPointerCapture(ev.pointerId); pick(ev); fl.onpointermove = pick; });
+        fl.addEventListener('pointerup', () => { fl.onpointermove = null; });
+        place();
       };
-      pad.addEventListener('pointerdown', (ev) => { pad.setPointerCapture(ev.pointerId); pick(ev); pad.onpointermove = pick; });
-      pad.addEventListener('pointerup', () => { pad.onpointermove = null; });
-      p.querySelector('.pill').onclick = () => { p.remove(); main.style.visibility = ''; };
+      const bri = (ev) => { const r = bt.getBoundingClientRect(); pct = Math.max(1, Math.round(Math.min(1, Math.max(0, (ev.clientX - r.left) / r.width)) * 100)); paintBri(); this._setBrightness(pct); };
+      bt.addEventListener('pointerdown', (ev) => { bt.setPointerCapture(ev.pointerId); bri(ev); bt.onpointermove = bri; });
+      bt.addEventListener('pointerup', () => { bt.onpointermove = null; });
+      const sg = p.querySelector('.sg');
+      if (sg) sg.insertAdjacentHTML('afterbegin', '<i class="sgk"></i>');
+      const knob = (anim) => {
+        const k = sg && sg.querySelector('.sgk'), on = sg && sg.querySelector(`button[data-t="${tab}"]`);
+        if (!k || !on) return;
+        const x = on.offsetLeft, w = on.offsetWidth, was = k._x;
+        k.style.width = w + 'px'; k.style.transform = `translateX(${x}px)`; k._x = x;
+        if (anim && was != null && was !== x && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          const mid = (was + x) / 2, d = Math.abs(x - was);
+          k.animate([{ transform: `translateX(${was}px)`, width: w + 'px' }, { transform: `translateX(${mid - d * .06}px) scaleY(.92)`, width: (w + d * .12) + 'px', offset: .45 }, { transform: `translateX(${x}px)`, width: w + 'px' }], { duration: 460, easing: 'cubic-bezier(.32,.72,0,1)' });
+        }
+      };
+      p.querySelectorAll('.sg button').forEach((b) => { b.onclick = () => { if (tab === b.dataset.t) return; tab = b.dataset.t; draw(); knob(true); }; });
+      requestAnimationFrame(() => knob(false));
+      p.querySelectorAll('.dots button').forEach((b) => { b.onclick = () => { apply(PRE[+b.dataset.p]); draw(); }; });
+      const close = () => { done = true; p.remove(); main.style.visibility = ''; const w = this.shadowRoot.querySelector('.wrap'); if (w) w.classList.remove('picking'); if (this._pkPop) { this._pkPop.removeAttribute('picking'); this._pkPop = null; } };
+      p.querySelector('.pk').onclick = close;
+      p.querySelector('.px').onclick = () => {
+        clearTimeout(this._ct); clearTimeout(this._bt);
+        if (cur || pct !== (st0.state === 'on' && a0.brightness ? Math.max(1, Math.round(a0.brightness / 2.55)) : 100)) {
+          if (orig.off) this._call('turn_off', { entity_id: this._target() });
+          else { const back = Object.assign({ entity_id: this._target() }, orig); this._call('turn_on', back); }
+          this._localColor = null; this._lcUntil = 0; this._paint();
+        }
+        close();
+      };
+      ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'touchstart', 'touchmove', 'touchend', 'click', 'wheel'].forEach((t) => p.addEventListener(t, (e) => e.stopPropagation()));
+      { let y0 = null, t0 = 0, dy = 0, id = null;
+        const skip = (e) => !!(e.target.closest && e.target.closest('.fl, .sws, .bt, button'));
+        p.addEventListener('pointerdown', (e) => { if (skip(e) || !e.isPrimary) return; y0 = e.clientY; t0 = e.timeStamp; dy = 0; id = e.pointerId; p.style.transition = 'none'; });
+        p.addEventListener('pointermove', (e) => { if (y0 == null || e.pointerId !== id) return; dy = Math.max(0, e.clientY - y0); if (dy > 4) { try { p.setPointerCapture(id); } catch (_) {} } p.style.transform = dy ? `translateY(${dy}px)` : ''; });
+        p.addEventListener('touchmove', (e) => { if (y0 != null && dy > 4) e.preventDefault(); }, { passive: false });
+        const up = (e) => { if (y0 == null || e.pointerId !== id) return; const v = dy / Math.max(1, e.timeStamp - t0); y0 = null; id = null; p.style.transition = 'transform .32s cubic-bezier(.32,.72,0,1)'; if (dy > 110 || (dy > 30 && v > 0.6)) { p.style.transform = 'translateY(100%)'; setTimeout(() => p.querySelector('.px').click(), 260); } else p.style.transform = ''; dy = 0; };
+        p.addEventListener('pointerup', up); p.addEventListener('pointercancel', up); }
+      paintBig(); paintBri(); draw();
       main.style.visibility = 'hidden';
-      this.shadowRoot.querySelector('.wrap').appendChild(p);
+      const wr = this.shadowRoot.querySelector('.wrap'); wr.classList.add('picking'); wr.appendChild(p); const pop = this.getRootNode && this.getRootNode().host; if (pop) { pop.toggleAttribute('picking', true); this._pkPop = pop; }
     }
   }
   if (!customElements.get('hemma-light-panel')) customElements.define('hemma-light-panel', HemmaLightPanel);
@@ -726,12 +854,18 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       .wrap:has(.slab) .page.one { max-height: none; overflow: hidden; padding-bottom: 16px; }
       .wrap:has(.corner.gear) { padding-bottom: 41px; }
       .slab { display: flex; flex-direction: column; gap: 14px; flex: 0 1 auto; min-height: 0; align-self: stretch; box-sizing: border-box; margin: 26px var(--slab-x, 11px) 0;
-        padding: 20px; border-radius: 36px; background: rgba(var(--hv-pd, 0,0,0),0.3); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+        padding: 20px; border-radius: 36px; background: var(--hv-slab, rgba(var(--hv-pd, 0,0,0),0.3)); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
       .slab::-webkit-scrollbar { display: none; }
       .plant > .slab { background: var(--hv-plant-slab, rgba(var(--hv-pd, 0,0,0),0.3)); }
       .slab .w, .slab .list, .slab .row { background: none; border-radius: 0; }
       .slab .w { padding: 0; }
       .slab .g2 > .w + .w { border-left: 0.5px solid rgba(var(--hv-pk, 255,255,255),0.14); padding-left: 16px; }
+      .slab .ftiles { gap: 0; }
+      .slab .list.list { background: var(--hv-slab-group, rgba(var(--hv-pk, 255,255,255),0.07)); border-radius: 20px; padding: 2px 14px; }
+      .two .slab { overflow: visible; }
+      .slab .w.fcard { background: var(--hv-slab-group, rgba(var(--hv-pk, 255,255,255),0.07)); border-radius: 20px; padding: 12px 14px 10px; }
+      .slab .ftiles > .w + .w { border-left: 0.5px solid rgba(var(--hv-pk, 255,255,255),0.14); padding-left: 14px; }
+      .slab .ftiles > .w:not(:last-child) { padding-right: 12px; }
       .slab .list .li, .slab .po { padding-left: 0; padding-right: 0; }
       .slab .li + .li::before { left: 48px; right: 0; }
       .slab .list + .list { margin-top: 0; }
@@ -1061,9 +1195,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
         return `<button type="button" class="t${on ? ' on' : ''}" data-id="${esc(id)}"><span class="ti" data-toggle="1"><i style="--i:url('${escU(iconUrl(ic))}');--k:${on ? '#fff' : LOCKED_TINT}"></i></span>`
           + `<span class="tx"><b>${esc(this._name(id))}</b><small>${esc(sub)}</small></span><svg class="chev" viewBox="0 0 8 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5 6.5 6.5 1.5 11.5"/></svg></button>`;
       }).join('');
-      if (tiles._html === html) return;
-      tiles._html = html;
-      tiles.innerHTML = html;
+      if (!swapHTML(tiles, html)) return;
       tiles.querySelectorAll('.t').forEach((t) => {
         t.onclick = (e) => {
           const id = t.dataset.id;
@@ -1235,9 +1367,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       const html = rows.join('');
       let at = tiles.querySelector('.autos');
       if (!at) { at = document.createElement('div'); at.className = 'autos'; at.style.display = 'contents'; tiles.appendChild(at); }
-      if (at._html === html) return;
-      at._html = html;
-      at.innerHTML = html;
+      if (!swapHTML(at, html)) return;
       at.querySelectorAll('.t').forEach((t) => { t.onclick = () => this._hass.callService('switch', 'toggle', { entity_id: t.dataset.auto }).catch(() => {}); });
     }
     // As the light popup's members: the icon toggles, the name opens the cover's dialog, and the bar sets its position.
@@ -1398,6 +1528,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     .gmenu.mac button { height: 24px; border-radius: 7px; font-size: 13px; font-weight: 400; color: rgba(var(--hv-pk, 255,255,255),0.9); padding: 0 14px 0 25px; transition: none; }
     .gmenu.mac button.on::before { left: 8px; width: 11px; height: 11px; margin-top: -5.5px; }
     .gmenu.mac button.hl { color: var(--hv-pi, #fff); }
+    .gmenu.mac.dim { background: rgba(30,31,34,0.7); -webkit-backdrop-filter: blur(30px) saturate(1.4) brightness(0.82); backdrop-filter: blur(30px) saturate(1.4) brightness(0.82); }
     .gmenu.mac button.hl { background: #0a84ff; background: AccentColor; box-shadow: none; }
     .capsel.held, .grp.held, .ct.held, .btn.held { opacity: 0.55; transition: none; }
     .gmenu.act button { padding-left: 18px; }
@@ -1848,6 +1979,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     .li.upd b { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.22; }
     .pillb { flex: none; min-width: 74px; height: 30px; box-sizing: border-box; border: 0; border-radius: 15px; padding: 0 14px; font: inherit; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; cursor: pointer; background: var(--hv-pill-bg, rgba(var(--hv-pk, 255,255,255),0.14)); color: var(--hv-pill-ink, var(--hemma-color-teal, #00C3D0)); display: inline-grid; place-items: center; }
     .pillb.warn { color: #FF9F0A; }
+    .pillb[data-install] { background: rgba(0,195,208,0.82); color: #fff; }
     .pillb.busy { color: rgba(var(--hv-pk2, 235,235,245),0.6); cursor: default; }
     .hero { flex: none; width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center; background: rgba(48,209,88,0.18); margin: 4px 0 24px; }
     .hero.ok { width: 96px; height: 96px; margin: 0 0 18px; background: linear-gradient(180deg, #3ddc68, #28b84f); box-shadow: 0 14px 30px -12px rgba(40,184,79,0.6), inset 0 1px 0 rgba(255,255,255,0.35); }
@@ -1923,10 +2055,22 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     _build() {
       if (!this._config || !this._hass) return;
       this._built = true;
-      this.shadowRoot.innerHTML = `<style>${SHEET_CSS}${LIST_CSS}${SLAB_CSS}${BIG_CSS}</style><div class="wrap multi lst"><div class="hd"><b></b><span></span></div><div class="body slab"></div></div>`;
+      this.shadowRoot.innerHTML = `<style>${SHEET_CSS}${LIST_CSS}${SLAB_CSS}${BIG_CSS}
+        .wrap { position: relative; }
+        .bback { position: absolute; z-index: 2; left: 14px; top: 0; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; color: inherit; background: rgba(var(--hv-pk, 255,255,255),0.12); cursor: pointer; }
+        .bback[hidden] { display: none; }
+        .bback svg { width: 11px; height: 18px; display: block; transform: translateX(-1px); }
+        @media (max-width: 768px) { .wrap > .hd { margin-top: -20px; } }
+        .bgt { flex: none; font-size: 15px; font-weight: 600; margin: 14px 4px 8px; }
+        .bgt:first-child { margin-top: 2px; }
+        .body .list + .bgt { margin-top: 18px; }
+        .li .chev { width: 7px; height: 12px; flex: none; margin-left: 10px; color: rgba(var(--hv-pk, 255,255,255),0.35); }
+        .tx small.lowt { color: #FF453A; }</style><div class="wrap multi lst"><button type="button" class="bback" hidden aria-label="${esc(T('ui.back', 'Back'))}">${BACK_SVG}</button><div class="hd"><b></b><span></span></div><div class="body slab"></div></div>`;
       const body = this.shadowRoot.querySelector('.body');
       body.style.cssText = 'align-self:stretch;display:flex;flex-direction:column';
-      body.onclick = (e) => { const b = e.target.closest('.li'); if (b && b.dataset.id) moreInfo(this, b.dataset.id); };
+      const go = (room) => { this._room = room; this._paint(); this.dispatchEvent(new CustomEvent('hemma-deep', { detail: room != null, bubbles: true, composed: true })); if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) body.animate([{ opacity: 0, transform: `translateX(${room != null ? 24 : -24}px)` }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.32,.72,0,1)' }); };
+      this.shadowRoot.querySelector('.bback').onclick = () => go(null);
+      body.onclick = (e) => { const b = e.target.closest('.li'); if (!b) return; if (b.dataset.room != null) return go(b.dataset.room); if (b.dataset.id) moreInfo(this, b.dataset.id); };
       this._paint();
     }
     _list() {
@@ -1983,7 +2127,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       });
       const areaId = (reg[id] && reg[id].area_id) || (dev && dev.area_id) || null;
       const area = areaId && this._hass.areas && this._hass.areas[areaId] ? this._hass.areas[areaId].name : '';
-      return { icon, name, chg: charging, sub: charging ? T('battery.charging', 'Charging') : area };
+      return { icon, name, chg: charging, area, sub: charging ? T('battery.charging', 'Charging') : area };
     }
     _paint() {
       const root = this.shadowRoot, body = root.querySelector('.body');
@@ -1991,15 +2135,38 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       const list = this._list();
       const rows = list.map((e) => ({ id: e.entity_id, pct: Math.round(parseFloat(e.state)), ...this._device(e.entity_id) }));
       const low = rows.filter((r) => r.pct <= BAT_LOW);
-      root.querySelector('.hd b').textContent = this._config.name || T('battery.title', 'Batteries');
-      root.querySelector('.hd span').textContent = !rows.length ? T('battery.none_found', 'No battery sensors found')
+      if (this._room == null) root.querySelector('.hd b').textContent = this._config.name || T('battery.title', 'Batteries');
+      if (this._room == null) root.querySelector('.hd span').textContent = !rows.length ? T('battery.none_found', 'No battery sensors found')
         : low.length ? T('battery.n_low', '{n} low', { n: low.length }) : T('battery.all_healthy', 'All healthy');
       const row = (r) => `<button type="button" class="li" data-id="${esc(r.id)}"><span class="ic" style="background:rgb(${batHue(r.icon)})">${ICO(r.icon, '#fff')}</span>`
         + `<span class="tx"><b>${esc(r.name)}</b>${r.sub ? `<small${r.chg ? ' class="chg"' : ''}>${esc(r.sub)}</small>` : ''}</span>`
-        + (() => { const bi = window.hemmaBatteryInfo && window.hemmaBatteryInfo(this._hass.states, r.id), chg = bi && bi.charging;
-          return `<span class="v bsv${r.pct <= BAT_LOW ? ' low' : chg ? ' chg' : ''}">${esc(r.pct + '%')}${window.hemmaBatteryGlyph ? window.hemmaBatteryGlyph(r.pct, chg) : ''}</span></button>`; })();
-      const html = rows.length ? `<div class="list">${rows.map(row).join('')}</div>` : '';
-      if (body._html !== html) { body._html = html; body.innerHTML = html; }
+        + (() => { const bi = window.hemmaBatteryInfo && window.hemmaBatteryInfo(this._hass.states, r.id), chg = !!(r.chg || (bi && bi.charging));
+          return `<span class="v bsv${chg ? ' chg' : r.pct <= BAT_LOW ? ' low' : ''}">${esc(r.pct + '%')}${window.hemmaBatteryGlyph ? window.hemmaBatteryGlyph(r.pct, chg) : ''}</span></button>`; })();
+      const NONE = T('battery.no_room', 'No Room'), roomOf = (r) => r.area || NONE;
+      const rooms = [...new Set(rows.map(roomOf))].sort((a, b) => (a === NONE) - (b === NONE) || a.localeCompare(b));
+      const grouped = rows.length > 5 && rooms.length > 1;
+      if (this._room != null && (!grouped || !rooms.includes(this._room))) this._room = null;
+      const back = root.querySelector('.bback');
+      back.hidden = this._room == null;
+      if (!back.hidden) requestAnimationFrame(() => { const hd = root.querySelector('.hd'); back.style.top = Math.round(hd.offsetTop + hd.offsetHeight / 2 - 22) + 'px'; });
+      let html;
+      if (this._room != null) {
+        const mine = rows.filter((r) => roomOf(r) === this._room);
+        root.querySelector('.hd b').textContent = this._room;
+        root.querySelector('.hd span').textContent = mine.length === 1 ? T('battery.one_battery', '1 battery') : T('battery.n_batteries', '{n} batteries', { n: mine.length });
+        html = `<div class="list">${mine.map((r) => row(Object.assign({}, r, { sub: r.chg ? r.sub : '' }))).join('')}</div>`;
+      } else if (grouped) {
+        const glyph = (k) => (/living|lounge|family/i.test(k) ? 'living-room' : /bed/i.test(k) ? 'bedroom' : /kitchen/i.test(k) ? 'kitchen' : /dining/i.test(k) ? 'dining' : 'home');
+        const roomRow = (k) => {
+          const mine = rows.filter((r) => roomOf(r) === k), lo = Math.min(...mine.map((r) => r.pct));
+          const sub = (mine.length === 1 ? T('battery.one_battery', '1 battery') : T('battery.n_batteries', '{n} batteries', { n: mine.length })) + ' · ' + T('battery.lowest_n', 'lowest {n}', { n: lo + '%' });
+          return `<button type="button" class="li" data-room="${esc(k)}"><span class="ic" style="background:rgb(142,142,147)"><i style="--i:url('${escU(iconUrl(glyph(k)))}')"></i></span>`
+            + `<span class="tx"><b>${esc(k)}</b><small${lo <= BAT_LOW ? ' class="lowt"' : ''}>${esc(sub)}</small></span>${CHEV_SVG}</button>`;
+        };
+        html = `<div class="bgt">${esc(T('battery.lowest', 'Lowest'))}</div><div class="list">${rows.slice(0, 3).map(row).join('')}</div>`
+          + `<div class="bgt">${esc(T('battery.by_room', 'By Room'))}</div><div class="list">${rooms.map(roomRow).join('')}</div>`;
+      } else html = rows.length ? `<div class="list">${rows.map(row).join('')}</div>` : '';
+      swapHTML(body, html);
       // Late icons are swapped in place: rebuilding the rows mid-morph replaces the row the tile is flying into.
       needMdi(rows.map((r) => r.icon), () => body.querySelectorAll('.li').forEach((li) => {
         const r = rows.find((x) => x.id === li.dataset.id), i = li.querySelector('.ic i');
@@ -2037,6 +2204,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
         }
         if (t.dataset.id) moreInfo(this, t.dataset.id);
       };
+      if (!this._rxH) { this._rxH = () => { if (this.isConnected) this._paint(); }; window.addEventListener('hemma-restart-owed', this._rxH); }
       this._paint();
     }
     // Rows change in place as installs move along: a finished one closes up, a moved one slides, and none flash by being rebuilt.
@@ -2100,10 +2268,12 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       const ids = Object.keys(S).filter((id) => id.startsWith('update.') && S[id].state !== 'unavailable' && S[id].state !== 'unknown')
         .sort((a, b) => rank(a) - rank(b) || nameOf(S[a]).localeCompare(nameOf(S[b])));
       const owed = (e) => e.state === 'off' && /restart/i.test(String(e.attributes.release_summary || '')) && e.attributes.installed_version === e.attributes.latest_version;
-      const pending = ids.filter((id) => S[id].state === 'on'), restart = ids.filter((id) => owed(S[id]));
+      const pending = ids.filter((id) => S[id].state === 'on'), restart = ids.filter((id) => owed(S[id])), extra = [];
+      const lc = (v) => String(v || '').toLowerCase().replace(/\s+(update|firmware)$/, '').trim();
+      (window.hemmaRestartOwed ? window.hemmaRestartOwed() : []).forEach((x) => { const id = ids.find((i) => lc(S[i].attributes.friendly_name) === lc(x.name) || lc(nameOf(S[i])) === lc(x.name)); if (id) { if (!restart.includes(id) && !pending.includes(id)) restart.push(id); } else if (!extra.includes(x.name)) extra.push(x.name); });
       root.querySelector('.hd b').textContent = this._config.name || T('updates.title', 'Software Updates');
       root.querySelector('.hd span').textContent = pending.length ? (pending.length === 1 ? T('updates.one', '1 Update') : T('updates.n', '{n} Updates', { n: pending.length }))
-        : restart.length ? T('updates.restart_required', 'Restart required') : T('updates.up_to_date', 'Up to date');
+        : restart.length || extra.length ? T('updates.restart_required', 'Restart required') : T('updates.up_to_date', 'Up to date');
       const logo = (e) => {
         let pic = e.attributes.entity_picture || null;
         if (pic && pic.startsWith('/api/brands/')) { const p = pic.split('/'); pic = 'https://brands.home-assistant.io/' + p[p.length - 2] + '/' + p[p.length - 1]; }
@@ -2115,12 +2285,13 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       let html = '', foot = '';
       const ready = pending.filter((id) => !S[id].attributes.in_progress);
       let lbl = '', rows = [];
-      if (pending.length || restart.length) {
+      if (pending.length || restart.length || extra.length) {
         lbl = (ready.length > 1 ? `<div class="lbl all"><span>${esc(T('updates.available', 'Available Updates'))}</span><button type="button" data-all="${esc(ready.join(','))}">${esc(T('updates.update_all', 'Update All'))}</button></div>` : '');
         rows = pending.map((id) => { const a = S[id].attributes;
             return [id, row(id, a.latest_version || '',
               a.in_progress ? `<span class="pillb busy">${esc(T('updates.updating', 'Updating'))}…</span>` : `<button type="button" class="pillb" data-install="${esc(id)}">${esc(T('updates.update', 'Update'))}</button>`)]; })
-          .concat(restart.map((id) => [id, row(id, T('updates.restart_required', 'Restart required'), `<button type="button" class="pillb warn" data-restart="1">${esc(T('updates.restart', 'Restart'))}</button>`)]));
+          .concat(restart.map((id) => [id, row(id, T('updates.restart_required', 'Restart required'), `<button type="button" class="pillb warn" data-restart="1">${esc(T('updates.restart', 'Restart'))}</button>`)]))
+          .concat(extra.map((nm) => ['restart:' + nm, `<div class="li upd"><span class="ic">${ICX(XI.box)}</span><span class="tx"><b>${esc(nm)}</b><small>${esc(T('updates.restart_required', 'Restart required'))}</small></span><button type="button" class="pillb warn" data-restart="1">${esc(T('updates.restart', 'Restart'))}</button></div>`]));
         html += lbl + `<div class="list">` + rows.map((r) => r[1]).join('') + `</div>`;
         foot = (ready.length > 1 ? `<button type="button" class="lpill upill${document.documentElement.classList.contains('hemma-hv') ? ' hv' : ''}" data-all="${esc(ready.join(','))}">${esc(T('updates.update_all', 'Update All'))}</button>` : '');
       } else {
@@ -2388,7 +2559,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
         return `<button type="button" class="pt${warn ? ' bad' : ''}" data-id="${esc(eid)}"><span class="top">${ic}<span>${esc(NAME[type] || label(eid))}</span></span>`
           + `<strong>${val == null ? '—' : esc(fmt(val))}${val != null && unit ? `<em>${esc(unit)}</em>` : ''}</strong>${bar(type, val)}<span class="w${warn ? ' bad' : w2 ? ' good' : ''}">${esc(w2)}</span><span class="car"></span></button>`;
       }).join('') : `<div class="empty">${esc(T('plant.none_configured', 'No plant sensors configured'))}</div>`;
-      if (grid._html !== html) { grid._html = html; grid.innerHTML = html; }
+      swapHTML(grid, html);
       this._paintAI();
     }
     _paintAI() {
@@ -2429,9 +2600,9 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
           + `<p>${esc(r.summary)}</p><div class="pcols">${list(r.points, 'pts', T('plant.ai_points', 'Observations'))}${list(r.tips, 'tips', T('plant.ai_tips', 'Care tips'))}</div>`
           + `<button type="button" class="pillb again" data-check="1">${esc(T('plant.ai_again', 'Check Again'))}</button>`;
       } else html = row(T('plant.ai_idle', "Checks the last 7 days of readings against this plant's needs."), btn(T('plant.ai_check', 'Check Now')));
-      if (box._html !== html) { box._html = html; box.innerHTML = html; }
+      swapHTML(box, html);
       box.className = 'pai' + (cls ? ' res ' + cls : '');
-      if (det._html !== dhtml) { det._html = dhtml; det.innerHTML = dhtml; }
+      swapHTML(det, dhtml);
       det.className = 'pdet' + (cls ? ' ' + cls : '') + (this._aiShown || this._aiClosing ? ' fly' : '');
       this._aiSync(!!this._aiOpen);
     }
@@ -2844,7 +3015,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     .person button.pr { transition: background-color .18s ease; }
     .person .pr + .pr::before { transition: opacity .18s ease; }
     /* As the other popups' rows: the row darkens and its dividers step aside. */
-    @media (hover: hover) { .person button.pr:hover { background: rgba(var(--hv-pd, 0,0,0),0.14); } .person button.pr:hover::before, .person button.pr:hover + .pr::before { opacity: 0; } }
+    @media (hover: hover) { .person button.pr:hover { background: color-mix(in srgb, var(--hv-hov-bg, #000) calc(var(--hv-hov-op, 0.14) * 100%), transparent); } .person button.pr:hover::before, .person button.pr:hover + .pr::before { opacity: 0; } }
     .person .pr span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .person .pr em { font-style: normal; font-weight: 600; color: rgba(var(--hv-pk, 255,255,255),0.82); white-space: nowrap; font-variant-numeric: tabular-nums; display: flex; align-items: center; gap: 7px; }
     .person .pr em svg { display: block; flex: none; } .person .pr em.low { color: #FF453A; } .person .pr em.chg { color: var(--hv-batt-chg-ink, #30D158); }
@@ -2920,6 +3091,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       if (gps && !this._map && !this._mapBusy) {
         this._mapBusy = true;
         (async () => {
+          if (window.hemmaLovelaceLoad) window.hemmaLovelaceLoad();
           for (let i = 0; i < 100 && !window.loadCardHelpers; i++) await new Promise((r) => setTimeout(r, 50));
           let helpers = null;
           try { helpers = window.loadCardHelpers ? await window.loadCardHelpers() : null; } catch (_) {}
@@ -2956,7 +3128,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       if (!gps && s !== 'home') rows.push([T('presence.location', 'Location'), T('presence.not_shared', 'Not shared')]);
       const html = rows.map(([l, v, g, c, id]) => `<${id ? `button type="button" data-id="${esc(id)}"` : 'div'} class="pr"><span>${esc(l)}</span><em${c ? ` class="${c}"` : ''}>${esc(v)}${g || ''}</em></${id ? 'button' : 'div'}>`).join('');
       const det = root.querySelector('.pdet');
-      if (det._html !== html) { det._html = html; det.innerHTML = html; det.querySelectorAll('button.pr').forEach((b) => { b.onclick = () => moreInfo(this, b.dataset.id); }); }
+      if (swapHTML(det, html)) { det.querySelectorAll('button.pr').forEach((b) => { b.onclick = () => moreInfo(this, b.dataset.id); }); }
     }
   }
   if (!customElements.get('hemma-person-panel')) customElements.define('hemma-person-panel', HemmaPersonPanel);
@@ -3093,7 +3265,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       d.style.visibility = vis;
       return box;
     }
-    _range() { const a = this._st().attributes; return [Number(a.min_temp) || 45, Number(a.max_temp) || 95, Number(a.target_temp_step) || 0.5]; }
+    _range() { const a = this._st().attributes; return [Number(a.min_temp) || 45, Number(a.max_temp) || 95, Number(this._config.temp_step) || Number(a.target_temp_step) || 0.5]; }
     _attr(k, v) { return attrName(this._hass, this._st(), k, v); }
     _modeName(m) { return this._hass.formatEntityState ? this._hass.formatEntityState({ ...this._st(), state: m }) : m; }
     _build() {
@@ -3241,7 +3413,9 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       try {
         const h = CAMS.hassNow();
         const who = h && Object.keys(h.states).filter((k) => k.startsWith('person.') && h.states[k].attributes.latitude != null);
-        if (!who || !who.length || !window.loadCardHelpers) return;
+        if (!who || !who.length) return;
+        if (!window.loadCardHelpers && window.hemmaLovelaceLoad) await window.hemmaLovelaceLoad();
+        if (!window.loadCardHelpers) return;
         const helpers = await window.loadCardHelpers();
         const box = document.createElement('div');
         box.style.cssText = 'position:fixed;left:-2000px;top:0;width:400px;height:240px;pointer-events:none;visibility:hidden;';
@@ -3260,8 +3434,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     .one { position: relative; flex: 1; max-height: calc(100svh - 64px); }
     @media (min-width: 769px) {
       .one { max-height: var(--hemma-panel-h, calc(100svh - 64px)); }
-      .one .w:has(> .plot) { flex: 1 0 auto; grid-template-rows: minmax(96px, 1fr) auto; }
-      .one .plot, .one svg.chart { height: 100%; }
+      .one .plot { height: 110px; }
     }
     @media (min-width: 769px) and (pointer: coarse) {
       .one > .h:first-child { margin-top: 40px; }
@@ -3271,7 +3444,20 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     }
     @media (max-width: 768px) { .one { padding-top: 32px; padding-bottom: calc(18px + var(--hemma-sab, env(safe-area-inset-bottom, 0px))); } }
     .two { position: absolute; inset: 0; }
-    .plot { min-height: 96px; }
+    .plot { min-height: 110px; }
+    .ftiles { flex: none; display: grid; gap: 10px; }
+    .ftiles.c2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ftiles.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .w.ftile { gap: 3px; align-content: start; padding: 13px 14px 14px; }
+    .w.fcard { gap: 10px; }
+    .flg { display: flex; flex-wrap: wrap; gap: 6px; font-size: 13px; font-weight: 600; color: rgba(var(--hv-pk, 255,255,255),0.85); }
+    .flg span { display: inline-flex; align-items: center; height: 28px; padding: 0 12px 0 10px; border-radius: 14px; background: rgba(var(--hv-pk, 255,255,255),0.1); white-space: nowrap; }
+    .flg span[data-s] { cursor: pointer; -webkit-tap-highlight-color: transparent; transition: opacity .2s ease; }
+    .flg span.dim { opacity: .4; }
+    .flg i { display: inline-block; flex: none; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+    .fcard .seg { justify-self: start; align-self: start; margin: 0; }
+    .plot .lyr { position: absolute; inset: 0; }
+    .plot .lyr svg.chart { height: 100%; }
     .page { transition: transform .38s cubic-bezier(0.2, 0.9, 0.25, 1), opacity .26s ease; box-sizing: border-box;
       padding: 24px 18px 18px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
     .page::-webkit-scrollbar { display: none; }
@@ -3281,6 +3467,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     .h { text-align: center; display: grid; gap: 4px; flex: none; margin-top: 20px; }
     /* Beside the title, not above it, so the second page's header sits where the first page's does. */
     .page.two > .back { position: absolute; left: 14px; top: 36px; z-index: 2; }
+    .page.two > .h { min-height: 50px; align-content: start; }
     .h b { font-size: 22px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.15; }
     .h span { font-size: 15px; font-weight: 600; color: rgba(var(--hv-pk2, 235,235,245),0.75); font-variant-numeric: tabular-nums; }
     @media (max-width: 768px) { .h b { font-size: 28px; } .h span { font-size: 17px; } }
@@ -3301,13 +3488,13 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     .plot.on .scrub { opacity: 1; }
     .scrub .ln { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(var(--hv-pk, 255,255,255),0.5); }
     .scrub .dt { position: absolute; width: 9px; height: 9px; border-radius: 50%; margin: -4.5px 0 0 -4.5px; background: #fff; box-shadow: 0 0 0 2px var(--accent); }
-    .scrub .tip { position: absolute; top: -6px; transform: translate(-50%, -100%); white-space: nowrap; font-size: 12px; font-weight: 600; padding: 4px 8px; border-radius: 8px; background: rgba(var(--hv-pd, 0,0,0),0.55); font-variant-numeric: tabular-nums; }
+    .scrub .tip { position: absolute; top: -6px; transform: translate(-50%, -100%); white-space: nowrap; font-size: 12px; font-weight: 600; padding: 4px 8px; border-radius: 8px; background: rgba(var(--hv-pd, 0,0,0),0.88); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); box-shadow: 0 4px 14px rgba(0,0,0,0.22); z-index: 3; font-variant-numeric: tabular-nums; }
     .scrub .tip small { font-weight: 500; color: rgba(var(--hv-pk, 255,255,255),0.7); margin-left: 4px; }
     .wt { font-size: 12.5px; font-weight: 600; color: rgba(var(--hv-pk, 255,255,255),0.62); display: flex; justify-content: space-between; gap: 8px; font-variant-numeric: tabular-nums; }
     .wv { font-size: 22px; font-weight: 700; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .wv small { font-size: 13px; font-weight: 600; color: rgba(var(--hv-pk, 255,255,255),0.62); margin-left: 3px; }
     .g2 { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    svg.chart { display: block; width: 100%; height: 96px; }
+    svg.chart { display: block; width: 100%; height: 110px; }
     .empty { height: 96px; display: grid; place-items: center; font-size: 13px; color: rgba(var(--hv-pk, 255,255,255),0.5); }
     .list { flex: none; background: rgba(var(--hv-pd, 0,0,0),0.2); border-radius: 16px; overflow: hidden; }
     .li { display: flex; align-items: center; gap: 12px; padding: 10px 16px; min-height: 56px; position: relative; font-size: 15px; width: 100%; box-sizing: border-box;
@@ -3326,7 +3513,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       ${GLASS_FILL}
       box-shadow: var(--hv-btn-sh, -1px 0 0 -0.4px rgba(0,0,0,0.28), 1px 0 0 -0.4px rgba(0,0,0,0.28)); }
     .back svg { width: 11px; height: 18px; display: block; transform: translateX(-1px); }
-    @media (hover: hover) { button.li:hover, .seg button:not([aria-pressed="true"]):hover { background: rgba(var(--hv-pd, 0,0,0),0.14); } .back:hover { filter: brightness(1.12); }
+    @media (hover: hover) { button.li:hover { background: color-mix(in srgb, var(--hv-hov-bg, #000) calc(var(--hv-hov-op, 0.14) * 100%), transparent); } .back:hover { filter: brightness(1.12); }
       button.li:hover::before, button.li:hover + .li::before { opacity: 0; } }
     button:focus-visible { outline: 2px solid rgba(var(--hv-pk, 255,255,255),0.7); outline-offset: -2px; }
     :host { --sab: 0px; --hemma-pop-tile-r: 26px; }
@@ -3347,17 +3534,14 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     if (!th) { th = document.createElement('i'); th.className = 'sth'; seg.prepend(th); }
     const on = seg.querySelector('button[aria-pressed="true"]');
     if (!on || !on.offsetWidth) return;
-    const toX = on.offsetLeft - 3, toW = on.offsetWidth, fromX = th._x, fromW = th._w;
+    const toX = on.offsetLeft - 3, toW = on.offsetWidth;
+    let fromX = th._x, fromW = th._w;
+    if (th.getAnimations().length) { const tr = th.getBoundingClientRect(), sr = seg.getBoundingClientRect(); fromX = tr.left - sr.left - 3; fromW = tr.width; th.getAnimations().forEach((x) => x.cancel()); }
     th.style.transform = `translateX(${toX}px)`;
     th.style.width = toW + 'px';
     th._x = toX; th._w = toW;
     if (!animate || !fromW || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const stretch = 1 + Math.min(0.06, Math.abs(toX - fromX) / 2200);
-    th.animate([
-      { transform: `translateX(${fromX}px) scaleX(1) scaleY(1)`, width: fromW + 'px' },
-      { transform: `translateX(${(fromX + toX) / 2}px) scaleX(${stretch.toFixed(3)}) scaleY(.98)`, width: Math.round((fromW + toW) / 2) + 'px', offset: 0.5 },
-      { transform: `translateX(${toX}px) scaleX(1) scaleY(1)`, width: toW + 'px' },
-    ], { duration: 260, easing: 'cubic-bezier(.25,.8,.25,1)' });
+th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { transform: `translateX(${toX}px)`, width: toW + 'px' }], { duration: 340, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' });
   };
   const BACK_SVG = '<svg viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10.4 1.6 1.8 10l8.6 8.4"/></svg>';
   const num = (st) => { const n = st ? parseFloat(st.state) : NaN; return Number.isFinite(n) ? n : null; };
@@ -3385,13 +3569,13 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     plot.appendChild(layer);
     const ln = layer.querySelector('.ln'), dt = layer.querySelector('.dt'), tip = layer.querySelector('.tip');
     const move = (ev) => {
-      const r = plot.getBoundingClientRect();
+      const r = plot.getBoundingClientRect(), W = plot.clientWidth || r.width, PH = plot.clientHeight || r.height;
       const f = Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width));
       const i = Math.round(f * (series.length - 1)), p = series[i];
-      const x = (i / (series.length - 1)) * (r.width * 294 / 300);
-      const y = (H - pad - ((p.v - min) / (max - min || 1)) * (H - pad * 2)) / H * r.height;
+      const x = (i / (series.length - 1)) * (W * 294 / 300);
+      const y = (H - pad - ((p.v - min) / (max - min || 1)) * (H - pad * 2)) / H * PH;
       ln.style.left = x + 'px'; dt.style.left = x + 'px'; dt.style.top = y + 'px';
-      tip.style.left = Math.max(44, Math.min(r.width - 44, x)) + 'px';
+      tip.style.left = Math.max(44, Math.min(W - 44, x)) + 'px';
       tip.innerHTML = `${esc(fmtV(p.v))}<small>${esc(fmtT(p.t))}</small>`;
       plot.classList.add('on');
     };
@@ -3457,14 +3641,13 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       const root = this.shadowRoot;
       root.innerHTML = `<style>${WIDGET_CSS}${SLAB_CSS}</style><div class="wrap"><div class="page one">`
         + `<div class="h"><b>${esc(this._config.name || T('filter.energy', 'Energy'))}</b><span class="tier"></span></div>`
-        + `<div class="slab"><div class="big"></div><div class="cap">${esc(T('energy.current_draw', 'In use'))}</div>`
-        + `<div class="seg" role="group">${[['day', T('energy.today', 'Today')], ['week', T('energy.week', 'Week')], ['month', T('energy.month', 'Month')]]
+        + `<div class="slab"><div class="ftiles c3"><button type="button" class="w ftile pw"><div class="wt">${esc(T('energy.current_draw', 'In use'))}</div><div class="wv pwv"></div></button><button type="button" class="w ftile a"></button><button type="button" class="w ftile b"></button></div>`
+        + `<div class="w fcard"><div class="seg" role="group">${[['day', T('energy.today', 'Today')], ['week', T('energy.week', 'Week')], ['month', T('energy.month', 'Month')]]
           .map(([k, l]) => `<button type="button" data-r="${k}" aria-pressed="${k === this._range}">${esc(l)}</button>`).join('')}</div>`
-        + `<div class="w"><div class="plot"></div><div class="wt axis"></div></div>`
-        + `<div class="g2"><button type="button" class="w a"></button><button type="button" class="w b"></button></div>`
-        + `<div class="list"><button type="button" class="li plain top"><span class="n"><b>${esc(T('energy.top_devices', 'Usage by Device'))}</b></span><span class="v cnt"></span>${CHEV_SVG}</button></div></div>`
+        + `<div class="plot"></div><div class="wt axis"></div></div>`
+        + `<div class="list"><button type="button" class="li top" style="--c:var(--hemma-color-green, #30D158)"><span class="ic"><i style="--i:url('${escU(iconUrl('plug'))}')"></i></span><span class="n"><b>${esc(T('energy.top_devices', 'Usage by Device'))}</b></span><span class="v cnt"></span>${CHEV_SVG}</button></div></div>`
         + `</div><div class="page two"><button type="button" class="back" aria-label="${esc(T('ui.back', 'Back'))}">${BACK_SVG}</button>`
-        + `<div class="h"><b>${esc(T('energy.top_devices', 'Usage by Device'))}</b><span class="tot"></span></div><div class="list devs"></div></div></div>`;
+        + `<div class="h"><b>${esc(T('energy.top_devices', 'Usage by Device'))}</b><span class="tot"></span></div><div class="slab"><div class="list devs"></div></div></div></div>`;
       const seg = root.querySelector('.seg');
       requestAnimationFrame(() => segSlide(seg, false));
       root.querySelectorAll('.seg button').forEach((b) => { b.onclick = () => {
@@ -3476,13 +3659,12 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       }; });
       const wrap = root.querySelector('.wrap');
       root.querySelector('.top').onclick = () => { this._devices(); wrap.classList.add('deep'); this.dispatchEvent(new CustomEvent('hemma-deep', { detail: true, bubbles: true, composed: true })); };
-      root.querySelector('.back').onclick = () => wrap.classList.remove('deep'); this.dispatchEvent(new CustomEvent('hemma-deep', { detail: false, bubbles: true, composed: true }));
+      root.querySelector('.back').onclick = () => { wrap.classList.remove('deep'); this.dispatchEvent(new CustomEvent('hemma-deep', { detail: false, bubbles: true, composed: true })); };
       const info = (id) => id && this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: id }, bubbles: true, composed: true }));
       const cc = this._config;
       root.querySelector('.w.a').onclick = () => info(cc.entity_usage_today || cc.entity_cost_today);
       root.querySelector('.w.b').onclick = () => info(cc.entity_cost_month || cc.entity_usage_month);
-      root.querySelector('.big').onclick = () => info(cc.entity_power);
-      root.querySelector('.big').style.cursor = 'pointer';
+      root.querySelector('.pw').onclick = () => info(cc.entity_power);
       if (!(this._config.power_entities || []).length) root.querySelector('.list').style.display = 'none';
       this._paint();
       this._load();
@@ -3518,7 +3700,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     }
     _paint() {
       const c = this._config, S = this._hass.states, root = this.shadowRoot;
-      const big = root.querySelector('.big');
+      const big = root.querySelector('.pwv');
       if (!big) return;
       const w = watts(S[c.entity_power]);
       const [v, u] = powerParts(w);
@@ -3549,18 +3731,19 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     _devices() {
       const c = this._config, S = this._hass.states;
       const total = watts(S[c.entity_power]);
-      const rows = (c.power_entities || []).filter((id) => S[id]).map((id) => ({ id, w: watts(S[id]) || 0 })).filter((r) => r.w > 0).sort((x, y) => y.w - x.w);
+      const dead = (id) => ['unavailable', 'unknown'].includes(S[id].state);
+      const rows = (c.power_entities || []).filter((id) => S[id]).map((id) => ({ id, w: watts(S[id]) || 0, off: dead(id) })).sort((x, y) => (x.off - y.off) || (y.w - x.w));
       const nameOf = (id) => { const nm = (this._hass.entities && this._hass.entities[id] && this._hass.entities[id].name) || S[id].attributes.friendly_name || id; return String(nm).replace(/\s*power$/i, '').trim() || nm; };
       const icons = c.power_icons || {};
       const [tv, tu] = powerParts(total || 0);
       this.shadowRoot.querySelector('.tot').textContent = total ? T('energy.total_in_use', '{w} in use', { w: tv + ' ' + tu }) : '';
-      this.shadowRoot.querySelector('.devs').innerHTML = rows.map((r) => {
-        const [v, u] = powerParts(r.w);
+      swapHTML(this.shadowRoot.querySelector('.devs'), !rows.length ? `<div class="none">${esc(T('energy.no_devices', 'No devices report their power yet.'))}</div>` : rows.map((r) => {
+        const [v, u] = r.off ? [T('energy.no_response', 'No Response'), ''] : powerParts(r.w);
         const share = total ? Math.round((r.w / total) * 100) : null;
         return `<button type="button" class="li" data-id="${esc(r.id)}" style="--c:rgba(var(--hv-pk, 255,255,255),0.1);--k:var(--hv-pi, #fff)"><span class="ic"><i style="--i:url('${escU(iconUrl(icons[r.id] || energyGlyph(nameOf(r.id))))}')"></i></span>`
           + `<span class="n"><b>${esc(nameOf(r.id))}</b>${share != null && r.w > 0 ? `<small>${esc(T('energy.pct_of_draw', '{n}% of total', { n: share }))}</small>` : ''}</span>`
-          + `<span class="v">${esc(v)} ${esc(u)}</span></button>`;
-      }).join('');
+          + `<span class="v">${esc(u ? v + ' ' + u : v)}</span></button>`;
+      }).join(''));
       this.shadowRoot.querySelectorAll('.devs .li').forEach((b) => { b.onclick = () => this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: b.dataset.id }, bubbles: true, composed: true })); });
     }
   }
@@ -3630,7 +3813,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
         + `<div class="h"><b>${esc(T('climate.history_24h', '24-hour history'))}</b></div><div class="charts"></div></div></div>`;
       const wrap = root.querySelector('.wrap');
       root.querySelector('.hist').onclick = () => { this._history(); wrap.classList.add('deep'); this.dispatchEvent(new CustomEvent('hemma-deep', { detail: true, bubbles: true, composed: true })); };
-      root.querySelector('.back').onclick = () => wrap.classList.remove('deep'); this.dispatchEvent(new CustomEvent('hemma-deep', { detail: false, bubbles: true, composed: true }));
+      root.querySelector('.back').onclick = () => { wrap.classList.remove('deep'); this.dispatchEvent(new CustomEvent('hemma-deep', { detail: false, bubbles: true, composed: true })); };
       this._paint();
     }
     _paint() {
@@ -3652,8 +3835,8 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
         kinds.add(k.label);
         tiles.push({ id, label: k.label, value: n >= 100 ? String(Math.round(n)) : String(Math.round(n * 10) / 10), unit: st.attributes.unit_of_measurement || '', tone: toneOf(n, k) });
       });
-      root.querySelector('.tiles').innerHTML = tiles.slice(0, 4).map((x) => `<button type="button" class="w" data-id="${esc(x.id)}">`
-        + `<div class="wt">${esc(x.label)}</div><div class="wv t" style="--tone:${x.tone || '#fff'}">${esc(x.value)}<small>${esc(x.unit)}</small></div></button>`).join('');
+      swapHTML(root.querySelector('.tiles'), tiles.slice(0, 4).map((x) => `<button type="button" class="w" data-id="${esc(x.id)}">`
+        + `<div class="wt">${esc(x.label)}</div><div class="wv t" style="--tone:${x.tone || '#fff'}">${esc(x.value)}<small>${esc(x.unit)}</small></div></button>`).join(''));
       root.querySelectorAll('.tiles .w').forEach((b) => { b.onclick = () => this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: b.dataset.id }, bubbles: true, composed: true })); });
       root.querySelector('.list').style.display = this._ids().length ? '' : 'none';
     }
@@ -3896,7 +4079,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       });
       const html = groups.map((g) => `${g.name ? `<div class="rm">${esc(g.name)}</div>` : ''}<div class="tl">${g.items.map(([id, ctrl]) => this._tile(id, ctrl)).join('')}</div>`).join('');
       const secs = root.querySelector('.secs');
-      if (secs._html !== html) { secs._html = html; secs.innerHTML = html; }
+      swapHTML(secs, html);
     }
   }
   if (!customElements.get('hemma-sensor-panel')) customElements.define('hemma-sensor-panel', HemmaSensorPanel);
@@ -3945,37 +4128,45 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
         .acts .li.armed .ok { transform: none; }
         @media (hover: hover) { .acts .ok:hover { background: #FF6961; } }
         @media (max-width: 768px) {
-          .slab .acts { margin-left: -20px; margin-right: -20px; }
-          .slab:has(> .acts:last-child) { padding-bottom: 0; }
-          .slab > .acts:last-child { margin-bottom: 0; }
-          .slab .acts .li { padding-left: 20px; padding-right: 20px; }
+          .slab .acts { margin-left: 0; margin-right: 0; }
+          .slab .acts .li { padding-left: 0; padding-right: 0; }
           .slab .acts .li + .li::before { left: 68px; right: 20px; }
           .slab .stats:not(:empty) + .acts { margin-top: -14px; }
+          .slab .stats:not(:empty) + .nav { margin-top: -14px; }
+          .slab .stats:not(:empty) + .nav .li:first-child::before { content: ""; position: absolute; top: 0; left: 48px; right: 0; height: .5px; background: rgba(var(--hv-pk, 255,255,255),0.12); }
           .slab .stats:not(:empty) + .acts .li:first-child::before { content: ""; position: absolute; top: 0; left: 68px; right: 20px; height: .5px; background: rgba(255,255,255,0.12); }
         }</style>`
         + `<div class="wrap"><div class="page one"><div class="h"><b>${esc(name)}</b><span class="tier"></span></div>`
-        + `<div class="slab"><div class="g2"><button type="button" class="w dl"></button><button type="button" class="w ul"></button></div>`
-        + `<div class="w"><div class="plot"></div><div class="wt axis"></div></div>`
-        + `<div class="list stats"></div><div class="list acts"></div></div></div></div>`;
+        + `<div class="slab"><div class="ftiles c2"><button type="button" class="w ftile dl"></button><button type="button" class="w ftile ul"></button></div>`
+        + `<div class="w fcard"><div class="flg"><span data-s="0"><i style="background:var(--hemma-color-blue, #0088FF)"></i>${esc(T('network.download', 'Download'))}</span><span data-s="1"><i style="background:var(--hemma-color-teal, #00C3D0)"></i>${esc(T('network.upload', 'Upload'))}</span></div><div class="plot"></div><div class="wt axis"></div></div>`
+        + `<div class="list stats"></div><div class="list nav"></div><div class="list acts"></div></div></div>`
+        + `<div class="page two"><button type="button" class="back" aria-label="${esc(T('ui.back', 'Back'))}">${BACK_SVG}</button><div class="h"><b></b><span class="tier"></span></div><div class="slab"><div class="list sp"></div></div></div></div>`;
       const info = (id) => id && this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: id }, bubbles: true, composed: true }));
+      const wrap = root.querySelector('.wrap');
+      const deep = (pg) => { this._pg = pg; wrap.classList.toggle('deep', !!pg); this._navKey = null; this._paint(); this.dispatchEvent(new CustomEvent('hemma-deep', { detail: !!pg, bubbles: true, composed: true })); };
+      root.querySelector('.two .back').onclick = () => deep(null);
+      root.querySelectorAll('.one .flg [data-s]').forEach((b) => { b.onclick = (ev) => { ev.stopPropagation(); const i = +b.dataset.s; this._solo = this._solo === i ? null : i; root.querySelectorAll('.one .flg [data-s]').forEach((x) => x.classList.toggle('dim', this._solo != null && +x.dataset.s !== this._solo)); this._load(); }; });
+      root.querySelector('.one .slab').onclick = (ev) => { const b = ev.composedPath().find((n) => n.dataset && n.dataset.page); if (b) deep(b.dataset.page); };
       root.querySelector('.w.dl').onclick = () => info(c.entity_download);
       root.querySelector('.w.ul').onclick = () => info(c.entity_upload);
       this._paint();
       this._load();
     }
     async _load() {
-      const c = this._config, id = c.entity_download, plot = this.shadowRoot.querySelector('.plot');
+      const c = this._config, id = c.entity_download, up = c.entity_upload, plot = this.shadowRoot.querySelector('.plot');
       if (!id || !this._hass.callWS) return;
-      const start = new Date(Date.now() - 36e5);
+      const start = new Date(Date.now() - 36e5), ids = [id].concat(up && this._hass.states[up] ? [up] : []);
       if (!this._series) {
-        this._series = this._hass.callWS({ type: 'history/history_during_period', start_time: start.toISOString(), entity_ids: [id], minimal_response: true, no_attributes: true })
-          .then((res) => ((res && res[id]) || []).map((p) => ({ t: Math.round(Number(p.lu || p.lc) * 1000), v: parseFloat(p.s) })).filter((p) => Number.isFinite(p.v))).catch(() => []);
+        this._series = this._hass.callWS({ type: 'history/history_during_period', start_time: start.toISOString(), entity_ids: ids, minimal_response: true, no_attributes: true })
+          .then((res) => ids.map((x) => ((res && res[x]) || []).map((p) => ({ t: Math.round(Number(p.lu || p.lc) * 1000), v: parseFloat(p.s) })).filter((p) => Number.isFinite(p.v)))).catch(() => [[]]);
       }
-      const series = await this._series;
-      const svg = chartSvg(series.map((p) => p.v), 'var(--accent)');
-      plot.innerHTML = svg || `<div class="empty">${esc(T('energy.no_history', 'No history yet'))}</div>`;
+      const [series, upS] = await this._series;
+      const so = upS && upS.length > 1 ? this._solo : null, dn = so !== 1, un = so !== 0;
+      const top = Math.max(0.1, ...(dn ? series.map((p) => p.v) : []), ...(un ? (upS || []).map((p) => p.v) : [])) * 1.15;
+      const svg = dn ? chartSvg(series.map((p) => p.v), 'var(--hemma-color-blue, #0088FF)', false, top) : '', svgU = un && upS && upS.length > 1 ? chartSvg(upS.map((p) => p.v), 'var(--hemma-color-teal, #00C3D0)', false, top) : '';
+      plot.innerHTML = svg || svgU ? `${svg ? `<div class="lyr">${svg}</div>` : ''}${svgU ? `<div class="lyr">${svgU}</div>` : ''}` : `<div class="empty">${esc(T('energy.no_history', 'No history yet'))}</div>`;
       const lang = (this._hass.locale && this._hass.locale.language) || undefined;
-      if (svg) scrub(plot, series, (v) => mbpsText(v) + ' Mbit/s', (t) => new Date(t).toLocaleTimeString(lang, { hour: 'numeric', minute: '2-digit' }));
+      if (svg || svgU) scrub(plot, svg ? series : upS, (v) => mbpsText(v) + ' Mbit/s', (t) => new Date(t).toLocaleTimeString(lang, { hour: 'numeric', minute: '2-digit' }));
       this.shadowRoot.querySelector('.axis').innerHTML = `<span>${esc(T('network.hour_ago', '1 hour ago'))}</span><span>${esc(T('energy.now', 'Now'))}</span>`;
     }
     _paint() {
@@ -3993,22 +4184,51 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       const stats = [[c.entity_ping, T('network.ping', 'Ping'), 'network', 'var(--hemma-color-green, #30D158)'], [c.entity_stat_1, T('network.wired_download', 'Wired download'), 'arrow-down', DN],
         [c.entity_stat_2, T('network.wired_upload', 'Wired upload'), 'arrow-up', UP], [c.entity_stat_3, T('network.wifi_download', 'Wi-Fi download'), 'wifi', DN],
         [c.entity_stat_4, T('network.wifi_upload', 'Wi-Fi upload'), 'wifi', UP]].filter(([id]) => id && S[id] && id !== c.entity_upload && id !== c.entity_download);
-      const list = root.querySelector('.stats');
-      list.style.display = stats.length ? '' : 'none';
+      const list = root.querySelector('.stats'), sp = root.querySelector('.two .sp');
+      const ph = true;
+      const ping = stats.filter((x) => x[0] === c.entity_ping), speeds = stats.filter((x) => x[0] !== c.entity_ping);
+      const split = ph && speeds.length > 0;
+      list.style.display = (split ? ping : stats).length ? '' : 'none';
       // Only the rows whose set changed are rebuilt; a value update just rewrites the number, so a hovered row keeps its highlight.
-      const key = stats.map((x) => x[0]).join('|');
+      const key = stats.map((x) => x[0]).join('|') + (split ? '|ph' : '');
       if (list.dataset.key === key) {
-        list.querySelectorAll('.li').forEach((b) => { const st = S[b.dataset.id]; b.querySelector('.v').textContent = this._hass.formatEntityState ? this._hass.formatEntityState(st) : st.state; });
-        this._paintActs();
-        return;
+        root.querySelectorAll('.stats .li[data-id], .sp .li[data-id]').forEach((b) => { const st = S[b.dataset.id]; if (!st) return; b.querySelector('.v').textContent = this._hass.formatEntityState ? this._hass.formatEntityState(st) : st.state; });
+      } else {
+        list.dataset.key = key;
+        const rows = (set) => set.map(([id, label, icon, color]) => {
+          const st = S[id], v = this._hass.formatEntityState ? this._hass.formatEntityState(st) : st.state;
+          return `<button type="button" class="li" data-id="${esc(id)}" style="--c:${color}"><span class="ic"><i style="--i:url('${escU(iconUrl(icon))}')"></i></span><span class="n"><b>${esc(label)}</b></span><span class="v">${esc(v)}</span>${CHEV_SVG}</button>`;
+        }).join('');
+        list.innerHTML = rows(split ? ping : stats);
+        this._navKey = null;
+        sp.innerHTML = split ? rows(speeds) : '';
+        root.querySelectorAll('.stats .li[data-id], .sp .li[data-id]').forEach((b) => { b.onclick = () => this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: b.dataset.id }, bubbles: true, composed: true })); });
       }
-      list.dataset.key = key;
-      list.innerHTML = stats.map(([id, label, icon, color]) => {
-        const st = S[id], v = this._hass.formatEntityState ? this._hass.formatEntityState(st) : st.state;
-        return `<button type="button" class="li" data-id="${esc(id)}" style="--c:${color}"><span class="ic"><i style="--i:url('${escU(iconUrl(icon))}')"></i></span><span class="n"><b>${esc(label)}</b></span><span class="v">${esc(v)}</span>${CHEV_SVG}</button>`;
-      }).join('');
-      list.querySelectorAll('.li').forEach((b) => { b.onclick = () => this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: b.dataset.id }, bubbles: true, composed: true })); });
       this._paintActs();
+      this._paintNav(split, speeds);
+    }
+    _paintNav(split, speeds) {
+      const root = this.shadowRoot, S = this._hass.states, nav = root.querySelector('.list.nav'), acts = root.querySelector('.acts');
+      const A = this._actions(), routerPg = A.length > 0;
+      const home = root.querySelector('.one .slab'), away = root.querySelector('.two .slab');
+      if (acts.parentNode !== (routerPg ? away : home)) (routerPg ? away : home).appendChild(acts);
+      const row = (page, icon, color, name) => `<button type="button" class="li" data-page="${page}" style="--c:${color}"><span class="ic"><i style="--i:url('${escU(icon)}')"></i></span><span class="n"><b>${esc(name)}</b></span>${CHEV_SVG}</button>`;
+      const html = (split ? row('speeds', iconUrl('wifi'), 'var(--hemma-color-blue, #0088FF)', T('network.speeds', 'Speeds')) : '')
+        + (routerPg ? row('router', iconUrl('settings'), 'rgba(142,142,147,1)', T('network.system_settings', 'System Settings')) : '');
+      const stats = root.querySelector('.one .stats'), into = stats && stats.querySelector('.li') ? stats : nav;
+      if (html !== this._navKey || !into.querySelector('[data-page]') === !!html) {
+        this._navKey = html;
+        root.querySelectorAll('.one [data-page]').forEach((n) => n.remove());
+        into.insertAdjacentHTML('beforeend', html);
+        if (into === stats) stats.style.display = '';
+      }
+      nav.style.display = into === nav && html ? '' : 'none';
+      const pg = (this._pg === 'speeds' && split) || (this._pg === 'router' && routerPg) ? this._pg : null;
+      if (this._pg && !pg) { this._pg = null; root.querySelector('.wrap').classList.remove('deep'); }
+      root.querySelector('.two .h b').textContent = pg === 'router' ? T('network.system_settings', 'System Settings') : T('network.speeds', 'Speeds');
+      root.querySelector('.two .tier').textContent = pg === 'router' ? '' : T('network.wired_and_wifi', 'Wired and Wi-Fi');
+      root.querySelector('.two .sp').style.display = pg === 'speeds' ? '' : 'none';
+      if (routerPg) acts.style.display = pg === 'router' ? '' : 'none';
     }
     // A restart asks once: Cancel or the red action, and a confirm nobody answers cancels itself.
     _off(id) { if (id && this._hass.states[id] && this._hass.states[id].state === 'on') Promise.resolve(this._hass.callService('input_boolean', 'turn_off', { entity_id: id })).catch(() => {}); }
@@ -4021,7 +4241,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       if (!acts) return;
       if (!this._cleared) { this._cleared = true; this._clearActs(); }
       const A = this._actions();
-      acts.style.display = A.length ? '' : 'none';
+      acts.style.display = A.length && (this._pg === 'router' || !acts.closest('.two')) ? '' : 'none';
       const nameOf = (a) => a.label || (S[a.id].attributes.friendly_name || a.id);
       const key = A.map(nameOf).join('|') + '|' + (this._busy || '');
       if (key === this._actKey) return;
@@ -4075,6 +4295,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     return f == null ? n : n * f;
   };
   const srvGBText = (v) => (v == null ? '—' : v >= 1000 ? (v >= 1e4 ? Math.round(v / 1000) : (v / 1000).toFixed(1)) + ' TB' : v >= 100 ? Math.round(v) + ' GB' : v >= 1 ? v.toFixed(1) + ' GB' : Math.round(v * 1000) + ' MB');
+  const srvGBShort = (v) => (v != null && v >= 10 && v < 1000 ? Math.round(v) + ' GB' : srvGBText(v));
   const srvPct = (v) => (v == null ? '—' : Math.round(v) + '%');
   const srvUp = (st) => {
     const t = st && Date.parse(st.state);
@@ -4132,6 +4353,11 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
         started: 'array_started', array: 'array_usage', parityValid: 'parity_valid', parityRun: 'parity_check_running', parityPct: 'parity_progress', dockerMem: 'docker_total_memory_bytes' }),
       disks: Object.values(disks).filter((d) => d.key !== 'flash').sort((a, b) => rank(a.key) - rank(b.key) || a.key.localeCompare(b.key, undefined, { numeric: true }))
         .map((d) => ({ ...d, name: label(d.key), ssd: /^cache/.test(d.key) })),
+      net: (() => {
+        const ids = [].concat(...Object.values(g.k || {})), pickIf = (dir) => { const all = ids.filter((id) => new RegExp('_network_([a-z0-9]+)_' + dir + '$').test(id)); return all.find((id) => /_(br0|bond0|eth0)_/.test(id)) || all[0] || null; };
+        const a = pickIf('inbound'), b = pickIf('outbound');
+        return a && b ? { inb: a, out: b } : null;
+      })(),
       containers: (g.k.docker_container || []).slice(),
       restart: Object.fromEntries((g.k.docker_container_restart || []).map((id) => [id.replace(/^.*?container_/, ''), id])),
     };
@@ -4220,7 +4446,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     S = S || hass.states;
     const st = (x) => (x ? S[x] : undefined), is = (x, v) => !!(st(x) && st(x).state === v);
     const pct = (x) => srvPct(num(st(x)));
-    const load = (x) => { const v = num(st(x)); return { text: v == null || v < 10 ? T('server.tile_idle', 'Idle') : v < 70 ? T('server.tile_normal', 'Normal') : T('server.tile_busy', 'Busy'), alert: false }; };
+    const load = (x) => { const v = num(st(x)); return { text: v == null || v < 10 ? T('server.tile_idle', 'Idle') : v < 70 ? T('server.tile_normal', 'Normal') : T('server.tile_busy', 'Busy'), alert: v != null && v >= 70 }; };
     if (m.kind === 'generic') {
       const H = m.host, down = is(H.status, 'off') || is(H.cpu, 'unavailable'), flagged = is(H.problem, 'on'), sick = !!(st(H.health) && !SRV_OK.test(st(H.health).state));
       const badVol = m.volumes.filter((v) => st(v.status) && !SRV_OK.test(st(v.status).state)).length;
@@ -4244,7 +4470,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     if (stopped) return { text: T('server.tile_array_stopped', 'Array Stopped'), alert: true };
     if (bad.length) return { text: T('server.tile_disk_problem', 'Disk Problem'), alert: true };
     if (invalid) return { text: T('server.tile_parity_invalid', 'Parity Invalid'), alert: true };
-    if (running) return { text: T('server.tile_parity_check', 'Parity Check {n}', { n: prog }), alert: false };
+    if (running) return { text: T('server.parity_n', 'Parity {n}', { n: prog }), alert: false };
     return load(h.cpu);
   };
   window.hemmaServer = { model: serverModel, summary: serverSummary };
@@ -4270,12 +4496,13 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     .sec small { font-size: 13px; font-weight: 500; color: rgba(var(--hv-pk, 255,255,255),0.55); text-align: right; }
     .host { gap: 12px; }
     .trio { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 14px; }
-    .ga { min-width: 0; display: grid; gap: 2px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+    .ga { min-width: 0; display: grid; gap: 2px; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
     .ga .wv { font-size: 22px; }
     .gs { font-size: 12px; font-weight: 500; color: rgba(var(--hv-pk, 255,255,255),0.55); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 14px; }
     .bar { height: 6px; border-radius: 3px; background: rgba(var(--hv-pk, 255,255,255),0.14); overflow: hidden; margin: 4px 0 3px; }
     .bar i { display: block; height: 100%; border-radius: 3px; background: var(--b); }
     .n .bar { height: 4px; margin: 7px 0 1px; }
+    .n small span { font-size: inherit !important; }
     .li > .v { min-width: 3.4em; text-align: right; }
     .warn { color: var(--hemma-color-orange, #FF9230) !important; }
     .bad { color: var(--hemma-color-red, #FF4245) !important; }
@@ -4286,7 +4513,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--hemma-color-green, #30D158); }
     .chip.off .dot { background: rgba(142,142,147,1); }
     .chip.off b { color: rgba(var(--hv-pk, 255,255,255),0.5); }
-    .chip.busy { opacity: .55; pointer-events: none; }
+    .chip.busy, .li.busy { opacity: .55; pointer-events: none; }
     .chip.busy .dot { animation: srvbusy 1s ease-in-out infinite alternate; }
     @keyframes srvbusy { to { opacity: .25; } }
     @media (prefers-reduced-motion: reduce) { .chip.busy .dot { animation: none; } }
@@ -4294,9 +4521,8 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     .none { padding: 24px 8px; text-align: center; font-size: 14px; color: rgba(var(--hv-pk, 255,255,255),0.6); }
     @media (max-width: 768px) {
       .slab .host { background: none; padding: 0; }
-      .slab .list.list { background: rgba(var(--hv-pk, 255,255,255),0.07); border-radius: 20px; padding: 2px 14px; }
       .slab .sec { margin: 8px 4px 0; }
-      .slab .chips { display: grid; grid-template-columns: 1fr; gap: 0; background: rgba(var(--hv-pk, 255,255,255),0.07); border-radius: 20px; padding: 0 14px; }
+      .slab .chips { display: grid; grid-template-columns: 1fr; gap: 0; background: var(--hv-slab-group, rgba(var(--hv-pk, 255,255,255),0.07)); border-radius: 20px; padding: 0 14px; }
       .slab .chip { height: 44px; padding: 0; border-radius: 0; background: none; justify-content: flex-start; box-shadow: 0 -0.5px 0 rgba(var(--hv-pk, 255,255,255),0.12); }
       .slab .chip:first-child { box-shadow: none; }
     }`;
@@ -4313,9 +4539,17 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       if (!this._built) {
         this._built = true;
         root.innerHTML = `<style>${WIDGET_CSS}${SLAB_CSS}${CAPS_CSS}${SRV_CSS} :host { --accent: var(--hemma-color-blue, #0088FF); } @media (max-width: 768px) { .wrap:has(.slab) { padding-bottom: 64px; } .slab { max-height: calc(100svh - 280px); } }</style>`
-          + '<div class="wrap"><div class="page one"><div class="h"><b></b><span class="tier"></span></div><div class="slab"></div></div></div>';
+          + '<div class="wrap"><div class="page one"><div class="h"><b></b><span class="tier"></span></div><div class="slab"></div></div>'
+          + `<div class="page two"><button type="button" class="back" aria-label="${esc(T('ui.back', 'Back'))}">${BACK_SVG}</button><div class="h"><b></b><span class="tier"></span></div><div class="slab"></div></div></div>`;
+        const deep = (pg) => { this._pg = pg; this._last = null; this._paint(); root.querySelector('.wrap').classList.toggle('deep', !!pg); this.dispatchEvent(new CustomEvent('hemma-deep', { detail: !!pg, bubbles: true, composed: true })); };
         root.addEventListener('click', (ev) => {
-          const b = ev.composedPath().find((n) => n.dataset && n.dataset.id);
+          const path = ev.composedPath();
+          const sb = path.find((n) => n.dataset && n.dataset.s !== undefined && n.parentElement && n.parentElement.classList.contains('flg'));
+          if (sb) { const i = +sb.dataset.s; this._lvSolo = this._lvSolo === i ? null : i; sb.parentElement.querySelectorAll('[data-s]').forEach((x) => x.classList.toggle('dim', this._lvSolo != null && +x.dataset.s !== this._lvSolo)); return this._liveDraw(); }
+          if (path.some((n) => n.classList && n.classList.contains('back'))) return deep(null);
+          const pg = path.find((n) => n.dataset && n.dataset.page);
+          if (pg) return deep(pg.dataset.page);
+          const b = path.find((n) => n.dataset && n.dataset.id);
           if (!b) return;
           if (b.dataset.ctl) return this._ctl(b);
           this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: b.dataset.id }, bubbles: true, composed: true }));
@@ -4324,12 +4558,18 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       }
       const m = serverModel(h, c.entity, c);
       const out = m ? (m.kind === 'proxmox' ? this._pve(m) : m.kind === 'unraid' ? this._unraid(m) : this._generic(m)) : { title: c.name || '', tier: '', body: `<div class="none">${esc(T('server.not_found', 'No server sensors found for this tile.'))}</div>` };
-      const key = out.title + '|' + out.tier + '|' + out.body;
+      const ph = !!(out.nav && out.nav.length > 0);
+      const pg = ph && this._pg && out.pages && out.pages[this._pg];
+      const body = ph ? out.top + '<div class="list">' + out.nav.join('') + '</div>' : out.body;
+      const key = out.title + '|' + out.tier + '|' + body + '|' + (pg ? this._pg + pg.tier + pg.body : '');
       if (key === this._last) return;
       this._last = key;
-      root.querySelector('.h b').textContent = c.name || out.title;
-      root.querySelector('.tier').textContent = out.tier;
-      root.querySelector('.slab').innerHTML = out.body;
+      const put = (sel, v, html) => { const e = root.querySelector(sel); if (html) return swapHTML(e, v); if (e._sv !== v) { e._sv = v; e.textContent = v; } };
+      put('.one .h b', c.name || out.title);
+      put('.one .tier', out.tier);
+      put('.one .slab', body, 1);
+      if (pg) { put('.two .h b', pg.title); put('.two .tier', pg.tier || ''); put('.two .slab', pg.body, 1); }
+      else if (this._pg && !ph) { this._pg = null; root.querySelector('.wrap').classList.remove('deep'); }
     }
     _kit() {
       const S = this._hass.states, st = (x) => (x ? S[x] : undefined), n = (x) => num(st(x));
@@ -4340,47 +4580,70 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
         const v = n(id);
         if (v == null) return '';
         const t = tone(v, w, b);
-        return `<button type="button" class="ga" data-id="${esc(id)}"><div class="wt">${esc(label)}</div><div class="wv ${t}">${srvPct(v)}</div>${bar(v, t)}<div class="gs">${esc(sub || '')}</div></button>`;
+        return `<button type="button" class="ga w ftile" data-id="${esc(id)}"><div class="wt">${esc(label)}</div><div class="wv ${t}">${srvPct(v)}</div>${bar(v, t)}<div class="gs">${esc(sub || '')}</div></button>`;
       };
       const card = (title, right, gauges) => {
         const g = gauges.filter(Boolean);
-        return g.length ? `<div class="w host">${title || right ? `<div class="wt"><span>${esc(title)}</span><span>${esc(right || '')}</span></div>` : ''}<div class="trio" style="--n:${g.length}">${g.join('')}</div></div>` : '';
+        return g.length ? `${title || right ? `<div class="sec"><span>${esc(title)}</span><small>${esc(right || '')}</small></div>` : ''}<div class="ftiles c${Math.min(3, g.length)}">${g.join('')}</div>` : '';
       };
       const row = (id, icon, color, name, sub, right, extra) => `<button type="button" class="li" data-id="${esc(id || '')}" style="--c:${color}"><span class="ic"><i style="--i:url('${escU(iconUrl('mdi:' + icon))}')"></i></span><span class="n"><b>${esc(name)}</b><small>${sub}</small>${extra || ''}</span>${right}</button>`;
       const sec = (t, r, cls) => `<div class="sec"><span>${esc(t)}</span><small class="${cls || ''}">${esc(r || '')}</small></div>`;
+      const nav = (page, icon, color, name, sub) => `<button type="button" class="li" data-page="${page}" style="--c:${color}"><span class="ic"><i style="--i:url('${escU(iconUrl('mdi:' + icon))}')"></i></span><span class="n"><b>${esc(name)}</b><small>${sub}</small></span>${CHEV_SVG}</button>`;
+      const pct = (v, w, b) => (v == null ? '–' : `<span class="${tone(v, w, b)}">${srvPct(v)}</span>`);
       const deg = (id) => { const v = n(id); return v == null ? null : Math.round(v) + '°'; };
       const word = () => { const s = serverSummary(this._hass, this._config.entity, S, this._config); return s ? s.text : ''; };
       const ran = (on, total) => (on === total ? T('server.all_running', 'All running') : T('server.n_stopped', '{n} stopped', { n: total - on }));
       const hot = (id) => { const v = n(id); if (v == null) return ''; const f = /F/.test(String((st(id).attributes || {}).unit_of_measurement || '')); return (f ? v >= 140 : v >= 60) ? Math.round(v) + '°' : ''; };
-      const left = (used, total) => (used == null || total == null ? '' : T('server.free', '{n} free', { n: srvGBText(Math.max(0, total - used)) }));
-      return { S, st, n, tone, bar, gauge, card, row, sec, deg, word, ran, hot, left };
+      const heat = (id, ssd) => {
+        const v = n(id);
+        if (v == null) return null;
+        const f = /F/.test(String((st(id).attributes || {}).unit_of_measurement || '')), c = f ? (v - 32) * 5 / 9 : v, lim = ssd ? [60, 70] : [45, 55];
+        return { v, txt: Math.round(v) + '°', tone: c >= lim[1] ? 'bad' : c >= lim[0] ? 'warn' : '' };
+      };
+      const left = (used, total) => (used == null || total == null ? '' : T('server.free', '{n} free', { n: srvGBShort(Math.max(0, total - used)) }));
+      return { S, st, n, tone, bar, gauge, card, row, sec, nav, pct, deg, word, ran, hot, heat, left };
     }
     _pve(m) {
       const K = this._kit(), { st, n } = K, N = m.node;
       const online = !(st(N.status) && st(N.status).state === 'off');
       const tier = online ? K.word() : T('server.offline', 'Offline');
+      const nav = [], pages = {};
       let body = K.card('', '', [
-        K.gauge(T('server.cpu', 'CPU'), N.cpu, '', 80, 95),
+        K.gauge(T('server.cpu', 'CPU'), N.cpu, n(N.load) == null ? '' : T('server.load_n', 'Load {n}', { n: n(N.load).toFixed(2) }), 80, 95),
         K.gauge(T('server.memory', 'Memory'), N.mem, K.left(srvGB(st(N.memUsed)), srvGB(st(N.memTotal))), 85, 95),
-        K.gauge(T('server.disk', 'Disk'), N.disk, srvGB(st(N.diskFree)) == null ? '' : T('server.free', '{n} free', { n: srvGBText(srvGB(st(N.diskFree))) }), 80, 90)]);
+        K.gauge(T('server.disk', 'Disk'), N.disk, srvGB(st(N.diskFree)) == null ? '' : T('server.free', '{n} free', { n: srvGBShort(srvGB(st(N.diskFree))) }), 80, 90)]);
+      if (st(N.cpu)) body += this._liveCard({ win: 36e5, min: 5, ago: T('network.hour_ago', '1 hour ago'), series: [{ id: N.cpu, color: 'var(--hemma-color-blue, #0088FF)', k: 1 }],
+        legend: `<span><i style="background:var(--hemma-color-blue, #0088FF)"></i>${esc(T('server.cpu', 'CPU'))}</span>` });
+      const top = body;
       const ha = m.ha, isOn = (g) => !(st(g.status) && st(g.status).state === 'off');
       if (ha) {
-        body += K.card(T('server.ha', 'Home Assistant'), isOn(ha) ? '' : T('server.stopped', 'Stopped'), [
+        const haOn = isOn(ha);
+        nav.push(K.nav('ha', 'home-assistant', 'var(--hemma-color-blue, #0088FF)', T('server.ha', 'Home Assistant'), haOn ? esc(T('server.cpu', 'CPU')) + ' ' + K.pct(n(ha.cpu), 80, 95) + ' · ' + esc(T('server.memory', 'Memory')) + ' ' + K.pct(n(ha.mem), 101, 101) : `<span class="bad">${esc(T('server.stopped', 'Stopped'))}</span>`));
+        pages.ha = { title: T('server.ha', 'Home Assistant'), tier: haOn ? T('server.running', 'Running') : T('server.stopped', 'Stopped'), body: K.card('', '', [
           K.gauge(T('server.cpu', 'CPU'), ha.cpu, '', 80, 95),
-          K.gauge(T('server.memory', 'Memory'), ha.mem, K.left(srvGB(st(ha.memUsed)), srvGB(st(ha.memTotal))), 85, 95),
-          K.gauge(T('server.disk', 'Disk'), ha.disk, srvGB(st(ha.diskFree)) == null ? '' : T('server.free', '{n} free', { n: srvGBText(srvGB(st(ha.diskFree))) }), 80, 90)]);
+          K.gauge(T('server.memory', 'Memory'), ha.mem, K.left(srvGB(st(ha.memUsed)), srvGB(st(ha.memTotal))), 97, 99),
+          K.gauge(T('server.disk', 'Disk'), ha.disk, srvGB(st(ha.diskFree)) == null ? '' : T('server.free', '{n} free', { n: srvGBShort(srvGB(st(ha.diskFree))) }), 80, 90)]) };
+        body += K.card(T('server.ha', 'Home Assistant'), haOn ? '' : T('server.stopped', 'Stopped'), [
+          K.gauge(T('server.cpu', 'CPU'), ha.cpu, '', 80, 95),
+          K.gauge(T('server.memory', 'Memory'), ha.mem, K.left(srvGB(st(ha.memUsed)), srvGB(st(ha.memTotal))), 97, 99),
+          K.gauge(T('server.disk', 'Disk'), ha.disk, srvGB(st(ha.diskFree)) == null ? '' : T('server.free', '{n} free', { n: srvGBShort(srvGB(st(ha.diskFree))) }), 80, 90)]);
       }
       if (m.guests.length) {
         const vms = m.guests.filter((g) => g.vm).length, cts = m.guests.length - vms;
         const head = !vms ? T('server.containers', 'Containers') : !cts ? T('server.vms', 'Virtual machines') : T('server.guests', 'VMs and containers');
-        body += K.sec(head, K.ran(m.guests.filter(isOn).length, m.guests.length));
-        body += '<div class="list">' + m.guests.map((g) => {
-          const on = isOn(g), mt = K.tone(n(g.mem), 85, 95);
+        const gOn = m.guests.filter(isOn).length, gRan = K.ran(gOn, m.guests.length);
+        nav.push(K.nav('guests', vms && !cts ? 'monitor' : 'cube-outline', 'var(--hemma-color-teal, #00C3D0)', head, (gOn < m.guests.length ? `<span class="bad">${esc(gRan)}</span>` : esc(gRan)) + ' · ' + esc(T('server.n_total', '{n} total', { n: m.guests.length }))));
+        body += K.sec(head, gRan);
+        const glist = '<div class="list">' + m.guests.map((g) => {
+          const on = isOn(g), mt = K.tone(n(g.mem), 97, 99);
           const right = on && n(g.mem) != null ? `<span class="v ${mt}">${esc(T('server.ram_short', 'RAM {n}', { n: srvPct(n(g.mem)) }))}</span>` : '';
           const sub = on ? esc(T('server.running', 'Running')) : `<span class="bad">${esc(T('server.stopped', 'Stopped'))}</span>`;
           return K.row(g.status || g.cpu, g.vm ? 'monitor' : 'cube-outline', g.vm ? 'var(--hemma-color-blue, #0088FF)' : 'var(--hemma-color-teal, #00C3D0)', g.name, sub, right);
         }).join('') + '</div>';
+        body += glist;
+        pages.guests = { title: head, tier: gRan, body: glist };
       }
+      const store = body.length;
       const pools = m.storage.filter((p) => n(p.pct) != null);
       if (pools.length) {
         body += K.sec(T('server.storage', 'Storage'));
@@ -4399,7 +4662,14 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
           return K.row(d.health || d.temp, 'expansion-card', 'var(--hemma-color-indigo, #5E5CE6)', d.name + (size ? ' · ' + srvGBText(size) : ''), parts.join(' · '), `<span class="v warn">${esc(K.hot(d.temp))}</span>`);
         }).join('') + '</div>';
       }
-      return { title: m.label, tier, body };
+      if (body.length > store) {
+        const lead = pools[0], worst = pools.reduce((a, p) => Math.max(a, n(p.pct)), 0), sick = m.disks.filter((d) => st(d.health) && st(d.health).state === 'on').length;
+        const sub = sick ? `<span class="bad">${esc(T('server.n_to_check', '{n} to check', { n: sick }))}</span>` : pools.length === 1 ? esc(lead.name) + ' · ' + K.pct(n(lead.pct), 80, 90) + ' ' + esc(T('server.used_word', 'used'))
+          : pools.length ? esc(T('server.n_pools', '{n} pools', { n: pools.length })) + ' · ' + K.pct(worst, 80, 90) + ' ' + esc(T('server.highest', 'highest')) : esc(T('server.n_disks', '{n} disks', { n: m.disks.length }));
+        nav.push(K.nav('storage', 'database', 'var(--hemma-color-indigo, #5E5CE6)', T('server.storage', 'Storage'), sub));
+        pages.storage = { title: T('server.storage', 'Storage'), tier: '', body: ((b, h) => (b.indexOf(h) === 0 ? b.slice(h.length) : b))(body.slice(store), K.sec(T('server.storage', 'Storage'))) };
+      }
+      return { title: m.label, tier, body, top, nav, pages };
     }
     _generic(m) {
       const K = this._kit(), { st, n } = K, H = m.host;
@@ -4416,6 +4686,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
         K.gauge(T('server.cpu', 'CPU'), H.cpu, cpuSub, 80, 95),
         K.gauge(T('server.memory', 'Memory'), H.mem, K.left(memUsed, memTotal), 85, 95),
         lead ? K.gauge(T('server.disk', 'Disk'), lead.pct, volSub(lead, true), 80, 90) : '']);
+      const top = body, nav = [], pages = {}, store = body.length;
       const vols = m.volumes.filter((v) => v !== lead || m.volumes.length > 1).filter((v) => v.name);
       if (vols.length) {
         body += K.sec(T('server.storage', 'Storage'));
@@ -4433,13 +4704,22 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
           return K.row(d.status || d.temp, 'harddisk', 'var(--hemma-color-indigo, #5E5CE6)', d.name, sub, `<span class="v warn">${esc(K.hot(d.temp))}</span>`);
         }).join('') + '</div>';
       }
+      if (body.length > store) {
+        const sick = m.disks.filter((d) => (st(d.status) && !SRV_OK.test(st(d.status).state)) || (st(d.bad) && st(d.bad).state === 'on')).length;
+        const sub = sick ? `<span class="bad">${esc(T('server.n_to_check', '{n} to check', { n: sick }))}</span>` : vols.length ? esc(T('server.n_volumes', '{n} volumes', { n: vols.length })) : esc(T('server.n_disks', '{n} disks', { n: m.disks.length }));
+        nav.push(K.nav('storage', 'database', 'var(--hemma-color-indigo, #5E5CE6)', T('server.storage', 'Storage'), sub));
+        pages.storage = { title: T('server.storage', 'Storage'), tier: '', body: ((b, h) => (b.indexOf(h) === 0 ? b.slice(h.length) : b))(body.slice(store), K.sec(T('server.storage', 'Storage'))) };
+      }
       if (m.apps.length) {
         const cs = m.apps.filter((id) => st(id)).map((id) => ({ id, on: !/^(unavailable|unknown)$/.test(st(id).state), name: srvPretty(String(st(id).attributes.friendly_name || id).replace(/\s*container\s+cpu.*$/i, '').replace(/^.*?\s(?=\S+$)/, '')) }))
           .sort((a, b) => a.name.localeCompare(b.name));
-        body += K.sec(T('server.containers', 'Containers'), K.ran(cs.filter((c) => c.on).length, cs.length));
-        body += '<div class="chips">' + cs.map((c) => `<button type="button" class="chip${c.on ? '' : ' off'}" data-id="${esc(c.id)}"><span class="dot"></span><b>${esc(c.name)}</b></button>`).join('') + '</div>';
+        const on = cs.filter((c) => c.on).length, ran = K.ran(on, cs.length);
+        const chips = '<div class="chips">' + cs.map((c) => `<button type="button" class="chip${c.on ? '' : ' off'}" data-id="${esc(c.id)}"><span class="dot"></span><b>${esc(c.name)}</b></button>`).join('') + '</div>';
+        body += K.sec(T('server.containers', 'Containers'), ran) + chips;
+        nav.push(K.nav('apps', 'cube-outline', 'var(--hemma-color-teal, #00C3D0)', T('server.containers', 'Containers'), (on < cs.length ? `<span class="bad">${esc(ran)}</span>` : esc(ran)) + ' · ' + esc(T('server.n_containers', '{n} containers', { n: cs.length }))));
+        pages.apps = { title: T('server.containers', 'Containers'), tier: ran, body: chips };
       }
-      return { title: m.label || (st(H.cpu) && st(H.cpu).attributes.friendly_name) || '', tier, body };
+      return { title: m.label || (st(H.cpu) && st(H.cpu).attributes.friendly_name) || '', tier, body, top, nav, pages };
     }
     _ctl(chip) {
       const id = chip.dataset.id, h = this._hass, st = h.states[id];
@@ -4461,34 +4741,101 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
         busy(false);
       });
     }
+    _liveCard(spec) {
+      const S = this._hass.states, val = (x) => { const v = parseFloat((S[x.id] || {}).state); return Number.isFinite(v) ? v * (x.k || 1) : null; };
+      const sig = spec.series.map((x) => x.id).join('|');
+      const L = this._lv && this._lv.sig === sig ? this._lv : (this._lv = { sig, spec, pts: spec.series.map(() => []), loaded: false });
+      L.spec = spec;
+      if (!L.loaded) { L.loaded = true; this._liveLoad(L); }
+      spec.series.forEach((x, i) => {
+        const st = S[x.id], v = val(x), t = st ? Date.parse(st.last_updated) : NaN, arr = L.pts[i];
+        if (v != null && Number.isFinite(t) && (!arr.length || t > arr[arr.length - 1].t)) arr.push({ t, v });
+      });
+      if (!this._lvTimer) this._lvTimer = setInterval(() => this._liveDraw(), 1000);
+      requestAnimationFrame(() => this._liveDraw());
+      let k = 0;
+      const legend = spec.series.length > 1 ? spec.legend.replace(/<span>/g, () => { const i = k++; return `<span data-s="${i}"${this._lvSolo != null && this._lvSolo !== i ? ' class="dim"' : ''}>`; }) : spec.legend;
+      return `<div class="w fcard"><div class="flg">${legend}</div><div class="plot live"></div><div class="wt axis"><span>${esc(spec.ago)}</span><span>${esc(T('energy.now', 'Now'))}</span></div></div>`;
+    }
+    async _liveLoad(L) {
+      const h = this._hass;
+      if (!h || !h.callWS) return;
+      const sp = L.spec, start = Date.now() - sp.win - 6e4;
+      const res = await h.callWS({ type: 'history/history_during_period', start_time: new Date(start).toISOString(), entity_ids: sp.series.map((x) => x.id), minimal_response: true, no_attributes: true }).catch(() => null);
+      if (!res) return;
+      sp.series.forEach((x, i) => {
+        const old = (res[x.id] || []).map((p) => ({ t: Math.round(Number(p.lu || p.lc) * 1000), v: parseFloat(p.s) * (x.k || 1) })).filter((p) => Number.isFinite(p.v) && Number.isFinite(p.t));
+        const first = L.pts[i].length ? L.pts[i][0].t : Infinity;
+        L.pts[i] = old.filter((p) => p.t < first).concat(L.pts[i]);
+      });
+      this._liveDraw();
+    }
+    _liveDraw() {
+      const el = this.shadowRoot && this.shadowRoot.querySelector('.plot.live'), L = this._lv;
+      if (!el || !L || !this.isConnected) { if (!this.isConnected && this._lvTimer) { clearInterval(this._lvTimer); this._lvTimer = null; } return; }
+      const sp = L.spec, now = Date.now(), win = sp.win, from = now - win, W = 300, H = 110, pad = 6;
+      const clip = (arr) => { let i = arr.findIndex((p) => p.t >= from); if (i < 0) i = arr.length; const pts = (i > 0 ? [{ t: from, v: arr[i - 1].v }] : []).concat(arr.slice(i)); if (pts.length) pts.push({ t: now, v: pts[pts.length - 1].v }); return pts; };
+      const sets = L.pts.map(clip), so = sets.length > 1 && this._lvSolo != null && this._lvSolo < sets.length ? this._lvSolo : null;
+      if (sets.some((x) => x.length < 2)) return;
+      const top = Math.max(sp.min || 0.1, ...[].concat(...sets.filter((_, i) => so == null || i === so)).map((p) => p.v)) * 1.15;
+      const x = (t) => ((t - from) / win) * W, y = (v) => H - pad - (v / top) * (H - pad * 2);
+      el.innerHTML = sets.map((pts, i) => {
+        if (so != null && i !== so) return '';
+        const c = sp.series[i].color, gid = 'lv' + i, line = smoothLine(pts.map((p) => [x(p.t), y(p.v)])), end = pts[pts.length - 1];
+        return `<div class="lyr"><svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="${gid}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" style="stop-color:${c};stop-opacity:.5"/><stop offset="1" style="stop-color:${c};stop-opacity:0"/></linearGradient></defs>`
+          + `<path d="${line} L${W} ${H} L0 ${H} Z" fill="url(#${gid})"/><path d="${line}" fill="none" style="stroke:${c}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`
+          + `<span class="enddot" style="left:100%;top:${(y(end.v) / H * 100).toFixed(2)}%;background:${c}"></span></div>`;
+      }).join('');
+      const cut = now - win - 6e4;
+      L.pts.forEach((arr) => { while (arr.length > 2 && arr[1].t < cut) arr.shift(); });
+    }
     _unraid(m) {
       const K = this._kit(), { st, n } = K, H = m.host;
       const started = !(st(H.started) && st(H.started).state === 'off'), checking = st(H.parityRun) && st(H.parityRun).state === 'on';
       const tier = K.word();
       const ramUsed = srvGB(st(H.ramUsed)), ramPct = n(H.ram), ramTotal = ramUsed != null && ramPct ? ramUsed / (ramPct / 100) : null;
-      const cpuSub = '';
-      const arraySub = checking ? T('server.parity_check', 'Parity check {n}', { n: srvPct(n(H.parityPct)) }) : started ? T('server.started', 'Started') : T('server.stopped', 'Stopped');
+      const cpuSub = [K.deg(H.temp), n(H.power) == null ? '' : Math.round(n(H.power)) + ' W'].filter(Boolean).join(' · ');
+      const arraySub = checking ? T('server.parity_n', 'Parity {n}', { n: srvPct(n(H.parityPct)) }) : started ? T('server.started', 'Started') : T('server.stopped', 'Stopped');
       let body = K.card('', '', [
         K.gauge(T('server.cpu', 'CPU'), H.cpu, cpuSub, 80, 95),
         K.gauge(T('server.memory', 'Memory'), H.ram, K.left(ramUsed, ramTotal), 85, 95),
         K.gauge(T('server.array', 'Array'), H.array, arraySub, 80, 90)]);
+      if (m.net) {
+        const mbv = (id) => { const v = parseFloat((this._hass.states[id] || {}).state) * 8; return Number.isFinite(v) ? (v < 10 ? v.toFixed(1) : String(Math.round(v))) : '—'; };
+        const dot = (c) => `<i style="background:${c}"></i>`;
+        body += this._liveCard({ win: 6e5, ago: T('server.ten_min_ago', '10 minutes ago'), series: [{ id: m.net.inb, color: 'var(--hemma-color-blue, #0088FF)', k: 8 }, { id: m.net.out, color: 'var(--hemma-color-teal, #00C3D0)', k: 8 }],
+          legend: `<span>${dot('var(--hemma-color-blue, #0088FF)')}${esc(T('server.in', 'In'))} ${esc(mbv(m.net.inb))} Mbit/s</span><span>${dot('var(--hemma-color-teal, #00C3D0)')}${esc(T('server.out', 'Out'))} ${esc(mbv(m.net.out))} Mbit/s</span>` });
+      }
+      const top = body, nav = [], pages = {};
       if (m.disks.length) {
         const invalid = st(H.parityValid) && st(H.parityValid).state === 'on';
-        body += K.sec(T('server.disks', 'Disks'), H.parityValid ? (invalid ? T('server.parity_invalid', 'Parity invalid') : T('server.parity_valid', 'Parity valid')) : '', invalid ? 'bad' : '');
-        body += '<div class="list">' + m.disks.map((d) => {
+        const parity = H.parityValid ? (invalid ? T('server.parity_invalid', 'Parity invalid') : T('server.parity_valid', 'Parity valid')) : '';
+        const sick = m.disks.filter((d) => st(d.health) && st(d.health).state === 'on').length;
+        const warm = m.disks.map((d) => ({ d, h: K.heat(d.temp, d.ssd) })).filter((x) => x.h && x.h.tone).sort((a, b) => (b.h.tone === 'bad') - (a.h.tone === 'bad') || b.h.v - a.h.v)[0];
+        nav.push(K.nav('disks', 'harddisk', 'var(--hemma-color-indigo, #5E5CE6)', T('server.disks', 'Disks'), (sick ? `<span class="bad">${esc(T('server.n_to_check', '{n} to check', { n: sick }))}</span>` : esc(T('server.n_healthy', '{n} healthy', { n: m.disks.length })))
+          + (warm ? ' · ' + `<span class="${warm.h.tone}">${esc(warm.d.name)} ${esc(warm.h.txt)}</span>` : parity ? ' · ' + (invalid ? `<span class="bad">${esc(parity)}</span>` : esc(parity)) : '')));
+        body += K.sec(T('server.disks', 'Disks'), parity, invalid ? 'bad' : '');
+        const dlist = '<div class="list">' + m.disks.map((d) => {
           const bad = st(d.health) && st(d.health).state === 'on', v = n(d.usage), t = K.tone(v, 80, 90);
           const sub = (bad ? `<span class="bad">${esc(T('server.check_disk', 'Check disk'))}</span>` : esc(T('server.healthy', 'Healthy'))) + (v == null ? '' : ' · ' + esc(T('server.used', '{n} used', { n: srvPct(v) })));
+          const h = K.heat(d.temp, d.ssd);
           return K.row(d.health || d.usage || d.temp, d.ssd ? 'expansion-card' : 'harddisk', 'var(--hemma-color-indigo, #5E5CE6)', d.name, sub,
-            `<span class="v warn">${esc(K.hot(d.temp))}</span>`, v == null ? '' : K.bar(v, t));
+            `<span class="v ${h ? h.tone : ''}">${h ? esc(h.txt) : ''}</span>`, v == null ? '' : K.bar(v, t));
         }).join('') + '</div>';
+        body += dlist;
+        pages.disks = { title: T('server.disks', 'Disks'), tier: parity, body: dlist };
       }
       if (m.containers.length) {
         const cs = m.containers.filter((id) => st(id)).map((id) => ({ id, on: st(id).state === 'on', name: srvPretty(String(st(id).attributes.friendly_name || id).replace(/^.*?container\s+/i, '')) }))
           .sort((a, b) => a.name.localeCompare(b.name));
-        body += K.sec(T('server.docker', 'Docker'), K.ran(cs.filter((c) => c.on).length, cs.length));
-        body += '<div class="chips">' + cs.map((c) => `<button type="button" class="chip${c.on ? '' : ' off'}" data-id="${esc(c.id)}" data-ctl="1" data-name="${esc(c.name)}" aria-haspopup="menu"><span class="dot"></span><b>${esc(c.name)}</b></button>`).join('') + '</div>';
+        const on = cs.filter((c) => c.on).length, ran = K.ran(on, cs.length);
+        const chips = '<div class="list">' + cs.map((c) => K.row(c.id, 'docker', c.on ? 'var(--hemma-color-blue, #0088FF)' : 'rgba(142,142,147,1)', c.name, esc(c.on ? T('server.running', 'Running') : T('server.stopped', 'Stopped')), '')
+          .replace('class="li"', `class="li${c.on ? '' : ' off'}" data-ctl="1" data-name="${esc(c.name)}" aria-haspopup="menu"`)).join('') + '</div>';
+        body += K.sec(T('server.docker', 'Docker'), ran) + chips;
+        nav.push(K.nav('docker', 'docker', 'var(--hemma-color-blue, #0088FF)', T('server.docker', 'Docker'), (on < cs.length ? `<span class="bad">${esc(ran)}</span>` : esc(ran)) + ' · ' + esc(T('server.n_containers', '{n} containers', { n: cs.length }))));
+        pages.docker = { title: T('server.docker', 'Docker'), tier: ran, body: chips };
       }
-      return { title: m.label, tier, body };
+      return { title: m.label, tier, body, top, nav, pages };
     }
   }
   if (!customElements.get('hemma-server-panel')) customElements.define('hemma-server-panel', HemmaServerPanel);
@@ -4595,8 +4942,16 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
         :host(.saver) .rc .rmeta small .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--hemma-color-orange, #FF9F0A); margin-right: 8px; vertical-align: 2px; }
         :host(.saver) .rc .rdk { background: radial-gradient(75% 65% at 50% 42%, rgba(0,0,0,0.16), rgba(0,0,0,0.5)); } :host(.saver:not(.flat)) .rc .rw { opacity: 1; filter: brightness(1.15) saturate(1.15); }
         :host(.saver.flat) .rc .rw { display: none; }
-        :host(.saver.flat) .slab.rc { background-color: oklch(from var(--npflat, var(--flat, #2c2c2e)) 0.6 min(c, 0.13) h); transition: background-color 1s ease; }
-        :host(.saver.flat.npdk) .slab.rc { background-color: oklch(from var(--npflat, var(--flat, #2c2c2e)) 0.4 min(c, 0.05) h); }
+        :host(.saver.flat) .slab.rc { background-color: var(--npday, oklch(from var(--npflat, var(--flat, #2c2c2e)) 0.8 min(c, 0.1) h)); transition: background-color 1s ease; }
+        :host(.saver.flat.npdk) .slab.rc { background-color: var(--npnight, oklch(from var(--npflat, var(--flat, #2c2c2e)) 0.4 min(c, 0.05) h)); }
+        :host(.saver.flat:not(.npdk)) .slab.rc:not(.detail) .rmeta b { color: #111; }
+        :host(.saver.flat:not(.npdk)) .slab.rc:not(.detail) :is(.rmeta span, .rmeta small) { color: #3d4a50; }
+        :host(.saver.flat:not(.npdk)) .rc .rdots i { background: rgba(0,0,0,0.2); } :host(.saver.flat:not(.npdk)) .rc .rdots i.on { background: #111; }
+        :host(.saver.flat:not(.npdk)) .slab.rc:not(.detail) .rdk { background: radial-gradient(120% 90% at 50% 20%, rgba(255,255,255,0.3), rgba(255,255,255,0) 55%); }
+        :host(.saver.flat) .slab.rc.detail { background-color: oklch(from var(--flat, #2c2c2e) 0.3 min(c, 0.07) h); }
+        :host(.saver) .slab.rc.detail .rdk { background: rgba(0,0,0,0.4); }
+        :host(.saver.flat) .slab.rc.detail .rdk { background: none; }
+        :host(.saver) .rc .rdet .bdrop { -webkit-mask-image: linear-gradient(#000 calc(var(--dt) - 150px), transparent calc(var(--dt) + 70px)); mask-image: linear-gradient(#000 calc(var(--dt) - 150px), transparent calc(var(--dt) + 70px)); }
         :host(.saver.flat.npslow) .slab.rc { transition: background-color 9s ease-in-out; }
         :host(.saver.flat.npnow) .slab.rc { transition: none !important; }
         :host(.saver.flat.clouds) .slab.rc { background-color: transparent; }
@@ -5172,6 +5527,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     :host { position: fixed; inset: 0; z-index: 2147483080; display: block; background: #000; color: #fff; font-family: var(--primary-font-family, var(--hemma-font, -apple-system, system-ui, sans-serif)); -webkit-user-select: none; user-select: none; }
     .clock { position: absolute; z-index: 5; left: max(36px, env(safe-area-inset-left, 0px)); top: max(30px, calc(var(--hemma-sat, env(safe-area-inset-top, 0px)) + 12px)); pointer-events: none; text-shadow: 0 2px 20px rgba(0,0,0,0.35); }
     :host(.flat) .clock, :host(.flat) .lbl { text-shadow: none; }
+    :host(.flat.lt) { color: #111; } :host(.flat.lt) .clock small { color: #111; } :host(.flat.lt) :is(.clock small span, .lbl small) { color: #3d4a50; }
     .clock b { display: block; font-size: 64px; font-weight: 700; letter-spacing: -0.025em; line-height: 1; font-variant-numeric: tabular-nums; }
     .clock small { display: block; margin-top: 8px; font-size: 22px; font-weight: 700; color: #fff; }
     .clock small span { color: rgba(235,235,245,0.55); }
@@ -5195,18 +5551,9 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     .mini .dots { display: block; overflow: visible; flex: none; }
     .mini .dots circle { fill: #fff; opacity: var(--o); animation: smd 1.7s ease-in-out infinite; animation-delay: var(--dl); }
     @keyframes smd { 0%, 100% { opacity: var(--o); } 35% { opacity: var(--o2); } }
-    .mini .wv { flex: none; display: flex; align-items: center; justify-content: space-between; width: 28.6px; height: 16px; contain: layout paint; }
-    .mini .wv i { width: 2.5px; height: 2.5px; border-radius: 1.25px; background: var(--wvc, #fff); transition: background-color 1s ease; }
-    .mini .wv.play i { animation: wvh 1.5s linear infinite; }
-    .mini .wv.play i:nth-child(1) { --lo: 3px; --amp: 4.5px; animation-duration: 1.50s; animation-delay: 0.00s; }
-    .mini .wv.play i:nth-child(2) { --lo: 3.5px; --amp: 7px; animation-duration: 1.30s; animation-delay: -0.42s; }
-    .mini .wv.play i:nth-child(3) { --lo: 4px; --amp: 8.5px; animation-duration: 1.72s; animation-delay: -1.01s; }
-    .mini .wv.play i:nth-child(4) { --lo: 3.5px; --amp: 7.5px; animation-duration: 1.40s; animation-delay: -0.25s; }
-    .mini .wv.play i:nth-child(5) { --lo: 3px; --amp: 5.5px; animation-duration: 1.62s; animation-delay: -0.71s; }
-    .mini .wv.play i:nth-child(6) { --lo: 3px; --amp: 3.5px; animation-duration: 1.36s; animation-delay: -0.90s; }
-    @keyframes wvh { 0% { height: calc(var(--lo) + var(--amp) * 0.0000); } 4.167% { height: calc(var(--lo) + var(--amp) * 0.0170); } 8.333% { height: calc(var(--lo) + var(--amp) * 0.0670); } 12.500% { height: calc(var(--lo) + var(--amp) * 0.1464); } 16.667% { height: calc(var(--lo) + var(--amp) * 0.2500); } 20.833% { height: calc(var(--lo) + var(--amp) * 0.3706); } 25% { height: calc(var(--lo) + var(--amp) * 0.5000); } 29.167% { height: calc(var(--lo) + var(--amp) * 0.6294); } 33.333% { height: calc(var(--lo) + var(--amp) * 0.7500); } 37.500% { height: calc(var(--lo) + var(--amp) * 0.8536); } 41.667% { height: calc(var(--lo) + var(--amp) * 0.9330); } 45.833% { height: calc(var(--lo) + var(--amp) * 0.9830); } 50% { height: calc(var(--lo) + var(--amp) * 1.0000); } 54.167% { height: calc(var(--lo) + var(--amp) * 0.9830); } 58.333% { height: calc(var(--lo) + var(--amp) * 0.9330); } 62.500% { height: calc(var(--lo) + var(--amp) * 0.8536); } 66.667% { height: calc(var(--lo) + var(--amp) * 0.7500); } 70.833% { height: calc(var(--lo) + var(--amp) * 0.6294); } 75% { height: calc(var(--lo) + var(--amp) * 0.5000); } 79.167% { height: calc(var(--lo) + var(--amp) * 0.3706); } 83.333% { height: calc(var(--lo) + var(--amp) * 0.2500); } 87.500% { height: calc(var(--lo) + var(--amp) * 0.1464); } 91.667% { height: calc(var(--lo) + var(--amp) * 0.0670); } 95.833% { height: calc(var(--lo) + var(--amp) * 0.0170); } 100% { height: calc(var(--lo) + var(--amp) * 0.0000); } }
-    @media (prefers-reduced-motion: reduce) { .mini .wv.play i { animation: none; } }
-    @media (prefers-reduced-motion: reduce) { .mini .dots circle { animation: none; } }
+    .mini .wv { flex: none; display: flex; align-items: center; justify-content: space-between; width: 29.0px; height: 20px; contain: layout paint; }
+    .mini .wv i { width: 3.0px; height: 3.0px; border-radius: 1.5px; background: var(--wvc, #fff); transition: height .34s cubic-bezier(.4, 0, .6, 1), background-color 1s ease; }
+        @media (prefers-reduced-motion: reduce) { .mini .dots circle { animation: none; } }
     /* Burn-in care: one slow continuous loop of a few pixels, too slow to see, instead of a jump each minute. */
     .drift { animation: hemma-drift 900s linear infinite; }
     .drift.d1 { animation-duration: 1130s; animation-direction: reverse; }
@@ -5245,8 +5592,8 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
   const SAVER_FACES = ['', 'classic', 'stacked'];
   const saverSwipe = (layer) => {
     let g = null, swiped = 0;
-    const kind0 = saverKind(SAVER.opts && SAVER.opts.style), rooms = kind0 === 'photos' && layer._rooms > 1;
-    const faces = kind0 === 'face' || rooms;
+    const sby = layer.classList.contains('sby'), kind0 = saverKind(SAVER.opts && SAVER.opts.style), rooms = !sby && kind0 === 'photos' && layer._rooms > 1;
+    const faces = !sby && (kind0 === 'face' || rooms);
     const size = (ax) => ax === 'y' ? innerHeight : innerWidth;
     const tr = (ax, v) => ax === 'y' ? '0 ' + v + 'px' : v + 'px 0';
     const mine = (e) => e.composedPath().some((n) => n.classList && (n.classList.contains('rdet') || n.classList.contains('mini') || (n.classList.contains('slab') && n.classList.contains('detail')) || n.classList.contains('ls')));
@@ -5260,14 +5607,14 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
         if (nb) { nb.layer.style.pointerEvents = 'none'; nb.layer.style.translate = tr(ax, dir * size(ax)); }
         return nb;
       }
-      const cyc = SAVER.opts && Array.isArray(SAVER.opts.cycle) && SAVER.opts.cycle.length ? SAVER_ORDER.filter((k) => SAVER.opts.cycle.includes(k)) : [];
+      const cyc = sby ? sbyList(SAVER.opts) : SAVER.opts && Array.isArray(SAVER.opts.cycle) && SAVER.opts.cycle.length ? SAVER_ORDER.filter((k) => SAVER.opts.cycle.includes(k)) : [];
       const list = ax === 'y' ? SAVER_FACES : cyc.length ? cyc : SAVER_ORDER;
-      const at = list.indexOf(ax === 'y' ? (SAVER.opts && SAVER.opts.face) || '' : saverKind(SAVER.opts && SAVER.opts.style));
+      const at = list.indexOf(ax === 'y' ? (SAVER.opts && SAVER.opts.face) || '' : sby ? layer._ps : saverKind(SAVER.opts && SAVER.opts.style));
       const from = at >= 0 ? at : dir > 0 ? list.length - 1 : 0;
       for (let k = 1; k < list.length + (at < 0 ? 1 : 0); k++) {
         const v = list[(from + dir * k + list.length * 2) % list.length];
         const cur = saverTake();
-        try { window.hemmaSaver._open(Object.assign({}, cur.opts, ax === 'y' ? { face: v } : { style: v }, { instant: true })); } catch (_) {}
+        try { window.hemmaSaver._open(Object.assign({}, cur.opts, ax === 'y' ? { face: v } : sby ? { ps: v, psSkip: true } : { style: v }, { instant: true })); } catch (_) {}
         const nb = SAVER.layer ? { layer: SAVER.layer, st: saverTake() } : null;
         saverPut(cur);
         saverKeep();
@@ -5347,8 +5694,10 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     layer.addEventListener('click', (e) => { if (Date.now() - swiped < 500) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
   };
   // Rotation puts Clock between every other screensaver, with the next face each time.
+  const sbyList = (o) => { const c = o && Array.isArray(o.pcycle) && o.pcycle.length ? o.pcycle : null; return ['wx', 'cal', 'analog', 'digital', 'np', 'ra'].filter((k) => !c || c.includes(k)); };
   const saverRotPlan = () => {
     const o = SAVER.opts || {}, cur = saverKind(o.style), R = SAVER.rot || (SAVER.rot = {});
+    if (SAVER.layer && SAVER.layer.classList.contains('sby')) { const l = sbyList(o), at = l.indexOf(SAVER.layer._ps); return l.map((_, k) => l[(at + 1 + k) % l.length]).filter((k) => k !== SAVER.layer._ps).map((k) => ({ ps: k, psSkip: true })); }
     if (R.f == null) R.f = Math.max(0, SAVER_FACES.indexOf(o.face || '')) + (cur === 'face' ? 1 : 0);
     const pick = Array.isArray(o.cycle) && o.cycle.length ? SAVER_ORDER.filter((k) => o.cycle.includes(k)) : null;
     if (pick && pick.length) {
@@ -5463,13 +5812,16 @@ const saverXfade = (el, bg) => {
     return V;
   };
   const SAVER_BOOT = Date.now();
+  const hs0 = () => CAMS.hassNow() || { states: {} };
   const saverArtNow = () => {
-    const src = saverNP();
-    if (src && src.playing && src.art) { if (SAVER.npArt !== src.art || Date.now() - (SAVER.npAt || 0) > 60000) { SAVER.npArt = src.art; SAVER.npAt = Date.now(); try { localStorage.setItem('hemma_saver_np', JSON.stringify({ a: src.art, t: Date.now() })); } catch (_) {} } return src.art; }
+    let src = saverNP();
+    const dash = window.hemmaNowArt && window.hemmaNowArt();
+    if (dash) src = { playing: true, art: dash };
+    if (src && src.playing && src.art) { const far = /^https?:/i.test(String(src.art)) && !String(src.art).startsWith(location.origin), at = far && src.entity && hs0().states[src.entity] && hs0().states[src.entity].attributes; if (at && (at.entity_picture_local || at.entity_picture)) src = Object.assign({}, src, { art: at.entity_picture_local || at.entity_picture }); if (SAVER.npArt !== src.art || Date.now() - (SAVER.npAt || 0) > 60000) { SAVER.npArt = src.art; SAVER.npAt = Date.now(); try { localStorage.setItem('hemma_saver_np', JSON.stringify({ a: src.art, t: Date.now() })); } catch (_) {} } return src.art; }
     if (!src && Date.now() - SAVER_BOOT < 15000) { try { const l = JSON.parse(localStorage.getItem('hemma_saver_np') || 'null'); if (l && l.a && Date.now() - l.t < 1800000) return l.a; } catch (_) {} }
     return '';
   };
-  const saverNP = () => { const hs = CAMS.hassNow(); try { if (!SAVER.npv || !SAVER.npvOk) SAVER.npv = saverNPVars(); const l = window._hemmaNPSources ? window._hemmaNPSources(hs.states, SAVER.npv) : []; return l.find((r) => r && r.entity && r.kind !== 'activity' && r.playing) || l.find((r) => r && r.entity && r.kind !== 'activity') || null; } catch (_) { return null; } };
+  const saverNP = () => { const hs = CAMS.hassNow(); try { if (!SAVER.npv || !SAVER.npvOk) SAVER.npv = saverNPVars(); const nv = window.hemmaNPVars && typeof window.hemmaNPVars === 'object' ? window.hemmaNPVars : SAVER.npv; const l = window._hemmaNPSources ? window._hemmaNPSources(hs.states, nv) : []; return l.find((r) => r && r.entity && r.kind !== 'activity' && r.playing) || l.find((r) => r && r.entity && r.kind === 'activity' && r.playing && r.title) || l.find((r) => r && r.entity && r.kind !== 'activity') || null; } catch (_) { return null; } };
   // Spotify's pick: the cover's colors ranked as Android's Palette ranks a Vibrant swatch (a vivid mid-tone, weighted by how much of the cover it fills), then Dark Vibrant, Muted, Dark Muted.
   const hslOf = (r, g, b) => { r /= 255; g /= 255; b /= 255; const M = Math.max(r, g, b), m = Math.min(r, g, b), l = (M + m) / 2; let h = 0, s = 0; if (M !== m) { const d = M - m; s = l > 0.5 ? d / (2 - M - m) : d / (M + m); h = M === r ? (g - b) / d + (g < b ? 6 : 0) : M === g ? (b - r) / d + 2 : (r - g) / d + 4; h /= 6; } return [h, s, l]; };
   const palVibrant = (d) => {
@@ -5495,7 +5847,10 @@ const saverXfade = (el, bg) => {
   };
   // Dark enough for white text, as Spotify keeps it: hue and saturation stay, brightness about three quarters (within 36 to 70%).
   const albumTop = (c) => { const M = Math.max(...c) / 255, k = M ? Math.max(0.36, Math.min(0.7, M * 0.74)) / M : 1; return c.map((v) => Math.round(v * k)); };
-  window.hemmaAlbumColor = (art) => new Promise((done) => {
+  const ALB = new Map();
+  window.hemmaAlbumColorNow = (art) => ALB.get(art) || null;
+  window.hemmaAlbumColor = (art) => new Promise((ok) => {
+    const done = (v) => { if (v && art) { ALB.delete(art); ALB.set(art, v); if (ALB.size > 24) ALB.delete(ALB.keys().next().value); } ok(v); };
     if (!art) { done(null); return; }
     const im = new Image(), same = String(art).startsWith('/') || String(art).startsWith(location.origin);
     if (!same) im.crossOrigin = 'anonymous';
@@ -5503,7 +5858,31 @@ const saverXfade = (el, bg) => {
     im.onerror = () => done(null);
     im.src = art;
   });
-  window.hemmaNowArt = () => { const s = saverNP(); return s && s.playing ? (s.art || '') : ''; };
+  const ART_KEYS = /^(show_)?(media_player|plex_stream|psn)_\d+$|^(show_)?(discord|steam)$|^(discord_user|discord_label|steam_account|pause_timeout_minutes)$/;
+  const artNPVars = () => {
+    if (window.hemmaNPVars && typeof window.hemmaNPVars === 'object') return window.hemmaNPVars;
+    if (!(SAVER.npc && SAVER.npc.isConnected) && Date.now() > (SAVER.npcAt || 0)) {
+      SAVER.npcAt = Date.now() + 15000; SAVER.npc = null;
+      const st = [document];
+      for (let i = 0; i < st.length && i < 4000 && !SAVER.npc; i++) for (const n of st[i].querySelectorAll ? st[i].querySelectorAll('*') : []) { if (n.tagName === 'BUTTON-CARD' && [].concat((n._config || {}).template || []).some((t) => /now_playing/.test(String(t)))) { SAVER.npc = n; break; } if (n.shadowRoot) st.push(n.shadowRoot); }
+    }
+    const cv = SAVER.npc && SAVER.npc._evaluatedVariables && SAVER.npc._evaluatedVariables.cfg, cfgv = cv && typeof cv === 'object' && 'value' in cv ? cv.value : cv;
+    if (cfgv && typeof cfgv === 'object' && Object.keys(cfgv).some((k) => k.indexOf('show_') === 0)) return cfgv;
+    if (SAVER.artv && SAVER.artOk) return SAVER.artv;
+    const ll = saverLL(), V = {}, seen = new Set(), st = [ll];
+    for (let i = 0; i < st.length && i < 20000; i++) {
+      const o = st[i];
+      if (!o || typeof o !== 'object') continue;
+      if (o.variables && typeof o.variables === 'object') for (const k in o.variables) { const v = o.variables[k]; if (ART_KEYS.test(k) && v !== null && v !== '' && !(k in V)) V[k] = v; }
+      for (const k in o) { const v = o[k]; if (v && typeof v === 'object' && !seen.has(v)) { seen.add(v); st.push(v); } }
+    }
+    if (!ll) return {};
+    const base = saverNPVars();
+    SAVER.artv = Object.keys(V).length ? Object.assign({}, base, V) : base;
+    SAVER.artOk = !!ll;
+    return SAVER.artv;
+  };
+  window.hemmaNowArt = () => { const hs = CAMS.hassNow(); try { const l = window._hemmaNPSources ? window._hemmaNPSources(hs.states, artNPVars()) : []; const s = l.find((r) => r && r.entity && r.playing && r.art && r.kind !== 'activity') || l.find((r) => r && r.entity && r.playing && r.art); if (!s) return ''; const far = /^https?:/i.test(String(s.art)) && !String(s.art).startsWith(location.origin), at = far && hs.states[s.entity] && hs.states[s.entity].attributes; return (at && (at.entity_picture_local || at.entity_picture)) || s.art; } catch (_) { return ''; } };
   const saverPop = (cfg, id) => {
     const P = window.hemmaPopup;
     if (!P || !P.enabled) { if (id && P) P.moreInfo(id); return; }
@@ -5527,6 +5906,25 @@ const saverXfade = (el, bg) => {
   };
   // The stage is drawn at the iPad's 1180 by 820 and scaled to fit the screen, so the layout holds on any size.
   const stageFit = (sr) => { const f = () => { const pt = innerHeight > innerWidth * 1.1, k = pt ? Math.min(innerWidth / 820, innerHeight / 1180) : Math.min(innerWidth / 1180, innerHeight / 820); sr.host.classList.toggle('pt', pt); sr.host.style.setProperty('--k', k); }; f(); addEventListener('resize', f); SAVER.unfit = () => removeEventListener('resize', f); };
+  const svRad = (at, end, col) => `radial-gradient(${at}, ${col} 0%, color-mix(in oklab, ${col} 0%, transparent) ${end})`;
+  const svMode = (dark) => (dark ? 'd' : 'l');
+  const svDyn = () => { const P = window._hemmaPal, H = document.documentElement.style; if (!P) return; ['d', 'l', 'w'].forEach((m) => { const p = P.get('dynamic', m); if (p) ['a', 'b', 'c', 'd'].forEach((k) => H.setProperty(`--svd-${m}-${k}`, p[k])); }); };
+  window.addEventListener('hemma-dyn-tick', () => { if (document.documentElement.style.getPropertyValue('--svd-d-a')) svDyn(); });
+  const svTone = (c, dark) => {
+    const lin = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }, gam = (v) => 255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055);
+    const [r, g, b] = c.map(lin), l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b), m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b), q = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+    let A = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * q, B = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * q;
+    const C = Math.hypot(A, B), cap = dark ? 0.05 : 0.1, k = C > cap ? cap / C : 1, L = dark ? 0.4 : 0.8; A *= k; B *= k;
+    const l2 = Math.pow(L + 0.3963377774 * A + 0.2158037573 * B, 3), m2 = Math.pow(L - 0.1055613458 * A - 0.0638541728 * B, 3), q2 = Math.pow(L - 0.0894841775 * A - 1.291485548 * B, 3);
+    return [4.0767416621 * l2 - 3.3077115913 * m2 + 0.2309699292 * q2, -1.2684380046 * l2 + 2.6097574011 * m2 - 0.3413193965 * q2, -0.0041960863 * l2 - 0.7034186147 * m2 + 1.707614701 * q2].map((v) => Math.round(Math.max(0, Math.min(255, gam(Math.max(0, v))))));
+  };
+  const svPal = (key, dark, rgb) => { const P = window._hemmaPal, m = rgb && String(rgb).match(/\d+/g); if (!P || !/^pal:/.test(key || '')) return null; if (key === 'pal:dynamic' && !m) { svDyn(); const md = svMode(dark); return { a: `var(--svd-${md}-a)`, b: `var(--svd-${md}-b)`, c: `var(--svd-${md}-c)`, d: `var(--svd-${md}-d)` }; } return m && P.derive ? P.derive(svTone(m.slice(0, 3).map(Number), dark), svMode(dark)) : P.get(key.slice(4), svMode(dark)); };
+  const saverGk = (v) => { const H = document.documentElement, cl = H.classList; if (v === 'dash' || (v === '' && cl.contains('hemma-hv'))) { const p = cl.contains('hemma-hv') ? H.dataset.hemmaPalHv : H.dataset.hemmaPal; return p ? 'pal:' + p : 'dash'; } return /^pal:/.test(v || '') ? v : ''; };
+  const saverBgImg = (key, dark, rgb) => {
+    if (key === 'dash') { const H = document.documentElement, cs = getComputedStyle(H); if (H.classList.contains('hemma-hv')) return H.classList.contains('hv-bd-gradient') && cs.getPropertyValue('--hv-backdrop').trim() ? 'var(--hv-backdrop)' : null; return cs.getPropertyValue('--hemma-gbi').trim() ? 'var(--hemma-gbi)' : null; }
+    const P = svPal(key, dark, rgb);
+    return P ? [svRad('90% 60% at 8% 0%', '72%', P.a), svRad('70% 55% at 100% 38%', '70%', `color-mix(in oklab, ${P.c} 80%, transparent)`), svRad('110% 70% at 50% 100%', '75%', P.d), `linear-gradient(${P.b}, ${P.b})`].join(', ') : null;
+  };
   const CLOCK_BG = { '': '#97a9ae', sand: '#c8b9a2', sage: '#a3b29a', blue: '#93a7c2', rose: '#c6a9ad', lavender: '#afa9c9', sea: '#90b7b6', clay: '#cea796', plum: '#c0a0b4', honey: '#cab992', black: '#000' };
   const CLOUD_CSS = `
     .glows { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
@@ -5538,8 +5936,17 @@ const saverXfade = (el, bg) => {
     @keyframes hg2 { 0% { transform: translate(35vw, 30vh) scale(1.1); } 33% { transform: translate(-30vw, 25vh) scale(.9); } 66% { transform: translate(-25vw, -30vh) scale(1.15); } 100% { transform: translate(30vw, -25vh) scale(1); } }
     @keyframes hg3 { 0% { transform: translate(-25vw, 35vh) scale(.9); } 33% { transform: translate(-35vw, -30vh) scale(1.1); } 66% { transform: translate(30vw, -35vh) scale(1); } 100% { transform: translate(25vw, 30vh) scale(1.15); } }
     @keyframes hg4 { 0% { transform: translate(35vw, -35vh) scale(1); } 33% { transform: translate(30vw, 35vh) scale(1.2); } 66% { transform: translate(-30vw, 30vh) scale(.9); } 100% { transform: translate(-35vw, -25vh) scale(1.05); } }
-    @media (prefers-reduced-motion: reduce) { .gcb { animation: none; } }
+    .gdw { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+    :host(:not(.gd)) .gdw.hs { display: none; } :host(.gd) { background-image: none; }
+    .gdw::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent, rgb(0 0 0 / calc(var(--agk, 0) * 0.11))); }
+    .gdr { position: absolute; inset: -22%; background: var(--simg, none); animation: hgd 86s ease-in-out infinite alternate; will-change: transform; }
+    .gdr + .gdr { opacity: .5; animation-name: hge; animation-duration: 121s; }
+    @keyframes hgd { 0% { transform: translate(-5%, -4%) rotate(-5deg); } 50% { transform: translate(4%, 1%) rotate(2deg) scale(1.05); } 100% { transform: translate(-1%, 5%) rotate(5deg) scale(1.02); } }
+    @keyframes hge { 0% { transform: translate(5%, 4%) rotate(6deg) scale(1.08); } 50% { transform: translate(-4%, -2%) rotate(-3deg); } 100% { transform: translate(2%, -5%) rotate(-6deg) scale(1.04); } }
+    @media (prefers-reduced-motion: reduce) { .gcb, .gdr { animation: none; } }
   `;
+  const GDRIFT = '<div class="gdw hs"><i class="gdr"></i><i class="gdr"></i></div>';
+  const svDrift = (el, img) => { const on = !!img && img !== 'none'; el.style.setProperty('--simg', on ? img : 'none'); el.classList.toggle('gd', on); };
   // Color Clouds: the cover's busiest hues as soft clouds drifting over the background, crossfading over 9 seconds when the music changes.
   const saverClouds = (host, dark) => {
     let cur = null;
@@ -5600,7 +6007,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     .md .t { margin-top: 14px; font-size: 22px; font-weight: 600; letter-spacing: .03em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .md .a { font-size: 21px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .md .pl { margin-top: 12px; display: inline-flex; align-items: center; gap: 10px; height: 52px; padding: 0 26px 0 22px; border-radius: 26px; border: 0; background: var(--pill); color: var(--ink); font: inherit; font-size: 24px; font-weight: 500; cursor: pointer; }
-    .md .pl svg { height: 18px; width: auto; display: block; }
+    .md .pl svg { height: 18px; width: auto; display: block; } .md .pl[hidden] { display: none; }
     .fc { position: absolute; left: 170px; top: 446px; display: grid; gap: 14px; }
     [hidden] { display: none !important; }
     .fc div { display: grid; grid-template-columns: 90px 44px auto; align-items: center; gap: 16px; font-size: 26px; font-weight: 500; }
@@ -5639,8 +6046,13 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     .wx .tp { font-size: 168px; font-weight: 600; line-height: 1; letter-spacing: -0.04em; margin-top: 2px; }
     .wx .cd, .wx .hl { font-size: 26px; font-weight: 500; } .wx i { margin: 10px 0 6px; width: 52px; height: 44px; }
   `;
+  const saverDark = (cl) => {
+    if (cl.contains('hemma-hv')) return !cl.contains('hv-light') && !cl.contains('hv-ink-w');
+    const ha = document.querySelector('home-assistant'), t = ha && ha.hass && ha.hass.themes;
+    return t && typeof t.darkMode === 'boolean' ? t.darkMode : window.matchMedia('(prefers-color-scheme: dark)').matches;
+  };
   const WXF = { sunny: 'clear-day', 'clear-night': 'clear-night', partlycloudy: 'partly-cloudy-day', cloudy: 'cloudy', overcast: 'cloudy', rainy: 'rain', pouring: 'rain', snowy: 'snow', 'snowy-rainy': 'sleet', hail: 'hail', lightning: 'thunderstorms', 'lightning-rainy': 'thunderstorms-rain', fog: 'fog', windy: 'wind', 'windy-variant': 'wind', exceptional: 'weather-mixed' };
-  const wxIcon = (c) => `/hemma_assets/weather/${WXF[c] || 'cloudy'}-fill.svg?v=2`;
+  const wxIcon = (c) => `/hemma_assets/weather/${WXF[c] || 'cloudy'}-fill.svg?v=3`;
   const LS_CSS = `
     .ls { position: absolute; inset: 0; z-index: 12; overflow: hidden; touch-action: none; font-family: -apple-system, system-ui, sans-serif; background: #ededef; color: #1c1c1e; -webkit-user-select: none; user-select: none; }
     .ls.off { background: #2a2a2c; color: #f2f2f7; }
@@ -5752,7 +6164,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     const lit = () => { const st = CAMS.hassNow().states; return target().filter((k) => st[k] && st[k].state === 'on'); };
     const remembered = () => { try { return (JSON.parse(localStorage.getItem(memKey()) || '[]') || []).filter((x) => Array.isArray(x) && target().includes(x[0])); } catch (_) { return []; } };
     const remember = () => { const st = CAMS.hassNow().states, l = lit(); if (!l.length) return; try { localStorage.setItem(memKey(), JSON.stringify(l.map((k) => [k, Number((st[k].attributes || {}).brightness) || 0]))); } catch (_) {} };
-    const ents = () => { const l = lit(); if (l.length) return l; const m = remembered().map((x) => x[0]); return m.length ? m : target(); };
+    const ents = () => { const l = lit(); return l.length ? l : target(); };
     let mode = '';
     const send = (now) => {
       clearTimeout(sendT);
@@ -5761,10 +6173,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
         sent = pct; lastAt = Date.now();
         const hs = CAMS.hassNow(), how = mode; mode = '';
         if (pct <= 0) { const l = lit(); if (!l.length) return; remember(); hs.callService('light', 'turn_off', { entity_id: l }).catch(() => {}); return; }
-        if (how === 'restore' && !lit().length) {
-          const m = remembered();
-          if (m.length) { m.forEach(([k, b]) => hs.callService('light', 'turn_on', b > 0 ? { entity_id: k, brightness: b } : { entity_id: k }).catch(() => {})); return; }
-        }
+        if (how === 'restore' && !lit().length) { const all = target(); if (all.length) hs.callService('light', 'turn_on', { entity_id: all }).catch(() => {}); return; }
         const ent = ents();
         if (ent.length) hs.callService('light', 'turn_on', { entity_id: ent, brightness_pct: pct }).catch(() => {});
       };
@@ -5856,20 +6265,20 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     layer.className = 'hemma-saver';
     const sr = layer.attachShadow({ mode: 'open' });
     const photo = o.style === 'clock_photo' ? saverPhoto() : '';
-    const hvDark = o.style === 'clock' && o.bg !== 'black' && document.documentElement.classList.contains('hemma-hv') && !document.documentElement.classList.contains('hv-light') && !document.documentElement.classList.contains('hv-ink-w');
+    const hvDark = o.style === 'clock' && o.bg !== 'black' && saverDark(document.documentElement.classList);
     if (o.style === 'clock_photo' || (o.style === 'clock' && o.bg === 'black') || hvDark) layer.classList.add('dk');
-    const ck0 = (o.bg === 'artwork' || o.bg === 'album' ? o.rest : o.bg) || '';
+    const ckr = (o.bg === 'artwork' || o.bg === 'album' ? o.rest : o.bg) || '', gk = o.style === 'clock' ? saverGk(ckr) : '', ck0 = /^pal:|^dash$/.test(ckr) ? '' : ckr;
     const dashKey = window._hemmaHV && window._hemmaHV.key ? window._hemmaHV.key() : null;
     const ck = ck0 === '' ? (dashKey && dashKey !== 'gray' ? dashKey : '') : ck0 === 'gray' ? '' : ck0;
     const pal = window._hemmaHV && window._hemmaHV.palette ? window._hemmaHV.palette() : null;
     const NIGHTS = { '': '#49575c', sand: '#5b564e', sage: '#4c5944', blue: '#44556d', rose: '#654d51', lavender: '#56506a', sea: '#395c5b', clay: '#684e42', plum: '#664b5c', honey: '#5c543f' };
     const bgc0 = ck === 'black' ? CLOCK_BG.black : pal ? '#' + (pal.light[ck || 'gray'] || pal.light.gray) : (CLOCK_BG[ck] || CLOCK_BG['']);
-    const bgc = hvDark ? (pal ? '#' + (pal.dark[ck || 'gray'] || pal.dark.gray) : (NIGHTS[ck] || NIGHTS[''])) : bgc0;
+    const bgc = (svPal(gk, hvDark) || {}).b || (hvDark ? (pal ? '#' + (pal.dark[ck || 'gray'] || pal.dark.gray) : (NIGHTS[ck] || NIGHTS[''])) : bgc0), bgi = saverBgImg(gk, hvDark);
     let ticks = '', nums = '';
     for (let i = 0; i < 60; i++) { const a = i * 6 * Math.PI / 180, r1 = i % 5 ? 148 : 140; ticks += `<line x1="${170 + Math.sin(a) * r1}" y1="${170 - Math.cos(a) * r1}" x2="${170 + Math.sin(a) * 158}" y2="${170 - Math.cos(a) * 158}" style="stroke:${i % 5 ? 'var(--sub)' : 'var(--ink)'}" stroke-width="${i % 5 ? 1.3 : 2.6}" stroke-linecap="round"${i % 5 ? ' opacity=".7"' : ''}/>`; }
     for (let n = 1; n <= 12; n++) { const a = n * 30 * Math.PI / 180; nums += `<text x="${170 + Math.sin(a) * 114}" y="${180 - Math.cos(a) * 114}" text-anchor="middle" font-size="30" font-weight="600" style="fill:var(--ink)">${n}</text>`; }
     const hand = (cls, len, col) => `<g class="${cls}"><line x1="170" y1="${170 - 4}" x2="170" y2="${170 - 30}" style="stroke:${col}" stroke-width="3.2" stroke-linecap="round"/><line x1="170" y1="${170 - 30}" x2="170" y2="${170 - len}" style="stroke:${col}" stroke-width="8" stroke-linecap="round"/></g>`;
-    sr.innerHTML = `<style>${saverCss}${CLOCK_CSS}</style><div class="bg${photo ? ' photo' : ''}"${photo ? ` style="--ph:url('${escU(photo)}')"` : ` style="background:${bgc}"`}></div><div class="glows"></div><div class="stg still">
+    sr.innerHTML = `<style>${saverCss}${CLOCK_CSS}</style><div class="bg${photo ? ' photo' : ''}"${photo ? ` style="--ph:url('${escU(photo)}')"` : ` style="background-color:${bgc}"`}>${bgi && !photo ? `<div class="gdw" style="--simg:${bgi}"><i class="gdr"></i><i class="gdr"></i></div>` : ''}</div><div class="glows"></div><div class="stg still">
       <div class="dt"><div class="wd"><b></b> <span></span></div><div class="n"></div></div>
       <svg class="ck" viewBox="0 0 340 340">${ticks}${nums}${hand('hh', 92, 'var(--ink)')}${hand('mh', 140, 'var(--ink)')}<circle cx="170" cy="170" r="5.6" fill="none" style="stroke:var(--ink)" stroke-width="6"/><g class="sh"><line x1="170" y1="${170 + 4}" x2="170" y2="${170 + 28}" style="stroke:var(--sec)" stroke-width="2" stroke-linecap="round"/><line x1="170" y1="${170 - 4}" x2="170" y2="${170 - 160}" style="stroke:var(--sec)" stroke-width="2" stroke-linecap="round"/><circle cx="170" cy="170" r="4.3" fill="none" style="stroke:var(--sec)" stroke-width="3.4"/></g></svg>
       <div class="md" hidden><div class="ar"></div><div class="t"></div><div class="a"></div><button type="button" class="pl"></button></div>
@@ -5894,6 +6303,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     const glowOn = o.style === 'clock' && (o.bg === 'artwork' || o.bg === 'album');
     const albumOn = o.style === 'clock' && o.bg === 'album';
     let glowFor = null, clouds = null;
+    const glowMiss = {};
     const born = performance.now();
     const saverGlow = (art) => {
       if (!glowOn) return;
@@ -5907,14 +6317,16 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
         if (first) host.innerHTML = '';
         const old = [...host.children], lay = document.createElement('div');
         lay.className = 'glay';
-        if (rgb) lay.innerHTML = `<i class="gfill" style="background:${hvDark ? `linear-gradient(180deg, oklch(from ${rgb} 0.4 min(c, 0.05) h) 0%, oklch(from ${rgb} 0.34 min(c, 0.045) h) 100%)` : `linear-gradient(180deg, oklch(from ${rgb} 0.8 min(c, 0.1) h) 0%, oklch(from ${rgb} 0.72 min(c, 0.09) h) 100%)`}"></i>`;
+        const pimg = rgb && gk ? (gk === 'dash' && bgi ? '' : saverBgImg(gk, hvDark, rgb)) : null;
+        if (pimg) lay.innerHTML = `<div class="gdw" style="--simg:${pimg}"><i class="gdr"></i><i class="gdr"></i></div>`;
+        else if (rgb && pimg !== '') lay.innerHTML = `<i class="gfill" style="background:${hvDark ? `linear-gradient(180deg, oklch(from ${rgb} 0.4 min(c, 0.05) h) 0%, oklch(from ${rgb} 0.34 min(c, 0.045) h) 100%)` : `linear-gradient(180deg, oklch(from ${rgb} 0.8 min(c, 0.1) h) 0%, oklch(from ${rgb} 0.72 min(c, 0.09) h) 100%)`}"></i>`;
         host.appendChild(lay);
         if (first) return;
         lay.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 9000, easing: 'ease-in-out' });
         old.forEach((n) => n.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 9000, easing: 'ease-in-out', fill: 'forwards' }).finished.then(() => n.remove(), () => n.remove()));
       };
       if (!art) { swap(null); return; }
-      saverArtRgb(art, swap);
+      saverArtRgb(art, (rgb) => { if (rgb || glowFor !== art || glowMiss[art] > 2) { swap(rgb); return; } glowMiss[art] = (glowMiss[art] || 0) + 1; if (!host.children.length) swap(null); glowFor = ''; });
     };
     const cals = (Array.isArray(o.cals) && o.cals.length ? o.cals : Object.keys(h.states)).filter((k) => k.indexOf('calendar.') === 0 && h.states[k]);
     const idle = (o.idle === 'forecast' ? '' : o.idle) || (cals.length ? 'calendar' : 'glance'), keep = o.np === 'keep';
@@ -6004,6 +6416,13 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       saverXfade($('.md .ar'), src.art ? `url("${String(src.art).replace(/"/g, '%22')}")` : '');
       $('.md .t').textContent = src.title || ''; $('.md .a').textContent = src.subtitle || '';
       const st = hs.states[src.entity], on = st && st.state === 'playing';
+      const pl = $('.md .pl'), ctl = src.kind !== 'activity' && !!st && /^media_player\./.test(src.entity) && !!((st.attributes || {}).supported_features & 16385);
+      if (pl.hidden === ctl) {
+        if (pl._fade) { pl._fade.cancel(); pl._fade = null; }
+        if (md.hidden || still) pl.hidden = !ctl;
+        else if (ctl) { pl.hidden = false; pl._fade = pl.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, easing: 'ease-out' }); }
+        else { pl._fade = pl.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, easing: 'ease-in', fill: 'forwards' }); pl._fade.finished.then(() => { pl.hidden = true; pl._fade.cancel(); pl._fade = null; }, () => {}); }
+      }
       $('.md .pl').innerHTML = (on ? MD_I.pause : MD_I.play) + `<span>${esc(on ? T('media.pause', 'Pause') : T('media.play', 'Play'))}</span>`;
     };
     $('.md .pl').onclick = (e) => { e.stopPropagation(); const src = $('.md')._src; if (src) CAMS.hassNow().callService('media_player', 'media_play_pause', { entity_id: src.entity }).catch(() => {}); };
@@ -6109,15 +6528,33 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
   const MINI_HTML = `<div class="mini" role="button" aria-label="${esc(T('now_playing.title', 'Now Playing'))}"><i class="gx gd"></i><i class="gx gs"></i><i class="gx gt"></i><i class="gx gb"></i><span class="ma"></span><span class="wv"><i></i><i></i><i></i><i></i><i></i><i></i></span></div>`;
   const CSS_LINEAR_OK = () => { try { return window.CSS.supports('animation-timing-function', 'linear(0, 1)'); } catch (_) { return false; } };
   const PILL = { host: null, t: 0, on: false, out: null };
+  const WVB = [[5, 19, 13, 0], [8, 18, 12, 0], [7.5, 15, 11.5, 0], [3, 15, 9, 0.12], [3, 16, 5, 0.72], [3, 10, 4.5, 0.78]];
+  const wvLvl = ([lo, hi, mid, dot]) => {
+    if (Math.random() < dot) return 3;
+    if (dot > 0.5 && Math.random() < 0.5) return 4 + Math.random() * (hi - 4);
+    const u = Math.random(), c = (mid - lo) / (hi - lo);
+    return u < c ? lo + Math.sqrt(u * (hi - lo) * (mid - lo)) : hi - Math.sqrt((1 - u) * (hi - lo) * (hi - mid));
+  };
+  const wvRun = (wv) => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    [...wv.children].forEach((b, i) => {
+      const step = () => {
+        if (!wv.isConnected || !wv.classList.contains('play')) { b.style.height = ''; b._wt = 0; return; }
+        b.style.height = wvLvl(WVB[i] || WVB[5]).toFixed(1) + 'px';
+        b._wt = setTimeout(step, 260 + Math.random() * 160);
+      };
+      clearTimeout(b._wt); step();
+    });
+  };
   const PILL_SPRING = CSS_LINEAR_OK() ? 'linear(0, 0.2, 0.53, 0.8, 0.96, 1.03, 1.045, 1.04, 1.025, 1.012, 1.004, 1, 0.998, 0.999, 1)' : 'cubic-bezier(0.34, 1.2, 0.64, 1)';
   const saverPill = () => {
-    if (PILL.host) return;
+    if (PILL.host || (SAVER.layer && SAVER.layer.classList.contains('sby'))) return;
     const host = document.createElement('div');
     host.className = 'hemma-saver-pill';
     const r = host.attachShadow({ mode: 'open' });
     r.innerHTML = `<style>:host { position: fixed; left: 0; right: 0; top: 0; height: 0; z-index: 2147483085; pointer-events: none; }${saverCss.slice(saverCss.indexOf('    .mini {'), saverCss.indexOf('.drift {'))} .mini { pointer-events: auto; cursor: pointer; overflow: hidden; box-shadow: 0 1px 1px rgba(0,0,0,0.06), 0 4px 14px rgba(0,0,0,0.16), inset 0 0 0 0.5px rgba(255,255,255,0.16), inset 0 0.5px 0 rgba(255,255,255,0.22); }</style>${MINI_HTML}`;
     camHost().appendChild(host);
-    PILL.host = host; PILL.on = false;
+    PILL.host = host; PILL.on = false; PILL.art = null; PILL.miss = 0;
     const g = r.querySelector('.mini'), born = performance.now();
     const show = (on) => {
       if (on === PILL.on) return;
@@ -6154,11 +6591,11 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       if (want) {
         const src = m._src;
         saverXfade(g.querySelector('.ma'), src.art ? `url("${String(src.art).replace(/"/g, '%22')}")` : '');
-        if (src.art !== PILL.art) { PILL.art = src.art; if (src.art) saverArtRgb(src.art, (rgb) => { if (PILL.art === src.art) g.style.setProperty('--wvc', rgb ? `oklch(from ${rgb} 0.9 min(c, 0.1) h)` : '#fff'); }); else g.style.removeProperty('--wvc'); }
+        if (src.art !== PILL.art) { PILL.art = src.art; if (src.art) saverArtRgb(src.art, (rgb) => { if (PILL.art !== src.art) return; if (!rgb && (PILL.miss = (PILL.miss || 0) + 1) < 15) { PILL.art = null; return; } PILL.miss = 0; g.style.setProperty('--wvc', rgb ? `oklch(from ${rgb} 0.87 clamp(0.05, c, 0.12) h)` : '#fff'); }); else g.style.removeProperty('--wvc'); }
         const wv = g.querySelector('.wv'), live = !!src.playing;
         if (wv && wv.classList.contains('play') !== live) {
-          if (!live) wv.querySelectorAll('i').forEach((b) => { const h = getComputedStyle(b).height; requestAnimationFrame(() => b.animate([{ height: h }, { height: '2.5px' }], { duration: 420, easing: 'ease-out' })); });
           wv.classList.toggle('play', live);
+          if (live) wvRun(wv); else wv.querySelectorAll('i').forEach((b) => { clearTimeout(b._wt); b._wt = 0; b.style.height = ''; });
         }
       }
       show(want);
@@ -6172,19 +6609,21 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     const layer = document.createElement('div');
     layer.className = 'hemma-saver';
     const sr = layer.attachShadow({ mode: 'open' });
-    const cl = document.documentElement.classList, night = o.bg === 'black' || (cl.contains('hemma-hv') && !cl.contains('hv-light') && !cl.contains('hv-ink-w'));
+    const cl = document.documentElement.classList, night = o.bg === 'black' || saverDark(cl);
     const npOn = o.bg === 'artwork' || o.bg === 'album';
-    const ck0 = (npOn ? o.rest : o.bg) || '';
+    const ckr = (npOn ? o.rest : o.bg) || '', gk = saverGk(ckr), ck0 = /^pal:|^dash$/.test(ckr) ? '' : ckr;
+    let gimg = saverBgImg(gk, night);
+    const gart = (rgb) => { if (!gk) return rgb; gimg = gk === 'dash' ? saverBgImg(gk, night) : saverBgImg(gk, night, rgb); return gk === 'dash' && gimg ? null : rgb; };
     const dashKey = window._hemmaHV && window._hemmaHV.key ? window._hemmaHV.key() : null;
     const ck = ck0 === '' || ck0 === 'black' ? (dashKey && dashKey !== 'gray' ? dashKey : '') : ck0 === 'gray' ? '' : ck0;
     const pal = window._hemmaHV && window._hemmaHV.palette ? window._hemmaHV.palette() : null;
     const NIGHTS = { '': '#49575c', sand: '#5b564e', sage: '#4c5944', blue: '#44556d', rose: '#654d51', lavender: '#56506a', sea: '#395c5b', clay: '#684e42', plum: '#664b5c', honey: '#5c543f' };
-    const tone = pal ? '#' + (pal.light[ck || 'gray'] || pal.light.gray) : (CLOCK_BG[ck] || CLOCK_BG['']);
-    const toneN = pal ? '#' + (pal.dark[ck || 'gray'] || pal.dark.gray) : (NIGHTS[ck] || NIGHTS['']);
+    const tone = (svPal(gk, false) || {}).b || (pal ? '#' + (pal.light[ck || 'gray'] || pal.light.gray) : (CLOCK_BG[ck] || CLOCK_BG['']));
+    const toneN = (svPal(gk, true) || {}).b || (pal ? '#' + (pal.dark[ck || 'gray'] || pal.dark.gray) : (NIGHTS[ck] || NIGHTS['']));
     const classic = o.face === 'classic';
     sr.innerHTML = `<style>${saverCss}${CLOUD_CSS}
       .fc { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-      :host { background-color: var(--fbg); background-image: linear-gradient(180deg, transparent, rgb(0 0 0 / calc(var(--agk) * 0.11))); transition: background-color 9s ease-in-out, --agk 9s ease-in-out; } :host(.ag) { --agk: 1; } .fc .fbg { fill: transparent !important; }
+      :host { background-color: var(--fbg); background-image: linear-gradient(180deg, transparent, rgb(0 0 0 / calc(var(--agk) * 0.11))), var(--simg, none); transition: background-color 9s ease-in-out, --agk 9s ease-in-out; } :host(.ag) { --agk: 1; } .fc .fbg { fill: transparent !important; }
       .fc .fbg { fill: var(--fbg); } .fc .fink { fill: var(--fink); } .fc .ftk { stroke: var(--fink); } .fc .fsub { stroke: var(--fsub); }
       .fc .fbg, .fc .fink, .shw .fsc, .shw .fdot { transition: fill 2.5s ease; } .fc .ftk, .fc .fsub { transition: stroke 2.5s ease; }
       :host(.nofade) :is(.fc *, .shw *) { transition: none !important; }
@@ -6192,12 +6631,13 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       .hl { position: absolute; pointer-events: none; will-change: transform; } .hl svg { display: block; overflow: visible; }
       .shw svg { display: block; overflow: visible; } .shw .fsc { fill: var(--fsc); } .shw .fdot { fill: var(--fdot); }
       .mini { top: max(24px, calc(var(--hemma-sat, env(safe-area-inset-top, 0px)) + 12px)); }
-    </style><div class="glows"></div><svg class="fc"></svg><div class="shw"></div><div class="mini" role="button" aria-label="${esc(T('now_playing.title', 'Now Playing'))}"><i class="gx gd"></i><i class="gx gs"></i><i class="gx gt"></i><i class="gx gb"></i><span class="ma"></span><svg class="dots" width="29" height="4.6" viewBox="0 0 25 4"><circle cx="1.60" cy="2" r="1.6" style="--o:1;--o2:1.00;--dl:0.00s"/><circle cx="5.96" cy="2" r="1.6" style="--o:0.8;--o2:1.00;--dl:0.17s"/><circle cx="10.32" cy="2" r="1.6" style="--o:0.62;--o2:1.00;--dl:0.34s"/><circle cx="14.68" cy="2" r="1.6" style="--o:0.47;--o2:0.97;--dl:0.51s"/><circle cx="19.04" cy="2" r="1.6" style="--o:0.35;--o2:0.85;--dl:0.68s"/><circle cx="23.40" cy="2" r="1.6" style="--o:0.26;--o2:0.76;--dl:0.85s"/></svg></div><div class="dark"></div>`;
+    </style>${GDRIFT}<div class="glows"></div><svg class="fc"></svg><div class="shw"></div><div class="mini" role="button" aria-label="${esc(T('now_playing.title', 'Now Playing'))}"><i class="gx gd"></i><i class="gx gs"></i><i class="gx gt"></i><i class="gx gb"></i><span class="ma"></span><svg class="dots" width="29" height="4.6" viewBox="0 0 25 4"><circle cx="1.60" cy="2" r="1.6" style="--o:1;--o2:1.00;--dl:0.00s"/><circle cx="5.96" cy="2" r="1.6" style="--o:0.8;--o2:1.00;--dl:0.17s"/><circle cx="10.32" cy="2" r="1.6" style="--o:0.62;--o2:1.00;--dl:0.34s"/><circle cx="14.68" cy="2" r="1.6" style="--o:0.47;--o2:0.97;--dl:0.51s"/><circle cx="19.04" cy="2" r="1.6" style="--o:0.35;--o2:0.85;--dl:0.68s"/><circle cx="23.40" cy="2" r="1.6" style="--o:0.26;--o2:0.76;--dl:0.85s"/></svg></div><div class="dark"></div>`;
     const svg = sr.querySelector('.fc'), shw = sr.querySelector('.shw');
     // Day and night shades of the Background color, or of the artwork while something plays.
     const paint = (day, dark) => {
       const L = layer.style;
       L.setProperty('--fbg', classic ? (night ? dark : day) : (night ? '#121212' : day));
+      svDrift(layer, gimg && (classic || !night) ? gimg : null);
       L.setProperty('--fink', classic ? (night ? '#fff' : '#1c1c1e') : (night ? day : '#0b0b0b'));
       L.setProperty('--fsub', night ? 'rgba(255,255,255,0.5)' : 'rgba(28,28,30,0.45)');
       L.setProperty('--fsc', classic ? (night ? '#ff9f0a' : '#1c1c1e') : `color-mix(in oklab, ${day} 35%, #fff)`);
@@ -6305,25 +6745,9 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       if (art === artFor) return;
       artFor = art;
       layer.classList.toggle('ag', false);
-      if (!art) { paint(tone, toneN); return; }
-      const use = (rgb) => { layer.classList.toggle('ag', !!rgb); if (rgb) paint(`oklch(from ${rgb} 0.8 min(c, 0.1) h)`, `oklch(from ${rgb} 0.4 min(c, 0.05) h)`); else paint(tone, toneN); };
-      if (SAVER_ART.has(art)) { use(SAVER_ART.get(art)); return; }
-      const im = new Image();
-      if (!(String(art).startsWith('/') || String(art).startsWith(location.origin))) im.crossOrigin = 'anonymous';
-      im.onload = () => {
-        if (artFor !== art) return;
-        try {
-          const c = document.createElement('canvas'); c.width = c.height = 40;
-          const x = c.getContext('2d'); x.drawImage(im, 0, 0, 40, 40);
-          const v = palVibrant(x.getImageData(0, 0, 40, 40).data);
-          if (!v) { SAVER_ART.set(art, null); paint(tone, toneN); return; }
-          const rgb = `rgb(${albumTop(v).join(',')})`;
-          SAVER_ART.set(art, rgb);
-          use(rgb);
-        } catch (_) { paint(tone, toneN); }
-      };
-      im.onerror = () => paint(tone, toneN);
-      im.src = art;
+      if (!art) { gart(null); paint(tone, toneN); return; }
+      const use = (rgb) => { rgb = gart(rgb); layer.classList.toggle('ag', !!rgb); if (rgb) paint(`oklch(from ${rgb} 0.8 min(c, 0.1) h)`, `oklch(from ${rgb} 0.4 min(c, 0.05) h)`); else paint(tone, toneN); };
+      saverArtRgb(art, (rgb) => { if (artFor !== art) return; if (!rgb) artFor = null; use(rgb); });
     };
     SAVER.clock = setInterval(() => { tick(); if (new Date().getSeconds() % 2 === 0) artwork(); }, 1000);
     layer.classList.add('nofade'); artwork(); requestAnimationFrame(() => requestAnimationFrame(() => layer.classList.remove('nofade')));
@@ -6400,18 +6824,20 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     const layer = document.createElement('div');
     layer.className = 'hemma-saver';
     const sr = layer.attachShadow({ mode: 'open' });
-    const cl = document.documentElement.classList, night = o.bg === 'black' || (cl.contains('hemma-hv') && !cl.contains('hv-light') && !cl.contains('hv-ink-w'));
+    const cl = document.documentElement.classList, night = o.bg === 'black' || saverDark(cl);
     const npOn = o.bg === 'artwork' || o.bg === 'album';
     if (night) layer.classList.add('dk');
-    const ck0 = (npOn ? o.rest : o.bg) || '';
+    const ckr = (npOn ? o.rest : o.bg) || '', gk = saverGk(ckr), ck0 = /^pal:|^dash$/.test(ckr) ? '' : ckr;
+    let gimg = saverBgImg(gk, night);
+    const gart = (rgb) => { if (!gk) return rgb; gimg = gk === 'dash' ? saverBgImg(gk, night) : saverBgImg(gk, night, rgb); return gk === 'dash' && gimg ? null : rgb; };
     const dashKey = window._hemmaHV && window._hemmaHV.key ? window._hemmaHV.key() : null;
     const ck = ck0 === '' || ck0 === 'black' ? (dashKey && dashKey !== 'gray' ? dashKey : '') : ck0 === 'gray' ? '' : ck0;
     const pal = window._hemmaHV && window._hemmaHV.palette ? window._hemmaHV.palette() : null;
-    const day = pal ? '#' + (pal.light[ck || 'gray'] || pal.light.gray) : (CLOCK_BG[ck] || CLOCK_BG['']);
-    const dark = pal ? '#' + (pal.dark[ck || 'gray'] || pal.dark.gray) : '#49575c';
+    const day = (svPal(gk, false) || {}).b || (pal ? '#' + (pal.light[ck || 'gray'] || pal.light.gray) : (CLOCK_BG[ck] || CLOCK_BG['']));
+    const dark = (svPal(gk, true) || {}).b || (pal ? '#' + (pal.dark[ck || 'gray'] || pal.dark.gray) : '#49575c');
     const SUN = (up) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 17a7 7 0 0 1 14 0"/><path d="M2 20h20M12 4v3M4.9 9.6l1.8 1.4M19.1 9.6l-1.8 1.4"/><path d="${up ? 'M9 6.5 12 3.5 15 6.5' : 'M9 4.5 12 7.5 15 4.5'}"/></svg>`;
     sr.innerHTML = `<style>${saverCss}${CLOUD_CSS}
-      :host { background-color: var(--sbg); background-image: linear-gradient(180deg, transparent, rgb(0 0 0 / calc(var(--agk) * 0.11))); color: #111; transition: background-color 9s ease-in-out, --agk 9s ease-in-out; }
+      :host { background-color: var(--sbg); background-image: linear-gradient(180deg, transparent, rgb(0 0 0 / calc(var(--agk) * 0.11))), var(--simg, none); color: #111; transition: background-color 9s ease-in-out, --agk 9s ease-in-out; }
       :host(.ag) { --agk: 1; }
       :host(.nofade) { transition: none; }
       .st-t { position: absolute; right: var(--sm); top: 50%; transform: translateY(-50%); display: grid; justify-items: end; gap: var(--sg); }
@@ -6424,9 +6850,9 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       .st-i img { filter: brightness(0); } :host(.dk) { color: #fff; } :host(.dk) .st-i img { filter: brightness(0) invert(1); }
       .st-i img.sn { height: 1.05em; }
       .st-i small { font-size: .62em; font-weight: 700; margin-left: .05em; }
-    </style><div class="glows"></div><div class="st-i top"><div class="dt"></div><div class="sun"></div></div><div class="st-t"><b class="hh"></b><b class="mm"></b></div><div class="st-i bot"><div class="wx"></div></div>${MINI_HTML}<div class="dark"></div>`;
+    </style>${GDRIFT}<div class="glows"></div><div class="st-i top"><div class="dt"></div><div class="sun"></div></div><div class="st-t"><b class="hh"></b><b class="mm"></b></div><div class="st-i bot"><div class="wx"></div></div>${MINI_HTML}<div class="dark"></div>`;
     const $ = (q) => sr.querySelector(q);
-    const paint = (d, n) => { layer.classList.toggle('ag', d !== day); layer.style.setProperty('--sbg', night ? n : d); };
+    const paint = (d, n) => { layer.classList.toggle('ag', d !== day); layer.style.setProperty('--sbg', night ? n : d); svDrift(layer, gimg); };
     paint(day, dark);
     const fit = () => {
       const W = layer.clientWidth || innerWidth, H = layer.clientHeight || innerHeight, m = Math.round(Math.min(W, H) * 0.06);
@@ -6466,7 +6892,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       const wid = saverViewVar('weather_entity') || Object.keys(hs.states).find((k) => k.indexOf('weather.') === 0);
       const x = window.hemmaWxLine ? window.hemmaWxLine(hs, wid, saverViewVar('weather_temp_sensor')) : stackWx(hs, wid, saverViewVar('weather_temp_sensor')), wxEl = $('.wx');
       wxEl.hidden = !x;
-      if (x) { const html = (x.file ? `<img alt="" src="/hemma_assets/weather/${x.file}-fill.svg?v=2">` : '') + '<span>' + esc(x.t) + '°</span>'; if (wxEl._h !== html) { wxEl._h = html; wxEl.innerHTML = html; const im = wxEl.querySelector('img'); if (im) im.onload = wxFit; } }
+      if (x) { const html = (x.file ? `<img alt="" src="/hemma_assets/weather/${x.file}-fill.svg?v=3">` : '') + '<span>' + esc(x.t) + '°</span>'; if (wxEl._h !== html) { wxEl._h = html; wxEl.innerHTML = html; const im = wxEl.querySelector('img'); if (im) im.onload = wxFit; } }
     };
     let artFor = null;
     const artwork = () => {
@@ -6475,24 +6901,8 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       if (o.bg === 'artwork') { (layer._cl || (layer._cl = saverClouds(sr.querySelector('.glows'), night)))(art); return; }
       if (art === artFor) return;
       artFor = art;
-      if (!art) { paint(day, dark); return; }
-      if (SAVER_ART.has(art)) { const r0 = SAVER_ART.get(art); if (r0) paint(`oklch(from ${r0} 0.8 min(c, 0.1) h)`, `oklch(from ${r0} 0.4 min(c, 0.05) h)`); else paint(day, dark); return; }
-      const im = new Image();
-      if (!(String(art).startsWith('/') || String(art).startsWith(location.origin))) im.crossOrigin = 'anonymous';
-      im.onload = () => {
-        if (artFor !== art) return;
-        try {
-          const c = document.createElement('canvas'); c.width = c.height = 40;
-          const x = c.getContext('2d'); x.drawImage(im, 0, 0, 40, 40);
-          const v = palVibrant(x.getImageData(0, 0, 40, 40).data);
-          if (!v) { SAVER_ART.set(art, null); paint(day, dark); return; }
-          const rgb = `rgb(${albumTop(v).join(',')})`;
-          SAVER_ART.set(art, rgb);
-          paint(`oklch(from ${rgb} 0.8 min(c, 0.1) h)`, `oklch(from ${rgb} 0.4 min(c, 0.05) h)`);
-        } catch (_) { paint(day, dark); }
-      };
-      im.onerror = () => paint(day, dark);
-      im.src = art;
+      if (!art) { gart(null); paint(day, dark); return; }
+      saverArtRgb(art, (rgb) => { if (artFor !== art) return; if (!rgb) artFor = null; rgb = gart(rgb); if (rgb) paint(`oklch(from ${rgb} 0.8 min(c, 0.1) h)`, `oklch(from ${rgb} 0.4 min(c, 0.05) h)`); else paint(day, dark); });
     };
     tick();
     SAVER.clock = setInterval(() => { tick(); if (new Date().getSeconds() % 2 === 0) artwork(); }, 1000);
@@ -6507,19 +6917,12 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     artwork();
   };
   const saverArtRgb = (art, cb) => {
-    if (SAVER_ART.has(art)) { cb(SAVER_ART.get(art)); return; }
-    const im = new Image();
-    if (!(String(art).startsWith('/') || String(art).startsWith(location.origin))) im.crossOrigin = 'anonymous';
-    im.onload = () => {
-      try {
-        const c = document.createElement('canvas'); c.width = c.height = 40;
-        const x = c.getContext('2d'); x.drawImage(im, 0, 0, 40, 40);
-        const v = palVibrant(x.getImageData(0, 0, 40, 40).data), rgb = v ? `rgb(${albumTop(v).join(',')})` : null;
-        SAVER_ART.set(art, rgb); cb(rgb);
-      } catch (_) { cb(null); }
-    };
-    im.onerror = () => cb(null);
-    im.src = art;
+    if (!art) { cb(null); return; }
+    if (SAVER_ART.get(art)) { cb(SAVER_ART.get(art)); return; }
+    const now = window.hemmaAlbumColorNow && window.hemmaAlbumColorNow(art);
+    if (now) { const rgb = `rgb(${now.join(',')})`; SAVER_ART.set(art, rgb); cb(rgb); return; }
+    if (!window.hemmaAlbumColor) { cb(null); return; }
+    window.hemmaAlbumColor(art).then((v) => { const rgb = v ? `rgb(${v.join(',')})` : null; if (rgb) SAVER_ART.set(art, rgb); cb(rgb); }, () => cb(null));
   };
   // Calendar, as HomeView's: the month with today's date drawn huge behind it; the dates multiply over the numeral so the ones it crosses turn navy.
   const saverCal = (o) => {
@@ -6527,7 +6930,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     const layer = document.createElement('div');
     layer.className = 'hemma-saver';
     const sr = layer.attachShadow({ mode: 'open' });
-    const cl = document.documentElement.classList, night = o.bg === 'black' || (cl.contains('hemma-hv') && !cl.contains('hv-light') && !cl.contains('hv-ink-w'));
+    const cl = document.documentElement.classList, night = o.bg === 'black' || saverDark(cl);
     if (night) layer.classList.add('dk');
     const FF = '-apple-system, system-ui, "Helvetica Neue", sans-serif';
     sr.innerHTML = `<style>${saverCss}${CLOUD_CSS}
@@ -6602,7 +7005,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       artFor = art;
       const use = (rgb) => { if (rgb) { layer.style.setProperty('--ca', night ? `oklch(from ${rgb} 0.26 min(c, 0.05) h)` : `oklch(from ${rgb} 0.9 min(c, 0.07) h)`); layer.classList.add('ag'); } else { layer.style.removeProperty('--ca'); layer.classList.remove('ag'); } };
       if (!art) { use(null); return; }
-      saverArtRgb(art, (rgb) => { if (artFor === art) use(rgb); });
+      saverArtRgb(art, (rgb) => { if (artFor !== art) return; if (!rgb) artFor = null; use(rgb); });
     };
     SAVER.clock = setInterval(() => { draw(); artwork(); }, 2000);
     artwork();
@@ -6726,7 +7129,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       $('.tt b').textContent = clean(it.title);
       $('.tt span').textContent = line2(it);
       tint(url(it.poster || it.fanart), (c, light) => { $('.bg').style.setProperty('--c', c); layer.style.setProperty('--c', c); layer.classList.toggle('lt', light); });
-      $('.row').innerHTML = items.map((x, k) => k === idx ? '' : `<button type="button" class="cd" data-k="${k}"><i style="background-image:url('${url(x.poster || x.fanart)}')"></i><span><b>${esc(clean(x.title))}</b><small>${esc(line2(x))}</small></span></button>`).join('');
+      $('.row').innerHTML = items.map((x, k) => k === idx ? '' : `<button type="button" class="cd" data-k="${k}"><i style="background-image:url('${escU(url(x.poster || x.fanart))}')"></i><span><b>${esc(clean(x.title))}</b><small>${esc(line2(x))}</small></span></button>`).join('');
       $('.row').querySelectorAll('.cd').forEach((b) => { b.onclick = (e) => { e.stopPropagation(); touched = Date.now(); show(Number(b.dataset.k)); }; });
       $('.row').scrollLeft = 0;
     };
@@ -6866,7 +7269,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
 
   const SVX_CSS = `
     :host(.ag) { --agk: 1; }
-    :host { background-color: var(--sbg, #97a9ae); background-image: linear-gradient(180deg, transparent, rgb(0 0 0 / calc(var(--agk) * 0.11))); color: var(--ink); --ink: #111; --sub: #3d4a50; --hi: #fff; --line: rgba(0,0,0,0.12); --fill: rgba(255,255,255,0.28); transition: background-color 9s ease-in-out, --agk 9s ease-in-out; }
+    :host { background-color: var(--sbg, #97a9ae); background-image: linear-gradient(180deg, transparent, rgb(0 0 0 / calc(var(--agk) * 0.11))), var(--simg, none); color: var(--ink); --ink: #111; --sub: #3d4a50; --hi: #fff; --line: rgba(0,0,0,0.12); --fill: rgba(255,255,255,0.28); transition: background-color 9s ease-in-out, --agk 9s ease-in-out; }
     :host(.dk) { --ink: #fff; --sub: rgba(235,235,245,0.62); --hi: #FF9F0A; --line: rgba(255,255,255,0.14); --fill: rgba(255,255,255,0.1); }
     .stg { position: absolute; left: 50%; top: 50%; width: 1180px; height: 820px; transform: translate(-50%, -50%) scale(var(--k, 1)); font-family: -apple-system, system-ui, sans-serif; }
     :host(.pt) .stg { width: 820px; height: 1180px; }
@@ -6964,18 +7367,21 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     const layer = document.createElement('div');
     layer.className = 'hemma-saver';
     const sr = layer.attachShadow({ mode: 'open' });
-    const cl = document.documentElement.classList, night = o.bg === 'black' || (cl.contains('hemma-hv') && !cl.contains('hv-light') && !cl.contains('hv-ink-w'));
-    const ck0 = (o.bg === 'artwork' || o.bg === 'album' ? o.rest : o.bg) || '';
+    const cl = document.documentElement.classList, night = o.bg === 'black' || saverDark(cl);
+    const ckr = (o.bg === 'artwork' || o.bg === 'album' ? o.rest : o.bg) || '', gk = kind === 'week' ? saverGk(ckr) : '', ck0 = /^pal:|^dash$/.test(ckr) ? '' : ckr;
+    let gimg = saverBgImg(gk, night);
+    const gart = (rgb) => { if (!gk) return rgb; gimg = gk === 'dash' ? saverBgImg(gk, night) : saverBgImg(gk, night, rgb); svDrift(layer, gimg); return gk === 'dash' && gimg ? null : rgb; };
+    if (gimg) svDrift(layer, gimg);
     const dashKey = window._hemmaHV && window._hemmaHV.key ? window._hemmaHV.key() : null;
     const ck = ck0 === '' || ck0 === 'black' ? (dashKey && dashKey !== 'gray' ? dashKey : '') : ck0 === 'gray' ? '' : ck0;
     const pal = window._hemmaHV && window._hemmaHV.palette ? window._hemmaHV.palette() : null;
     const NIGHTS = { '': '#49575c', sand: '#5b564e', sage: '#4c5944', blue: '#44556d', rose: '#654d51', lavender: '#56506a', sea: '#395c5b', clay: '#684e42', plum: '#664b5c', honey: '#5c543f' };
-    const tone = pal ? '#' + (pal.light[ck || 'gray'] || pal.light.gray) : (CLOCK_BG[ck] || CLOCK_BG['']);
-    const toneN = pal ? '#' + (pal.dark[ck || 'gray'] || pal.dark.gray) : (NIGHTS[ck] || NIGHTS['']);
+    const tone = (svPal(gk, false) || {}).b || (pal ? '#' + (pal.light[ck || 'gray'] || pal.light.gray) : (CLOCK_BG[ck] || CLOCK_BG['']));
+    const toneN = (svPal(gk, true) || {}).b || (pal ? '#' + (pal.dark[ck || 'gray'] || pal.dark.gray) : (NIGHTS[ck] || NIGHTS['']));
     layer.style.setProperty('--sbg', kind === 'photos' || kind === 'cameras' ? '#000' : night ? toneN : tone);
     if (night || kind === 'photos' || kind === 'cameras') layer.classList.add('dk');
     const pane = { photos: 'pho', week: 'wk', cameras: 'cmw' }[kind];
-    sr.innerHTML = `<style>${saverCss}${SVX_CSS}${CLOUD_CSS}</style>${kind === 'week' ? '<div class="glows"></div>' : ''}${kind === 'photos' ? '<div class="ph"></div><div class="sh"></div>' : ''}${kind === 'cameras' ? `<div class="cm"></div><button type="button" class="chome"><i style="--i:url('${window.hemmaIconUrl ? window.hemmaIconUrl('home') : ''}')"></i>${esc(T('nav.home', 'Home'))}</button><div class="ctm num"></div>` : `<div class="stg ${pane}"></div>`}${MINI_HTML}<div class="dark"></div>`;
+    sr.innerHTML = `<style>${saverCss}${SVX_CSS}${CLOUD_CSS}</style>${kind === 'week' ? GDRIFT + '<div class="glows"></div>' : ''}${kind === 'photos' ? '<div class="ph"></div><div class="sh"></div>' : ''}${kind === 'cameras' ? `<div class="cm"></div><button type="button" class="chome"><i style="--i:url('${window.hemmaIconUrl ? window.hemmaIconUrl('home') : ''}')"></i>${esc(T('nav.home', 'Home'))}</button><div class="ctm num"></div>` : `<div class="stg ${pane}"></div>`}${MINI_HTML}<div class="dark"></div>`;
     const $ = (q) => sr.querySelector(q), stg = $('.stg');
     if (stg) stg.lang = String(lang || 'en');
     if (kind !== 'cameras') stageFit(sr);
@@ -7148,20 +7554,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
           artFor = art;
           const use = (rgb) => { layer.classList.toggle('tna', !!rgb); wash(rgb && `oklch(from ${rgb} 0.8 min(c, 0.1) h)`); };
           if (!art) { use(null); return; }
-          if (SAVER_ART.has(art)) { use(SAVER_ART.get(art)); return; }
-          const im = new Image();
-          if (!(String(art).startsWith('/') || String(art).startsWith(location.origin))) im.crossOrigin = 'anonymous';
-          im.onload = () => {
-            if (artFor !== art) return;
-            try {
-              const c = document.createElement('canvas'); c.width = c.height = 40;
-              const x = c.getContext('2d'); x.drawImage(im, 0, 0, 40, 40);
-              const v = palVibrant(x.getImageData(0, 0, 40, 40).data), rgb = v ? `rgb(${albumTop(v).join(',')})` : null;
-              SAVER_ART.set(art, rgb); use(rgb);
-            } catch (_) { use(null); }
-          };
-          im.onerror = () => use(null);
-          im.src = art;
+          saverArtRgb(art, (rgb) => { if (artFor !== art) return; if (!rgb) artFor = null; use(rgb); });
         };
         artwork(); SAVER.tint = setInterval(artwork, 2000);
         if (!roomSolo && ROOMS.length > 1) {
@@ -7189,9 +7582,9 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
           if (o.bg === 'artwork') { (layer._cl || (layer._cl = saverClouds(sr.querySelector('.glows'), night)))(art); return; }
           if (art === artFor) return;
           artFor = art;
-          const use = (rgb) => { layer.classList.toggle('ag', !!rgb); layer.style.setProperty('--sbg', rgb ? (night ? `oklch(from ${rgb} 0.4 min(c, 0.05) h)` : `oklch(from ${rgb} 0.8 min(c, 0.1) h)`) : (night ? toneN : tone)); };
+          const use = (rgb) => { rgb = gart(rgb); layer.classList.toggle('ag', !!rgb); layer.style.setProperty('--sbg', rgb ? (night ? `oklch(from ${rgb} 0.4 min(c, 0.05) h)` : `oklch(from ${rgb} 0.8 min(c, 0.1) h)`) : (night ? toneN : tone)); };
           if (!art) { use(null); return; }
-          saverArtRgb(art, (rgb) => { if (artFor === art) use(rgb); });
+          saverArtRgb(art, (rgb) => { if (artFor !== art) return; if (!rgb) artFor = null; use(rgb); });
         };
         artwork(); SAVER.tint = setInterval(artwork, 2000);
       }
@@ -7201,6 +7594,344 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     const mi = $('.mini');
     if (stg && mi) { const np = () => stg.classList.toggle('np', mi.classList.contains('on')); np(); new MutationObserver(np).observe(mi, { attributes: true, attributeFilter: ['class'] }); }
     saverMount(layer, sr, o, (n) => n.classList.contains('mini') || n.classList.contains('c') || n.classList.contains('cz'));
+  };
+  const SBY_Q = '(pointer: coarse) and (max-height: 500px) and (orientation: landscape)';
+  const SBY_MODES = ['wx', 'cal', 'analog', 'digital', 'np', 'ra'];
+  const sbyCover = (on) => {
+    const host = camHost();
+    let el = host.querySelector ? host.querySelector('.hemma-sby-cover') : null;
+    if (!el) {
+      if (!on) return;
+      const st = document.createElement('style');
+      st.textContent = '.hemma-sby-cover{position:fixed;inset:0;z-index:2147483070;background:#000;pointer-events:none;display:none}@media (pointer: coarse) and (max-height: 500px) and (orientation: landscape){.hemma-sby-cover.on{display:block}}';
+      el = document.createElement('div');
+      el.className = 'hemma-sby-cover';
+      host.appendChild(st); host.appendChild(el);
+    }
+    el.classList.toggle('on', !!on);
+  };
+  setTimeout(() => { try { if (localStorage.getItem('hemma_sby') === '1') sbyCover(true); } catch (_) {} }, 0);
+  const SBY_CSS = `
+    :host { background: #000; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif; --ink: #fff; --acc: #ff9f0a; --red: #ff453a; --dim: rgba(255,255,255,0.42); }
+    .sb { position: absolute; inset: 0; transition: filter 2s ease; }
+    .nt { position: absolute; inset: 0; background: #ff1d10; mix-blend-mode: multiply; opacity: 0; transition: opacity 2s ease; pointer-events: none; }
+    :host(.night) .sb { filter: grayscale(1); }
+    :host(.night) .nt { opacity: 1; }
+    :host(.night) { --tc: #fff; --tn: #000; --red: #fff; --acc: rgba(255,255,255,0.7); }
+    svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+    .rd { font-family: ui-rounded, "SF Pro Rounded", -apple-system, "Helvetica Neue", Arial, sans-serif; }
+    .wx { position: absolute; display: flex; flex-direction: column; justify-content: center; font-family: ui-rounded, "SF Pro Rounded", -apple-system, "Helvetica Neue", Arial, sans-serif; }
+    .wx .n { display: flex; align-items: center; gap: .25em; font-size: calc(var(--h) * 0.07); font-weight: 600; }
+    .wx .n svg { position: static; width: .62em; height: .62em; }
+    .wx .t { font-size: calc(var(--h) * 0.29); font-weight: 500; line-height: 1; letter-spacing: -0.02em; margin: .02em 0 .1em -0.04em; }
+    .wx img { width: calc(var(--h) * 0.11); height: auto; margin-bottom: calc(var(--h) * 0.03); }
+    .wx .c, .wx .hl { font-size: calc(var(--h) * 0.064); font-weight: 500; line-height: 1.3; }
+    .dg { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .dg { isolation: isolate; }
+    .dg .d { display: none; }
+    .dg .tm { display: flex; align-items: center; font-size: calc(var(--h) * 0.86); font-weight: 900; line-height: 1; white-space: nowrap; }
+    .dg .tm span { display: block; margin: 0 -0.07em; mix-blend-mode: screen; }
+    .dg .tm span.a { color: #ec6656; }
+    .dg .tm span.b { color: #f2948a; }
+    .dg .tm span.c { color: rgba(232,232,232,.9); margin: 0 -0.06em; }
+    :host(.night) .dg .tm span.a, :host(.night) .dg .tm span.b { color: #fff; }
+    .mp { position: absolute; inset: 0; overflow: hidden; }
+    .mp .art { position: absolute; z-index: 1; left: var(--sx); top: 9.5%; height: 81%; aspect-ratio: var(--ar, 1); border-radius: calc(var(--h) * 0.06); background: center / cover no-repeat #222; box-shadow: 0 calc(var(--h) * 0.04) calc(var(--h) * 0.1) rgba(0,0,0,0.35); }
+    .mp .side { position: absolute; z-index: 1; left: 52%; right: var(--sx); top: 9%; bottom: 9%; display: flex; flex-direction: column; align-items: center; text-align: center; min-width: 0; }
+    .mp .top { align-self: stretch; display: flex; justify-content: space-between; align-items: center; height: calc(var(--h) * 0.1); color: rgba(255,255,255,0.6); font-size: calc(var(--h) * 0.05); font-weight: 600; }
+    .mp .top svg { position: static; width: calc(var(--h) * 0.075); height: auto; }
+    .mp b { display: block; max-width: 100%; font-size: calc(var(--h) * 0.085); font-weight: 700; letter-spacing: -0.02em; margin-top: calc(var(--h) * 0.05); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mp i { display: block; max-width: 100%; font-style: normal; font-size: calc(var(--h) * 0.062); color: rgba(255,255,255,0.6); margin-top: calc(var(--h) * 0.008); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mp .ctl { display: flex; gap: calc(var(--h) * 0.15); align-items: center; margin-top: calc(var(--h) * 0.08); }
+    .mp .ctl button { all: unset; cursor: pointer; display: grid; place-items: center; width: calc(var(--h) * 0.14); height: calc(var(--h) * 0.14); -webkit-tap-highlight-color: transparent; }
+    .mp .ctl button:active { opacity: .35; }
+    .mp .ctl svg { position: static; width: 100%; height: 100%; }
+    .mp .bar { align-self: stretch; height: calc(var(--h) * 0.026); border-radius: 99px; background: rgba(255,255,255,0.3); margin-top: auto; overflow: hidden; }
+    .mp .bar span { display: block; height: 100%; width: 0; background: #fff; border-radius: 99px; }
+    .mp .tl { align-self: stretch; display: flex; justify-content: space-between; font-size: calc(var(--h) * 0.042); color: rgba(255,255,255,0.62); margin-top: calc(var(--h) * 0.02); font-variant-numeric: tabular-nums; }
+    .mp .lb { font-size: calc(var(--h) * 0.05); color: rgba(255,255,255,0.62); font-weight: 600; }
+    .mp .sub2 { font-size: calc(var(--h) * 0.055); color: rgba(255,255,255,0.6); margin-top: calc(var(--h) * 0.02); }
+    .mp:not(.ra) .side > b { margin-top: auto; }
+    .mp:not(.ra) .side.nobar::after { content: ""; flex: none; margin-top: auto; height: calc(var(--h) * 0.1); }
+    .mp .dots { display: flex; gap: calc(var(--h) * 0.02); margin-top: auto; }
+    .mp .dots i { width: calc(var(--h) * 0.022); height: calc(var(--h) * 0.022); margin: 0; border-radius: 99px; background: rgba(255,255,255,0.4); transition: width .3s ease, background-color .3s ease; }
+    .mp .dots i.on { width: calc(var(--h) * 0.066); background: #fff; }
+    .mp .ck { font-size: calc(var(--h) * 0.085); font-weight: 600; color: rgba(255,255,255,0.82); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+    .mp .top .ck { margin-left: auto; font-size: calc(var(--h) * 0.07); }
+    .mp .top .dv { margin-left: calc(var(--h) * 0.025); }
+    .mp.ra .side { left: calc(var(--sx) + var(--h) * 0.66); align-items: flex-start; text-align: left; justify-content: center; }
+    .mp.ra .side .lb { position: absolute; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: baseline; }
+    .mp.ra .side .lb > span:first-child { font-size: calc(var(--h) * 0.042); letter-spacing: 0.06em; text-transform: uppercase; color: rgba(255,255,255,0.5); }
+    .mp.ra b { margin-top: 0; font-size: calc(var(--h) * 0.1); line-height: 1.08; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+    .mp.ra .sub2 { margin-top: calc(var(--h) * 0.025); }
+    .mp.ra .wh { font-size: calc(var(--h) * 0.047); font-weight: 600; color: var(--acc); margin-top: calc(var(--h) * 0.022); }
+    .mp.ra .dots { position: absolute; bottom: calc(var(--h) * -0.03); left: calc(var(--h) * -0.03); margin: 0; padding: calc(var(--h) * 0.03); align-items: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  `;
+  const sbySvg = (inner, W, H) => `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${inner}</svg>`;
+  const sbyHands = (cx, cy, R, ink, acc, hw = 1) => {
+    const l = (len, w, c, back = 0, cls = '') => `<line class="${cls}" x1="${cx}" y1="${cy + back}" x2="${cx}" y2="${cy - len}" style="stroke:${c}" stroke-width="${w.toFixed(1)}" stroke-linecap="round"/>`;
+    const g = (cls, inner) => `<g class="${cls}" style="transform-origin:${cx}px ${cy}px">${inner}</g>`;
+    return g('hh', l(R * 0.16, R * 0.022 * hw, ink) + `<line x1="${cx}" y1="${cy - R * 0.16}" x2="${cx}" y2="${cy - R * 0.52}" style="stroke:${ink}" stroke-width="${(R * 0.06 * hw).toFixed(1)}" stroke-linecap="round"/>`)
+      + g('mh', l(R * 0.16, R * 0.022 * hw, ink) + `<line x1="${cx}" y1="${cy - R * 0.16}" x2="${cx}" y2="${cy - R * 0.82}" style="stroke:${ink}" stroke-width="${(R * 0.06 * hw).toFixed(1)}" stroke-linecap="round"/>`)
+      + g('sh', l(R * 0.9, R * 0.012, acc, R * 0.16))
+      + `<circle cx="${cx}" cy="${cy}" r="${(R * 0.035).toFixed(1)}" style="fill:${acc}"/><circle cx="${cx}" cy="${cy}" r="${(R * 0.014).toFixed(1)}" fill="#000"/>`;
+  };
+  const sbyRound = (cx, cy, R) => {
+    let o = '';
+    for (let i = 0; i < 60; i++) {
+      const a = i * Math.PI / 30, maj = i % 5 === 0, s = Math.sin(a), c = Math.cos(a), r1 = R * (maj ? 0.9 : 0.94);
+      o += `<line x1="${(cx + s * R).toFixed(1)}" y1="${(cy - c * R).toFixed(1)}" x2="${(cx + s * r1).toFixed(1)}" y2="${(cy - c * r1).toFixed(1)}" style="stroke:${maj ? 'var(--ink)' : 'var(--dim)'}" stroke-width="${(R * (maj ? 0.018 : 0.009)).toFixed(1)}"/>`;
+    }
+    for (let h = 1; h <= 12; h++) { const a = h * Math.PI / 6; o += `<text class="rd" x="${(cx + Math.sin(a) * R * 0.74).toFixed(1)}" y="${(cy - Math.cos(a) * R * 0.74).toFixed(1)}" style="fill:var(--ink)" font-size="${(R * 0.25).toFixed(0)}" font-weight="600" text-anchor="middle" dominant-baseline="central">${h}</text>`; }
+    return o + sbyHands(cx, cy, R * 0.95, 'var(--ink)', 'var(--acc)');
+  };
+  const sbyRect = (cx, cy, hx, hy, num, long, mid) => {
+    const ray = (a) => { const s = Math.sin(a), c = Math.cos(a), t = Math.min(Math.abs(s) > 1e-6 ? hx / Math.abs(s) : 1e9, Math.abs(c) > 1e-6 ? hy / Math.abs(c) : 1e9); return [s * t, -c * t]; };
+    let o = '';
+    for (let i = 0; i < 60; i++) {
+      const maj = i % 5 === 0, [x, y] = ray(i * Math.PI / 30), k = maj ? (i % 15 ? 1 - long : 0.8) : 0.93;
+      o += `<line x1="${(cx + x).toFixed(1)}" y1="${(cy + y).toFixed(1)}" x2="${(cx + x * k).toFixed(1)}" y2="${(cy + y * k).toFixed(1)}" style="stroke:${maj ? 'var(--ink)' : 'var(--dim)'}" stroke-width="${maj ? 3.2 : 1.6}"/>`;
+    }
+    [12, 3, 6, 9].forEach((h) => { const [x, y] = ray(h * Math.PI / 6), k = 0.6; o += `<text class="rd" x="${(cx + x * k).toFixed(1)}" y="${(cy + y * k).toFixed(1)}" style="fill:var(--ink)" font-size="${num.toFixed(0)}" font-weight="600" text-anchor="middle" dominant-baseline="central">${h}</text>`; });
+    return o + (mid || '') + sbyHands(cx, cy, Math.min(hx, hy) * 1.12, 'var(--ink)', 'var(--acc)', 0.8);
+  };
+  const sbyFull = (cx, cy, hx, hy, num, mid) => {
+    const r = hy * 0.12, L = hy * 0.34, l = hy * 0.16, f = (n) => n.toFixed(1);
+    const ray = (a) => {
+      const s = Math.sin(a), c = -Math.cos(a);
+      let t = Math.min(Math.abs(s) > 1e-6 ? hx / Math.abs(s) : 1e9, Math.abs(c) > 1e-6 ? hy / Math.abs(c) : 1e9);
+      if (Math.abs(s * t) > hx - r && Math.abs(c * t) > hy - r) {
+        const qx = Math.sign(s) * (hx - r), qy = Math.sign(c) * (hy - r), b = s * qx + c * qy;
+        t = b + Math.sqrt(Math.max(0, b * b - qx * qx - qy * qy + r * r));
+      }
+      return [s, c, t];
+    };
+    let o = '';
+    for (let i = 0; i < 60; i++) {
+      const maj = i % 5 === 0, [s, c, t] = ray(i * Math.PI / 30), k = maj ? L : l;
+      o += `<line x1="${f(cx + s * t)}" y1="${f(cy + c * t)}" x2="${f(cx + s * (t - k))}" y2="${f(cy + c * (t - k))}" style="stroke:${maj ? 'var(--ink)' : 'var(--dim)'}" stroke-width="${f(hy * (maj ? 0.032 : 0.015))}" stroke-linecap="round"/>`;
+    }
+    [12, 3, 6, 9].forEach((h) => {
+      const [s, c, t] = ray(h * Math.PI / 6), d = t - L - (h % 6 ? hy * 0.12 + num * 0.3 : hy * 0.035 + num * 0.36);
+      o += `<text class="rd" x="${f(cx + s * d)}" y="${f(cy + c * d)}" style="fill:var(--ink)" font-size="${num.toFixed(0)}" font-weight="600" text-anchor="middle" dominant-baseline="central">${h}</text>`;
+    });
+    return o + (mid || '') + sbyHands(cx, cy, hy * 0.92, 'var(--ink)', 'var(--acc)', 0.9);
+  };
+  const saverStandby = (o) => {
+    const h = CAMS.hassNow(), lang = h.language || undefined;
+    const kind = saverKind(o.style), may = (m) => !Array.isArray(o.pcycle) || !o.pcycle.length || o.pcycle.includes(m);
+    let mode = o.ps !== undefined ? (SBY_MODES.includes(o.ps) ? o.ps : 'wx') : kind === 'calendar' ? 'cal' : kind === 'np' ? 'np' : kind === 'recent' ? 'ra' : kind === 'face' ? (o.face === 'classic' ? 'analog' : 'digital') : 'wx';
+    let src = saverNP();
+    if (!o.psSkip && o.np !== 'keep' && src && may('np')) mode = 'np';
+    if (mode === 'np' && !src) { if (o.psSkip) return; mode = 'wx'; }
+    let items = [];
+    if (mode === 'ra') {
+      let pv = {};
+      const walk = (x) => { if (!x || typeof x !== 'object' || pv.found) return; if ([].concat(x.template || []).some((t) => /plex_recently_added|popup_recent/.test(String(t)))) { pv = Object.assign({ found: true }, x.variables || {}); return; } Object.values(x).forEach(walk); };
+      walk(saverLL());
+      const rp = document.createElement('hemma-recent-panel');
+      rp.setConfig({ hide_spoilers: pv.hide_spoilers === true, days: pv.days, movies_entity: pv.movies_entity, tv_entity: pv.tv_entity });
+      rp.hass = h;
+      items = (rp._list || []).slice().sort((a, b) => new Date(b.airdate) - new Date(a.airdate)).slice(0, 8);
+      if (!items.length) { if (o.psSkip) return; mode = 'wx'; }
+    }
+    const layer = document.createElement('div');
+    layer.className = 'hemma-saver sby';
+    layer._ps = mode;
+    const sr = layer.attachShadow({ mode: 'open' });
+    sr.innerHTML = `<style>${saverCss}${SBY_CSS}</style><div class="sb"></div><div class="nt"></div><div class="dark"></div>`;
+    const sb = sr.querySelector('.sb'), $ = (s) => sr.querySelector(s);
+    const W = () => window.innerWidth, H = () => window.innerHeight;
+    const abs = (u) => (!u ? '' : String(u).startsWith('/') ? location.origin + u : String(u));
+    const wid = saverViewVar('weather_entity') || Object.keys(h.states).find((k) => k.indexOf('weather.') === 0);
+    const cals = (Array.isArray(o.cals) && o.cals.length ? o.cals : Object.keys(h.states)).filter((k) => k.indexOf('calendar.') === 0 && h.states[k]);
+    let fc = null, next = null, built = '';
+    const timeTxt = (d) => d.toLocaleTimeString(lang, { hour: 'numeric', minute: '2-digit' });
+    const arrow = '<svg viewBox="0 0 20 20"><path d="M17 3L2 9.5l6.5 2L10.5 18z" fill="currentColor"/></svg>';
+    const build = () => {
+      const pr = document.createElement('div');
+      pr.style.cssText = 'position:fixed;visibility:hidden;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)';
+      document.body.appendChild(pr);
+      const cs = getComputedStyle(pr), ins = Math.max(parseFloat(cs.paddingLeft) || 0, parseFloat(cs.paddingRight) || 0);
+      pr.remove();
+      const w = W(), hh = H(), sx = Math.round(Math.max(w * 0.07, 40, ins + 14));
+      layer._ins = ins;
+      layer.style.setProperty('--h', hh + 'px');
+      layer.style.setProperty('--sx', sx + 'px');
+      const key = mode + w + 'x' + hh;
+      if (key === built) return;
+      built = key;
+      if (mode === 'cal' || mode === 'wx') {
+        const half = w / 2, cx = mode === 'cal' ? Math.max(w * 0.28, sx + hh * 0.37 + 6) : Math.max(sx + hh * 0.44, half * 0.5 + sx * 0.2), cy = hh / 2;
+        const dial = mode === 'cal' ? sbyRound(cx, cy, hh * 0.37) : sbyRect(cx, cy, hh * 0.44, hh * 0.44, hh * 0.145, 0.3);
+        sb.innerHTML = sbySvg(dial, w, hh) + (mode === 'cal' ? '<svg class="mo"></svg>' : `<div class="wx" style="left:${Math.round(Math.max(half + sx * 0.3, cx + hh * 0.44 + hh * 0.15))}px;top:0;bottom:0;right:${sx}px"><div class="n"><span class="ln"></span>${arrow}</div><div class="t"></div><img alt=""><div class="c"></div><div class="hl"></div></div>`);
+      } else if (mode === 'analog') {
+        const mid = `<g class="mid"></g>`;
+        const fx = w / 2 - Math.max(hh * 0.06, (layer._ins || 0) + 6), fy = hh / 2 - hh * 0.06;
+        layer._mx = w / 2 - fx + fy * 0.56 + hh * 0.102;
+        sb.innerHTML = sbySvg(sbyFull(w / 2, hh / 2, fx, fy, hh * 0.17, mid), w, hh);
+      } else if (mode === 'digital') {
+        sb.innerHTML = '<div class="dg"><div class="d"></div><div class="tm rd"></div></div>';
+      } else if (mode === 'np') {
+        sb.innerHTML = `<div class="mp"><div class="art"></div><div class="side"><div class="top"><svg viewBox="0 0 30 26"><path d="M2 9h6l8-7v22l-8-7H2z" fill="currentColor"/><path d="M20 8a7 7 0 0 1 0 10M23.5 4.5a12 12 0 0 1 0 17" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg><span class="dv"></span><span class="ck"></span></div><b></b><i></i>
+          <div class="ctl"><button type="button" data-a="media_previous_track" aria-label="Previous"><svg viewBox="0 0 48 34"><path d="M24 0v34L0 17zM48 0v34L24 17z" fill="#fff"/></svg></button><button type="button" data-a="media_play_pause" class="pp" aria-label="Play or pause"><svg viewBox="0 0 34 40"></svg></button><button type="button" data-a="media_next_track" aria-label="Next"><svg viewBox="0 0 48 34"><path d="M0 0v34l24-17zM24 0v34l24-17z" fill="#fff"/></svg></button></div>
+          <div class="bar"><span></span></div><div class="tl"><span class="e"></span><span class="r"></span></div></div></div>`;
+        sb.querySelectorAll('.ctl button').forEach((b) => { b.onclick = (e) => { e.stopPropagation(); try { if (navigator.vibrate) navigator.vibrate(8); } catch (_) {} const hs = CAMS.hassNow(); hs.callService('media_player', b.dataset.a, { entity_id: src.entity }); }; });
+      } else if (mode === 'ra') {
+        sb.innerHTML = `<div class="mp ra"><div class="art" style="--ar:2/3"></div><div class="side"><div class="lb"><span>${esc(T('plex.recently_added', 'Recently Added'))}</span><span class="ck"></span></div><b></b><div class="sub2"></div><div class="wh"></div><div class="dots">${items.map(() => '<i></i>').join('')}</div></div></div>`;
+        { const dd = sb.querySelector('.mp .dots'); if (dd) dd.onclick = (e) => { e.stopPropagation(); const ds = [...dd.children]; if (!ds.length) return; let k = ds.indexOf(e.target); if (k < 0) { const x = e.clientX; let best = 1e9; ds.forEach((n, q) => { const r = n.getBoundingClientRect(), dx = Math.abs(r.left + r.width / 2 - x); if (dx < best) { best = dx; k = q; } }); } if (k === raIdx) return; raIdx = k; raAt = Date.now(); $('.mp .art')._u = null; paint(); }; }
+      }
+      paint();
+    };
+    const setHands = () => {
+      const d = new Date(), s = d.getSeconds() + d.getMilliseconds() / 1000, m = d.getMinutes() + s / 60, hr = (d.getHours() % 12) + m / 60;
+      sr.querySelectorAll('.hh').forEach((g) => { g.style.transform = `rotate(${hr * 30}deg)`; });
+      sr.querySelectorAll('.mh').forEach((g) => { g.style.transform = `rotate(${m * 6}deg)`; });
+      sr.querySelectorAll('.sh').forEach((g) => { g.style.transform = `rotate(${Math.floor(s) * 6}deg)`; });
+    };
+    const weekday0 = () => {
+      const f = h.locale && h.locale.first_weekday, m = { sunday: 0, monday: 1, tuesday: 2, wednesday: 3, thursday: 4, friday: 5, saturday: 6 };
+      if (f in m) return m[f];
+      try { const L = new Intl.Locale(lang || navigator.language), i = L.getWeekInfo ? L.getWeekInfo() : L.weekInfo; if (i && i.firstDay) return i.firstDay % 7; } catch (_) {}
+      return 0;
+    };
+    const month = () => {
+      const svg = $('.mo');
+      if (!svg) return;
+      const w = W(), hh = H(), d = new Date(), y = d.getFullYear(), mo = d.getMonth(), f0 = weekday0();
+      const cw = Math.min(hh * 0.11, (w - Math.max(w * 0.07, 40) - w * 0.52) / 7), x0 = Math.max(w * 0.56 - cw / 2, w * 0.52), fs = hh * 0.05;
+      const first = (new Date(y, mo, 1).getDay() - f0 + 7) % 7, days = new Date(y, mo + 1, 0).getDate(), rows = Math.ceil((first + days) / 7);
+      const top = hh * 0.17, wk = top + hh * 0.107, r0 = wk + hh * 0.123, rh = Math.min(hh * 0.113, (hh * 0.9 - r0) / Math.max(1, rows - 1));
+      let o = `<text x="${x0 + cw / 2 - fs * 0.35}" y="${top}" style="fill:var(--red)" font-size="${(hh * 0.056).toFixed(0)}" font-weight="700" letter-spacing="0.5">${esc(d.toLocaleDateString(lang, { month: 'long' }).toUpperCase())}</text>`;
+      for (let i = 0; i < 7; i++) { const wd = (f0 + i) % 7, lab = new Date(2023, 0, 1 + wd).toLocaleDateString(lang, { weekday: 'narrow' }); o += `<text x="${(x0 + cw * (i + 0.5)).toFixed(1)}" y="${wk.toFixed(1)}" style="fill:var(--dim)" font-size="${(fs * 0.92).toFixed(0)}" font-weight="600" text-anchor="middle">${esc(lab)}</text>`; }
+      for (let n = 1; n <= days; n++) {
+        const k = first + n - 1, r = Math.floor(k / 7), c = k % 7, wd = (f0 + c) % 7, x = x0 + cw * (c + 0.5), yy = r0 + rh * r;
+        if (n === d.getDate()) o += `<circle cx="${x.toFixed(1)}" cy="${(yy - fs * 0.36).toFixed(1)}" r="${(fs * 0.98).toFixed(1)}" style="fill:var(--tc, var(--red))"/>`;
+        o += `<text x="${x.toFixed(1)}" y="${yy.toFixed(1)}" style="fill:${n === d.getDate() ? 'var(--tn, #fff)' : wd === 0 || wd === 6 ? 'var(--dim)' : 'var(--ink)'}" font-size="${(fs * 1.05).toFixed(0)}" font-weight="${n === d.getDate() ? 700 : 600}" text-anchor="middle" font-variant-numeric="tabular-nums">${n}</text>`;
+      }
+      svg.setAttribute('viewBox', `0 0 ${w} ${hh}`);
+      svg.innerHTML = o;
+      svg._day = d.getDate();
+    };
+    const fmtT = (sec) => { sec = Math.max(0, Math.round(sec)); const m = Math.floor(sec / 60), s = sec % 60, hr = Math.floor(m / 60); return hr ? `${hr}:${String(m % 60).padStart(2, '0')}:${String(s).padStart(2, '0')}` : `${m}:${String(s).padStart(2, '0')}`; };
+    let raIdx = 0, raAt = Date.now();
+    let npAt = 0, npWas = !!src, ntAt = 0;
+    const nightNow = (hs) => {
+      if (o.night === 'schedule') {
+        const m = /^(\d+)-(\d+)$/.exec(o.nh || ''), h = new Date().getHours();
+        if (m) { const a = +m[1], b = +m[2]; return a > b ? h >= a || h < b : h >= a && h < b; }
+        const sun = hs.states['sun.sun'];
+        return !!sun && sun.state === 'below_horizon';
+      }
+      if (o.night !== 'sensor' || !o.ns) return false;
+      const st = hs.states[o.ns], v = st ? parseFloat(st.state) : NaN;
+      if (!isFinite(v)) return false;
+      const pct = (st.attributes || {}).unit_of_measurement === '%';
+      if (!pct) { const me = hs.user && Object.values(hs.states).find((e) => e.entity_id.indexOf('person.') === 0 && (e.attributes || {}).user_id === hs.user.id); if (me && me.state !== 'home') return false; }
+      return v < (o.nb || 10);
+    };
+    const paint = () => {
+      const d = new Date(), hs = CAMS.hassNow();
+      if (Date.now() - ntAt > 10000) { ntAt = Date.now(); layer.classList.toggle('night', nightNow(hs)); }
+      if (mode !== 'np' && Date.now() - npAt > 4000) { npAt = Date.now(); const n = saverNP(), fresh = n && !npWas; npWas = !!n; if (fresh && o.np !== 'keep' && may('np')) { src = n; mode = layer._ps = 'np'; build(); return; } }
+      setHands();
+      if (mode === 'cal') { const m = $('.mo'); if (m && m._day !== d.getDate()) month(); }
+      if (mode === 'wx') {
+        const w = wid && hs.states[wid], a = (w && w.attributes) || {};
+        $('.wx').style.display = w ? '' : 'none';
+        if (w) {
+          $('.wx .ln').textContent = (hs.config && hs.config.location_name) || a.friendly_name || '';
+          $('.wx .t').textContent = a.temperature != null ? Math.round(a.temperature) + '°' : '';
+          const ic = wxIcon(w.state); if ($('.wx img').getAttribute('src') !== ic) $('.wx img').setAttribute('src', ic);
+          let cd = w.state; try { if (hs.formatEntityState) cd = hs.formatEntityState(w); } catch (_) {}
+          $('.wx .c').textContent = cd;
+          const f0 = fc && fc[0];
+          $('.wx .hl').textContent = f0 && f0.temperature != null ? `H:${Math.round(f0.temperature)}° L:${Math.round(f0.templow != null ? f0.templow : f0.temperature)}°` : '';
+        }
+      }
+      if (mode === 'analog') {
+        const g = $('.mid'), w = W(), hh = H(), fs = hh * 0.056, y = hh / 2 + fs * 0.36, mx = layer._mx || w * 0.28;
+        const wd = d.toLocaleDateString(lang, { weekday: 'short' }).toUpperCase();
+        const key = d.getDate() + '|' + (next ? next.a.getTime() : '');
+        if (g && g._k !== key) {
+          g._k = key;
+          const nx = next ? timeTxt(next.a) : '';
+          g.innerHTML = (nx ? `<g transform="translate(${(mx + fs * 0.5).toFixed(1)},${(y - fs * 0.36).toFixed(1)})"><rect x="${(-fs * 0.5).toFixed(1)}" y="${(-fs * 0.42).toFixed(1)}" width="${(fs * 0.84).toFixed(1)}" height="${(fs * 0.78).toFixed(1)}" rx="${(fs * 0.16).toFixed(1)}" fill="none" style="stroke:var(--acc)" stroke-width="${(fs * 0.1).toFixed(1)}"/><line x1="${(-fs * 0.5).toFixed(1)}" y1="${(-fs * 0.16).toFixed(1)}" x2="${(fs * 0.34).toFixed(1)}" y2="${(-fs * 0.16).toFixed(1)}" style="stroke:var(--acc)" stroke-width="${(fs * 0.1).toFixed(1)}"/></g><text x="${(mx + fs * 1.1).toFixed(1)}" y="${y.toFixed(1)}" style="fill:var(--ink)" font-size="${fs.toFixed(0)}" font-weight="600">${esc(nx)}</text>` : '')
+            + `<text x="${(w - mx).toFixed(1)}" y="${y.toFixed(1)}" font-size="${fs.toFixed(0)}" font-weight="600" text-anchor="end"><tspan style="fill:var(--red)">${esc(wd)}</tspan><tspan style="fill:var(--ink)"> ${d.getDate()}</tspan></text>`;
+        }
+      }
+      if (mode === 'digital') {
+        $('.dg .d').textContent = d.toLocaleDateString(lang, { weekday: 'long', month: 'long', day: 'numeric' });
+        { const tx = d.toLocaleTimeString(lang, { hour: 'numeric', minute: '2-digit' }).replace(/\s?[AaPp]\.?\s?[Mm]\.?$/, ''), tm = $('.dg .tm'); if (tm._t !== tx) { tm._t = tx; let k = 0; tm.innerHTML = [...tx].map((ch) => (/\d/.test(ch) ? `<span class="${k++ % 2 ? 'b' : 'a'}">${ch}</span>` : `<span class="c">${ch === '.' ? ':' : ch}</span>`)).join(''); }
+          const w = W(); if (tm._f !== tx + w) { tm._f = tx + w; tm.style.fontSize = ''; const room = w - 2 * ((layer._ins || 0) + 12), tw = tm.scrollWidth; if (tw > room) tm.style.fontSize = (parseFloat(getComputedStyle(tm).fontSize) * room / tw).toFixed(1) + 'px'; } }
+      }
+      if (mode === 'np') {
+        $('.mp .ck').textContent = timeTxt(d).replace(/\s?[AaPp]\.?\s?[Mm]\.?$/, '');
+        const st = hs.states[src.entity], a = (st && st.attributes) || {};
+        const rows = window._hemmaNPSources ? window._hemmaNPSources(hs.states, SAVER.npv) : [];
+        const r = rows.find((x) => x && x.entity === src.entity) || src;
+        const art = abs(r.art || a.entity_picture);
+        if ($('.mp .art')._u !== art) {
+          $('.mp .art')._u = art;
+          $('.mp .art').style.backgroundImage = art ? `url("${escU(art)}")` : '';
+          if (art) { const im = new Image(); im.onload = () => { const ar = im.naturalWidth / im.naturalHeight; $('.mp .art').style.setProperty('--ar', String(Math.max(2 / 3, Math.min(1, ar || 1)))); }; im.src = art; }
+        }
+        $('.mp b').textContent = r.title || a.media_title || '';
+        $('.mp i').textContent = r.subtitle || a.media_artist || a.media_series_title || '';
+        $('.mp .dv').textContent = a.friendly_name || '';
+        const playing = st && st.state === 'playing';
+        const pp = $('.mp .pp svg');
+        if (pp._p !== playing) { pp._p = playing; pp.innerHTML = playing ? '<rect x="3" y="2" width="10" height="36" rx="3" fill="#fff"/><rect x="21" y="2" width="10" height="36" rx="3" fill="#fff"/>' : '<path d="M4 3.5v33a2 2 0 0 0 3 1.7l26-16.5a2 2 0 0 0 0-3.4L7 1.8a2 2 0 0 0-3 1.7z" fill="#fff"/>'; }
+        const dur = +a.media_duration, pos0 = +a.media_position, at = a.media_position_updated_at ? new Date(a.media_position_updated_at).getTime() : 0;
+        const ok = dur > 0 && pos0 >= 0;
+        const pos = ok ? Math.min(dur, pos0 + (playing && at ? (Date.now() - at) / 1000 : 0)) : 0;
+        $('.mp .bar').style.display = $('.mp .tl').style.display = ok ? '' : 'none';
+        $('.mp .side').classList.toggle('nobar', !ok);
+        if (ok) { $('.mp .bar span').style.width = (pos / dur * 100).toFixed(2) + '%'; $('.mp .tl .e').textContent = fmtT(pos); $('.mp .tl .r').textContent = '-' + fmtT(dur - pos); }
+      }
+      if (mode === 'ra') {
+        if (Date.now() - raAt > Math.max(4, o.every || 6) * 1000 && items.length > 1) { raAt = Date.now(); raIdx = (raIdx + 1) % items.length; $('.mp .art')._u = null; }
+        const it = items[raIdx], u = abs(it.poster || it.fanart);
+        $('.mp .ck').textContent = timeTxt(d).replace(/\s?[AaPp]\.?\s?[Mm]\.?$/, '');
+        if ($('.mp .art')._u !== u) {
+          $('.mp .art')._u = u;
+          const art = $('.mp .art');
+          if (art.style.backgroundImage && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) art.animate([{ opacity: 0.2 }, { opacity: 1 }], { duration: 500, easing: 'ease-out' });
+          art.style.backgroundImage = `url("${escU(u)}")`;
+          $('.mp b').textContent = String(it.title || '').replace(/\s+/g, ' ').trim();
+          const cl = (t) => String(t || '').replace(/\s+/g, ' ').trim(), se = /S(\d+)E(\d+)/i.exec(cl(it.number));
+          const sub = it.eps && it.eps.length > 1 ? T('plex.n_new_episodes', '{n} new episodes', { n: it.eps.length }) : it.tv ? [se ? `S${Number(se[1])}, E${Number(se[2])}` : cl(it.number), cl(it.episode)].filter(Boolean).join(' · ') : [T('plex.movie', 'Movie'), (String(it.aired || '').match(/^(\d{4})/) || [])[1] || ''].filter(Boolean).join(' · ');
+          $('.mp .sub2').textContent = sub;
+          const at = new Date(it.airdate), days = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(at.getFullYear(), at.getMonth(), at.getDate())) / 864e5);
+          $('.mp .wh').textContent = !isFinite(days) ? '' : days <= 0 ? T('plex.added_today', 'Added today') : days === 1 ? T('plex.added_yesterday', 'Added yesterday') : days < 7 ? T('plex.added_on', 'Added {day}', { day: at.toLocaleDateString(lang, { weekday: 'long' }) }) : T('plex.added_on', 'Added {day}', { day: at.toLocaleDateString(lang, { month: 'short', day: 'numeric' }) });
+          sr.querySelectorAll('.mp .dots i').forEach((x, k) => x.classList.toggle('on', k === raIdx));
+        }
+      }
+    };
+    const forecast = () => {
+      const hs = CAMS.hassNow();
+      if (mode !== 'wx' || !wid || !hs.connection) return;
+      hs.connection.sendMessagePromise({ type: 'call_service', domain: 'weather', service: 'get_forecasts', service_data: { type: 'daily' }, target: { entity_id: wid }, return_response: true }).then((r) => { fc = (((r && r.response) || {})[wid] || {}).forecast || null; paint(); }).catch(() => {});
+    };
+    const upNext = () => {
+      const hs = CAMS.hassNow();
+      if (mode !== 'analog' || !cals.length || !hs.callApi) return;
+      const now = new Date(), end = new Date(now.getTime() + 36 * 3600000);
+      Promise.all(cals.map((id) => hs.callApi('GET', `calendars/${id}?start=${encodeURIComponent(now.toISOString())}&end=${encodeURIComponent(end.toISOString())}`).catch(() => []))).then((all) => {
+        const ev = [].concat(...all).filter((e) => e.start && e.start.dateTime).map((e) => ({ a: new Date(e.start.dateTime) })).filter((e) => e.a > now).sort((x, y) => x.a - y.a)[0];
+        next = ev || null; paint();
+      });
+    };
+    if (mode === 'np') SAVER.npv = SAVER.npv || saverNPVars();
+    build();
+    saverMount(layer, sr, o, (n) => n.tagName === 'BUTTON');
+    forecast(); upNext();
+    SAVER.clock = setInterval(paint, 1000);
+    SAVER.fc = setInterval(forecast, 30 * 60000);
+    SAVER.cal = setInterval(upNext, 10 * 60000);
+    const onRs = () => { if (SAVER.layer === layer) build(); };
+    window.addEventListener('resize', onRs);
+    SAVER.unfit = () => window.removeEventListener('resize', onRs);
   };
   window.hemmaSaver = {
     get on() { return !!SAVER.layer; },
@@ -7221,6 +7952,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       const o = Object.assign({}, opts || {});
       if (!o.style || o.style === 'clock' || o.style === 'clock_photo' || o.style === 'photos') o.style = 'clock';
       if (o.style === 'cards') o.style = 'recent';
+      if (window.matchMedia(SBY_Q).matches) return saverStandby(o);
       if (o.style === 'clock' || o.style === 'clock_photo') return saverClock(o);
       if (o.style === 'np') return saverNowPlaying(o);
       if (o.style === 'calendar') return saverCal(o);
@@ -7291,11 +8023,11 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
         if (art === artFor) return;
         artFor = art;
         const t0 = Date.now();
-        const use = (rgb) => { if (Date.now() - t0 < 3000) { panel.classList.add('npnow'); requestAnimationFrame(() => requestAnimationFrame(() => panel.classList.remove('npnow'))); } else panel.classList.add('npslow'); clearTimeout(panel._npSlowT); panel._npSlowT = setTimeout(() => panel.classList.remove('npslow'), 9500); if (rgb) panel.style.setProperty('--npflat', rgb); else panel.style.removeProperty('--npflat'); };
+        const use = (rgb) => { if (Date.now() - t0 < 3000) { panel.classList.add('npnow'); requestAnimationFrame(() => requestAnimationFrame(() => panel.classList.remove('npnow'))); } else panel.classList.add('npslow'); clearTimeout(panel._npSlowT); panel._npSlowT = setTimeout(() => panel.classList.remove('npslow'), 9500); if (rgb) panel.style.setProperty('--npflat', rgb); else panel.style.removeProperty('--npflat'); const gk = saverGk((o.bg === 'artwork' || o.bg === 'album' ? o.rest : o.bg) || ''), pd = rgb && svPal(gk, false, rgb), pn = rgb && svPal(gk, true, rgb); if (pd && pd.b) panel.style.setProperty('--npday', pd.b); else panel.style.removeProperty('--npday'); if (pn && pn.b) panel.style.setProperty('--npnight', pn.b); else panel.style.removeProperty('--npnight'); };
         if (!art) { use(null); return; }
-        saverArtRgb(art, (rgb) => { if (artFor === art) use(rgb); });
+        saverArtRgb(art, (rgb) => { if (artFor !== art) return; if (!rgb) artFor = null; use(rgb); });
       };
-      const dark = () => { const cl = document.documentElement.classList; panel.classList.toggle('npdk', o.bg === 'black' || (cl.contains('hemma-hv') && !cl.contains('hv-light') && !cl.contains('hv-ink-w'))); };
+      const dark = () => { const cl = document.documentElement.classList, dk = o.bg === 'black' || saverDark(cl); panel.classList.toggle('npdk', dk); layer.classList.toggle('lt', o.rabg === 'color' && !dk); };
       dark(); tick(); artwork();
       SAVER.clock = setInterval(() => { dark(); tick(); artwork(); }, 2000);
       // Only the posters, their dots and an open poster's page are the screensaver's own; a tap anywhere else wakes the dashboard.
@@ -7311,6 +8043,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       if (!o.instant && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) layer.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 900, easing: 'ease-out' });
     },
     stop(quick) {
+      if (SAVER.layer && window.matchMedia(SBY_Q).matches && !(SAVER.opts || {}).preview) { window._hemmaSbyOff = true; sbyCover(false); }
       SAVER.npv = null;
       clearTimeout(SAVER.rotT); SAVER.rot = null;
       const layer = SAVER.layer;
@@ -7345,12 +8078,12 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
   };
   if (!window._hemmaSaverMode) {
     window._hemmaSaverMode = true;
-    const darkNow = () => { const c = document.documentElement.classList; return c.contains('hemma-hv') && !c.contains('hv-light') && !c.contains('hv-ink-w'); };
+    const darkNow = () => saverDark(document.documentElement.classList);
     let was = darkNow(), t = 0;
-    new MutationObserver(() => {
-      clearTimeout(t);
-      t = setTimeout(() => { const d = darkNow(); if (d === was) return; was = d; if (SAVER.layer) window.hemmaSaver.remode(); }, 300);
-    }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    const check = (ms) => { clearTimeout(t); t = setTimeout(() => { const d = darkNow(); if (d === was) return; was = d; if (SAVER.layer && !SAVER.layer.classList.contains('sby') && !(SAVER.opts && SAVER.opts.bg === 'black')) window.hemmaSaver.remode(); }, ms); };
+    new MutationObserver(() => check(300)).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => check(600));
+    setInterval(() => check(0), 3000);
   }
   // The setting rides on each view's first card, like Return to Home: minutes idle, where it may run, how long each poster stays.
   if (!window._hemmaSaverIdle) {
@@ -7365,7 +8098,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
         if (!ll || ll.editMode || !ll.config) return null;
         for (const v of ll.config.views || []) {
           const V = (((v.cards || [])[0]) || {}).variables || {};
-          if (V.hemma_screensaver !== undefined && V.hemma_screensaver !== '' && V.hemma_screensaver !== null) return { swipe: V.hemma_screensaver_swipe === true, slide: V.hemma_screensaver_transition === 'slide', rotate: parseFloat(V.hemma_screensaver_rotate) || 0, style: V.hemma_screensaver_style || '', face: V.hemma_screensaver_face || '', bg: V.hemma_screensaver_bg || '', idle: V.hemma_screensaver_idle || '', np: V.hemma_screensaver_np || '', rest: V.hemma_screensaver_bg_rest || '', rabg: V.hemma_screensaver_ra_bg || '', cals: V.hemma_screensaver_calendars || [], cycle: Array.isArray(V.hemma_screensaver_cycle) ? V.hemma_screensaver_cycle : null, cams: Array.isArray(V.hemma_screensaver_cameras) ? V.hemma_screensaver_cameras : null, wdays: parseFloat(V.hemma_screensaver_week_days) || 7, mins: parseFloat(V.hemma_screensaver) || 0, where: V.hemma_screensaver_on || '', every: parseFloat(V.hemma_screensaver_every) || 6, dark: V.hemma_screensaver_dark === undefined || V.hemma_screensaver_dark === '' ? 60 : parseFloat(V.hemma_screensaver_dark) || 0 };
+          if ((V.hemma_screensaver !== undefined && V.hemma_screensaver !== '' && V.hemma_screensaver !== null) || V.hemma_screensaver_phone) return { ps: V.hemma_phone_saver_style || '', pnight: V.hemma_phone_night || '', pns: V.hemma_phone_night_sensor || '', pnb: parseFloat(V.hemma_phone_night_below) || 10, pnh: V.hemma_phone_night_hours || '', pcycle: Array.isArray(V.hemma_phone_saver_cycle) ? V.hemma_phone_saver_cycle : null, prot: parseFloat(V.hemma_phone_saver_rotate) || 0, pwait: parseFloat(V.hemma_phone_saver_wait) || 1, pnp: V.hemma_phone_saver_np || '', swipe: V.hemma_screensaver_swipe === true, slide: V.hemma_screensaver_transition === 'slide', rotate: parseFloat(V.hemma_screensaver_rotate) || 0, style: V.hemma_screensaver_style || '', face: V.hemma_screensaver_face || '', bg: V.hemma_screensaver_bg || '', idle: V.hemma_screensaver_idle || '', np: V.hemma_screensaver_np || '', rest: V.hemma_screensaver_bg_rest || '', rabg: V.hemma_screensaver_ra_bg || '', cals: V.hemma_screensaver_calendars || [], cycle: Array.isArray(V.hemma_screensaver_cycle) ? V.hemma_screensaver_cycle : null, cams: Array.isArray(V.hemma_screensaver_cameras) ? V.hemma_screensaver_cameras : null, wdays: parseFloat(V.hemma_screensaver_week_days) || 7, mins: parseFloat(V.hemma_screensaver) || 0, where: V.hemma_screensaver_on || '', phone: V.hemma_screensaver_phone === true ? 'idle' : V.hemma_screensaver_phone || '', every: parseFloat(V.hemma_screensaver_every) || 6, dark: V.hemma_screensaver_dark === undefined || V.hemma_screensaver_dark === '' ? 60 : parseFloat(V.hemma_screensaver_dark) || 0 };
         }
       } catch (_) {}
       return null;
@@ -7385,17 +8118,24 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       };
       go();
     }
-    const armed = (c) => !!(c && c.mins) && (c.where === 'all' ? !window.matchMedia('(max-width: 768px)').matches : window.matchMedia('(pointer: coarse) and (min-width: 769px)').matches);
+    const onPhone = () => window.matchMedia('(pointer: coarse) and (max-height: 500px)').matches;
+    const armed = (c) => !!c && (onPhone() ? !!c.phone && window.matchMedia('(orientation: landscape)').matches : !!c.mins && c.where === 'all' ? !window.matchMedia('(max-width: 768px), (pointer: coarse) and (max-height: 500px)').matches : window.matchMedia('(pointer: coarse) and (min-width: 769px) and (min-height: 501px)').matches);
     window._hemmaSaverArmed = () => armed(cfgOf());
-    const optsOf = (c) => ({ swipe: c.swipe, slide: c.slide, rotate: c.rotate, style: c.style, face: c.face, every: c.every, dark: c.dark, bg: c.bg, rest: c.rest, idle: c.idle, np: c.np, cals: c.cals, cycle: c.cycle, cams: c.cams, wdays: c.wdays, rabg: c.rabg });
+    const optsOf = (c) => Object.assign({ swipe: c.swipe, slide: c.slide, rotate: c.rotate, style: c.style, face: c.face, every: c.every, dark: c.dark, bg: c.bg, rest: c.rest, idle: c.idle, np: c.np, cals: c.cals, cycle: c.cycle, cams: c.cams, wdays: c.wdays, rabg: c.rabg }, onPhone() ? { swipe: true, slide: true, rotate: c.prot, ps: c.ps, pcycle: c.pcycle, np: c.pnp, night: c.pnight, ns: c.pns, nb: c.pnb, nh: c.pnh } : {});
     window._hemmaSaverNow = () => { const c = cfgOf(); if (!c || SAVER.layer) return false; window.hemmaSaver.start(optsOf(c)); return true; };
     window._hemmaSaverSet = () => !!cfgOf();
+    const side = () => window.matchMedia('(pointer: coarse) and (max-height: 500px) and (orientation: landscape)').matches;
+    const sbyWant = (c) => { const on = !!c && c.phone === 'standby'; try { localStorage.setItem('hemma_sby', on ? '1' : ''); } catch (_) {} sbyCover(on && !window._hemmaSbyOff); return on; };
+    const standby = () => { const c = cfgOf(); if (sbyWant(c) && side() && !SAVER.layer && !document.hidden && !window._hemmaSbyOff) window.hemmaSaver.start(optsOf(c)); setTimeout(() => { if (!SAVER.layer && side()) sbyCover(false); }, 1500); };
+    window.matchMedia('(orientation: portrait)').addEventListener('change', (e) => { if (e.matches) { window._hemmaSbyOff = false; sbyWant(cfgOf()); } if (e.matches && SAVER.layer && !(SAVER.opts || {}).preview && window.matchMedia('(pointer: coarse) and (max-width: 500px)').matches) window.hemmaSaver.stop(); });
+    window.matchMedia('(pointer: coarse) and (max-height: 500px) and (orientation: landscape)').addEventListener('change', (e) => { if (e.matches) setTimeout(standby, 250); });
+    setTimeout(standby, 2500);
     setInterval(() => {
       if (SAVER.layer || document.hidden) return;
       const c = cfgOf();
       if (!armed(c)) return;
       if ((window.hemmaPopup && window.hemmaPopup.surface) || window.hemmaMediaFull && window.hemmaMediaFull.open_ || camHost().querySelector('hemma-camera-view, hemma-camera-page, .hemma-remote-layer')) { SAVER.last = Date.now(); return; }
-      if (Date.now() - SAVER.last >= c.mins * 60000) window.hemmaSaver.start(optsOf(c));
+      if (Date.now() - SAVER.last >= (onPhone() ? c.pwait : c.mins) * 60000) window.hemmaSaver.start(optsOf(c));
     }, 5000);
     // Hemma Studio's Preview opens the dashboard with ?hemma_saver=<style> to start one at once.
     const want = new URLSearchParams(location.search).get('hemma_saver'), bgWant = new URLSearchParams(location.search).get('hemma_saver_bg'), idleWant = new URLSearchParams(location.search).get('hemma_saver_idle'), calsWant = new URLSearchParams(location.search).get('hemma_saver_cals');
@@ -7489,6 +8229,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       f.el.className = 'feed';
       (async () => {
         let helpers = null;
+        if (window.hemmaLovelaceLoad) window.hemmaLovelaceLoad();
         for (let i = 0; i < 100 && !window.loadCardHelpers; i++) await new Promise((r) => setTimeout(r, 50));
         try { helpers = window.loadCardHelpers ? await window.loadCardHelpers() : null; } catch (_) {}
         if (!helpers) return;
@@ -7632,9 +8373,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
           : `<span class="ic" style="background:rgb(${hue})">${ICO(ic === 'bell' ? 'doorbell' : 'person-walking-motion', '#fff')}</span>`;
         return `<button type="button" class="li${thumb ? ' clip' : ''}">${lead}<span class="tx"><b>${esc(label)}</b><small>${esc(this._time(a.at))}</small></span>${thumb ? `<span class="tag">${esc(T('cameras.latest_clip', 'Latest clip'))}</span>` : ''}</button>`;
       }).join('') : `<div class="none">${esc(T('cameras.no_activity', 'No activity today'))}</div>`;
-      if (list._html !== html) {
-        list._html = html;
-        list.innerHTML = html;
+      if (swapHTML(list, html)) {
         const c = list.querySelector('.li.clip');
         if (c) c.onclick = () => { this._clip = true; this._render(); };
       }
@@ -7760,6 +8499,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     const live = async (hass, id, quiet) => {
       const el = document.createElement('div');
       el.className = 'feed';
+      if (window.hemmaLovelaceLoad) window.hemmaLovelaceLoad();
       for (let i = 0; i < 100 && !window.loadCardHelpers; i++) await new Promise((r) => setTimeout(r, 50));
       let helpers = null;
       try { helpers = window.loadCardHelpers ? await window.loadCardHelpers() : null; } catch (_) {}
@@ -8221,14 +8961,28 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       const off = this.getBoundingClientRect().top;
       if (!V.width || !V.height) return null;
       const rad = parseFloat(getComputedStyle(tile).borderTopLeftRadius) || 20;
-      const sc = Math.max(T.width / V.width, T.height / V.height);
-      const dx = T.left + T.width / 2 - (V.left + V.width / 2), dy = T.top + T.height / 2 - (V.top + V.height / 2);
       const EASE = 'cubic-bezier(0.32, 0.72, 0, 1)', DUR = phone ? 300 : 380;
-      this.shadowRoot.querySelectorAll('.root > :not(.stage), .gmenu').forEach((n) => n.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, easing: 'ease-out', fill: 'forwards' }));
-      box.animate([{ transform: 'none' }, { transform: `translate(${dx}px, ${dy}px) scale(${sc})` }], { duration: DUR, easing: EASE, fill: 'forwards' });
-      // The last stretch fades the video off the tile, so the tile's own name and age come up under it rather than popping in at the end.
-      this.animate([{ opacity: 1 }, { opacity: 1, offset: 0.5 }, { opacity: 0 }], { duration: DUR, easing: 'ease-in', fill: 'forwards' });
-      return this.animate([{ clipPath: `inset(0px 0px 0px 0px round ${phone ? 55 : 0}px)` }, { clipPath: `inset(${T.top - off}px ${W - T.right}px ${H + off - T.bottom}px ${T.left}px round ${rad}px)` }], { duration: DUR, easing: EASE, fill: 'forwards' });
+      const v = CAMS.videoIn(box), still = box.querySelector('img'), f = (window._hemmaCamFrames || {})[this._id], tim = tile.querySelector('img');
+      const src = (f && Date.now() - f.at < 2000 && f.src) || (still && still.currentSrc) || (tim && tim.currentSrc) || '';
+      let P = V;
+      const media = v && v.videoWidth ? v : still && still.naturalWidth ? still : null;
+      if (media) {
+        const r = media.getBoundingClientRect(), iw = media.videoWidth || media.naturalWidth, ih = media.videoHeight || media.naturalHeight, ar = iw / ih;
+        const w = Math.min(r.width, r.height * ar), h = w / ar;
+        if (w > 0 && h > 0) P = { left: r.left + (r.width - w) / 2, top: r.top + (r.height - h) / 2, width: w, height: h };
+      }
+      if (!src) return null;
+      const g = document.createElement('div');
+      const gi = document.createElement('img'); gi.alt = ''; gi.src = src; gi.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block'; g.appendChild(gi);
+      Object.assign(g.style, { position: 'fixed', left: P.left + 'px', top: P.top + 'px', width: P.width + 'px', height: P.height + 'px', borderRadius: (phone ? 0 : 12) + 'px', overflow: 'hidden', background: '#000', pointerEvents: 'none', zIndex: String((parseInt(getComputedStyle(this).zIndex, 10) || 1000) + 1), boxShadow: '0 18px 50px rgba(0,0,0,0.28)' });
+      this.parentNode.appendChild(g);
+      tile.style.visibility = 'hidden';
+      box.style.visibility = 'hidden';
+      const fly = g.animate([{ left: P.left + 'px', top: P.top + 'px', width: P.width + 'px', height: P.height + 'px', borderRadius: (phone ? 0 : 12) + 'px', boxShadow: '0 18px 50px rgba(0,0,0,0.28)' }, { left: T.left + 'px', top: T.top + 'px', width: T.width + 'px', height: T.height + 'px', borderRadius: rad + 'px', boxShadow: '0 0 0 rgba(0,0,0,0)' }], { duration: DUR, easing: EASE, fill: 'forwards' });
+      const fade = this.animate([{ opacity: 1 }, { opacity: 0 }], { duration: Math.round(DUR * 0.6), easing: 'ease-out', fill: 'forwards' });
+      const land = () => { tile.style.visibility = ''; g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, easing: 'ease-out', fill: 'forwards' }).finished.then(() => g.remove(), () => g.remove()); };
+      fly.finished.then(land, land);
+      return fade;
     }
     _show() { return this._clip ? (CAMS.clipOf(this._hass, this._id) || this._id) : this._id; }
     _setImm(on) {
@@ -9047,7 +9801,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       const el = this.shadowRoot && this.shadowRoot.querySelector('.slab:not(.bare)'); return el && el.getBoundingClientRect().width ? { el, card: true } : null;
     }
     connectedCallback() { clearInterval(this._tick); this._tick = setInterval(() => this._progress(), 1000); }
-    disconnectedCallback() { clearInterval(this._tick); if (this._rlayer) { this._rlayer.remove(); this._rlayer = null; } if (this._inked) { this._inked.style.removeProperty('background-color'); this._inked = null; } if (this._scroller) { this._scroller.style.overflowY = ''; this._scroller = null; } }
+    disconnectedCallback() { clearInterval(this._tick); if (this._solidHost) { this._solidHost.removeAttribute('solid'); this._solidHost.style.removeProperty('--hemma-popup-solid'); this._solidHost = null; } if (this._rlayer) { this._rlayer.remove(); this._rlayer = null; } if (this._inked) { this._inked.style.removeProperty('background-color'); this._inked = null; } if (this._scroller) { this._scroller.style.overflowY = ''; this._scroller = null; } }
     // The player is one card that fits the screen: it never scrolls, the art gives way instead, and a drag up only stretches it.
     _fit() {
       if (!window.matchMedia('(max-width: 767px)').matches) return;
@@ -9071,7 +9825,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       let y0 = null, pull = 0, live = false;
       const parts = () => [wrap.querySelector('.slab'), wrap.querySelector('.hd')].filter(Boolean);
       const put = (v) => { const [slab, hd] = parts(); if (slab) slab.style.transform = v ? `translateY(${v}px)` : ''; if (hd) hd.style.transform = v ? `translateY(${v * 0.55}px)` : ''; };
-      wrap.addEventListener('touchstart', (e) => { if (e.composedPath().some((n) => n.classList && n.classList.contains('gmenu'))) { y0 = null; return; } y0 = e.touches[0].clientY; live = false; pull = 0; parts().forEach((el) => el.getAnimations().forEach((a) => a.cancel())); }, { passive: true });
+      wrap.addEventListener('touchstart', (e) => { if (e.composedPath().some((n) => n.classList && (n.classList.contains('gmenu') || n.classList.contains('wheel')))) { y0 = null; return; } y0 = e.touches[0].clientY; live = false; pull = 0; parts().forEach((el) => el.getAnimations().forEach((a) => a.cancel())); }, { passive: true });
       wrap.addEventListener('touchmove', (e) => {
         if (y0 == null) return;
         const dy = e.touches[0].clientY - y0;
@@ -9979,7 +10733,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       const on = !!pic && document.documentElement.classList.contains('hemma-hv') && !!window.hemmaAlbumColor;
       this._solidPic = pic;
       const pop = () => { let n = this; while (n && n.tagName !== 'HEMMA-POPUP') n = n.parentElement || (n.parentNode && n.parentNode.host); return n; };
-      const frame = (c) => { const h = pop(); if (!h) return; if (c) h.style.setProperty('--hemma-popup-solid', c.join(',')); h.toggleAttribute('solid', !!c); };
+      const frame = (c) => { const h = pop(); if (!h) return; this._solidHost = c ? h : null; if (c) h.style.setProperty('--hemma-popup-solid', c.join(',')); h.toggleAttribute('solid', !!c); };
       if (!on) { w.classList.remove('solid'); frame(null); return; }
       window.hemmaAlbumColor(pic).then((c) => {
         if (this._solidPic !== pic) return;
@@ -10145,7 +10899,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       const r = n.getBoundingClientRect();
       if (Math.abs(r.width - r0.width) > 4 || Math.abs(r.height - r0.height) > 4) break;
       const v = parseFloat(getComputedStyle(n).borderTopLeftRadius);
-      if (v) return v;
+      if (v) return v * (n.offsetWidth ? r.width / n.offsetWidth : 1);
     }
     return 0;
   };
@@ -10919,7 +11673,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
   const COPY_PROPS = ['background-color', 'background-image', 'background-size', 'background-position', 'background-repeat',
     'border-radius', 'opacity', 'filter', 'color', 'font-family', 'font-size', 'font-weight', 'letter-spacing', 'line-height',
     '-webkit-mask-image', 'mask-image', '-webkit-mask-size', 'mask-size', '-webkit-mask-position', 'mask-position',
-    '-webkit-mask-repeat', 'mask-repeat', 'transform', 'white-space'];
+    '-webkit-mask-repeat', 'mask-repeat', 'transform', 'scale', 'rotate', 'white-space'];
   const copyStyle = (from, to, pseudo) => {
     const cs = getComputedStyle(from, pseudo);
     COPY_PROPS.forEach((k) => to.style.setProperty(k, cs.getPropertyValue(k)));
@@ -11182,6 +11936,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     };
     box.animate(grow ? [A, B] : hero.land && !hero.card ? [B, mid(), A] : [B, A], { duration: dur, easing: ease, fill: 'forwards' });
     box.animate(grow && hero.card ? [{ backgroundColor: look.fill }, { backgroundColor: bg[1], offset: 0.35 }, { backgroundColor: bg[1] }]
+      : grow && hero.card && alphaOf(look.fill) >= 0.6 ? [{ backgroundColor: look.fill }, { backgroundColor: bg[1], offset: 0.55 }, { backgroundColor: bg[1] }]
       : grow ? [{ backgroundColor: bg[0] }, { backgroundColor: bg[1], offset: 0.2 }, { backgroundColor: bg[1] }]
       : hero.land ? [{ backgroundColor: bg[1] }, { backgroundColor: bg[1], offset: 0.2 }, { backgroundColor: look.fill, offset: 0.5 }, { backgroundColor: look.fill }]
       : [{ backgroundColor: bg[1] }, { backgroundColor: bg[0], offset: 0.35 }, { backgroundColor: bg[0] }], { duration: dur, easing: 'ease-out', fill: 'forwards' });
@@ -11198,8 +11953,8 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       ['#name', '#state', '#label'].forEach((sel) => { const n = csr.querySelector(sel); if (n && n.textContent.trim() && n.getBoundingClientRect().width) face.appendChild(cloneText(n).el); });
       layer.appendChild(face);
       const there = `translate(${hr.left - tr.left}px, ${hr.top - tr.top}px)`;
-      face.animate(grow ? [{ transform: 'none' }, { transform: there }] : [{ transform: there }, { transform: 'none' }], { duration: dur, easing: ease, fill: 'forwards' });
-      face.animate(grow ? [{ opacity: 1 }, { opacity: 0, offset: 0.25 }, { opacity: 0 }]
+      if (!grow) face.animate([{ transform: there }, { transform: 'none' }], { duration: dur, easing: ease, fill: 'forwards' });
+      face.animate(grow ? [{ opacity: 1 }, { opacity: 0, offset: 0.14 }, { opacity: 0 }]
         : [{ opacity: 0 }, { opacity: 0, offset: 0.3 }, { opacity: 1, offset: 0.55 }, { opacity: 1, offset: LAND_CARD }, { opacity: 0, offset: LAND_CARD }, { opacity: 0 }], { duration: dur, easing: 'linear', fill: 'forwards' });
     }
     // A control lands as the tile: its name and state settle in on the card before it hands over.

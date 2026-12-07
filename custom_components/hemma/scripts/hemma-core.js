@@ -1,3 +1,93 @@
+// Dims a card that holds glass by fading its tint, rim and contents, never the card itself, so its frost never drops out mid-animation.
+window.hemmaNPLive = window.hemmaNPLive || function () {
+  try { var ha = document.querySelector('home-assistant'), V = window._hemmaLastNPV; if (!ha || !ha.hass || !window._hemmaNP || !V) return true; return (window._hemmaNP(ha.hass.states, V) || []).some(function (r) { return r && r.entity && (r.playing || r.state === 'paused'); }); } catch (e) { return true; }
+};
+window.hemmaGlassDim = window.hemmaGlassDim || function (root, ms, ease) {
+  return { undo: function () {} };
+  for (var up = root, i = 0; up && up.nodeType === 1 && i < 40; i++) {
+    var us = getComputedStyle(up);
+    if (us.display === 'none' || us.visibility === 'hidden' || parseFloat(us.opacity) < 0.05) return { undo: function () {} };
+    up = up.parentElement || (up.getRootNode && up.getRootNode().host) || null;
+  }
+  var found = [];
+  var shown = function (n) {
+    for (var e = n, i = 0; e && e.nodeType === 1 && i < 40; i++) {
+      var cs = getComputedStyle(e);
+      if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) < 0.05) return false;
+      e = e.parentElement || (e.getRootNode && e.getRootNode().host) || null;
+    }
+    return true;
+  };
+  var take = function (n) {
+    var c = getComputedStyle(n), bf = c.backdropFilter || c.webkitBackdropFilter || 'none';
+    if (bf === 'none') return false;
+    var r = n.getBoundingClientRect();
+    if (r.width < 40 || r.height < 30) return false;
+    if (found.some(function (f) { return r.left >= f.r.left - 1 && r.right <= f.r.right + 1 && r.top >= f.r.top - 1 && r.bottom <= f.r.bottom + 1; })) return true;
+    found.push({ r: r, rad: c.borderRadius, el: n });
+    return true;
+  };
+  (function walk(n, d) {
+    if (!n || d > 12 || !n.querySelectorAll) return;
+    var all = n.querySelectorAll('*');
+    for (var i = 0; i < all.length; i++) { take(all[i]); if (all[i].shadowRoot) walk(all[i].shadowRoot, d + 1); }
+  })(root.shadowRoot || root, 0);
+  if (root.nodeType === 1) take(root);
+  if (!found.length) {
+    if (!shown(root)) return { undo: function () {} };
+    var a = root.animate([{ opacity: 1, filter: 'blur(0px)' }, { opacity: 0.3, filter: 'blur(10px)' }], { duration: ms, easing: ease, fill: 'forwards' });
+    return { undo: function () { a.reverse(); a.finished.then(function () { a.cancel(); }, function () {}); } };
+  }
+  var anims = [], veils = [], fade = function (col, k) { var m = String(col).match(/rgba?\(([^)]+)\)/); if (!m) return col; var p = m[1].split(',').map(function (x) { return x.trim(); }); var al = p.length > 3 ? parseFloat(p[3]) : 1; return 'rgba(' + p[0] + ', ' + p[1] + ', ' + p[2] + ', ' + (al * k).toFixed(3) + ')'; };
+  found.forEach(function (f) {
+    var c = getComputedStyle(f.el), sh = c.boxShadow === 'none' ? 'none' : c.boxShadow.replace(/rgba?\([^)]+\)/g, function (x) { return fade(x, 0.3); });
+    anims.push(f.el.animate([{ backgroundColor: c.backgroundColor, boxShadow: c.boxShadow }, { backgroundColor: fade(c.backgroundColor, 0.3), boxShadow: sh }], { duration: ms, easing: ease, fill: 'forwards' }));
+    var v = document.createElement('div');
+    v.style.cssText = 'position:fixed;pointer-events:none;z-index:99997;left:' + f.r.left + 'px;top:' + f.r.top + 'px;width:' + f.r.width + 'px;height:' + f.r.height + 'px;border-radius:' + f.rad + ';';
+    document.body.appendChild(v);
+    veils.push(v);
+    anims.push(v.animate([{ backgroundColor: 'rgba(0, 0, 0, 0)', backdropFilter: 'blur(0px)', webkitBackdropFilter: 'blur(0px)' }, { backgroundColor: 'rgba(0, 0, 0, 0.05)', backdropFilter: 'blur(4px)', webkitBackdropFilter: 'blur(4px)', offset: 0.4 }, { backgroundColor: 'rgba(0, 0, 0, 0.12)', backdropFilter: 'blur(10px)', webkitBackdropFilter: 'blur(10px)' }], { duration: 380, easing: 'cubic-bezier(.3,.5,.3,1)', fill: 'forwards' }));
+  });
+  return { undo: function () {
+    var out = { duration: 460, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'forwards' };
+    anims.forEach(function (a) { a.reverse(); });
+    veils.forEach(function (v) {
+      var c = getComputedStyle(v), now = { backgroundColor: c.backgroundColor, backdropFilter: c.backdropFilter, webkitBackdropFilter: c.backdropFilter }, gone = function () { v.remove(); };
+      v.getAnimations().forEach(function (a) { a.cancel(); });
+      v.animate([now, { backgroundColor: 'rgba(0, 0, 0, 0)', backdropFilter: 'blur(0px)', webkitBackdropFilter: 'blur(0px)' }], out).finished.then(gone, gone);
+    });
+    anims.forEach(function (a) { a.finished.then(function () { a.cancel(); }, function () {}); });
+  } };
+};
+
+// In Glass, HA's own dialogs pin a translucent footer over scrolling content; Safari won't blur it there, so it goes solid.
+(function () {
+  if (window._hemmaDialogFoot) return;
+  window._hemmaDialogFoot = true;
+  var CSSF = '.footer, [slot="footer"], ha-dialog-footer { background: var(--hemma-perf-dialog-fill, rgb(26, 28, 34)) !important; box-shadow: 0 -0.5px 0 rgba(255, 255, 255, 0.1) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }';
+  var dress = function (root, depth) {
+    if (!root || depth > 8 || !root.querySelectorAll) return;
+    if (root.host && !root._hemmaFoot && !document.documentElement.classList.contains('hemma-hv') && root.querySelector('.footer, [slot="footer"], ha-dialog-footer')) {
+      root._hemmaFoot = true;
+      var st = document.createElement('style');
+      st.textContent = CSSF;
+      root.appendChild(st);
+    }
+    var all = root.querySelectorAll('*');
+    for (var i = 0; i < all.length; i++) if (all[i].shadowRoot) dress(all[i].shadowRoot, depth + 1);
+  };
+  var sweep = function () {
+    var ha = document.querySelector('home-assistant'), sr = ha && ha.shadowRoot;
+    if (!sr) return;
+    var d = sr.querySelectorAll('ha-more-info-dialog, dialog-box, [class*="dialog"]');
+    for (var i = 0; i < d.length; i++) if (d[i].shadowRoot) dress(d[i].shadowRoot, 0);
+  };
+  var burst = function () { [60, 250, 600, 1200, 2500, 5000].forEach(function (ms) { setTimeout(sweep, ms); }); };
+  window.addEventListener('hass-more-info', burst, true);
+  window.addEventListener('show-dialog', burst, true);
+  window.addEventListener('click', function () { if (document.querySelector('home-assistant')) setTimeout(sweep, 300); }, true);
+})();
+
 // The user's own room photos are served only to signed requests; this signs their links once and keeps them fresh.
 (function () {
   if (window.hemmaPhotoUrl) return;
@@ -613,9 +703,9 @@ window.hemmaMenuGlass = {
     + 'html.hemma-hv{--hv-lpill-img:none;--hv-lpill-rim:none;--hv-btn-img:none;--hv-btn-sh:none;--hv-upill-bg:#fff;--hv-upill-ink:#1c1c1e;--hv-sum-w:600;--hv-g-ink:currentColor;--hv-hi-bg:rgba(255,255,255,0.16);--hv-hi-ink:#fff;--hv-icon-off:#fff;--state-media_player-active-color:#fff!important;--state-media_player-on-color:#fff!important;--md-slider-active-track-color:#fff;--md-slider-handle-color:#fff;--md-slider-focus-handle-color:#fff;--md-slider-hover-handle-color:#fff;--md-slider-pressed-handle-color:#fff;--hemma-nc-halo-blur:blur(6px);--hv-pw-ink:#fff;--hv-pw-dot:block;--hv-bi-in-o:21%;--hv-bi-in-h:16%;--hv-ov-bg:var(--hv-bg);--hv-ov-bf:none;--hv-ink:#fff;--hv-sub:rgba(235,235,245,0.6);--app-header-background-color:var(--hv-bg)!important;--hv-gauge-b:1.7;--hv-med-slab:transparent;--hv-med-slab-sh:none;--hv-med-gh:100%;--hv-med-mask:radial-gradient(60% 36% at 50% 42%, #000 0%, rgba(0,0,0,.75) 50%, transparent 100%);--hv-bi-bg:color-mix(in oklab, var(--hv-bg) 86%, #fff);--hv-bi-sel:#fff;--hv-bi-sel-ink:#1c1c1e;--hv-bi-ink:#fff;--hv-sel-bg:#fff;--hv-sel-ink:#1c1c1e;--hv-sel-sub:rgba(60,60,67,0.6);--hv-sel-c:rgba(0,0,0,0.08);--primary-background-color:var(--hv-bg)!important;--secondary-background-color:var(--hv-bg)!important;--hemma-pill-backdrop:none!important;--hemma-pill-rim:0 0 0 0 transparent!important;--hemma-pill-edge:transparent!important;--hemma-pill-highlight:none!important;--hv-en-card:var(--hv-off, rgba(255,255,255,0.08));--hv-en-ink:#fff;--hv-en-sub:rgba(235,235,245,0.82);--hv-en-line:rgba(255,255,255,0.12);--hv-en-seg:rgba(255,255,255,0.1);--hv-en-sth:rgba(255,255,255,0.22);--hv-en-grid:rgba(255,255,255,0.2);--hv-en-hi:rgba(255,255,255,0.08);--hemma-chrome-row-top-tablet:41px!important;--hemma-chrome-row-top-tablet-portrait:41px!important;--hemma-chrome-row-center-tablet:58.5px!important;--hemma-chrome-row-center-tablet-portrait:58.5px!important;--hemma-icon-circle-shadow:none;--hv-time-dy:0 -6px;--hv-icon-off-light:rgba(255,255,255,0.85);--hv-m-h2:20px;--hemma-mobile-hero-img:none!important;--hemma-mobile-hero-floor:transparent!important;'
     + '--hemma-mobile-hero-tint-top:transparent!important;--hemma-mobile-hero-tint-bot:transparent!important;--hemma-mobile-hero-mesh-a:transparent!important;--hemma-mobile-hero-mesh-b:transparent!important;'
     + '--hemma-mobile-hero-c-handoff:transparent!important;--hemma-mobile-hero-c-upper:transparent!important;--hemma-mobile-hero-c-mid:transparent!important;--hemma-mobile-hero-c-lower:transparent!important;--hemma-mobile-hero-c-base:transparent!important;}'
-    + 'html.hemma-hv:not(.hv-light){--card-background-color:rgba(255,255,255,0.12)!important;--ha-color-fill-neutral-quiet-resting:rgba(255,255,255,0.18)!important;--hemma-dialog-bg:color-mix(in oklab, var(--hv-bg) 45%, rgb(34,36,38))!important;--ha-dialog-background:var(--hemma-dialog-bg)!important;--ha-dialog-surface-background:var(--hemma-dialog-bg)!important;--ha-dialog-surface-backdrop-filter:none!important;--mdc-theme-surface:var(--hemma-dialog-bg)!important;--hemma-perf-dialog-fill:var(--hemma-dialog-bg)!important;--ha-color-on-primary-loud:#1c1c1e!important;--text-primary-color:#1c1c1e!important;--mdc-theme-on-primary:#1c1c1e!important;}'
+    + 'html.hemma-hv:not(.hv-light){--card-background-color:rgba(255,255,255,0.12)!important;--ha-color-fill-neutral-quiet-resting:rgba(255,255,255,0.18)!important;--ha-color-fill-neutral-quiet-hover:rgba(255,255,255,0.26)!important;--hemma-dialog-bg:color-mix(in oklab, var(--hv-bg) 45%, rgb(34,36,38))!important;--ha-dialog-background:var(--hemma-dialog-bg)!important;--ha-dialog-surface-background:var(--hemma-dialog-bg)!important;--ha-dialog-surface-backdrop-filter:none!important;--mdc-theme-surface:var(--hemma-dialog-bg)!important;--hemma-perf-dialog-fill:var(--hemma-dialog-bg)!important;--ha-color-on-primary-loud:#1c1c1e!important;--text-primary-color:#1c1c1e!important;--mdc-theme-on-primary:#1c1c1e!important;}'
     + 'html.hemma-hv{--hemma-menu-solid:color-mix(in oklab, var(--hv-bg) 26%, rgb(40,42,45));}html.hemma-hv.hv-light{--hemma-menu-solid:color-mix(in oklab, var(--hv-bg) 8%, #fff);}'
-    + 'html.hemma-hv.hv-light{--card-background-color:rgba(255,255,255,0.4)!important;--ha-color-fill-neutral-quiet-resting:rgba(255,255,255,0.6)!important;--hv-upill-bg:#1c1c1e;--hv-upill-ink:#fff;--hv-hi-bg:#1c1c1e;--hv-hi-ink:#fff;--hv-hov-bg:#000;--hv-hov-op:.05;--state-media_player-active-color:#1c1c1e!important;--state-media_player-on-color:#1c1c1e!important;--md-slider-active-track-color:#1c1c1e;--md-slider-handle-color:#1c1c1e;--md-slider-focus-handle-color:#1c1c1e;--md-slider-hover-handle-color:#1c1c1e;--md-slider-pressed-handle-color:#1c1c1e;--hv-seg-th:#fff;--hv-seg-on:#1c1c1e;--hv-seg-sh:0 0.5px 1.5px rgba(0,0,0,0.08);--hv-pw-ink:#1c1c1e;--hv-gauge-b:.5;--button-card-box-shadow-active:0 0.5px 1.5px rgba(0,0,0,0.08)!important;--button-card-box-shadow-active-mobile:0 0.5px 1.5px rgba(0,0,0,0.08)!important;--hv-bi-bg:color-mix(in oklab, color-mix(in oklab, var(--hv-bg) 10%, #fff) 80%, transparent);--hv-bi-sel:rgba(28,28,30,0.88);--hv-bi-sel-ink:#fff;--hv-bi-sel-sub:rgba(255,255,255,0.7);--hv-bi-ink:#1c1c1e;--hv-sel-bg:#fff;--hv-sel-ink:#1c1c1e;--hv-sel-sub:rgba(60,60,67,0.6);--hv-sel-c:rgba(0,0,0,0.08);--hv-sel-sh:0 0.5px 1.5px rgba(0,0,0,0.08);--md-menu-container-color:color-mix(in oklab, var(--hv-bg) 12%, rgb(252,252,253))!important;--md-sys-color-surface-container:color-mix(in oklab, var(--hv-bg) 12%, rgb(252,252,253))!important;--md-sys-color-on-surface:#1c1c1e!important;--md-sys-color-on-surface-variant:rgba(60,60,67,0.7)!important;--md-menu-item-label-text-color:#1c1c1e!important;--mdc-select-fill-color:rgba(0,0,0,0.05)!important;--mdc-select-ink-color:#1c1c1e!important;--mdc-select-label-ink-color:rgba(60,60,67,0.7)!important;--hemma-chrome-fill-hover:rgba(255,255,255,0.75)!important;--hv-caret:rgba(0,0,0,0.42);--hv-np-c1:rgba(255,255,255,0.5);--hv-np-c2:rgba(255,255,255,0.5);--hv-np-ink:#1c1c1e;--hv-np-sub2:rgba(60,60,67,0.6);--hv-np-track2:rgba(0,0,0,0.12);--hv-np-fill:#1c1c1e;--hv-np-glyph:#1c1c1e;--hv-wx-filter:brightness(0);--badge-title-inactive:rgba(0,0,0,0.72)!important;--hv-en-card:rgba(255,255,255,0.42);--hv-en-ink:#1c1c1e;--hv-en-sub:rgba(60,60,67,0.78);--hv-en-line:rgba(0,0,0,0.1);--hv-en-seg:rgba(0,0,0,0.06);--hv-en-sth:#fff;--hv-en-grid:rgba(0,0,0,0.16);--hv-en-hi:rgba(0,0,0,0.05);--hemma-dialog-bg:color-mix(in oklab, var(--hv-bg) 70%, rgb(248,247,245))!important;--ha-dialog-background:var(--hemma-dialog-bg)!important;--ha-dialog-surface-background:var(--hemma-dialog-bg)!important;--ha-dialog-surface-backdrop-filter:none!important;--mdc-theme-surface:var(--hemma-dialog-bg)!important;--hemma-perf-dialog-fill:var(--hemma-dialog-bg)!important;--mdc-theme-on-surface:#1c1c1e!important;--state-icon-color:#1c1c1e!important;'
+    + 'html.hemma-hv.hv-light{--card-background-color:rgba(255,255,255,0.4)!important;--ha-color-fill-neutral-quiet-resting:rgba(255,255,255,0.6)!important;--ha-color-fill-neutral-quiet-hover:rgba(255,255,255,0.75)!important;--hv-upill-bg:#1c1c1e;--hv-upill-ink:#fff;--hv-hi-bg:#1c1c1e;--hv-hi-ink:#fff;--hv-hov-bg:#000;--hv-hov-op:.05;--state-media_player-active-color:#1c1c1e!important;--state-media_player-on-color:#1c1c1e!important;--md-slider-active-track-color:#1c1c1e;--md-slider-handle-color:#1c1c1e;--md-slider-focus-handle-color:#1c1c1e;--md-slider-hover-handle-color:#1c1c1e;--md-slider-pressed-handle-color:#1c1c1e;--hv-seg-th:#fff;--hv-seg-on:#1c1c1e;--hv-seg-sh:0 0.5px 1.5px rgba(0,0,0,0.08);--hv-pw-ink:#1c1c1e;--hv-gauge-b:.5;--button-card-box-shadow-active:0 0.5px 1.5px rgba(0,0,0,0.08)!important;--button-card-box-shadow-active-mobile:0 0.5px 1.5px rgba(0,0,0,0.08)!important;--hv-bi-bg:color-mix(in oklab, color-mix(in oklab, var(--hv-bg) 10%, #fff) 80%, transparent);--hv-bi-sel:rgba(28,28,30,0.88);--hv-bi-sel-ink:#fff;--hv-bi-sel-sub:rgba(255,255,255,0.7);--hv-bi-ink:#1c1c1e;--hv-sel-bg:#fff;--hv-sel-ink:#1c1c1e;--hv-sel-sub:rgba(60,60,67,0.6);--hv-sel-c:rgba(0,0,0,0.08);--hv-sel-sh:0 0.5px 1.5px rgba(0,0,0,0.08);--md-menu-container-color:color-mix(in oklab, var(--hv-bg) 12%, rgb(252,252,253))!important;--md-sys-color-surface-container:color-mix(in oklab, var(--hv-bg) 12%, rgb(252,252,253))!important;--md-sys-color-on-surface:#1c1c1e!important;--md-sys-color-on-surface-variant:rgba(60,60,67,0.7)!important;--md-menu-item-label-text-color:#1c1c1e!important;--mdc-select-fill-color:rgba(0,0,0,0.05)!important;--mdc-select-ink-color:#1c1c1e!important;--mdc-select-label-ink-color:rgba(60,60,67,0.7)!important;--hemma-chrome-fill-hover:rgba(255,255,255,0.75)!important;--hv-caret:rgba(0,0,0,0.42);--hv-np-c1:rgba(255,255,255,0.5);--hv-np-c2:rgba(255,255,255,0.5);--hv-np-ink:#1c1c1e;--hv-np-sub2:rgba(60,60,67,0.6);--hv-np-track2:rgba(0,0,0,0.12);--hv-np-fill:#1c1c1e;--hv-np-glyph:#1c1c1e;--hv-wx-filter:brightness(0);--badge-title-inactive:rgba(0,0,0,0.72)!important;--hv-en-card:rgba(255,255,255,0.42);--hv-en-ink:#1c1c1e;--hv-en-sub:rgba(60,60,67,0.78);--hv-en-line:rgba(0,0,0,0.1);--hv-en-seg:rgba(0,0,0,0.06);--hv-en-sth:#fff;--hv-en-grid:rgba(0,0,0,0.16);--hv-en-hi:rgba(0,0,0,0.05);--hemma-dialog-bg:color-mix(in oklab, var(--hv-bg) 70%, rgb(248,247,245))!important;--ha-dialog-background:var(--hemma-dialog-bg)!important;--ha-dialog-surface-background:var(--hemma-dialog-bg)!important;--ha-dialog-surface-backdrop-filter:none!important;--mdc-theme-surface:var(--hemma-dialog-bg)!important;--hemma-perf-dialog-fill:var(--hemma-dialog-bg)!important;--mdc-theme-on-surface:#1c1c1e!important;--state-icon-color:#1c1c1e!important;'
     + '--hemma-puck-num-off:#fff;--hv-icon-off-light:rgba(0,0,0,0.72);--hemma-bell-filter:brightness(0) opacity(0.86);--hemma-assist-filter:brightness(0) opacity(0.86);--hemma-nav-underline:rgba(17,17,17,0.85);--hemma-toggle-off-color:rgba(0,0,0,0.7);--hemma-settings-ink:#1c1c1e;--hemma-bell-badge:#1c1c1e;--hemma-bell-badge-ink:#fff;'
     + '--hv-ink:#111;--hv-sub:rgba(0,0,0,0.55);'
     + '--primary-text-color:#111!important;--secondary-text-color:rgba(0,0,0,0.55)!important;'
@@ -636,6 +726,7 @@ window.hemmaMenuGlass = {
     + 'html.hemma-hv.hv-bd-gradient,html.hemma-hv.hv-bd-color{--hemma-ov-photo:none;}'
     + '#hemma-hv-backdrop-layer{position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:var(--hv-backdrop,none);background-size:100% 100%;}'
     + 'html.hemma-hv.hv-bd-gradient{--hv-before-fill:transparent;}html.hemma-hv.hv-bd-gradient body{background:transparent!important;}'
+    + 'html.hemma-hv.hv-bd-color{--hv-backdrop:linear-gradient(var(--hv-bg),var(--hv-bg));}'
     + '@media (max-width: 767px){html.hemma-hv:not(.hv-bd-color){--hv-before-fill:transparent;}html.hemma-hv:not(.hv-bd-color) body{background:transparent!important;}}'
     + 'html.hemma-hv.hv-light{--hemma-badge-bg:color-mix(in oklab, color-mix(in oklab, var(--hv-bg) 10%, #fff) 80%, transparent)!important;--hv-bg-solid:linear-gradient(color-mix(in oklab, var(--hv-bg) 14%, #f8f6f2), color-mix(in oklab, var(--hv-bg) 14%, #f8f6f2))!important;}'
     + 'html.hemma-hv.hv-light.hv-ov:not(.hv-bd-gradient):not(.hv-bd-color){--hv-bg-solid:linear-gradient(color-mix(in oklab, color-mix(in oklab, color-mix(in oklab, var(--hv-bg) 14%, #f8f6f2), color-mix(in oklab, var(--hv-alb) 20%, #f8f6f2) var(--hv-alb-k)) 88%, transparent), color-mix(in oklab, color-mix(in oklab, color-mix(in oklab, var(--hv-bg) 14%, #f8f6f2), color-mix(in oklab, var(--hv-alb) 20%, #f8f6f2) var(--hv-alb-k)) 88%, transparent))!important;}'
@@ -652,7 +743,8 @@ window.hemmaMenuGlass = {
     + 'html.hemma-hv.hv-bd-gradient{--hv-backdrop:radial-gradient(90% 60% at 8% 0%, color-mix(in oklab, var(--hv-bg) 58%, #fff) 0%, color-mix(in oklab, color-mix(in oklab, var(--hv-bg) 58%, #fff) 0%, transparent) 72%), radial-gradient(70% 55% at 100% 38%, color-mix(in oklab, var(--hv-bg) 78%, #f2dccb) 0%, color-mix(in oklab, color-mix(in oklab, var(--hv-bg) 78%, #f2dccb) 0%, transparent) 70%), radial-gradient(110% 70% at 50% 100%, color-mix(in oklab, var(--hv-bg) 84%, #000) 0%, color-mix(in oklab, color-mix(in oklab, var(--hv-bg) 84%, #000) 0%, transparent) 75%), linear-gradient(var(--hv-bg), var(--hv-bg));}'
     + 'html.hemma-hv.hv-bd-gradient.hv-dark{--hv-backdrop:radial-gradient(90% 60% at 8% 0%, color-mix(in oklab, var(--hv-bg) 78%, #fff) 0%, color-mix(in oklab, color-mix(in oklab, var(--hv-bg) 78%, #fff) 0%, transparent) 72%), radial-gradient(70% 55% at 100% 38%, color-mix(in oklab, var(--hv-bg) 86%, #e9c9a8) 0%, color-mix(in oklab, color-mix(in oklab, var(--hv-bg) 86%, #e9c9a8) 0%, transparent) 70%), radial-gradient(110% 70% at 50% 100%, color-mix(in oklab, var(--hv-bg) 80%, #000) 0%, color-mix(in oklab, color-mix(in oklab, var(--hv-bg) 80%, #000) 0%, transparent) 75%), linear-gradient(var(--hv-bg), var(--hv-bg));}'
     + 'html.hemma-hv.hv-bd-gradient.hv-light{--hv-backdrop:radial-gradient(90% 60% at 8% 0%, color-mix(in oklab, var(--hv-bg) 40%, #fbf8f3) 0%, color-mix(in oklab, color-mix(in oklab, var(--hv-bg) 40%, #fbf8f3) 0%, transparent) 72%), radial-gradient(110% 70% at 50% 100%, color-mix(in oklab, var(--hv-bg) 90%, #3a3530) 0%, color-mix(in oklab, color-mix(in oklab, var(--hv-bg) 90%, #3a3530) 0%, transparent) 75%), linear-gradient(color-mix(in oklab, var(--hv-bg) 82%, #f7f4ef), color-mix(in oklab, var(--hv-bg) 82%, #f7f4ef))}'
-    + '@media (max-width: 767px){html.hemma-hv:not(.hv-bd-color){--hemma-ov-photo:none;--hv-backdrop:linear-gradient(to bottom, color-mix(in oklab, var(--hv-bg) 60%, #fff) 0%, var(--hv-bg) 45%, color-mix(in oklab, var(--hv-bg) 66%, #000) 100%);}html.hemma-hv.hv-dark:not(.hv-bd-color){--hv-backdrop:linear-gradient(to bottom, color-mix(in oklab, var(--hv-bg) 76%, #fff) 0%, var(--hv-bg) 45%, color-mix(in oklab, var(--hv-bg) 62%, #000) 100%);}html.hemma-hv.hv-light:not(.hv-bd-color){--hv-backdrop:linear-gradient(to bottom, color-mix(in oklab, var(--hv-bg) 42%, #fbf9f5) 0%, color-mix(in oklab, var(--hv-bg) 82%, #f7f4ef) 45%, color-mix(in oklab, var(--hv-bg) 92%, #2a2724) 100%);}html.hemma-hv:not(.hv-bd-color):not(.hv-bd-gradient){--hv-backdrop:none;}html.hemma-hv:not(.hv-bd-color):not(.hv-bd-gradient) #hemma-hv-backdrop-layer::before,html.hemma-hv:not(.hv-bd-color):not(.hv-bd-gradient) #hemma-hv-backdrop-layer::after{content:"";position:absolute;inset:0;}html.hemma-hv:not(.hv-bd-color):not(.hv-bd-gradient) #hemma-hv-backdrop-layer::before{background-color:var(--hv-bg);background-image:var(--hv-m-photo-day, url("/hemma_assets/rooms-soft/home-demo.jpg?v=3"));background-size:cover;background-position:center top;background-repeat:no-repeat;}html.hemma-hv.hv-dark:not(.hv-bd-color):not(.hv-bd-gradient) #hemma-hv-backdrop-layer::before{background-image:var(--hv-m-photo-night, url("/hemma_assets/rooms-soft/home-demo-night.jpg?v=3"));}html.hemma-hv:not(.hv-bd-color):not(.hv-bd-gradient) #hemma-hv-backdrop-layer::after{background-image:var(--hv-photo-wash);}}'
+    + 'html.hemma-hv.hv-ha{--hemma-top:var(--nx-bar);}@media (max-width: 767px){html.hemma-hv.hv-bd-gradient:not(.hv-ha){--hemma-top:color-mix(in oklab, var(--hv-bg) 60%, #fff);}html.hemma-hv.hv-bd-gradient.hv-dark:not(.hv-ha){--hemma-top:color-mix(in oklab, var(--hv-bg) 76%, #fff);}html.hemma-hv.hv-bd-gradient.hv-light:not(.hv-ha){--hemma-top:color-mix(in oklab, var(--hv-bg) 42%, #fbf9f5);}html.hemma-hv:not(.hv-bd-color){--hemma-ov-photo:none;--hv-backdrop:linear-gradient(to bottom, color-mix(in oklab, var(--hv-bg) 60%, #fff) 0%, var(--hv-bg) 45%, color-mix(in oklab, var(--hv-bg) 66%, #000) 100%);}html.hemma-hv.hv-dark:not(.hv-bd-color){--hv-backdrop:linear-gradient(to bottom, color-mix(in oklab, var(--hv-bg) 76%, #fff) 0%, var(--hv-bg) 45%, color-mix(in oklab, var(--hv-bg) 62%, #000) 100%);}html.hemma-hv.hv-light:not(.hv-bd-color){--hv-backdrop:linear-gradient(to bottom, color-mix(in oklab, var(--hv-bg) 42%, #fbf9f5) 0%, color-mix(in oklab, var(--hv-bg) 82%, #f7f4ef) 45%, color-mix(in oklab, var(--hv-bg) 92%, #2a2724) 100%);}html.hemma-hv:not(.hv-bd-color):not(.hv-bd-gradient){--hv-backdrop:none;}html.hemma-hv:not(.hv-bd-color):not(.hv-bd-gradient) #hemma-hv-backdrop-layer::before,html.hemma-hv:not(.hv-bd-color):not(.hv-bd-gradient) #hemma-hv-backdrop-layer::after{content:"";position:absolute;inset:0;}html.hemma-hv:not(.hv-bd-color):not(.hv-bd-gradient) #hemma-hv-backdrop-layer::before{background-color:var(--hv-bg);background-image:var(--hv-m-photo-day, url("/hemma_assets/rooms-soft/home-demo.jpg?v=3"));background-size:cover;background-position:center top;background-repeat:no-repeat;}html.hemma-hv.hv-dark:not(.hv-bd-color):not(.hv-bd-gradient) #hemma-hv-backdrop-layer::before{background-image:var(--hv-m-photo-night, url("/hemma_assets/rooms-soft/home-demo-night.jpg?v=3"));}html.hemma-hv:not(.hv-bd-color):not(.hv-bd-gradient) #hemma-hv-backdrop-layer::after{background-image:var(--hv-photo-wash);}}'
+    + 'html.hemma-hv.hv-bd-gradient.hemma-pal.hemma-pal{--hv-backdrop:radial-gradient(90% 60% at 8% 0%, var(--hp-a) 0%, color-mix(in oklab, var(--hp-a) 0%, transparent) 72%), radial-gradient(70% 55% at 100% 38%, color-mix(in oklab, var(--hp-c) 80%, transparent) 0%, color-mix(in oklab, color-mix(in oklab, var(--hp-c) 80%, transparent) 0%, transparent) 70%), radial-gradient(110% 70% at 50% 100%, var(--hp-d) 0%, color-mix(in oklab, var(--hp-d) 0%, transparent) 75%), linear-gradient(var(--hv-bg), var(--hv-bg));}@media (max-width: 767px){html.hemma-hv.hv-bd-gradient.hemma-pal.hemma-pal{--hv-backdrop:radial-gradient(80% 45% at 100% 42%, color-mix(in oklab, var(--hp-c) 70%, transparent) 0%, color-mix(in oklab, color-mix(in oklab, var(--hp-c) 70%, transparent) 0%, transparent) 72%), linear-gradient(to bottom, var(--hp-a) 0%, var(--hv-bg) 48%, var(--hp-d) 100%);}html.hemma-hv.hv-bd-gradient.hemma-pal.hemma-pal:not(.hv-ha){--hemma-top:var(--hp-a);}}'
     + 'html.hemma-hv.hv-bd-gradient #hemma-hv-backdrop-layer::after{content:"";position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22160%22 height=%22160%22%3E%3Cfilter id=%22n%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%220.85%22 numOctaves=%222%22 stitchTiles=%22stitch%22/%3E%3CfeColorMatrix values=%221 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 0.03%22/%3E%3C/filter%3E%3Crect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23n)%22/%3E%3C/svg%3E");background-size:160px 160px;}'
     + '@media (max-width: 767px){html.hemma-hv.hv-bd-gradient:not(.hv-light){--hv-off:rgba(255,255,255,0.09)!important;--hemma-glass-background:rgba(255,255,255,0.09)!important;--hemma-tile-glass-rim:inset 0 0 0 0.5px rgba(255,255,255,0.06)!important;}}'
     + 'html.hemma-hv.hv-ha.hv-ha{--nx-page:color-mix(in oklab, var(--hv-bg) 16%, #f2f2f7);--nx-card:#ffffff;--nx-bar:color-mix(in oklab, var(--hv-bg) 16%, #f2f2f7);--nx-side:color-mix(in oklab, var(--hv-bg) 10%, #f7f7fa);--nx-ink:#1c1c1e;--nx-sub:rgba(60,60,67,0.6);--nx-line:rgba(60,60,67,0.12);}'
@@ -667,6 +759,7 @@ window.hemmaMenuGlass = {
     + 'html.hemma-hv.hv-ink-w{--hv-photo-wash:radial-gradient(38% 24% at 0% 0%, color-mix(in oklab, color-mix(in oklab, var(--hv-bg) 55%, rgb(20 20 22)) 30%, transparent) 0%, color-mix(in oklab, color-mix(in oklab, var(--hv-bg) 55%, rgb(20 20 22)) 0%, transparent) 100%), radial-gradient(58% 52% at 0% 42%, color-mix(in oklab, color-mix(in oklab, var(--hv-bg) 55%, rgb(20 20 22)) 44%, transparent) 0%, color-mix(in oklab, color-mix(in oklab, var(--hv-bg) 55%, rgb(20 20 22)) 18%, transparent) 55%, color-mix(in oklab, color-mix(in oklab, var(--hv-bg) 55%, rgb(20 20 22)) 0%, transparent) 100%), linear-gradient(to top, color-mix(in oklab, color-mix(in oklab, var(--hv-bg) 10%, #fff) 18%, transparent) 0%, color-mix(in oklab, color-mix(in oklab, var(--hv-bg) 10%, #fff) 0%, transparent) 70%), linear-gradient(color-mix(in oklab, color-mix(in oklab, var(--hv-bg) 10%, #fff) 18%, transparent), color-mix(in oklab, color-mix(in oklab, var(--hv-bg) 10%, #fff) 18%, transparent));}'
     + '@media (max-width: 767px){html.hemma-hv.hv-ink-w{--hv-photo-wash:linear-gradient(to bottom, color-mix(in oklab, color-mix(in oklab, var(--hv-bg) 55%, rgb(20 20 22)) 24%, transparent) 0%, color-mix(in oklab, color-mix(in oklab, var(--hv-bg) 55%, rgb(20 20 22)) 15%, transparent) 45%, color-mix(in oklab, color-mix(in oklab, var(--hv-bg) 55%, rgb(20 20 22)) 20%, transparent) 100%);}html.hemma-hv.hemma-hv.hv-ink-w:not(.hv-bd-gradient):not(.hv-bd-color){--hv-off:rgba(255,255,255,0.12)!important;--hemma-glass-background:rgba(255,255,255,0.12)!important;}}'
     + 'html.hemma-hv.hv-ov:not(.hv-light){--hv-photo-top:linear-gradient(to bottom, color-mix(in oklab, color-mix(in oklab, var(--hv-bg) 55%, rgb(20 20 22)) 34%, transparent) 0%, color-mix(in oklab, color-mix(in oklab, var(--hv-bg) 55%, rgb(20 20 22)) 20%, transparent) 22%, color-mix(in oklab, color-mix(in oklab, var(--hv-bg) 55%, rgb(20 20 22)) 0%, transparent) 42%);}'
+    + 'html.hemma-hv:not(.hv-light){--hv-hov-bg:#fff;--hv-hov-op:0.05;}'
     + 'html.hemma-hv:not(.hv-light){--hv-tab-fill:color-mix(in oklab, color-mix(in oklab, var(--hv-bg) 16%, #fff) 82%, transparent)!important;--hemma-pill-fill:color-mix(in oklab, color-mix(in oklab, var(--hv-bg) 16%, #fff) 82%, transparent)!important;--hv-chrome-solid:color-mix(in oklab, color-mix(in oklab, var(--hv-bg) 16%, #fff) 82%, transparent)!important;--hemma-chrome-fill:color-mix(in oklab, color-mix(in oklab, var(--hv-bg) 16%, #fff) 82%, transparent)!important;--hv-nav-active:color-mix(in oklab, var(--hv-bg) 34%, transparent)!important;--hemma-nav-label-color:#111!important;--hemma-chrome-ink:#111!important;--hv-cap-ink:rgba(28,28,30,0.68);--hemma-settings-ink:rgba(28,28,30,0.68)!important;--hemma-nav-underline:rgba(17,17,17,0.85)!important;--hemma-assist-filter:brightness(0) opacity(0.66)!important;--hemma-bell-filter:brightness(0) opacity(0.66)!important;--hemma-badge-bg:color-mix(in oklab, color-mix(in oklab, var(--hv-bg) 55%, rgb(20 20 22)) 58%, transparent)!important;}'
     + 'html.hemma-hv.hv-dark{--hv-tab-fill:color-mix(in oklab, color-mix(in oklab, var(--hv-bg) 40%, rgb(22 22 24)) 78%, transparent)!important;--hemma-pill-fill:color-mix(in oklab, color-mix(in oklab, var(--hv-bg) 40%, rgb(22 22 24)) 78%, transparent)!important;--hv-chrome-solid:color-mix(in oklab, color-mix(in oklab, var(--hv-bg) 40%, rgb(22 22 24)) 78%, transparent)!important;--hemma-chrome-fill:color-mix(in oklab, color-mix(in oklab, var(--hv-bg) 40%, rgb(22 22 24)) 78%, transparent)!important;--hemma-chrome-ink:#fff!important;--hv-cap-ink:rgba(255,255,255,0.88);--hemma-settings-ink:rgba(255,255,255,0.88)!important;--hemma-bell-filter:none!important;--hemma-assist-filter:none!important;--hv-nav-active:rgba(255,255,255,0.16)!important;--hemma-nav-label-color:#fff!important;--hemma-pill-divider:rgba(255,255,255,0.22)!important;}'
     + 'html.hemma-hv.hv-light:not(.hv-ov){--hv-off:color-mix(in oklab, color-mix(in oklab, color-mix(in oklab, var(--hv-bg) 45%, #f6f4ef) 45%, #fff) 80%, transparent);}'
@@ -677,11 +770,12 @@ window.hemmaMenuGlass = {
     + 'html.hemma-hv.hv-light.hv-ha{--hv-ha-surface:color-mix(in oklab, var(--hv-bg) 5%, #fff);--hv-ha-bar:color-mix(in oklab, var(--hv-bg) 14%, #f8f6f2);--hv-chrome-solid:var(--hv-ha-bar)!important;--sidebar-background-color:var(--hv-ha-bar)!important;--app-header-background-color:var(--hv-ha-bar)!important;--hemma-sidebar-fill:var(--hv-ha-bar)!important;--hv-ha-page:color-mix(in oklab, var(--hv-bg) 22%, #e9e4dc);--primary-background-color:var(--hv-ha-page)!important;--secondary-background-color:var(--hv-ha-page)!important;}html.hemma-hv.hv-ha.hv-light,html.hemma-hv.hv-ha.hv-light body{background:var(--hv-ha-page)!important;}'
     + 'html.hemma-hv:not(.hv-light){--sidebar-background-color:color-mix(in oklab, var(--hv-bg) 88%, #fff)!important;--hemma-sidebar-fill:color-mix(in oklab, var(--hv-bg) 88%, #fff)!important;}'
     + 'html.hemma-hv.hv-light{--sidebar-background-color:color-mix(in oklab, var(--hv-bg) 14%, #f8f6f2)!important;--hemma-sidebar-fill:color-mix(in oklab, var(--hv-bg) 14%, #f8f6f2)!important;}'
-    + 'html.hemma-hv.hv-ha:not(.hv-light){--hv-ha-surface:color-mix(in oklab, var(--hv-bg) 45%, rgb(95,95,99));--hv-ha-bar:color-mix(in oklab, var(--hv-bg) 88%, #fff);--sidebar-background-color:var(--hv-ha-bar)!important;--hemma-sidebar-fill:var(--hv-ha-bar)!important;--hv-chrome-solid:var(--hv-ha-bar)!important;--app-header-background-color:var(--hv-bg)!important;}';
+    + 'html.hemma-hv.hv-ha:not(.hv-light){--hv-ha-surface:color-mix(in oklab, var(--hv-bg) 45%, rgb(95,95,99));--hv-ha-bar:color-mix(in oklab, var(--hv-bg) 88%, #fff);}';
   var st = null, cur = '', cfg = { on: false, dark: false, white: false, key: '', rest: '' }, album = null, art = '', artAt = 0, tick = 0;
   // One color behind the whole dashboard, eased as a registered property so a song change fades rather than jumps.
   try { if (window.CSS && CSS.registerProperty) CSS.registerProperty({ name: '--hv-bg', syntax: '<color>', inherits: true, initialValue: '#97a9ae' }); } catch (e) {}
   try { CSS.registerProperty({ name: '--hv-alb', syntax: '<color>', inherits: true, initialValue: '#fbf8f2' }); CSS.registerProperty({ name: '--hv-alb-k', syntax: '<percentage>', inherits: true, initialValue: '0%' }); } catch (e) {}
+  try { ['--hp-a', '--hp-c', '--hp-d'].forEach(function (n) { CSS.registerProperty({ name: n, syntax: '<color>', inherits: true, initialValue: 'transparent' }); }); } catch (e) {}
   try { ['--hv-np-c1', '--hv-np-c2'].forEach(function (n) { CSS.registerProperty({ name: n, syntax: '<color>', inherits: true, initialValue: 'rgba(0, 0, 0, 0.22)' }); }); } catch (e) {}
   var hex = function (c) { return '#' + c; };
   // The Now Playing tile wears its own cover's color (the screensaver's Artwork Color pick), blending between songs.
@@ -746,7 +840,58 @@ window.hemmaMenuGlass = {
     return base;
   }
   var rgbHex = function (h) { return [0, 2, 4].map(function (i) { return parseInt(h.substr(i, 2), 16); }); };
-  var lastC = '', metaC = '', metaMo = null;
+  var lastC = '', metaC = '', metaMo = null, metaBase = '', metaOver = '';
+  var pingT = 0;
+  var topCv = null;
+  function topRgb() {
+    var v = getComputedStyle(document.documentElement).getPropertyValue('--hemma-top').trim();
+    if (!v) return '';
+    try {
+      topCv = topCv || document.createElement('canvas'); topCv.width = topCv.height = 1;
+      var x = topCv.getContext('2d', { willReadFrequently: true });
+      x.clearRect(0, 0, 1, 1); x.fillStyle = '#010203'; x.fillStyle = v;
+      if (x.fillStyle !== '#010203') { x.fillRect(0, 0, 1, 1); var d = x.getImageData(0, 0, 1, 1).data; if (d[3]) return 'rgb(' + d[0] + ',' + d[1] + ',' + d[2] + ')'; }
+    } catch (e) {}
+    var m = /color-mix\(in oklab,\s*rgba?\(([^)]+)\)\s*([\d.]+)%,\s*#([0-9a-f]{6})\)/i.exec(v);
+    if (m) { var a = m[1].split(/[\s,/]+/).slice(0, 3).map(Number); return 'rgb(' + okMix(a, rgbHex(m[3]), parseFloat(m[2]) / 100).join(',') + ')'; }
+    var r = /^rgba?\(([^)]+)\)$/i.exec(v); if (r) return v;
+    return '';
+  }
+  var primHA = null, primMine = '';
+  function primSet(c) {
+    var st = document.documentElement.style, K = '--primary-background-color', cur = st.getPropertyValue(K);
+    if (c) {
+      if (primHA === null || cur !== primMine) primHA = [cur, st.getPropertyPriority(K)];
+      primMine = c; st.setProperty(K, c, 'important');
+    } else if (primHA !== null) {
+      if (cur === primMine) { if (primHA[0]) st.setProperty(K, primHA[0], primHA[1]); else st.removeProperty(K); }
+      primHA = null; primMine = '';
+    }
+  }
+  function topApply() {
+    if (metaOver) return;
+    primSet(topRgb());
+  }
+  window._hemmaThemePing = function (ms) { clearInterval(pingT); topApply(); ext(0); if (!ms) return; var end = Date.now() + ms; pingT = setInterval(function () { topApply(); ext(0); if (Date.now() > end) clearInterval(pingT); }, 1000); };
+  window._hemmaStatusTint = function (c) { metaOver = c || ''; meta(metaOver || metaBase); if (c) primSet(c); else { primSet(''); topApply(); } ext(0); };
+  function okMix(a, b, k) {
+    var lin = function (v) { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+    var gam = function (v) { v = v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055; return Math.max(0, Math.min(255, Math.round(v * 255))); };
+    var ok = function (c) { var r = lin(c[0]), g = lin(c[1]), b2 = lin(c[2]); var l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b2), m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b2), s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b2); return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s]; };
+    var A = ok(a), B = ok(b), o = [0, 1, 2].map(function (i) { return A[i] * k + B[i] * (1 - k); });
+    var l = Math.pow(o[0] + 0.3963377774 * o[1] + 0.2158037573 * o[2], 3), m = Math.pow(o[0] - 0.1055613458 * o[1] - 0.0638541728 * o[2], 3), s = Math.pow(o[0] - 0.0894841775 * o[1] - 1.291485548 * o[2], 3);
+    return [gam(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s), gam(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s), gam(-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s)];
+  }
+  function okCap(c, maxL, cm) {
+    var lin = function (v) { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+    var gam = function (v) { v = v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055; return Math.max(0, Math.min(255, Math.round(v * 255))); };
+    var ok = function (c) { var r = lin(c[0]), g = lin(c[1]), b2 = lin(c[2]); var l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b2), m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b2), s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b2); return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s]; };
+    var o = ok(c);
+    if (o[0] <= maxL) return c;
+    o = [maxL, o[1] * cm, o[2] * cm];
+    var l = Math.pow(o[0] + 0.3963377774 * o[1] + 0.2158037573 * o[2], 3), m = Math.pow(o[0] - 0.1055613458 * o[1] - 0.0638541728 * o[2], 3), s = Math.pow(o[0] - 0.0894841775 * o[1] - 1.291485548 * o[2], 3);
+    return [gam(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s), gam(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s), gam(-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s)];
+  }
   function meta(c) {
     metaC = c;
     var m = document.querySelector('meta[name="theme-color"]');
@@ -779,16 +924,19 @@ window.hemmaMenuGlass = {
     var ck = cfg.key === 'album' ? cfg.rest : cfg.key;
     var white = !dark && cfg.white;
     var base = dark ? (NIGHTS[ck] || NIGHT) : white ? (DEEP[ck] || DEEP.gray) : (TINT[ck] || TINT.gray);
-    var A = bgAlbum ? tint(bgAlbum, rgbHex(base), dark) : null;
-    if (A && white) {
+    var pm = dark ? 'd' : white ? 'w' : 'l', P = cfg.pal ? palGet(cfg.pal, pm) : null;
+    var A = bgAlbum ? tint(bgAlbum, rgbHex(base), dark) : P ? P.base : null;
+    if (A && white && (!P || bgAlbum)) {
       var lum = function (c) { var t = c.map(function (v) { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * t[0] + 0.7152 * t[1] + 0.0722 * t[2]; };
       for (var n = 0; n < 40 && 1.05 / (lum(A) + 0.05) < 5.6; n++) A = A.map(function (v) { return Math.round(v * 0.97); });
     }
+    if (P && bgAlbum) P = palDerive(A, pm);
     var c = A ? 'rgb(' + A.join(',') + ')' : hex(base);
     var fresh = mode !== 'boot' && !h.style.getPropertyValue('--hv-bg');
-    if (mode === 'boot' || fresh) h.style.transition = 'none';
-    if (fresh) { getComputedStyle(h).getPropertyValue('--hv-bg'); requestAnimationFrame(function () { requestAnimationFrame(function () { if (h.style.transition === 'none') h.style.removeProperty('transition'); }); }); }
-    else if (mode === 'slow') h.style.transition = ['--hv-bg', '--hv-alb', '--hv-alb-k'].map(function (k) { return k + ' 12s cubic-bezier(.45, 0, .55, 1)'; }).join(', ');
+    if (mode === 'boot' || fresh) { h.style.transition = 'none'; requestAnimationFrame(function () { requestAnimationFrame(function () { if (h.style.transition === 'none') h.style.removeProperty('transition'); }); }); }
+    if (fresh) getComputedStyle(h).getPropertyValue('--hv-bg');
+    else if (mode === 'boot') {}
+    else if (mode === 'slow') h.style.transition = ['--hv-bg', '--hv-alb', '--hv-alb-k', '--hp-a', '--hp-c', '--hp-d'].map(function (k) { return k + ' 12s cubic-bezier(.45, 0, .55, 1)'; }).join(', ');
     else if (c !== lastC && h.style.transition) h.style.removeProperty('transition');
     lastC = c;
     h.style.setProperty('--hv-bg', c);
@@ -797,9 +945,14 @@ window.hemmaMenuGlass = {
     try { localStorage.setItem('hemma_hv_bg', c); } catch (e) {}
     var rgb0 = A || rgbHex(base), cream = [248, 246, 242];
     var light = !dark && !white ? 'rgb(' + rgb0.map(function (v, i) { return Math.round(v * 0.14 + cream[i] * 0.86); }).join(',') + ')' : '';
-    meta(light || c);
+    // iOS tints the soft edge under the status bar with theme-color; on phones the backdrop starts lighter than the base color.
+    h.classList.toggle('hemma-pal', !!P);
+    if (P) { h.style.setProperty('--hp-a', P.a); h.style.setProperty('--hp-c', P.c); h.style.setProperty('--hp-d', P.d); }
+    var top = P && window.matchMedia('(max-width: 767px)').matches ? P.top : h.classList.contains('hv-bd-gradient') && window.matchMedia('(max-width: 767px)').matches ? (dark ? okMix(rgb0, [255, 255, 255], 0.76) : white ? okMix(rgb0, [255, 255, 255], 0.6) : okMix(rgb0, [251, 249, 245], 0.42)) : null;
+    metaBase = top ? 'rgb(' + top.join(',') + ')' : (light || c);
+    meta(metaOver || metaBase);
     appTheme(light);
-    ext(mode === 'slow' ? 12500 : 400);
+    if (mode === 'slow') window._hemmaThemePing(13000); else { topApply(); ext(400); }
     // The icons take the background's own hue, so they shift with it frame for frame, darker by day and lighter at night to stay legible.
     var src = bgAlbum ? 'var(--hv-bg)' : album ? 'rgb(' + album.join(',') + ')' : '';
     if (album) h.style.setProperty('--hv-album-accent', dark || white ? 'oklch(from ' + src + ' 0.86 max(calc(c * 1.8), 0.05) h)' : 'oklch(from ' + src + ' 0.42 max(calc(c * 2.4), 0.06) h)');
@@ -880,10 +1033,10 @@ window.hemmaMenuGlass = {
       var a = window.hemmaNowArt ? window.hemmaNowArt() : '';
       if (a) artAt = Date.now();
       if (!a && album && Date.now() - artAt < 30000 && Date.now() > snapUntil) return;
-      if (a === art) return;
+      if (artKey(a) === artKey(art)) return;
       art = a;
       if (!a) { album = null; keep(); land(); return; }
-      if (seen && a === seen.a) { album = seen.c; keep(); land(); return; }
+      if (seen && artKey(a) === artKey(seen.a)) { album = seen.c; keep(); land(); return; }
       (window.hemmaAlbumColor ? window.hemmaAlbumColor(a) : Promise.resolve(null)).then(function (c) { if (art !== a) return; album = c; keep(); land(); });
     };
     stepNow = step;
@@ -906,9 +1059,11 @@ window.hemmaMenuGlass = {
     stepNow();
   });
   var AKEY = 'hemma_hv_album';
+  function artKey(u) { return String(u || '').replace(/([?&])token=[^&]*&?/, '$1').replace(/[?&]$/, ''); }
+  window._hemmaArtKey = artKey;
   function keep() { try { if (album && art) localStorage.setItem(AKEY, JSON.stringify({ a: art, c: album })); else localStorage.removeItem(AKEY); } catch (e) {} }
   var bootOn = false;
-  try { var saved = localStorage.getItem(KEY); if (saved) { var p = saved.split('|'); cfg = { on: true, dark: p[1] === 'd', white: p[1] === 'w', key: p[2] || '', rest: p[3] || '' }; apply(true, p[1] === 'l'); cur = 'boot'; bootOn = true; try { paint('boot'); } catch (e) {} } } catch (e) {}
+  try { var saved = localStorage.getItem(KEY); if (saved) { var p = saved.split('|'); cfg = { on: true, dark: p[1] === 'd', white: p[1] === 'w', key: p[2] || '', rest: p[3] || '', pal: p[4] || '' }; apply(true, p[1] === 'l'); cur = 'boot'; bootOn = true; try { var last0 = JSON.parse(localStorage.getItem(AKEY) || 'null'); if (cfg.key === 'album' && last0 && last0.a && Array.isArray(last0.c)) { album = last0.c; art = last0.a; } } catch (e) {} try { paint('boot'); } catch (e) {} } } catch (e) {}
   try { if (document.documentElement.classList.contains('hemma-hv')) redrawCards(); } catch (e) {}
   try { var last = JSON.parse(localStorage.getItem(AKEY) || 'null'); if (last && last.a && Array.isArray(last.c)) seen = last; } catch (e) {}
   snapUntil = Date.now() + 4000;
@@ -917,7 +1072,7 @@ window.hemmaMenuGlass = {
   var HKEY = 'hemma_hv_paths', mine = {};
   try { mine = JSON.parse(localStorage.getItem(HKEY) || '{}') || {}; } catch (e) {}
   function seg() { try { return String(location.pathname.split('/')[1] || ''); } catch (e) { return ''; } }
-  function scope() { try { document.documentElement.classList.toggle('hv-ha', !mine[seg()]); } catch (e) {} }
+  function scope() { try { var H = document.documentElement, was = H.classList.contains('hv-ha'); H.classList.toggle('hv-ha', !mine[seg()]); if (was !== H.classList.contains('hv-ha') && window._hemmaThemePing) setTimeout(function () { window._hemmaThemePing(0); }, 50); } catch (e) {} }
   try { window.addEventListener('location-changed', function () { setTimeout(scope, 0); }); window.addEventListener('popstate', scope); } catch (e) {}
   scope();
   var TW = 'hemma_tile_width';
@@ -932,23 +1087,64 @@ window.hemmaMenuGlass = {
     var nav = document.querySelector('hemma-nav-bar');
     if (nav && nav._sortSoon) { nav._sortSig = null; nav._sortSoon(true); }
   };
+  var PAL = { lagoon: ['9fdcd6', '3f9aa6', '7fc8e8', '1d4f6e'], sunset: ['f5cf8e', 'd98a74', 'e9a3a8', '6b3b5a'], orchard: ['d3e3a1', '86ab7c', 'eed98a', '3e5f4a'], mist: ['c9d4e2', '8696ab', 'b8b2d6', '3e4a5e'], ember: ['eebf94', 'c07b5c', 'e5b65f', '4f3027'], slate: ['c4c8cf', '7c838e', 'cdbfae', '30343c'], dune: ['ecd5b8', 'bf9a7e', 'e9bcb0', '5a4334'], harbor: ['c3d3df', '6a8ca3', '9fc6c8', '1f3a4f'] };
+  function palSun() {
+    var a = {};
+    try { var hs = document.querySelector('home-assistant').hass, sun = hs && hs.states['sun.sun']; a = (sun && sun.attributes) || {}; } catch (e) {}
+    var at = function (k, f) { var t = a[k] ? new Date(a[k]) : null; return t && !isNaN(t) ? t.getHours() + t.getMinutes() / 60 : f; };
+    return { D: at('next_dawn', 6), R: at('next_rising', 6.5), N: at('next_noon', 12.5), S: at('next_setting', 18.5), K: at('next_dusk', 19) };
+  }
+  var DYN = { predawn: ['8a90bd', '4d5688', 'a88bb2', '1c2240'], dawn: ['f1c6b5', 'b28d9f', 'efcfae', '3e3b5f'], sunrise: ['f6dcc2', 'c9a38e', 'f2c3a8', '58495b'], morning: ['d3e4e9', '84abc0', 'eadcc6', '30495f'], midday: ['c2e3e3', '5f9fb2', 'a3d3df', '214c64'], afternoon: ['e6e0c4', 'a0ae9c', 'efd5a2', '3f5049'], golden: ['f5cf9a', 'd6906c', 'f1b48c', '5b3a3d'], sunset: ['f2b291', 'bf6c70', 'e8959d', '4a2d48'], dusk: ['b48bab', '6f5b8f', 'd29293', '2a2344'], evening: ['707ba9', '404b79', '8b709f', '182039'], night: ['4a587c', '2b3657', '4e4a72', '10162a'] };
+  function palDynamic(when) {
+    var s = palSun(), A = [['predawn', s.D - 0.75], ['dawn', s.D + 0.2], ['sunrise', s.R + 0.9], ['morning', (s.R + s.N) / 2], ['midday', s.N], ['afternoon', (s.N + s.S) / 2], ['golden', s.S - 1.1], ['sunset', s.S - 0.15], ['dusk', s.K + 0.3], ['evening', s.K + 1.6], ['night', Math.min(s.K + 3.2, 23.6)]], n = A.length;
+    for (var i = 1; i < n; i++) A[i][1] = Math.max(A[i][1], A[i - 1][1] + 0.4);
+    var d = when || new Date(), t = d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600;
+    if (t < A[0][1]) t += 24;
+    var at = 0;
+    for (i = 0; i < n; i++) if (A[i][1] <= t) at = i;
+    var nx = (at + 1) % n, t0 = A[at][1], t1 = at + 1 < n ? A[at + 1][1] : A[0][1] + 24, k = Math.max(0, Math.min(1, (t - t0) / Math.max(0.01, t1 - t0)));
+    k = k * k * (3 - 2 * k);
+    var x = DYN[A[at][0]], y = DYN[A[nx][0]];
+    return { cols: x.map(function (c, j) { return okMix(rgbHex(c), rgbHex(y[j]), 1 - k); }), name: k > 0.5 ? A[nx][0] : A[at][0] };
+  }
+  function palGet(name, mode, when) {
+    if (!name || (name !== 'dynamic' && !PAL[name])) return null;
+    var cols = name === 'dynamic' ? palDynamic(when).cols : PAL[name].map(rgbHex), K = [12, 12, 16], cream = [251, 248, 243];
+    var w = mode === 'd' ? [[0.62, K], [0.48, K], [0.6, K], [0.34, [8, 8, 10]]] : mode === 'l' ? [[0.35, cream], [0.42, cream], [0.35, cream], [0.6, cream]] : null;
+    if (w) cols = cols.map(function (c, j) { return okMix(c, w[j][1], w[j][0]); });
+    if (mode === 'w') cols = palInk(cols);
+    var css = function (c) { return 'rgb(' + c.map(function (v) { return Math.round(Math.max(0, Math.min(255, v))); }).join(',') + ')'; };
+    return { a: css(cols[0]), b: css(cols[1]), c: css(cols[2]), d: css(cols[3]), base: cols[1].map(Math.round), top: cols[0].map(Math.round) };
+  }
+  function palInk(cols) { var L = [0.72, 0.6, 0.7, 1]; return cols.map(function (c, j) { return okCap(c, L[j], 1.15); }); }
+  function palDerive(A, mode) {
+    var W = [255, 255, 255], C = [251, 248, 243];
+    var cols = mode === 'd' ? [okMix(A, W, 0.76), A, okMix(A, [233, 201, 168], 0.86), okMix(A, [0, 0, 0], 0.8)] : mode === 'l' ? [okMix(A, C, 0.4), A, okMix(A, C, 0.6), okMix(A, [58, 53, 48], 0.9)] : [okMix(A, W, 0.6), A, okMix(A, [242, 220, 203], 0.78), okMix(A, [0, 0, 0], 0.84)];
+    if (mode === 'w') cols = palInk(cols);
+    var css = function (c) { return 'rgb(' + c.map(function (v) { return Math.round(Math.max(0, Math.min(255, v))); }).join(',') + ')'; };
+    return { a: css(cols[0]), b: css(cols[1]), c: css(cols[2]), d: css(cols[3]), base: cols[1].map(Math.round), top: cols[0].map(Math.round) };
+  }
+  window._hemmaPal = { names: Object.keys(PAL), get: palGet, derive: palDerive, dynamic: palDynamic, colors: PAL };
+  setInterval(function () { if (cfg && cfg.on && cfg.pal === 'dynamic') { try { paint(); } catch (e) {} } window.dispatchEvent(new Event('hemma-dyn-tick')); }, 60000);
   window._hemmaHV = {
     // Called from hemma_room on every render, so a Studio change or a day/night flip lands at once.
-    set: function (style, dark, key, rest, text, backdrop) {
+    set: function (style, dark, key, rest, text, backdrop, glassText, pal) {
       if (!mine[seg()]) { mine[seg()] = 1; try { localStorage.setItem(HKEY, JSON.stringify(mine)); } catch (e) {} }
       scope();
       var on = style === 'homeview';
-      cfg = { on: on, dark: !!dark, white: text === 'white', key: key || '', rest: rest || '' };
+      cfg = { on: on, dark: !!dark, white: text === 'white', key: key || '', rest: rest || '', pal: on && backdrop === 'gradient' && pal && (pal === 'dynamic' || PAL[pal]) ? pal : '' };
       var hc = document.documentElement.classList;
       hc.toggle('hv-bd-gradient', on && backdrop === 'gradient');
+      if (on) document.documentElement.dataset.hemmaPalHv = cfg.pal || ''; else delete document.documentElement.dataset.hemmaPalHv;
       hc.toggle('hv-bd-color', on && backdrop === 'color');
       if (on) backdropRoot();
       var m = dark ? 'd' : cfg.white ? 'w' : 'l';
-      var sig = on ? 'hv|' + m + '|' + cfg.key + '|' + cfg.rest : '';
+      var sig = on ? 'hv|' + m + '|' + cfg.key + '|' + cfg.rest + '|' + cfg.pal : '';
       if (sig !== cur) {
+        if (on && cur.indexOf('hv|') !== 0) { snapUntil = Date.now() + 4000; if (album && art) seen = { a: art, c: album }; art = ''; var a0 = cfg.key === 'album' && window.hemmaNowArt ? window.hemmaNowArt() : '', c0 = a0 && window.hemmaAlbumColorNow ? window.hemmaAlbumColorNow(a0) : null; if (c0) { art = a0; album = c0; artAt = Date.now(); keep(); } }
         cur = sig;
         apply(on, m === 'l');
-        try { if (on) localStorage.setItem(KEY, 'hv|' + m + '|' + cfg.key + '|' + cfg.rest); else localStorage.removeItem(KEY); } catch (e) {}
+        try { if (on) localStorage.setItem(KEY, 'hv|' + m + '|' + cfg.key + '|' + cfg.rest + '|' + cfg.pal); else localStorage.removeItem(KEY); } catch (e) {}
       }
       // Cards drawn in the style guessed at boot keep their templates until something changes, so a wrong guess redraws them in place.
       if (!booted && on !== bootOn) [0, 600, 2000].forEach(function (ms) { setTimeout(redrawForScheme, ms); });
@@ -959,11 +1155,13 @@ window.hemmaMenuGlass = {
         paint('boot');
         getComputedStyle(h).getPropertyValue('--hv-bg');
         requestAnimationFrame(function () { requestAnimationFrame(function () { h.style.removeProperty('transition'); }); });
-      } else paint();
+      } else paint(Date.now() < snapUntil ? 'boot' : undefined);
       watch();
+      if (stepNow && Date.now() < snapUntil) stepNow();
       setTimeout(uncover, 0);
       return sig;
     },
+    albumBg: function (cover, k, dark) { var h = String(this.color(k, dark) || ''); if (!cover || !/^[0-9a-f]{6}$/i.test(h)) return null; return tint(cover, rgbHex(h), dark); },
     color: function (k, dark) { return dark ? (NIGHTS[k] || NIGHT) : cfg.white ? (DEEP[k] || DEEP.gray) : (TINT[k] || TINT.gray); },
     palette: function () { return { light: Object.assign({}, TINT), dark: Object.assign({}, NIGHTS) }; },
     key: function () { return cfg && cfg.on ? ((cfg.key === 'album' ? cfg.rest : cfg.key) || 'gray') : null; },
@@ -974,6 +1172,26 @@ window.hemmaMenuGlass = {
   if (window._hemmaHVPending) { try { window._hemmaHV.set.apply(window._hemmaHV, window._hemmaHVPending); } catch (e) {} window._hemmaHVPending = null; }
 })();
 
+
+// Apps installed from HA's store ask for a restart through Repairs, not on the update entity.
+(function () {
+  var owed = [], busy = false, at = 0, subbed = false;
+  var hass = function () { var h = document.querySelector('home-assistant'); return (h && h.hass) || null; };
+  function load() {
+    var h = hass();
+    if (!h || !h.connection || busy || !(h.user && h.user.is_admin)) return;
+    busy = true; at = Date.now();
+    h.connection.sendMessagePromise({ type: 'repairs/list_issues' }).then(function (r) {
+      var next = ((r && r.issues) || []).filter(function (i) { return !i.ignored && i.translation_key === 'restart_required'; })
+        .map(function (i) { return { id: i.issue_id, name: (i.translation_placeholders || {}).name || i.issue_domain || i.domain }; });
+      var changed = JSON.stringify(next) !== JSON.stringify(owed);
+      owed = next;
+      if (changed) window.dispatchEvent(new CustomEvent('hemma-restart-owed'));
+    }, function () {}).then(function () { busy = false; });
+    if (!subbed) { subbed = true; try { h.connection.subscribeEvents(function () { setTimeout(load, 300); }, 'repairs_issue_registry_updated').catch(function () { subbed = false; }); } catch (e) { subbed = false; } }
+  }
+  window.hemmaRestartOwed = function () { if (Date.now() - at > 60000) load(); return owed; };
+})();
 
 // ── Number and money formatting ──────────────────────────────────────────────
 (function () {
@@ -1026,6 +1244,37 @@ window.hemmaMenuGlass = {
     return (window.hemmaNum(n, d, d) + (u ? ' ' + u : '')).trim();
   };
   // style 'short' is the top bar ("Tue Sep 29"), 'long' sits above the room name ("Tuesday, September 29").
+  // Moved dashboards open the new one; ?old reaches the old one for the rest of the tab's session.
+  if (!window._hemmaOldDash) {
+    window._hemmaOldDash = true;
+    var oldGo = function () {
+      try {
+        if (window.top !== window) return false;
+        var h = document.querySelector('home-assistant'), hs = h && h.hass;
+        if (!hs || !hs.panels) return false;
+        var p = hs.panels.hemma, c = p && p.config && p.config.hemma;
+        if (!c || !c.migrated) return true;
+        var seg = location.pathname.split('/')[1];
+        if (!seg || (seg !== c.dash && seg !== c.mobile)) return true;
+        if (/[?&]old(=|&|$)/.test(location.search)) { sessionStorage.setItem('hemma_old', seg); return true; }
+        if (sessionStorage.getItem('hemma_old') === seg) return true;
+        history.replaceState(null, '', '/hemma/home');
+        window.dispatchEvent(new CustomEvent('location-changed', { detail: { replace: true } }));
+      } catch (e) {}
+      return true;
+    };
+    var oldTry = function (n) { if (!oldGo() && n > 0) setTimeout(function () { oldTry(n - 1); }, 250); };
+    var oldBoot = Date.now();
+    var oldAllow = function () {
+      try {
+        var h = document.querySelector('home-assistant'), hs = h && h.hass, p = hs && hs.panels && hs.panels.hemma, c = p && p.config && p.config.hemma;
+        var seg = location.pathname.split('/')[1];
+        if (c && c.migrated && seg && (seg === c.dash || seg === c.mobile)) sessionStorage.setItem('hemma_old', seg);
+      } catch (e) {}
+    };
+    window.addEventListener('location-changed', function () { var fresh = Date.now() - oldBoot < 5000; setTimeout(function () { if (fresh) oldTry(8); else oldAllow(); }, 0); });
+    oldTry(40);
+  }
   window.hemmaDate = function (hass, style, when) {
     var h = hass || hassNow() || {};
     var loc = h.locale || {};
@@ -3530,8 +3779,8 @@ window.hemmaMenuGlass = {
           .cat-en .lgs { display: grid; grid-template-columns: repeat(var(--lgc, 3), minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
           .cat-en .lg { flex: 1 1 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; text-align: left; border: 0; font: inherit; font-size: 14px; font-weight: 500; padding: 7px 14px; border-radius: 17px; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; background: rgba(255, 255, 255, 0.08); color: var(--c); cursor: pointer;
             transition: opacity .3s ease, background-color .3s ease; -webkit-tap-highlight-color: transparent; }
-          @media (pointer: coarse) { .cat-en .lg { font-size: 15px; padding: 10px 16px; border-radius: 21px; } .cat-en .lgs { gap: 8px; } }
-          .cat-en .lg span { white-space: nowrap; }
+          @media (pointer: coarse) { .cat-en .lg { font-size: 15px; padding: 10px 16px; border-radius: 21px; flex: 1 1 auto; max-width: 100%; } .cat-en .lgs { --lgd: flex; display: flex; flex-wrap: wrap; gap: 8px; } }
+          .cat-en .lg span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
           .cat-en .lg b { flex: none; color: #fff; font-weight: 600; font-variant-numeric: tabular-nums; margin-left: 4px; }
           .cat-en.f .lg:not(.on) { opacity: 0.38; }
           .cat-en .lg.on { background: color-mix(in srgb, var(--c) 26%, transparent); }
@@ -3544,7 +3793,7 @@ window.hemmaMenuGlass = {
           .cat-en .dv.on::before, .cat-en .dv.on + .dv::before { display: none; }
           .cat-en.f .dv:not(.on) { opacity: 0.38; }
           .cat-en .dv.on { background: rgba(255, 255, 255, 0.08); }
-          :host(.hv) .cat-en { background: var(--hv-en-card); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; color: var(--hv-en-ink); }
+          :host(.hv) .cat-en { background: var(--hv-en-card); -webkit-backdrop-filter: blur(22px) saturate(1.2); backdrop-filter: blur(22px) saturate(1.2); box-shadow: none; color: var(--hv-en-ink); }
           :host(.hv) .cat-en :is(.k, .sub, .big small, .hv, .pc, .foot) { color: var(--hv-en-sub); }
           :host(.hv) .cat-en :is(.big, .dv, .lg b, .seg button[aria-pressed="true"]) { color: var(--hv-en-ink); }
           :host(.hv) .cat-en .seg button { color: var(--hv-en-sub); }
@@ -3553,8 +3802,8 @@ window.hemmaMenuGlass = {
           :host(.hv) .cat-en .seg .sth { background: var(--hv-en-sth); box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
           :host(.hv) .cat-en .dv + .dv::before { border-top-color: var(--hv-en-line); }
           :host(.hv) .cat-en .dv.on { background: var(--hv-en-hi); }
-          :host(.hv) .cat-en .lg span { color: var(--hv-en-ink) !important; display: inline-flex; align-items: center; gap: 7px; }
-          :host(.hv) .cat-en .lg span::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--c); flex: none; }
+          :host(.hv) .cat-en .lg span { color: var(--hv-en-ink) !important; display: block; position: relative; padding-left: 15px; }
+          :host(.hv) .cat-en .lg span::before { content: ""; position: absolute; left: 0; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: var(--c); }
           :host(.hv) .cat-en svg line[stroke^="rgba(255"] { stroke: var(--hv-en-grid); }
           :host(.hv) .cat-en svg text[fill^="rgba(235"] { fill: var(--hv-en-sub); }
           .cat-en .ic { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; }
@@ -3669,7 +3918,7 @@ window.hemmaMenuGlass = {
         else if (!want && this._sideOpen && this._sideBooted) this._closeSide();
       }
       if (this._side) {
-        const tint = this._statusVars().sidebar_icon_color || '';
+        const sv = this._statusVars(), raw = sv.sidebar_icon_color || '', tint = sv.hemma_accent_artwork === true && raw.indexOf('hv-album-accent') < 0 ? 'var(--hv-album-accent, ' + (raw || 'currentColor') + ')' : sv.hemma_accent_artwork === false && raw.indexOf('hv-album-accent') >= 0 ? '' : raw;
         if (tint !== this._sideTint) {
           this._sideTint = tint;
           document.documentElement.toggleAttribute('data-hv-album-accent', tint.indexOf('hv-album-accent') >= 0);
@@ -4678,6 +4927,7 @@ window.hemmaMenuGlass = {
     }
 
     async _catHelpers() {
+      if (window.hemmaLovelaceLoad) window.hemmaLovelaceLoad();
       for (let i = 0; i < 100 && !window.loadCardHelpers; i++) await new Promise((r) => setTimeout(r, 50));
       try { return window.loadCardHelpers ? await window.loadCardHelpers() : null; } catch (_) { return null; }
     }
@@ -4944,7 +5194,7 @@ window.hemmaMenuGlass = {
       if ((k === 'media' || k === 'home') && !scope && head.np && cards === this._catCards) { const g = group(); g._npHome = k === 'home'; this._mountNP(g, cfg, head.np, helpers); }
       // Cameras sit under Now Playing on Home, first in a room (its own cameras) and first on Security.
       const CS = cfg && cfg.hemma_cameras, CV = window.hemmaCams;
-      if (CV && CV.on(CS) && ((k === 'home') || (k === 'security' && !scope && CS.security !== false))) {
+      if (CV && CV.on(CS) && ((k === 'home') || (k === 'security' && !scope))) {
         const ids = CV.list(this._hass, CS, k === 'home' && scope ? { area: scope } : null);
         if (ids.length) {
           const box = group();
@@ -5723,12 +5973,10 @@ window.hemmaMenuGlass = {
         th.style.transform = 'translateX(' + toX + 'px)'; th.style.width = toW + 'px';
         row._segPos = { x: toX, w: toW };
         if (!animate || !from || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-        const stretch = 1 + Math.min(0.06, Math.abs(toX - from.x) / 2200);
-        th.animate([{ transform: 'translateX(' + from.x + 'px)', width: from.w + 'px' },
-          { transform: 'translateX(' + (from.x + toX) / 2 + 'px) scaleX(' + stretch.toFixed(3) + ') scaleY(.98)', width: Math.round((from.w + toW) / 2) + 'px', offset: 0.5 },
-          { transform: 'translateX(' + toX + 'px)', width: toW + 'px' }], { duration: 260, easing: 'cubic-bezier(.25,.8,.25,1)' });
+        th.animate([{ transform: 'translateX(' + from.x + 'px)', width: from.w + 'px' }, { transform: 'translateX(' + toX + 'px)', width: toW + 'px' }], { duration: 340, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' });
       };
       requestAnimationFrame(() => slide(false));
+      if (window.ResizeObserver && !segEl._ro) { segEl._ro = new ResizeObserver(() => slide(false)); segEl._ro.observe(segEl); }
       row.querySelectorAll('.seg button').forEach((b) => { b.onclick = () => {
         if (b.dataset.r === (this._enRange || 'day')) return;
         this._enRange = b.dataset.r;
@@ -7498,8 +7746,8 @@ window.hemmaMenuGlass = {
       box._sig = sig;
       const esc = (v) => String(v).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
       box.hidden = false;
-      if (d2) box.innerHTML = `<div class="r d2"><span class="s"><b>${x.t}°</b>${x.cond ? `<i>${esc(x.cond)}</i>` : ''}</span>${x.file ? `<img alt="" src="/hemma_assets/weather/${x.file}-fill.svg?v=2">` : ''}</div>`;
-      else box.innerHTML = `<div class="r">${x.cond || x.hl ? `<span class="d"><i>${esc(x.cond || '')}</i><small>${esc(x.hl || '')}</small></span>` : ''}${x.file ? `<img alt="" src="/hemma_assets/weather/${x.file}-fill.svg?v=2">` : ''}<b>${x.t}°</b><span class="c">${esc(x.cond || '')}</span></div>`;
+      if (d2) box.innerHTML = `<div class="r d2"><span class="s"><b>${x.t}°</b>${x.cond ? `<i>${esc(x.cond)}</i>` : ''}</span>${x.file ? `<img alt="" src="/hemma_assets/weather/${x.file}-fill.svg?v=3">` : ''}</div>`;
+      else box.innerHTML = `<div class="r">${x.cond || x.hl ? `<span class="d"><i>${esc(x.cond || '')}</i><small>${esc(x.hl || '')}</small></span>` : ''}${x.file ? `<img alt="" src="/hemma_assets/weather/${x.file}-fill.svg?v=3">` : ''}<b>${x.t}°</b><span class="c">${esc(x.cond || '')}</span></div>`;
       const im = box.querySelector('img');
       if (im && !d2 && window.hemmaWxFit) window.hemmaWxFit(im, box.querySelector('.r b'));
       const fa = this._rowFitArgs;
@@ -9269,10 +9517,11 @@ window.hemmaMenuGlass = {
     .cornerx { position: absolute; top: 16px; left: 16px; z-index: 6; transform: translateZ(0); -webkit-backface-visibility: hidden; width: 44px; height: 44px; border: 0; padding: 0; border-radius: 50%; display: none; place-items: center; cursor: pointer; color: #fff;
       background-color: rgba(255,255,255,0.135); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Cdefs%3E%3ClinearGradient id='t' x1='0' x2='1'%3E%3Cstop offset='0.000' stop-color='white' stop-opacity='0.000'/%3E%3Cstop offset='0.030' stop-color='white' stop-opacity='0.060'/%3E%3Cstop offset='0.067' stop-color='white' stop-opacity='0.080'/%3E%3Cstop offset='0.117' stop-color='white' stop-opacity='0.085'/%3E%3Cstop offset='0.179' stop-color='white' stop-opacity='0.210'/%3E%3Cstop offset='0.250' stop-color='white' stop-opacity='0.305'/%3E%3Cstop offset='0.329' stop-color='white' stop-opacity='0.330'/%3E%3Cstop offset='0.413' stop-color='white' stop-opacity='0.415'/%3E%3Cstop offset='0.500' stop-color='white' stop-opacity='0.500'/%3E%3Cstop offset='0.587' stop-color='white' stop-opacity='0.415'/%3E%3Cstop offset='0.671' stop-color='white' stop-opacity='0.330'/%3E%3Cstop offset='0.750' stop-color='white' stop-opacity='0.305'/%3E%3Cstop offset='0.821' stop-color='white' stop-opacity='0.210'/%3E%3Cstop offset='0.883' stop-color='white' stop-opacity='0.085'/%3E%3Cstop offset='0.933' stop-color='white' stop-opacity='0.080'/%3E%3Cstop offset='0.970' stop-color='white' stop-opacity='0.060'/%3E%3Cstop offset='1.000' stop-color='white' stop-opacity='0.000'/%3E%3C/linearGradient%3E%3ClinearGradient id='b' x1='0' x2='1'%3E%3Cstop offset='0.000' stop-color='white' stop-opacity='0.000'/%3E%3Cstop offset='0.117' stop-color='white' stop-opacity='0.000'/%3E%3Cstop offset='0.179' stop-color='white' stop-opacity='0.030'/%3E%3Cstop offset='0.250' stop-color='white' stop-opacity='0.305'/%3E%3Cstop offset='0.329' stop-color='white' stop-opacity='0.320'/%3E%3Cstop offset='0.413' stop-color='white' stop-opacity='0.455'/%3E%3Cstop offset='0.500' stop-color='white' stop-opacity='0.450'/%3E%3Cstop offset='0.587' stop-color='white' stop-opacity='0.455'/%3E%3Cstop offset='0.671' stop-color='white' stop-opacity='0.320'/%3E%3Cstop offset='0.750' stop-color='white' stop-opacity='0.305'/%3E%3Cstop offset='0.821' stop-color='white' stop-opacity='0.030'/%3E%3Cstop offset='0.883' stop-color='white' stop-opacity='0.000'/%3E%3Cstop offset='1.000' stop-color='white' stop-opacity='0.000'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M.5 22A21.5 21.5 0 0 1 43.5 22' fill='none' stroke='url(%23t)'/%3E%3Cpath d='M43.5 22A21.5 21.5 0 0 1 .5 22' fill='none' stroke='url(%23b)'/%3E%3C/svg%3E"), linear-gradient(to bottom, rgba(255,255,255,0.15), rgba(255,255,255,0.07) 6%, rgba(255,255,255,0.025) 12%, rgba(255,255,255,0) 18%), linear-gradient(to top, rgba(255,255,255,0.11), rgba(255,255,255,0.05) 6%, rgba(255,255,255,0.015) 12%, rgba(255,255,255,0) 18%); background-size: 100% 100%;
       box-shadow: -1px 0 0 -0.4px rgba(0,0,0,0.28), 1px 0 0 -0.4px rgba(0,0,0,0.28);; -webkit-tap-highlight-color: transparent; }
-    .cornerx svg { width: 18px; height: 18px; }
+    .cornerx i.sfx { display: block; width: 16.5px; height: 16.5px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 15.4919 15.5008\'%3E%3Cpath d=\'M14.0014 0.270525L0.25774 14.0121C-0.069664 14.3395-0.0800148 14.9113 0.25774 15.2491C0.603734 15.5847 1.16518 15.5847 1.50294 15.2491L15.2363 1.51572C15.5719 1.17797 15.5823 0.606169 15.2363 0.270525C14.8882-0.0568789 14.3371-0.0672297 14.0014 0.270525ZM15.2363 14.0121L1.50294 0.270525C1.16518-0.0568789 0.593384-0.0672297 0.25774 0.270525C-0.069664 0.616519-0.069664 1.17797 0.25774 1.51572L14.0014 15.2491C14.3267 15.5847 14.8985 15.5847 15.2363 15.2491C15.5719 14.901 15.5719 14.3395 15.2363 14.0121Z\'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 15.4919 15.5008\'%3E%3Cpath d=\'M14.0014 0.270525L0.25774 14.0121C-0.069664 14.3395-0.0800148 14.9113 0.25774 15.2491C0.603734 15.5847 1.16518 15.5847 1.50294 15.2491L15.2363 1.51572C15.5719 1.17797 15.5823 0.606169 15.2363 0.270525C14.8882-0.0568789 14.3371-0.0672297 14.0014 0.270525ZM15.2363 14.0121L1.50294 0.270525C1.16518-0.0568789 0.593384-0.0672297 0.25774 0.270525C-0.069664 0.616519-0.069664 1.17797 0.25774 1.51572L14.0014 15.2491C14.3267 15.5847 14.8985 15.5847 15.2363 15.2491C15.5719 14.901 15.5719 14.3395 15.2363 14.0121Z\'/%3E%3C/svg%3E") center / contain no-repeat; }
     :host([hv]:not([hvl])) .cornerx { background-color: rgba(255,255,255,0.14); background-image: none; box-shadow: none; }
     :host([hvl]) .cornerx { background-color: var(--hv-btn-c, rgba(255,255,255,0.5)); background-image: none; box-shadow: none; color: #1c1c1e; }
     :host([corner-x]:not([deep])) .cornerx { display: grid; }
+    :host([picking]) .cornerx, :host([picking]) .grab { display: none !important; }
     @media (hover: hover) { .cornerx:hover { filter: brightness(1.12); } }
     :host {
       position: fixed;
@@ -9374,13 +9623,17 @@ window.hemmaMenuGlass = {
       -webkit-backdrop-filter: var(--hemma-popup-backdrop,
         var(--hemma-surface-backdrop, blur(28px) saturate(60%) brightness(0.78)));
     }
-    :host([solid]) .glass { background: rgb(var(--hemma-popup-solid)) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+    :host([solid]) .glass { background: linear-gradient(180deg, rgba(0,0,0,0) 35%, rgba(0,0,0,0.3) 100%), rgb(var(--hemma-popup-solid)) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
     :host([solid]) .glass::before, :host([solid]) .glass::after { display: none; }
     :host([solid]) .cornerx { background-color: rgba(255,255,255,0.2) !important; background-image: none !important; box-shadow: none !important; color: #fff !important; }
     :host([flat]) .glass { background: var(--hemma-popup-tint-flat, rgba(8, 8, 12, 0.24)); }
     /* HomeView by day: a light flat card, and the panels inside swap their white ink for dark. */
-    :host([hv]:not([hvl])) { --hemma-popup-tint: color-mix(in oklab, var(--hv-bg) 90%, rgb(255 255 255)) !important; --hemma-popup-backdrop: none !important; --hv-pd: 0,0,0; --hemma-popup-shadow: 0 28px 64px -18px rgba(0,0,0,.55), 0 10px 22px -10px rgba(0,0,0,.35), 0 0 0 .5px rgba(255,255,255,.12) !important; }
-    :host([hv][hvd]) { --hemma-popup-tint: color-mix(in oklab, var(--hv-bg) 46%, rgb(18 18 20)) !important; --hv-pd: 255,255,255; }
+    :host([hv]:not([hvl])) { --hemma-popup-tint: color-mix(in oklab, var(--hv-bg) 90%, rgb(255 255 255)) !important; --hemma-popup-backdrop: none !important; --hv-pd: 255,255,255; --hemma-popup-shadow: 0 28px 64px -18px rgba(0,0,0,.55), 0 10px 22px -10px rgba(0,0,0,.35), 0 0 0 .5px rgba(255,255,255,.12) !important; }
+    :host([hv][hvd]) { --hemma-popup-tint: color-mix(in oklab, var(--hv-bg) 22%, rgb(28 28 30)) !important; --hv-pd: 118,118,128; }
+    :host([hv][hvd]) { --hv-slab: color-mix(in oklab, var(--hv-bg) 40%, rgb(52 54 52)); --hv-slab-group: rgba(255,255,255,0.06); --hv-plant-slab: var(--hv-slab); --hv-tile: var(--hv-slab-group); }
+    :host([hv][hvl]) { --hv-slab: color-mix(in oklab, var(--hv-bg) 8%, #fff); --hv-slab-group: rgba(0,0,0,0.04); }
+    :host([hv]:not([hvd]):not([hvl])) { --hv-slab: color-mix(in oklab, color-mix(in oklab, var(--hv-bg) 90%, #fff) 70%, #000); --hv-slab-group: rgba(255,255,255,0.07); }
+    :host([hv][stage]) { --hemma-stage-dim: var(--hemma-popup-tint); --hemma-stage-backdrop: blur(0px) saturate(1); }
     :host([hvl]) { --hv-glyph: #1c1c1e; --hv-pk: 0,0,0; --hv-pk2: 60,60,67; --hv-pd: 120,120,128; --hv-pi: #1c1c1e;
       --primary-text-color: #1c1c1e; --secondary-text-color: rgba(60,60,67,0.6); --hemma-popup-grain: 0; --hemma-popup-grain-dark: 0; }
     :host([hvl]) { --hv-tile: #fff; --hv-tile-head: #1c1c1e; --hv-photo-sh: none; --hv-plant-slab: transparent; --hv-pill-bg: #fff; --hv-pill-ink: #0a8a94; --hv-glow-op: .3; --hv-spk-bg: color-mix(in oklab, var(--hv-bg, #97a9ae) 10%, rgb(252,252,253)); --hv-spk-bf: none; --hv-spk-sh: 0 0 0 0.5px rgba(0,0,0,0.08), 0 18px 40px -16px rgba(0,0,0,0.3); --hv-spk-row: rgba(0,0,0,0.05); --hv-spk-on: #fff; --hv-spk-f: rgba(0,0,0,0.05); --hv-spk-fon: rgba(0,0,0,0.07); --hv-veil-bg: color-mix(in oklab, var(--hv-bg, #97a9ae) var(--hv-pop-mix, 40%), rgba(248,247,245,0.9)); --hv-veil-bf: blur(20px) saturate(1.2); --hv-veil-line: rgba(0,0,0,0.1); --hv-sub2: rgba(60,60,67,0.6); --hemma-stage-dim: color-mix(in oklab, var(--hv-bg, #97a9ae) var(--hv-pop-mix, 40%), rgb(248,247,245)); --hemma-stage-backdrop: none; --hv-btn-c: rgba(0,0,0,0.06); --hv-btn-img: none; --hv-btn-sh: none; --hv-pm-sh: none; --hv-pm-bg: rgba(0,0,0,0.07); --hemma-popup-tint: color-mix(in oklab, var(--hv-bg, #97a9ae) var(--hv-pop-mix, 40%), rgb(248,247,245)) !important; --hemma-popup-tint-flat: color-mix(in oklab, var(--hv-bg, #97a9ae) var(--hv-pop-mix, 40%), rgb(248,247,245)) !important; --hemma-popup-backdrop: none !important; --hemma-surface-backdrop: none !important; }
@@ -9738,10 +9991,10 @@ window.hemmaMenuGlass = {
       :host([stage]) .layer { align-items: stretch; }
       :host([stage]) .surface {
         height: 100dvh; min-height: 100dvh; max-height: 100dvh; border-radius: 0; animation: none;
-        padding: 0 0 var(--hemma-sab, env(safe-area-inset-bottom, 0px)); box-sizing: border-box;
+        padding: 0; box-sizing: border-box;
       }
-      /* The status bar's room is inside the content, so a panel's list can scroll up under it and one veil covers both (--hemma-stage-top). */
-      :host([stage]) .content { padding-top: var(--hemma-sat, env(safe-area-inset-top, 0px)); --hemma-stage-top: var(--hemma-sat, env(safe-area-inset-top, 0px)); }
+      /* Both bars' room is inside the content, so lists scroll under them instead of being cut at the home indicator (--hemma-stage-top). */
+      :host([stage]) .content { padding-top: var(--hemma-sat, env(safe-area-inset-top, 0px)); padding-bottom: var(--hemma-sab, env(safe-area-inset-bottom, 0px)); --hemma-stage-top: var(--hemma-sat, env(safe-area-inset-top, 0px)); }
       :host([stage][closing]) .surface { animation: none; }
       /* A phone stage has no glass, so Minimal's solid player color goes on the content, which reaches under both bars and morphs with the popup. */
       :host([stage][solid]) .surface { padding-bottom: 0; }
@@ -9943,7 +10196,7 @@ window.hemmaMenuGlass = {
         '<div class="layer">' +
           '<div class="surface" part="surface">' +
           '<div class="sbveil"></div>' +
-            '<button type="button" class="cornerx" aria-label="Close"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round"><path d="M1.5 1.5 10.5 10.5M10.5 1.5 1.5 10.5"/></svg></button>' +
+            '<button type="button" class="cornerx" aria-label="Close"><i class="sfx" aria-hidden="true"></i></button>' +
             '<div class="glass" part="glass"></div>' +
             '<div class="grab"><span></span></div>' +
             '<div class="header" hidden>' +
@@ -10085,7 +10338,7 @@ window.hemmaMenuGlass = {
       var cfg = data || {};
       var wasOpen = this.hasAttribute('open');
       // Focus pins its tiles to the bottom edge, so there the popup simply opens centered and the tile stays put; its category pages are laid out like Overview and morph like it.
-      var focus = window._hemmaOverview === false && !window._hemmaCatOpen;
+      var focus = typeof cfg.focus === 'boolean' ? cfg.focus : window._hemmaOverview === false && !window._hemmaCatOpen;
       var morph = !wasOpen && origin && !cfg.sheet && morphOn() && window.hemmaMorph && !focus
         && !window.matchMedia('(prefers-reduced-motion: reduce)').matches ? origin : null;
       // A control that pins itself visible (the thermostat's - and +) reads this, or it shows through before the morph.
@@ -10131,6 +10384,16 @@ window.hemmaMenuGlass = {
 
       if (!wasOpen) {
         this.setAttribute('open', '');
+        if (this.hasAttribute('stage') && window._hemmaStatusTint) {
+          var probe = document.createElement('i');
+          probe.style.cssText = 'position:absolute;width:0;height:0;background:color-mix(in srgb, var(--hemma-popup-tint) 100%, transparent)';
+          this.shadowRoot.appendChild(probe);
+          var tc = getComputedStyle(probe).backgroundColor;
+          probe.remove();
+          var tm = /rgba?\(([^)]+)\)/.exec(tc), ts = /color\(srgb ([-\d.e]+) ([-\d.e]+) ([-\d.e]+)(?: \/ ([\d.]+))?\)/.exec(tc);
+          var tp = tm ? tm[1].split(/[ ,/]+/).filter(Boolean).map(Number) : ts ? [ts[1] * 255, ts[2] * 255, ts[3] * 255].concat(ts[4] ? [Number(ts[4])] : []) : [];
+          if (tp.length >= 3 && (tp.length < 4 || tp[3] >= 0.99)) { this._tinted = true; window._hemmaStatusTint('rgb(' + tp.slice(0, 3).map(function (v) { return Math.max(0, Math.min(255, Math.round(v))); }).join(',') + ')'); }
+        }
         this.surface.classList.remove('sbv');
         if (!morph) requestAnimationFrame(() => this.setAttribute('shown', ''));
         // Pinned invisible, entrance replayed below once the cards are in.
@@ -10159,7 +10422,7 @@ window.hemmaMenuGlass = {
       if (morph) this._morphIn(morph);
       // On a phone the sheet is full height, so a panel is told how much room it has and spreads into it.
       if (this._isSheet()) {
-        var fit = () => { if (this.hasAttribute('open')) this.style.setProperty('--hemma-panel-h', this.content.clientHeight + 'px'); };
+        var fit = () => { if (this.hasAttribute('open')) this.style.setProperty('--hemma-panel-h', (this.content.clientHeight - (parseFloat(getComputedStyle(this.content).paddingBottom) || 0)) + 'px'); };
         requestAnimationFrame(fit);
       } else this.style.removeProperty('--hemma-panel-h');
 
@@ -10622,6 +10885,7 @@ window.hemmaMenuGlass = {
 
     close() {
       if (!this.hasAttribute('open') || this.hasAttribute('closing')) return;
+      if (this._tinted) { this._tinted = false; if (window._hemmaStatusTint) window._hemmaStatusTint(null); }
       var veil = this.shadowRoot.querySelector('.veil');
       if (veil) veil.remove();
       document.removeEventListener('keydown', this._onKey, true);
@@ -10671,7 +10935,7 @@ window.hemmaMenuGlass = {
       var ty = cfg.content && cfg.content.type;
       if (/^custom:hemma-[a-z-]+-panel$/.test(ty || ''))
         out += '@media (min-width: 769px) { :host { --popup-min-width: 340px; --popup-max-width: 340px; --hemma-panel-h: min(600px, calc(100svh - 64px)); } }\n'
-          + '@media (min-width: 769px) and (pointer: coarse) { :host { --popup-min-width: 376px; --popup-max-width: 376px; --hemma-panel-h: min(729px, calc(100svh - 90px)); } }\n';
+          + '@media (min-width: 769px) and (pointer: coarse) { :host { --popup-min-width: 376px; --popup-max-width: 376px; --hemma-panel-h: min(660px, calc(100svh - 160px)); } }\n';
       // Popups that hold one control and fit the screen never scroll or bounce; the rest scroll with a small title.
       var still = { phone: ['light', 'cover', 'vacuum', 'plant', 'fan', 'humidifier'], tablet: ['cover', 'lock', 'fan', 'humidifier', 'vacuum', 'energy'] };
       var kindOf = (ty || '').replace(/^custom:hemma-|-panel$/g, '');
@@ -10936,7 +11200,23 @@ window.hemmaMenuGlass = {
   }
   customElements.define('hemma-popup', HemmaPopup);
 
+  // A cold load straight into a Hemma panel never loads HA's dashboard code, which is what defines loadCardHelpers.
+  window.hemmaLovelaceLoad = window.hemmaLovelaceLoad || function () {
+    if (window.loadCardHelpers) return Promise.resolve();
+    if (!window.__hemmaLL) window.__hemmaLL = (async function () {
+      try {
+        await customElements.whenDefined('partial-panel-resolver');
+        var pr = document.createElement('partial-panel-resolver');
+        pr.hass = { panels: [{ url_path: 'tmp', component_name: 'lovelace' }] };
+        pr._updateRoutes();
+        await pr.routerOptions.routes.tmp.load();
+      } catch (e) {}
+    })();
+    return window.__hemmaLL;
+  };
+
   async function cardHelpers() {
+    if (window.hemmaLovelaceLoad) window.hemmaLovelaceLoad();
     for (var i = 0; i < 120 && !window.loadCardHelpers; i++) {
       await new Promise((r) => setTimeout(r, 50));
     }
@@ -13661,7 +13941,7 @@ window.hemmaMenuGlass = {
       + '.hemma-nc-x.open span{opacity:1;transition:max-width ' + MORPH + ', opacity 280ms ease 140ms;}'
       + '.hemma-nc-list{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;'
       // A scroller clips: the padding holds the cards' shadow, the margins put the cards back where they were.
-      + 'pointer-events:none;padding:30px 30px 60px 138px;margin:-24px -30px -44px -130px;scrollbar-width:none;-webkit-overflow-scrolling:touch;}'
+      + 'pointer-events:none;padding:30px 64px 60px 138px;margin:-24px -64px -44px -130px;scrollbar-width:none;-webkit-overflow-scrolling:touch;}'
       + '.hemma-nc-list::-webkit-scrollbar{display:none;}'
       + '.hemma-nc-slot{position:relative;margin-bottom:7px;pointer-events:auto;}'
       + '.hemma-nc-slot.fresh-in > .hemma-nc-card{animation:hemma-nc-in 320ms ' + EASE + ' backwards;}'
@@ -13944,7 +14224,9 @@ window.hemmaMenuGlass = {
     nc.setAttribute('aria-label', _hemmaT('notify.title', 'Notifications'));
     nc.style.fontFamily = window._hemmaUI.tokens.font;
     var top = Math.round(r.bottom + (phone ? 12 : 14));
-    if (phone) {
+    var rn = anchor && anchor.getRootNode && anchor.getRootNode(), nativePill = phone && rn && rn.host && rn.host.tagName === 'HEMMA-NATIVE-LAYER' && anchor.closest && anchor.closest('.pill');
+    if (nativePill) top = Math.round(nativePill.getBoundingClientRect().top);
+    else if (phone) {
       // The scrolled header's veil ends on this line (filter-overlay's st(52)); the head row keeps clear of it.
       var probe = document.createElement('div');
       probe.style.cssText = 'position:fixed;left:0;width:0;height:0;visibility:hidden;'
@@ -14507,6 +14789,7 @@ window.hemmaMenuGlass = {
       // The header and weather come back as the cards go, one cross-fade instead of waiting for the panel to close.
       var back = yielded.splice(0);
       back.forEach(function (y) {
+        if (y.glass) { y.glass.undo(); y.glass = null; return; }
         y.anim.cancel();
         y.anim = y.el.animate(y.dim ? y.dim.slice().reverse() : [{ opacity: 0 }, { opacity: 1 }], { duration: DUR, easing: OUT });
       });
@@ -14527,8 +14810,8 @@ window.hemmaMenuGlass = {
           if (fadeX) fadeX.cancel();
           headOut.forEach(function (an) { an.cancel(); });
           back.forEach(function (y) {
-            y.anim.cancel();
-            y.anim = y.el.animate(y.dim || [{ opacity: 1 }, { opacity: 0 }], { duration: 240, easing: 'ease', fill: 'forwards' });
+            if ('glass' in y) y.glass = window.hemmaGlassDim(y.el, 240, 'ease');
+            else { y.anim.cancel(); y.anim = y.el.animate(y.dim || [{ opacity: 1 }, { opacity: 0 }], { duration: 240, easing: 'ease', fill: 'forwards' }); }
             yielded.push(y);
           });
         }
@@ -14570,6 +14853,12 @@ window.hemmaMenuGlass = {
     nc.addEventListener('pointerdown', bump, true);
     nc.addEventListener('wheel', bump, { passive: true, capture: true });
     scrim.addEventListener('click', function (e) { e.stopPropagation(); nc._close(); });
+    empty.style.cursor = 'pointer';
+    nc.addEventListener('click', function (e) {
+      if (list.querySelector('.hemma-nc-card') || swiped) return;
+      if (e.composedPath().some(function (n) { return n.tagName === 'BUTTON' || (n.classList && n.classList.contains('hemma-nc-card')); })) return;
+      e.stopPropagation(); nc._close();
+    });
 
     // A scroller clips, so the shadows live outside it and copy each card's place and fade every frame.
     var shades = document.createElement('div');
@@ -14752,14 +15041,13 @@ window.hemmaMenuGlass = {
     };
     yieldAll(false);
     // Now Playing is the one card that reaches under the panel; it steps back behind it rather than staying sharp.
-    if (!phone && anchor && anchor.getRootNode) {
+    if (!phone && anchor && anchor.getRootNode && !(anchor.getRootNode().host && anchor.getRootNode().host.tagName === 'HEMMA-NATIVE-LAYER')) {
       var nb = nc.getBoundingClientRect();
       [].forEach.call(anchor.getRootNode().querySelectorAll('#now_playing'), function (np) {
         var bc = np.querySelector('button-card'), el = (bc && bc.shadowRoot && bc.shadowRoot.querySelector('#np_main')) || np;
         var q = el.getBoundingClientRect();
-        if (!el.animate || !q.width || q.bottom < nb.top || q.top > nb.bottom || q.right < nb.left || q.left > nb.right) return;
-        var dim = [{ opacity: 1, filter: 'blur(0px)' }, { opacity: 0.3, filter: 'blur(10px)' }];
-        yielded.push({ el: el, dim: dim, anim: el.animate(dim, { duration: 320, easing: EASE, fill: 'forwards' }) });
+        if (!q.width || q.bottom < nb.top || q.top > nb.bottom || q.right < nb.left || q.left > nb.right) return;
+        yielded.push({ el: el, glass: window.hemmaGlassDim(el, 320, EASE) });
       });
     }
     var seat = function (n) {
@@ -14807,6 +15095,7 @@ window.hemmaMenuGlass = {
       document.documentElement.classList.remove('hemma-nc-open');
       if (ncBar) ncBar.classList.remove('nc-open');
       yielded.forEach(function (y) {
+        if ('glass' in y) { if (y.glass) y.glass.undo(); return; }
         y.anim.reverse();
         y.anim.onfinish = function () { y.anim.cancel(); };
       });

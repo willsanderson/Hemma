@@ -74,7 +74,7 @@ hemma_badge_energy_group:
       const T = window._hemmaT || ((k, en, v) => { let s = String(en); if (v) for (const p in v) s = s.split(String.fromCharCode(123) + p + String.fromCharCode(125)).join(String(v[p])); return s; });
       const eid = variables.power_entity;
       const power = eid ? parseFloat(states[eid]?.state) : NaN;
-      let sub = '';
+      let sub = eid && states[eid] && isNaN(power) ? T('energy.idle', 'Idle') : '';
       if (!isNaN(power)) {
         sub = power >= Number(variables.extreme_threshold ?? 3000) ? T('energy.extreme_usage', 'Extreme Usage')
             : power >= Number(variables.heavy_threshold   ?? 1000) ? T('energy.heavy_usage', 'Heavy Usage')

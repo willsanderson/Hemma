@@ -118,6 +118,11 @@ def _ws_theme_get(hass: HomeAssistant, connection, msg: dict) -> None:
 async def _ws_theme_set(hass: HomeAssistant, connection, msg: dict) -> None:
     """Hemma's look for all of Home Assistant: the default theme, which each user's own profile choice still overrides."""
     if msg["all"]:
+        if not theme_offered(hass) and hass.services.has_service("frontend", "reload_themes"):
+            await hass.services.async_call("frontend", "reload_themes", blocking=True)
+        if not theme_offered(hass):
+            connection.send_result(msg["id"], {"all": False, "missing": True})
+            return
         await hass.services.async_call("frontend", "set_theme", {"name": THEME_NAME}, blocking=True)
     else:
         await hass.services.async_call("frontend", "set_theme", {"name": "none"}, blocking=True)
@@ -190,16 +195,8 @@ def theme_offered(hass: HomeAssistant) -> bool:
 
 @callback
 def _flag_missing(hass: HomeAssistant) -> None:
-    """Home Assistant loads themes from the `frontend: themes:` line; without it, say so in Repairs."""
-    if theme_offered(hass):
-        ir.async_delete_issue(hass, DOMAIN, "theme_not_loaded")
-    else:
-        ir.async_create_issue(
-            hass, DOMAIN, "theme_not_loaded",
-            is_fixable=False, severity=ir.IssueSeverity.WARNING,
-            translation_key="theme_not_loaded",
-            learn_more_url="https://github.com/willsanderson/Hemma#installation",
-        )
+    """The theme is optional, so a missing `frontend: themes:` line is never a Repairs issue."""
+    ir.async_delete_issue(hass, DOMAIN, "theme_not_loaded")
 
 
 async def async_repair_theme(hass: HomeAssistant) -> bool:

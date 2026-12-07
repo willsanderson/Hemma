@@ -120,7 +120,18 @@ Hemma:
       ha-color-form-background-disabled: var(--ha-card-background)
       ha-color-form-background-hover: var(--ha-card-background)
       ha-color-text-secondary: var(--secondary-text-color)
-      ha-color-fill-neutral-quiet-resting: transparent
+      ha-color-fill-neutral-quiet-resting: rgba(255,255,255,0.06)
+      ha-color-fill-neutral-quiet-hover: rgba(255,255,255,0.1)
+      ha-color-fill-danger-quiet-resting: var(--ha-color-red-05)
+      ha-color-fill-danger-quiet-hover: var(--ha-color-red-10)
+      ha-color-fill-warning-quiet-resting: var(--ha-color-orange-05)
+      ha-color-fill-warning-quiet-hover: var(--ha-color-orange-10)
+      ha-color-fill-success-quiet-resting: var(--ha-color-green-05)
+      ha-color-fill-success-quiet-hover: var(--ha-color-green-10)
+      ha-color-on-danger-quiet: var(--ha-color-red-70)
+      ha-color-on-warning-quiet: var(--ha-color-orange-70)
+      ha-color-on-success-quiet: var(--ha-color-green-70)
+      ha-color-on-danger-normal: var(--ha-color-red-60)
       wa-color-text-quiet: var(--secondary-text-color)
       ha-tooltip-text-color: black
 
@@ -270,7 +281,18 @@ Hemma:
       ha-color-form-background-disabled: var(--ha-card-background)
       ha-color-form-background-hover: var(--ha-card-background)
       ha-color-text-secondary: var(--secondary-text-color)
-      ha-color-fill-neutral-quiet-resting: transparent
+      ha-color-fill-neutral-quiet-resting: rgba(255,255,255,0.06)
+      ha-color-fill-neutral-quiet-hover: rgba(255,255,255,0.1)
+      ha-color-fill-danger-quiet-resting: var(--ha-color-red-05)
+      ha-color-fill-danger-quiet-hover: var(--ha-color-red-10)
+      ha-color-fill-warning-quiet-resting: var(--ha-color-orange-05)
+      ha-color-fill-warning-quiet-hover: var(--ha-color-orange-10)
+      ha-color-fill-success-quiet-resting: var(--ha-color-green-05)
+      ha-color-fill-success-quiet-hover: var(--ha-color-green-10)
+      ha-color-on-danger-quiet: var(--ha-color-red-70)
+      ha-color-on-warning-quiet: var(--ha-color-orange-70)
+      ha-color-on-success-quiet: var(--ha-color-green-70)
+      ha-color-on-danger-normal: var(--ha-color-red-60)
       wa-color-text-quiet: var(--secondary-text-color)
 
       mdc-text-field-fill-color: var(--primary-background-color)
@@ -1002,7 +1024,7 @@ Hemma:
 
   # HA / MDC system
   ha-border-radius-lg: 12px
-  ha-border-radius-sm: 30px
+  ha-border-radius-sm: calc(var(--ha-card-border-radius, 28px) - 1px)
   ha-card-features-border-radius: 30px
   border-end-end-radius: 30px
   wa-border-radius-m: 24px
@@ -1050,7 +1072,7 @@ Hemma:
   # Entity tiles in every layout and on every device.
   hemma-tile-corner: 26px
   ha-card-border-width: 0
-  md-list-item-container-shape: 28px
+  md-list-item-container-shape: calc(var(--ha-card-border-radius, 28px) - 1px)
   stack-card-gap: 0px
   horizontal-stack-card-gap: 10px
 

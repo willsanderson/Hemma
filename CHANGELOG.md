@@ -1,5 +1,116 @@
 # Changelog
 
+## 2.6.0
+
+Hemma gets a new home. The dashboard is rebuilt from the ground up as a full-screen app inside Home Assistant, with an Apple Home look on every screen, popups that fit without scrolling, and settings you change while you watch the dashboard update.
+
+**After updating, restart Home Assistant.** Then open **Home** in the sidebar. Hemma moves your setup over on its own: your rooms, tiles, photos, style and phone layout all carry across.
+
+### Nothing else to install
+
+- Hemma no longer needs button-card, card-mod or UI eXtension. Download Hemma, restart, and you're set. You can remove them if nothing else of yours uses them; your old Hemma dashboards still need them only if you open those directly.
+- On a new install, the first time an admin opens **Home**, Hemma builds your rooms from your Home Assistant areas, each with its devices in it. Anyone else who opens it first is asked to let an admin finish setting up.
+- Hemma Studio no longer stops you to install anything.
+- With the Hemma theme on, Home Assistant's own Settings pages read properly: integration cards highlight on hover, error and warning cards are readable in dark colors, and hovered rows follow their card's rounded corners.
+- Home Assistant's Settings pages no longer turn white in Glass after you visit Home with the Hemma theme on.
+- The Hemma theme is optional. Hemma keeps it up to date in `themes/hemma/`, but no longer raises a Repairs warning when your configuration doesn't load themes. Turn it on with **Use Hemma theme everywhere** in Dashboard Settings, which tells you the one line to add if it's missing.
+- A new home's empty Favorites section stays out of sight until you add a favorite, and shows in Edit View.
+- Camera and map popups work even when Home is the first page you open.
+
+### Moving to the new dashboard
+
+- The new dashboard lives at `/hemma` and appears in the sidebar as **Home**.
+- Your existing Hemma dashboards are kept, renamed **Home (Old)** and **Home Mobile (Old)**, and hidden from the sidebar. Nothing is deleted.
+- Links to your old dashboards (bookmarks, wall tablets, the iOS app's default dashboard) now open the new one. To look at an old dashboard anyway, add `?old` to its address.
+- Everyone in your household can open the dashboard. Editing it and changing its settings stays with admins.
+- Dashboards you wrote yourself in `configuration.yaml` are left alone.
+
+### Home
+
+- **Two layouts.** Focus puts a large greeting over your room photo with status badges, Now Playing, Cameras and Favorites along the bottom. Overview lists every room's tiles in sections. Choose one for desktop and one for tablet, or keep them the same.
+- **Favorites.** Whole-home tiles (network, energy, batteries, servers, updates) live in Favorites, and any room tile can join with **Include in Favorites**.
+- **Cameras** sit next to Now Playing with their own heading, and on phones as a section you can move in Edit View. When cameras are on, Home shows one media card; the count beside Now Playing opens the rest.
+- **Sidebar.** Open it from the button in the navigation bar; the time moves into it and the bar slides aside.
+- **Category pages.** Tap a badge (Climate, Lights, Energy and the rest) to see every matching tile across your home.
+- **The phone tab bar is back.** Home, Rooms and Devices sit along the bottom of the screen again, and it's on by default. Turn it off with **Phone tab bar** under Layout in Dashboard Settings.
+
+### Now Playing
+
+- The tile takes a light tint of the artwork's color, and when the track changes, the artwork and the tint cross-fade to the next one.
+- Long titles and artists scroll like Apple's player again, with soft fades on both edges.
+- The play, pause and skip buttons dim and press in when tapped, and grow slightly under the pointer on a Mac.
+- In Focus, when media starts, the cameras slide aside and Now Playing grows into place; when it stops, the cameras slide back.
+- On Overview and phones, the sections below slide to make room when Now Playing appears and close up when it leaves.
+- When more than one thing is playing, a count beside **Now Playing** opens the rest on every device, phones included. It's a glass capsule in Glass and a flat one in Minimal, and it glows or dims when tapped like the buttons beside it.
+- Long titles scroll whenever they don't fit, even by a few pixels.
+- In Focus, Now Playing and the camera are the same width, so neither crowds the other.
+- The waveform in the screensaver's Now Playing pill moves like real audio and takes the color of the artwork.
+
+### Editing
+
+- **Edit View** rearranges, resizes, hides and removes tiles right on the dashboard, and adds any kind of tile from one picker.
+- **Dashboard Settings** opens beside a live preview you can switch between desktop, tablet and phone, and between day and night.
+- Every save keeps a version, so you can go back to an earlier layout.
+
+### Popups
+
+- **One layout for every status popup.** Server, network, battery and energy popups open with stat tiles, one chart, and a short list. Nothing scrolls: details open on their own page.
+- **Unraid.** CPU, memory and array tiles, a live inbound and outbound chart over the last 10 minutes, and pages for Disks (with temperatures that turn orange and red when a drive runs hot) and Docker.
+- **Proxmox.** CPU, memory and disk tiles, a live CPU chart over the last hour, and pages for Home Assistant, containers and storage. Memory warnings start at 97%, since VMs routinely sit near full.
+- **Network.** Download and upload tiles, a speeds chart, a Speeds page, and System Settings with Rebuild Mesh and Reboot Router.
+- **Batteries.** Homes with more than five batteries see the three lowest first, then a By Room list.
+- **Energy.** In use, Today and This month above the chart, and Usage by Device lists every plug, busiest first.
+- Usage by Device says No Response for a plug that isn't reporting, as Apple Home does.
+- On phones, pages pushed from a popup (Usage by Device, Disks, Docker, System Settings) use the same rounded container as the popup itself, with rows inset to fit its corners.
+- Chart readouts are solid and easy to read, and the Day, Week and Month controls glide without overshooting.
+- **Temperature steps.** A thermostat tile can step in whole or half degrees, whatever the thermostat itself reports. Set it on the tile in Dashboard Settings.
+
+### Cameras
+
+- Closing the full-screen camera view flies the picture back into its tile.
+- Cameras always appear on the Security page.
+- Camera settings are simpler: pick cameras as chips under **Show these cameras**.
+
+### Screensavers
+
+- **Recently Added** follows the time of day: a light background with dark text by day, a deep one with white text at night.
+- Its detail page keeps the poster at the top and sets the description on a solid panel, so it reads clearly over any poster.
+
+### iPhone and iPad
+
+- Tiles grow into their popup and shrink back, and the status bar matches a full-screen popup.
+- On iPad and iPhone, the **...** button grows into its menu.
+- The landscape clock screensaver looks more like Apple's StandBy, with clear space around the numbers and a rounded font for the weather.
+- The iPhone **Analog** screensaver is redrawn after Apple's StandBy face: even minute ticks, bold hour ticks on a rounded frame, numbers inside the ticks, and your next event and the date beside the 9 and the 3. Its example in Dashboard Settings matches.
+
+### Settings
+
+- **Gradients.** Choose Lagoon, Sunset, Orchard, Mist, Ember, Dune, Harbor or Slate, each with a deeper version for dark mode. **Dynamic** moves through them with the sun, from Dune at dawn to Slate late at night.
+- **Match Artwork** now works with gradients too: the background takes the colors of what's playing and fades back to your gradient when it stops.
+- The background **Color** setting now lives in the Background section, beside the backdrop it colors.
+- **Smart Sort** keeps status tiles where their look says they belong. When Network, Energy or a server tile lights up or goes quiet, it glides to its new place, and Network waits two minutes of quiet before it moves back down.
+- Smart Sort waits two seconds after a device changes before tiles move, and holds still while you're touching the screen or a popup is open.
+- Adding a room tile to Home View no longer animates the tile in the room.
+- Empty sections stay hidden until they have a tile to show.
+- Room photos change instantly when you move between rooms, even over a slow or remote connection.
+- Glass can use the Gradient and Color backdrops too, including a backdrop that follows the artwork of what's playing, as Minimal's does.
+- The navigation bar's selected button keeps your accent color instead of changing with the artwork.
+- Plex, PlayStation, Discord and Steam settings only appear when that integration is installed.
+- **Show °F or °C** adds the unit to the dashboard's temperature.
+- The Today screensaver's Lights button turns every light on or off, like Apple Home.
+- "Show on" (desktop only or phone only) is gone: every tile shows on every device.
+
+### Languages
+
+- French is complete, thanks to the translation contributed in #101. Every new string is translated into French, German and Swedish.
+
+## 2.5.4
+
+### Fixes
+
+- Poster and artwork links in the Recently Added screensaver and the Now Playing card are escaped before they go into the page.
+- The example dashboards point room photos at Studio's upload or `/config/hemma/rooms/` instead of the old public folder.
+
 ## 2.5.3
 
 A new home for your room photos, and fixes from the HACS review.

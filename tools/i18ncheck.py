@@ -30,6 +30,8 @@ CALL = re.compile(
 CALL_DQ = re.compile(
     r'(?:_hemmaT|_studioT)\(\s*"([^"]+)"\s*,\s*"((?:[^"\\]|\\.)*)"'
 )
+# The native panel's own T() takes double quotes; elsewhere a double-quoted T( is Studio's schema factory.
+NATIVE_DQ = re.compile(r'(?<![\w$])T\(\s*"([^"]+)"\s*,\s*"((?:[^"\\]|\\.)*)"')
 SLOT = re.compile(r"\{(\w+)\}")
 PANEL = os.path.join(ROOT, "custom_components/hemma/panel/hemma-panel.js")
 STUDIO_OUT = os.path.join(ROOT, "custom_components/hemma/panel/hemma-studio-i18n.json")
@@ -97,7 +99,7 @@ def call_sites():
                         text = fh.read()
                 except OSError:
                     continue
-                for rx in (CALL, CALL_DQ):
+                for rx in (CALL, CALL_DQ) + ((NATIVE_DQ,) if name == "hemma-native.js" else ()):
                     for m in rx.finditer(text):
                         line = text.count("\n", 0, m.start()) + 1
                         yield os.path.relpath(path, ROOT), line, m.group(1), m.group(2)

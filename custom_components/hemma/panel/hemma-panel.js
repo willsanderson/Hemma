@@ -1,15 +1,15 @@
 
-const PANEL_VERSION = "2.5.3";
+const PANEL_VERSION = "2.6.0";
 const SETUP_KEY = "hemma_panel_setup";
 const TEMPLATES_URL = "/api/hemma/templates";
 const TEMPLATES_URL_STATIC = "/hemma_panel/hemma-templates.json";
 
 const REQUIREMENTS = [
-  { kind: "integration", id: "uix", label: "UI eXtension", required: true,
-    why: "provides card_mod, which Hemma's templates use throughout",
+  { kind: "integration", id: "uix", label: "UI eXtension", required: false,
+    why: "provides card_mod, which the old dashboards' templates use throughout",
     repo: "Lint-Free-Technology/uix", docs: "https://uix.lf.technology" },
   { kind: "card", id: "button-card", label: "button-card", required: true,
-    why: "every Hemma tile is one", repo: "custom-cards/button-card",
+    why: "every tile on the old dashboards is one", repo: "custom-cards/button-card", required: false,
     // Older releases load but lay tiles out wrongly (issue #93); the file announces itself as "BUTTON-CARD v7.0.1".
     min: "7.0.0", banner: /BUTTON-CARD[^0-9]{0,40}?(\d+\.\d+\.\d+)/ },
 ];
@@ -1168,7 +1168,7 @@ function syncPairTiles(pair) {
     (room.tiles || []).forEach((t) => {
       // No entity means a tile nobody has finished setting up, except a hosted
       // card, whose entity is the card's business rather than the host's.
-      if (!t || (!t.entity && t.template !== CUSTOM_TEMPLATE)) return;
+      if (!t || (!t.entity && t.template !== CUSTOM_TEMPLATE && !/^hemma_(network|plex_recently_added|energy|updates|lock|battery|server)$/.test([].concat(t.template || [])[0] || ""))) return;
       const key = tileTwinKey(t);
       if (onPhone.has(key)) return;
       onPhone.add(key);
@@ -1303,8 +1303,15 @@ function expandPair(pair, parts) {
 // ─── form schema ──────────────────────────────────────────────────────────────
 
 const E = (key, label, domains) => ({ key, label, domains });
+const accMatch = (V) => V.hemma_accent_artwork === true || (String(V.sidebar_icon_color || "").indexOf("hv-album-accent") >= 0 && V.hemma_accent_artwork !== false);
+const PHONE_SAVERS = [["", "Clock and Weather"], ["cal", "Clock and Calendar"], ["analog", "Analog"], ["digital", "Digital"], ["np", "Now Playing"], ["ra", "Recently Added"]];
 const AUTO_ENTITY = "__automatic__";
 const T = (key, label) => ({ key, label, type: "text" });
+const roomLabelOf = (app, room) => {
+  if (!room) return "";
+  const fav = app._embedDash && typeof app._phoneHome === "function" && room === app._phoneHome();
+  return fav ? _sx("Home") : (room.name || room.path || "");
+};
 const LIST = (key, label, domains) => ({ key, label, type: "list", domains });
 const MAP = (key, label, over, domains) => ({ key, label, type: "map", over, domains });
 // A section set to all of a domain (an empty list) still offers each of them: every camera but a recording or snapshot twin.
@@ -1333,22 +1340,21 @@ const mediaRepeats = () => [
   R("player", "Media player", 10, [{ ...E("media_player_%", "Media player %", ["media_player"]),
     sub: "players", ord: 10 }]),
   R("plex", "Plex stream", 2, [{ ...E("plex_stream_%", "Plex stream %", ["sensor"]),
-    sub: "plex", ord: 12,
+    sub: "plex", ord: 12, integ: ['tautulli', 'tautulli_active_streams', 'plex'],
     hint: "A Tautulli session sensor." }]),
-  { ...T("plex_hide_users", "Hide these viewers"), unit: "plex", advanced: true, ord: 13,
-    placeholder: "yourname, someone",
-    hint: "Usernames to hide, separated by commas." },
   R("psn", "PlayStation", 2, [{ ...E("psn_%", "PlayStation %", ["sensor"]),
-    sub: "psn", ord: 14,
+    sub: "psn", ord: 14, integ: ['playstation_network', 'psn'],
     hint: "The account's now playing or session sensor." }]),
 ];
 const mediaSources = () => [
+  { ...T("plex_hide_users", "Hide these viewers"), unit: "plex_hide", sub: "plex", ord: 13, integ: ['tautulli', 'tautulli_active_streams', 'plex'],
+    placeholder: "Plex usernames, separated by commas" },
   { ...E("discord_user", "Discord account", ["sensor"]), unit: "discord", unitLabel: "Discord",
-    sub: "discord", ord: 20,
+    sub: "discord", ord: 20, integ: ['discord_game'],
     hint: "Your Discord Game user sensor. If no game appears, turn on your bot's Presence intent." },
 
   { ...E("steam_account", "Steam account", ["sensor"]), unit: "steam", unitLabel: "Steam",
-    sub: "steam", ord: 30,
+    sub: "steam", ord: 30, integ: ['steam_online', 'steam'],
     hint: "Your Steam account sensor." },
 ];
 
@@ -1359,6 +1365,12 @@ const fieldFault = (f, val, hass) => {
   return (f.check && f.check(st, hass)) || "";
 };
 
+const HV_PALS = ["dynamic", "lagoon", "sunset", "orchard", "mist", "ember", "slate", "dune", "harbor"];
+const HV_PAL_SW = {"pal:lagoon": "linear-gradient(135deg, #6db3ad, #12919e 55%, #1d4f6e)", "pal:sunset": "linear-gradient(135deg, #c79d51, #bb644c 55%, #6b3b5a)", "pal:orchard": "linear-gradient(135deg, #9dae63, #648d59 55%, #3e5f4a)", "pal:mist": "linear-gradient(135deg, #9aa6b5, #708299 55%, #3e4a5e)", "pal:ember": "linear-gradient(135deg, #cd9968, #b76945 55%, #4f3027)", "pal:slate": "linear-gradient(135deg, #a0a5ad, #79818d 55%, #30343c)", "pal:dune": "linear-gradient(135deg, #b9a080, #9f7657 55%, #5a4334)", "pal:harbor": "linear-gradient(135deg, #96a7b5, #5e86a0 55%, #1f3a4f)", "pal:dynamic": "conic-gradient(#bb644c, #a97500, #648d59, #12919e, #708299, #5e86a0, #79818d, #9f7657, #bb644c)", "": "linear-gradient(135deg, #c9d2d4, #5d6a6e)"};
+const HV_PAL_SW_D = {"pal:lagoon": "linear-gradient(135deg, #628483, #274a52 55%, #111e29)", "pal:sunset": "linear-gradient(135deg, #927d5b, #65443d 55%, #261823)", "pal:orchard": "linear-gradient(135deg, #7f8865, #425241 55%, #19231e)", "pal:mist": "linear-gradient(135deg, #797f89, #424854 55%, #191c24)", "pal:ember": "linear-gradient(135deg, #8e745e, #5b3e33 55%, #1e1514)", "pal:slate": "linear-gradient(135deg, #76797f, #3d4048 55%, #15161a)", "pal:dune": "linear-gradient(135deg, #8d8072, #5a4a41 55%, #211a18)", "pal:harbor": "linear-gradient(135deg, #767f88, #364451 55%, #10181f)", "pal:dynamic": "conic-gradient(#65443d, #5b3e33, #425241, #274a52, #424854, #364451, #3d4048, #5a4a41, #65443d)"};
+const HV_PAL_LABELS = { "pal:dynamic": "Dynamic", "pal:lagoon": "Lagoon", "pal:sunset": "Sunset", "pal:orchard": "Orchard", "pal:mist": "Mist", "pal:ember": "Ember", "pal:slate": "Slate", "pal:dune": "Dune", "pal:harbor": "Harbor" };
+const hvGradient = (v) => v.hemma_hv_backdrop === "gradient" || v.hemma_hv_backdrop_phone === "gradient";
+const hvBgValue = (v) => (hvGradient(v) && HV_PALS.includes(v.hemma_hv_palette) ? "pal:" + v.hemma_hv_palette : ((v.hemma_hv_color === "album" ? v.hemma_hv_rest : v.hemma_hv_color) || ""));
 const SW_LIGHT = { "": "#97a9ae", sand: "#c8b9a2", sage: "#a3b29a", blue: "#93a7c2", rose: "#c6a9ad", lavender: "#afa9c9", sea: "#90b7b6", clay: "#cea796", plum: "#c0a0b4", honey: "#cab992" };
 const SECTIONS = [
   {
@@ -1371,12 +1383,6 @@ const SECTIONS = [
         phoneName: true, placeholder: MOBILE_FAVORITES },
       { key: "hemma_style", label: "Style", type: "select", auto: true, scope: "dashboard", reveals: true,
         options: ["", "homeview"], optionLabels: { "": "Glass", homeview: "Minimal" } },
-      { key: "__hv_bg", label: "Background", type: "select", auto: true, scope: "dashboard",
-        when: (vars) => vars.hemma_style === "homeview",
-        options: ["", "sand", "sage", "blue", "rose", "lavender", "sea", "clay", "plum", "honey"], swatches: SW_LIGHT, darkSwatch: { "": "#49575c", sand: "#5b564e", sage: "#4c5944", blue: "#44556d", rose: "#654d51", lavender: "#56506a", sea: "#395c5b", clay: "#684e42", plum: "#664b5c", honey: "#5c543f" },
-        optionLabels: { "": "Gray", sand: "Sand", sage: "Sage", blue: "Blue", rose: "Rose", lavender: "Lavender", sea: "Sea", clay: "Clay", plum: "Plum", honey: "Honey" } },
-      { key: "__hv_match", label: "Match Now Playing", type: "bool", boolDefault: false, auto: true, scope: "dashboard", joined: true,
-        when: (vars) => vars.hemma_style === "homeview" },
       { key: "hemma_hv_text", label: "Light mode text", type: "select", auto: true, scope: "dashboard",
         when: (vars) => vars.hemma_style === "homeview",
         options: ["", "white"], optionLabels: { "": "Dark", white: "White" } },
@@ -1387,18 +1393,28 @@ const SECTIONS = [
         when: (vars) => vars.hemma_style !== "homeview",
         options: ["", "dark"], optionLabels: { "": "White", dark: "Dark" } },
       { key: "hemma_hv_backdrop", label: "Backdrop", type: "select", auto: true, scope: "dashboard", reveals: true,
-        when: (vars) => vars.hemma_style === "homeview",
         options: ["", "gradient", "color"], optionLabels: { "": "Photo", gradient: "Gradient", color: "Color" } },
       { key: "hemma_hv_backdrop_phone", label: "Phone backdrop", type: "select", auto: true, scope: "dashboard", reveals: true,
-        when: (vars) => vars.hemma_style === "homeview",
         options: ["", "photo", "gradient", "color"], optionLabels: { "": "Same", photo: "Photo", gradient: "Gradient", color: "Color" } },
+      { key: "__hv_bg", label: "Color", type: "select", auto: true, scope: "dashboard",
+        when: (vars) => vars.hemma_style === "homeview" || (!!vars.hemma_hv_backdrop && vars.hemma_hv_backdrop !== "photo") || (!!vars.hemma_hv_backdrop_phone && vars.hemma_hv_backdrop_phone !== "photo"),
+        options: (vars) => (hvGradient(vars) ? HV_PALS.map((p) => "pal:" + p) : []).concat(["", "sand", "sage", "blue", "rose", "lavender", "sea", "clay", "plum", "honey"]),
+        swatches: { ...SW_LIGHT, ...HV_PAL_SW }, darkSwatch: { ...HV_PAL_SW_D, "": "#49575c", sand: "#5b564e", sage: "#4c5944", blue: "#44556d", rose: "#654d51", lavender: "#56506a", sea: "#395c5b", clay: "#684e42", plum: "#664b5c", honey: "#5c543f" },
+        optionLabels: { ...HV_PAL_LABELS, "": "Gray", sand: "Sand", sage: "Sage", blue: "Blue", rose: "Rose", lavender: "Lavender", sea: "Sea", clay: "Clay", plum: "Plum", honey: "Honey" } },
+      { key: "__hv_match", label: "Match Artwork", type: "bool", boolDefault: false, auto: true, scope: "dashboard", joined: true,
+        when: (vars) => vars.hemma_style === "homeview" || (!!vars.hemma_hv_backdrop && vars.hemma_hv_backdrop !== "photo") || (!!vars.hemma_hv_backdrop_phone && vars.hemma_hv_backdrop_phone !== "photo") },
+      { key: "hemma_hv_palette", label: "Gradient colors", type: "select", auto: true, scope: "dashboard", when: () => false,
+        options: ["", "dynamic", "lagoon", "sunset", "orchard", "mist", "ember", "slate", "dune", "harbor"] },
       { key: "hemma_bg_color", label: "Background", type: "select", auto: true, scope: "dashboard", reveals: true,
         when: () => false,
         options: ["", "slate", "sand", "sage", "blue", "rose"],
         swatches: { "": "conic-gradient(#6b8f6b, #c9a77c, #6f86a8, #6b8f6b)", slate: "#56656b", sand: "#7a6c58", sage: "#5c6b56", blue: "#4c5f7d", rose: "#7a5c62" },
         optionLabels: { "": "Photo", slate: "Slate", sand: "Sand", sage: "Sage", blue: "Blue", rose: "Rose" } },
+      { key: "sidebar_icon_color", label: "Accent color", type: "accent", accentDefault: { label: "Orange", hex: "#FF9230" },
+        auto: true, scope: "dashboard" },
+      { key: "__acc_match", label: "Match Artwork", type: "bool", boolDefault: false, auto: true, scope: "dashboard", joined: true },
       { key: "image", label: "Wallpaper", type: "image", always: true,
-        when: (vars) => vars.hemma_style !== "homeview" || !vars.hemma_hv_backdrop || vars.hemma_hv_backdrop_phone === "photo" },
+        when: (vars) => !vars.hemma_hv_backdrop || vars.hemma_hv_backdrop_phone === "photo" },
     ],
   },
   {
@@ -1411,10 +1427,10 @@ const SECTIONS = [
         options: ["", "focus", "overview"], optionLabels: { "": "Same as desktop", focus: "Focus", overview: "Overview" } },
       { key: "hemma_tile_width", label: "Tile width", type: "select", auto: true, scope: "dashboard",
         options: ["", "wide", "xwide"], optionLabels: { "": "Standard", wide: "Wide", xwide: "Extra wide" } },
+      { key: "phone_tab_bar", label: "Phone tab bar", type: "bool",
+        boolDefault: true, auto: true, scope: "dashboard" },
       { key: "sidebar_open", label: "Open sidebar on load", type: "bool",
         boolDefault: false, auto: true, scope: "dashboard" },
-      { key: "sidebar_icon_color", label: "Sidebar icons", type: "accent", accentDefault: { label: "Bright teal", hex: "#33CFD9" },
-        auto: true, scope: "dashboard" },
     ],
   },
   {
@@ -1492,15 +1508,17 @@ const SECTIONS = [
         options: ["", "classic", "stacked"], optionLabels: { "": "Numerals", classic: "Classic", stacked: "Stacked" } },
       { key: "__sv_bg", label: "Background", type: "select", auto: true, scope: "dashboard",
         when: (vars) => !vars.hemma_screensaver_style || ["clock", "face", "week"].includes(vars.hemma_screensaver_style),
-        options: (vars) => vars.hemma_style === "homeview" ? ["", "gray", "sand", "sage", "blue", "rose", "lavender", "sea", "clay", "plum", "honey", "black"] : ["", "sand", "sage", "blue", "rose", "lavender", "sea", "clay", "plum", "honey", "black"],
+        options: (vars) => (vars.hemma_style === "homeview" ? ["", "gray"] : (/^(gradient|color)$/.test(vars.hemma_hv_backdrop || "") ? ["dash"] : []).concat([""])).concat(HV_PALS.map((p) => "pal:" + p), ["sand", "sage", "blue", "rose", "lavender", "sea", "clay", "plum", "honey", "black"]),
         // Match Dashboard shows the dashboard's own color, light and dark, as Appearance has it.
-        swatches: (vars) => { const k = (vars.hemma_hv_color === "album" ? vars.hemma_hv_rest : vars.hemma_hv_color) || ""; return { ...SW_LIGHT, "": vars.hemma_style === "homeview" ? (SW_LIGHT[k] || SW_LIGHT[""]) : SW_LIGHT[""], gray: SW_LIGHT[""], black: "#000" }; },
-        darkSwatch: (vars) => { const k = (vars.hemma_hv_color === "album" ? vars.hemma_hv_rest : vars.hemma_hv_color) || "", D = { "": "#49575c", gray: "#49575c", sand: "#5b564e", sage: "#4c5944", blue: "#44556d", rose: "#654d51", lavender: "#56506a", sea: "#395c5b", clay: "#684e42", plum: "#664b5c", honey: "#5c543f", black: "#000" }; return { ...D, "": vars.hemma_style === "homeview" ? (D[k] || D[""]) : D[""] }; },
-        optionLabels: (vars) => ({ "": vars.hemma_style === "homeview" ? "Match Dashboard" : "Gray", gray: "Gray", sand: "Sand", sage: "Sage", blue: "Blue", rose: "Rose", lavender: "Lavender", sea: "Sea", clay: "Clay", plum: "Plum", honey: "Honey", black: "Black" }) },
-      { key: "__sv_np", label: "Now Playing", type: "select", auto: true, scope: "dashboard", joined: true,
-        when: (vars) => !vars.hemma_screensaver_style || ["clock", "face", "week", "calendar", "recent"].includes(vars.hemma_screensaver_style),
-        options: ["", "artwork", "album"],
-        optionLabels: { "": "Off", artwork: "Color Clouds", album: "Artwork Color" } },
+        swatches: (vars) => { const k = (vars.hemma_hv_color === "album" ? vars.hemma_hv_rest : vars.hemma_hv_color) || ""; const dv = hvBgValue(vars), dsw = HV_PAL_SW[dv] || SW_LIGHT[dv] || SW_LIGHT[""]; return { ...SW_LIGHT, ...HV_PAL_SW, "": vars.hemma_style === "homeview" ? dsw : SW_LIGHT[""], dash: dsw, gray: SW_LIGHT[""], black: "#000" }; },
+        darkSwatch: (vars) => { const k = (vars.hemma_hv_color === "album" ? vars.hemma_hv_rest : vars.hemma_hv_color) || "", D = { "": "#49575c", gray: "#49575c", sand: "#5b564e", sage: "#4c5944", blue: "#44556d", rose: "#654d51", lavender: "#56506a", sea: "#395c5b", clay: "#684e42", plum: "#664b5c", honey: "#5c543f", black: "#000" }; const dv = hvBgValue(vars), dd = HV_PAL_SW_D[dv] || D[k] || D[""]; return { ...D, ...HV_PAL_SW_D, "": vars.hemma_style === "homeview" ? dd : D[""], dash: dd }; },
+        optionLabels: (vars) => ({ ...HV_PAL_LABELS, dash: "Match Dashboard", "": vars.hemma_style === "homeview" ? "Match Dashboard" : "Gray", gray: "Gray", sand: "Sand", sage: "Sage", blue: "Blue", rose: "Rose", lavender: "Lavender", sea: "Sea", clay: "Clay", plum: "Plum", honey: "Honey", black: "Black" }) },
+      { key: "__sv_match", label: "Match Artwork", type: "bool", boolDefault: false, auto: true, scope: "dashboard", joined: true, reveals: true,
+        when: (vars) => !vars.hemma_screensaver_style || ["clock", "face", "week", "calendar", "recent"].includes(vars.hemma_screensaver_style) },
+      { key: "__sv_np", label: "Artwork Style", type: "select", auto: true, scope: "dashboard", joined: true,
+        when: (vars) => /^(artwork|album)$/.test(vars.hemma_screensaver_bg || "") && (!vars.hemma_screensaver_style || ["clock", "face", "week", "calendar", "recent"].includes(vars.hemma_screensaver_style)),
+        options: ["album", "artwork"],
+        optionLabels: { artwork: "Blended", album: "Tinted" } },
       { key: "hemma_screensaver_ra_bg", label: "Background", type: "select", auto: true, scope: "dashboard",
         when: (vars) => vars.hemma_screensaver_style === "recent",
         options: ["", "color"], optionLabels: { "": "Backdrop", color: "Poster color" } },
@@ -1544,14 +1562,47 @@ const SECTIONS = [
     ],
   },
   {
+    label: "Phone Screensaver", icon: "iphone", iconColor: "var(--hemma-color-teal, #00C3D0)",
+    group: "rooms", scope: "dashboard",
+    fields: [
+      { key: "hemma_phone_saver_style", label: "Screen", type: "phonehero", auto: true, scope: "dashboard" },
+      { key: "hemma_screensaver_phone", label: "Start", type: "select", auto: true, scope: "dashboard", reveals: true,
+        options: ["", "idle", "standby"], optionLabels: { "": "Off", idle: "When idle", standby: "When turned sideways" } },
+      { key: "hemma_phone_saver_wait", label: "Wait", type: "select", auto: true, scope: "dashboard",
+        when: (vars) => vars.hemma_screensaver_phone === "idle" || vars.hemma_screensaver_phone === true,
+        options: ["", "0.5", "2", "5", "10", "15"],
+        optionLabels: { "": "1 minute", "0.5": "30 seconds", "2": "2 minutes", "5": "5 minutes", "10": "10 minutes", "15": "15 minutes" } },
+      { key: "hemma_phone_saver_rotate", label: "Change screens", type: "select", auto: true, scope: "dashboard",
+        when: (vars) => !!vars.hemma_screensaver_phone,
+        options: ["", "1", "5", "15"], optionLabels: { "": "Swipe only", "1": "Every minute", "5": "Every 5 minutes", "15": "Every 15 minutes" } },
+      { key: "hemma_phone_saver_np", label: "While music plays", type: "select", auto: true, scope: "dashboard",
+        when: (vars) => !!vars.hemma_screensaver_phone,
+        options: ["", "keep"], optionLabels: { "": "Show Now Playing", keep: "Keep screen" } },
+      { key: "hemma_phone_night", label: "Night Mode", type: "select", auto: true, scope: "dashboard", reveals: true,
+        when: (vars) => !!vars.hemma_screensaver_phone,
+        options: ["", "sensor", "schedule"], optionLabels: { "": "Off", sensor: "Light Sensor", schedule: "Schedule" } },
+      { ...E("hemma_phone_night_sensor", "Sensor", ["sensor"]), classes: ["illuminance"], auto: true, scope: "dashboard",
+        when: (vars) => !!vars.hemma_screensaver_phone && vars.hemma_phone_night === "sensor" },
+      { key: "hemma_phone_night_below", label: "Turn red below", type: "select", auto: true, scope: "dashboard",
+        when: (vars) => !!vars.hemma_screensaver_phone && vars.hemma_phone_night === "sensor",
+        options: ["", "5", "20", "50"],
+        optionLabels: (vars) => /brightness/.test(vars.hemma_phone_night_sensor || "") ? { "": "10%", "5": "5%", "20": "20%", "50": "50%" } : { "": "10 lx", "5": "5 lx", "20": "20 lx", "50": "50 lx" } },
+      { key: "hemma_phone_night_hours", label: "Hours", type: "select", auto: true, scope: "dashboard",
+        when: (vars) => !!vars.hemma_screensaver_phone && vars.hemma_phone_night === "schedule",
+        options: ["", "21-7", "22-7", "23-7", "22-6"],
+        optionLabels: { "": "Sunset to Sunrise", "21-7": "9 PM to 7 AM", "22-7": "10 PM to 7 AM", "23-7": "11 PM to 7 AM", "22-6": "10 PM to 6 AM" } },
+      { key: "hemma_phone_saver_cycle", label: "Screens", type: "savercycle", auto: true, scope: "dashboard", list: PHONE_SAVERS, mock: (k) => phoneMock(k), empty: "wx",
+        when: (vars) => !!vars.hemma_screensaver_phone },
+    ],
+  },
+  {
     label: "Weather", icon: "weather", iconColor: "var(--hemma-color-blue, #0088FF)", iconRaw: true, group: "rooms",
     scope: "dashboard",
     fields: [
       { ...E("weather_entity", "Weather", ["weather"]), always: true },
       { key: "show_temp_unit", label: "Show °F or °C", type: "bool", boolDefault: false, auto: true },
-      { ...E("weather_temp_sensor", "Temperature override", ["sensor"]),
-        advanced: true,
-        hint: "Leave empty to use the weather entity's temperature." },
+      { ...E("weather_temp_sensor", "Temperature", ["sensor"]),
+        advanced: true, placeholder: "From weather" },
     ],
   },
   {
@@ -1596,7 +1647,7 @@ const SECTIONS = [
       { key: "notify_plex", glyph: "plex", tone: "var(--hemma-popup-ui-warn, #FF9F0A)", label: "Recently Added", type: "bool", boolDefault: true,
         always: true, ord: 0, abc: true },
 
-      { key: "notify_people_mine", label: "My arrivals and departures", type: "bool", boolDefault: true,
+      { key: "notify_people_mine", glyph: "person-walking-motion", tone: "var(--hemma-popup-ui-good, #30D158)", label: "My arrivals and departures", type: "bool", boolDefault: true,
         always: true, advanced: true, ord: 11 },
 
       { ...LIST("notification_appliances", "Appliances to watch",
@@ -1608,13 +1659,13 @@ const SECTIONS = [
         auto: true, advanced: true, noAdd: true, ord: 13,
         emptyHint: "Add an appliance above first." },
 
-      { ...T("notification_co2_ppm", "Carbon dioxide warning (ppm)"),
+      { ...T("notification_co2_ppm", "CO2 above (ppm)"),
         auto: true, advanced: true, noAdd: true, ord: 20, placeholder: "1400" },
-      { ...T("notification_open_minutes", "Door left open (minutes)"),
+      { ...T("notification_open_minutes", "Door open (min)"),
         auto: true, advanced: true, noAdd: true, ord: 21, placeholder: "10" },
-      { ...T("notification_battery_threshold", "Low battery below (%)"),
+      { ...T("notification_battery_threshold", "Battery below (%)"),
         auto: true, advanced: true, noAdd: true, ord: 22, placeholder: "20" },
-      { ...T("notification_battery_hold_minutes", "Low battery hold (minutes)"),
+      { ...T("notification_battery_hold_minutes", "Battery hold (min)"),
         auto: true, advanced: true, noAdd: true, ord: 23, placeholder: "30" },
     ],
   },
@@ -1636,6 +1687,8 @@ const SECTIONS = [
       { id: "steam", label: "Steam" },
     ],
     fields: [
+      { key: "np_home_count", label: "Show on Home", type: "select", auto: true, scope: "dashboard", ord: 4,
+        options: ["", "2", "3", "fit"], optionLabels: { "": "One", "2": "Two", "3": "Three", fit: "All That Fit" } },
       { key: "start_minimized", label: "Start minimized", type: "bool", boolDefault: false,
         auto: true, scope: "dashboard", ord: 5 },
 
@@ -1647,8 +1700,7 @@ const SECTIONS = [
     label: "Cameras", icon: "doorbell", iconColor: "var(--hemma-color-blue, #0088FF)", group: "rooms",
     scope: "dashboard", toggleFn: "cameras",
     fields: [
-      { key: "cameras_list", label: "Cameras", type: "list", domains: ["camera"], always: true, ord: 1, empty: "All cameras" },
-      { key: "cameras_on_security", label: "Security page", type: "bool", boolDefault: true, always: true, ord: 2 },
+      { key: "cameras_list", label: "Show these cameras", type: "list", domains: ["camera"], always: true, ord: 1, empty: "All cameras", placeholder: "Add Camera" },
       { ...T("cameras_refresh", "Preview refresh (seconds)"), always: true, ord: 3, placeholder: "10" },
       { ...MAP("cameras_preview_from", "Preview picture from", "cameras_list", ["camera"]), overAll: "camera", always: true, ord: 3.5 },
       { ...T("cameras_motion_minutes", "Motion dot (minutes)"), advanced: true, ord: 4, placeholder: "5" },
@@ -2024,23 +2076,37 @@ function revertLine(before, after, index, ctx) {
   return { state: x };
 }
 
+const SF_EYE = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -0.8 26.6806 18.3499'%3E%3Cpath d='M13.3414 16.7499C21.2313 16.7499 26.6806 10.3684 26.6806 8.38119C26.6806 6.38362 21.2208 0.0124609 13.3414 0.0124609C5.56331 0.0124609-2.22045e-16 6.38362-2.22045e-16 8.38119C-2.22045e-16 10.3684 5.55276 16.7499 13.3414 16.7499ZM13.3414 15.2037C6.91563 15.2037 1.70776 9.75862 1.70776 8.38119C1.70776 7.21901 6.91563 1.55441 13.3414 1.55441C19.7546 1.55441 24.9625 7.21901 24.9625 8.38119C24.9625 9.75862 19.7546 15.2037 13.3414 15.2037ZM13.3414 13.8391C16.3672 13.8391 18.8221 11.3843 18.8221 8.35838C18.8221 5.33248 16.3672 2.87768 13.3414 2.87768C10.3155 2.87768 7.86065 5.33248 7.86065 8.35838C7.86065 11.3843 10.3155 13.8391 13.3414 13.8391ZM13.3414 10.1853C12.3407 10.1853 11.5248 9.36942 11.5248 8.36873C11.5248 7.36803 12.3407 6.55214 13.3414 6.55214C14.3503 6.55214 15.1558 7.36803 15.1558 8.36873C15.1558 9.36942 14.3503 10.1853 13.3414 10.1853Z'/%3E%3C/svg%3E";
+const SF_EYE_OFF = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -0.8 26.6806 22.5494'%3E%3Cpath d='M6.09338 5.96229C3.41845 7.66979 1.70776 9.81483 1.70776 10.4809C1.70776 11.8583 6.91563 17.3035 13.3414 17.3035C14.5835 17.3035 15.7805 17.0992 16.901 16.7562L18.1676 18.0212C16.7053 18.5388 15.0828 18.8496 13.3414 18.8496C5.55276 18.8496-2.22045e-16 12.4681-2.22045e-16 10.4809C-2.22045e-16 9.33347 1.83567 6.74292 4.87883 4.74927ZM26.6806 10.4809C26.6806 11.5911 24.98 14.0726 22.1007 16.0458L20.9072 14.8531C23.3917 13.2207 24.9625 11.2374 24.9625 10.4809C24.9625 9.31874 19.7546 3.65414 13.3414 3.65414C12.237 3.65414 11.1686 3.82145 10.1606 4.11332L8.87737 2.83094C10.2487 2.37934 11.7486 2.11219 13.3414 2.11219C21.2208 2.11219 26.6806 8.48335 26.6806 10.4809ZM15.5936 15.4505C14.9082 15.7657 14.1449 15.9388 13.3414 15.9388C10.3155 15.9388 7.86065 13.484 7.86065 10.4581C7.86065 9.65697 8.03272 8.89587 8.34601 8.21206ZM18.8221 10.4581C18.8221 11.1452 18.6955 11.8029 18.4588 12.4063L11.3898 5.34182C11.9942 5.10443 12.653 4.9774 13.3414 4.9774C16.3672 4.9774 18.8221 7.43221 18.8221 10.4581Z'/%3E%3Cpath d='M20.9758 18.9358C21.27 19.2321 21.7322 19.2528 22.0368 18.9358C22.3559 18.6084 22.3331 18.169 22.0368 17.8748L5.71516 1.56139C5.42303 1.26926 4.94017 1.26504 4.64382 1.56139C4.35782 1.8474 4.35782 2.3385 4.64382 2.6245Z'/%3E%3C/svg%3E";
+const TILE_HIDE = /^(icon_open|icon_closed|icon_locked|icon_unlocked|room_name|progress_entity|sensors|usage_shows|power_icons|action_\d+_icon|action_\d+_enabled)$/;
+const EMBED_HIDE = /^(start_minimized|time_suffix|cameras_refresh|cameras_motion_minutes|security_locks_label|security_cameras_label|security_label_\d+|energy_label_\d+)$/;
+const EMBED_ROWS = new Set(["plex_hide_users", "weather_temp_sensor", "show_climate_inline", "security_door_sensors", "security_lock_batteries"]);
+
 const EMBED_SUBS = {
   Appearance: [
     { id: "page", label: "Page", keys: ["__name", "hero_title", "__phone_name"] },
-    { id: "look", label: "Look", keys: ["hemma_style", "__hv_bg", "__hv_match", "hemma_hv_text", "hemma_hv_text_phone", "hemma_glass_text"] },
-    { id: "bg", label: "Background", keys: ["hemma_hv_backdrop", "hemma_hv_backdrop_phone", "hemma_bg_color", "image"] },
+    { id: "look", label: "Look", keys: ["hemma_style", "hemma_hv_text", "hemma_hv_text_phone", "hemma_glass_text", "sidebar_icon_color", "__acc_match"] },
+    { id: "bg", label: "Background", keys: ["hemma_hv_backdrop", "hemma_hv_backdrop_phone", "__hv_bg", "__hv_match", "hemma_hv_palette", "hemma_bg_color", "image"] },
   ],
   Layout: [
     { id: "layout", label: "Layout", keys: ["home_layout", "home_layout_tablet", "hemma_tile_width"] },
-    { id: "side", label: "Sidebar", keys: ["sidebar_open", "sidebar_icon_color"] },
+    { id: "side", label: "Sidebar", keys: ["sidebar_open"] },
+    { id: "phone", label: "Phone", keys: ["phone_tab_bar"] },
   ],
   Screensaver: [
-    { id: "look", label: "Look", keys: ["hemma_screensaver_style", "hemma_screensaver_face", "__sv_bg", "__sv_np", "hemma_screensaver_ra_bg", "hemma_screensaver_idle", "hemma_screensaver_np", "hemma_screensaver_week_days", "hemma_screensaver_cameras", "hemma_screensaver_calendars"] },
+    { id: "look", label: "Look", keys: ["hemma_screensaver_style", "hemma_screensaver_face", "__sv_bg", "__sv_match", "__sv_np", "hemma_screensaver_ra_bg", "hemma_screensaver_idle", "hemma_screensaver_np", "hemma_screensaver_week_days", "hemma_screensaver_cameras", "hemma_screensaver_calendars"] },
     { id: "when", label: "Behavior", keys: ["hemma_screensaver", "hemma_screensaver_on", "hemma_screensaver_swipe", "hemma_screensaver_rotate", "hemma_screensaver_cycle", "hemma_screensaver_transition", "hemma_screensaver_every", "hemma_screensaver_dark"] },
+  ],
+  "Phone Screensaver": [
+    { id: "look", label: "Look", keys: ["hemma_phone_saver_style"] },
+    { id: "when", label: "Behavior", keys: ["hemma_screensaver_phone", "hemma_phone_saver_wait", "hemma_phone_saver_rotate", "hemma_phone_saver_np", "hemma_phone_saver_cycle"] },
+    { id: "night", label: "Night", keys: ["hemma_phone_night", "hemma_phone_night_sensor", "hemma_phone_night_below", "hemma_phone_night_hours"] },
   ],
   Notifications: [
     { id: "safe", label: "Safety and Security", keys: ["notify_safety", "notify_air", "notify_locks", "notify_alarm", "notify_doorbell", "notify_doors"] },
-    { id: "home", label: "Around the Home", keys: ["notify_people", "notify_vacuum", "notify_appliances", "notify_plex", "notify_plants", "notify_battery", "notify_updates", "notify_restart"] },
+    { id: "home", label: "Around the Home", keys: ["notify_people", "notify_vacuum", "notify_appliances", "notify_plex", "notify_plants", "notify_battery", "notify_updates", "notify_restart", "notify_people_mine"] },
+    { id: "watch", label: "Appliances", keys: ["notification_appliances", "notification_appliance_timers"] },
+    { id: "timing", label: "Alert Timing", keys: ["notification_co2_ppm", "notification_open_minutes", "notification_battery_threshold", "notification_battery_hold_minutes"] },
   ],
 };
 
@@ -2191,7 +2257,7 @@ function applyCameras(cfg, rooms) {
   cfg.hemma_cameras = {
     enabled: true,
     cameras: Array.isArray(V.cameras_list) ? V.cameras_list.slice() : [],
-    security: V.cameras_on_security !== false,
+    security: true,
     refresh: num(V.cameras_refresh, 10),
     preview: V.cameras_preview_from && typeof V.cameras_preview_from === "object" && !Array.isArray(V.cameras_preview_from) ? { ...V.cameras_preview_from } : {},
     motion: num(V.cameras_motion_minutes, 5),
@@ -2266,7 +2332,7 @@ function applyStyle(cfg, rooms) {
       if (!c || typeof c !== "object") return;
       if (c.template === MOBILE_SHELL) {
         const nv = { ...(c.variables || {}) };
-        ["hemma_style", "hemma_hv_color", "hemma_hv_rest", "hemma_hv_text", "hemma_hv_text_phone", "hemma_hv_backdrop", "hemma_hv_backdrop_phone", "hemma_glass_text"].forEach((k) => { if (v[k]) nv[k] = v[k]; else delete nv[k]; });
+        ["hemma_style", "hemma_hv_color", "hemma_hv_rest", "hemma_hv_text", "hemma_hv_text_phone", "hemma_hv_backdrop", "hemma_hv_backdrop_phone", "hemma_hv_palette", "hemma_glass_text"].forEach((k) => { if (v[k]) nv[k] = v[k]; else delete nv[k]; });
         c.variables = nv;
       }
       walk(c.cards);
@@ -2632,7 +2698,7 @@ const panelW = (el) => {
   return w > 40 ? w : window.innerWidth;
 };
 const isNarrow = (el) => panelW(el) < PANEL_NARROW;
-const isPhone = (el) => panelW(el) < PANEL_PHONE;
+const isPhone = (el) => panelW(el) < PANEL_PHONE || !!(el && el._embedDash && window.matchMedia("(pointer: coarse) and (max-height: 500px)").matches);
 const MAP_SHADOW_ROOM = 0;
 function fitWidth(availW, availH, cap, tallest) {
   if (!(availW >= 40)) return null;
@@ -2858,6 +2924,48 @@ const mdiList = () => {
 const SAVER_BG = { "": "#97a9ae", sand: "#c8b9a2", sage: "#a3b29a", blue: "#93a7c2", rose: "#c6a9ad", lavender: "#afa9c9", sea: "#90b7b6", clay: "#cea796", plum: "#c0a0b4", honey: "#cab992", black: "#000" };
 const saverIsClock = (k) => !k || k === "clock" || k === "clock_photo";
 const SAVER_STYLES = [["", "Today"], ["face", "Clock"], ["np", "Now Playing"], ["recent", "Recently Added"], ["week", "Week"], ["calendar", "Calendar"], ["cameras", "Cameras"]];
+const phoneMock = (k) => {
+  const F = "-apple-system,system-ui,sans-serif", O = "#ff9f0a", R = "#ff453a", D = "rgba(255,255,255,.55)";
+  const hands = (cx, cy, L) => [[304.5, L * 0.55, 13], [54, L * 0.86, 10]].map(([a, l, w]) => `<line x1="${cx}" y1="${cy}" x2="${cx + Math.sin(a * Math.PI / 180) * l}" y2="${cy - Math.cos(a * Math.PI / 180) * l}" stroke="#fff" stroke-width="${w}" stroke-linecap="round"/>`).join("")
+    + `<line x1="${cx - Math.sin(3.6) * L * 0.15}" y1="${cy + Math.cos(3.6) * L * 0.15}" x2="${cx + Math.sin(3.6) * L * 0.95}" y2="${cy - Math.cos(3.6) * L * 0.95}" stroke="${O}" stroke-width="4" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="9" fill="${O}"/>`;
+  const rays = (cx, cy, hw, hh, len, nums) => {
+    let t = "";
+    for (let i = 0; i < 60; i++) { const a = i * Math.PI / 30, dx = Math.sin(a), dy = -Math.cos(a), e = Math.min(hw / Math.abs(dx || 1e-9), hh / Math.abs(dy || 1e-9)), b = i % 5 === 0, l = b ? len : len * 0.45;
+      t += `<line x1="${cx + dx * (e - l)}" y1="${cy + dy * (e - l)}" x2="${cx + dx * e}" y2="${cy + dy * e}" stroke="${b ? "#fff" : "rgba(255,255,255,.42)"}" stroke-width="${b ? 6 : 3}" stroke-linecap="round"/>`; }
+    if (nums) t += `<g fill="#fff" font-size="${nums}" font-weight="600" text-anchor="middle" dominant-baseline="central"><text x="${cx}" y="${cy - hh + len + nums * 0.75}">12</text><text x="${cx + hw - len - nums * 0.75}" y="${cy}">3</text><text x="${cx}" y="${cy + hh - len - nums * 0.75}">6</text><text x="${cx - hw + len + nums * 0.75}" y="${cy}">9</text></g>`;
+    return t;
+  };
+  const round = (cx, cy, r) => {
+    let t = "";
+    for (let i = 0; i < 60; i++) { const a = i * Math.PI / 30, b = i % 5 === 0; t += `<line x1="${cx + Math.sin(a) * (r - (b ? 22 : 10))}" y1="${cy - Math.cos(a) * (r - (b ? 22 : 10))}" x2="${cx + Math.sin(a) * r}" y2="${cy - Math.cos(a) * r}" stroke="${b ? "#fff" : "rgba(255,255,255,.4)"}" stroke-width="${b ? 5 : 2.5}" stroke-linecap="round"/>`; }
+    for (let n = 1; n <= 12; n++) { const a = n * Math.PI / 6; t += `<text x="${cx + Math.sin(a) * r * 0.74}" y="${cy - Math.cos(a) * r * 0.74}">${n}</text>`; }
+    return t.replace(/(<text[^]*)$/, `<g fill="#fff" font-size="${Math.round(r * 0.25)}" font-weight="600" text-anchor="middle" dominant-baseline="central">$1</g>`);
+  };
+  let b = "";
+  if (k === "cal") {
+    let g = `<text x="508" y="73" fill="${R}" font-size="26" font-weight="700" letter-spacing="0.5">NOVEMBER</text>`;
+    "SMTWTFS".split("").forEach((d, i) => { g += `<text x="${522 + i * 47}" y="119" fill="${D}" font-size="20" font-weight="600" text-anchor="middle">${d}</text>`; });
+    for (let n = 1; n <= 30; n++) { const i = n - 1, x = 522 + (i % 7) * 47, y = 172 + Math.floor(i / 7) * 48, we = i % 7 === 0 || i % 7 === 6;
+      g += (n === 30 ? `<circle cx="${x}" cy="${y - 8}" r="21" fill="${R}"/>` : "") + `<text x="${x}" y="${y}" fill="${n === 30 ? "#fff" : we ? "rgba(255,255,255,.45)" : "#fff"}" font-size="23" font-weight="600" text-anchor="middle">${n}</text>`; }
+    b = round(261, 215, 159) + hands(261, 215, 135) + g;
+  } else if (k === "analog") {
+    const hx = 440, hy = 190, r = hy * 0.12, L = hy * 0.34, n = 73, ray = (a) => { const s = Math.sin(a), c = -Math.cos(a); let t = Math.min(Math.abs(s) > 1e-6 ? hx / Math.abs(s) : 1e9, Math.abs(c) > 1e-6 ? hy / Math.abs(c) : 1e9); if (Math.abs(s * t) > hx - r && Math.abs(c * t) > hy - r) { const qx = Math.sign(s) * (hx - r), qy = Math.sign(c) * (hy - r), q = s * qx + c * qy; t = q + Math.sqrt(Math.max(0, q * q - qx * qx - qy * qy + r * r)); } return [s, c, t]; };
+    for (let i = 0; i < 60; i++) { const [s, c, t] = ray(i * Math.PI / 30), m = i % 5 === 0, l = m ? L : hy * 0.16; b += `<line x1="${466 + s * t}" y1="${215 + c * t}" x2="${466 + s * (t - l)}" y2="${215 + c * (t - l)}" stroke="${m ? "#fff" : "rgba(255,255,255,.42)"}" stroke-width="${m ? 6 : 3}" stroke-linecap="round"/>`; }
+    [12, 3, 6, 9].forEach((h) => { const [s, c, t] = ray(h * Math.PI / 6), d = t - L - (h % 6 ? hy * 0.12 + n * 0.3 : hy * 0.035 + n * 0.36); b += `<text x="${466 + s * d}" y="${215 + c * d}" fill="#fff" font-size="${n}" font-weight="600" text-anchor="middle" dominant-baseline="central" style="font-family:ui-rounded,'SF Pro Rounded',${F}">${h}</text>`; });
+    b += `<rect x="176" y="205" width="20" height="19" rx="4" fill="none" stroke="${O}" stroke-width="2.4"/><line x1="176" y1="211" x2="196" y2="211" stroke="${O}" stroke-width="2.4"/><text x="202" y="224" fill="#fff" font-size="24" font-weight="600">2:30 PM</text><text x="756" y="224" font-size="24" font-weight="600" text-anchor="end"><tspan fill="${R}">SUN</tspan><tspan fill="#fff"> 30</tspan></text>` + hands(466, 215, 165);
+  } else if (k === "digital") {
+    const dg = (x, ch, c) => `<text x="${x}" y="352" fill="${c}" font-size="392" font-weight="800" text-anchor="middle" style="font-family:ui-rounded,'SF Pro Rounded',${F}">${ch}</text>`;
+    b = dg(112, "1", "#eb6757") + dg(296, "0", "#f2968a") + dg(571, "0", "#eb6757") + dg(777, "9", "#f2968a") + `<g opacity=".86"><circle cx="434" cy="185" r="37" fill="#e4e4e4"/><circle cx="434" cy="309" r="37" fill="#e4e4e4"/></g>`;
+  } else if (k === "np" || k === "ra") {
+    const ra = k === "ra", w = ra ? 233 : 350;
+    b = `<defs><linearGradient id="pm${k}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${ra ? "#3a4a6b" : "#ff6a6a"}"/><stop offset="1" stop-color="${ra ? "#c08a4a" : "#6b3cff"}"/></linearGradient></defs><rect x="60" y="40" width="${w}" height="350" rx="${ra ? 18 : 22}" fill="url(#pm${k})"/>`;
+    b += ra ? `<text x="420" y="80" fill="${D}" font-size="26" font-weight="600">Recently Added</text><text x="872" y="80" fill="${D}" font-size="26" font-weight="600" text-anchor="end">8:02</text><text x="646" y="226" fill="#fff" font-size="46" font-weight="700" text-anchor="middle">Show Title</text><text x="646" y="268" fill="${D}" font-size="26" text-anchor="middle">New Episodes</text><rect x="597" y="372" width="34" height="11" rx="5.5" fill="#fff"/>${[641, 659, 677].map((x) => `<circle cx="${x}" cy="377.5" r="5.5" fill="rgba(255,255,255,.4)"/>`).join("")}`
+      : `<text x="680" y="86" fill="${D}" font-size="22" font-weight="600" text-anchor="middle">Living Room</text><text x="680" y="160" fill="#fff" font-size="44" font-weight="700" text-anchor="middle">Song Title</text><text x="680" y="202" fill="${D}" font-size="28" text-anchor="middle">Artist</text><g fill="#fff"><path d="M580 250v40l-26-20zM554 250v40l-26-20z"/><rect x="667" y="246" width="12" height="48" rx="3"/><rect x="687" y="246" width="12" height="48" rx="3"/><path d="M780 250v40l26-20zM806 250v40l26-20z"/></g><rect x="480" y="356" width="400" height="10" rx="5" fill="rgba(255,255,255,.3)"/><rect x="480" y="356" width="150" height="10" rx="5" fill="#fff"/>`;
+  } else {
+    b = rays(255, 215, 190, 190, 46, 0) + hands(255, 215, 150) + `<text x="500" y="110" fill="#fff" font-size="30" font-weight="600">Home</text><text x="496" y="250" fill="#fff" font-size="150" font-weight="500" letter-spacing="-4">72°</text><text x="500" y="318" fill="#fff" font-size="30" font-weight="600">Sunny</text><text x="500" y="360" fill="${D}" font-size="28" font-weight="600">H:75° L:61°</text>`;
+  }
+  return `<svg viewBox="0 0 932 430" preserveAspectRatio="xMidYMid meet" style="position:absolute;inset:0;width:100%;height:100%;background:#000;font-family:${F}">${b}</svg>`;
+};
 const saverMockNew = (k, bg) => {
   const box = (inner, b) => `<div style="position:absolute;inset:0;background:${b};font-family:-apple-system,system-ui,sans-serif;color:#111;text-align:left">${inner}</div>`;
   if (k === "photos") return box(`<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.3),rgba(0,0,0,0) 40%,rgba(0,0,0,0) 62%,rgba(0,0,0,.45))"></div><div style="position:absolute;left:0;right:0;top:20px;text-align:center;color:#fff"><div style="font-size:11px;font-weight:700">Monday <span style="opacity:.7">November 10</span></div><div style="font-size:62px;font-weight:700;letter-spacing:-.045em;line-height:.95">3:15</div></div><div style="position:absolute;left:18px;bottom:16px;font-size:17px;font-weight:700;color:#fff">Living Room</div><div style="position:absolute;right:18px;bottom:16px;font-size:17px;font-weight:600;color:#fff">72°</div>`, "linear-gradient(170deg,#c9b8a3 0%,#8d7a66 46%,#4d4237 47%,#6b5a49 100%)");
@@ -2870,7 +2978,7 @@ const saverMockNew = (k, bg) => {
     return `<svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;width:100%;height:100%;font-family:-apple-system,system-ui,sans-serif"><rect width="320" height="200" fill="#ebebeb"/><text x="160" y="170" text-anchor="middle" font-size="152" font-weight="330" fill="#ea5f59" stroke="#ea5f59" stroke-width="6" stroke-linejoin="round" letter-spacing="-4">11</text><g font-size="13" font-weight="600" fill="#2861f6" text-anchor="middle" style="mix-blend-mode:multiply">${g}</g><circle cx="${73.6 + 3 * 28.8}" cy="${69 + 21.5}" r="10.2" fill="#0a234f"/><text x="${73.6 + 3 * 28.8}" y="${73.5 + 21.5}" text-anchor="middle" font-size="13" font-weight="650" fill="#fff">11</text><g font-size="13" font-weight="560" fill="#ea5f59"><text x="63" y="27">November 2026</text><text x="257" y="27" text-anchor="end">8:41</text></g></svg>`;
   }
   if (k === "np") return box(`<div style="position:absolute;inset:-20px;background:radial-gradient(60% 70% at 30% 30%,#ff5e7e,transparent),radial-gradient(60% 70% at 75% 70%,#7b4dff,transparent),#2a1640;filter:blur(18px)"></div><div style="position:absolute;left:50%;top:26px;width:96px;height:96px;margin-left:-48px;border-radius:10px;background:linear-gradient(150deg,#ffb36b,#ff4f8b 55%,#6b3cff);box-shadow:0 12px 24px -10px rgba(0,0,0,.6)"></div><div style="position:absolute;left:70px;right:70px;top:134px;color:#fff"><div style="font-size:12px;font-weight:700">Song Title</div><div style="font-size:10px;opacity:.7">Artist</div><div style="margin-top:8px;height:3px;border-radius:2px;background:rgba(255,255,255,.3)"><div style="width:40%;height:100%;border-radius:2px;background:#fff"></div></div></div>`, "#2a1640");
-  if (k === "cameras") return box(`<div style="position:absolute;inset:3px;display:grid;grid-template:1fr 1fr / 1fr 1fr;gap:2px;border-radius:8px;overflow:hidden">${["#5d6a73,#2c343a", "#8a7b66,#40372c", "#6f7d6a,#2f3a2c", "#57606f,#262b33"].map((g) => `<div style="background:linear-gradient(160deg,${g})"></div>`).join("")}</div><div style="position:absolute;right:12px;top:9px;font-size:13px;font-weight:600;color:#fff">3:15</div>`, "#000");
+  if (k === "cameras") return box(`<div style="position:absolute;inset:0;display:grid;grid-template:1fr 1fr / 1fr 1fr;gap:2px">${["#5d6a73,#2c343a", "#8a7b66,#40372c", "#6f7d6a,#2f3a2c", "#57606f,#262b33"].map((g) => `<div style="background:linear-gradient(160deg,${g})"></div>`).join("")}</div><div style="position:absolute;right:12px;top:9px;font-size:13px;font-weight:600;color:#fff">3:15</div>`, "#000");
   return null;
 };
 const saverMock = (k0, tint, face, faceBg) => {
@@ -3304,8 +3412,8 @@ const HEMMA_ACCENTS = [
   label, hex, id: "var(--hemma-color-" + key + ", " + hex + ")",
 })).concat([
   { label: "Text color", hex: "linear-gradient(135deg, #fff 50%, #1c1c1e 50%)", id: "currentColor" },
-  { label: "Artwork Color", hex: "linear-gradient(135deg, #b2103a, #3a6fd0)", id: "var(--hv-album-accent, currentColor)" },
 ]);
+const ACC_BG = "oklch(from var(--hv-bg) 0.8 max(calc(c * 2.2), 0.09) h)";
 // The states a domain can report, for entities that do not publish their own list.
 const STATUS_DOMAIN_STATES = {
   vacuum: ["cleaning", "returning", "paused", "error", "docked", "idle"],
@@ -3322,11 +3430,10 @@ const STATUS_DOMAIN_STATES = {
 const STATUS_SHEET_CSS = `
   .ssh-wrap { position:fixed; inset:0; z-index:500; display:grid; place-items:center; }
   .ssh-scrim { position:absolute; inset:0; background:rgba(0,0,0,0.36); animation:ssh-fade .22s ease both; }
-  .ssh { --ssh-bg:rgba(30,31,35,0.94); --ssh-group:rgba(255,255,255,0.07); --ssh-sel:rgba(255,255,255,0.10); --ssh-hover:rgba(255,255,255,0.05);
+  .ssh { --ssh-bg:rgb(30,31,35); --ssh-group:rgba(255,255,255,0.07); --ssh-sel:rgba(255,255,255,0.10); --ssh-hover:rgba(255,255,255,0.05);
     position:relative; display:flex; flex-direction:column; width:min(440px, calc(100vw - 32px)); height:min(720px, calc(100dvh - 48px));
     background:var(--ssh-bg); color:var(--ink); border-radius:26px; overflow:hidden;
     box-shadow:0 30px 80px rgba(0,0,0,0.5), inset 0 0 0 0.5px var(--hair);
-    -webkit-backdrop-filter:blur(40px) saturate(1.4); backdrop-filter:blur(40px) saturate(1.4);
     animation:ssh-rise .34s var(--ease) both; font-size:15px; }
   :host(.phone.is-light) .ssh { --ssh-bg:#f2f2f7; --ssh-group:#ffffff; --ssh-sel:rgba(0,0,0,0.07); --ssh-hover:rgba(0,0,0,0.035); }
   .ssh.two { width:min(860px, calc(100vw - 48px)); }
@@ -3498,6 +3605,8 @@ const TILE_TYPES = [
   { id: "thermostat", label: "Thermostat", template: "hemma_thermostat",
     domains: ["climate"], fields: [
       { key: "temp_sensor", label: "Temperature sensor", domains: ["sensor"], classes: ["temperature"] },
+      { key: "temp_step", label: "Temperature steps", type: "select", options: ["", "1", "0.5"],
+        optionLabels: { "": "Device", "1": "Whole degrees", "0.5": "Half degrees" } },
       TOGGLE_FIELD_ON,
     ] },
   { id: "media", label: "Media player", template: "hemma_media",
@@ -3670,7 +3779,7 @@ const CUSTOM_BELOW = "below";
 
 const EXTRAS_FIELD = {
   key: "__extras", label: "Other cards", type: "extras",
-  hint: "Cards Hemma does not manage. They sit below the tiles, exactly as "
+  hint: "Cards that aren't managed for you. They sit below the tiles, exactly as "
     + "they are written. Add one with Custom card in the tile picker.",
 };
 
@@ -3684,13 +3793,6 @@ const SIZE_FIELD = {
   optionLabels: { "": "Small", large: "Large" },
 };
 
-const SURFACE_FIELD = {
-  key: "surfaces", label: "Show on", type: "select",
-  options: ["", "phone", "desktop"],
-  optionLabels: { "": "Desktop and phone", phone: "Phone only",
-    desktop: "Desktop only" },
-};
-
 const SIZE_FIELD_LARGE = {
   key: "size", label: "Size", type: "select",
   options: ["small", ""],
@@ -3700,7 +3802,7 @@ const SIZE_FIELD_LARGE = {
 // "desktop" is a truthy string, so test the two affirmative values, not truth.
 const tileFieldsFor = (type, phone) => (type && type.fields ? type.fields : [])
   .concat(phone === true || phone === "mobile"
-    ? [SURFACE_FIELD, type && type.largeByDefault ? SIZE_FIELD_LARGE : SIZE_FIELD] : []);
+    ? [type && type.largeByDefault ? SIZE_FIELD_LARGE : SIZE_FIELD] : []);
 
 const tileLabel = (tile) => {
   const t = tile.template;
@@ -5268,7 +5370,7 @@ class HemmaPanel extends HTMLElement {
         }
         :host(.is-light:not(.phone)) .sidelist .siderow.on { background:rgba(0,0,0,0.09); }
         :host(.is-light:not(.phone)) .card:not(.shut):not(.off) { background-color:transparent; }
-        :host(.is-light:not(.phone)) .combo-menu { --menu-pane:rgba(255,255,255,0.84); }
+        :host(.is-light:not(.phone)) .combo-menu { --menu-pane:rgba(255,255,255,0.84);; --menu-bri:brightness(1); }
         :host(.is-light:not(.phone)) .combo-sep { background:var(--hair); }
         :host(.is-light:not(.phone)) .combo-opt.active { background:rgba(118,118,128,0.14); }
         :host(.is-light:not(.phone)) .combo-opt.danger { color:#d70015; }
@@ -5388,7 +5490,7 @@ class HemmaPanel extends HTMLElement {
         :host(.phone.is-light) .grouphead p { color:var(--ink-2); }
         :host(.phone.is-light) .hint { color:var(--ink-2); }
         :host(.phone.is-light) .row .combo::after { background-color:rgba(60,60,67,0.42); }
-        :host(.phone.is-light) .combo-menu { --menu-pane:rgba(255,255,255,0.82); }
+        :host(.phone.is-light) .combo-menu { --menu-pane:rgba(255,255,255,0.82);; --menu-bri:brightness(1); }
         :host(.phone.is-light) .combo-sep { background:var(--hair); }
         :host(.phone.is-light) .status.warn { color:#c93400; }
         :host(.phone.is-light) .col > .grouphead + .card::before,
@@ -5565,8 +5667,8 @@ class HemmaPanel extends HTMLElement {
         button.ok svg { width:19px; height:19px; display:block; }
 
         .combo > input { border-radius:13px; }
-        .svh { display:grid; gap:18px; padding:4px 0 18px; }
-        .svc { display:grid; gap:8px; padding:6px 0 14px; }
+        .svh { display:grid; gap:18px; padding:4px 14px 18px; }
+        .svc { display:grid; gap:8px; padding:6px 14px 14px; }
         .svch { display:flex; justify-content:space-between; align-items:baseline; padding:0 4px; font-size:13px; font-weight:600; opacity:.7; }
         .svch .svall { border:0; background:none; padding:0; font:inherit; font-weight:600; color:var(--hemma-color-teal, #00C3D0); cursor:pointer; opacity:1; }
         .svcl { display:grid; border-radius:16px; overflow:hidden; background:rgba(255,255,255,0.06); }
@@ -5590,6 +5692,10 @@ class HemmaPanel extends HTMLElement {
         .svlab { font-size:12px; line-height:1.25; text-align:center; opacity:.8; }
         .svopt.on .svlab { opacity:1; font-weight:600; }
         @media (max-width: 520px) { .svgrid { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+        .pvbig { position:relative; justify-self:center; width:min(calc(100% - 12px), 420px); margin:6px 0; aspect-ratio:874 / 402; border-radius:6.3% / 13.7%; overflow:hidden; background:#000; box-shadow:0 0 0 6px #1c1c1e, 0 0 0 6.5px rgba(255,255,255,0.18), 0 14px 34px -14px rgba(0,0,0,0.7); }
+        .svgrid.ph { grid-template-columns:repeat(3, minmax(0, 1fr)); }
+        .svthumb.ph { aspect-ratio:874 / 402; background:#000; border-radius:6.3% / 13.7%; }
+        .svct.ph { background:#000; }
         .toprow > select, .toprow > button:not(.burger), .toprow > :where(.navpill) > button:not(.burger) {
           height:36px; box-sizing:border-box; display:inline-flex;
           align-items:center; justify-content:center; font-size:13.5px;
@@ -5812,7 +5918,8 @@ class HemmaPanel extends HTMLElement {
         }
         .addrowbar .editbtn:hover { background:var(--chip-hi); filter:none; }
         .addrowbar .editbtn > * { grid-area:1 / 1; transition:opacity .18s var(--ease); }
-        .addrowbar .editbtn .tick { opacity:0; width:17px; height:17px; display:block; }
+        .addrowbar .editbtn .tick { opacity:0; width:16px; height:16px; display:block; }
+        .addrowbar .editbtn .tick svg { width:100%; height:100%; display:block; }
         .addrowbar .editbtn.on {
           min-width:34px; width:34px; padding:0;
           background:var(--fill); box-shadow:none; color:var(--on-fill);
@@ -5863,8 +5970,8 @@ class HemmaPanel extends HTMLElement {
           transform:translateX(calc(var(--del-w, 84px) + 16px));
           transition:transform .36s cubic-bezier(.36,0,.16,1);
         }
-        .tile:not(.armed) .delbtn { pointer-events:none; }
-        .tile.armed .delbtn { transform:none; }
+        .tile:not(.armed) .delbtn { pointer-events:none; visibility:hidden; transition:transform .36s cubic-bezier(.36,0,.16,1), visibility 0s .36s; }
+        .tile.armed .delbtn { transform:none; visibility:visible; transition:transform .36s cubic-bezier(.36,0,.16,1); }
         .row.arming { position:relative; overflow:hidden; }
         .row.arming > *:not(.delbtn) {
           transition:transform .36s cubic-bezier(.36,0,.16,1);
@@ -6398,6 +6505,12 @@ class HemmaPanel extends HTMLElement {
           display:flex; align-items:center; gap:6px; padding:6px 10px 0 12px;
         }
         .sidelist #g-rooms .railhead2 { flex:1 1 auto; padding:0 0 7px; }
+        .tile .thead .eyebtn { all:unset; box-sizing:border-box; flex:none; width:34px; height:34px; margin-left:auto; display:grid; place-items:center; cursor:pointer; border-radius:50%; }
+        .tile .thead .count { order:7; }
+        .tile .thead .eyebtn { order:8; }
+        .tile .thead .eyebtn::before { content:""; width:23px; height:18px; background:color-mix(in srgb, var(--ink) 55%, transparent); -webkit-mask:var(--i) center/contain no-repeat; mask:var(--i) center/contain no-repeat; }
+        .tile.off .thead .eyebtn::before { background:var(--hemma-color-orange, #FF9230); }
+        .sidelist #rooms .hometab { display:flex; flex-direction:column; margin:4px 0 14px; }
         .sidelist #rooms .tabs {
           display:flex; flex-direction:column; align-items:stretch; gap:2px;
           padding:0; margin:0; overflow:visible;
@@ -6699,6 +6812,13 @@ class HemmaPanel extends HTMLElement {
         :host(.phone) .groupseg { display:none; }
         :host(.phone) .navrow:not(:has(.detailbar)) { display:none; }
 
+        :host(.phone) .phback.detailbar { position:relative; display:flex; align-items:center; min-height:44px; margin:0 calc(var(--card-pad-h) - 6px) 10px; }
+        :host(.phone.phsub) .sidehead.phonehead { display:none; }
+        :host(.phone) .bigtitle.phstatic { display:none; }
+        .card > .chead .phthumb { grid-column:1; grid-row:1; align-self:center; width:var(--sicon); height:var(--sicon); border-radius:8px; object-fit:cover; display:block; }
+        .card.phadd > .chead h2, .card.phred > .chead h2 { grid-column:1 / -1; }
+        .card.phadd > .chead h2 { color:var(--hemma-color-blue, #0a84ff); font-weight:400; }
+        .card.phred > .chead h2 { color:#ff453a; font-weight:400; text-align:center; }
         :host(.phone) .bigtitle {
           display:flex; max-width:100%; min-width:0;
           /* Flush with the group headings, which sit at the cards' icon column. */
@@ -6975,6 +7095,14 @@ class HemmaPanel extends HTMLElement {
           -webkit-mask:var(--updown) center/contain no-repeat; mask:var(--updown) center/contain no-repeat;
         }
         :host(.phone) .row .drop svg { width:15px; height:15px; }
+        :host(.phone) .row .colorfield { position:relative; padding-right:24px !important; }
+        :host(.phone) .row .colorfield .clabel { color:inherit; }
+        :host(.phone) .row .colorfield::after {
+          content:""; position:absolute; right:7px; top:50%; margin-top:-9px; width:13px; height:18px;
+          background-color:rgba(255,255,255,0.42);
+          -webkit-mask:var(--updown) center/contain no-repeat; mask:var(--updown) center/contain no-repeat;
+        }
+        :host(.phone.is-light) .row .colorfield::after { background-color:rgba(60,60,67,0.42); }
         /* iOS 27 Settings geometry, measured: 62x27 track, 37x23 capsule knob. */
         :host(.phone) .sw { width:62px; height:27px; flex:0 0 62px; }
         :host(.phone) .sw::after { top:2px; left:2px; width:37px; height:23px; }
@@ -7781,7 +7909,7 @@ class HemmaPanel extends HTMLElement {
         .mini-side .ms-item.on { background:rgba(255,255,255,0.12); }
         .mini-side .ms-item span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
         .mini-side .ms-g {
-          flex:none; width:14.2px; height:14.2px; background:var(--hemma-sidebar-icon, #33CFD9);
+          flex:none; width:14.2px; height:14.2px; background:var(--hemma-sidebar-icon, #FF9230);
           -webkit-mask:var(--g) center / contain no-repeat; mask:var(--g) center / contain no-repeat;
         }
         .mini-side .ms-h {
@@ -8860,6 +8988,10 @@ class HemmaPanel extends HTMLElement {
           color:var(--ink-3); font-size:12.5px; padding:14px 0 12px;
           border-top:1px solid var(--hair);
         }
+        :is(.card, .tile).grouped > .empty-note {
+          margin:0 calc(var(--card-pad-h) * -1);
+          padding-left:var(--card-pad-h); padding-right:var(--card-pad-h);
+        }
 
         .subhead {
           padding:13px 0 3px; border-top:1px solid var(--hair);
@@ -9058,11 +9190,11 @@ class HemmaPanel extends HTMLElement {
         .combo-menu {
           position:fixed; pointer-events:auto;
           max-height:min(560px, 72vh); overflow-y:auto; overscroll-behavior:contain;
-          --menu-r:16px; --menu-pane:rgba(30,33,38,0.30); --menu-shadow:0 8px 20px rgba(0,0,0,0.13);
+          --menu-r:16px; --menu-pane:rgba(30,31,34,0.68); --menu-shadow:0 8px 20px rgba(0,0,0,0.13);
           padding:8px 6px; border-radius:var(--menu-r);
           background:var(--menu-pane);
-          backdrop-filter:blur(40px) saturate(170%);
-          -webkit-backdrop-filter:blur(40px) saturate(170%);
+          backdrop-filter:blur(40px) saturate(140%) var(--menu-bri, brightness(.82));
+          -webkit-backdrop-filter:blur(40px) saturate(140%) var(--menu-bri, brightness(.82));
           box-shadow:
             inset 0 1px 0 rgba(255,255,255,0.26),
             inset 0 -1px 0 rgba(255,255,255,0.16),
@@ -9322,7 +9454,7 @@ class HemmaPanel extends HTMLElement {
           font-size:12px; font-weight:600; color:var(--ink-2);
         }
         :host(.phone) .combo-menu {
-          --menu-r:var(--hemma-menu-radius, 28px); --menu-pane:rgba(30,33,38,0.44);
+          --menu-r:var(--hemma-menu-radius, 28px); --menu-pane:rgba(30,31,34,0.72);
           --menu-shadow:0 10px 26px rgba(0,0,0,0.18);
         }
         :host(.phone) .combo-opt {
@@ -9352,6 +9484,12 @@ class HemmaPanel extends HTMLElement {
         }
         .chip button:hover { background:rgba(255,69,58,0.85); filter:none; }
         .chipwrap .none { color:var(--ink-3); font-size:12px; margin:7px 0 0; }
+        .phonepanel .row:has(> .chipwrap) { flex-wrap:wrap; }
+        .phonepanel .row > .chipwrap { flex:1 1 100%; min-width:0; }
+        .phonepanel .chipwrap .combo { width:100%; }
+        .phonepanel .chipwrap .chips { margin:4px 0 6px; }
+        .phonepanel .chipwrap .chip { font-size:14px; padding:6px 6px 6px 13px; }
+        .phonepanel .chipwrap .chip button { width:20px; height:20px; flex-basis:20px; }
 
         .flowpane { display:none; }
         :host(.flow) .rail, :host(.flow) .stage, :host(.flow) .inspector,
@@ -10806,7 +10944,7 @@ class HemmaPanel extends HTMLElement {
       list = this._shownDashboards(all);
       this._dashList = list;
     } catch (e) {
-      this._status(this._plainError(e, _sx("Hemma couldn't reach Home Assistant. Reopen it to try again.")), "err");
+      this._status(this._plainError(e, _sx("Couldn't reach Home Assistant. Reopen this page to try again.")), "err");
       return;
     }
     if (!list.length) {
@@ -11563,14 +11701,20 @@ class HemmaPanel extends HTMLElement {
     });
   }
 
-  async _create(url_path, title, picked, prep) {
-    const s = this._flowScreen({
+  async _createQuiet(url_path, title) {
+    const areas = await this._hass.callWS({ type: "config/area_registry/list" });
+    const picked = (areas || []).map((a) => String(a.name || "").trim()).filter(Boolean).sort((a, b) => a.localeCompare(b));
+    return this._create(url_path, title, picked, null, true);
+  }
+
+  async _create(url_path, title, picked, prep, quiet) {
+    const s = quiet ? null : this._flowScreen({
       icon: "rooms",
       title: _sx("Creating Your Dashboard"),
       lede: _sx("This only takes a moment."),
       closable: false,
     });
-    const prog = this._flowProgress(s.body, [
+    const prog = quiet ? { at() {} } : this._flowProgress(s.body, [
       _sx("Reading the card templates"),
       _sx("Building your rooms"),
       _sx("Saving {name}", { name: title }),
@@ -11625,14 +11769,18 @@ class HemmaPanel extends HTMLElement {
       if (!fixed.rewritten) this._log("no routes list found - nav links may point elsewhere", "warn");
       prog.at(2);
 
-      await this._hass.callWS({
-        type: "lovelace/dashboards/create",
-        url_path,
-        title,
-        icon: "mdi:home",
-        show_in_sidebar: true,
-        require_admin: false,
-      });
+      try {
+        await this._hass.callWS({
+          type: "lovelace/dashboards/create",
+          url_path,
+          title,
+          icon: "mdi:home",
+          show_in_sidebar: !quiet,
+          require_admin: false,
+        });
+      } catch (e) {
+        if (!quiet || !/already in use/i.test(String(e && e.message))) throw e;
+      }
       this._log(`created dashboard "${url_path}"`, "ok");
 
       await this._hass.callWS({ type: "lovelace/config/save", url_path, config });
@@ -11642,11 +11790,13 @@ class HemmaPanel extends HTMLElement {
       const paired = await this._createMobileSibling(url_path, title, picked, bundle, rooms);
       await this._syncFilterOptions(rooms.filter((r) => r.path !== "home"), true);
       prog.at(4);
+      if (quiet) return { url_path, rooms: rooms.length, paired };
       this._setupClear();
 
       await this._flowRelist();
       this._flowDone({ url_path, title, rooms, paired });
     } catch (e) {
+      if (quiet) throw e;
       this._log("create failed: " + e.message, "err");
       const fail = this._flowScreen({
         icon: "alert", tone: "warn",
@@ -11926,7 +12076,7 @@ class HemmaPanel extends HTMLElement {
           short: _sx("Will use {name}'s navigation bar", { name: firstRoom }) };
       }
       if ((m = w.match(/^view "([^"]*)" card\[2\] is (.*)$/))) {
-        return { level: "info", path: m[1], room: nameOf(m[1]), short: _sx("Tiles can't be edited in Hemma") };
+        return { level: "info", path: m[1], room: nameOf(m[1]), short: _sx("Tiles can't be edited here") };
       }
       if ((m = w.match(/^(\d+) view\(s\) after the first - preserved as-is$/))) {
         return { level: "info", phone: true, short: +m[1] === 1 ? _sx("1 extra page stays as it is") : _sx("{n} extra pages stay as they are", { n: m[1] }) };
@@ -11935,7 +12085,7 @@ class HemmaPanel extends HTMLElement {
         return { level: "info", phone: true, short: +m[2] === 1 ? _sx("1 extra card stays as it is") : _sx("{n} extra cards stay as they are", { n: m[2] }) };
       }
       if (/has no header \+ smart row pair - skipped$/.test(w)) {
-        return { level: "skip", phone: true, short: _sx("No sections Hemma can read") };
+        return { level: "skip", phone: true, short: _sx("No readable sections") };
       }
       return { level: "change", phone: !!phone, short: w };
     });
@@ -12018,7 +12168,7 @@ class HemmaPanel extends HTMLElement {
     if (c.error) {
       return this._importFailed({ message: c.error }, null, {
         title: _sx("This Dashboard Can't Be Read"),
-        reason: this._plainError({ message: c.error }, _sx("Hemma couldn't read how this dashboard is laid out.")),
+        reason: this._plainError({ message: c.error }, _sx("Couldn't read how this dashboard is laid out.")),
         nothingSaved: true, back: o.back,
       });
     }
@@ -12029,7 +12179,7 @@ class HemmaPanel extends HTMLElement {
       try {
         issues.push(...this._importIssues(extractMobileConfig(sib.cfg), sib.cfg, true));
       } catch (e) {
-        issues.push({ level: "skip", phone: true, short: _sx("Isn't arranged the way Hemma expects") });
+        issues.push({ level: "skip", phone: true, short: _sx("Isn't arranged the way the dashboard expects") });
       }
     }
 
@@ -12126,8 +12276,8 @@ class HemmaPanel extends HTMLElement {
         const named = drift.length ? drift.map((d) => "“" + d + "”").join(", ") : _sx("This dashboard");
         throw Object.assign(new Error("round trip differs: " + (drift.join(", ") || "top level")), {
           reason: (drift.length === 1 || !drift.length
-            ? _sx("{name} has changes Hemma can't rebuild exactly, so editing here could alter them. Nothing was imported.", { name: named })
-            : _sx("{name} have changes Hemma can't rebuild exactly, so editing here could alter them. Nothing was imported.", { name: named })),
+            ? _sx("{name} has changes that can't be rebuilt exactly, so editing here could alter them. Nothing was imported.", { name: named })
+            : _sx("{name} have changes that can't be rebuilt exactly, so editing here could alter them. Nothing was imported.", { name: named })),
         });
       }
       prog.at(2);
@@ -12242,9 +12392,9 @@ class HemmaPanel extends HTMLElement {
     if (/already exists|url_path/i.test(m)) return _sx("A dashboard with that address already exists.");
     if (/unauthori[sz]ed|admin|permission/i.test(m)) return _sx("Only an administrator can create dashboards.");
     if (/^templates /i.test(m)) {
-      return _sx("Hemma couldn't load its card templates. Reload the Hemma integration, then try again.");
+      return _sx("Couldn't load the card templates. Reload the Hemma integration, then try again.");
     }
-    if (/connection|timeout|socket|lost/i.test(m)) return _sx("Hemma lost its connection to Home Assistant.");
+    if (/connection|timeout|socket|lost/i.test(m)) return _sx("Lost the connection to Home Assistant.");
     return fallback || _sx("Something went wrong while building your dashboard.");
   }
 
@@ -12380,12 +12530,7 @@ class HemmaPanel extends HTMLElement {
     missing.filter((r) => !r.required).forEach((r) => {
       this._log(`${r.label} is not installed - ${r.why}`, "warn");
     });
-    if (!blockers.length) {
-      const names = missing.map((r) => r.label).join(", ");
-      this._status(_sx("Missing from HACS: {names}. Hemma works, but parts of it will not render.",
-        { names }), "err");
-      return false;
-    }
+    if (!blockers.length) return false;
 
     // Only an integration needs a restart; a card is a frontend resource.
     const restart = blockers.some((r) => r.kind === "integration");
@@ -12395,8 +12540,8 @@ class HemmaPanel extends HTMLElement {
     const s = this._flowScreen({
       full: true, icon: "get",
       title: updates ? (one ? _sx("One Thing to Update") : _sx("A Few Things to Update")) : one ? _sx("One More Thing to Install") : _sx("A Few More Things to Install"),
-      lede: (one ? _sx("Hemma needs this from HACS before your dashboard can render.")
-        : _sx("Hemma needs these from HACS before your dashboard can render.")) + " " + (restart ? _sx("Restart Home Assistant once installed.")
+      lede: (one ? _sx("This is needed from HACS before your dashboard can render.")
+        : _sx("These are needed from HACS before your dashboard can render.")) + " " + (restart ? _sx("Restart Home Assistant once installed.")
           : _sx("Come back here once installed.")),
     });
     const list = this._flowGroup(s.body);
@@ -12763,7 +12908,6 @@ class HemmaPanel extends HTMLElement {
     const rooms = this._state.compact.rooms || [];
     const V = ((rooms.find((r) => (r.variables || {}).cameras_section !== undefined)) || rooms[0] || {}).variables || {};
     if (V.cameras_section !== true) return [];
-    if (opts && opts.security && V.cameras_on_security === false) return [];
     const H = this._hass || {}, st = H.states || {}, reg = H.entities || {};
     const own = Array.isArray(V.cameras_list) ? V.cameras_list.filter((id) => st[id]) : [];
     let ids = own.length ? own : Object.keys(st).filter((id) => id.startsWith("camera.") && !/record|snapshot/.test(id) && !(reg[id] && (reg[id].hidden || reg[id].hidden_by)));
@@ -13039,8 +13183,9 @@ class HemmaPanel extends HTMLElement {
         try { await this._hass.callWS({ type: "hemma/home/set_entity", entity_id: eid, options: { tap } }); }
         catch (e) { tapLeft[eid] = tap; tapErr = e; }
       }
+      let themeMissing = false;
       if (this._themeEdit != null) {
-        try { const r = await this._hass.callWS({ type: "hemma/theme/set", all: this._themeEdit }); this._haThemeAll = !!(r && r.all); this._themeEdit = undefined; }
+        try { const r = await this._hass.callWS({ type: "hemma/theme/set", all: this._themeEdit }); this._haThemeAll = !!(r && r.all); themeMissing = !!(r && r.missing); this._themeEdit = undefined; }
         catch (e) { tapErr = tapErr || e; }
       }
       const themeLeft = this._themeEdit;
@@ -13051,7 +13196,12 @@ class HemmaPanel extends HTMLElement {
       this._themeEdit = themeLeft;
       this._resetUndo(true);
       this._markDirty();
-      this._status(tapErr ? this._plainError(tapErr, _sx("Hemma couldn't save the Tap setting.")) : "", tapErr ? "err" : undefined);
+      this._status(tapErr ? this._plainError(tapErr, _sx("Couldn't save the Tap setting.")) : "", tapErr ? "err" : undefined);
+      if (themeMissing && !tapErr) {
+        const m = _sx("To use the Hemma theme, add themes: !include_dir_merge_named themes under frontend: in configuration.yaml, then restart Home Assistant.");
+        if (this._embedToast) this._embedToast(m); else this._status(m, "err");
+        if (this._themeShow) this._themeShow();
+      }
       this._saveFlash();
       ok = true;
     } catch (e) {
@@ -13108,8 +13258,8 @@ class HemmaPanel extends HTMLElement {
     const missing = (res && res.missing) || [];
     if (missing.length) {
       this._log("missing helpers: " + missing.join(", "), "err");
-      return this._statusAction(missing.length === 1 ? _sx("A helper Hemma needs is missing.")
-        : _sx("{n} helpers Hemma needs are missing.", { n: missing.length }), _sx("Repair"), () => this._runSetup());
+      return this._statusAction(missing.length === 1 ? _sx("A required helper is missing.")
+        : _sx("{n} required helpers are missing.", { n: missing.length }), _sx("Repair"), () => this._runSetup());
     }
     const old = "script.hemma_light_smart_toggle";
     const st = this._hass.states[old];
@@ -13381,6 +13531,7 @@ class HemmaPanel extends HTMLElement {
     else head.appendChild(burger);
     const gRooms = root.getElementById("g-rooms");
     const nav = root.getElementById("sidelist");
+    if (gRooms && gRooms.parentElement === rooms) rooms.before(gRooms);
     if (side && nav) {
       nav.insertBefore(gRooms, nav.firstChild);
       nav.insertBefore(rooms, gRooms.nextSibling);
@@ -13391,6 +13542,7 @@ class HemmaPanel extends HTMLElement {
       rail.insertBefore(rooms, root.getElementById("g-dashes"));
     }
     if (!strip && !barBurger) this._toggleRail(false);
+    if (this._state) this._splitHome();
     if (this._syncTop) this._syncTop();
   }
 
@@ -13432,16 +13584,27 @@ class HemmaPanel extends HTMLElement {
       // Drag to reorder. A press that never moves is treated as a tap.
       t.onpointerdown = (ev) => {
         if (ev.button) return;
+        if (!el.contains(t)) {
+          const up = () => {
+            window.removeEventListener("pointerup", up);
+            if (i !== this._room || this._styleBg) {
+              this._room = i; this._styleBg = false; this._renderTabs(); this._renderForm();
+            }
+          };
+          window.addEventListener("pointerup", up);
+          return;
+        }
         const touch = ev.pointerType === "touch" && isPhone(this);
         let canDrag = !touch;
         let lifted = false, holdTimer = 0;
         const tabs = [...el.querySelectorAll(".tab")];
+        const li = tabs.indexOf(t), base = i - li;
         const rects = tabs.map((p2) => p2.getBoundingClientRect());
         // Down the rail, across the strip: read off the pills themselves.
         const ax = tabAxis(rects);
         let start = ev[ax.client];
         let last = ev[ax.client];
-        let moved = false, target = i, shown = i;
+        let moved = false, target = li, shown = li;
 
         const lanes = new Set(rects.map((r) => Math.round(r[ax.cross])));
         const gap = rects.length > 1
@@ -13451,9 +13614,9 @@ class HemmaPanel extends HTMLElement {
         const shiftTo = (to) => {
           if (to === shown || lanes.size > 1) return;
           shown = to;
-          const at = tabSlots(rects, i, to, ax, gap);
+          const at = tabSlots(rects, li, to, ax, gap);
           rects.forEach((r2, orig) => {
-            if (orig === i) return;
+            if (orig === li) return;
             const el2 = tabs[orig];
             el2.style.transition = "transform " + (RT(180) / 1000) + "s " + EASE;
             el2.style.transform = ax.move + "(" + (at[orig] - r2[ax.pos]) + "px)";
@@ -13491,8 +13654,8 @@ class HemmaPanel extends HTMLElement {
           }
           t.style.transform = ax.move + "(" + d + "px)";
           target = rects.reduce(
-            (n, r2, k) => (k !== i && last > r2[ax.pos] + r2[ax.size] / 2 ? n + 1 : n), 0);
-          target = Math.max(0, Math.min(rooms.length - 1, target));
+            (n, r2, k) => (k !== li && last > r2[ax.pos] + r2[ax.size] / 2 ? n + 1 : n), 0);
+          target = Math.max(0, Math.min(tabs.length - 1, target));
           shiftTo(target);
         };
 
@@ -13516,8 +13679,8 @@ class HemmaPanel extends HTMLElement {
 
           if (!moved) {
             if (!wasLifted && !this._editing("rooms")) this._toggleRail(false);
-            if (!wasLifted && i !== this._room) {
-              this._room = i; this._renderTabs(); this._renderForm();
+            if (!wasLifted && (i !== this._room || this._styleBg)) {
+              this._room = i; this._styleBg = false; this._renderTabs(); this._renderForm();
             }
             return;
           }
@@ -13525,10 +13688,10 @@ class HemmaPanel extends HTMLElement {
           const before = this._tabRects();
           tabs.forEach((p2) => { p2.style.transition = ""; p2.style.transform = ""; });
 
-          if (target === i) { requestAnimationFrame(() => this._playTabs(before)); return; }
+          if (target === li) { requestAnimationFrame(() => this._playTabs(before)); return; }
           const [x] = rooms.splice(i, 1);
-          rooms.splice(target, 0, x);
-          this._room = target;
+          rooms.splice(base + target, 0, x);
+          this._room = base + target;
           this._renderTabs();
           this._renderForm();
           requestAnimationFrame(() => this._playTabs(before));
@@ -13555,6 +13718,7 @@ class HemmaPanel extends HTMLElement {
     if (old) old.replaceWith(el); else host.prepend(el);
     const oldAdd = host.querySelector(".tabadd");
     if (oldAdd) oldAdd.replaceWith(add); else host.appendChild(add);
+    this._splitHome();
 
     if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches && before.size) {
       const spring = { duration: RT(340), easing: "cubic-bezier(.34,1.32,.5,1)" };
@@ -13577,6 +13741,23 @@ class HemmaPanel extends HTMLElement {
     this._prevSel = this._room;
     this._syncTitles();
     if (this._syncTop) this._syncTop();
+  }
+
+  _splitHome() {
+    const root = this.shadowRoot, host = this.$("rooms"), el = host && host.querySelector(".tabs");
+    if (!el) return;
+    const g = root.getElementById("g-rooms"), rooms = this._state.compact.rooms;
+    let box = host.querySelector(".hometab");
+    const side = String(this._chromeAt || "").indexOf("side") === 0;
+    if (!side || rooms.length < 2 || rooms.indexOf(this._phoneHome()) !== 0) {
+      if (box) { const t = box.querySelector(".tab"); if (t) el.prepend(t); box.remove(); }
+      if (g && g.parentElement === host) host.before(g);
+      return;
+    }
+    if (!box) { box = document.createElement("div"); box.className = "hometab"; host.prepend(box); }
+    const t = el.querySelector(".tab");
+    if (t) box.replaceChildren(t);
+    if (g) box.after(g);
   }
 
   _tabRects() {
@@ -13941,8 +14122,11 @@ class HemmaPanel extends HTMLElement {
       bar.setAttribute("aria-label", sideRooms ? label : _sx("{name}, change room", { name: label }));
     }
     if (big) {
-      big.querySelector(".bt-label").textContent = name;
-      big.setAttribute("aria-label", _sx("{name}, change room", { name }));
+      const top = this._phoneTopOn();
+      big.querySelector(".bt-label").textContent = top ? _sx("Settings") : name;
+      big.setAttribute("aria-label", top ? _sx("Settings") : _sx("{name}, change room", { name }));
+      big.classList.toggle("phstatic", top);
+      big.disabled = top;
     }
     if (nav) {
       nav.querySelector(".nt-label").textContent = name;
@@ -14160,16 +14344,22 @@ class HemmaPanel extends HTMLElement {
     const isSet = (f) => {
       const v = f.key === "__name" ? room.name
         : f.key === "__phone_name" ? (this._favSection(room) || {}).name
-        : f.key === "__hv_bg" ? ((room.variables || {}).hemma_hv_color === "album" ? (room.variables || {}).hemma_hv_rest : (room.variables || {}).hemma_hv_color)
+        : f.key === "__hv_bg" ? (hvBgValue(room.variables || {}) || undefined)
         : f.key === "__hv_match" ? ((room.variables || {}).hemma_hv_color === "album" || undefined)
+        : f.key === "__acc_match" ? (accMatch(room.variables || {}) || undefined)
         : f.key === "__sv_bg" || f.key === "__sv_np" ? ((room.variables || {}).hemma_screensaver_bg || undefined)
+        : f.key === "__sv_match" ? (/^(artwork|album)$/.test((room.variables || {}).hemma_screensaver_bg || "") || undefined)
         : room.variables[f.key];
       return v !== undefined && v !== "" && !(Array.isArray(v) && !v.length);
     };
-    const unitLive = (u) => u.fields.some((f) => f.always || isSet(f))
+    const emb = !!this._embedDash;
+    const isAdv = (f) => !!f.advanced && !emb;
+    const comps = (this._hass && this._hass.config && this._hass.config.components) || null;
+    const hid = (f) => (emb && EMBED_HIDE.test(f.key)) || (!!f.integ && !!comps && !f.integ.some((d) => comps.includes(d)) && !isSet(f));
+    const unitLive = (u) => u.fields.some((f) => f.always || isSet(f) || (emb && EMBED_ROWS.has(f.key) && (!f.needs || isSet({ key: f.needs }))))
       || this._revealed.has(room.path + "|" + u.id);
     const autoUnit = (u) => u.fields.every((f) => f.auto);
-    const advUnit = (u) => u.fields.every((f) => f.advanced);
+    const advUnit = (u) => u.fields.every(isAdv);
     const addable = (u) => !autoUnit(u) && !advUnit(u);
     const met = (u, units) => u.fields.every((f) => {
       if (!f.needs) return true;
@@ -14197,14 +14387,19 @@ class HemmaPanel extends HTMLElement {
         .filter((u) => unitLive(u) || (on && autoUnit(u)))
         .map((u) => u.id));
       return sectionFields(sec)
-        .filter((f) => live.has(unitOf(f)) && modAvail(f))
+        .filter((f) => live.has(unitOf(f)) && modAvail(f) && !hid(f))
+        .filter((f) => !(emb && sec.label === "Appearance" && f.scope === "dashboard" && room !== this._phoneHome()))
         .filter((f) => !f.phoneName || this._favSection(room))
         .filter((f) => !f.homeOnly || this._room === 0)
+        .filter((f) => !(emb && room === this._phoneHome() && (f.key === "__name" || f.key === "__phone_name")))
+        .map((f) => (emb && f.key === "hero_title" ? { ...f, options: ["", "home"], optionLabels: { "": "Greeting", greeting: "Greeting", home: "Home" } } : f))
         .map((f, i) => [f, i])
         .sort((a, b) => (ordOf(a[0]) - ordOf(b[0]))
           || (a[0].abc && b[0].abc ? _sx(a[0].label).localeCompare(_sx(b[0].label), (this._hass && this._hass.language) || undefined) : 0)
           || (a[1] - b[1]))
-        .map(([f]) => f);
+        .map(([f]) => f)
+        .filter((f, i, all) => !(emb && sec.bid === "media") || i === 0)
+        .map((f) => (emb && sec.bid === "media" ? { key: "__np_sources", type: "goto", label: "Media sources", target: "Now Playing" } : f));
     };
 
     const sheet = pane;
@@ -14374,7 +14569,7 @@ class HemmaPanel extends HTMLElement {
       const visible = shownFields(sec);
       const units = unitsOf(sec);
       const hiddenUnits = units.filter((u) => !unitLive(u) && addable(u) && met(u, units)
-        && !u.fields.every((f) => f.noAdd));
+        && !u.fields.every((f) => f.noAdd || hid(f)));
 
       const head = document.createElement("div");
       head.className = "chead";
@@ -14562,6 +14757,12 @@ class HemmaPanel extends HTMLElement {
       };
       const ENERGY_SLOT = /^energy_(entity|label|unit|cost)_[1-6]$/;
       const setVar = (key, value, f) => {
+        if (key === "__sv_match") {
+          const v0 = ((targets(f)[0] || {}).variables) || {};
+          if (!value === !/^(artwork|album)$/.test(v0.hemma_screensaver_bg || "")) return;
+          setVar("__sv_np", value ? "album" : "", f);
+          return;
+        }
         if (key === "__sv_bg" || key === "__sv_np") {
           const v0 = ((targets(f)[0] || {}).variables) || {}, np = /^(artwork|album)$/.test(v0.hemma_screensaver_bg || "") ? v0.hemma_screensaver_bg : "";
           const bg = (np ? v0.hemma_screensaver_bg_rest : v0.hemma_screensaver_bg) || "";
@@ -14571,11 +14772,19 @@ class HemmaPanel extends HTMLElement {
           else { put("hemma_screensaver_bg", bg); put("hemma_screensaver_bg_rest", undefined); }
           return;
         }
+        if (key === "__acc_match") {
+          const v0 = ((targets(f)[0] || {}).variables) || {};
+          const put = (k, val) => setVar(k, val, { ...f, key: k });
+          if (String(v0.sidebar_icon_color || "").indexOf("hv-album-accent") >= 0) put("sidebar_icon_color", undefined);
+          put("hemma_accent_artwork", value ? true : undefined);
+          return;
+        }
         if (key === "__hv_bg" || key === "__hv_match") {
           const v0 = ((targets(f)[0] || {}).variables) || {}, match = v0.hemma_hv_color === "album";
           const bg = (match ? v0.hemma_hv_rest : v0.hemma_hv_color) || "";
           const put = (k, val) => setVar(k, val, { ...f, key: k });
-          if (key === "__hv_bg") put(match ? "hemma_hv_rest" : "hemma_hv_color", value);
+          if (key === "__hv_bg" && String(value || "").startsWith("pal:")) put("hemma_hv_palette", String(value).slice(4));
+          else if (key === "__hv_bg") { put("hemma_hv_palette", undefined); put(match ? "hemma_hv_rest" : "hemma_hv_color", value); }
           else if (value) { put("hemma_hv_rest", bg); put("hemma_hv_color", "album"); }
           else { put("hemma_hv_color", bg); put("hemma_hv_rest", undefined); }
           return;
@@ -14640,14 +14849,29 @@ class HemmaPanel extends HTMLElement {
           lab.classList.add("haslead");
         }
         row.appendChild(lab);
+        if (f.type === "goto") {
+          row.classList.add("goto");
+          row.style.cursor = "pointer";
+          const ch = document.createElement("span");
+          ch.className = "count";
+          ch.textContent = "\u203a";
+          ch.style.marginLeft = "auto";
+          row.appendChild(ch);
+          row.onclick = () => { this._sel = null; this._select({ group: "rooms", key: f.target, label: f.target }); };
+          fs.appendChild(row);
+          return;
+        }
 
         const hvv = room.variables || {};
         const cur = f.key === "__name" ? (room.name ?? "")
           : f.key === "__phone_name" ? ((this._favSection(room) || {}).name ?? "")
-          : f.key === "__hv_bg" ? ((hvv.hemma_hv_color === "album" ? hvv.hemma_hv_rest : hvv.hemma_hv_color) || "")
+          : f.key === "__hv_bg" ? hvBgValue(hvv)
           : f.key === "__hv_match" ? hvv.hemma_hv_color === "album"
+          : f.key === "__acc_match" ? accMatch(hvv)
+          : f.key === "sidebar_icon_color" && String(hvv.sidebar_icon_color || "").indexOf("hv-album-accent") >= 0 ? ""
           : f.key === "__sv_bg" ? ((/^(artwork|album)$/.test(hvv.hemma_screensaver_bg || "") ? hvv.hemma_screensaver_bg_rest : hvv.hemma_screensaver_bg) || "")
           : f.key === "__sv_np" ? (/^(artwork|album)$/.test(hvv.hemma_screensaver_bg || "") ? hvv.hemma_screensaver_bg : "")
+          : f.key === "__sv_match" ? /^(artwork|album)$/.test(hvv.hemma_screensaver_bg || "")
           : (room.variables[f.key] ?? anyRoom(f) ?? "");
         let input;
         // Every branch has to call this.
@@ -14749,14 +14973,14 @@ class HemmaPanel extends HTMLElement {
         if (f.type === "savercycle") {
           row.remove();
           const svEsc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-          const keyOf = (k) => k || "clock", all = SAVER_STYLES.map(([k]) => keyOf(k));
+          const LIST = f.list || SAVER_STYLES, keyOf = (k) => k || f.empty || "clock", all = LIST.map(([k]) => keyOf(k)), MOCK = f.mock || saverMock;
           const box = document.createElement("div");
           box.className = "svc";
           const paint = () => {
             const raw = room.variables[f.key], on = Array.isArray(raw) && raw.length ? raw : all;
             const V0 = room.variables || {}, tint = String(V0.hemma_screensaver_bg || ""), fbg = (/^(album|artwork)$/.test(tint) ? V0.hemma_screensaver_bg_rest : tint) || (V0.hemma_style === "homeview" ? ((V0.hemma_hv_color === "album" ? V0.hemma_hv_rest : V0.hemma_hv_color) || "") : "");
             box.innerHTML = `<div class="svch"><span>${svEsc(_sx(f.label))}</span><button type="button" class="svall">${svEsc(_sx("Select All"))}</button></div><div class="svcl">`
-              + SAVER_STYLES.map(([k, l]) => `<button type="button" class="svci${on.includes(keyOf(k)) ? " on" : ""}" data-k="${keyOf(k)}"><span class="svct"><span class="svmock">${saverMock(k, tint, V0.hemma_screensaver_face, fbg)}</span></span><span class="svcn">${svEsc(_sx(l))}</span><svg class="svck" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`).join("") + "</div>";
+              + LIST.map(([k, l]) => `<button type="button" class="svci${on.includes(keyOf(k)) ? " on" : ""}" data-k="${keyOf(k)}"><span class="svct${f.list ? " ph" : ""}"><span class="svmock">${MOCK(k, tint, V0.hemma_screensaver_face, fbg)}</span></span><span class="svcn">${svEsc(_sx(l))}</span><svg class="svck" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`).join("") + "</div>";
             box.querySelectorAll(".svci").forEach((b) => { b.onclick = () => {
               const next = new Set(on);
               if (next.has(b.dataset.k)) { if (next.size > 1) next.delete(b.dataset.k); } else next.add(b.dataset.k);
@@ -14766,6 +14990,21 @@ class HemmaPanel extends HTMLElement {
             }; });
             const sa = box.querySelector(".svall"); if (sa) sa.onclick = () => { setVar(f.key, undefined, f); paint(); };
             box.querySelectorAll(".svmock").forEach((m) => { m.style.transform = "scale(" + (56 / 320) + ")"; });
+          };
+          paint();
+          fs.appendChild(box);
+          return;
+        }
+
+        if (f.type === "phonehero") {
+          row.remove();
+          const box = document.createElement("div");
+          box.className = "svh";
+          const svEsc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+          const paint = () => {
+            const sel = String(room.variables[f.key] || "");
+            box.innerHTML = `<div class="pvbig">${phoneMock(sel)}</div><div class="svgrid ph">${PHONE_SAVERS.map(([k, l]) => `<button type="button" class="svopt${k === sel ? " on" : ""}" data-k="${k}"><span class="svthumb ph">${phoneMock(k)}</span><span class="svlab">${svEsc(_sx(l))}</span></button>`).join("")}</div>`;
+            box.querySelectorAll(".svopt").forEach((b) => { b.onclick = () => { setVar(f.key, b.dataset.k || undefined, f); paint(); syncWhen(); }; });
           };
           paint();
           fs.appendChild(box);
@@ -14806,6 +15045,7 @@ class HemmaPanel extends HTMLElement {
           sw.setAttribute("aria-label", _sx(f.label));
           const now = () => (this._themeEdit != null ? this._themeEdit : !!this._haThemeAll);
           const show = () => sw.setAttribute("aria-checked", now() ? "true" : "false");
+          this._themeShow = show;
           show();
           if (this._haThemeAll == null && this._hass && this._hass.callWS) this._hass.callWS({ type: "hemma/theme/get" }).then((r) => { this._haThemeAll = !!(r && r.all); show(); }).catch(() => {});
           sw.onclick = () => {
@@ -14844,8 +15084,9 @@ class HemmaPanel extends HTMLElement {
           lb.className = "clabel";
           btn.appendChild(sw);
           btn.appendChild(lb);
+          const bgSw = () => hvColor(room.variables || {}, false) || "#5c6b56";
           const paint = (v) => {
-            const a = HEMMA_ACCENTS.find((x) => x.id === v) || def;
+            const a = v === ACC_BG ? { label: "Match Background", hex: bgSw() } : HEMMA_ACCENTS.find((x) => x.id === v) || def;
             sw.style.background = a.hex;
             lb.textContent = _sx(a.label);
           };
@@ -14854,7 +15095,9 @@ class HemmaPanel extends HTMLElement {
           btn.onclick = () => {
             const now = val;
             const items = [{ id: "", label: _sx("{name} (default)", { name: _sx(def.label) }), swatch: def.hex, checked: !now }];
-            HEMMA_ACCENTS.forEach((a) => items.push({
+            const minimal = ((this._state.compact.rooms[0] || {}).variables || {}).hemma_style === "homeview";
+            if (minimal) items.push({ id: ACC_BG, label: _sx("Match Background"), swatch: bgSw(), checked: now === ACC_BG });
+            HEMMA_ACCENTS.filter((a) => minimal || a.id.indexOf("hv-album-accent") < 0).forEach((a) => items.push({
               id: a.id, label: _sx(a.label), swatch: a.hex, checked: now === a.id,
             }));
             this._menuAt(btn, items, (id) => {
@@ -14874,7 +15117,7 @@ class HemmaPanel extends HTMLElement {
         if (f.type === "select") {
           const fv = room.variables || {};
           const c = this._combo(String(cur), typeof f.options === "function" ? f.options(fv) : f.options, "",
-            (v) => { const go = () => { setVar(f.key, v, f); this._syncPreview(); }; if (/^(hemma_hv_text|hemma_hv_text_phone|hemma_glass_text|hemma_hv_backdrop|hemma_hv_backdrop_phone|__hv_bg|__hv_match)$/.test(f.key)) this._fadePreview(go); else go(); if (f.reveals) syncWhen(); this._setBackdrop(); if (/^(hemma_screensaver_bg|hemma_screensaver_face|__sv_bg|__sv_np)$/.test(f.key)) { const h = fs.querySelector(".svh"); if (h && h._paint) h._paint(); } },
+            (v) => { const go = () => { setVar(f.key, v, f); if (f.key === "hemma_style" && v === "homeview" && !(room.variables || {}).sidebar_icon_color) setVar("sidebar_icon_color", ACC_BG, { ...f, key: "sidebar_icon_color" }); this._syncPreview(); }; if (/^(hemma_hv_text|hemma_hv_text_phone|hemma_glass_text|hemma_hv_backdrop|hemma_hv_backdrop_phone|__hv_bg|__hv_match)$/.test(f.key)) this._fadePreview(go); else go(); if (f.reveals) syncWhen(); this._setBackdrop(); if (/^(hemma_screensaver_bg|hemma_screensaver_face|__sv_bg|__sv_np)$/.test(f.key)) { const h = fs.querySelector(".svh"); if (h && h._paint) h._paint(); } },
             { fixed: true, labels: { "": _sx("Default"), ...((typeof f.optionLabels === "function" ? f.optionLabels(fv) : f.optionLabels) || {}) }, swatches: (typeof f.swatches === "function" ? f.swatches(fv) : f.swatches) || null, darkSwatch: (typeof f.darkSwatch === "function" ? f.darkSwatch(fv) : f.darkSwatch) || null });
           row.appendChild(c.wrap);
           addDrop(row, f);
@@ -14977,7 +15220,7 @@ class HemmaPanel extends HTMLElement {
         if (held && held.then) held.then(go, go); else go();
       };
 
-      const plain = visible.filter((f) => !f.advanced);
+      const plain = visible.filter((f) => !isAdv(f));
       const esub = !sec.subs && this._embedDash ? EMBED_SUBS[sec.label] : null;
       const subs = sec.subs || esub;
       const subOf = (f) => f.sub || (esub && (esub.find((x) => x.keys.includes(f.key)) || {}).id) || subs[0].id;
@@ -15010,7 +15253,7 @@ class HemmaPanel extends HTMLElement {
         plain.forEach((f) => tracked(f, fs));
       }
 
-      const advanced = visible.filter((f) => f.advanced);
+      const advanced = visible.filter(isAdv);
       const advOffer = offersFrom(units.filter((u) => !unitLive(u) && advUnit(u)
         && met(u, units) && !u.fields.every((f) => f.noAdd)));
       if (advanced.length || (advOffer.length && sectionLive(sec))) {
@@ -15066,6 +15309,7 @@ class HemmaPanel extends HTMLElement {
     // same two groups, and Badges and Tiles as rows rather than hidden behind
     // the switcher.
     if (isPhone(this)) this._phoneSectionList(bandFor, room);
+    if (isPhone(this)) this._phoneBack();
 
     this._statusSection(room, bandFor.badges && bandFor.badges.colA);
     this._orderBadgeCards(room, bandFor.badges && bandFor.badges.colA);
@@ -15102,13 +15346,13 @@ class HemmaPanel extends HTMLElement {
           || _sx("the list");
         back.title = _sx("Back to {name}", { name: home });
         back.setAttribute("aria-label", _sx("Back to {name}", { name: home }));
-        back.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"'
+        back.innerHTML = this._embedDash ? '<svg viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2 2.5 10 10 18"/></svg>' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"'
           + ' stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">'
           + '<path d="m15 5-7 7 7 7"/></svg>';
         back.onclick = () => this._popRow();
         const grp = GROUPS.find((x) => x.id === this._sel.group);
-        back.dataset.prev = backLabel(this._sel.group === GROUPS[0].id
-          ? ((room && (room.name || room.path)) || _sx("Room")) : home);
+        back.dataset.prev = backLabel(typeof this._phoneTopOn === "function" && this._phoneTopOn() ? _sx("Settings") : this._sel.group === GROUPS[0].id
+          ? (roomLabelOf(this, room) || _sx("Room")) : home);
         const h3 = document.createElement("h3");
         h3.textContent = _sx((grp && this._headFor(grp, room).label) || this._sel.label) || home;
         bar.appendChild(back);
@@ -15141,10 +15385,10 @@ class HemmaPanel extends HTMLElement {
       const home = (this._headFor(GROUPS[0], room) || {}).label || _sx("the list");
       back.title = _sx("Back to {name}", { name: home });
       back.setAttribute("aria-label", _sx("Back to {name}", { name: home }));
-      back.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"'
+      back.innerHTML = this._embedDash ? '<svg viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2 2.5 10 10 18"/></svg>' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"'
         + ' stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">'
         + '<path d="m15 5-7 7 7 7"/></svg>';
-      back.dataset.prev = backLabel((room && (room.name || room.path)) || home);
+      back.dataset.prev = backLabel(roomLabelOf(this, room) || home);
       back.onclick = () => {
         this._group = GROUPS[0].id;
         this._sel = null;
@@ -15209,6 +15453,9 @@ class HemmaPanel extends HTMLElement {
       nav.appendChild(host);
     }
     host.replaceChildren();
+    const rooms = (this._state && this._state.compact.rooms) || [];
+    const hi = rooms.indexOf(this._phoneHome());
+    const styleOn = !!this._styleBg && hi >= 0 && this._room === hi && !!this._sel && this._sel.key === "Appearance";
     const mkRow = (label, glyph, on, onPick) => {
       const b = document.createElement("button");
       b.type = "button";
@@ -15226,9 +15473,10 @@ class HemmaPanel extends HTMLElement {
     const gap = () => host.appendChild(Object.assign(document.createElement("div"),
       { className: "sidegap" }));
     const row = (group, key, label, glyph, off, anySel) => {
-      const on = this._group === group
+      const on = this._group === group && !styleOn
         && (anySel ? true : (key ? !!this._sel && this._sel.key === key : !this._sel));
       const b = mkRow(label, glyph, on, () => {
+        this._styleBg = false;
         this._group = group;
         this._sel = key ? { group, key, label } : null;
         this._navDir = 0;
@@ -15269,7 +15517,8 @@ class HemmaPanel extends HTMLElement {
           const k = c.dataset.k;
           const off = c.classList.contains("off");
           const glyph = si ? si.cloneNode(true) : null;
-          (dashWide(k) ? dashRows : roomRows).push(() => row(g.id, k, k, glyph, off));
+          const fn = () => row(g.id, k, k, glyph, off);
+          if (dashWide(k)) dashRows.push({ k, fn }); else roomRows.push(fn);
         });
         return;
       }
@@ -15280,9 +15529,29 @@ class HemmaPanel extends HTMLElement {
       head((room && (room.name || room.path)) || _sx("Room"));
       roomRows.forEach((f) => f());
     }
-    if (dashRows.length) {
+    const LOOK = ["Layout", "Weather", "Time", "Screensaver", "Phone Screensaver"];
+    const look = LOOK.map((k) => dashRows.find((d) => d.k === k)).filter(Boolean);
+    const rest = dashRows.filter((d) => look.indexOf(d) < 0);
+    if (hi >= 0 || look.length) {
+      head(_sx("Appearance"));
+      if (hi >= 0) {
+        mkRow("Style and Background", groupIcon({ icon: "mdi:palette", iconColor: "var(--hemma-color-green, #30d158)" }), styleOn, () => {
+          this._styleBg = true;
+          this._room = hi;
+          this._group = "rooms";
+          this._sel = { group: "rooms", key: "Appearance", label: "Appearance" };
+          this._navDir = 0;
+          this._toPageTop = true;
+          this._instantNav = true;
+          this._renderTabs();
+          this._renderForm();
+        });
+      }
+      look.forEach((d) => d.fn());
+    }
+    if (rest.length) {
       head(_sx("Dashboard"));
-      dashRows.forEach((f) => f());
+      rest.forEach((d) => d.fn());
     }
     nav.scrollTop = keep;
   }
@@ -15315,7 +15584,9 @@ class HemmaPanel extends HTMLElement {
       if (g.iconColor) gi.style.setProperty("--sc", g.iconColor);
       ch.appendChild(gi);
       const h2 = document.createElement("h2");
-      h2.textContent = _sx(g.label);
+      const favRow = g.id === "tiles" && this._embedDash && room && room === this._phoneHome();
+      h2.textContent = favRow ? _sx("Favorites") : _sx(g.label);
+      if (favRow) { gi.style.setProperty("--i", "url('" + iconUrl("mdi:star") + "')"); gi.style.setProperty("--sc", "var(--hemma-color-yellow, #FFCC00)"); }
       ch.appendChild(h2);
       const chev = document.createElement("span");
       chev.className = "fold";
@@ -15337,21 +15608,171 @@ class HemmaPanel extends HTMLElement {
     };
     const mine = cards.filter((c) => !isDash(c.dataset.k));
     const dash = cards.filter((c) => isDash(c.dataset.k));
+    this._phoneBack();
+    if (this._phoneTopOn() && !this._sel) return this._phoneTopList(cols, slot, mine, dash, head);
     cols.classList.add("phonelist");
     slot.classList.add("phonepanel");
     const gh = slot.querySelector(":scope > .grouphead");
     if (gh) gh.remove();
-    cols.insertBefore(head((room && (room.name || room.path)) || _sx("Room")), slot);
+    cols.insertBefore(head(roomLabelOf(this, room) || _sx("Room")), slot);
+    if (this._embedDash && room && room !== this._phoneHome()) {
+      const card = document.createElement("section");
+      card.className = "card grouprow shut";
+      const ch = document.createElement("div");
+      ch.className = "chead";
+      const gi = document.createElement("span");
+      gi.className = "sicon";
+      gi.style.setProperty("--i", "url('" + iconUrl(roomGlyph(room.name, room) || "home") + "')");
+      gi.style.setProperty("--sc", "var(--hemma-color-orange, #FF9230)");
+      const h2 = document.createElement("h2");
+      h2.textContent = _sx("Room Icon");
+      const chev = document.createElement("span");
+      chev.className = "fold";
+      chev.setAttribute("aria-hidden", "true");
+      chev.setAttribute("aria-expanded", "false");
+      chev.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"'
+        + ' stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">'
+        + '<path d="m6 9 6 6 6-6"/></svg>';
+      ch.append(gi, h2, chev);
+      ch.onclick = () => (this._embedRoomIcon ? this._embedRoomIcon(ch, room) : this._roomIconMenu(ch, this._room));
+      card.appendChild(ch);
+      slot.appendChild(card);
+    }
     mine.forEach((c) => slot.appendChild(c));
     GROUPS.forEach((g) => {
       if (g.id === "badges" || g.id === "tiles") slot.appendChild(groupRow(g));
     });
+    if (this._embedDash) {
+      const keep = !!(this._sel && this._sel.group === "rooms" && isDash(this._sel.key));
+      dash.forEach((c) => (keep ? slot.appendChild(c) : c.remove()));
+      const rooms = this._state.compact.rooms;
+      if (!keep && room && rooms.length > 1 && room !== this._phoneHome()) {
+        const col = document.createElement("div");
+        col.className = "col phonepanel";
+        const card = document.createElement("section");
+        card.className = "card grouprow shut phred";
+        card.innerHTML = '<div class="chead"><h2></h2></div>';
+        card.querySelector("h2").textContent = _sx("Remove Room");
+        card.querySelector(".chead").onclick = async () => {
+          const n = rooms.length;
+          await this._roomMenuAction("delete", this._room);
+          if (this._state.compact.rooms.length < n) { this._phTop = true; this._renderForm(); }
+        };
+        col.appendChild(card);
+        cols.appendChild(col);
+      }
+      return;
+    }
     if (!dash.length) return;
     const col = document.createElement("div");
     col.className = "col phonepanel";
     dash.forEach((c) => col.appendChild(c));
     cols.appendChild(head(_sx("Dashboard")));
     cols.appendChild(col);
+  }
+
+  _phoneBack() {
+    const big = this.$("bigtitle");
+    let b = this.shadowRoot.querySelector(".phback");
+    const want = !!(this._embedDash && isPhone(this) && this._phTop === false && !this._sel && this._group === GROUPS[0].id);
+    if (big) this._syncTitles();
+    this.classList.toggle("phsub", want);
+    if (!want) { if (b) b.remove(); return; }
+    if (!b && big) {
+      b = document.createElement("div");
+      b.className = "phback detailbar";
+      b.innerHTML = '<button type="button" class="back"><svg viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2 2.5 10 10 18"/></svg></button><h3></h3>';
+      const back = b.querySelector(".back");
+      back.dataset.prev = _sx("Settings");
+      back.setAttribute("aria-label", _sx("Back to {name}", { name: _sx("Settings") }));
+      back.onclick = () => { this._phTop = true; this._sel = null; this._group = "rooms"; this._navDir = -1; this._toPageTop = true; this._renderForm(); };
+      big.before(b);
+    }
+    const room = this._state && this._state.compact && this._state.compact.rooms[this._room];
+    const h3 = b && b.querySelector("h3");
+    if (h3) h3.textContent = roomLabelOf(this, room);
+  }
+
+
+  _phoneTopOn() {
+    return !!(this._embedDash && isPhone(this) && this._phTop !== false && this._state);
+  }
+
+  _phoneHome() {
+    const rooms = (this._state && this._state.compact.rooms) || [];
+    return rooms.find((r) => { try { return !!this._favSection(r); } catch (e) { return false; } }) || rooms[0] || null;
+  }
+
+  _phoneTopList(cols, slot, mine, dash, head) {
+    const rooms = this._state.compact.rooms, home = this._phoneHome();
+    const enter = (i, pick) => {
+      this._room = i;
+      this._phTop = !!pick;
+      this._group = "rooms";
+      this._sel = pick || null;
+      this._navDir = 1;
+      this._toPageTop = true;
+      try { this._renderTabs(); } catch (e) {}
+      this._renderForm();
+    };
+    const mk = (label, sub, lead, fn, cls) => {
+      const card = document.createElement("section");
+      card.className = "card grouprow shut" + (cls ? " " + cls : "");
+      const ch = document.createElement("div");
+      ch.className = "chead";
+      if (lead) ch.appendChild(lead);
+      const h2 = document.createElement("h2");
+      h2.textContent = label;
+      ch.appendChild(h2);
+      if (sub) { const c = document.createElement("span"); c.className = "count"; c.textContent = sub; ch.appendChild(c); }
+      if (!cls || cls.indexOf("phadd") < 0) {
+        const chev = document.createElement("span");
+        chev.className = "fold";
+        chev.setAttribute("aria-hidden", "true");
+        chev.setAttribute("aria-expanded", "false");
+        chev.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+        ch.appendChild(chev);
+      }
+      ch.onclick = fn;
+      card.appendChild(ch);
+      return card;
+    };
+    const icon = (name, color) => {
+      const gi = document.createElement("span");
+      gi.className = "sicon";
+      gi.style.setProperty("--i", "url('" + iconUrl(name) + "')");
+      if (color) gi.style.setProperty("--sc", color);
+      return gi;
+    };
+    const thumb = (r) => icon(roomGlyph(r.name, r) || "home", "var(--hemma-color-orange, #FF9230)");
+    const count = (r) => { const n = (r.tiles || []).length; return n === 1 ? _sx("1 tile") : _sx("{n} tiles", { n }); };
+    const group = (title, list) => {
+      const col = document.createElement("div");
+      col.className = "col phonepanel";
+      list.forEach((n) => col.appendChild(n));
+      if (title) cols.appendChild(head(title));
+      cols.appendChild(col);
+    };
+    cols.classList.add("phonelist", "phtop");
+    const gh = slot.querySelector(":scope > .grouphead");
+    if (gh) gh.remove();
+    mine.forEach((c) => c.remove());
+    slot.style.display = "none";
+    const hi = rooms.indexOf(home);
+    const favs = (r) => { const n = (r.tiles || []).length; return n === 1 ? _sx("1 favorite") : _sx("{n} favorites", { n }); };
+    if (home) group(null, [mk(_sx("Home"), favs(home), icon("home", "var(--hemma-color-blue, #0088FF)"), () => enter(hi))]);
+    group(_sx("Rooms"), rooms.map((r, i) => (r === home ? null : mk(r.name || r.path, count(r), thumb(r), () => enter(i)))).filter(Boolean)
+      .concat(mk(_sx("Add Room"), "", null, async () => {
+        const n = rooms.length;
+        await this._addRoom();
+        const now = this._state.compact.rooms;
+        if (now.length > n) enter(now.length - 1);
+      }, "phadd")));
+    const by = (k) => dash.find((c) => c.dataset.k === k);
+    const look = ["Layout", "Weather", "Time", "Screensaver", "Phone Screensaver"].map(by).filter(Boolean);
+    const style = home ? [mk(_sx("Style and Background"), "", icon("mdi:palette", "var(--hemma-color-green, #30d158)"), () => enter(hi, { group: "rooms", key: "Appearance", label: "Appearance" }))] : [];
+    group(_sx("Appearance"), style.concat(look));
+    group(_sx("Dashboard"), dash.filter((c) => look.indexOf(c) < 0));
   }
 
   // The tablet preview follows its own layout unless it is left on "Same as desktop".
@@ -15375,24 +15796,38 @@ class HemmaPanel extends HTMLElement {
 
 
   _groupTileBody(box, body) {
-    const kids = [...body.children];
-    const opts = kids.filter((n) => n.dataset && n.dataset.opt);
-    if (!opts.length) return;
-    const adv = kids.filter((n) => n.classList.contains("adv"));
-    const main = kids.filter((n) => opts.indexOf(n) < 0 && adv.indexOf(n) < 0);
-    if (!main.length) return;
     const card = (nodes) => {
       const d = document.createElement("div");
       d.className = "subcard";
       nodes.forEach((n) => d.appendChild(n));
       return d;
     };
-    const title = document.createElement("div");
-    title.className = "subtitle";
-    title.textContent = _sx("Options");
-    const first = card(main);
-    const second = card(opts);
-    body.replaceChildren(first, title, second, ...adv);
+    const head = (text) => {
+      const t = document.createElement("div");
+      t.className = "subtitle";
+      t.textContent = text;
+      return t;
+    };
+    const tail = body.querySelector(":scope > .embtail");
+    const extra = [];
+    if (tail) {
+      tail.remove();
+      let label = _sx("Popup"), rows = [];
+      const flush = () => { if (rows.length) extra.push(head(label), card(rows)); rows = []; };
+      [...tail.children].forEach((n) => {
+        if (n.classList.contains("subhead")) { flush(); label = n.textContent; } else rows.push(n);
+      });
+      flush();
+    }
+    const kids = [...body.children];
+    const opts = kids.filter((n) => n.dataset && n.dataset.opt);
+    const adv = kids.filter((n) => n.classList.contains("adv"));
+    const main = kids.filter((n) => opts.indexOf(n) < 0 && adv.indexOf(n) < 0);
+    if (!opts.length || !main.length) {
+      if (extra.length) { body.replaceChildren(card(kids), ...extra); box.classList.add("grouped"); }
+      return;
+    }
+    body.replaceChildren(card(main), head(_sx("Options")), card(opts), ...extra, ...adv);
     box.classList.add("grouped");
   }
 
@@ -16579,6 +17014,13 @@ class HemmaPanel extends HTMLElement {
       .map((t) => ({ id: t.id, label: _sx(t.label), domains: t.domains || [], icon: TILE_ICON[t.id] || null }));
   }
 
+  _embedTileInfo(tile) {
+    const type = tile && tileTypeOf(tile);
+    const bools = ((type && type.fields) || []).filter((f) => f && f.type === "bool" && f.key && !f.advanced && !f.showIf && !f.when)
+      .map((f) => ({ key: f.key, label: _sx(f.label), def: !!f.boolDefault }));
+    return { label: type ? _sx(type.label) : "", bools, largeByDefault: !!(type && type.largeByDefault) };
+  }
+
   _embedNewTile(entity, name, typeId) {
     const dom = String(entity || "").split(".")[0], st = entity && (this._hass.states || {})[entity];
     let id = typeId || AUTO_DOMAIN[dom];
@@ -16610,6 +17052,7 @@ class HemmaPanel extends HTMLElement {
   }
 
   _popRow() {
+    if (this.classList.contains("tileonly")) return;
     if (!this._sel) return;
     this._sel = null;
     this._navDir = -1;
@@ -16657,8 +17100,9 @@ class HemmaPanel extends HTMLElement {
           c.title = v;
           const x = document.createElement("button");
           x.type = "button";
-          x.textContent = "\u00d7";
+          x.innerHTML = '<svg viewBox="0 0 10 10" width="8" height="8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M2 2l6 6M8 2l-6 6"/></svg>';
           x.title = _sx("Remove");
+          x.setAttribute("aria-label", _sx("Remove"));
           x.onclick = () => { list.splice(i, 1); onChange(list.slice()); draw(); };
           c.appendChild(t); c.appendChild(x);
           chips.appendChild(c);
@@ -16668,7 +17112,7 @@ class HemmaPanel extends HTMLElement {
 
       const options = this._entityList(domains, opts && opts.classes)
         .filter((e) => !list.includes(e));
-      const ph = (opts && opts.placeholder)
+      const ph = (opts && opts.placeholder && _sx(opts.placeholder)) || (this._embedDash && _sx("Add"))
         || _sx("add {domains}", { domains: domains.map((d) => d + ".").join(" / ") });
       const combo = this._combo("", options, ph, (v) => {
         if (!v || list.includes(v)) return;
@@ -16906,11 +17350,12 @@ class HemmaPanel extends HTMLElement {
       const below = viewBottom - r.bottom - 12;
       const above = r.top - 12;
       const drop = below >= 180 || below >= above;
-      menu.style.width = this._embedDash ? r.width + "px" : "auto";
+      const box = this._embedDash && (input.closest(".subcard, .card") || input).getBoundingClientRect();
+      menu.style.width = "auto";
       menu.style.minWidth = r.width + "px";
-      menu.style.maxWidth = (this._embedDash ? r.width : Math.max(r.width, Math.min(560, window.innerWidth - 20))) + "px";
+      menu.style.maxWidth = (box ? Math.max(r.width, box.width - 16) : Math.max(r.width, Math.min(560, window.innerWidth - 20))) + "px";
       const w = Math.ceil(menu.getBoundingClientRect().width);
-      menu.style.left = (this._embedDash ? r.left : Math.max(16, Math.min(r.left, window.innerWidth - w - 16))) + "px";
+      menu.style.left = (box ? Math.max(box.left + 8, r.right - w) : Math.max(16, Math.min(r.left, window.innerWidth - w - 16))) + "px";
       menu.style.maxHeight = Math.max(120, Math.min(300, drop ? below : above)) + "px";
       if (drop) { menu.style.top = r.bottom + 6 + "px"; menu.style.bottom = "auto"; }
       else { menu.style.bottom = window.innerHeight - r.top + 6 + "px"; menu.style.top = "auto"; }
@@ -17097,6 +17542,7 @@ class HemmaPanel extends HTMLElement {
             (v) => commit(v), mh);
           const gm = mh && mh._gmenu;
           if (gm && this.classList.contains("is-light") && !gm.classList.contains("hv")) gm.classList.add("hv", "hvday");
+          else if (gm && !this.classList.contains("is-light")) gm.classList.add("dim");
           return;
         }
         if (!isPhone(this)) { open(); return; }
@@ -17320,7 +17766,7 @@ class HemmaPanel extends HTMLElement {
         if (id !== "remove") return;
         const yes = await this._ask({
           title: _sx("Remove this card?"),
-          message: _sx("Hemma does not manage this card, so it cannot put it back. This cannot be undone."),
+          message: _sx("This card isn't managed for you, so it can't be put back. This cannot be undone."),
           confirmLabel: _sx("Remove"), destructive: true,
         });
         if (!yes) return;
@@ -17396,8 +17842,8 @@ class HemmaPanel extends HTMLElement {
     if (!card) return;
     const got = await this._ask({
       title: _sx("Edit card"),
-      message: _sx("The card exactly as Hemma stores it. Hemma does not manage this "
-        + "one, so what you write here is what it draws."),
+      message: _sx("The card exactly as it's stored. It isn't managed for you, "
+        + "so what you write here is what it draws."),
       value: cardToText(card),
       multiline: true,
       wide: true,
@@ -17436,7 +17882,7 @@ class HemmaPanel extends HTMLElement {
     }
     const got = await this._ask({
       title: _sx("Edit card"),
-      message: _sx("The card as Hemma stores it. What you set in Hemma, the size and "
+      message: _sx("The card as it's stored. What you set in the dashboard, the size and "
         + "where it shows, is kept for you and is not written here."),
       value: cardToText(shown),
       multiline: true,
@@ -18831,7 +19277,7 @@ class HemmaPanel extends HTMLElement {
       const wg = document.createElement("img");
       wg.className = "mp-wglyph";
       wg.alt = "";
-      wg.src = file ? "/hemma_assets/weather/" + file + "-fill.svg?v=2" : iconUrl("weather");
+      wg.src = file ? "/hemma_assets/weather/" + file + "-fill.svg?v=3" : iconUrl("weather");
       const wwrap = document.createElement("span");
       wwrap.className = "mp-wx";
       wwrap.appendChild(w);
@@ -19762,7 +20208,7 @@ class HemmaPanel extends HTMLElement {
       w.querySelector(".mc-wt span").textContent = !c0 || ["unknown", "unavailable"].includes(c0) ? ""
         : w0 || c0.replace(/[-_]/g, " ").replace(/^\w/, (x) => x.toUpperCase());
       if (c0) w.appendChild(Object.assign(document.createElement("img"), { className: "mini-wglyph", alt: "",
-        src: WEATHER_SVG[c0] ? "/hemma_assets/weather/" + WEATHER_SVG[c0] + "-fill.svg?v=2" : iconUrl("weather") }));
+        src: WEATHER_SVG[c0] ? "/hemma_assets/weather/" + WEATHER_SVG[c0] + "-fill.svg?v=3" : iconUrl("weather") }));
       page.appendChild(w);
     }
     // Set as the page is built: measured a frame later, every live update drew it in the wrong place first.
@@ -20483,7 +20929,7 @@ class HemmaPanel extends HTMLElement {
     const glyph = (cls) => {
       const file = WEATHER_SVG[cond];
       return Object.assign(document.createElement("img"), { className: cls, alt: "",
-        src: file ? "/hemma_assets/weather/" + file + "-fill.svg?v=2" : iconUrl("weather") });
+        src: file ? "/hemma_assets/weather/" + file + "-fill.svg?v=3" : iconUrl("weather") });
     };
     const tu = V.show_temp_unit === true
       ? String((we && we.attributes.unit_of_measurement) || (wc && wc.attributes.temperature_unit)
@@ -20712,7 +21158,7 @@ class HemmaPanel extends HTMLElement {
       q(".mini-name").before(fw);
     } else if (hv) {
       const file = WEATHER_SVG[cond];
-      q(".mini-name").before(hvDateLine(this._hass, deg, deg == null ? "" : file ? "/hemma_assets/weather/" + file + "-fill.svg?v=2" : iconUrl("weather")));
+      q(".mini-name").before(hvDateLine(this._hass, deg, deg == null ? "" : file ? "/hemma_assets/weather/" + file + "-fill.svg?v=3" : iconUrl("weather")));
     }
 
     // Badges open their category page, as they do on the dashboard.
@@ -21196,7 +21642,7 @@ class HemmaPanel extends HTMLElement {
     const dirty = this._isDirty();
     const ok = await this._ask({
       title: _sx("Leave Hemma?"),
-      message: _sx("Home Assistant's scene editor opens in place of Hemma. Use its back arrow to return here.")
+      message: _sx("Home Assistant's scene editor opens in place of the dashboard. Use its back arrow to return here.")
         + (dirty ? " " + _sx("Your changes are saved first.") : ""),
       confirmLabel: dirty ? _sx("Save and Open") : _sx("Open Editor"),
     });
@@ -21311,7 +21757,7 @@ class HemmaPanel extends HTMLElement {
           try {
             await this._hass.callWS({ type: "hemma/home/remove_status_badge", badge_id: b.id });
             this._status(_sx("Status badge removed"), "ok");
-          } catch (e) { this._status(this._plainError(e, _sx("Hemma couldn't remove the badge.")), "err"); }
+          } catch (e) { this._status(this._plainError(e, _sx("Couldn't remove the badge.")), "err"); }
         });
         row.appendChild(dots);
         body.appendChild(row);
@@ -21617,7 +22063,7 @@ class HemmaPanel extends HTMLElement {
             await H.callWS({ type: "hemma/home/remove_status_badge", badge_id: badge.id });
             this._status(_sx("Status badge removed"), "ok");
             close();
-          } catch (e) { this._status(this._plainError(e, _sx("Hemma couldn't remove the badge.")), "err"); }
+          } catch (e) { this._status(this._plainError(e, _sx("Couldn't remove the badge.")), "err"); }
         } });
       }
     };
@@ -21813,7 +22259,7 @@ class HemmaPanel extends HTMLElement {
           await this._statusEnsureSlot();
         } catch (e) {
           save.disabled = false;
-          this._status(this._plainError(e, _sx("Hemma couldn't save the badge.")), "err");
+          this._status(this._plainError(e, _sx("Couldn't save the badge.")), "err");
         }
       };
       bar.appendChild(save);
@@ -22062,9 +22508,7 @@ class HemmaPanel extends HTMLElement {
     ebl.textContent = _sx("Edit");
     const ebt = document.createElement("span");
     ebt.className = "tick";
-    ebt.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"'
-      + ' stroke-width="3" stroke-linecap="round" stroke-linejoin="round">'
-      + '<path d="m5 13 5 5L19 7"/></svg>';
+    ebt.innerHTML = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16.8217 17.2244'><path fill='currentColor' d='M6.36795 17.2244C6.7864 17.2244 7.11572 17.0422 7.35187 16.6797L16.5731 2.16239C16.7575 1.8785 16.8217 1.65481 16.8217 1.43111C16.8217 0.900714 16.4715 0.540148 15.9307 0.540148C15.5433 0.540148 15.3258 0.670687 15.0917 1.04562L6.32444 15.0114L1.7756 9.05286C1.52909 8.71933 1.29082 8.57844 0.932367 8.57844C0.389508 8.57844 0 8.9576 0 9.49835C0 9.72626 0.097377 9.97488 0.28389 10.2131L5.34665 16.659C5.64913 17.0464 5.94739 17.2244 6.36795 17.2244Z'/></svg>";
     eb.appendChild(ebl);
     eb.appendChild(ebt);
     eb.onclick = () => {
@@ -22190,12 +22634,17 @@ class HemmaPanel extends HTMLElement {
     const tileOn = (tile.variables || {}).enabled !== false;
     const notes = [];
     if (!tileOn) {
-      notes.push(_sx("Off"));
+      notes.push(this._embedDash ? _sx("Hidden") : _sx("Off"));
       box.classList.add("off");
     } else {
       const surf = (tile.variables || {}).surfaces;
-      if (surf === "phone") notes.push(_sx("Phone only"));
-      else if (surf === "desktop") notes.push(_sx("Desktop only"));
+      if (!this._embedDash && surf === "phone") notes.push(_sx("Phone only"));
+      else if (!this._embedDash && surf === "desktop") notes.push(_sx("Desktop only"));
+      const rs = this._state.compact.rooms, cur = rs[this._room];
+      if (this._embedDash && tile.entity && cur && cur === this._phoneHome()) {
+        const from = rs.find((r) => r !== cur && (r.tiles || []).some((x) => x && x.entity === tile.entity));
+        if (from) notes.push(from.name || from.path);
+      }
       if (tileShowWhen(type, tile.variables) === "active") notes.push(_sx("Shown when active"));
     }
     if (notes.length) {
@@ -22203,6 +22652,16 @@ class HemmaPanel extends HTMLElement {
       c.className = "count";
       c.textContent = notes.join(" \u00b7 ");
       head.appendChild(c);
+    }
+    if (this._embedDash) {
+      const eye = document.createElement("button");
+      eye.type = "button";
+      eye.className = "eyebtn";
+      eye.setAttribute("aria-label", tileOn ? _sx("Hide Tile") : _sx("Show Tile"));
+      eye.style.setProperty("--i", 'url("' + (tileOn ? SF_EYE : SF_EYE_OFF) + '")');
+      eye.onpointerdown = (ev) => ev.stopPropagation();
+      eye.onclick = (ev) => { ev.stopPropagation(); this._embedHide(tile, tileOn); };
+      head.insertBefore(eye, head.querySelector(".fold") || null);
     }
     // Same rule as a section row: in the list, a tile is its header.
     box.classList.add("shut");
@@ -22703,7 +23162,7 @@ class HemmaPanel extends HTMLElement {
           ais.forEach((k) => { labels[k] = this._hass.states[k].attributes.friendly_name || k; });
           addRow(_sx("AI for assessments"), this._combo(this._homeData.ai_entity || "", [""].concat(ais), "", (v) => {
             this._hass.callWS({ type: "hemma/home/set_ai_entity", entity_id: v || "" })
-              .catch((e) => this._status(this._plainError(e, _sx("Hemma couldn't save the AI setting.")), "err"));
+              .catch((e) => this._status(this._plainError(e, _sx("Couldn't save the AI setting.")), "err"));
           }, { fixed: true, labels }).wrap);
         }
       }
@@ -22764,6 +23223,13 @@ class HemmaPanel extends HTMLElement {
       advBody.appendChild(r);
     };
     let advGroup = null, advPending = null;
+    const embT = !!this._embedDash;
+    if (embT) {
+      advBody = document.createElement("div");
+      advBody.className = "embtail";
+      advGroup = firstGroup;
+      advPending = /^(Advanced|Other servers)$/.test(type.advancedLabel || firstGroup || "Advanced") ? _sx("Popup") : advLabel;
+    }
     const advGroupHead = (name) => {
       if (!name || name === advGroup) return;
       advGroup = name;
@@ -22773,6 +23239,7 @@ class HemmaPanel extends HTMLElement {
     if (onGroupTemplate && grp.perMember && grp.perMember.length) {
       const members = effectiveMembers();
       grp.perMember.forEach((pm) => {
+        if (embT && (pm.kind === "text" || pm.kind === "icon")) return;
         const raw = (tile.variables || {})[pm.key];
         const map = (raw && typeof raw === "object" && !Array.isArray(raw)) ? raw : {};
         const many = members.length > 1;
@@ -22809,7 +23276,20 @@ class HemmaPanel extends HTMLElement {
       });
     }
 
-    tfields.filter((f) => !f.when || f.when(tile.variables || {})).forEach((f) => {
+    const favR = this._embedDash ? this._phoneHome() : null;
+    if (favR && room !== favR && tile.entity && favR !== room) {
+      const at = () => (favR.tiles || []).findIndex((x) => x && x.entity === tile.entity);
+      const fr = addRow(_sx("Include in Favorites"), this._boolSwitch(at() >= 0, false, (v) => {
+        const i = at();
+        if (v === true && i < 0) { if (!favR.tiles) favR.tiles = []; favR.tiles.push(JSON.parse(JSON.stringify(tile))); }
+        else if (v !== true && i >= 0) favR.tiles.splice(i, 1);
+        this._syncPreview();
+        this._markDirty();
+      }, _sx("Include in Favorites")));
+      if (fr && fr.dataset) fr.dataset.opt = "1";
+    }
+
+    tfields.filter((f) => (!f.when || f.when(tile.variables || {})) && !(embT && (f.key === "size" || (f.advanced && TILE_HIDE.test(f.key))))).forEach((f) => {
       const cur = (tile.variables || {})[f.key];
       let input;
       const put = f.advanced ? advRow : ((label, input) => {
@@ -23137,6 +23617,7 @@ class HemmaPanel extends HTMLElement {
 
     if (entityInDrawer) advRow(entityLabel, entCombo.wrap);
     if (advDet) body.appendChild(advDet);
+    else if (embT && advBody.childNodes.length) body.appendChild(advBody);
     this._groupTileBody(box, body);
 
     box.appendChild(body);

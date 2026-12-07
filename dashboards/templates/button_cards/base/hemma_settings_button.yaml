@@ -196,7 +196,7 @@ hemma_settings_button:
                 const bc = np.querySelector('button-card'), el = (bc && bc.shadowRoot && bc.shadowRoot.querySelector('#np_main')) || np;
                 const q = el.getBoundingClientRect();
                 if (!el.animate || !q.width || q.bottom < mb.top || q.top > mb.bottom || q.right < mb.left || q.left > mb.right) return;
-                yielded.push(el.animate([{ opacity: 1, filter: 'blur(0px)' }, { opacity: 0.3, filter: 'blur(10px)' }], { duration: 320, easing: 'cubic-bezier(0.32, 0.72, 0, 1)', fill: 'forwards' }));
+                yielded.push(window.hemmaGlassDim ? window.hemmaGlassDim(el, 320, 'cubic-bezier(0.32, 0.72, 0, 1)') : { undo: function () {} });
               });
               break;
             }
@@ -211,7 +211,7 @@ hemma_settings_button:
         };
         menu._close = function () {
           lift(false);
-          yielded.splice(0).forEach(function (an) { const done = function () { an.cancel(); }; an.reverse(); an.finished.then(done, done); });
+          yielded.splice(0).forEach(function (g) { g.undo(); });
           window.removeEventListener('keydown', onKey, true);
           document.removeEventListener('pointerdown', onAway, true);
           window.removeEventListener('scroll', menu._close, true);

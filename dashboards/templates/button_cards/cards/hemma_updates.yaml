@@ -15,7 +15,7 @@ hemma_updates:
             return e && e.state === 'off'
               && a.installed_version && a.installed_version === a.latest_version
               && String(a.release_summary || '').toLowerCase().includes('restart');
-          });
+          }) || !!(window.hemmaRestartOwed && window.hemmaRestartOwed().length);
         const n = Number(entity?.state);
         return !(Number.isFinite(n) && n > 0) && !restart;
       ]]]
@@ -36,7 +36,7 @@ hemma_updates:
           return e && e.state === 'off'
             && a.installed_version && a.installed_version === a.latest_version
             && String(a.release_summary || '').toLowerCase().includes('restart');
-        });
+        }) || !!(window.hemmaRestartOwed && window.hemmaRestartOwed().length);
       const n = Number(entity.state);
       if (Number.isFinite(n) && n === 1) return T('updates.one', '1 Update');
       if (Number.isFinite(n) && n > 1) return T('updates.n', '{n} Updates', { n });
@@ -54,7 +54,7 @@ hemma_updates:
               return e && e.state === 'off'
                 && a.installed_version && a.installed_version === a.latest_version
                 && String(a.release_summary || '').toLowerCase().includes('restart');
-            });
+            }) || !!(window.hemmaRestartOwed && window.hemmaRestartOwed().length);
           const n = Number(entity.state);
           return (Number.isFinite(n) && n > 0) || restart;
         ]]]

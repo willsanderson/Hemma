@@ -13,7 +13,7 @@
   };
   var isHemma = function () {
     var h = ha() && ha().hass, s = seg(), pn = h && h.panels && h.panels[s];
-    if (s === 'hemma-studio' || s === 'hemma-native') return true;
+    if (s === 'hemma' || s === 'hemma-studio' || s === 'hemma-native') return true;
     if (!pn || pn.component_name !== 'lovelace') return false;
     var c = config();
     try { var lp = ha().shadowRoot.querySelector('home-assistant-main').shadowRoot.querySelector('ha-panel-lovelace'); if (!lp || !lp.panel || lp.panel.url_path !== s) c = null; } catch (e) { c = null; }
@@ -132,7 +132,7 @@
     var t = (h.themes.themes || {}).Hemma, dark = isDark(h), mine = isHemma(), own = userTheme(h) === 'Hemma';
     dedupe();
     if (mine && seg() !== 'hemma-studio' && seg() !== 'hemma-native') { var now = Date.now(); clearTimeout(keepT); if (now - keptAt > 3000) { keptAt = now; remember(); } else keepT = setTimeout(function () { keptAt = Date.now(); if (isHemma()) remember(); }, 3000); }
-    else if (own) recall();
+    else if (own && seg() !== 'hemma-native') recall();
     quiet(!mine && !own);
     var want = t && mine && !own ? userTheme(h) + '|' + dark : '';
     if (want === applied) return;
@@ -151,8 +151,17 @@
   var soon = function () { apply(); [60, 400, 1500].forEach(function (ms) { setTimeout(apply, ms); }); };
   window.addEventListener('location-changed', soon);
   window.addEventListener('popstate', soon);
-  new MutationObserver(apply).observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
-  new MutationObserver(apply).observe(document.head, { childList: true });
+  // Another script fighting over the same classes or styles must never lock the page in a mutation loop.
+  var storm = { t: 0, n: 0, off: 0 };
+  var watch = function () {
+    if (Date.now() < storm.off) return;
+    var now = Date.now();
+    if (now - storm.t > 1000) { storm.t = now; storm.n = 0; }
+    if (++storm.n > 60) { storm.off = now + 2000; setTimeout(apply, 2050); return; }
+    apply();
+  };
+  new MutationObserver(watch).observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
+  new MutationObserver(watch).observe(document.head, { childList: true });
   try { window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', apply); } catch (e) {}
   window.hemmaTheme = { apply: apply, active: function () { return applied; } };
   soon();

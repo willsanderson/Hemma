@@ -61,9 +61,8 @@ views:
         name: Home
         variables:
           # Image Configuration
-          # Demo images are included in www/hemma/rooms/ — replace with your own photos when ready.
-          # Place your images at: /config/www/hemma/rooms/home.jpg (light mode)
-          #                       /config/www/hemma/rooms/home-night.jpg (dark mode)
+          # Upload your own photos in Hemma Studio, or place them at
+          # /config/hemma/rooms/home.jpg (light) and home-night.jpg (dark).
           image: home-demo
           # Define all room images here once and reuse them across rooms via the YAML anchor.
           # This preloads backgrounds so room transitions are instant.

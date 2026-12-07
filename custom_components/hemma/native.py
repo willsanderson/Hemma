@@ -1,4 +1,4 @@
-"""Hemma's native dashboard (spike): a full-screen panel that draws its own tiles and saves its layout here, with versions."""
+"""Hemma's dashboard: a full-screen panel that draws its own tiles and saves its layout here, with versions."""
 
 from __future__ import annotations
 
@@ -14,9 +14,8 @@ from homeassistant.helpers.storage import Store
 
 from .const import DOMAIN, URL_BASE
 
-NATIVE_URL = "hemma-native"
-# The preview's sidebar entry shows only where this file exists, so a tester can reach it from the iOS app.
-PREVIEW_FLAG = "hemma/native_preview"
+NATIVE_URL = "hemma"
+OLD_URL = "hemma-native"
 STORE_KEY = f"{DOMAIN}.native"
 KEEP = 30
 HISTORY_KEY = f"{DOMAIN}.native_history"
@@ -135,7 +134,6 @@ async def _load(hass: HomeAssistant) -> dict:
 
 
 @websocket_api.websocket_command({vol.Required("type"): "hemma/native/get"})
-@websocket_api.require_admin
 @websocket_api.async_response
 async def _ws_get(hass: HomeAssistant, connection, msg: dict) -> None:
     data = await _load(hass)
@@ -150,9 +148,21 @@ async def _ws_save(hass: HomeAssistant, connection, msg: dict) -> None:
     versions = list(data.get("versions") or [])
     if data.get("layout") is not None:
         versions.append({"at": int(time.time()), "note": data.get("note") or "", "layout": data["layout"]})
-    data = {"layout": msg["layout"], "note": msg.get("note") or "", "versions": versions[-KEEP:]}
+    data = {"layout": msg["layout"], "note": msg.get("note") or "", "versions": versions[-KEEP:], "dash": data.get("dash")}
     await _store(hass).async_save(data)
     connection.send_result(msg["id"], {"versions": len(data["versions"])})
+
+
+@websocket_api.websocket_command({vol.Required("type"): "hemma/native/dash", vol.Required("dash"): dict})
+@websocket_api.require_admin
+@websocket_api.async_response
+async def _ws_dash(hass: HomeAssistant, connection, msg: dict) -> None:
+    data = await _load(hass)
+    dash = {k: msg["dash"].get(k) for k in ("desktop", "mobile", "migrated") if msg["dash"].get(k) is not None}
+    data["dash"] = dash
+    await _store(hass).async_save(data)
+    _register(hass, hass.data.get(f"{DOMAIN}_native_stamp") or 0, dash)
+    connection.send_result(msg["id"], {"dash": dash})
 
 
 @websocket_api.websocket_command({vol.Required("type"): "hemma/native/versions"})
@@ -176,14 +186,14 @@ async def _ws_restore(hass: HomeAssistant, connection, msg: dict) -> None:
     pick = versions[msg["index"]]
     if data.get("layout") is not None:
         versions.append({"at": int(time.time()), "note": "Before restore", "layout": data["layout"]})
-    data = {"layout": pick["layout"], "note": "Restored", "versions": versions[-KEEP:]}
+    data = {"layout": pick["layout"], "note": "Restored", "versions": versions[-KEEP:], "dash": data.get("dash")}
     await _store(hass).async_save(data)
     connection.send_result(msg["id"], {"layout": data["layout"]})
 
 
 async def async_setup_native(hass: HomeAssistant, panel_dir: str) -> None:
     if not hass.data.get(f"{DOMAIN}_native_ws"):
-        for cmd in (_ws_get, _ws_save, _ws_versions, _ws_restore, _ws_hlist, _ws_hget, _ws_hadd, _ws_hupdate):
+        for cmd in (_ws_get, _ws_save, _ws_dash, _ws_versions, _ws_restore, _ws_hlist, _ws_hget, _ws_hadd, _ws_hupdate):
             websocket_api.async_register_command(hass, cmd)
         hass.data[f"{DOMAIN}_native_ws"] = True
 
@@ -194,28 +204,36 @@ async def async_setup_native(hass: HomeAssistant, panel_dir: str) -> None:
             return 0
 
     stamp = await hass.async_add_executor_job(_stamp)
-    listed = await hass.async_add_executor_job(os.path.isfile, hass.config.path(PREVIEW_FLAG))
     if not stamp:
         return
-    async_remove_panel(hass, NATIVE_URL, warn_if_unknown=False)
-    async_register_built_in_panel(
-        hass=hass,
-        component_name="custom",
-        frontend_url_path=NATIVE_URL,
-        sidebar_title="Hemma Preview" if listed else None,
-        sidebar_icon="mdi:home-variant" if listed else None,
-        require_admin=True,
-        config={
-            "_panel_custom": {
-                "name": "hemma-native-panel",
-                "embed_iframe": False,
-                "trust_external": False,
-                "module_url": f"{URL_BASE}/hemma-native.js?v={stamp}",
-            }
-        },
-    )
+    hass.data[f"{DOMAIN}_native_stamp"] = stamp
+    _register(hass, stamp, (await _load(hass)).get("dash") or {})
+
+
+def _register(hass: HomeAssistant, stamp: int, dash: dict) -> None:
+    module = f"{URL_BASE}/hemma-native.js?v={stamp}"
+    for url, shown in ((NATIVE_URL, True), (OLD_URL, False)):
+        async_remove_panel(hass, url, warn_if_unknown=False)
+        async_register_built_in_panel(
+            hass=hass,
+            component_name="custom",
+            frontend_url_path=url,
+            sidebar_title="Home" if shown else None,
+            sidebar_icon="mdi:home" if shown else None,
+            require_admin=False,
+            config={
+                "_panel_custom": {
+                    "name": "hemma-native-panel",
+                    "embed_iframe": False,
+                    "trust_external": False,
+                    "module_url": module,
+                },
+                "hemma": {"dash": dash.get("desktop"), "mobile": dash.get("mobile"), "migrated": bool(dash.get("migrated"))},
+            },
+        )
 
 
 @callback
 def async_unload_native(hass: HomeAssistant) -> None:
     async_remove_panel(hass, NATIVE_URL, warn_if_unknown=False)
+    async_remove_panel(hass, OLD_URL, warn_if_unknown=False)
