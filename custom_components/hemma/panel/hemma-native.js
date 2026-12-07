@@ -1634,6 +1634,77 @@ const CSS = `
   .tsw.on::after { left: 23px; }
 `;
 
+const WL_CSS = `
+.wl{position:fixed;inset:0;z-index:2147483000;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.wl-scrim{position:absolute;inset:0;background:rgba(10,8,10,0);transition:background-color .4s ease}
+.wl.in .wl-scrim{background:rgba(10,8,10,.5)}
+.wl-sh{position:absolute;left:50%;top:50%;width:min(560px,calc(100vw - 40px));max-height:calc(100dvh - 40px);transform:translate(-50%,-50%) scale(.94);opacity:0;transition:transform .5s cubic-bezier(.32,.72,0,1),opacity .3s ease;border-radius:34px;overflow:hidden;background:#fafafc;color:#111;box-shadow:0 24px 70px rgba(0,0,0,.35);display:flex;flex-direction:column}
+.wl.in .wl-sh{transform:translate(-50%,-50%);opacity:1}
+.wl.ph .wl-sh{left:0;right:0;bottom:0;top:max(54px,calc(env(safe-area-inset-top,0px) + 12px));width:auto;max-height:none;border-radius:30px 30px 0 0;transform:translateY(105%);opacity:1}
+.wl.ph.in .wl-sh{transform:none}
+.wl-vp{overflow:hidden;flex:1;min-height:0;touch-action:pan-y}
+.wl-tr{display:flex;height:100%;transition:transform .5s cubic-bezier(.32,.72,0,1)}
+.wl-pg{flex:0 0 100%;display:flex;flex-direction:column;min-width:0}
+.wl-art{height:min(280px,34vh);flex:none;background:linear-gradient(160deg,#a58c96,#6d5560);display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+.wl.ph .wl-art{height:min(330px,40vh)}
+.wl-tx{padding:30px 44px 0;display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center}
+.wl.ph .wl-tx{padding:28px 28px 0}
+.wl-tx h2{margin:0;font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.02em;color:#111}
+.wl.ph .wl-tx h2{font-size:28px}
+.wl-tx p{margin:0;max-width:440px;font-size:16px;line-height:1.45;color:#55585f}
+.wl-ft{padding:18px 44px 30px;display:flex;flex-direction:column;align-items:center;gap:20px;flex:none}
+.wl.ph .wl-ft{padding:12px 28px calc(env(safe-area-inset-bottom,0px) + 18px);gap:24px}
+.wl-dots{display:flex;gap:8px}
+.wl-dot{width:8px;height:8px;border-radius:50%;background:#c9cbd1;transition:background-color .3s}
+.wl-dot.on{background:#111}
+.wl-bt{display:flex;gap:12px;width:100%}
+.wl.ph .wl-bt{flex-direction:column-reverse;gap:12px}
+.wl-bt button{flex:1;height:50px;border:0;border-radius:16px;font:600 17px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;cursor:pointer}
+.wl-skip{background:#e6e7eb;color:#111}
+.wl.ph .wl-skip{flex:none;background:none;color:#55585f;font-weight:500;height:44px}
+.wl-next{background:#00a7b3;color:#fff}
+.wl.ph .wl-next{flex:none;height:52px}
+.wl-bt button:focus-visible{outline:3px solid #0a84ff;outline-offset:2px}
+.wl.last .wl-skip{display:none}
+.wl.last:not(.ph) .wl-bt{justify-content:center}
+.wl.last:not(.ph) .wl-next{flex:0 0 calc(50% - 6px)}
+.wl.ph.last .wl-ft{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 74px)}
+.wl-g{border-radius:20px;background:rgba(40,28,34,.55);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);padding:16px;box-sizing:border-box;display:flex;flex-direction:column;gap:10px;width:300px}
+.wl.ph .wl-g{width:280px}
+.wl-mt{border-radius:14px;background:rgba(60,44,52,.8);display:flex;align-items:center;gap:8px;padding:0 10px;box-sizing:border-box;height:46px;position:relative}
+.wl-mt.on{background:rgba(255,255,255,.95)}
+.wl-mi{width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.18);flex:none}
+.wl-mt.on .wl-mi{background:#ffcc00}
+.wl-ln{height:7px;border-radius:4px;background:rgba(255,255,255,.35)}
+.wl-mt.on .wl-ln{background:rgba(0,0,0,.2)}
+.wl-h{font-size:17px;font-weight:700;color:#fff}
+.wl-s{font-size:12px;font-weight:600;color:rgba(255,255,255,.8)}
+@keyframes wlRise{0%,6%{opacity:0;transform:translateY(14px)}18%,88%{opacity:1;transform:none}100%{opacity:0}}
+.wl-r1,.wl-r2,.wl-r3,.wl-r4{animation:wlRise 6s ease-out infinite both}.wl-r2{animation-delay:.25s}.wl-r3{animation-delay:.5s}.wl-r4{animation-delay:.75s}
+@keyframes wlRipple{0%,8%{transform:scale(.6);opacity:0}12%{opacity:.9}30%,100%{transform:scale(2.2);opacity:0}}
+@keyframes wlIcon{0%,14%{background:rgba(120,110,115,.5)}18%,100%{background:#ffcc00}}
+@keyframes wlLift{0%,46%{transform:none;box-shadow:0 6px 16px rgba(0,0,0,.18)}54%,90%{transform:scale(1.06);box-shadow:0 18px 40px rgba(0,0,0,.3)}100%{transform:none}}
+@keyframes wlMenu{0%,52%{opacity:0;transform:translateY(-6px) scale(.92)}58%,90%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes wlPress{0%,40%{opacity:0;transform:scale(.4)}44%{opacity:.8;transform:scale(1)}54%,100%{opacity:0;transform:scale(1.6)}}
+@keyframes wlWob{0%,100%{transform:rotate(-1.2deg)}50%{transform:rotate(1.2deg)}}
+@keyframes wlSwapA{0%,25%{transform:none}40%,75%{transform:translateX(calc(100% + 10px))}90%,100%{transform:none}}
+@keyframes wlSwapB{0%,25%{transform:none}40%,75%{transform:translateX(calc(-100% - 10px))}90%,100%{transform:none}}
+@keyframes wlGrow{0%,45%{height:46px}55%,80%{height:102px}92%,100%{height:46px}}
+@keyframes wlTint{0%,21%{background:#7d9aa0}25%,46%{background:#b48a95}50%,71%{background:#b8a37f}75%,96%{background:#3f9ea3}100%{background:#7d9aa0}}
+@keyframes wlRing{0%,21%{transform:translateX(0)}25%,46%{transform:translateX(34px)}50%,71%{transform:translateX(68px)}75%,96%{transform:translateX(102px)}100%{transform:translateX(0)}}
+@keyframes wlCheck{0%,22%{opacity:0;transform:scale(.5)}28%,90%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes wlFlow{0%,15%{transform:translateX(-30px);opacity:0}30%,85%{transform:none;opacity:1}100%{opacity:0}}
+@keyframes wlOld{0%,15%{opacity:1}30%,100%{opacity:.35}}
+.wl-wob{animation:wlWob .32s ease-in-out infinite}
+.wl-tile{display:flex;align-items:center;gap:14px;width:250px;box-sizing:border-box;padding:14px 16px;border-radius:20px;background:#fff;position:relative;animation:wlLift 5s ease-in-out infinite}
+.wl-menu{animation:wlMenu 5s ease-out infinite;width:210px;border-radius:16px;background:rgba(250,250,252,.97);box-shadow:0 12px 30px rgba(0,0,0,.25);overflow:hidden;font-size:15px;font-weight:500;color:#111;text-align:left}
+.wl-menu div{padding:11px 16px;border-bottom:1px solid #e3e4e8}.wl-menu div:last-child{border:0;color:#d23b33}
+.wl-dev{border:4px solid #1c1c1e;animation:wlTint 10s infinite;box-sizing:border-box}
+.wl-ck{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:#fff}
+.wl-ck i{width:20px;height:20px;border-radius:50%;background:#30d158;display:flex;align-items:center;justify-content:center;animation:wlCheck 6s infinite both}
+@media (prefers-reduced-motion: reduce){.wl *{animation:none!important;transition:none!important}}
+`;
+
 class HemmaNativePanel extends HTMLElement {
   constructor() {
     super();
@@ -1979,7 +2050,99 @@ class HemmaNativePanel extends HTMLElement {
     this._room = at >= 0 ? at : 0;
     this._page = want === "home" ? "home" : want === "scenes" ? "scenes" : want.indexOf("c-") === 0 && CATS.some(([k]) => k === want.slice(2)) ? want.slice(2) : at >= 0 || want ? "room" : "home";
     this._render();
+    setTimeout(() => { if (this.isConnected) this._welcome().catch(() => {}); }, 900);
     setTimeout(() => (window.requestIdleCallback || ((f) => setTimeout(f, 0)))(() => { if (this.isConnected) this._edStudio().catch(() => {}); }), 3000);
+  }
+
+  async _welcome() {
+    if (PV || this._wlOn || this._root.querySelector(".wl")) return;
+    const H = this._hass, KEY = "hemma_welcome", force = /[?&]hemma_welcome=1(&|$)/.test(location.search);
+    if (!force) {
+      try { const r = await H.callWS({ type: "frontend/get_user_data", key: KEY }); if (r && r.value && r.value.seen) return; } catch (e) { return; }
+    }
+    if (!this.isConnected || this._root.querySelector(".wl")) return;
+    this._wlOn = true;
+    let old = "";
+    if (H.user && H.user.is_admin && !window.__hemmaFresh) {
+      try {
+        const d = this._dash || (await this._dashGet()), sfx = T("native.old_dash", "{name} (Old)", { name: "" }).trim();
+        const x = ((await H.callWS({ type: "lovelace/dashboards/list" })) || []).find((y) => y.url_path === d.desktop);
+        if (x && sfx && String(x.title || "").endsWith(sfx)) old = x.title;
+      } catch (e) {}
+    }
+    const ph = this._host.classList.contains("ph"), tab = ph && ![false, "false"].includes((this._dashV || {}).phone_tab_bar);
+    const tx = (k, en) => esc(T(k, en)), mt = (on, w, c) => `<div class="wl-mt${on ? " on" : ""}"><div class="wl-mi"${c ? ` style="background:${c}"` : ""}></div><div class="wl-ln" style="width:${w}px"></div></div>`;
+    const ok = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17 19 7"/></svg>';
+    const ed = (on) => `<div class="wl-wob">${mt(on, 40)}</div>`;
+    const pages = [
+      { t: T("native.wl_home_t", "A new Home"),
+        b: tab ? T("native.wl_home_bp", "Hemma is now its own app. Home brings Favorites, Cameras and Now Playing together, with Rooms and Devices in the tab bar.") : T("native.wl_home_b", "Hemma is now its own app in Home Assistant. Home brings Favorites, Cameras and Now Playing together, in Focus or Overview."),
+        a: `<div style="display:flex;flex-direction:column;align-items:center;gap:12px"><div class="wl-g"><div class="wl-r1 wl-h">${tx("greeting.morning", "Good morning")}</div><div class="wl-r2" style="display:flex;gap:8px"><div style="flex:1;height:54px;border-radius:14px;background:rgba(255,255,255,.14);display:flex;align-items:center;gap:8px;padding:0 8px"><div style="width:38px;height:38px;border-radius:9px;background:linear-gradient(135deg,#ff2d8a,#a12cff);flex:none"></div><div style="display:flex;flex-direction:column;gap:5px;flex:1"><div class="wl-ln" style="width:70%"></div><div class="wl-ln" style="width:45%"></div></div></div><div style="width:96px;height:54px;border-radius:14px;background:linear-gradient(160deg,#c9d2d8,#5f6b75)"></div></div><div class="wl-r3 wl-s">${tx("nav.favorites", "Favorites")}</div><div class="wl-r4" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">${mt(true, 50)}${mt(false, 44)}${mt(false, 56)}${mt(true, 40, "#00c3d0")}</div></div>${tab ? `<div class="wl-r4" style="display:flex;gap:26px;padding:10px 22px;border-radius:999px;background:rgba(40,28,34,.6);color:#fff;font-size:12px;font-weight:600"><span style="color:#7fe3ea">${tx("nav.home", "Home")}</span><span>${tx("nav.rooms", "Rooms")}</span><span>${tx("native.devices", "Devices")}</span></div>` : ""}</div>` },
+      { t: T("native.wl_tap_t", "Tap, then hold"),
+        b: ph ? T("native.wl_tap_bp", "Tap a tile's icon to turn it on or off. Tap the tile for its controls. Press and hold to edit it or add it to Home.") : T("native.wl_tap_b", "Tap a tile's icon to turn it on or off. Tap anywhere else on the tile for its controls. Press and hold to edit the tile or add it to Home."),
+        a: `<div style="display:flex;flex-direction:column;align-items:center;gap:14px"><div class="wl-tile"><div style="position:relative;width:46px;height:46px;flex:none"><div style="position:absolute;inset:0;border-radius:50%;animation:wlIcon 5s infinite both;background:#ffcc00"></div><div style="position:absolute;inset:0;border-radius:50%;border:3px solid #00a7b3;animation:wlRipple 5s infinite both;opacity:0"></div></div><div style="text-align:left"><div style="font-size:17px;font-weight:600;color:#111">${tx("filter.lights", "Lights")}</div><div style="font-size:15px;color:#666">${tx("native.wl_lights_on", "8 On")}</div></div><div style="position:absolute;right:30px;top:50%;width:40px;height:40px;margin-top:-20px;border-radius:50%;background:rgba(0,0,0,.18);animation:wlPress 5s infinite both;opacity:0"></div></div><div class="wl-menu"><div>${tx("native.edit_tile", "Edit Tile")}</div><div>${tx("native.add_home_view", "Add to Home View")}</div><div>${tx("native.remove", "Remove")}</div></div></div>` },
+      { t: T("native.wl_edit_t", "Edit right on Home"),
+        b: ph ? T("native.wl_edit_bp", "Open ••• and choose Edit View. Drag tiles to move them, tap the corner arrow to resize, then tap Done.") : T("native.wl_edit_b", "Open ••• and choose Edit View. Drag tiles to move them, tap the corner arrow to make one bigger or smaller, then tap Done."),
+        a: `<div style="width:290px;display:flex;flex-direction:column;gap:12px"><div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:15px;font-weight:700;color:#fff">${tx("native.wl_room", "Living Room")}</div><div style="padding:6px 14px;border-radius:999px;background:#fff;font-size:13px;font-weight:600;color:#111">${tx("native.done", "Done")}</div></div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start"><div style="animation:wlSwapA 6s ease-in-out infinite">${ed(true)}</div><div style="animation:wlSwapB 6s ease-in-out infinite">${ed(false)}</div>${ed(false)}<div class="wl-wob"><div style="animation:wlGrow 6s ease-in-out infinite;height:46px;border-radius:14px;background:rgba(255,255,255,.95);position:relative;overflow:hidden"><div style="position:absolute;left:10px;top:10px;width:26px;height:26px;border-radius:50%;background:#00c3d0"></div><div class="wl-ln" style="position:absolute;left:44px;top:20px;width:40px;background:rgba(0,0,0,.2)"></div><div style="position:absolute;right:6px;bottom:6px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></div></div></div></div></div>` },
+      { t: T("native.wl_set_t", "Make it yours"),
+        b: ph ? T("native.wl_set_bp", "Dashboard Settings in the ••• menu changes style, colors and background, with a live preview. Every save keeps a version.") : T("native.wl_set_b", "Dashboard Settings in the ••• menu changes the style, colors and background, with a live preview of desktop, tablet and phone. Every save keeps a version you can go back to."),
+        a: `<div style="display:flex;flex-direction:column;align-items:center;gap:18px"><div style="display:flex;align-items:flex-end;gap:12px"><div class="wl-dev" style="width:150px;height:96px;border-radius:8px"></div><div class="wl-dev" style="width:92px;height:68px;border-radius:9px"></div><div class="wl-dev" style="width:36px;height:70px;border-radius:9px"></div></div><div style="position:relative;display:flex;gap:10px;padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.95)"><div style="width:24px;height:24px;border-radius:50%;background:#7d9aa0"></div><div style="width:24px;height:24px;border-radius:50%;background:#b48a95"></div><div style="width:24px;height:24px;border-radius:50%;background:#b8a37f"></div><div style="width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,#6db3ad,#12919e)"></div><div style="position:absolute;left:10px;top:6px;width:28px;height:28px;border-radius:50%;border:2px solid #111;box-sizing:border-box;animation:wlRing 10s infinite"></div></div><div style="font-size:13px;font-weight:600;color:rgba(255,255,255,.9)">${tx("native.dash_settings", "Dashboard Settings")}</div></div>` },
+    ];
+    if (old) pages.push({ t: T("native.wl_old_t", "Right where you left it"),
+      b: T("native.wl_old_b", "Your rooms, tiles, photos and style moved over.") + " " + (ph ? T("native.wl_old_kept_p", "The old dashboard is kept as {name}, and its links open the new Home.", { name: old }) : T("native.wl_old_kept", "Your old dashboard is kept as {name}, hidden from the sidebar, and its links open the new Home.", { name: old })),
+      a: `<div style="display:flex;align-items:center;gap:18px"><div style="animation:wlOld 6s infinite both;width:124px;padding:10px;box-sizing:border-box;border-radius:12px;background:rgba(30,22,27,.6);display:flex;flex-direction:column;gap:6px;text-align:left"><div style="font-size:11px;font-weight:600;color:rgba(255,255,255,.85)">${tx("native.wl_your_dash", "Your Dashboard")}</div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px"><div style="height:22px;border-radius:5px;background:rgba(255,255,255,.25)"></div><div style="height:22px;border-radius:5px;background:rgba(255,255,255,.25)"></div><div style="height:22px;border-radius:5px;background:rgba(255,255,255,.25)"></div><div style="height:22px;border-radius:5px;background:rgba(255,255,255,.25)"></div></div></div><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-5-5 5 5-5 5"/></svg><div style="animation:wlFlow 6s ease-out infinite both;display:flex;flex-direction:column;gap:9px">${[["native.wl_c_rooms", "Rooms"], ["native.wl_c_tiles", "Tiles"], ["native.wl_c_photos", "Photos"], ["native.wl_c_style", "Style"]].map(([k, en], i) => `<div class="wl-ck"><i style="animation-delay:${i * 0.45}s">${ok}</i>${tx(k, en)}</div>`).join("")}</div></div>` });
+    const n = pages.length, w = document.createElement("div");
+    w.className = "wl" + (ph ? " ph" : "");
+    w.setAttribute("role", "dialog");
+    w.setAttribute("aria-modal", "true");
+    w.setAttribute("aria-label", T("native.wl_label", "What's New in Hemma"));
+    w.innerHTML = `<style>${WL_CSS}</style><div class="wl-scrim"></div><div class="wl-sh"><div class="wl-vp"><div class="wl-tr">${pages.map((p, i) => `<section class="wl-pg" aria-hidden="${i ? "true" : "false"}"><div class="wl-art" aria-hidden="true">${p.a}</div><div class="wl-tx"><h2>${esc(p.t)}</h2><p>${esc(p.b)}</p></div></section>`).join("")}</div></div><div class="wl-ft"><div class="wl-dots" aria-hidden="true">${pages.map((p, i) => `<div class="wl-dot${i ? "" : " on"}"></div>`).join("")}</div><div class="wl-bt"><button type="button" class="wl-skip">${tx("native.wl_skip", "Skip")}</button><button type="button" class="wl-next">${tx("native.wl_next", "Next")}</button></div></div></div>`;
+    this._root.appendChild(w);
+    const tr = w.querySelector(".wl-tr"), vp = w.querySelector(".wl-vp"), next = w.querySelector(".wl-next");
+    let k = 0, done = false;
+    const go = (i) => {
+      k = Math.max(0, Math.min(n - 1, i));
+      tr.style.transform = `translateX(${-100 * k}%)`;
+      w.querySelectorAll(".wl-dot").forEach((d, j) => d.classList.toggle("on", j === k));
+      w.querySelectorAll(".wl-pg").forEach((s, j) => { const on = j === k, was = s.getAttribute("aria-hidden") === "false"; s.setAttribute("aria-hidden", on ? "false" : "true"); if (on && !was) { const a = s.querySelector(".wl-art"); if (a) a.innerHTML = a.innerHTML; } });
+      w.classList.toggle("last", k === n - 1);
+      next.textContent = k === n - 1 ? T("native.wl_start", "Get Started") : T("native.wl_next", "Next");
+    };
+    const close = () => {
+      if (done) return;
+      done = true;
+      window.removeEventListener("keydown", key, true);
+      if (!force) H.callWS({ type: "frontend/set_user_data", key: KEY, value: { seen: "2.6.0", at: new Date().toISOString() } }).catch(() => {});
+      w.classList.remove("in");
+      setTimeout(() => { w.remove(); this._wlOn = false; }, 520);
+    };
+    const key = (e) => {
+      if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); }
+      else if (e.key === "ArrowRight") { e.preventDefault(); e.stopPropagation(); go(k + 1); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); e.stopPropagation(); go(k - 1); }
+    };
+    window.addEventListener("keydown", key, true);
+    next.addEventListener("click", () => (k === n - 1 ? close() : go(k + 1)));
+    w.querySelector(".wl-skip").addEventListener("click", close);
+    let x0 = null, id = null;
+    vp.addEventListener("pointerdown", (e) => { x0 = e.clientX; id = e.pointerId; tr.style.transition = "none"; try { vp.setPointerCapture(id); } catch (x) {} });
+    vp.addEventListener("pointermove", (e) => {
+      if (x0 === null || e.pointerId !== id) return;
+      let dx = e.clientX - x0;
+      if ((k === 0 && dx > 0) || (k === n - 1 && dx < 0)) dx /= 3;
+      tr.style.transform = `translateX(calc(${-100 * k}% + ${dx}px))`;
+    });
+    const up = (e) => {
+      if (x0 === null || e.pointerId !== id) return;
+      const dx = e.clientX - x0;
+      x0 = null;
+      tr.style.transition = "";
+      go(dx < -50 ? k + 1 : dx > 50 ? k - 1 : k);
+    };
+    vp.addEventListener("pointerup", up);
+    vp.addEventListener("pointercancel", up);
+    go(0);
+    requestAnimationFrame(() => requestAnimationFrame(() => { w.classList.add("in"); try { next.focus({ preventScroll: true }); } catch (e) {} }));
   }
 
   async _firstRun() {
@@ -6321,9 +6484,9 @@ class HemmaNativePanel extends HTMLElement {
     const V = this._dashV || {}, raw = String(V.sidebar_icon_color || ""), legacy = raw.indexOf("hv-album-accent") >= 0;
     const bgAcc = raw.indexOf("from var(--hv-bg)") >= 0, mini = this._host.classList.contains("mini");
     const lt0 = this._host.classList.contains("lt"), gbd = !mini && this._host.classList.contains("gbd");
-    const base = legacy ? "" : bgAcc ? (mini ? (lt0 ? "oklch(from var(--hv-bg) 0.5 max(calc(c * 2.4), 0.1) h)" : "oklch(from var(--hv-bg) 0.9 min(max(calc(c * 2), 0.08), 0.14) h)") : gbd ? (lt0 ? "oklch(from var(--gbc) 0.5 max(calc(c * 2.4), 0.1) h)" : "oklch(from var(--gbc) 0.82 min(max(calc(c * 2.4), 0.09), 0.15) h)") : "") : raw, art = V.hemma_accent_artwork === true || (legacy && V.hemma_accent_artwork !== false), glass = this._isGlass();
+    const base = legacy ? "" : bgAcc ? (mini ? (lt0 ? "oklch(from var(--hv-bg) 0.5 max(calc(c * 2.4), 0.1) h)" : "oklch(from var(--hv-bg) 0.9 min(max(calc(c * 2), 0.08), 0.14) h)") : gbd ? (lt0 ? "oklch(from var(--gbc) 0.5 max(calc(c * 2.4), 0.1) h)" : "oklch(from var(--gbc) 0.82 min(max(calc(c * 2.4), 0.09), 0.15) h)") : "") : raw, art = (V.hemma_accent_artwork === true || (legacy && V.hemma_accent_artwork !== false)) && !(bgAcc && gbd && V.hemma_hv_color === "album"), glass = this._isGlass();
     if (art && glass) this._accArt(); else this._accArtStop();
-    const lit = this._host.classList.contains("lt") ? "0.45 max(calc(c * 2.2), 0.08)" : "0.8 max(calc(c * 1.8), 0.08)";
+    const lit = this._host.classList.contains("lt") ? "0.45 min(max(calc(c * 2.2), 0.08), 0.14)" : "0.8 min(max(calc(c * 1.8), 0.08), 0.14)";
     const t = (!art ? base : glass ? (this._accRGB ? `oklch(from rgb(${this._accRGB}) ${lit} h)` : base) : `var(--hv-album-accent, ${base || "var(--hemma-color-orange, #FF9230)"})`) || "var(--hemma-color-orange, #FF9230)";
     this._host.style.setProperty("--acc0", base || "var(--hemma-color-orange, #FF9230)");
     if (t === this._accT) return;

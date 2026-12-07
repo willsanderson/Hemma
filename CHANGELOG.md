@@ -20,7 +20,8 @@ Hemma gets a new home. The dashboard is rebuilt from the ground up as a full-scr
 ### Moving to the new dashboard
 
 - The new dashboard lives at `/hemma` and appears in the sidebar as **Home**.
-- Your existing Hemma dashboards are kept, renamed **Home (Old)** and **Home Mobile (Old)**, and hidden from the sidebar. Nothing is deleted.
+- Your existing Hemma dashboards are kept, renamed with (Old) on the end, like **Home (Old)** and **Home Mobile (Old)**, and hidden from the sidebar. Nothing is deleted.
+- **A short tour** opens the first time each person opens Home: the new Home, tapping and holding tiles, editing right on Home, Dashboard Settings and, after an update, where your old dashboard went. It shows once per person, whichever device they use first.
 - Links to your old dashboards (bookmarks, wall tablets, the iOS app's default dashboard) now open the new one. To look at an old dashboard anyway, add `?old` to its address.
 - Everyone in your household can open the dashboard. Editing it and changing its settings stays with admins.
 - Dashboards you wrote yourself in `configuration.yaml` are left alone.
@@ -65,6 +66,7 @@ Hemma gets a new home. The dashboard is rebuilt from the ground up as a full-scr
 - Chart readouts are solid and easy to read, and the Day, Week and Month controls glide without overshooting.
 - Glass with a gradient or color backdrop slides between rooms as smoothly as Minimal.
 - **Match Background** accent now works with Glass too, when the backdrop is a gradient or a color. The sidebar and navigation bar take their color from the background.
+- With Match Background and the background's Match Artwork both on, the sidebar follows the background's soft artwork color instead of the raw artwork, and artwork accents stay soft even with bright cover art.
 - **Temperature steps.** A thermostat tile can step in whole or half degrees, whatever the thermostat itself reports. Set it on the tile in Dashboard Settings.
 
 ### Cameras
@@ -91,7 +93,7 @@ Hemma gets a new home. The dashboard is rebuilt from the ground up as a full-scr
 
 - **Gradients.** Choose Lagoon, Sunset, Orchard, Mist, Ember, Dune, Harbor or Slate, each with a deeper version for dark mode. **Dynamic** moves through them with the sun, from Dune at dawn to Slate late at night.
 - **Match Artwork** now works with gradients too: the background takes the colors of what's playing and fades back to your gradient when it stops.
-- The background **Color** setting now lives in the Background section, beside the backdrop it colors.
+- The Background section shows the row that fits your backdrop: **Gradient** for a gradient, **Color** for a single color, and **Tint** for Minimal over a photo. When the phone has its own backdrop, a **Phone gradient** or **Phone color** row appears for it.
 - **Smart Sort** keeps status tiles where their look says they belong. When Network, Energy or a server tile lights up or goes quiet, it glides to its new place, and Network waits two minutes of quiet before it moves back down.
 - Smart Sort waits two seconds after a device changes before tiles move, and holds still while you're touching the screen or a popup is open.
 - Adding a room tile to Home View no longer animates the tile in the room.
