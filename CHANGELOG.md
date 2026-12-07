@@ -9,7 +9,7 @@
 - Rooms named in non-Latin letters, like Cyrillic, each get their own motion and occupancy sensors, and new rooms take their address from the matching area ([#104](https://github.com/willsanderson/Hemma/issues/104)).
 - The iPhone app no longer reloads Home while music plays in Minimal. The album color now fades over a moment instead of 12 seconds on touch screens ([#105](https://github.com/willsanderson/Hemma/issues/105)).
 - Screensavers fade between album colors when the track changes instead of switching at once.
-- **Swipe between rooms** is gone from Dashboard Settings, since the new dashboard doesn't use it.
+- **Swipe between rooms** and **Hide the HA header** are gone from Dashboard Settings, since the new dashboard doesn't use them.
 
 ## 2.6.0
 
