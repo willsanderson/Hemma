@@ -63,6 +63,7 @@ Hemma gets a new home. The dashboard is rebuilt from the ground up as a full-scr
 - Usage by Device says No Response for a plug that isn't reporting, as Apple Home does.
 - On phones, pages pushed from a popup (Usage by Device, Disks, Docker, System Settings) use the same rounded container as the popup itself, with rows inset to fit its corners.
 - Chart readouts are solid and easy to read, and the Day, Week and Month controls glide without overshooting.
+- **Match Background** accent now works with Glass too, when the backdrop is a gradient or a color. The sidebar and navigation bar take their color from the background.
 - **Temperature steps.** A thermostat tile can step in whole or half degrees, whatever the thermostat itself reports. Set it on the tile in Dashboard Settings.
 
 ### Cameras
@@ -70,9 +71,11 @@ Hemma gets a new home. The dashboard is rebuilt from the ground up as a full-scr
 - Closing the full-screen camera view flies the picture back into its tile.
 - Cameras always appear on the Security page.
 - Camera settings are simpler: pick cameras as chips under **Show these cameras**.
+- The arrow beside the Cameras heading opens every camera on the dashboard, even when Home shows just one.
 
 ### Screensavers
 
+- **Night Mode** now works on tablet and desktop screensavers too. In a dark room or during the hours you choose, the screensaver turns a soft red, like the iPhone's bedside clock. Set it up under Screensaver, Night.
 - **Recently Added** follows the time of day: a light background with dark text by day, a deep one with white text at night.
 - Its detail page keeps the poster at the top and sets the description on a solid panel, so it reads clearly over any poster.
 

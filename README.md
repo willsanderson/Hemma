@@ -178,7 +178,7 @@ Everyone in your home can use the dashboard. Editing it and changing its setting
 - **Energy** with what's in use, today and this month, usage by device, and Day, Week and Month.
 - **A plant assistant** that checks a plant's last week of readings against its needs and tells you what to do, using Home Assistant's AI Task when you have one set up.
 - **Backgrounds** in your own photos, a color, or eight gradients, with Dynamic to follow the sun and Match Artwork to follow the music.
-- **Screensavers** for tablets, and a bedside display for iPhone in landscape with a red Night Mode.
+- **Screensavers** for tablets and a bedside display for iPhone in landscape, each with a red Night Mode for dark rooms.
 - **Your language.** Hemma comes in English, French, German and Swedish, and follows your Home Assistant language and number formats.
 
 </details>

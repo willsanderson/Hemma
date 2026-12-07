@@ -1503,7 +1503,7 @@ const CSS = `
   :host(.focus.tab) .fnp .np .art { width: 76px; height: 76px; border-radius: 12px; }
   :host(.focus.tab) .fnp .np .meta b { font-size: 15px; line-height: 18px; }
   :host(.focus.tab) .fnp .np .meta > span { font-size: 14px; line-height: 17px; }
-  :host(:not(.focus):not(.ph)) .main:not(.fx) .np { height: 112px; min-height: 0; padding: 12px; border-radius: 26px; display: flex; align-items: center; gap: 14px; }
+  :host(:not(.focus):not(.ph)) .main:not(.fx) .np { width: 352px; height: 112px; min-height: 0; padding: 12px; border-radius: 26px; display: flex; align-items: center; gap: 14px; }
   :host(:not(.focus):not(.ph)) .main:not(.fx) .np .art { width: 88px; height: 88px; border-radius: 14px; }
   :host(:not(.focus):not(.ph)) .main:not(.fx) .np .meta { padding-top: 0; }
   :host(:not(.focus):not(.ph)) .main:not(.fx) .np .meta b { font-size: 17px; line-height: 20px; }
@@ -1512,7 +1512,7 @@ const CSS = `
   :host(:not(.focus):not(.ph)) .main:not(.fx) .np .ctl { position: static; display: flex; gap: 6px; align-items: center; padding-right: 4px; }
   :host(:not(.focus):not(.ph)) .main:not(.fx) .np .ctl [data-a="prev"] { display: none; }
   :host(:not(.focus):not(.ph)) .main:not(.fx) .np .tm { display: none; }
-  :host(.tab:not(.focus)) .main:not(.fx) .np { height: 96px; padding: 10px; gap: 12px; }
+  :host(.tab:not(.focus)) .main:not(.fx) .np { width: 312px; height: 96px; padding: 10px; gap: 12px; }
   :host(.tab:not(.focus)) .main:not(.fx) .np .art { width: 76px; height: 76px; border-radius: 12px; }
   :host(.tab:not(.focus)) .main:not(.fx) .np .meta b { font-size: 15px; line-height: 18px; }
   :host(.tab:not(.focus)) .main:not(.fx) .np .meta > span { font-size: 14px; line-height: 17px; }
@@ -6034,7 +6034,7 @@ class HemmaNativePanel extends HTMLElement {
     this._gbArgs = [page, room];
     const phn = this._host.classList.contains("ph"), bp = V.hemma_hv_backdrop_phone, bk = phn && bp ? (bp === "photo" ? "" : bp) : V.hemma_hv_backdrop;
     const gb = bk === "gradient" || bk === "color" ? bk : "";
-    this._host.classList.toggle("gbd", !!gb);
+    if (this._host.classList.contains("gbd") !== !!gb) { this._host.classList.toggle("gbd", !!gb); this._accSync(); }
     if (!gb) { this._host.classList.remove("gba"); document.documentElement.classList.remove("hemma-gpal"); document.documentElement.style.removeProperty("--hemma-gbi"); delete document.documentElement.dataset.hemmaPal; clearTimeout(this._palT); }
     if (gb) {
       const HV = window._hemmaHV, album = V.hemma_hv_color === "album", key = album ? (V.hemma_hv_rest || "gray") : (V.hemma_hv_color || "gray");
@@ -6320,7 +6320,8 @@ class HemmaNativePanel extends HTMLElement {
   _accSync() {
     const V = this._dashV || {}, raw = String(V.sidebar_icon_color || ""), legacy = raw.indexOf("hv-album-accent") >= 0;
     const bgAcc = raw.indexOf("from var(--hv-bg)") >= 0, mini = this._host.classList.contains("mini");
-    const base = legacy ? "" : bgAcc ? (mini ? (this._host.classList.contains("lt") ? "oklch(from var(--hv-bg) 0.5 max(calc(c * 2.4), 0.1) h)" : "oklch(from var(--hv-bg) 0.9 min(max(calc(c * 2), 0.08), 0.14) h)") : "") : raw, art = V.hemma_accent_artwork === true || (legacy && V.hemma_accent_artwork !== false), glass = this._isGlass();
+    const lt0 = this._host.classList.contains("lt"), gbd = !mini && this._host.classList.contains("gbd");
+    const base = legacy ? "" : bgAcc ? (mini ? (lt0 ? "oklch(from var(--hv-bg) 0.5 max(calc(c * 2.4), 0.1) h)" : "oklch(from var(--hv-bg) 0.9 min(max(calc(c * 2), 0.08), 0.14) h)") : gbd ? (lt0 ? "oklch(from var(--gbc) 0.5 max(calc(c * 2.4), 0.1) h)" : "oklch(from var(--gbc) 0.82 min(max(calc(c * 2.4), 0.09), 0.15) h)") : "") : raw, art = V.hemma_accent_artwork === true || (legacy && V.hemma_accent_artwork !== false), glass = this._isGlass();
     if (art && glass) this._accArt(); else this._accArtStop();
     const lit = this._host.classList.contains("lt") ? "0.45 max(calc(c * 2.2), 0.08)" : "0.8 max(calc(c * 1.8), 0.08)";
     const t = (!art ? base : glass ? (this._accRGB ? `oklch(from rgb(${this._accRGB}) ${lit} h)` : base) : `var(--hv-album-accent, ${base || "var(--hemma-color-orange, #FF9230)"})`) || "var(--hemma-color-orange, #FF9230)";
@@ -6993,6 +6994,12 @@ class HemmaNativePanel extends HTMLElement {
     return this._page === "home" && this._focusOn() && !this._host.classList.contains("ph") ? this._camSet() : null;
   }
 
+  _camAll(cam) {
+    let all = [];
+    try { all = window.hemmaCams.list(this._hass, Object.assign({}, cam.S, { cameras: [] })) || []; } catch (e) {}
+    return cam.ids.concat(all.filter((id) => !cam.ids.includes(id)));
+  }
+
   _camSet() {
     const V = this._dashV || {};
     if (V.cameras_section !== true || !window.hemmaCams || !customElements.get("hemma-camera-strip")) return null;
@@ -7091,7 +7098,7 @@ class HemmaNativePanel extends HTMLElement {
     box.querySelectorAll("[data-npcat]").forEach((b) => { b.onclick = () => this._go("media"); });
     if (cam) {
       box.querySelector(".fcg").appendChild(this._camStrip(cam));
-      box.querySelector("[data-cams]").onclick = () => { if (window.hemmaCameraView) window.hemmaCameraView.openAll(cam.ids); };
+      box.querySelector("[data-cams]").onclick = () => { if (window.hemmaCameraView) window.hemmaCameraView.openAll(this._camAll(cam)); };
     }
     const arts = (one ? l.slice(0, one) : l).filter((r) => r.art).map((r) => [this._npArtKey(r), r.art]);
     const keep = (this._npArt = this._npArt || new Map());
@@ -7148,7 +7155,7 @@ class HemmaNativePanel extends HTMLElement {
     if (onp.classList.contains("pcam")) {
       box.appendChild(this._camStrip(cam));
       const hd = onp.querySelector("[data-cams]");
-      if (hd) hd.onclick = () => { if (window.hemmaCameraView) window.hemmaCameraView.openAll(cam.ids); };
+      if (hd) hd.onclick = () => { if (window.hemmaCameraView) window.hemmaCameraView.openAll(this._camAll(cam)); };
       return;
     }
     const w = np ? np.getBoundingClientRect().width : tile ? tile.getBoundingClientRect().width : 300, h = np ? np.getBoundingClientRect().height : 112;
@@ -7156,7 +7163,7 @@ class HemmaNativePanel extends HTMLElement {
     for (const [k, v] of [["--hemma-cam-w", Math.round(w) + "px"], ["--hemma-cam-h", Math.round(h) + "px"], ["--hemma-cam-r", r]]) box.style.setProperty(k, v);
     box.appendChild(this._camStrip(cam));
     const hd = onp.querySelector("[data-cams]");
-    if (hd) hd.onclick = () => { if (window.hemmaCameraView) window.hemmaCameraView.openAll(cam.ids); };
+    if (hd) hd.onclick = () => { if (window.hemmaCameraView) window.hemmaCameraView.openAll(this._camAll(cam)); };
   }
 
 

@@ -6555,6 +6555,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     r.innerHTML = `<style>:host { position: fixed; left: 0; right: 0; top: 0; height: 0; z-index: 2147483085; pointer-events: none; }${saverCss.slice(saverCss.indexOf('    .mini {'), saverCss.indexOf('.drift {'))} .mini { pointer-events: auto; cursor: pointer; overflow: hidden; box-shadow: 0 1px 1px rgba(0,0,0,0.06), 0 4px 14px rgba(0,0,0,0.16), inset 0 0 0 0.5px rgba(255,255,255,0.16), inset 0 0.5px 0 rgba(255,255,255,0.22); }</style>${MINI_HTML}`;
     camHost().appendChild(host);
     PILL.host = host; PILL.on = false; PILL.art = null; PILL.miss = 0;
+    setTimeout(() => { try { svNight(true); } catch (_) {} }, 0);
     const g = r.querySelector('.mini'), born = performance.now();
     const show = (on) => {
       if (on === PILL.on) return;
@@ -7611,6 +7612,15 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     el.classList.toggle('on', !!on);
   };
   setTimeout(() => { try { if (localStorage.getItem('hemma_sby') === '1') sbyCover(true); } catch (_) {} }, 0);
+  const nightSpan = (o) => {
+    const mins = (t) => { const m = /^(\d{1,2}):(\d{2})$/.exec(t || ''); return m ? +m[1] * 60 + +m[2] : null; };
+    const d = new Date(), now = d.getHours() * 60 + d.getMinutes();
+    let a = null, b = null;
+    if (o.nh === 'custom') { a = mins(o.non || '22:00'); b = mins(o.noff || '07:00'); }
+    else { const m = /^(\d+)-(\d+)$/.exec(o.nh || ''); if (m) { a = +m[1] * 60; b = +m[2] * 60; } }
+    if (a === null || b === null || a === b) return null;
+    return a > b ? now >= a || now < b : now >= a && now < b;
+  };
   const SBY_CSS = `
     :host { background: #000; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif; --ink: #fff; --acc: #ff9f0a; --red: #ff453a; --dim: rgba(255,255,255,0.42); }
     .sb { position: absolute; inset: 0; transition: filter 2s ease; }
@@ -7818,8 +7828,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     let npAt = 0, npWas = !!src, ntAt = 0;
     const nightNow = (hs) => {
       if (o.night === 'schedule') {
-        const m = /^(\d+)-(\d+)$/.exec(o.nh || ''), h = new Date().getHours();
-        if (m) { const a = +m[1], b = +m[2]; return a > b ? h >= a || h < b : h >= a && h < b; }
+        if (nightSpan(o) !== null) return nightSpan(o);
         const sun = hs.states['sun.sun'];
         return !!sun && sun.state === 'below_horizon';
       }
@@ -7933,6 +7942,45 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     window.addEventListener('resize', onRs);
     SAVER.unfit = () => window.removeEventListener('resize', onRs);
   };
+  const svNightOn = (o, hs) => {
+    if (!o || !hs || !hs.states) return false;
+    if (o.night === 'schedule') {
+      if (nightSpan(o) !== null) return nightSpan(o);
+      const sun = hs.states['sun.sun'];
+      return !!sun && sun.state === 'below_horizon';
+    }
+    if (o.night !== 'sensor' || !o.ns) return false;
+    const st = hs.states[o.ns], v = st ? parseFloat(st.state) : NaN;
+    return isFinite(v) && v < (o.nb || 10);
+  };
+  const NT_LAYERS = [['#000', 'saturation'], ['#bfbfbf', 'color-burn'], ['#ff1d10', 'multiply']];
+  const ntPaint = (box, on, first, css) => {
+    let ov = [...box.children].filter((d) => d.classList.contains('hsv-nt'));
+    if (!ov.length) {
+      if (!on) return;
+      ov = NT_LAYERS.map(([bg, mode]) => {
+        const d = document.createElement('div');
+        d.className = 'hsv-nt';
+        d.style.cssText = `${css}pointer-events:none;background:${bg};mix-blend-mode:${mode};opacity:0;transition:opacity 2s ease;`;
+        box.appendChild(d);
+        return d;
+      });
+      if (first) ov.forEach((d) => { d.style.transition = 'none'; });
+      requestAnimationFrame(() => requestAnimationFrame(() => ov.forEach((d) => { d.style.opacity = '1'; if (first) requestAnimationFrame(() => { d.style.transition = 'opacity 2s ease'; }); })));
+      return;
+    }
+    ov.forEach((d) => { d.style.opacity = on ? '1' : '0'; });
+  };
+  const svNight = (first) => {
+    const layer = SAVER.layer;
+    if (!layer || window.matchMedia(SBY_Q).matches) return;
+    const on = svNightOn(SAVER.opts, CAMS.hassNow());
+    if (!first && layer._nb !== undefined && on !== layer._nb) { window.hemmaSaver.remode(); return; }
+    ntPaint(layer.shadowRoot || layer, on, first, 'position:fixed;inset:0;z-index:2147483000;');
+    const mini = PILL.host && PILL.host.shadowRoot && PILL.host.shadowRoot.querySelector('.mini');
+    if (mini) ntPaint(mini, on, first, 'position:absolute;inset:0;border-radius:inherit;z-index:5;');
+  };
+  setInterval(() => svNight(false), 10000);
   window.hemmaSaver = {
     get on() { return !!SAVER.layer; },
     start(opts) {
@@ -7944,6 +7992,14 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       if (SAVER.layer) saverRotate();
     },
     _open(opts) {
+      const ob = opts && opts._ob, base = ob ? Object.assign({}, opts, { bg: ob.bg, rabg: ob.rabg, _ob: undefined }) : opts;
+      const nb = !!base && svNightOn(base, CAMS.hassNow());
+      const r = this._open0(nb ? Object.assign({}, base, { bg: 'black', rabg: '', _ob: { bg: base.bg, rabg: base.rabg } }) : base);
+      if (SAVER.layer) SAVER.layer._nb = nb;
+      svNight(true);
+      return r;
+    },
+    _open0(opts) {
       const h = CAMS.hassNow();
       if (!h) return;
       if (opts && (opts.style === 'words' || opts.face === 'words')) opts = Object.assign({}, opts, opts.style === 'words' ? { style: 'face', face: '' } : { face: '' });
@@ -8098,7 +8154,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
         if (!ll || ll.editMode || !ll.config) return null;
         for (const v of ll.config.views || []) {
           const V = (((v.cards || [])[0]) || {}).variables || {};
-          if ((V.hemma_screensaver !== undefined && V.hemma_screensaver !== '' && V.hemma_screensaver !== null) || V.hemma_screensaver_phone) return { ps: V.hemma_phone_saver_style || '', pnight: V.hemma_phone_night || '', pns: V.hemma_phone_night_sensor || '', pnb: parseFloat(V.hemma_phone_night_below) || 10, pnh: V.hemma_phone_night_hours || '', pcycle: Array.isArray(V.hemma_phone_saver_cycle) ? V.hemma_phone_saver_cycle : null, prot: parseFloat(V.hemma_phone_saver_rotate) || 0, pwait: parseFloat(V.hemma_phone_saver_wait) || 1, pnp: V.hemma_phone_saver_np || '', swipe: V.hemma_screensaver_swipe === true, slide: V.hemma_screensaver_transition === 'slide', rotate: parseFloat(V.hemma_screensaver_rotate) || 0, style: V.hemma_screensaver_style || '', face: V.hemma_screensaver_face || '', bg: V.hemma_screensaver_bg || '', idle: V.hemma_screensaver_idle || '', np: V.hemma_screensaver_np || '', rest: V.hemma_screensaver_bg_rest || '', rabg: V.hemma_screensaver_ra_bg || '', cals: V.hemma_screensaver_calendars || [], cycle: Array.isArray(V.hemma_screensaver_cycle) ? V.hemma_screensaver_cycle : null, cams: Array.isArray(V.hemma_screensaver_cameras) ? V.hemma_screensaver_cameras : null, wdays: parseFloat(V.hemma_screensaver_week_days) || 7, mins: parseFloat(V.hemma_screensaver) || 0, where: V.hemma_screensaver_on || '', phone: V.hemma_screensaver_phone === true ? 'idle' : V.hemma_screensaver_phone || '', every: parseFloat(V.hemma_screensaver_every) || 6, dark: V.hemma_screensaver_dark === undefined || V.hemma_screensaver_dark === '' ? 60 : parseFloat(V.hemma_screensaver_dark) || 0 };
+          if ((V.hemma_screensaver !== undefined && V.hemma_screensaver !== '' && V.hemma_screensaver !== null) || V.hemma_screensaver_phone) return { ps: V.hemma_phone_saver_style || '', pnight: V.hemma_phone_night || '', pns: V.hemma_phone_night_sensor || '', pnb: parseFloat(V.hemma_phone_night_below) || 10, pnh: V.hemma_phone_night_hours || '', night: V.hemma_screensaver_night || '', ns: V.hemma_screensaver_night_sensor || '', nb: parseFloat(V.hemma_screensaver_night_below) || 10, nh: V.hemma_screensaver_night_hours || '', non: V.hemma_screensaver_night_on || '', noff: V.hemma_screensaver_night_off || '', pnon: V.hemma_phone_night_on || '', pnoff: V.hemma_phone_night_off || '', pcycle: Array.isArray(V.hemma_phone_saver_cycle) ? V.hemma_phone_saver_cycle : null, prot: parseFloat(V.hemma_phone_saver_rotate) || 0, pwait: parseFloat(V.hemma_phone_saver_wait) || 1, pnp: V.hemma_phone_saver_np || '', swipe: V.hemma_screensaver_swipe === true, slide: V.hemma_screensaver_transition === 'slide', rotate: parseFloat(V.hemma_screensaver_rotate) || 0, style: V.hemma_screensaver_style || '', face: V.hemma_screensaver_face || '', bg: V.hemma_screensaver_bg || '', idle: V.hemma_screensaver_idle || '', np: V.hemma_screensaver_np || '', rest: V.hemma_screensaver_bg_rest || '', rabg: V.hemma_screensaver_ra_bg || '', cals: V.hemma_screensaver_calendars || [], cycle: Array.isArray(V.hemma_screensaver_cycle) ? V.hemma_screensaver_cycle : null, cams: Array.isArray(V.hemma_screensaver_cameras) ? V.hemma_screensaver_cameras : null, wdays: parseFloat(V.hemma_screensaver_week_days) || 7, mins: parseFloat(V.hemma_screensaver) || 0, where: V.hemma_screensaver_on || '', phone: V.hemma_screensaver_phone === true ? 'idle' : V.hemma_screensaver_phone || '', every: parseFloat(V.hemma_screensaver_every) || 6, dark: V.hemma_screensaver_dark === undefined || V.hemma_screensaver_dark === '' ? 60 : parseFloat(V.hemma_screensaver_dark) || 0 };
         }
       } catch (_) {}
       return null;
@@ -8121,7 +8177,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     const onPhone = () => window.matchMedia('(pointer: coarse) and (max-height: 500px)').matches;
     const armed = (c) => !!c && (onPhone() ? !!c.phone && window.matchMedia('(orientation: landscape)').matches : !!c.mins && c.where === 'all' ? !window.matchMedia('(max-width: 768px), (pointer: coarse) and (max-height: 500px)').matches : window.matchMedia('(pointer: coarse) and (min-width: 769px) and (min-height: 501px)').matches);
     window._hemmaSaverArmed = () => armed(cfgOf());
-    const optsOf = (c) => Object.assign({ swipe: c.swipe, slide: c.slide, rotate: c.rotate, style: c.style, face: c.face, every: c.every, dark: c.dark, bg: c.bg, rest: c.rest, idle: c.idle, np: c.np, cals: c.cals, cycle: c.cycle, cams: c.cams, wdays: c.wdays, rabg: c.rabg }, onPhone() ? { swipe: true, slide: true, rotate: c.prot, ps: c.ps, pcycle: c.pcycle, np: c.pnp, night: c.pnight, ns: c.pns, nb: c.pnb, nh: c.pnh } : {});
+    const optsOf = (c) => Object.assign({ swipe: c.swipe, slide: c.slide, rotate: c.rotate, style: c.style, face: c.face, every: c.every, dark: c.dark, bg: c.bg, rest: c.rest, idle: c.idle, np: c.np, cals: c.cals, cycle: c.cycle, cams: c.cams, wdays: c.wdays, rabg: c.rabg, night: c.night, ns: c.ns, nb: c.nb, nh: c.nh, non: c.non, noff: c.noff }, onPhone() ? { swipe: true, slide: true, rotate: c.prot, ps: c.ps, pcycle: c.pcycle, np: c.pnp, night: c.pnight, ns: c.pns, nb: c.pnb, nh: c.pnh, non: c.pnon, noff: c.pnoff } : {});
     window._hemmaSaverNow = () => { const c = cfgOf(); if (!c || SAVER.layer) return false; window.hemmaSaver.start(optsOf(c)); return true; };
     window._hemmaSaverSet = () => !!cfgOf();
     const side = () => window.matchMedia('(pointer: coarse) and (max-height: 500px) and (orientation: landscape)').matches;

@@ -1553,6 +1553,22 @@ const SECTIONS = [
       { key: "hemma_screensaver_transition", label: "Transition", type: "select", auto: true, scope: "dashboard",
         when: (vars) => !!vars.hemma_screensaver && !!vars.hemma_screensaver_rotate,
         options: ["", "slide"], optionLabels: { "": "Fade", slide: "Slide" } },
+      { key: "hemma_screensaver_night", label: "Night Mode", type: "select", auto: true, scope: "dashboard", reveals: true,
+        when: (vars) => !!vars.hemma_screensaver,
+        options: ["", "sensor", "schedule"], optionLabels: { "": "Off", sensor: "Light Sensor", schedule: "Schedule" } },
+      { ...E("hemma_screensaver_night_sensor", "Sensor", ["sensor"]), classes: ["illuminance"], auto: true, scope: "dashboard",
+        when: (vars) => !!vars.hemma_screensaver && vars.hemma_screensaver_night === "sensor" },
+      { key: "hemma_screensaver_night_below", label: "Turn red below", type: "select", auto: true, scope: "dashboard",
+        when: (vars) => !!vars.hemma_screensaver && vars.hemma_screensaver_night === "sensor",
+        options: ["", "5", "20", "50"],
+        optionLabels: (vars) => /brightness/.test(vars.hemma_screensaver_night_sensor || "") ? { "": "10%", "5": "5%", "20": "20%", "50": "50%" } : { "": "10 lx", "5": "5 lx", "20": "20 lx", "50": "50 lx" } },
+      { key: "hemma_screensaver_night_hours", label: "Schedule", type: "select", auto: true, scope: "dashboard", reveals: true,
+        when: (vars) => !!vars.hemma_screensaver && vars.hemma_screensaver_night === "schedule",
+        options: ["", "custom"], optionLabels: { "": "Sunset to Sunrise", custom: "Custom Schedule" } },
+      { key: "hemma_screensaver_night_on", label: "Turn On", type: "time", timeDefault: "22:00", auto: true, scope: "dashboard",
+        when: (vars) => !!vars.hemma_screensaver && vars.hemma_screensaver_night === "schedule" && vars.hemma_screensaver_night_hours === "custom" },
+      { key: "hemma_screensaver_night_off", label: "Turn Off", type: "time", timeDefault: "07:00", auto: true, scope: "dashboard",
+        when: (vars) => !!vars.hemma_screensaver && vars.hemma_screensaver_night === "schedule" && vars.hemma_screensaver_night_hours === "custom" },
       { key: "hemma_screensaver_every", label: "Next poster every", type: "select", auto: true, scope: "dashboard",
         when: (vars) => !!vars.hemma_screensaver && !saverIsClock(vars.hemma_screensaver_style) && vars.hemma_screensaver_style !== "face",
         options: ["", "10", "15"], optionLabels: { "": "6 seconds", "10": "10 seconds", "15": "15 seconds" } },
@@ -1587,10 +1603,13 @@ const SECTIONS = [
         when: (vars) => !!vars.hemma_screensaver_phone && vars.hemma_phone_night === "sensor",
         options: ["", "5", "20", "50"],
         optionLabels: (vars) => /brightness/.test(vars.hemma_phone_night_sensor || "") ? { "": "10%", "5": "5%", "20": "20%", "50": "50%" } : { "": "10 lx", "5": "5 lx", "20": "20 lx", "50": "50 lx" } },
-      { key: "hemma_phone_night_hours", label: "Hours", type: "select", auto: true, scope: "dashboard",
+      { key: "hemma_phone_night_hours", label: "Schedule", type: "select", auto: true, scope: "dashboard", reveals: true,
         when: (vars) => !!vars.hemma_screensaver_phone && vars.hemma_phone_night === "schedule",
-        options: ["", "21-7", "22-7", "23-7", "22-6"],
-        optionLabels: { "": "Sunset to Sunrise", "21-7": "9 PM to 7 AM", "22-7": "10 PM to 7 AM", "23-7": "11 PM to 7 AM", "22-6": "10 PM to 6 AM" } },
+        options: ["", "custom"], optionLabels: { "": "Sunset to Sunrise", custom: "Custom Schedule" } },
+      { key: "hemma_phone_night_on", label: "Turn On", type: "time", timeDefault: "22:00", auto: true, scope: "dashboard",
+        when: (vars) => !!vars.hemma_screensaver_phone && vars.hemma_phone_night === "schedule" && vars.hemma_phone_night_hours === "custom" },
+      { key: "hemma_phone_night_off", label: "Turn Off", type: "time", timeDefault: "07:00", auto: true, scope: "dashboard",
+        when: (vars) => !!vars.hemma_screensaver_phone && vars.hemma_phone_night === "schedule" && vars.hemma_phone_night_hours === "custom" },
       { key: "hemma_phone_saver_cycle", label: "Screens", type: "savercycle", auto: true, scope: "dashboard", list: PHONE_SAVERS, mock: (k) => phoneMock(k), empty: "wx",
         when: (vars) => !!vars.hemma_screensaver_phone },
     ],
@@ -2096,11 +2115,12 @@ const EMBED_SUBS = {
   Screensaver: [
     { id: "look", label: "Look", keys: ["hemma_screensaver_style", "hemma_screensaver_face", "__sv_bg", "__sv_match", "__sv_np", "hemma_screensaver_ra_bg", "hemma_screensaver_idle", "hemma_screensaver_np", "hemma_screensaver_week_days", "hemma_screensaver_cameras", "hemma_screensaver_calendars"] },
     { id: "when", label: "Behavior", keys: ["hemma_screensaver", "hemma_screensaver_on", "hemma_screensaver_swipe", "hemma_screensaver_rotate", "hemma_screensaver_cycle", "hemma_screensaver_transition", "hemma_screensaver_every", "hemma_screensaver_dark"] },
+    { id: "night", label: "Night", keys: ["hemma_screensaver_night", "hemma_screensaver_night_sensor", "hemma_screensaver_night_below", "hemma_screensaver_night_hours", "hemma_screensaver_night_on", "hemma_screensaver_night_off"] },
   ],
   "Phone Screensaver": [
     { id: "look", label: "Look", keys: ["hemma_phone_saver_style"] },
     { id: "when", label: "Behavior", keys: ["hemma_screensaver_phone", "hemma_phone_saver_wait", "hemma_phone_saver_rotate", "hemma_phone_saver_np", "hemma_phone_saver_cycle"] },
-    { id: "night", label: "Night", keys: ["hemma_phone_night", "hemma_phone_night_sensor", "hemma_phone_night_below", "hemma_phone_night_hours"] },
+    { id: "night", label: "Night", keys: ["hemma_phone_night", "hemma_phone_night_sensor", "hemma_phone_night_below", "hemma_phone_night_hours", "hemma_phone_night_on", "hemma_phone_night_off"] },
   ],
   Notifications: [
     { id: "safe", label: "Safety and Security", keys: ["notify_safety", "notify_air", "notify_locks", "notify_alarm", "notify_doorbell", "notify_doors"] },
@@ -5667,6 +5687,10 @@ class HemmaPanel extends HTMLElement {
         button.ok svg { width:19px; height:19px; display:block; }
 
         .combo > input { border-radius:13px; }
+        input.tfield { appearance:none; -webkit-appearance:none; flex:none; margin-left:auto; border:0; border-radius:999px; padding:6px 12px; min-height:34px; box-sizing:border-box; background:rgba(127,127,127,.18); color:inherit; font:inherit; font-size:17px; font-variant-numeric:tabular-nums; color-scheme:dark light; }
+        :host .row > input.tfield, :host(.phone) .row > input.tfield { width:auto; min-width:0; max-width:none; height:34px; min-height:34px; padding:0 12px; margin-left:auto; justify-self:end; align-self:center; text-align:right; border:0; border-radius:999px; background:rgba(127,127,127,.18); box-shadow:none; color:inherit; font-size:17px; }
+        input.tfield::-webkit-date-and-time-value { text-align:right; margin:0; }
+        input.tfield:focus-visible { outline:2px solid var(--hemma-accent, #0a84ff); outline-offset:2px; }
         .svh { display:grid; gap:18px; padding:4px 14px 18px; }
         .svc { display:grid; gap:8px; padding:6px 14px 14px; }
         .svch { display:flex; justify-content:space-between; align-items:baseline; padding:0 4px; font-size:13px; font-weight:600; opacity:.7; }
@@ -15060,6 +15084,19 @@ class HemmaPanel extends HTMLElement {
           return;
         }
 
+        if (f.type === "time") {
+          const inp = document.createElement("input");
+          inp.type = "time";
+          inp.className = "tfield";
+          inp.setAttribute("aria-label", _sx(f.label));
+          inp.value = /^\d{1,2}:\d{2}$/.test(String(cur || "")) ? String(cur).padStart(5, "0") : f.timeDefault || "";
+          inp.onchange = () => { if (inp.value) { setVar(f.key, inp.value, f); this._syncPreview(); } };
+          row.appendChild(inp);
+          fs.appendChild(row);
+          addHint();
+          return;
+        }
+
         if (f.type === "bool") {
           row.appendChild(this._boolSwitch(cur, f.boolDefault, (v) => {
             setVar(f.key, v, f);
@@ -15096,7 +15133,8 @@ class HemmaPanel extends HTMLElement {
             const now = val;
             const items = [{ id: "", label: _sx("{name} (default)", { name: _sx(def.label) }), swatch: def.hex, checked: !now }];
             const minimal = ((this._state.compact.rooms[0] || {}).variables || {}).hemma_style === "homeview";
-            if (minimal) items.push({ id: ACC_BG, label: _sx("Match Background"), swatch: bgSw(), checked: now === ACC_BG });
+            const dv = (this._state.compact.rooms[0] || {}).variables || {}, flat = (b) => b === "gradient" || b === "color";
+            if (minimal || flat(dv.hemma_hv_backdrop) || flat(dv.hemma_hv_backdrop_phone)) items.push({ id: ACC_BG, label: _sx("Match Background"), swatch: bgSw(), checked: now === ACC_BG });
             HEMMA_ACCENTS.filter((a) => minimal || a.id.indexOf("hv-album-accent") < 0).forEach((a) => items.push({
               id: a.id, label: _sx(a.label), swatch: a.hex, checked: now === a.id,
             }));
