@@ -4951,7 +4951,7 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
         :host(.saver.flat) .slab.rc.detail { background-color: oklch(from var(--flat, #2c2c2e) 0.3 min(c, 0.07) h); }
         :host(.saver) .slab.rc.detail .rdk { background: rgba(0,0,0,0.4); }
         :host(.saver.flat) .slab.rc.detail .rdk { background: none; }
-        :host(.saver) .rc .rdet .bdrop { -webkit-mask-image: linear-gradient(#000 calc(var(--dt) - 150px), transparent calc(var(--dt) + 70px)); mask-image: linear-gradient(#000 calc(var(--dt) - 150px), transparent calc(var(--dt) + 70px)); }
+        :host(.saver) .rc .rdet .bdrop { -webkit-mask-image: linear-gradient(#000 40%, rgba(0,0,0,0.55) 72%, transparent 100%); mask-image: linear-gradient(#000 40%, rgba(0,0,0,0.55) 72%, transparent 100%); }
         :host(.saver.flat.npslow) .slab.rc { transition: background-color 9s ease-in-out; }
         :host(.saver.flat.npnow) .slab.rc { transition: none !important; }
         :host(.saver.flat.clouds) .slab.rc { background-color: transparent; }
@@ -5907,8 +5907,9 @@ const saverXfade = (el, bg) => {
   // The stage is drawn at the iPad's 1180 by 820 and scaled to fit the screen, so the layout holds on any size.
   const stageFit = (sr) => { const f = () => { const pt = innerHeight > innerWidth * 1.1, k = pt ? Math.min(innerWidth / 820, innerHeight / 1180) : Math.min(innerWidth / 1180, innerHeight / 820); sr.host.classList.toggle('pt', pt); sr.host.style.setProperty('--k', k); }; f(); addEventListener('resize', f); SAVER.unfit = () => removeEventListener('resize', f); };
   const svRad = (at, end, col) => `radial-gradient(${at}, ${col} 0%, color-mix(in oklab, ${col} 0%, transparent) ${end})`;
-  const svMode = (dark) => (dark ? 'd' : 'l');
-  const svDyn = () => { const P = window._hemmaPal, H = document.documentElement.style; if (!P) return; ['d', 'l', 'w'].forEach((m) => { const p = P.get('dynamic', m); if (p) ['a', 'b', 'c', 'd'].forEach((k) => H.setProperty(`--svd-${m}-${k}`, p[k])); }); };
+  const svGlassPm = () => { const H = document.documentElement; return !H.classList.contains('hemma-hv') && H.classList.contains('hemma-gpal') ? H.dataset.hemmaPm || '' : ''; };
+  const svMode = (dark) => { const g = svGlassPm(); return g ? (g === 'd' ? 'd' : 'wd') : dark ? 'd' : 'l'; };
+  const svDyn = () => { const P = window._hemmaPal, H = document.documentElement.style; if (!P) return; ['d', 'l', 'w', 'wd'].forEach((m) => { const p = P.get('dynamic', m); if (p) ['a', 'b', 'c', 'd'].forEach((k) => H.setProperty(`--svd-${m}-${k}`, p[k])); }); };
   window.addEventListener('hemma-dyn-tick', () => { if (document.documentElement.style.getPropertyValue('--svd-d-a')) svDyn(); });
   const svTone = (c, dark) => {
     const lin = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }, gam = (v) => 255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055);
@@ -5918,7 +5919,7 @@ const saverXfade = (el, bg) => {
     const l2 = Math.pow(L + 0.3963377774 * A + 0.2158037573 * B, 3), m2 = Math.pow(L - 0.1055613458 * A - 0.0638541728 * B, 3), q2 = Math.pow(L - 0.0894841775 * A - 1.291485548 * B, 3);
     return [4.0767416621 * l2 - 3.3077115913 * m2 + 0.2309699292 * q2, -1.2684380046 * l2 + 2.6097574011 * m2 - 0.3413193965 * q2, -0.0041960863 * l2 - 0.7034186147 * m2 + 1.707614701 * q2].map((v) => Math.round(Math.max(0, Math.min(255, gam(Math.max(0, v))))));
   };
-  const svPal = (key, dark, rgb) => { const P = window._hemmaPal, m = rgb && String(rgb).match(/\d+/g); if (!P || !/^pal:/.test(key || '')) return null; if (key === 'pal:dynamic' && !m) { svDyn(); const md = svMode(dark); return { a: `var(--svd-${md}-a)`, b: `var(--svd-${md}-b)`, c: `var(--svd-${md}-c)`, d: `var(--svd-${md}-d)` }; } return m && P.derive ? P.derive(svTone(m.slice(0, 3).map(Number), dark), svMode(dark)) : P.get(key.slice(4), svMode(dark)); };
+  const svPal = (key, dark, rgb) => { const P = window._hemmaPal, m = rgb && String(rgb).match(/\d+/g); if (!P || !/^pal:/.test(key || '')) return null; if (key === 'pal:dynamic' && !m) { svDyn(); const md = svMode(dark); return { a: `var(--svd-${md}-a)`, b: `var(--svd-${md}-b)`, c: `var(--svd-${md}-c)`, d: `var(--svd-${md}-d)` }; } return m && P.derive ? P.derive(svTone(m.slice(0, 3).map(Number), svGlassPm() ? svGlassPm() === 'd' : dark), svMode(dark)) : P.get(key.slice(4), svMode(dark)); };
   const saverGk = (v) => { const H = document.documentElement, cl = H.classList; if (v === 'dash' || (v === '' && cl.contains('hemma-hv'))) { const p = cl.contains('hemma-hv') ? H.dataset.hemmaPalHv : H.dataset.hemmaPal; return p ? 'pal:' + p : 'dash'; } return /^pal:/.test(v || '') ? v : ''; };
   const saverBgImg = (key, dark, rgb) => {
     if (key === 'dash') { const H = document.documentElement, cs = getComputedStyle(H); if (H.classList.contains('hemma-hv')) return H.classList.contains('hv-bd-gradient') && cs.getPropertyValue('--hv-backdrop').trim() ? 'var(--hv-backdrop)' : null; return cs.getPropertyValue('--hemma-gbi').trim() ? 'var(--hemma-gbi)' : null; }
@@ -6047,6 +6048,8 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     .wx .cd, .wx .hl { font-size: 26px; font-weight: 500; } .wx i { margin: 10px 0 6px; width: 52px; height: 44px; }
   `;
   const saverDark = (cl) => {
+    const gpm = svGlassPm();
+    if (gpm) return gpm === 'd';
     if (cl.contains('hemma-hv')) return !cl.contains('hv-light') && !cl.contains('hv-ink-w');
     const ha = document.querySelector('home-assistant'), t = ha && ha.hass && ha.hass.themes;
     return t && typeof t.darkMode === 'boolean' ? t.darkMode : window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -11990,7 +11993,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       const cx = hr.left + hr.width / 2 + (tr.left + tr.width / 2 - hr.left - hr.width / 2) * 0.8, cy = hr.top + hr.height / 2 + (tr.top + tr.height / 2 - hr.top - hr.height / 2) * 0.8;
       return { left: cx - w / 2 + 'px', top: cy - h / 2 + 'px', width: w + 'px', height: h + 'px', borderRadius: parseFloat(hcs.borderTopLeftRadius) ? hcs.borderTopLeftRadius : Math.min(w, h) / 2 + 'px', offset: 0.55 };
     };
-    box.animate(grow ? [A, B] : hero.land && !hero.card ? [B, mid(), A] : [B, A], { duration: dur, easing: ease, fill: 'forwards' });
+    const flight = box.animate(grow ? [A, B] : hero.land && !hero.card ? [B, mid(), A] : [B, A], { duration: dur, easing: ease, fill: 'forwards' });
     box.animate(grow && hero.card ? [{ backgroundColor: look.fill }, { backgroundColor: bg[1], offset: 0.35 }, { backgroundColor: bg[1] }]
       : grow && hero.card && alphaOf(look.fill) >= 0.6 ? [{ backgroundColor: look.fill }, { backgroundColor: bg[1], offset: 0.55 }, { backgroundColor: bg[1] }]
       : grow ? [{ backgroundColor: bg[0] }, { backgroundColor: bg[1], offset: 0.2 }, { backgroundColor: bg[1] }]
@@ -12020,6 +12023,15 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       ['#name', '#state', '#label'].forEach((sel) => { const n = csr.querySelector(sel); if (n && n.textContent.trim() && n.getBoundingClientRect().width) words.appendChild(cloneText(n).el); });
       layer.appendChild(words);
       words.animate([{ opacity: 0 }, { opacity: 0, offset: 0.6 }, { opacity: 1, offset: 0.75 }, { opacity: 1, offset: LAND }, { opacity: 0, offset: LAND }, { opacity: 0 }], { duration: dur, easing: 'linear', fill: 'forwards' });
+      // Safari starts the tile's fade a frame or two after the copy's, so both texts showed at once; one frame swaps them.
+      const tileEl = (card.shadowRoot && card.shadowRoot.querySelector('ha-card')) || card;
+      const hand = () => {
+        if (!box.isConnected) return;
+        if ((flight.currentTime || 0) < dur * LAND - 20) { requestAnimationFrame(hand); return; }
+        tileEl.getAnimations().forEach((x) => { try { if (x.effect.getKeyframes().some((k) => 'opacity' in k)) x.finish(); } catch (e) {} });
+        words.style.visibility = 'hidden'; box.style.visibility = 'hidden';
+      };
+      requestAnimationFrame(hand);
     }
     // The card's own fill takes over from the box rather than stacking a second translucent panel under it.
     if (hero.card) {

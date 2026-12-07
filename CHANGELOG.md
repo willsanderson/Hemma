@@ -80,6 +80,7 @@ Hemma gets a new home. The dashboard is rebuilt from the ground up as a full-scr
 
 - **Night Mode** now works on tablet and desktop screensavers too. In a dark room or during the hours you choose, the screensaver turns a soft red, like the iPhone's bedside clock. Set it up under Screensaver, Night.
 - **Recently Added** follows the time of day: a light background with dark text by day, a deep one with white text at night.
+- In Glass, screensavers use your dashboard's own gradient: dark text in light mode, white text in dark mode.
 - Its detail page keeps the poster at the top and sets the description on a solid panel, so it reads clearly over any poster.
 
 ### iPhone and iPad
