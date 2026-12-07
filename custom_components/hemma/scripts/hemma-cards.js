@@ -8074,7 +8074,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       let artFor = null;
       const artwork = () => {
         if (o.rabg !== 'color') return;
-        const art = saverArtNow();
+        const art = /^(artwork|album)$/.test(o.bg || '') ? saverArtNow() : '';
         if (o.bg === 'artwork') { panel.classList.toggle('clouds', !!art); (layer._cl || (layer._cl = saverClouds(sr.querySelector('.glows'), true)))(art); return; }
         if (art === artFor) return;
         artFor = art;
