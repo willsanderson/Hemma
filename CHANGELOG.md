@@ -34,6 +34,7 @@ Hemma gets a new home. The dashboard is rebuilt from the ground up as a full-scr
 - **Sidebar.** Open it from the button in the navigation bar; the time moves into it and the bar slides aside.
 - **Category pages.** Tap a badge (Climate, Lights, Energy and the rest) to see every matching tile across your home.
 - **The phone tab bar is back.** Home, Rooms and Devices sit along the bottom of the screen again, and it's on by default. Turn it off with **Phone tab bar** under Layout in Dashboard Settings.
+- Coming back to Home after it sat in the background shows your tiles already in their sorted places, not partway through moving.
 
 ### Now Playing
 

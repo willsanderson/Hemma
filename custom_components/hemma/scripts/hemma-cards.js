@@ -1718,6 +1718,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       if (!path.some((n) => n.tagName && n.tagName.startsWith('HEMMA-'))) return;
       const el = path.find((n) => n.nodeType === 1 && n.matches && n.matches(SEL));
       if (!el || el.disabled) return;
+      if (el.closest('.detailbar') && getComputedStyle(el).backgroundColor === 'rgba(0, 0, 0, 0)') return;
       // A Mac's select fields and menus answer a click with the menu alone.
       if (e.pointerType === 'mouse' && el.classList.contains('capsel')) return;
       const r = el.getBoundingClientRect();
