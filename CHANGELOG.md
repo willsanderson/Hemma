@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.6.1
+
+### Fixes
+
+- Dashboard Settings is light in light mode on iPhone and iPad, with dark text on light rows. Desktop keeps its dark side panel.
+- **Smart Sort** is one switch in Dashboard Settings, under General. Turn it off and every room keeps the order you set ([#103](https://github.com/willsanderson/Hemma/issues/103)).
+- Rooms named in non-Latin letters, like Cyrillic, each get their own motion and occupancy sensors, and new rooms take their address from the matching area ([#104](https://github.com/willsanderson/Hemma/issues/104)).
+- The iPhone app no longer reloads Home while music plays in Minimal. The album color now fades over a moment instead of 12 seconds on touch screens ([#105](https://github.com/willsanderson/Hemma/issues/105)).
+- Screensavers fade between album colors when the track changes instead of switching at once.
+- **Swipe between rooms** is gone from Dashboard Settings, since the new dashboard doesn't use it.
+
 ## 2.6.0
 
 Hemma gets a new home. The dashboard is rebuilt from the ground up as a full-screen app inside Home Assistant, with an Apple Home look on every screen, popups that fit without scrolling, and settings you change while you watch the dashboard update.
