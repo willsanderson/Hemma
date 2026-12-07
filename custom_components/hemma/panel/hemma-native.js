@@ -1081,6 +1081,7 @@ const CSS = `
   .nav button { transition: background-color .16s ease; }
   .nav.lensing button.on { background-color: transparent !important; }
   :host(.nboot) .page:not(.snapv) { visibility: hidden; }
+  :host(.glass.nboot) .bdl.bdl::before { clip-path: none; }
   .page.snapv { pointer-events: none; z-index: 5; }
   :host(.nboot) *, :host(.nboot) *::before, :host(.nboot) *::after { transition: none !important; }
   .hdim { position: fixed; inset: 0; z-index: 69; background: rgba(0,0,0,.28); pointer-events: none; }
