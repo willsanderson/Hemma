@@ -5948,7 +5948,23 @@ const saverXfade = (el, bg) => {
     @media (prefers-reduced-motion: reduce) { .gcb, .gdr { animation: none; } }
   `;
   const GDRIFT = '<div class="gdw hs"><i class="gdr"></i><i class="gdr"></i></div>';
-  const svDrift = (el, img) => { const on = !!img && img !== 'none'; el.style.setProperty('--simg', on ? img : 'none'); el.classList.toggle('gd', on); };
+  const svDrift = (el, img) => {
+    const on = !!img && img !== 'none', next = on ? img : 'none', prev = el.style.getPropertyValue('--simg').trim();
+    const g = prev && prev !== 'none' && prev !== next && el.isConnected && el.shadowRoot && el.shadowRoot.querySelector('.gdr');
+    if (g && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const bi = getComputedStyle(g).backgroundImage, a = g.getAnimations()[0];
+      if (bi && bi !== 'none') {
+        const c = document.createElement('i');
+        c.className = 'gdr';
+        c.style.backgroundImage = bi;
+        if (a && a.currentTime != null) c.style.animationDelay = -a.currentTime + 'ms';
+        g.after(c);
+        c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 9000, easing: 'ease-in-out', fill: 'forwards' }).finished.then(() => c.remove(), () => c.remove());
+      }
+    }
+    el.style.setProperty('--simg', next);
+    el.classList.toggle('gd', on);
+  };
   // Color Clouds: the cover's busiest hues as soft clouds drifting over the background, crossfading over 9 seconds when the music changes.
   const saverClouds = (host, dark) => {
     let cur = null;

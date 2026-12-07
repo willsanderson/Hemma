@@ -2316,7 +2316,7 @@ class HemmaNativePanel extends HTMLElement {
       const slug = (x) => { const s = String(x || "").trim().toLowerCase(); return s.replace(/[^a-z0-9]+/g, "") || s.replace(/[^\p{L}\p{N}]+/gu, ""); };
       const area = Object.values(this._hass.areas || {}).find((a) => slug(a.name) === slug(v.title || v.path) || slug(a.area_id) === slug(v.path));
       const name = (typeof room.name === "string" && room.name.indexOf("[[[") < 0 && room.name.trim()) || (area && area.name) || v.title || String(v.path).replace(/[-_]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
-      rooms.push({ id: v.path, name, area: area ? area.area_id : null, image: (room.variables || {}).image || "", icon: (room.variables || {}).room_icon || null, sensors: this._sensorsOf(room.variables || {}), V: room.variables || {}, tiles, cards: raw, sort: !cards.some((c) => c && c.type === "custom:hemma-smart-row" && c.sort === false) });
+      rooms.push({ id: v.path, name, area: area ? area.area_id : null, image: (room.variables || {}).image || "", icon: (room.variables || {}).room_icon || null, sensors: this._sensorsOf(room.variables || {}), V: room.variables || {}, tiles, cards: raw });
     }
     return rooms;
   }
@@ -2779,7 +2779,7 @@ class HemmaNativePanel extends HTMLElement {
     const onHome = /^home\|/.test(key), off = (c) => { if (!onHome) return false; const v = (c.V || {}).enabled; return v === false || v === "false"; };
     list = (list || []).filter((c) => ed || !off(c));
     const a = this._arrange(key, list);
-    if (litFirst && /^(room|home)\|/.test(key)) { const nm = key.split("|")[1], rm = ((this._layout || {}).rooms || []).find((r) => r.name === nm); if (rm && rm.sort === false) litFirst = false; }
+    if ([false, "false"].includes((this._dashV || {}).hemma_smart_sort)) litFirst = false;
     const son = (c) => this._sortOn(c.entity + "|" + this._kind(c), this._kindState(c).on), l = litFirst && !a.ordered && !ed ? a.list.filter(son).concat(a.list.filter((c) => !son(c))) : a.list;
     if (!l.length && !ed) return "";
     return `<div class="grid" data-k="${esc(key)}">${l.map((c) => { this._cards.push(c); const h = this._cardHtml(c, this._cards.length - 1); return off(c) ? h.replace('class="t', `data-hid="${esc(T("native.hidden", "Hidden"))}" class="t hid`) : h; }).join("")}${ed && /^(home|room)\|/.test(key) ? `<button type="button" class="t add" data-add="${esc(key)}"><span class="ic"><i style="--i:${PLUS}"></i></span><span class="tx"><b>${esc(T("native.add", "Add"))}</b></span></button>` : ""}</div>`;

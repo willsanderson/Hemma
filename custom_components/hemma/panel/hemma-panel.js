@@ -1456,8 +1456,8 @@ const SECTIONS = [
       { key: "_hemma_theme_all", sub: "chrome", label: "Use Hemma theme everywhere", type: "hatheme", always: true, scope: "dashboard" },
       { key: "hemma_hide_header", sub: "chrome", label: "Hide the HA header", type: "bool",
         boolDefault: true, auto: true, scope: "dashboard" },
-      { key: "hemma_swipe_nav", sub: "chrome", label: "Swipe between rooms", type: "bool",
-        boolDefault: false, auto: true, scope: "dashboard" },
+      { key: "hemma_smart_sort", sub: "chrome", label: "Smart Sort", type: "bool",
+        boolDefault: true, auto: true, scope: "dashboard" },
       { key: "hemma_idle_home", sub: "chrome", label: "Return to Home when idle",
         type: "select", auto: true, scope: "dashboard",
         options: ["", "1", "2", "5", "10"],
@@ -14559,7 +14559,6 @@ class HemmaPanel extends HTMLElement {
         note.textContent = _sx("Active tiles move to the front");
         strip.appendChild(note);
         strip.appendChild(sw);
-        this._tileOptions = strip;
       }
       band.appendChild(head);
 
@@ -16536,7 +16535,8 @@ class HemmaPanel extends HTMLElement {
 
   _smartSortOn() {
     const room = this._state && this._state.compact.rooms[this._room];
-    return !(room && room._row && room._row.sort === false);
+    const v = ((room && room.variables) || {}).hemma_smart_sort;
+    return v !== false && v !== "false";
   }
 
   _applyMiniSort(animate, row) {
