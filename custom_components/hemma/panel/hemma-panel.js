@@ -1454,8 +1454,6 @@ const SECTIONS = [
       { key: "show_assist", sub: "chrome", label: "Show Assist button", type: "bool",
         boolDefault: true, auto: true, scope: "dashboard" },
       { key: "_hemma_theme_all", sub: "chrome", label: "Use Hemma theme everywhere", type: "hatheme", always: true, scope: "dashboard" },
-      { key: "hemma_hide_header", sub: "chrome", label: "Hide the HA header", type: "bool",
-        boolDefault: true, auto: true, scope: "dashboard" },
       { key: "hemma_smart_sort", sub: "chrome", label: "Smart Sort", type: "bool",
         boolDefault: true, auto: true, scope: "dashboard" },
       { key: "hemma_idle_home", sub: "chrome", label: "Return to Home when idle",
