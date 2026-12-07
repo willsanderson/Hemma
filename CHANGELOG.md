@@ -34,7 +34,6 @@ Hemma gets a new home. The dashboard is rebuilt from the ground up as a full-scr
 - **Sidebar.** Open it from the button in the navigation bar; the time moves into it and the bar slides aside.
 - **Category pages.** Tap a badge (Climate, Lights, Energy and the rest) to see every matching tile across your home.
 - **The phone tab bar is back.** Home, Rooms and Devices sit along the bottom of the screen again, and it's on by default. Turn it off with **Phone tab bar** under Layout in Dashboard Settings.
-- Coming back to Home after it sat in the background shows your tiles already in their sorted places, not partway through moving.
 
 ### Now Playing
 
@@ -81,7 +80,6 @@ Hemma gets a new home. The dashboard is rebuilt from the ground up as a full-scr
 
 - **Night Mode** now works on tablet and desktop screensavers too. In a dark room or during the hours you choose, the screensaver turns a soft red, like the iPhone's bedside clock. Set it up under Screensaver, Night.
 - **Recently Added** follows the time of day: a light background with dark text by day, a deep one with white text at night.
-- In Glass, screensavers use your dashboard's own gradient: dark text in light mode, white text in dark mode.
 - Its detail page keeps the poster at the top and sets the description on a solid panel, so it reads clearly over any poster.
 
 ### iPhone and iPad
