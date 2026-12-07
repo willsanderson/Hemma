@@ -2280,7 +2280,7 @@ class HemmaNativePanel extends HTMLElement {
   _transition(how, prev, next) {
     const R = this._root, col = R.querySelector(".col"), held = [];
     const E = "cubic-bezier(0.32, 0.72, 0, 1)", FX = "cubic-bezier(0.25, 0.46, 0.45, 0.94)";
-    const glassHost = this._host.classList.contains("glass"), moved = [];
+    const glassHost = this._host.classList.contains("glass") && !((how === "push" || how === "pop") && this._host.classList.contains("gbd")), moved = [];
     const A0 = (el, kf, o) => { const a = el.animate(kf, Object.assign({ fill: "both" }, o)); a.pause(); held.push(a); return a; };
     const A = (el, kf, o) => {
       if (!el) return null;
