@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.6.2
+
+### Fixes
+
+- **Now Playing** widens to fit longer track names in Overview as well as Focus, and a name that still doesn't fit scrolls in the wider tile.
+
 ## 2.6.1
 
 ### Fixes

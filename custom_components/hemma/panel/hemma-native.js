@@ -5687,15 +5687,15 @@ class HemmaNativePanel extends HTMLElement {
 
 
   _npGrow() {
-    const H = this._host.classList, on = H.contains("focus") && !H.contains("ph") && getComputedStyle(this._host).direction !== "rtl";
+    const H = this._host.classList, on = !H.contains("ph") && getComputedStyle(this._host).direction !== "rtl", fo = H.contains("focus");
     const base = H.contains("tab") ? 312 : 352, cap = H.contains("tab") ? 80 : 90;
-    this._root.querySelectorAll(".fnp .np").forEach((c) => {
+    this._root.querySelectorAll(fo ? ".fnp .np" : ".main:not(.fx) .np").forEach((c) => {
       let want = base;
-      if (on && c.closest(".fnp.fsec")) {
+      if (on && (fo ? c.closest(".fnp.fsec") : c.closest(".main:not(.fx)"))) {
         const now = c.offsetWidth || base;
         let need = 0;
         c.querySelectorAll(".meta > :is(b, span)").forEach((ln) => { const t = ln.firstElementChild; if (t && ln.clientWidth) need = Math.max(need, t.offsetWidth - (ln.clientWidth + base - now)); });
-        if (need > 1 && need <= cap) want = base + Math.ceil(need) + 2;
+        if (need > 1) want = base + Math.min(cap, Math.ceil(need) + 2);
       }
       const W = (this._npWs = this._npWs || {}), cur = c._npW || W[c.dataset.np] || base;
       c._npW = W[c.dataset.np] = want;
