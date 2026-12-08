@@ -916,9 +916,7 @@ window.hemmaMenuGlass = {
       try { var ha = document.querySelector('home-assistant'), x = ha && ha.hass && ha.hass.auth && ha.hass.auth.external; if (x && x.fireMessage) x.fireMessage({ type: 'theme-update' }); } catch (e) {}
     }, wait);
   }
-  function macSafari() { var u = navigator.userAgent; return /Macintosh/.test(u) && /AppleWebKit\//.test(u) && !/Chrome|Chromium|CriOS|Edg|OPR/.test(u) && !(navigator.maxTouchPoints > 1); }
-  // Mac Safari has hung the GPU during this fade, so it switches at once there.
-  function slowS() { return window.matchMedia('(pointer: coarse)').matches ? 1.5 : macSafari() ? 0 : 12; }
+  function slowS() { return window.matchMedia('(pointer: coarse)').matches ? 1.5 : 12; }
   function paint(mode) {
     var h = document.documentElement;
     if (!cfg.on) return;
@@ -940,7 +938,7 @@ window.hemmaMenuGlass = {
     if (fresh) getComputedStyle(h).getPropertyValue('--hv-bg');
     else if (mode === 'boot') {}
     // iOS restyles every element on every frame of this fade and gets killed for memory well before 12s (#105).
-    else if (mode === 'slow' && slowS()) h.style.transition = ['--hv-bg', '--hv-alb', '--hv-alb-k', '--hp-a', '--hp-c', '--hp-d'].map(function (k) { return k + ' ' + slowS() + 's cubic-bezier(.45, 0, .55, 1)'; }).join(', ');
+    else if (mode === 'slow') h.style.transition = ['--hv-bg', '--hv-alb', '--hv-alb-k', '--hp-a', '--hp-c', '--hp-d'].map(function (k) { return k + ' ' + slowS() + 's cubic-bezier(.45, 0, .55, 1)'; }).join(', ');
     else if (c !== lastC && h.style.transition) h.style.removeProperty('transition');
     lastC = c;
     h.style.setProperty('--hv-bg', c);
@@ -956,7 +954,7 @@ window.hemmaMenuGlass = {
     metaBase = top ? 'rgb(' + top.join(',') + ')' : (light || c);
     meta(metaOver || metaBase);
     appTheme(light);
-    if (mode === 'slow' && slowS()) window._hemmaThemePing(slowS() * 1000 + 1000); else { topApply(); ext(400); }
+    if (mode === 'slow') window._hemmaThemePing(slowS() * 1000 + 1000); else { topApply(); ext(400); }
     // The icons take the background's own hue, so they shift with it frame for frame, darker by day and lighter at night to stay legible.
     var src = bgAlbum ? 'var(--hv-bg)' : album ? 'rgb(' + album.join(',') + ')' : '';
     if (album) h.style.setProperty('--hv-album-accent', dark || white ? 'oklch(from ' + src + ' 0.86 max(calc(c * 1.8), 0.05) h)' : 'oklch(from ' + src + ' 0.42 max(calc(c * 2.4), 0.06) h)');

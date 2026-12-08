@@ -6289,9 +6289,7 @@ class HemmaNativePanel extends HTMLElement {
       if (gsig !== this._gbcLast) {
         const touch = this._host.classList.contains("ph") || this._host.classList.contains("tab");
         const UA = navigator.userAgent, macSaf = !touch && /Macintosh/.test(UA) && /AppleWebKit\//.test(UA) && !/Chrome|Chromium|CriOS|Edg|OPR/.test(UA) && !(navigator.maxTouchPoints > 1);
-        // Mac Safari has hung the GPU during this fade, so it switches at once there.
-        const H = document.documentElement.style, slow = this._gbSlow && !!this._gbcLast && !macSaf, ease = !slow && !!this._gbcLast && !!this._edit && !macSaf;
-        const jump = macSaf && this._gbSlow && !!this._gbcLast;
+        const H = document.documentElement.style, slow = this._gbSlow && !!this._gbcLast, ease = !slow && !!this._gbcLast && !!this._edit, live = touch || macSaf;
         this._gbSlow = false;
         this._gbcLast = gsig;
         H.setProperty("transition", slow || ease ? ["--gbc", "--gpa", "--gpc", "--gpd"].map((k) => k + (slow ? " 12s cubic-bezier(.45, 0, .55, 1)" : " .6s cubic-bezier(.4, 0, .2, 1)")).join(", ") : "none");
@@ -6299,8 +6297,7 @@ class HemmaNativePanel extends HTMLElement {
         if (PL) { H.setProperty("--gpa", PL.a); H.setProperty("--gpc", PL.c); H.setProperty("--gpd", PL.d); H.setProperty("--hemma-pa", "var(--gpa)"); }
         if (window._hemmaThemePing) window._hemmaThemePing(slow ? 13000 : ease ? 700 : 0);
         clearTimeout(this._gbET);
-        if (jump) { clearTimeout(this._gbNT); requestAnimationFrame(() => this._bdNudge()); }
-        else if (slow && touch) this._bdNudgeFor(12300); else if (slow) { clearTimeout(this._gbNT); this._gbNT = setTimeout(() => this._bdNudge(), 12100); } else if (ease) { if (touch) this._bdNudgeFor(650); this._gbET = setTimeout(() => { if (!this._gbSlow) H.removeProperty("transition"); if (!touch) this._bdNudge(); }, 650); } else { requestAnimationFrame(() => requestAnimationFrame(() => { if (!this._gbSlow) H.removeProperty("transition"); })); this._bdNudge(); }
+        if (slow && live) this._bdNudgeFor(12300); else if (slow) { clearTimeout(this._gbNT); this._gbNT = setTimeout(() => this._bdNudge(), 12100); } else if (ease) { if (live) this._bdNudgeFor(650); this._gbET = setTimeout(() => { if (!this._gbSlow) H.removeProperty("transition"); if (!live) this._bdNudge(); }, 650); } else { requestAnimationFrame(() => requestAnimationFrame(() => { if (!this._gbSlow) H.removeProperty("transition"); })); this._bdNudge(); }
       }
       const c = "var(--gbc)";
       const mx = (p, w) => `color-mix(in oklab, ${c} ${p}%, ${w})`;
