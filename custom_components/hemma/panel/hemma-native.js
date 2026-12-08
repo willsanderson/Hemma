@@ -5794,9 +5794,8 @@ class HemmaNativePanel extends HTMLElement {
     window.hemmaAlbumColor(art).then((v) => {
       if (!Array.isArray(v) || !c.isConnected || c._tintArt !== art) return;
       const c1 = `rgb(${v.join(",")})`, c2 = `rgb(${v.map((x) => Math.round(x * 0.6)).join(",")})`;
-      c.style.setProperty("--np1", c1);
-      c.style.setProperty("--np2", c2);
       PC.set(c.dataset.np, [c1, c2]);
+      requestAnimationFrame(() => requestAnimationFrame(() => { if (c._tintArt !== art) return; c.style.setProperty("--np1", c1); c.style.setProperty("--np2", c2); }));
     }, () => {});
   }
 
