@@ -2,6 +2,10 @@
 
 ## 2.6.4
 
+### Fixes
+
+- **Family members without admin rights** no longer risk an IP ban: the Home page only asks Home Assistant for scene details in an admin's browser, since the refused request counted as a failed login.
+
 ### Changes
 
 - **Show on Home** is gone from Now Playing settings. Focus now shows every player that's playing as its own tile in the row, cameras or not, and Overview and the phone keep one card with a +N tag.

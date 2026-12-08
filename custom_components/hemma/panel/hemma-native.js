@@ -6462,7 +6462,7 @@ class HemmaNativePanel extends HTMLElement {
 
   _sceneFetch(id) {
     const H = this._hass;
-    if (!H || this._scDead || this._scAsked.has(id)) return;
+    if (!H || this._scDead || this._scAsked.has(id) || !(H.user && H.user.is_admin)) return;
     this._scAsked.add(id);
     const sid = ((H.states[id] || {}).attributes || {}).id;
     if (!sid || !H.callApi) return;
