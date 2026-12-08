@@ -1225,6 +1225,24 @@ const CSS = `
   .main.fx.sub .frow { padding-left: 26px; }
   .ftg { display: none; }
   .main.fx .frow .t { position: relative; }
+  .dbell { all: unset; position: fixed; z-index: 80; top: 92px; right: calc(4.5vw - 6px); width: 336px; box-sizing: border-box; border-radius: 20px; overflow: hidden; color: #fff; cursor: pointer; display: grid; grid-template-rows: 0fr; visibility: hidden; background: rgba(118,118,128,.34); -webkit-backdrop-filter: blur(26px) saturate(1.5); backdrop-filter: blur(26px) saturate(1.5); box-shadow: inset 0 .5px 0 rgba(255,255,255,.28), 0 10px 30px rgba(0,0,0,.25); transition: grid-template-rows .28s cubic-bezier(.32,.72,0,1), visibility 0s .28s; -webkit-tap-highlight-color: transparent; }
+  .dbell.on { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows .38s cubic-bezier(.32,.72,0,1); }
+  .dbell .dw { min-height: 0; overflow: hidden; display: block; }
+  .dbell .dp { position: relative; display: block; height: 189px; background: rgba(0,0,0,.35); }
+  .dbell .dp img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .dbell .dp img:not([src]) { visibility: hidden; }
+  .dbell .lv { position: absolute; right: 10px; bottom: 10px; padding: 3px 8px; border-radius: 7px; background: #FF9F0A; color: #fff; font: 800 11px/1.1 inherit; letter-spacing: .4px; text-transform: uppercase; font-style: normal; }
+  .dbell .db { display: flex; align-items: center; gap: 11px; padding: 10px 14px 11px 11px; }
+  .dbell .di { flex: none; width: 34px; height: 34px; border-radius: 50%; background: #0A84FF; display: grid; place-items: center; }
+  .dbell .di svg { width: 18px; height: 18px; fill: #fff; }
+  .dbell .dt { min-width: 0; display: grid; line-height: 1.2; text-align: left; }
+  .dbell .dt b { font-size: 15px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dbell .dt small { font-size: 13px; color: rgba(235,235,245,.72); margin-top: 1px; }
+  .dbell em { margin-left: auto; align-self: flex-start; padding-top: 3px; font-size: 12.5px; font-style: normal; color: rgba(235,235,245,.6); }
+  :host(.tab) .dbell { right: 10px; }
+  :host(.ph) .dbell { left: 12px; right: 12px; width: auto; top: calc(var(--sat, env(safe-area-inset-top, 0px)) + 8px); }
+  :host(.ph) .dbell .dp { height: 200px; }
+  @media (prefers-reduced-motion: reduce) { .dbell, .dbell.on { transition: none; } }
   .t.off > :not(.rsz):not(.rm) { opacity: .55; }
   .main.fx .frow .ftg { display: block; position: absolute; top: 22px; right: 15px; width: 42px; height: 24px; box-sizing: border-box; border-radius: 12px; background: transparent; box-shadow: inset 0 0 0 2px var(--hemma-toggle-off-color, rgba(255,255,255,.8)); transition: background-color .2s ease, box-shadow .2s ease; cursor: pointer; }
   .main.fx .frow .ftg::after, .t.hlift .ftg::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--hemma-toggle-off-color, rgba(255,255,255,.8)); transition: transform .2s ease, background-color .2s ease; }
@@ -7445,13 +7463,41 @@ class HemmaNativePanel extends HTMLElement {
     this._ringAt = now;
     this._ringCam = cam;
     try { if (window.hemmaSaver && window.hemmaSaver.on) window.hemmaSaver.stop(); } catch (e) {}
-    window.hemmaCameraView.open(cam, [cam]);
-    clearTimeout(this._ringT);
-    document.removeEventListener("pointerdown", this._ringTouch, true);
-    let touched = false;
-    this._ringTouch = () => { touched = true; };
-    document.addEventListener("pointerdown", this._ringTouch, { capture: true, once: true });
-    this._ringT = setTimeout(() => { document.removeEventListener("pointerdown", this._ringTouch, true); if (!touched && this._ringAt === now) window.hemmaCameraView.close(); }, 90000);
+    this._bellShow(cam);
+  }
+
+  _bellShow(cam) {
+    const C = window.hemmaCams;
+    if (!C) return;
+    let b = this._root.querySelector(".dbell");
+    if (!b) {
+      b = document.createElement("button");
+      b.type = "button";
+      b.className = "dbell";
+      b.innerHTML = `<span class="dw"><span class="dp"><img alt=""><i class="lv">${esc(T("cameras.live", "Live"))}</i></span><span class="db"><span class="di"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22zm7-6V11a7 7 0 0 0-5.5-6.84V3.5a1.5 1.5 0 0 0-3 0v.66A7 7 0 0 0 5 11v5l-2 2v1h18v-1z"/></svg></span><span class="dt"><b></b><small></small></span><em></em></span></span>`;
+      this._root.appendChild(b);
+    }
+    const S = (this._camSet() || {}).S, nm = C.nameOf(this._hass, cam, S);
+    b.querySelector("b").textContent = T("cameras.rang", "{name} rang", { name: nm });
+    b.querySelector("small").textContent = T("cameras.tap_to_open", "Tap to open");
+    b.querySelector("em").textContent = T("cameras.age_now", "now");
+    b.setAttribute("aria-label", b.querySelector("b").textContent);
+    const img = b.querySelector("img"), load = () => { const u = C.still(this._hass, cam, Date.now()); if (!u) return; const im = new Image(); im.onload = () => { img.src = u; }; im.src = u; };
+    img.removeAttribute("src");
+    load();
+    clearInterval(this._bellI);
+    this._bellI = setInterval(load, 1000);
+    b.onclick = () => { this._bellHide(); window.hemmaCameraView.open(cam, [cam]); };
+    b.classList.add("on");
+    clearTimeout(this._bellT);
+    this._bellT = setTimeout(() => this._bellHide(), 30000);
+  }
+
+  _bellHide() {
+    clearInterval(this._bellI);
+    clearTimeout(this._bellT);
+    const b = this._root.querySelector(".dbell");
+    if (b) b.classList.remove("on");
   }
 
   _camAll(cam) {

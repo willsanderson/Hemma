@@ -8,7 +8,7 @@
 - **Diagnostics download** on the Hemma integration in Home Assistant, with private data left out, to attach to bug reports.
 - **Renamed entities are followed:** change an entity ID in Home Assistant and Hemma updates its dashboards and settings to match, saving a copy of each first in hemma_backups.
 - **Wake on motion:** pick a motion, occupancy or presence sensor under Screensaver › Wake on, and a wall tablet leaves its screensaver when someone walks in, and won't start it while they're there.
-- **The doorbell comes to the front:** when a doorbell camera rings, every open Hemma dashboard leaves its screensaver and opens that camera, then closes it again after a minute and a half if nobody touches it. Turn it off under Cameras › Open camera when doorbell rings.
+- **The doorbell comes to the front:** when a doorbell camera rings, every open Hemma dashboard leaves its screensaver and shows a banner in the top corner with the camera's picture and who rang. Tap it for the full camera view; it leaves by itself after 30 seconds. Turn it off under Cameras › Open camera when doorbell rings.
 - **Hemma as start page:** a switch in Dashboard Settings, under General, makes Hemma's Home the page Home Assistant opens, for everyone and for you. Switch it off and the page you had before comes back.
 
 ### Fixes
