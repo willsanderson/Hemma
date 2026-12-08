@@ -4,6 +4,7 @@
 
 ### New
 
+- **Offline tiles say so:** a device that's unavailable dims its tile and reads "Offline · 2h" instead of looking off, and a light tile with lamps missing reads like "2 On · 1 offline".
 - **Diagnostics download** on the Hemma integration in Home Assistant, with private data left out, to attach to bug reports.
 - **Renamed entities are followed:** change an entity ID in Home Assistant and Hemma updates its dashboards and settings to match, saving a copy of each first in hemma_backups.
 - **Wake on motion:** pick a motion, occupancy or presence sensor under Screensaver › Wake on, and a wall tablet leaves its screensaver when someone walks in, and won't start it while they're there.

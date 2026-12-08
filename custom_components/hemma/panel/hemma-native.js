@@ -1225,6 +1225,7 @@ const CSS = `
   .main.fx.sub .frow { padding-left: 26px; }
   .ftg { display: none; }
   .main.fx .frow .t { position: relative; }
+  .t.off > :not(.rsz):not(.rm) { opacity: .55; }
   .main.fx .frow .ftg { display: block; position: absolute; top: 22px; right: 15px; width: 42px; height: 24px; box-sizing: border-box; border-radius: 12px; background: transparent; box-shadow: inset 0 0 0 2px var(--hemma-toggle-off-color, rgba(255,255,255,.8)); transition: background-color .2s ease, box-shadow .2s ease; cursor: pointer; }
   .main.fx .frow .ftg::after, .t.hlift .ftg::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--hemma-toggle-off-color, rgba(255,255,255,.8)); transition: transform .2s ease, background-color .2s ease; }
   .main.fx .frow .ftg.on { background: var(--hemma-toggle-track-fill, rgba(0,0,0,.75)); box-shadow: none; }
@@ -6031,8 +6032,10 @@ class HemmaNativePanel extends HTMLElement {
       const mems = (id) => { const a = (S[id] || {}).attributes; return a && Array.isArray(a.entity_id) ? a.entity_id.filter((x) => typeof x === "string" && x.indexOf("light.") === 0) : []; };
       if (!V.as_light && mems(c.entity).length) {
         const seen = new Set(), units = (id) => { if (!id || seen.has(id)) return []; const m = mems(id); if (!m.length || !m.some((x) => mems(x).length)) return [id]; seen.add(id); return m.flatMap(units); };
-        const all = [...new Set(units(c.entity))], on = all.filter((id) => (S[id] || {}).state === "on").length;
-        r.text = on === 0 ? T("lights.all_off", "All Off") : on === all.length ? T("lights.all_on", "All On") : T("lights.n_on", "{n} On", { n: on });
+        const all = [...new Set(units(c.entity))], on = all.filter((id) => (S[id] || {}).state === "on").length, gone = all.filter((id) => !S[id] || S[id].state === "unavailable").length;
+        r.text = on === 0 ? T("lights.all_off", "All Off") : on === all.length - gone ? T("lights.all_on", "All On") : T("lights.n_on", "{n} On", { n: on });
+        if (gone && gone === all.length) r.off = true;
+        else if (gone) r.text += " · " + T("state.n_offline", "{n} offline", { n: gone });
       }
       r.icon = "light"; r.color = "#FFCC00";
     } else if (k === "cover") {
@@ -6117,6 +6120,12 @@ class HemmaNativePanel extends HTMLElement {
       const game = (g && !["none", "unknown", "unavailable"].includes(g)) || !["playing", "paused", "idle", "on", "off", "home", "away", "online", "offline", "standby", "unavailable", "unknown", "none", "null", ""].includes(s);
       r.hide = !(c.tpl.includes("hemma_game") ? game && !["offline", "off", "none", "unavailable", "unknown", ""].includes(s) : r.on);
     }
+    if (c.entity && (!st || st.state === "unavailable")) r.off = true;
+    if (r.off) {
+      const ms = st ? Date.now() - Date.parse(st.last_changed) : NaN, age = ms >= 60000 && window.hemmaCams && window.hemmaCams.age ? window.hemmaCams.age(ms) : "";
+      r.on = false;
+      r.text = age ? T("state.offline_for", "Offline · {t}", { t: age }) : T("state.offline", "Offline");
+    }
     if (!r.color) r.color = ON_COLOR[domainOf(c.entity)] || FALLBACK_C;
     if (V.icon && !r.icon && window.hemmaIconUrl) r.icon = V.icon;
     return r;
@@ -6128,7 +6137,7 @@ class HemmaNativePanel extends HTMLElement {
     const V = c.V || {}, tg = V.show_toggle === true || (V.show_toggle == null && k === "lock");
     const tgOn = st && ["on", "open", "opening", "playing", "unlocked", "unlocking", "cleaning", "returning", "cool", "heat"].concat([].concat((c.V || {}).active_states || []).map((x) => String(x).toLowerCase())).includes(String(st.state).toLowerCase());
     const sz = String(V.size || "").toLowerCase(), big = this._host.classList.contains("ph") && (sz === "large" || (k === "entity_actions" && sz !== "small"));
-    return `<button type="button" class="t${r.on ? " on" : ""}${r.hide ? " hide" : ""}${big ? " big" : ""}" data-e="${esc(c.entity)}" data-d="${esc(String(c.entity || "").split(".")[0])}" data-c="${i}"${r.icon && k !== "thermostat" ? ` data-icon="${esc(r.icon)}"` : ""} style="--c:${r.color}"><span class="ic"></span>${tg ? `<span class="ftg${tgOn ? " on" : ""}" data-tg role="switch" aria-checked="${tgOn ? "true" : "false"}"></span>` : ""}<span class="tx"><b>${esc(name)}</b><span>${esc(r.text)}</span></span></button>`;
+    return `<button type="button" class="t${r.on ? " on" : ""}${r.off ? " off" : ""}${r.hide ? " hide" : ""}${big ? " big" : ""}" data-e="${esc(c.entity)}" data-d="${esc(String(c.entity || "").split(".")[0])}" data-c="${i}"${r.icon && k !== "thermostat" ? ` data-icon="${esc(r.icon)}"` : ""} style="--c:${r.color}"><span class="ic"></span>${tg ? `<span class="ftg${tgOn ? " on" : ""}" data-tg role="switch" aria-checked="${tgOn ? "true" : "false"}"></span>` : ""}<span class="tx"><b>${esc(name)}</b><span>${esc(r.text)}</span></span></button>`;
   }
 
   _subHdr(main, col, hdr) {
