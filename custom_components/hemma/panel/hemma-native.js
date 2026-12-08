@@ -2123,6 +2123,7 @@ class HemmaNativePanel extends HTMLElement {
     }
     try { await this._addSensors(); } catch (e) {}
     await this._chipCfg();
+    this._followDash();
     const want = (location.pathname.split("/")[2] || "");
     const at = this._layout.rooms.findIndex((r) => r.id === want);
     this._room = at >= 0 ? at : 0;
@@ -5141,7 +5142,23 @@ class HemmaNativePanel extends HTMLElement {
     if (dirty) { await Promise.all([this._edReload(), new Promise((r) => setTimeout(r, 500))]); if (!this._edit) this._renderKeep(); }
   }
 
+  _followDash() {
+    const C = this._hass && this._hass.connection;
+    if (PV || this._llSub || !C) return;
+    this._llSub = C.subscribeEvents((ev) => {
+      const u = (ev.data || {}).url_path, d = this._dash || {};
+      if (!u || (u !== d.desktop && u !== d.mobile)) return;
+      clearTimeout(this._llT);
+      this._llT = setTimeout(async () => {
+        if (this._edit || !this._layout || !this._host.isConnected || Date.now() - (this._reloadAt || 0) < 3000) return;
+        await this._edReload();
+        if (!this._edit) this._renderKeep();
+      }, 1500);
+    }, "lovelace_updated").catch(() => { this._llSub = null; });
+  }
+
   async _edReload() {
+    this._reloadAt = Date.now();
     try { await this._addSensors(); } catch (e) {}
     await this._chipCfg();
     this._hvDark = undefined;
