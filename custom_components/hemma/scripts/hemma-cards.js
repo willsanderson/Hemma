@@ -5974,7 +5974,7 @@ const saverXfade = (el, bg) => {
   const svDrift = (el, img) => {
     const on = !!img && img !== 'none', next = on ? img : 'none', prev = el.style.getPropertyValue('--simg').trim();
     const g = prev && prev !== 'none' && prev !== next && el.isConnected && el.shadowRoot && el.shadowRoot.querySelector('.gdr');
-    if (g && !(/Macintosh/.test(navigator.userAgent) && /AppleWebKit\//.test(navigator.userAgent) && !/Chrome|Chromium|CriOS|Edg|OPR/.test(navigator.userAgent) && !(navigator.maxTouchPoints > 1)) && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (g && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       const bi = getComputedStyle(g).backgroundImage, a = g.getAnimations()[0];
       if (bi && bi !== 'none') {
         const c = document.createElement('i');
@@ -9782,7 +9782,6 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       :host(.fullp) .fcol > .sc > .bar { grid-column: 1 / -1; grid-row: 1; } :host(.fullp) .fcol > .sc > span { grid-row: 2; } :host(.fullp) .fcol > .sc > span:last-child { text-align: right; }
     }
   `;
-  const MAC_WK = /Macintosh/.test(navigator.userAgent) && /AppleWebKit\//.test(navigator.userAgent) && !/Chrome|Chromium|CriOS|Edg|OPR/.test(navigator.userAgent) && !(navigator.maxTouchPoints > 1);
   const MEDIA_CSS = `
     .med .slab { display: flex; flex-direction: column; gap: 14px; align-self: stretch; box-sizing: border-box; margin: 22px 0 0; padding: 20px; border-radius: 30px; background: rgba(var(--hv-pd, 0,0,0),0.3); }
     @media (max-width: 768px) { .med .slab { margin: 26px var(--slab-x, 11px) 0; border-radius: 36px; } .wrap.med:has(.slab) { padding-bottom: calc(max(20px, var(--sab, 0px)) + 72px); } }
@@ -9799,7 +9798,6 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     .trk { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     .trk .mqt { display: inline-block; white-space: nowrap; }
     .trk .mqs { text-overflow: clip; animation: hmq-fade var(--mqd) linear var(--mqdl) infinite; }
-    ${MAC_WK ? '.trk .mqs, .trk .mqs > * { animation: none !important; -webkit-mask-image: none !important; mask-image: none !important; text-overflow: ellipsis; } .trk .mqs > * + * { display: none !important; }' : ''}
     .trk .mqs > .mqt { animation: hmq var(--mqd) linear var(--mqdl) infinite; }
     @keyframes hmq { 0%, 12% { transform: translateX(0); } 100% { transform: translateX(calc(-1 * var(--mq, 0px))); } }
     @keyframes hmq-fade {

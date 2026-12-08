@@ -8,8 +8,8 @@
 - **Smart Sort** is one switch in Dashboard Settings, under General. Turn it off and every room keeps the order you set ([#103](https://github.com/willsanderson/Hemma/issues/103)).
 - Rooms named in non-Latin letters, like Cyrillic, each get their own motion and occupancy sensors, and new rooms take their address from the matching area ([#104](https://github.com/willsanderson/Hemma/issues/104)).
 - The iPhone app no longer reloads Home while music plays in Minimal. The album color now fades over a moment instead of 12 seconds on touch screens ([#105](https://github.com/willsanderson/Hemma/issues/105)).
-- Screensavers fade between album colors when the track changes, except in Safari on a Mac.
-- **Safari on a Mac no longer freezes the whole screen** in full screen when the track changes. In Safari on a Mac, the Now Playing tile switches to the new colors at once instead of fading, and long track names end in an ellipsis instead of scrolling.
+- Screensavers fade between album colors when the track changes.
+- **Safari on a Mac no longer freezes the whole screen** in full screen when the track changes.
 - **Album colors match the cover the way Spotify does**, taking the color that covers most of the artwork instead of a small bright detail.
 - Now Playing takes the album's color in Safari for covers that used to leave it gray.
 - **Swipe between rooms** and **Hide the HA header** are gone from Dashboard Settings, since the new dashboard doesn't use them.

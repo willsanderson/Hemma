@@ -916,11 +916,6 @@ const CSS = `
   .np .meta > :is(b, span) > i { display: inline-block; vertical-align: top; max-width: none; font-style: normal; }
   .np .meta > :is(b, span).mqs { text-overflow: clip; -webkit-mask-image: linear-gradient(90deg, #000 0px, #000 0px, #000 calc(100% - 18px), transparent 100%); mask-image: linear-gradient(90deg, #000 0px, #000 0px, #000 calc(100% - 18px), transparent 100%); animation: npmqf var(--mqd, 12s) linear var(--mqdl, 0s) infinite; }
   .np .meta > .mqs > i { animation: npmq var(--mqd, 12s) linear var(--mqdl, 0s) infinite; }
-  :host(.msaf) .np, :host(.msaf) .np.np, :host(.msaf) .fnp .np.np { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; transition: none !important; background-color: color-mix(in oklab, var(--np1, rgb(40,44,50)) 70%, rgb(28,30,34)) !important; }
-  :host(.msaf) .np *, :host(.msaf) .np::before, :host(.msaf) .np::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; transition: none !important; animation: none !important; }
-  :host(.msaf) .mqs { text-overflow: ellipsis; -webkit-mask-image: none !important; mask-image: none !important; animation: none !important; }
-  :host(.msaf) .mqs > i { animation: none !important; }
-  :host(.msaf) .mqs > i + i { display: none !important; }
   @keyframes npmq { 0%, 12% { transform: translateX(0); } 100% { transform: translateX(calc(-1 * var(--mq, 0px))); } }
   @keyframes npmqf {
     0%, 12% { -webkit-mask-image: linear-gradient(90deg, #000 0px, #000 0px, #000 calc(100% - 18px), transparent 100%); mask-image: linear-gradient(90deg, #000 0px, #000 0px, #000 calc(100% - 18px), transparent 100%); }
@@ -1360,7 +1355,7 @@ const CSS = `
   :host(.mini.lt) .np .trk i { background: #1c1c1e; }
   :host(.mini.lt) .np .ctl svg { fill: #1c1c1e; }
   :host(.glass) .np.np { background-image: linear-gradient(color-mix(in oklab, var(--np1) 24%, transparent), color-mix(in oklab, var(--np1) 24%, transparent)); }
-  :host(.glass.gba:not(.msaf)) .np.np, :host(.glass.gba:not(.msaf)) .fnp .np.np { transition: background-color .32s cubic-bezier(.22,1,.36,1), box-shadow .32s cubic-bezier(.22,1,.36,1), --np1 12s cubic-bezier(.45, 0, .55, 1), --np2 12s cubic-bezier(.45, 0, .55, 1); }
+  :host(.glass.gba) .np.np, :host(.glass.gba) .fnp .np.np { transition: background-color .32s cubic-bezier(.22,1,.36,1), box-shadow .32s cubic-bezier(.22,1,.36,1), --np1 12s cubic-bezier(.45, 0, .55, 1), --np2 12s cubic-bezier(.45, 0, .55, 1); }
   :host(.glass.gbd) .bdl::before, :host(.glass.gbd) .bdl.bdl::before { background-image: var(--gbi) !important; background-size: 100% 100% !important; filter: none !important; transform: none !important; inset: 0 !important; clip-path: none !important; }
   .fnp.hascam { display: flex; align-items: flex-start; gap: 28px; }
   :host(.tab) .fnp.hascam { gap: 22px; }
@@ -1815,7 +1810,7 @@ class HemmaNativePanel extends HTMLElement {
     this._mqp = window.matchMedia("(max-width: 768px), (pointer: coarse) and (max-height: 500px)");
     this._mql = window.matchMedia("(orientation: landscape) and (min-width: 601px)");
     if (PV) PVD = PV;
-    const dev = () => { this._host.classList.toggle("tab", PV ? PVD === "tablet" : this._mq.matches); this._host.classList.toggle("ph", PV ? PVD === "phone" : this._mqp.matches); this._host.classList.toggle("phl", !PV && this._mqp.matches && this._mql.matches); this._host.classList.toggle("pe", this._host.classList.contains("ph") || this._host.classList.contains("tab")); this._host.classList.toggle("msaf", !this._host.classList.contains("pe") && /Macintosh/.test(navigator.userAgent) && /AppleWebKit\//.test(navigator.userAgent) && !/Chrome|Chromium|CriOS|Edg|OPR/.test(navigator.userAgent) && !(navigator.maxTouchPoints > 1)); this._edLight(); };
+    const dev = () => { this._host.classList.toggle("tab", PV ? PVD === "tablet" : this._mq.matches); this._host.classList.toggle("ph", PV ? PVD === "phone" : this._mqp.matches); this._host.classList.toggle("phl", !PV && this._mqp.matches && this._mql.matches); this._host.classList.toggle("pe", this._host.classList.contains("ph") || this._host.classList.contains("tab")); this._edLight(); };
     const insets = () => {
       const ph = PVD === "phone", E = document.documentElement.style;
       [[this._host.style, "--sat", "--sab"], [E, "--hemma-sat", "--hemma-sab"], [E, "--app-safe-area-inset-top", "--app-safe-area-inset-bottom"]].forEach(([st, t, b]) => {
@@ -3601,9 +3596,9 @@ class HemmaNativePanel extends HTMLElement {
       b.classList.add("sl"); b._seen = true; b._on = true;
       b.insertAdjacentHTML("afterbegin", `<button type="button" class="io stg" aria-label="${esc(T("nav.sidebar", "Sidebar"))}" aria-pressed="${!!this._sideFd}">${TAB_SVG}</button><i class="dv"></i>`);
       b.querySelector(".stg").addEventListener("click", (e) => { e.stopPropagation(); this._sideFd = !this._sideFd; this._sideMorph(this._sideFd); this._pvSideSync(); });
-      if (!had && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) b.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 100000 });
+      if (!had && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) b.style.opacity = "0";
       if (!had && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) requestAnimationFrame(() => {
-        b.getAnimations().forEach((a) => a.cancel());
+        b.style.opacity = "";
         if (!b.isConnected) return;
         const w0 = nv0.offsetWidth, w1 = b.offsetWidth;
         b.animate([{ width: w0 + "px" }, { width: w1 + "px" }], { duration: 420, easing: SPR });
@@ -5683,7 +5678,8 @@ class HemmaNativePanel extends HTMLElement {
       const sub = (r.kind === "player" ? [r.subtitle] : [r.source, r.subtitle]).map((x) => String(x || "").trim()).filter(Boolean).join(" · ");
       const c = r.controls || {}, ctl = (!r.kind || r.kind === "player") && (c.toggle || c.next || c.prev);
       const art = this._npArtUrl(r);
-      return `<div class="np" data-np="${esc(r.entity)}" data-kind="${esc(r.kind || "")}"${art ? ` style="--npa:url('${escU(art)}')"` : ""}><span class="art"${art ? ` style="background-image:url('${escU(art)}')"` : ""}></span><div class="meta"><b><i>${esc(r.title || "")}</i></b><span>${sub ? `<i>${esc(sub)}</i>` : ""}</span><div class="trk"><i></i></div></div>`
+      const pc = this._npPrevC && this._npPrevC.get(r.entity), sty = (art ? `--npa:url('${escU(art)}');` : "") + (pc ? `--np1:${pc[0]};--np2:${pc[1]};` : "");
+      return `<div class="np" data-np="${esc(r.entity)}" data-kind="${esc(r.kind || "")}"${sty ? ` style="${sty}"` : ""}><span class="art"${art ? ` style="background-image:url('${escU(art)}')"` : ""}></span><div class="meta"><b><i>${esc(r.title || "")}</i></b><span>${sub ? `<i>${esc(sub)}</i>` : ""}</span><div class="trk"><i></i></div></div>`
         + (ctl ? `<div class="ctl">${c.prev ? `<button type="button" data-a="prev" aria-label="${esc(T("media.previous", "Previous"))}">${npg("prev")}</button>` : ""}${c.toggle ? `<button type="button" data-a="toggle" aria-label="${esc(T("media.play", "Play"))}">${npg(r.playing ? "pause" : "play")}</button>` : ""}${c.next ? `<button type="button" data-a="next" aria-label="${esc(T("media.next", "Next"))}">${npg("next")}</button>` : ""}</div>` : "") + `</div>`;
     };
     return head + `<div class="nps">${list.map(card).join("")}</div>`;
@@ -5705,7 +5701,7 @@ class HemmaNativePanel extends HTMLElement {
       c._npW = W[c.dataset.np] = want;
       if (want === cur) return;
       if (want === base) c.style.removeProperty("width"); else c.style.width = want + "px";
-      if (c.isConnected && c.offsetWidth && !H.contains("msaf") && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) c.animate([{ width: cur + "px" }, { width: want + "px" }], { duration: 520, easing: "cubic-bezier(.32,.72,0,1)" });
+      if (c.isConnected && c.offsetWidth && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) c.animate([{ width: cur + "px" }, { width: want + "px" }], { duration: 520, easing: "cubic-bezier(.32,.72,0,1)" });
     });
   }
 
