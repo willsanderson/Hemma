@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.6.3
+
+### Fixes
+
+- **Photo backgrounds on iPhone** no longer have a dark band across the top of the screen. The photo runs up to the status bar, and the status bar takes the photo's color.
+
 ## 2.6.2
 
 ### New

@@ -368,7 +368,6 @@ const CSS = `
   .sblr { position: absolute; inset: 0; z-index: 1; pointer-events: none; -webkit-backdrop-filter: var(--hv-ov-bf, blur(40px)); backdrop-filter: var(--hv-ov-bf, blur(40px)); background: var(--hv-ov-bg, rgba(0,0,0,.22)); }
   .mnav { display: none; }
   .ntop { display: none; }
-  :host(.glass.ph:not(.gbd)) .ntop { display: block; position: fixed; left: 0; right: 0; top: 0; height: calc(var(--sat, env(safe-area-inset-top, 0px)) + 34px); pointer-events: none; background: linear-gradient(to bottom, var(--hemma-top, transparent) 0%, var(--hemma-top, transparent) 45%, color-mix(in oklab, var(--hemma-top, transparent) 0%, transparent) 100%); }
   :host(.phl) .main, :host(.phl) .main.main { padding-left: max(16px, var(--sal, env(safe-area-inset-left, 0px))); padding-right: max(16px, var(--sar, env(safe-area-inset-right, 0px))); }
   :host(.ph.phl) .main .grid.grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   :host(.ph.phl) .hdr .pill.pill { right: max(16px, var(--sar, env(safe-area-inset-right, 0px))); }
@@ -6427,6 +6426,7 @@ class HemmaNativePanel extends HTMLElement {
       return;
     }
     this._topSync(null);
+    if (this._host.classList.contains("ph")) this._photoTop(dark);
     const src = page === "room" && room && room.V && room.V.image && !this._host.classList.contains("ph") ? room.V : V;
     const base = String(src.image || "home");
     const img = dark ? (src.image_night || base + "-night") : base;
@@ -6511,12 +6511,37 @@ class HemmaNativePanel extends HTMLElement {
     });
   }
 
+  _photoTop(dark) {
+    const V = this._dashV || {}, base = String(V.image || "home"), img = dark ? (V.image_night || base + "-night") : base, u = PH(`/hemma_assets/rooms/${img}.jpg`);
+    if (this._ptcSrc === u) return;
+    this._ptcSrc = u;
+    this._photoBlob(u).then((b) => {
+      if (!b || this._ptcSrc !== u) return;
+      const im = new Image();
+      im.onload = () => {
+        if (this._ptcSrc !== u) return;
+        try {
+          const c = document.createElement("canvas"), x = c.getContext("2d", { willReadFrequently: true });
+          c.width = 24; c.height = 24;
+          x.drawImage(im, 0, 0, 24, 24);
+          const d = x.getImageData(0, 0, 24, 3).data, t = [0, 0, 0];
+          for (let i = 0; i < d.length; i += 4) { t[0] += d[i]; t[1] += d[i + 1]; t[2] += d[i + 2]; }
+          const n = d.length / 4, w = dark ? [0, 0, 0, 0.3] : [18, 16, 14, 0.2], k = 0.88;
+          const rgb = t.map((v, i) => Math.round((v / n) * k * (1 - w[3]) + w[i] * w[3]));
+          document.documentElement.style.setProperty("--hemma-ptc", `rgb(${rgb.join(",")})`);
+          if (window._hemmaThemePing) window._hemmaThemePing(0);
+        } catch (e) {}
+      };
+      im.src = b;
+    });
+  }
+
   _topSync(mode) {
     const C = document.documentElement.classList, ph = this.isConnected && this._host.classList.contains("ph") && this._isGlass();
     if (!document.getElementById("ntop-css")) {
       const st = document.createElement("style");
       st.id = "ntop-css";
-      st.textContent = "html.hemma-gtop.hemma-gpal{--hemma-t0:var(--hemma-pa)!important;}html.hemma-gtop{--hemma-t0:color-mix(in oklab, var(--gbc, #5d6a6e) 60%, #fff);--hemma-top:color-mix(in srgb, var(--hemma-t0) 80%, rgb(18,16,14));}html.hemma-gtop.hemma-gnight{--hemma-t0:color-mix(in oklab, var(--gbc, #5d6a6e) 76%, #fff);--hemma-top:color-mix(in srgb, color-mix(in srgb, var(--hemma-t0) 70%, #000) 92%, #fff);}html.hemma-gtop.hemma-gcolor{--hemma-top:color-mix(in srgb, var(--gbc, #5d6a6e) 80%, rgb(18,16,14));}html.hemma-gtop.hemma-gcolor.hemma-gnight{--hemma-top:color-mix(in srgb, color-mix(in srgb, var(--gbc, #5d6a6e) 70%, #000) 92%, #fff);}html.hemma-ptop{--hemma-top:#1c1c1e;}";
+      st.textContent = "html.hemma-gtop.hemma-gpal{--hemma-t0:var(--hemma-pa)!important;}html.hemma-gtop{--hemma-t0:color-mix(in oklab, var(--gbc, #5d6a6e) 60%, #fff);--hemma-top:color-mix(in srgb, var(--hemma-t0) 80%, rgb(18,16,14));}html.hemma-gtop.hemma-gnight{--hemma-t0:color-mix(in oklab, var(--gbc, #5d6a6e) 76%, #fff);--hemma-top:color-mix(in srgb, color-mix(in srgb, var(--hemma-t0) 70%, #000) 92%, #fff);}html.hemma-gtop.hemma-gcolor{--hemma-top:color-mix(in srgb, var(--gbc, #5d6a6e) 80%, rgb(18,16,14));}html.hemma-gtop.hemma-gcolor.hemma-gnight{--hemma-top:color-mix(in srgb, color-mix(in srgb, var(--gbc, #5d6a6e) 70%, #000) 92%, #fff);}html.hemma-ptop{--hemma-top:var(--hemma-ptc, #1c1c1e);}";
       document.head.appendChild(st);
     }
     const g = ph && mode === "g", p = ph && mode === null, night = this._host.classList.contains("night"), V = this._dashV || {}, col = g && (V.hemma_hv_backdrop_phone || V.hemma_hv_backdrop) === "color";
