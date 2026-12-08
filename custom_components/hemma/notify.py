@@ -51,6 +51,13 @@ class NotifyStore:
         for send in list(self._subs):
             send()
 
+    def restore(self, cleared_at: float, ids: dict[str, float]) -> None:
+        self.cleared_at = cleared_at
+        self.ids = {str(k): float(v) for k, v in ids.items()}
+        self._store.async_delay_save(self.snapshot, 1)
+        for send in list(self._subs):
+            send()
+
     @callback
     def subscribe(self, send) -> callback:
         self._subs.add(send)
@@ -90,6 +97,19 @@ def ws_clear(hass: HomeAssistant, connection, msg: dict) -> None:
     connection.send_result(msg["id"])
 
 
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "hemma/notify/restore",
+        vol.Required("cleared_at"): vol.Coerce(float),
+        vol.Optional("ids", default={}): {str: vol.Coerce(float)},
+    }
+)
+@callback
+def ws_restore(hass: HomeAssistant, connection, msg: dict) -> None:
+    hass.data[DATA_KEY].restore(msg["cleared_at"], msg["ids"])
+    connection.send_result(msg["id"])
+
+
 async def async_setup_notify(hass: HomeAssistant) -> None:
     if DATA_KEY in hass.data:
         return
@@ -98,3 +118,4 @@ async def async_setup_notify(hass: HomeAssistant) -> None:
     hass.data[DATA_KEY] = store
     websocket_api.async_register_command(hass, ws_subscribe)
     websocket_api.async_register_command(hass, ws_clear)
+    websocket_api.async_register_command(hass, ws_restore)

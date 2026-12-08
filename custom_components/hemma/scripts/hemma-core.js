@@ -13981,6 +13981,13 @@ window.hemmaMenuGlass = {
       + '.hemma-nc-slot{position:relative;margin-bottom:7px;pointer-events:auto;}'
       + '.hemma-nc-slot.fresh-in > .hemma-nc-card{animation:hemma-nc-in 320ms ' + EASE + ' backwards;}'
       + '@keyframes hemma-nc-in{from{opacity:0;transform:translateY(-6px);}}'
+      + '.hemma-nc-undo{position:relative;z-index:2;margin:10px 0 0;overflow:hidden;}'
+      + '.hemma-nc-undo b{flex:1;font-size:15px;font-weight:650;}'
+      + '.hemma-nc-uok{flex:none;width:30px;height:30px;border-radius:50%;background:rgba(48,209,88,0.9);display:grid;place-items:center;}'
+      + '.hemma-nc-uok svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;}'
+      + '.hemma-nc-undo button{flex:none;border:0;padding:6px 14px;border-radius:15px;background:rgba(255,255,255,0.9);color:#1c1c1e;font:inherit;font-size:14px;font-weight:650;cursor:pointer;}'
+      + '.hemma-nc-undo > i{position:absolute;left:0;bottom:0;height:3px;width:100%;background:rgba(255,255,255,0.75);border-radius:0 2px 2px 0;transition:width 10s linear;}'
+      + '.hemma-nc-undo.run > i{width:0;}'
       + '.hemma-nc-card{position:relative;z-index:1;display:flex;gap:11px;align-items:center;'
       + 'padding:12px 14px 12px 12px;border-radius:22px;min-height:56px;' + glass
       + 'box-shadow:' + EDGE + ', 0 4px 16px rgba(0,0,0,0.10);'
@@ -14840,7 +14847,9 @@ window.hemmaMenuGlass = {
         live.forEach(function (slot) { slot.remove(); });
         clearing = false;
         expand(false);
+        var before = { cleared_at: _cleared.cleared_at, ids: Object.assign({}, _cleared.ids) };
         clearRows(all, true);
+        undoCard(before);
         if (_rows.length) {
           if (fadeX) fadeX.cancel();
           headOut.forEach(function (an) { an.cancel(); });
@@ -14852,6 +14861,27 @@ window.hemmaMenuGlass = {
         }
       }, DUR + Math.min(Math.max(live.length - 1, 0), 8) * STEP);
     });
+
+    var undoCard = function (before) {
+      var old = nc.querySelector('.hemma-nc-undo');
+      if (old) old.remove();
+      var u = document.createElement('div');
+      u.className = 'hemma-nc-card hemma-nc-undo';
+      u.innerHTML = '<span class="hemma-nc-uok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><b>' + window._hemmaUI.esc(_hemmaT('notify.all_cleared', 'All cleared')) + '</b><button type="button">' + window._hemmaUI.esc(_hemmaT('notify.undo', 'Undo')) + '</button><i></i>';
+      head.parentNode.insertBefore(u, head.nextSibling);
+      requestAnimationFrame(function () { requestAnimationFrame(function () { u.classList.add('run'); }); });
+      var t = setTimeout(function () { u.remove(); }, 10000);
+      u.querySelector('button').addEventListener('click', function (e) {
+        e.stopPropagation();
+        clearTimeout(t);
+        u.remove();
+        _cleared = { cleared_at: before.cleared_at, ids: before.ids };
+        keepCleared();
+        shown();
+        var h = hassOf();
+        if (_synced && h && h.callWS) Promise.resolve(h.callWS({ type: 'hemma/notify/restore', cleared_at: before.cleared_at, ids: before.ids })).catch(function () {});
+      });
+    };
 
     var TAPER = 100;
     var tapering = 0;
