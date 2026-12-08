@@ -26,7 +26,6 @@ from .theme import async_setup_theme
 from .native import async_setup_native, async_unload_native
 from .helpers import async_setup_helpers
 from .template_refresh import async_setup_template_refresh
-from .renames import async_setup_renames
 from .const import (
     ASSETS_DIR,
     ASSETS_URL_BASE,
@@ -195,7 +194,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     await async_setup_notify(hass)
     await async_setup_home(hass)
     await async_setup_plant_ai(hass)
-    await async_setup_renames(hass, entry)
 
     def _stamp() -> int:
         try:
