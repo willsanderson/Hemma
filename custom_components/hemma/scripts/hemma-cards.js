@@ -4,6 +4,15 @@
   window._hemmaCards = true;
 
   const T = (k, en, v) => (window._hemmaT ? window._hemmaT(k, en, v) : String(en).replace(/\{(\w+)\}/g, (m, p) => (v && p in v ? v[p] : m)));
+  const DTF = new Map(), NF = new Map();
+  const cached = (map, C, lang, o) => {
+    const k = JSON.stringify(lang) + '|' + JSON.stringify(o);
+    let f = map.get(k);
+    if (!f) { if (map.size > 64) map.clear(); f = new C(lang, o); map.set(k, f); }
+    return f;
+  };
+  const dtf = (lang, o) => cached(DTF, Intl.DateTimeFormat, lang, o);
+  const fmtDT = (d, lang, o) => (isNaN(d) ? 'Invalid Date' : dtf(lang, o).format(d));
   // Material Design Icons come from Home Assistant's own /static/mdi files, cropped to their 20px drawing area.
   const mdi = window.hemmaMdi = window.hemmaMdi || { paths: {}, files: {}, meta: null };
   mdi.load = mdi.load || function (n) {
@@ -3074,7 +3083,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       const where = s === 'home' || s === 'not_home' || !zone ? fmt : T('presence.at', 'At {zone}', { zone: s });
       const t = new Date(st.last_changed), today = new Date().toDateString() === t.toDateString();
       const lang = (h.locale && h.locale.language) || undefined;
-      const when = today ? t.toLocaleTimeString(lang, { hour: 'numeric', minute: '2-digit' }) : t.toLocaleDateString(lang, { weekday: 'short', hour: 'numeric', minute: '2-digit' });
+      const when = today ? fmtDT(t, lang, { hour: 'numeric', minute: '2-digit' }) : fmtDT(t, lang, { weekday: 'short', hour: 'numeric', minute: '2-digit' });
       root.querySelector('.hd b').textContent = name;
       root.querySelector('.hd span').textContent = where + ' · ' + T('presence.since', 'since {t}', { t: when });
       const img = root.querySelector('.av img');
@@ -3695,7 +3704,7 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
       const svg = chartSvg(series.map((p) => p.v), 'var(--accent)', false, top);
       plot.innerHTML = svg || `<div class="empty">${esc(T('energy.no_history', 'No history yet'))}</div>`;
       axis.style.display = svg ? '' : 'none';
-      const fmt = (d, o) => d.toLocaleString(this._hass.locale && this._hass.locale.language || undefined, o);
+      const fmt = (d, o) => fmtDT(d, this._hass.locale && this._hass.locale.language || undefined, o);
       if (svg) scrub(plot, series, (v) => powerParts(v).join(' '), (t) => fmt(new Date(t), r === 'month' ? { month: 'short', day: 'numeric' } : r === 'week' ? { weekday: 'short', hour: 'numeric' } : { hour: 'numeric', minute: '2-digit' }), false, top);
       axis.innerHTML = r === 'day'
         ? `<span>${fmt(start, { hour: 'numeric' })}</span><span>${esc(T('energy.now', 'Now'))}</span>`
@@ -3710,7 +3719,7 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
       big.innerHTML = `${esc(v)}<small>${esc(u)}</small>`;
       root.querySelector('.tier').textContent = this._tier(w);
       const unit = (st, d) => (st && st.attributes.unit_of_measurement) || d;
-      const val = (st, digits) => { const n = num(st); return n == null ? '—' : n.toLocaleString(undefined, { maximumFractionDigits: digits, minimumFractionDigits: digits }); };
+      const val = (st, digits) => { const n = num(st); return n == null ? '—' : cached(NF, Intl.NumberFormat, undefined, { maximumFractionDigits: digits, minimumFractionDigits: digits }).format(n); };
       // A currency reads $34.55 at one size.
       const money = (st) => {
         const n = num(st), u = unit(st, '');
@@ -3882,7 +3891,7 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
         const plot = w.querySelector('.plot');
         const svg = chartSvg(series.map((p) => p.v), w.style.getPropertyValue('--accent'));
         plot.innerHTML = svg || `<div class="empty">${esc(T('energy.no_history', 'No history yet'))}</div>`;
-        if (svg) scrub(plot, series, (v) => (Math.abs(v) >= 100 ? Math.round(v) : Math.round(v * 10) / 10) + (u ? ' ' + u : ''), (t) => new Date(t).toLocaleString(lang, { hour: 'numeric', minute: '2-digit' }));
+        if (svg) scrub(plot, series, (v) => (Math.abs(v) >= 100 ? Math.round(v) : Math.round(v * 10) / 10) + (u ? ' ' + u : ''), (t) => fmtDT(new Date(t), lang, { hour: 'numeric', minute: '2-digit' }));
       });
     }
   }
@@ -4169,7 +4178,7 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
       const svg = dn ? chartSvg(series.map((p) => p.v), 'var(--hemma-color-blue, #0088FF)', false, top) : '', svgU = un && upS && upS.length > 1 ? chartSvg(upS.map((p) => p.v), 'var(--hemma-color-teal, #00C3D0)', false, top) : '';
       plot.innerHTML = svg || svgU ? `${svg ? `<div class="lyr">${svg}</div>` : ''}${svgU ? `<div class="lyr">${svgU}</div>` : ''}` : `<div class="empty">${esc(T('energy.no_history', 'No history yet'))}</div>`;
       const lang = (this._hass.locale && this._hass.locale.language) || undefined;
-      if (svg || svgU) scrub(plot, svg ? series : upS, (v) => mbpsText(v) + ' Mbit/s', (t) => new Date(t).toLocaleTimeString(lang, { hour: 'numeric', minute: '2-digit' }));
+      if (svg || svgU) scrub(plot, svg ? series : upS, (v) => mbpsText(v) + ' Mbit/s', (t) => fmtDT(new Date(t), lang, { hour: 'numeric', minute: '2-digit' }));
       this.shadowRoot.querySelector('.axis').innerHTML = `<span>${esc(T('network.hour_ago', '1 hour ago'))}</span><span>${esc(T('energy.now', 'Now'))}</span>`;
     }
     _paint() {
@@ -5131,7 +5140,7 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
         const i = this._list[Number(b.dataset.k)];
         const lang = (this._hass.locale && this._hass.locale.language) || undefined;
         const epNo = (e) => { const m = /E(\d+)/i.exec(clean(e.number)); return m ? T('plex.episode_n', 'Episode {n}', { n: Number(m[1]) }) : clean(e.number); };
-        const aired = (e) => { const d = e.aired ? new Date(e.aired + 'T12:00:00') : null; return d && !isNaN(d) ? T('plex.aired', 'Aired {d}', { d: d.toLocaleDateString(lang, { month: 'short', day: 'numeric' }) }) : ''; };
+        const aired = (e) => { const d = e.aired ? new Date(e.aired + 'T12:00:00') : null; return d && !isNaN(d) ? T('plex.aired', 'Aired {d}', { d: fmtDT(d, lang, { month: 'short', day: 'numeric' }) }) : ''; };
         const order = (e) => { const m = /S(\d+)E(\d+)/i.exec(clean(e.number)); return m ? Number(m[1]) * 1000 + Number(m[2]) : 0; };
         const named = (e) => { const n = clean(e.episode); return n && !/^episode\s*\d+$/i.test(n) && n.toLowerCase() !== clean(e.number).toLowerCase() ? n : epNo(e); };
         const spoil = (e) => this._config.hide_spoilers === true && !!e.flag;
@@ -5444,7 +5453,7 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
         const at = new Date(it.airdate), d0 = new Date(); d0.setHours(0, 0, 0, 0);
         const a0 = new Date(at); a0.setHours(0, 0, 0, 0);
         const n = Math.round((d0 - a0) / 864e5), lang = (this._hass && this._hass.language) || undefined;
-        const day = isNaN(at) ? '' : n <= 0 ? T('saver.today', 'Today').toLocaleLowerCase(lang) : n === 1 ? T('time.yesterday', 'Yesterday').toLocaleLowerCase(lang) : n < 7 ? at.toLocaleDateString(lang, { weekday: 'long' }) : at.toLocaleDateString(lang, { month: 'short', day: 'numeric' });
+        const day = isNaN(at) ? '' : n <= 0 ? T('saver.today', 'Today').toLocaleLowerCase(lang) : n === 1 ? T('time.yesterday', 'Yesterday').toLocaleLowerCase(lang) : n < 7 ? fmtDT(at, lang, { weekday: 'long' }) : fmtDT(at, lang, { month: 'short', day: 'numeric' });
         const l3 = [run, day ? T('plex.added', 'Added {t}', { t: day }) : ''].filter(Boolean).join(' \u00b7 ');
         meta.innerHTML = `<b>${esc(F.clean(it.title))}</b>${l2 ? `<span>${esc(l2)}</span>` : ''}${l3 ? `<small>${esc(l3)}</small>` : ''}`;
         if (anim) { meta.classList.remove('sw'); void meta.offsetWidth; meta.classList.add('sw'); }
@@ -5584,7 +5593,7 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
   const saverTake = () => { const st = {}; SAVER_KEYS.forEach((k) => { st[k] = SAVER[k]; SAVER[k] = null; }); return st; };
   const saverPut = (st) => { SAVER_KEYS.forEach((k) => { SAVER[k] = st[k]; }); };
   const saverEnd = (st) => {
-    ['clock', 'mini', 'shift', 'wx', 'fc', 'cal', 'adv', 'tint'].forEach((k) => clearInterval(st[k]));
+    ['clock', 'mini', 'pill', 'shift', 'wx', 'fc', 'cal', 'adv', 'tint'].forEach((k) => clearInterval(st[k]));
     clearTimeout(st.darkT);
     if (st.unfit) st.unfit();
     if (st.key) document.removeEventListener('keydown', st.key, true);
@@ -6200,7 +6209,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       $$('.l-pct').forEach((n) => { n.innerHTML = pct > 0 ? `${pct}<small>%</small>` : esc(T('state.off', 'Off')); });
       const n = target().filter((k) => CAMS.hassNow().states[k].state === 'on').length;
       box.querySelector('.l-nm').innerHTML = `${esc(scopes[si][0])}<span>${esc(n === 1 ? T('saver.light_on_one', '1 light on') : n ? T('saver.lights_on', '{n} lights on', { n }) : T('saver.lights_off', 'All lights off'))}</span>`;
-      box.querySelector('.l-ck').textContent = new Date().toLocaleTimeString(lang, { hour: 'numeric', minute: '2-digit' }).replace(/\s?[AaPp]\.?\s?[Mm]\.?$/, '');
+      box.querySelector('.l-ck').textContent = fmtDT(new Date(), lang, { hour: 'numeric', minute: '2-digit' }).replace(/\s?[AaPp]\.?\s?[Mm]\.?$/, '');
       box.querySelector('.l-chips').innerHTML = pick ? `<button type="button" class="l-bk" aria-label="${esc(T('ui.back', 'Back'))}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3 5 8l5 5"/></svg></button>` + favs.map((f, i) => `<button type="button" class="l-sw${i === swi ? ' on' : ''}" data-w="${i}" style="--s:${favCss(f)}" aria-label="${esc(T('lights.favorite', 'Favorite {n}', { n: i + 1 }))}"></button>`).join('')
         : (scopes.length > 2 ? scopes.map((s, i) => `<button type="button" data-i="${i}"${i === si ? ' class="on"' : ''}>${esc(s[0])}</button>`).join('') : '') + `<button type="button" class="l-cb" aria-label="${esc(T('lights.color', 'Color'))}"></button>`;
     };
@@ -6335,8 +6344,8 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     const rot = (q, deg) => $(q).setAttribute('transform', `rotate(${deg} 170 170)`);
     const tick = () => {
       const d = new Date();
-      $('.wd b').textContent = d.toLocaleDateString(lang, { weekday: 'short' });
-      $('.wd span').textContent = d.toLocaleDateString(lang, { month: 'short' });
+      $('.wd b').textContent = fmtDT(d, lang, { weekday: 'short' });
+      $('.wd span').textContent = fmtDT(d, lang, { month: 'short' });
       $('.n').textContent = d.getDate();
       const sec = d.getSeconds(), min = d.getMinutes() + sec / 60, hr = (d.getHours() % 12) + min / 60;
       rot('.hh', hr * 30); rot('.mh', min * 6); rot('.sh', sec * 6);
@@ -6407,8 +6416,8 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       else b.animate([{ transform: 'translateY(-4px)' }, { transform: 'none' }], { duration: 420, easing: spring });
     };
     let lockWait = 0;
-    const h12 = new Intl.DateTimeFormat(lang, { hour: 'numeric' }).resolvedOptions().hour12;
-    const clk = (d) => h12 ? String(d.getHours() % 12 || 12) + (d.getMinutes() ? ':' + String(d.getMinutes()).padStart(2, '0') : '') : d.toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' });
+    const h12 = dtf(lang, { hour: 'numeric' }).resolvedOptions().hour12;
+    const clk = (d) => h12 ? String(d.getHours() % 12 || 12) + (d.getMinutes() ? ':' + String(d.getMinutes()).padStart(2, '0') : '') : fmtDT(d, lang, { hour: '2-digit', minute: '2-digit' });
     const span = (a, b) => {
       if (+a === +b) return h12 ? `${esc(clk(a))}<small>${a.getHours() < 12 ? 'AM' : 'PM'}</small>` : esc(clk(a));
       if (!h12) return esc(clk(a) + '–' + clk(b));
@@ -6428,7 +6437,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
         const later = !today.length ? evs : [];
         cal = { head: days.length ? T('saver.all_day', '{n} all-day', { n: days.length }) : later.length ? T('saver.up_next', 'Up Next') : !timed.length ? T('saver.no_events', 'No more events today') : '', list: timed.length ? timed : later };
         const d0 = new Date(now); d0.setHours(0, 0, 0, 0);
-        const dayOf = (d) => { const z = new Date(d); z.setHours(0, 0, 0, 0); const n = Math.round((z - d0) / 864e5); return n === 1 ? T('saver.tomorrow', 'Tomorrow') : d.toLocaleDateString(lang, { weekday: 'short' }); };
+        const dayOf = (d) => { const z = new Date(d); z.setHours(0, 0, 0, 0); const n = Math.round((z - d0) / 864e5); return n === 1 ? T('saver.tomorrow', 'Tomorrow') : fmtDT(d, lang, { weekday: 'short' }); };
         const when = (e) => later.length ? (e.day ? esc(dayOf(e.a)) : `${esc(dayOf(e.a))} ${span(e.a, e.b)}`) : span(e.a, e.b);
         const max = cal.head ? 2 : 3, shown = cal.list.slice(0, max), rest = cal.list.length - shown.length;
         $('.cal').innerHTML = (cal.head ? `<div class="hd">${ico('calendar')}<span>${esc(cal.head)}</span></div>` : '')
@@ -6514,7 +6523,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       if (!wid || !hs.connection) return;
       hs.connection.sendMessagePromise({ type: 'call_service', domain: 'weather', service: 'get_forecasts', service_data: { type: 'daily' }, target: { entity_id: wid }, return_response: true }).then((r) => {
         fc = (((r && r.response) || {})[wid] || {}).forecast || null;
-        if (fc) $('.fc').innerHTML = fc.slice(1, 6).map((d) => `<div><span>${esc(new Date(d.datetime).toLocaleDateString(lang, { weekday: 'short' }))}</span><i style="--i:url('${wxIcon(d.condition)}')"></i><span>${Math.round(d.temperature)}° / ${Math.round(d.templow != null ? d.templow : d.temperature)}°</span></div>`).join('');
+        if (fc) $('.fc').innerHTML = fc.slice(1, 6).map((d) => `<div><span>${esc(fmtDT(new Date(d.datetime), lang, { weekday: 'short' }))}</span><i style="--i:url('${wxIcon(d.condition)}')"></i><span>${Math.round(d.temperature)}° / ${Math.round(d.templow != null ? d.templow : d.temperature)}°</span></div>`).join('');
         wx(); media();
       }).catch(() => {});
     };
@@ -6780,7 +6789,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       rot('.hh', warp(hr * 30)); rot('.mh', warp(min * 6));
       if (d.getSeconds() % 10 === 0) syncSec();
       const fd = svg.querySelector('.fd');
-      if (fd) fd.textContent = d.toLocaleDateString(lang, { weekday: 'short' }).toUpperCase().replace(/\.$/, '') + ' ' + d.getDate();
+      if (fd) fd.textContent = fmtDT(d, lang, { weekday: 'short' }).toUpperCase().replace(/\.$/, '') + ' ' + d.getDate();
     };
     // Now Playing: the face takes the artwork's color while it plays, as Today's Artwork Color does, and goes back to the Background color after.
     let artFor = null;
@@ -6920,15 +6929,15 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       x.font = `${cs.fontWeight} 100px ${cs.fontFamily}`;
       sp.style.fontSize = (q.b - q.t) * r.height / (x.measureText('0').actualBoundingBoxAscent / 100) + 'px';
     };
-    const h12 = new Intl.DateTimeFormat(lang, { hour: 'numeric' }).resolvedOptions().hour12;
-    const at = (iso) => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleTimeString(lang, { hour: 'numeric', minute: '2-digit' }); };
+    const h12 = dtf(lang, { hour: 'numeric' }).resolvedOptions().hour12;
+    const at = (iso) => { const d = new Date(iso); return isNaN(d) ? '' : fmtDT(d, lang, { hour: 'numeric', minute: '2-digit' }); };
     let last = '';
     const tick = () => {
       const d = new Date(), hs = CAMS.hassNow() || h;
       const hh = h12 ? String(d.getHours() % 12 || 12) : String(d.getHours()).padStart(2, '0'), mm = ':' + String(d.getMinutes()).padStart(2, '0');
       const key = hh + mm;
       if (key !== last && stackLine($('.hh'), hh) & stackLine($('.mm'), mm)) last = key;
-      $('.dt').textContent = d.toLocaleDateString(lang, { weekday: 'short' }).toUpperCase().replace(/\.$/, '') + ' ' + d.getDate();
+      $('.dt').textContent = fmtDT(d, lang, { weekday: 'short' }).toUpperCase().replace(/\.$/, '') + ' ' + d.getDate();
       const sun = hs.states['sun.sun'], a = (sun && sun.attributes) || {};
       const rise = a.next_rising && new Date(a.next_rising), set = a.next_setting && new Date(a.next_setting);
       const up = rise && (!set || rise < set), when = up ? a.next_rising : a.next_setting;
@@ -6993,7 +7002,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       .ct { position: absolute; transform: translate(-50%, -50%); border-radius: 50%; display: grid; place-items: center; line-height: 1; font-weight: 650; background: var(--ct); color: var(--cx); }
     </style><div class="glows"></div><div class="cw"><svg class="cv"></svg><div class="cg"></div><div class="ch"><span></span><span></span></div><div class="ct"></div></div>${MINI_HTML}<div class="dark"></div>`;
     const $ = (q) => sr.querySelector(q);
-    const clockTxt = (d) => d.toLocaleTimeString(lang, { hour: 'numeric', minute: '2-digit' }).replace(/\s?[AaPp]\.?\s?[Mm]\.?$/, '');
+    const clockTxt = (d) => fmtDT(d, lang, { hour: 'numeric', minute: '2-digit' }).replace(/\s?[AaPp]\.?\s?[Mm]\.?$/, '');
     const first = () => {
       const f = h && h.locale && h.locale.first_weekday, m = { sunday: 0, monday: 1, tuesday: 2, wednesday: 3, thursday: 4, friday: 5, saturday: 6 };
       if (f in m) return m[f];
@@ -7014,11 +7023,11 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       const cp = (pt ? 83.7 : 100) * k, p = (pt ? Math.max(74.5, Math.min(110, (H / k - 304) / 6)) : 74.5) * k, fs = 45 * k;
       const top0 = (H - (123.5 * k + 6 * p)) / 2 + 14 * k, wc = top0 + 104.5 * k, gx = W / 2, c1 = gx - 3 * cp;
       Object.assign(hd.style, { left: (c1 - 36 * k) + 'px', right: (W - gx - 3 * cp - 33 * k) + 'px', top: (top0 - fs * 0.135) + 'px', fontSize: (fs * 0.98) + 'px' });
-      hd.firstElementChild.textContent = now.toLocaleDateString(lang, { month: 'long', year: 'numeric' });
+      hd.firstElementChild.textContent = fmtDT(now, lang, { month: 'long', year: 'numeric' });
       const y = now.getFullYear(), mo = now.getMonth(), td = now.getDate();
       const lead = (new Date(y, mo, 1).getDay() - fw + 7) % 7, start = new Date(y, mo, 1 - lead);
       let html = '';
-      for (let i = 0; i < 7; i++) { const d = new Date(start); d.setDate(start.getDate() + i); html += `<div class="w" style="left:${c1 + i * cp}px;top:${wc + fs * 0.02}px;font-size:${fs}px">${esc(d.toLocaleDateString(lang, { weekday: 'narrow' }))}</div>`; }
+      for (let i = 0; i < 7; i++) { const d = new Date(start); d.setDate(start.getDate() + i); html += `<div class="w" style="left:${c1 + i * cp}px;top:${wc + fs * 0.02}px;font-size:${fs}px">${esc(fmtDT(d, lang, { weekday: 'narrow' }))}</div>`; }
       let tp = null;
       for (let i = 0; i < 42; i++) {
         const d = new Date(start); d.setDate(start.getDate() + i);
@@ -7225,7 +7234,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     const x0 = (fr.left - sb.left) / k, y0 = (fr.top - sb.top) / k, y1 = (fr.bottom - sb.top) / k;
     const H = y1 - y0, n = Math.max(2, Math.min(5, Math.floor((H - 74) / 61)));
     const now = (from.querySelector('.cd') || {}).textContent || '', tp = (from.querySelector('.tp') || {}).textContent || '';
-    const day = (d, i) => i ? new Date(d.datetime).toLocaleDateString(lang, { weekday: 'short' }) : T('saver.today', 'Today');
+    const day = (d, i) => i ? fmtDT(new Date(d.datetime), lang, { weekday: 'short' }) : T('saver.today', 'Today');
     const dim = Object.assign(document.createElement('div'), { className: 'sn-dim' }), box = Object.assign(document.createElement('div'), { className: 'sn sw' });
     Object.assign(box.style, { left: x0 + 'px', top: y0 + 'px', width: Math.max(300, stg.offsetWidth - x0 - 24) + 'px', bottom: 'auto' });
     const ico = (c) => `<b style="--i:url(&quot;${wxIcon(c)}&quot;)"></b>`;
@@ -7253,7 +7262,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     if (!sr.querySelector('style.sn-css')) sr.appendChild(Object.assign(document.createElement('style'), { className: 'sn-css', textContent: SNOTE_CSS }));
     const host = sr.host, lang = (CAMS.hassNow().locale || {}).language || 'en';
     const url = (n) => (window.hemmaIconUrl ? window.hemmaIconUrl(n) : '');
-    const at = (w) => { try { return new Date(w).toLocaleTimeString(lang, { hour: 'numeric', minute: '2-digit' }); } catch (_) { return ''; } };
+    const at = (w) => { try { return fmtDT(new Date(w), lang, { hour: 'numeric', minute: '2-digit' }); } catch (_) { return ''; } };
     const rows = N.rows, E = 'cubic-bezier(0.32, 0.72, 0, 1)';
     const count = () => T(rows.length === 1 ? 'saver.notification_one' : 'saver.notifications', rows.length === 1 ? '1 notification' : '{n} notifications', { n: rows.length });
     const stg = sr.querySelector('.stg'), sb = stg.getBoundingClientRect(), k = sb.width / stg.offsetWidth || 1;
@@ -7431,9 +7440,9 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     const $ = (q) => sr.querySelector(q), stg = $('.stg');
     if (stg) stg.lang = String(lang || 'en');
     if (kind !== 'cameras') stageFit(sr);
-    const h12 = new Intl.DateTimeFormat(lang, { hour: 'numeric' }).resolvedOptions().hour12;
-    const clockTxt = (d) => d.toLocaleTimeString(lang, { hour: 'numeric', minute: '2-digit' }).replace(/\s?[AaPp]\.?\s?[Mm]\.?$/, '');
-    const dateTwo = (d) => `${esc(d.toLocaleDateString(lang, { weekday: 'long' }))} <span>${esc(d.toLocaleDateString(lang, { month: 'long', day: 'numeric' }))}</span>`;
+    const h12 = dtf(lang, { hour: 'numeric' }).resolvedOptions().hour12;
+    const clockTxt = (d) => fmtDT(d, lang, { hour: 'numeric', minute: '2-digit' }).replace(/\s?[AaPp]\.?\s?[Mm]\.?$/, '');
+    const dateTwo = (d) => `${esc(fmtDT(d, lang, { weekday: 'long' }))} <span>${esc(fmtDT(d, lang, { month: 'long', day: 'numeric' }))}</span>`;
     const wid = saverViewVar('weather_entity') || Object.keys(h.states).find((k) => k.indexOf('weather.') === 0);
     let fc = null, evs = null;
     const wxNow = () => {
@@ -7512,9 +7521,9 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
           const day = (evs || []).filter((e) => e.a < b && e.b > a && (i || e.day || e.b > d)).slice(0, 4);
           n += day.length;
           const f = (fc || []).find((z) => { const t = new Date(z.datetime); return t >= a && t < b; });
-          cols += `<div class="d${i ? '' : ' td'}"><div class="dh"><div class="wd">${esc(i ? a.toLocaleDateString(lang, { weekday: 'short' }).replace(/\.$/, '') : T('saver.today', 'Today'))}</div><div class="n num">${a.getDate()}</div></div>`
+          cols += `<div class="d${i ? '' : ' td'}"><div class="dh"><div class="wd">${esc(i ? fmtDT(a, lang, { weekday: 'short' }).replace(/\.$/, '') : T('saver.today', 'Today'))}</div><div class="n num">${a.getDate()}</div></div>`
             + `<div class="fx">${f ? `<i class="wi" style="--i:url('${wxIcon(f.condition)}')"></i>${Math.round(f.temperature)}°<span>${f.templow != null ? Math.round(f.templow) + '°' : ''}</span>` : ''}</div>`
-            + (day.length ? `<div class="ev">${day.map((e) => `<div class="e" style="--c:${e.c}"><b>${esc(e.name)}</b><span>${esc(e.day ? T('saver.all_day_one', 'All day') : e.a.toLocaleTimeString(lang, { hour: 'numeric', minute: '2-digit' }))}</span></div>`).join('')}</div>` : `<div class="no">${esc(T('saver.nothing_planned', 'Nothing planned'))}</div>`) + '</div>';
+            + (day.length ? `<div class="ev">${day.map((e) => `<div class="e" style="--c:${e.c}"><b>${esc(e.name)}</b><span>${esc(e.day ? T('saver.all_day_one', 'All day') : fmtDT(e.a, lang, { hour: 'numeric', minute: '2-digit' }))}</span></div>`).join('')}</div>` : `<div class="no">${esc(T('saver.nothing_planned', 'Nothing planned'))}</div>`) + '</div>';
         }
         put(`<div class="hd"><div><h1>${esc(T('saver.this_week', 'This Week'))}</h1></div><div class="tm num">${esc(clockTxt(d))}</div></div><div class="gr">${cols}</div>`);
       }
@@ -7801,7 +7810,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     const wid = saverViewVar('weather_entity') || Object.keys(h.states).find((k) => k.indexOf('weather.') === 0);
     const cals = (Array.isArray(o.cals) && o.cals.length ? o.cals : Object.keys(h.states)).filter((k) => k.indexOf('calendar.') === 0 && h.states[k]);
     let fc = null, next = null, built = '';
-    const timeTxt = (d) => d.toLocaleTimeString(lang, { hour: 'numeric', minute: '2-digit' });
+    const timeTxt = (d) => fmtDT(d, lang, { hour: 'numeric', minute: '2-digit' });
     const arrow = '<svg viewBox="0 0 20 20"><path d="M17 3L2 9.5l6.5 2L10.5 18z" fill="currentColor"/></svg>';
     const build = () => {
       const pr = document.createElement('div');
@@ -7857,8 +7866,8 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       const cw = Math.min(hh * 0.11, (w - Math.max(w * 0.07, 40) - w * 0.52) / 7), x0 = Math.max(w * 0.56 - cw / 2, w * 0.52), fs = hh * 0.05;
       const first = (new Date(y, mo, 1).getDay() - f0 + 7) % 7, days = new Date(y, mo + 1, 0).getDate(), rows = Math.ceil((first + days) / 7);
       const top = hh * 0.17, wk = top + hh * 0.107, r0 = wk + hh * 0.123, rh = Math.min(hh * 0.113, (hh * 0.9 - r0) / Math.max(1, rows - 1));
-      let o = `<text x="${x0 + cw / 2 - fs * 0.35}" y="${top}" style="fill:var(--red)" font-size="${(hh * 0.056).toFixed(0)}" font-weight="700" letter-spacing="0.5">${esc(d.toLocaleDateString(lang, { month: 'long' }).toUpperCase())}</text>`;
-      for (let i = 0; i < 7; i++) { const wd = (f0 + i) % 7, lab = new Date(2023, 0, 1 + wd).toLocaleDateString(lang, { weekday: 'narrow' }); o += `<text x="${(x0 + cw * (i + 0.5)).toFixed(1)}" y="${wk.toFixed(1)}" style="fill:var(--dim)" font-size="${(fs * 0.92).toFixed(0)}" font-weight="600" text-anchor="middle">${esc(lab)}</text>`; }
+      let o = `<text x="${x0 + cw / 2 - fs * 0.35}" y="${top}" style="fill:var(--red)" font-size="${(hh * 0.056).toFixed(0)}" font-weight="700" letter-spacing="0.5">${esc(fmtDT(d, lang, { month: 'long' }).toUpperCase())}</text>`;
+      for (let i = 0; i < 7; i++) { const wd = (f0 + i) % 7, lab = fmtDT(new Date(2023, 0, 1 + wd), lang, { weekday: 'narrow' }); o += `<text x="${(x0 + cw * (i + 0.5)).toFixed(1)}" y="${wk.toFixed(1)}" style="fill:var(--dim)" font-size="${(fs * 0.92).toFixed(0)}" font-weight="600" text-anchor="middle">${esc(lab)}</text>`; }
       for (let n = 1; n <= days; n++) {
         const k = first + n - 1, r = Math.floor(k / 7), c = k % 7, wd = (f0 + c) % 7, x = x0 + cw * (c + 0.5), yy = r0 + rh * r;
         if (n === d.getDate()) o += `<circle cx="${x.toFixed(1)}" cy="${(yy - fs * 0.36).toFixed(1)}" r="${(fs * 0.98).toFixed(1)}" style="fill:var(--tc, var(--red))"/>`;
@@ -7905,7 +7914,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       }
       if (mode === 'analog') {
         const g = $('.mid'), w = W(), hh = H(), fs = hh * 0.056, y = hh / 2 + fs * 0.36, mx = layer._mx || w * 0.28;
-        const wd = d.toLocaleDateString(lang, { weekday: 'short' }).toUpperCase();
+        const wd = fmtDT(d, lang, { weekday: 'short' }).toUpperCase();
         const key = d.getDate() + '|' + (next ? next.a.getTime() : '');
         if (g && g._k !== key) {
           g._k = key;
@@ -7915,8 +7924,8 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
         }
       }
       if (mode === 'digital') {
-        $('.dg .d').textContent = d.toLocaleDateString(lang, { weekday: 'long', month: 'long', day: 'numeric' });
-        { const tx = d.toLocaleTimeString(lang, { hour: 'numeric', minute: '2-digit' }).replace(/\s?[AaPp]\.?\s?[Mm]\.?$/, ''), tm = $('.dg .tm'); if (tm._t !== tx) { tm._t = tx; let k = 0; tm.innerHTML = [...tx].map((ch) => (/\d/.test(ch) ? `<span class="${k++ % 2 ? 'b' : 'a'}">${ch}</span>` : `<span class="c">${ch === '.' ? ':' : ch}</span>`)).join(''); }
+        $('.dg .d').textContent = fmtDT(d, lang, { weekday: 'long', month: 'long', day: 'numeric' });
+        { const tx = fmtDT(d, lang, { hour: 'numeric', minute: '2-digit' }).replace(/\s?[AaPp]\.?\s?[Mm]\.?$/, ''), tm = $('.dg .tm'); if (tm._t !== tx) { tm._t = tx; let k = 0; tm.innerHTML = [...tx].map((ch) => (/\d/.test(ch) ? `<span class="${k++ % 2 ? 'b' : 'a'}">${ch}</span>` : `<span class="c">${ch === '.' ? ':' : ch}</span>`)).join(''); }
           const w = W(); if (tm._f !== tx + w) { tm._f = tx + w; tm.style.fontSize = ''; const room = w - 2 * ((layer._ins || 0) + 12), tw = tm.scrollWidth; if (tw > room) tm.style.fontSize = (parseFloat(getComputedStyle(tm).fontSize) * room / tw).toFixed(1) + 'px'; } }
       }
       if (mode === 'np') {
@@ -7957,7 +7966,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
           const sub = it.eps && it.eps.length > 1 ? T('plex.n_new_episodes', '{n} new episodes', { n: it.eps.length }) : it.tv ? [se ? `S${Number(se[1])}, E${Number(se[2])}` : cl(it.number), cl(it.episode)].filter(Boolean).join(' · ') : [T('plex.movie', 'Movie'), (String(it.aired || '').match(/^(\d{4})/) || [])[1] || ''].filter(Boolean).join(' · ');
           $('.mp .sub2').textContent = sub;
           const at = new Date(it.airdate), days = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(at.getFullYear(), at.getMonth(), at.getDate())) / 864e5);
-          $('.mp .wh').textContent = !isFinite(days) ? '' : days <= 0 ? T('plex.added_today', 'Added today') : days === 1 ? T('plex.added_yesterday', 'Added yesterday') : days < 7 ? T('plex.added_on', 'Added {day}', { day: at.toLocaleDateString(lang, { weekday: 'long' }) }) : T('plex.added_on', 'Added {day}', { day: at.toLocaleDateString(lang, { month: 'short', day: 'numeric' }) });
+          $('.mp .wh').textContent = !isFinite(days) ? '' : days <= 0 ? T('plex.added_today', 'Added today') : days === 1 ? T('plex.added_yesterday', 'Added yesterday') : days < 7 ? T('plex.added_on', 'Added {day}', { day: fmtDT(at, lang, { weekday: 'long' }) }) : T('plex.added_on', 'Added {day}', { day: fmtDT(at, lang, { month: 'short', day: 'numeric' }) });
           sr.querySelectorAll('.mp .dots i').forEach((x, k) => x.classList.toggle('on', k === raIdx));
         }
       }
@@ -8090,8 +8099,8 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       const lang = h.language || undefined;
       const tick = () => {
         const d = new Date();
-        sr.querySelector('.clock b').textContent = d.toLocaleTimeString(lang, { hour: 'numeric', minute: '2-digit' }).replace(/\s?[AP]M$/i, '');
-        const ds = window.hemmaDate ? window.hemmaDate(h, 'short') : d.toLocaleDateString(lang, { weekday: 'short', month: 'short', day: 'numeric' }), dk = ds.search(/[\s,]/);
+        sr.querySelector('.clock b').textContent = fmtDT(d, lang, { hour: 'numeric', minute: '2-digit' }).replace(/\s?[AP]M$/i, '');
+        const ds = window.hemmaDate ? window.hemmaDate(h, 'short') : fmtDT(d, lang, { weekday: 'short', month: 'short', day: 'numeric' }), dk = ds.search(/[\s,]/);
         const cs = sr.querySelector('.clock small');
         if (cs._v !== ds) { cs._v = ds; cs.innerHTML = dk > 0 ? esc(ds.slice(0, dk)) + ' <span>' + esc(ds.slice(dk).replace(/^[\s,]+/, '')) + '</span>' : esc(ds); }
       };
@@ -8104,8 +8113,8 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
         const n = Math.round((d0 - a0) / 86400000);
         if (n <= 0) return T('saver.today', 'Today');
         if (n === 1) return T('time.yesterday', 'Yesterday');
-        if (n < 7) return at.toLocaleDateString(lang, { weekday: 'long' });
-        return at.toLocaleDateString(lang, { month: 'short', day: 'numeric' });
+        if (n < 7) return fmtDT(at, lang, { weekday: 'long' });
+        return fmtDT(at, lang, { month: 'short', day: 'numeric' });
       };
       panel.addEventListener('hemma-ra-item', (e) => { sr.querySelector('.lbl small').textContent = dayOf(e.detail); });
       if (panel._raAt) sr.querySelector('.lbl small').textContent = dayOf(panel._raAt);
@@ -8152,7 +8161,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       SAVER.layer = null;
       SAVER.last = Date.now();
       try { localStorage.removeItem('hemma_saver_on'); } catch (_) {}
-      clearInterval(SAVER.clock); clearInterval(SAVER.mini); clearInterval(SAVER.pill); clearInterval(SAVER.shift); clearInterval(SAVER.wx); clearInterval(SAVER.fc); clearInterval(SAVER.cal); clearInterval(SAVER.adv); clearTimeout(SAVER.darkT);
+      clearInterval(SAVER.clock); clearInterval(SAVER.mini); clearInterval(SAVER.pill); clearInterval(SAVER.shift); clearInterval(SAVER.wx); clearInterval(SAVER.fc); clearInterval(SAVER.cal); clearInterval(SAVER.adv); clearInterval(SAVER.tint); clearTimeout(SAVER.darkT);
       if (SAVER.unfit) { SAVER.unfit(); SAVER.unfit = null; }
       if (quick) { layer.remove(); document.removeEventListener('keydown', SAVER.key, true); return; }
       document.removeEventListener('keydown', SAVER.key, true);
@@ -8165,7 +8174,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       if (!old) return;
       const dimmed = !!(old.shadowRoot && old.shadowRoot.querySelector('.dark.on'));
       SAVER.layer = null; SAVER.npv = null;
-      clearInterval(SAVER.clock); clearInterval(SAVER.mini); clearInterval(SAVER.pill); clearInterval(SAVER.shift); clearInterval(SAVER.wx); clearInterval(SAVER.fc); clearInterval(SAVER.cal); clearInterval(SAVER.adv); clearTimeout(SAVER.darkT);
+      clearInterval(SAVER.clock); clearInterval(SAVER.mini); clearInterval(SAVER.pill); clearInterval(SAVER.shift); clearInterval(SAVER.wx); clearInterval(SAVER.fc); clearInterval(SAVER.cal); clearInterval(SAVER.adv); clearInterval(SAVER.tint); clearTimeout(SAVER.darkT);
       if (SAVER.unfit) { SAVER.unfit(); SAVER.unfit = null; }
       document.removeEventListener('keydown', SAVER.key, true);
       this.start(Object.assign({}, SAVER.opts || {}, { instant: true }));
@@ -8452,7 +8461,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       this._acts = out.filter((a) => { const k = a.id + a.at.getTime(); if (seen.has(k)) return false; seen.add(k); return true; }).sort((a, b) => b.at - a.at).slice(0, 6);
       this._paint();
     }
-    _time(d) { return d.toLocaleTimeString((this._hass.locale && this._hass.locale.language) || undefined, { hour: 'numeric', minute: '2-digit' }); }
+    _time(d) { return fmtDT(d, (this._hass.locale && this._hass.locale.language) || undefined, { hour: 'numeric', minute: '2-digit' }); }
     _paint() {
       const root = this.shadowRoot, wrap = root.querySelector('.wrap');
       if (!wrap || !this._hass) return;
@@ -8604,7 +8613,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       const seen = new Set();
       return out.filter((a) => { const k = a.at.getTime(); if (seen.has(k)) return false; seen.add(k); return true; }).sort((a, b) => b.at - a.at).slice(0, 40);
     };
-    const time = (hass, d) => d.toLocaleTimeString((hass.locale && hass.locale.language) || undefined, { hour: 'numeric', minute: '2-digit' });
+    const time = (hass, d) => fmtDT(d, (hass.locale && hass.locale.language) || undefined, { hour: 'numeric', minute: '2-digit' });
     const live = async (hass, id, quiet) => {
       const el = document.createElement('div');
       el.className = 'feed';
@@ -8686,19 +8695,20 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     };
     const show = (src, at, h) => { b.querySelector('img').src = src; b._at = at; b.classList.add('in'); b._paint(h); };
     const onFrame = (e) => {
-      if (!b.isConnected) { window.removeEventListener('hemma-cam-frame', onFrame); return; }
+      if (!b.isConnected) { b._drop(); return; }
       const f = e.detail === id && (window._hemmaCamFrames || {})[id];
       if (f) show(f.src, f.at, CAMS.hassNow() || hass);
     };
     window.addEventListener('hemma-cam-frame', onFrame);
     const wake = () => {
-      if (!b.isConnected) { document.removeEventListener('visibilitychange', wake); window.removeEventListener('pageshow', wake); return; }
+      if (!b.isConnected) { b._drop(); return; }
       if (document.hidden) return;
       b._fails = 0; b._busy = false;
       setTimeout(() => { if (b.isConnected) b._load(CAMS.hassNow() || hass); }, 400);
     };
     document.addEventListener('visibilitychange', wake);
     window.addEventListener('pageshow', wake);
+    b._drop = () => { window.removeEventListener('hemma-cam-frame', onFrame); document.removeEventListener('visibilitychange', wake); window.removeEventListener('pageshow', wake); };
     b._load = (h) => {
       if (CAMS.dead(h, id) || b._busy) return;
       const url = CAMS.still(h, id, Date.now());
@@ -8774,6 +8784,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     }
     _build(ids) {
       this._sig = ids.join('|');
+      this.shadowRoot.querySelectorAll('.pv').forEach((b) => b._drop && b._drop());
       const S = this._S(), head = this._config.heading;
       this.style.display = ids.length ? '' : 'none';
       this.shadowRoot.innerHTML = `<style>
@@ -8814,6 +8825,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     open(ids) {
       this._ids = ids;
       const h = this._hass = CAMS.hassNow(), S = CAMS.settings() || {};
+      this.shadowRoot.querySelectorAll('.pv').forEach((b) => b._drop && b._drop());
       this.shadowRoot.innerHTML = `<style>
         :host { position: fixed; inset: 0; z-index: 1000; display: block; color: #fff; font-family: var(--hemma-font, -apple-system, system-ui, sans-serif); -webkit-user-select: none; user-select: none; }
         ${PV_CSS}
@@ -8834,6 +8846,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       this._tick = camTicker(this, S.refresh);
       this._tick.start();
       this.shadowRoot.querySelectorAll('.pv').forEach((b) => b._load(h));
+      clearInterval(this._watch);
       this._watch = setInterval(() => { this._hass = CAMS.hassNow(); }, 2000);
       this.animate([{ opacity: 0, transform: 'translateX(40px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(0.2, 0.9, 0.25, 1)' });
       lockScroll(true);
@@ -8842,7 +8855,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       if (this._tick) this._tick.stop();
       clearInterval(this._watch);
       const a = this.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(40px)' }], { duration: 240, easing: 'ease-in', fill: 'forwards' });
-      const gone = () => { this.remove(); if (!camHost().querySelector('hemma-camera-view')) lockScroll(false); };
+      const gone = () => { this.remove(); this.shadowRoot.querySelectorAll('.pv').forEach((b) => b._drop && b._drop()); if (!camHost().querySelector('hemma-camera-view')) lockScroll(false); };
       a.finished.then(gone, gone);
     }
   }
@@ -9255,7 +9268,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       if (f && f.card) { try { f.card.hass = h; if (h.states[this._sel]) f.card.stateObj = h.states[this._sel]; } catch (_) {} }
     }
     connectedCallback() { if (this._built && !this._feed && !this._away) this._live(); }
-    disconnectedCallback() { this._stop(); clearInterval(this._tick); clearInterval(this._back); this._built = false; }
+    disconnectedCallback() { this._stop(); if (this._onFrame) window.removeEventListener('hemma-cam-frame', this._onFrame); clearInterval(this._tick); clearInterval(this._back); this._built = false; }
     _ids() {
       const c = this._config, S = this._hass.states, ex = Array.isArray(c.exclude) ? c.exclude : [];
       const own = (Array.isArray(c.cameras) && c.cameras.length ? c.cameras : [c.entity]).filter((id) => typeof id === 'string' && id.startsWith('camera.') && S[id] && ex.indexOf(id) < 0);
@@ -10669,7 +10682,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
             if (det) {
               const m = row && row.started ? Math.max(1, Math.round((Date.now() - row.started) / 60000)) : 0;
               const lang = (this._hass.locale && this._hass.locale.language) || undefined;
-              const html = this._config.full && m ? `<div class="sb"><i style="width:${Math.min(100, m / 240 * 100).toFixed(1)}%"></i></div><div class="st"><span>${esc(new Date(row.started).toLocaleTimeString(lang, { hour: 'numeric', minute: '2-digit' }))}</span><span>${esc(m < 60 ? T('media.n_min', '{n} min', { n: m }) : T('media.n_h_m', '{h} h {m} min', { h: Math.floor(m / 60), m: m % 60 }))}</span></div>` : '';
+              const html = this._config.full && m ? `<div class="sb"><i style="width:${Math.min(100, m / 240 * 100).toFixed(1)}%"></i></div><div class="st"><span>${esc(fmtDT(new Date(row.started), lang, { hour: 'numeric', minute: '2-digit' }))}</span><span>${esc(m < 60 ? T('media.n_min', '{n} min', { n: m }) : T('media.n_h_m', '{h} h {m} min', { h: Math.floor(m / 60), m: m % 60 }))}</span></div>` : '';
               det.classList.toggle('sess', !!html);
               if (det.innerHTML !== html) det.innerHTML = html;
             }
@@ -10723,7 +10736,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
         const lastA = S['sensor.steam_achievement_last'] && S['sensor.steam_achievement_last'].state;
         const rows = [
           [T('media.last_unlocked', 'Last unlocked'), hasAch && lastA && !/^(unknown|unavailable|none)$/i.test(lastA) ? lastA : ''],
-          [T('media.started', 'Started'), src.started ? new Date(src.started).toLocaleTimeString(lang, { hour: 'numeric', minute: '2-digit' }) : ''],
+          [T('media.started', 'Started'), src.started ? fmtDT(new Date(src.started), lang, { hour: 'numeric', minute: '2-digit' }) : ''],
           [T('media.player', 'Player'), [String(sa.real_name || '').split(' ')[0], sa.level != null ? T('media.level_n', 'Level {n}', { n: sa.level }) : ''].filter(Boolean).join(' · ')],
         ].filter((r) => r[1]);
         const av = st.attributes.entity_picture;
@@ -10743,12 +10756,12 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
         const rows = [
           [T('media.playing_on_label', 'Playing on'), src.subtitle ? where : ''],
           [T('media.playing_for', 'Playing for'), mins ? (mins < 60 ? T('media.n_min', '{n} min', { n: mins }) : T('media.n_h_m', '{h} h {m} min', { h: Math.floor(mins / 60), m: mins % 60 })) : ''],
-          [T('media.started', 'Started'), src.started ? new Date(src.started).toLocaleTimeString(lang, { hour: 'numeric', minute: '2-digit' }) : ''],
+          [T('media.started', 'Started'), src.started ? fmtDT(new Date(src.started), lang, { hour: 'numeric', minute: '2-digit' }) : ''],
           [T('media.trophies', 'Trophies'), src.trophies != null && src.trophies !== '' ? String(src.trophies) : ''],
         ].filter((r) => r[1]);
         const sess = this._config.full && src.started;
         const html = sess
-          ? `<div class="sb"><i style="width:${Math.min(100, mins / 240 * 100).toFixed(1)}%"></i></div><div class="st"><span>${esc(new Date(src.started).toLocaleTimeString(lang, { hour: 'numeric', minute: '2-digit' }))}</span><span>${esc(mins < 60 ? T('media.n_min', '{n} min', { n: mins }) : T('media.n_h_m', '{h} h {m} min', { h: Math.floor(mins / 60), m: mins % 60 }))}</span></div>`
+          ? `<div class="sb"><i style="width:${Math.min(100, mins / 240 * 100).toFixed(1)}%"></i></div><div class="st"><span>${esc(fmtDT(new Date(src.started), lang, { hour: 'numeric', minute: '2-digit' }))}</span><span>${esc(mins < 60 ? T('media.n_min', '{n} min', { n: mins }) : T('media.n_h_m', '{h} h {m} min', { h: Math.floor(mins / 60), m: mins % 60 }))}</span></div>`
           : rows.map((r) => `<div><span>${esc(r[0])}</span><b>${esc(r[1])}</b></div>`).join('');
         const det = q('.det');
         if (det) det.classList.toggle('sess', !!sess);

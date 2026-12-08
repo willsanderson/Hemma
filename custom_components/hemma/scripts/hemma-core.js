@@ -1,3 +1,12 @@
+window.hemmaDTF = window.hemmaDTF || (function () {
+  var cache = new Map();
+  return function (lang, o) {
+    var k = JSON.stringify(lang) + '|' + JSON.stringify(o), f = cache.get(k);
+    if (!f) { if (cache.size > 64) cache.clear(); f = new Intl.DateTimeFormat(lang, o); cache.set(k, f); }
+    return f;
+  };
+})();
+window.hemmaFmtDT = window.hemmaFmtDT || function (d, lang, o) { return isNaN(d) ? 'Invalid Date' : window.hemmaDTF(lang, o).format(d); };
 // Dims a card that holds glass by fading its tint, rim and contents, never the card itself, so its frost never drops out mid-animation.
 window.hemmaNPLive = window.hemmaNPLive || function () {
   try { var ha = document.querySelector('home-assistant'), V = window._hemmaLastNPV; if (!ha || !ha.hass || !window._hemmaNP || !V) return true; return (window._hemmaNP(ha.hass.states, V) || []).some(function (r) { return r && r.entity && (r.playing || r.state === 'paused'); }); } catch (e) { return true; }
@@ -1314,12 +1323,12 @@ window.hemmaMenuGlass = {
     var out = '';
     try {
       if (df === 'DMY' || df === 'MDY' || df === 'YMD') {
-        var parts = new Intl.DateTimeFormat(lang, opts).formatToParts(d);
+        var parts = window.hemmaDTF(lang, opts).formatToParts(d);
         var pick = function (t) { var p = parts.filter(function (x) { return x.type === t; })[0]; return p ? p.value : ''; };
         out = df === 'DMY' ? pick('weekday') + ' ' + pick('day') + ' ' + pick('month')
           : pick('weekday') + ' ' + pick('month') + ' ' + pick('day');
       } else {
-        out = new Intl.DateTimeFormat(df === 'system' ? undefined : lang, opts).format(d);
+        out = window.hemmaDTF(df === 'system' ? undefined : lang, opts).format(d);
       }
     } catch (e) { return ''; }
     if (!long) out = out.replace(/,/g, '');
@@ -1422,7 +1431,7 @@ window.hemmaMenuGlass = {
     try {
       var loc = h.locale || {};
       if (loc.time_zone === 'server' && h.config && h.config.time_zone) {
-        hour = Number(new Intl.DateTimeFormat('en-US', { hour: 'numeric', hourCycle: 'h23', timeZone: h.config.time_zone }).format(new Date())) % 24;
+        hour = Number(window.hemmaDTF('en-US', { hour: 'numeric', hourCycle: 'h23', timeZone: h.config.time_zone }).format(new Date())) % 24;
       }
     } catch (e) { /* keep the device hour */ }
     if (hour >= 5 && hour < 12) return name ? _hemmaT('greeting.morning_name', 'Good morning, {name}', v) : _hemmaT('greeting.morning', 'Good morning');
@@ -5908,11 +5917,11 @@ window.hemmaMenuGlass = {
       const label = (k) => {
         if (range === 'day') {
           const d = new Date(day); d.setHours(k);
-          const t = d.toLocaleTimeString(lang, { hour: 'numeric' });
+          const t = window.hemmaFmtDT(d, lang, { hour: 'numeric' });
           return k % 12 ? t.replace(/\s*[AaPp]\.?\s?[Mm]\.?$/, '') : t;
         }
         const d = new Date(start); d.setDate(d.getDate() + k);
-        return range === 'week' ? d.toLocaleDateString(lang, { weekday: 'short' }) : d.toLocaleDateString(lang, { month: 'short', day: 'numeric' });
+        return range === 'week' ? window.hemmaFmtDT(d, lang, { weekday: 'short' }) : window.hemmaFmtDT(d, lang, { month: 'short', day: 'numeric' });
       };
       const target = () => devs[0].vals.map((_, i) => devs.map((d, k) => (E.sel === null || E.sel === k ? d.vals[i] : 0)));
       const scaleOf = (vals) => {
@@ -6027,8 +6036,8 @@ window.hemmaMenuGlass = {
         const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) * (G.inner / r.width), k = Math.floor(x / G.slot);
         if (x > G.W || k < 0 || k >= n || !G.per[k]) { tip.setAttribute('visibility', 'hidden'); if (E.sel !== null) pick(null); return; }
         const cx = k * G.slot + G.slot / 2, ty = G.Y + G.H - (G.H * G.per[k]) / G.max;
-        const when = range === 'day' ? (() => { const d = new Date(day); d.setHours(k); return d.toLocaleTimeString(lang, { hour: 'numeric' }); })()
-          : (() => { const d = new Date(start); d.setDate(d.getDate() + k); return d.toLocaleDateString(lang, { weekday: 'short', month: 'short', day: 'numeric' }); })();
+        const when = range === 'day' ? (() => { const d = new Date(day); d.setHours(k); return window.hemmaFmtDT(d, lang, { hour: 'numeric' }); })()
+          : (() => { const d = new Date(start); d.setDate(d.getDate() + k); return window.hemmaFmtDT(d, lang, { weekday: 'short', month: 'short', day: 'numeric' }); })();
         const t1 = tip.querySelector('.t1'), t2 = tip.querySelector('.t2'), bx = tip.querySelector('rect'), ln = tip.querySelector('line');
         t1.textContent = when.toUpperCase(); t2.textContent = num(G.per[k]) + ' kWh';
         const w = 104, left = Math.max(0, Math.min(G.W - w, cx - w / 2)), top = Math.max(-34, ty - 52);
@@ -12904,10 +12913,10 @@ window.hemmaMenuGlass = {
     var day = function (x) { return new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(); };
     var days = Math.round((day(now) - day(d)) / 864e5);
     try {
-      if (days === 0) return d.toLocaleTimeString(lang, { hour: 'numeric', minute: '2-digit', hour12: hour12 });
+      if (days === 0) return window.hemmaFmtDT(d, lang, { hour: 'numeric', minute: '2-digit', hour12: hour12 });
       if (days === 1) return _hemmaT('time.yesterday', 'Yesterday');
-      if (days < 7) return d.toLocaleDateString(lang, { weekday: 'long' });
-      return d.toLocaleDateString(lang, { month: 'short', day: 'numeric' });
+      if (days < 7) return window.hemmaFmtDT(d, lang, { weekday: 'long' });
+      return window.hemmaFmtDT(d, lang, { month: 'short', day: 'numeric' });
     } catch (e) {
       return d.toLocaleTimeString();
     }

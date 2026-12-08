@@ -35,6 +35,14 @@ const SECTIONS = [
 ];
 const CATS = [["climate", "Climate", "fan"], ["lights", "Lights", "light"], ["people", "People", "person"], ["media", "Media", "media"], ["security", "Security", "lock-fill"], ["energy", "Energy", "energy"]];
 const T = (k, en, v) => window._hemmaT ? window._hemmaT(k, en, v) : String(en).replace(/\{(\w+)\}/g, (m, p) => (v && p in v ? String(v[p]) : m));
+const DTF = new Map();
+const dtf = (lang, o) => {
+  const k = JSON.stringify(lang) + "|" + JSON.stringify(o);
+  let f = DTF.get(k);
+  if (!f) { if (DTF.size > 64) DTF.clear(); f = new Intl.DateTimeFormat(lang, o); DTF.set(k, f); }
+  return f;
+};
+const fmtDT = (d, lang, o) => (isNaN(d) ? "Invalid Date" : dtf(lang, o).format(d));
 const NPG = {
   pause: [14.6484, 19.3945, "M1.55859 19.3828L4.23047 19.3828C5.25 19.3828 5.78906 18.8438 5.78906 17.8125L5.78906 1.55859C5.78906 0.480469 5.25 0 4.23047 0L1.55859 0C0.539062 0 0 0.527344 0 1.55859L0 17.8125C0 18.8438 0.539062 19.3828 1.55859 19.3828ZM10.0781 19.3828L12.7383 19.3828C13.7695 19.3828 14.2969 18.8438 14.2969 17.8125L14.2969 1.55859C14.2969 0.480469 13.7695 0 12.7383 0L10.0781 0C9.04688 0 8.50781 0.527344 8.50781 1.55859L8.50781 17.8125C8.50781 18.8438 9.04688 19.3828 10.0781 19.3828Z"],
   play: [19.6289, 19.6992, "M2.13281 17.9766C2.13281 19.1367 2.80078 19.6875 3.59766 19.6875C3.94922 19.6875 4.3125 19.5703 4.67578 19.3828L18.3281 11.4023C19.3008 10.8398 19.6289 10.4531 19.6289 9.84375C19.6289 9.22266 19.3008 8.84766 18.3281 8.28516L4.67578 0.304688C4.3125 0.105469 3.94922 0 3.59766 0C2.80078 0 2.13281 0.550781 2.13281 1.71094Z"],
@@ -3033,7 +3041,7 @@ class HemmaNativePanel extends HTMLElement {
     try { d = JSON.parse(localStorage.getItem(this._edDraftKey()) || "null"); } catch (e) { d = null; }
     if (!d || !d.snap || d.dash !== s._embedDash) return;
     if (s._isDirty() || d.base !== this._edHash(s._clean || "")) { this._edDraftDrop(); return; }
-    const when = new Date(d.at).toLocaleString((this._hass && this._hass.language) || undefined, { weekday: "short", hour: "numeric", minute: "2-digit" });
+    const when = fmtDT(new Date(d.at), (this._hass && this._hass.language) || undefined, { weekday: "short", hour: "numeric", minute: "2-digit" });
     const n = d.n || 1;
     const ok = await this._alert({ title: T("native.draft_q", "Restore Unsaved Changes?"), message: (n === 1 ? T("native.draft_one", "You left the editor with 1 unsaved change ({when}).", { when }) : T("native.draft_msg", "You left the editor with {n} unsaved changes ({when}).", { n, when })), ok: T("native.restore", "Restore"), cancel: T("native.discard", "Discard") });
     if (this._studio !== s || !this._edit) return;
@@ -3144,7 +3152,7 @@ class HemmaNativePanel extends HTMLElement {
 
   _edWhen(at, withDay) {
     const d = new Date(at * 1000), L = (this._hass && this._hass.language) || undefined;
-    const t = d.toLocaleTimeString(L, { hour: "numeric", minute: "2-digit" });
+    const t = fmtDT(d, L, { hour: "numeric", minute: "2-digit" });
     if (!withDay) return t;
     return this._edDay(at) + ", " + t;
   }
@@ -3155,8 +3163,8 @@ class HemmaNativePanel extends HTMLElement {
     const diff = Math.round((day(now) - day(d)) / 86400000);
     if (diff === 0) return T("native.today", "Today");
     if (diff === 1) return T("native.yesterday", "Yesterday");
-    if (diff < 7) return d.toLocaleDateString(L, { weekday: "long" });
-    return d.toLocaleDateString(L, { month: "long", day: "numeric", year: d.getFullYear() === now.getFullYear() ? undefined : "numeric" });
+    if (diff < 7) return fmtDT(d, L, { weekday: "long" });
+    return fmtDT(d, L, { month: "long", day: "numeric", year: d.getFullYear() === now.getFullYear() ? undefined : "numeric" });
   }
 
   _edHistShell(title, back, onBack) {
@@ -7188,12 +7196,12 @@ class HemmaNativePanel extends HTMLElement {
   }
 
   _clkHtml() {
-    const now = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    const now = fmtDT(new Date(), [], { hour: "numeric", minute: "2-digit" });
     return `<span class="fct">${esc(now)}</span><span class="fcd">${esc(window.hemmaDate ? window.hemmaDate(this._hass, "short") : new Date().toDateString().slice(0, 10))}</span>`;
   }
 
   _tick() {
-    const now = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    const now = fmtDT(new Date(), [], { hour: "numeric", minute: "2-digit" });
     this._root.querySelectorAll(".side .clock").forEach((c) => { c.textContent = now; });
     this._root.querySelectorAll(".hdr .fclk").forEach((c) => { c.innerHTML = this._clkHtml(); this._clkFit(c); });
     const st = this._root.querySelector(".status");
