@@ -1713,8 +1713,6 @@ const SECTIONS = [
       { id: "steam", label: "Steam" },
     ],
     fields: [
-      { key: "np_home_count", label: "Show on Home", type: "select", auto: true, scope: "dashboard", ord: 4,
-        options: ["", "2", "3", "fit"], optionLabels: { "": "One", "2": "Two", "3": "Three", fit: "All That Fit" } },
       { key: "start_minimized", label: "Start minimized", type: "bool", boolDefault: false,
         auto: true, scope: "dashboard", ord: 5 },
 

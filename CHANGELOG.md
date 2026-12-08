@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.6.4
+
+### Changes
+
+- **Show on Home** is gone from Now Playing settings. Focus now shows every player that's playing as its own tile in the row, cameras or not, and Overview and the phone keep one card with a +N tag.
+
 ## 2.6.3
 
 ### Fixes

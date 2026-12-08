@@ -7387,15 +7387,6 @@ class HemmaNativePanel extends HTMLElement {
     return ids.length ? { S, ids } : null;
   }
 
-  _npCap() {
-    if (this._fcamS()) return 1;
-    const want = String((this._dashV || {}).np_home_count || ""), main = this._root.querySelector(".main:not(.prev)"), fr = main && main.querySelector(".frow");
-    const n = want === "fit" ? 99 : Math.max(1, parseInt(want, 10) || 1);
-    if (n === 1 || !fr) return 1;
-    const pad = parseFloat(getComputedStyle(fr).paddingLeft) || 0, avail = main.getBoundingClientRect().width - 2 * pad, cw = this._host.classList.contains("tab") ? 312 : 352;
-    return Math.max(1, Math.min(n, Math.floor((avail + 12) / (cw + 12))));
-  }
-
   _npHere(page, room) {
     if (page === "media") return true;
     const W = page === "room" ? ((room && room.V) || {}) : page === "home" ? (this._dashV || {}) : null;
@@ -7472,7 +7463,7 @@ class HemmaNativePanel extends HTMLElement {
     if (!hdr) return;
     requestAnimationFrame(() => this._fnpPlace());
     this._fnpArgs = [on, room];
-    const old = this._fnpBox(), l = on ? this._npList(room) : [], one = this._page !== "media" ? this._npCap() : 0;
+    const old = this._fnpBox(), l = on ? this._npList(room) : [], one = 0;
     const cam = this._fcamS();
     const sig = one + ":" + l.map((r) => [r.entity, r.title, r.subtitle, r.source, this._npArtKey(r)].join("|")).join(";") + (cam ? "|cam:" + cam.ids.join(",") : "");
     if (!l.length && !cam) { if (old) old.remove(); this._fslotDrop(); this._fheroReset(); return; }
