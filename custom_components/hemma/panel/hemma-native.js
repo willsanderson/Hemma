@@ -1225,6 +1225,7 @@ const CSS = `
   .main.fx.sub .frow { padding-left: 26px; }
   .ftg { display: none; }
   .main.fx .frow .t { position: relative; }
+  .wfx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; -webkit-mask-image: linear-gradient(transparent 0, #000 12%, #000 58%, transparent 74%); mask-image: linear-gradient(transparent 0, #000 12%, #000 58%, transparent 74%); }
   .dbell { all: unset; position: fixed; z-index: 80; top: 92px; right: calc(4.5vw - 6px); width: 336px; box-sizing: border-box; border-radius: 20px; overflow: hidden; color: #fff; cursor: pointer; display: grid; grid-template-rows: 0fr; visibility: hidden; background: rgba(118,118,128,.34); -webkit-backdrop-filter: blur(26px) saturate(1.5); backdrop-filter: blur(26px) saturate(1.5); box-shadow: inset 0 .5px 0 rgba(255,255,255,.28), 0 10px 30px rgba(0,0,0,.25); transition: grid-template-rows .28s cubic-bezier(.32,.72,0,1), visibility 0s .28s; -webkit-tap-highlight-color: transparent; }
   .dbell.on { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows .38s cubic-bezier(.32,.72,0,1); }
   .dbell .dw { min-height: 0; overflow: hidden; display: block; }
@@ -7167,6 +7168,7 @@ class HemmaNativePanel extends HTMLElement {
     R.querySelectorAll("[data-scenes]").forEach((b) => { b.onclick = () => (b.classList.contains("scn") ? this._scenesMenu(b) : this._go("scenes")); });
     R.querySelectorAll("[data-npcat]").forEach((b) => { b.onclick = () => this._go("media"); });
     this._fnpSync(focus && !ph && this._npHere(page, room), page === "room" ? room : null);
+    this._wfx();
     R.querySelectorAll(".pill .wv").forEach((b) => { b.onclick = (e) => { e.stopPropagation(); if (this._fnpBox()) { const v = !this._npMin(); this._npMinO = { v, at: Date.now() }; R.querySelectorAll(".fnp").forEach((n) => n.classList.toggle("min", v)); this._hass.callService("input_boolean", v ? "turn_on" : "turn_off", { entity_id: NP_MIN }); return; } const r = this._npList().find((x) => x.playing) || this._npList()[0]; if (r && window.hemmaMediaFull) window.hemmaMediaFull.open({ entity: r.entity, name: r.title || "" }, b); }; });
     hdr.querySelector(".mini").textContent = title;
     if (hdr.querySelector(".wx")) {
@@ -7422,6 +7424,56 @@ class HemmaNativePanel extends HTMLElement {
 
   _fcamS() {
     return this._page === "home" && this._focusOn() && !this._host.classList.contains("ph") ? this._camSet() : null;
+  }
+
+  _wfx() {
+    const H = this._hass, V = this._dashV || {}, C = this._host.classList;
+    const wid = V.weather_entity || Object.keys((H && H.states) || {}).find((k) => k.indexOf("weather.") === 0), w = wid && H.states[wid] ? H.states[wid].state : "";
+    const photo = C.contains("glass") ? !C.contains("gbd") : C.contains("mph");
+    const kind = /rain|pouring|lightning-rainy/.test(w) && w !== "snowy-rainy" ? (w === "pouring" ? "pour" : "rain") : /snowy/.test(w) ? "snow" : "";
+    const want = V.hemma_weather_fx !== false && photo && this._page === "home" && !this._edit && kind && !window.matchMedia("(prefers-reduced-motion: reduce)").matches ? kind : "";
+    if (want === this._wfxOn) return;
+    this._wfxOn = want;
+    cancelAnimationFrame(this._wfxF);
+    let cv = this._root.querySelector(".wfx");
+    if (!want) { if (cv) cv.remove(); return; }
+    if (!cv) { cv = document.createElement("canvas"); cv.className = "wfx"; cv.setAttribute("aria-hidden", "true"); const bdl = this._root.querySelector(".bdl"); bdl.after(cv); }
+    const x = cv.getContext("2d"), r = (a, b) => a + Math.random() * (b - a), snow = want === "snow", wind = 0.16;
+    let W = 0, Hh = 0, drops = [];
+    const size = () => { W = cv.clientWidth; Hh = cv.clientHeight; cv.width = W; cv.height = Hh; };
+    const make = () => {
+      const k = Math.max(0.4, (W * Hh) / (1512 * 982)), out = [];
+      const L = snow ? [{ n: 90, s: [1, 1.8], sp: [18, 32], a: [0.5, 0.75] }, { n: 60, s: [1.6, 2.6], sp: [30, 52], a: [0.7, 0.95] }]
+        : [{ n: 140, len: [7, 12], sp: [420, 560], a: [0.05, 0.09], w: 0.8 }, { n: 90, len: [12, 20], sp: [640, 820], a: [0.07, 0.13], w: 1 }, { n: want === "pour" ? 80 : 40, len: [20, 32], sp: [900, 1150], a: [0.09, 0.17], w: 1.3 }];
+      L.forEach((l) => { for (let i = 0; i < Math.round(l.n * k); i++) out.push({ l, x: r(-60, W + 60), y: r(-Hh, Hh), len: l.len ? r(...l.len) : 0, s: l.s ? r(...l.s) : 0, sp: r(...l.sp), a: r(...l.a), ph: r(0, 6.28) }); });
+      return out;
+    };
+    size(); drops = make();
+    if (!this._wfxRo && window.ResizeObserver) { this._wfxRo = new ResizeObserver(() => { const c = this._root.querySelector(".wfx"); if (c && (c.clientWidth !== c.width || c.clientHeight !== c.height)) { this._wfxOn = ""; this._wfx(); } }); this._wfxRo.observe(this._host); }
+    let t0 = performance.now();
+    const draw = (t) => {
+      if (this._wfxOn !== want || !cv.isConnected) return;
+      this._wfxF = requestAnimationFrame(draw);
+      const dt = Math.min(0.05, (t - t0) / 1000);
+      t0 = t;
+      if (document.hidden || (window.hemmaSaver && window.hemmaSaver.on)) return;
+      x.clearRect(0, 0, W, Hh);
+      x.lineCap = "round";
+      for (const d of drops) {
+        if (snow) {
+          d.y += d.sp * dt; d.ph += dt * 0.8; d.x += Math.sin(d.ph) * 12 * dt;
+          if (d.y > Hh + 4) { d.y = r(-30, -4); d.x = r(-20, W + 20); }
+          x.fillStyle = "rgba(255,255,255," + d.a + ")"; x.beginPath(); x.arc(d.x, d.y, d.s, 0, 6.283); x.fill();
+        } else {
+          d.y += d.sp * dt; d.x += d.sp * wind * dt;
+          if (d.y - d.len > Hh) { d.y = r(-120, -10); d.x = r(-60, W + 60); d.sp = r(...d.l.sp); d.len = r(...d.l.len); d.a = r(...d.l.a); }
+          const g = x.createLinearGradient(d.x, d.y, d.x - d.len * wind, d.y - d.len);
+          g.addColorStop(0, "rgba(220,230,245," + d.a + ")"); g.addColorStop(1, "rgba(220,230,245,0)");
+          x.strokeStyle = g; x.lineWidth = d.l.w; x.beginPath(); x.moveTo(d.x, d.y); x.lineTo(d.x - d.len * wind, d.y - d.len); x.stroke();
+        }
+      }
+    };
+    this._wfxF = requestAnimationFrame(draw);
   }
 
   _doorbell() {
@@ -7733,6 +7785,7 @@ class HemmaNativePanel extends HTMLElement {
   _refresh() {
     this._sideMotion();
     this._doorbell();
+    this._wfx();
     if (this._focusOn() && !this._host.classList.contains("ph")) { const rm = this._layout && this._layout.rooms[this._room]; this._fnpSync(this._npHere(this._page || "room", rm), (this._page || "room") === "room" ? rm : null); }
     this._sceneSync();
     this._root.querySelectorAll(".ocam hemma-camera-strip").forEach((c) => { c.hass = this._hass; });

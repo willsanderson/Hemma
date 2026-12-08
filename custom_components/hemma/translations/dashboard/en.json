@@ -978,6 +978,7 @@
   "studio.include_in_favorites": "Include in Favorites",
   "studio.open_camera_when_doorbell_rings": "Open camera when doorbell rings",
   "studio.orchard": "Orchard",
+  "studio.rain_and_snow_on_photo": "Rain and snow on photo",
   "studio.sunset": "Sunset",
   "studio.theme_needs_line": "To use the Hemma theme, add themes: !include_dir_merge_named themes under frontend: in configuration.yaml, then restart Home Assistant.",
   "studio.favorites_title": "Favorites title",
