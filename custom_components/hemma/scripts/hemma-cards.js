@@ -5853,6 +5853,23 @@ const saverXfade = (el, bg) => {
     for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 200) continue; const l = hslOf(d[i], d[i + 1], d[i + 2])[2]; if (l < 0.08 || l > 0.92) continue; t[0] += d[i]; t[1] += d[i + 1]; t[2] += d[i + 2]; n++; }
     return n > 40 ? t.map((v) => v / n) : null;
   };
+  const palSpot = (d) => {
+    const B = 24, cnt = new Array(B).fill(0), sum = Array.from({ length: B }, () => [0, 0, 0]);
+    let all = 0;
+    for (let i = 0; i < d.length; i += 4) {
+      if (d[i + 3] < 200) continue;
+      all++;
+      const [h, sa, l] = hslOf(d[i], d[i + 1], d[i + 2]);
+      if (sa < 0.25 || l < 0.1 || l > 0.8) continue;
+      const b = Math.floor(h * B) % B;
+      cnt[b]++; sum[b][0] += d[i]; sum[b][1] += d[i + 1]; sum[b][2] += d[i + 2];
+    }
+    let best = -1, bs = 0;
+    for (let b = 0; b < B; b++) { const sc = cnt[b] + 0.5 * (cnt[(b + 1) % B] + cnt[(b + B - 1) % B]); if (sc > bs) { bs = sc; best = b; } }
+    if (best < 0 || bs < all * 0.04) return null;
+    const ks = [best, (best + 1) % B, (best + B - 1) % B], n = ks.reduce((t, k) => t + cnt[k], 0);
+    return [0, 1, 2].map((c) => ks.reduce((t, k) => t + sum[k][c], 0) / n);
+  };
   const albumTop = (c) => { const M = Math.max(...c) / 255, k = M ? Math.max(0.36, Math.min(0.7, M * 0.74)) / M : 1; return c.map((v) => Math.round(v * k)); };
   const ALB = new Map();
   window.hemmaAlbumColorNow = (art) => ALB.get(art) || null;
@@ -5861,7 +5878,7 @@ const saverXfade = (el, bg) => {
     if (!art) { done(null); return; }
     const im = new Image(), same = String(art).startsWith('/') || String(art).startsWith(location.origin);
     if (!same) im.crossOrigin = 'anonymous';
-    im.onload = () => { try { const c = document.createElement('canvas'); c.width = c.height = 40; const x = c.getContext('2d'); x.drawImage(im, 0, 0, 40, 40); const px = x.getImageData(0, 0, 40, 40).data, v = palVibrant(px) || palAny(px); done(v ? albumTop(v) : null); } catch (_) { done(null); } };
+    im.onload = () => { try { const c = document.createElement('canvas'); c.width = c.height = 40; const x = c.getContext('2d'); x.drawImage(im, 0, 0, 40, 40); const px = x.getImageData(0, 0, 40, 40).data, v = palSpot(px) || palVibrant(px) || palAny(px); done(v ? albumTop(v) : null); } catch (_) { done(null); } };
     im.onerror = () => done(null);
     im.src = art;
   });

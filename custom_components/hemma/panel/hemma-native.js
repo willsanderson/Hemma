@@ -5745,7 +5745,6 @@ class HemmaNativePanel extends HTMLElement {
   }
 
   _npXfade(c) {
-    if (this._host.classList.contains("msaf")) return;
     this._regColors();
     const art = c.querySelector(".art");
     if (!art) return;
@@ -5765,7 +5764,8 @@ class HemmaNativePanel extends HTMLElement {
       gm.querySelectorAll(":scope > * > i + i").forEach((x) => x.remove());
       gm.style.cssText = `position:absolute;box-sizing:border-box;left:${meta.offsetLeft}px;top:${meta.offsetTop}px;width:${meta.offsetWidth}px;margin:0;pointer-events:none;z-index:1`;
       c.appendChild(gm);
-      hold = meta.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 1e6 });
+      meta.style.opacity = "0";
+      hold = true;
     }
     const g = document.createElement("span"), cs = getComputedStyle(art);
     g.className = "artx";
@@ -5782,7 +5782,7 @@ class HemmaNativePanel extends HTMLElement {
       a.finished.then(() => g.remove(), () => g.remove());
       if (gm) {
         gm.animate([{ opacity: 1 }, { opacity: 0 }], ease).finished.then(() => gm.remove(), () => gm.remove());
-        if (hold) hold.cancel();
+        if (hold) meta.style.opacity = "";
         meta.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 520, easing: "cubic-bezier(.4,0,.2,1)" });
       }
     };
