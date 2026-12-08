@@ -1456,6 +1456,7 @@ const SECTIONS = [
       { key: "show_assist", sub: "chrome", label: "Show Assist button", type: "bool",
         boolDefault: true, auto: true, scope: "dashboard" },
       { key: "_hemma_theme_all", sub: "chrome", label: "Use Hemma theme everywhere", type: "hatheme", always: true, scope: "dashboard" },
+      { key: "_hemma_start", sub: "chrome", label: "Open Hemma when Home Assistant starts", type: "hastart", always: true, scope: "dashboard" },
       { key: "hemma_smart_sort", sub: "chrome", label: "Smart Sort", type: "bool",
         boolDefault: true, auto: true, scope: "dashboard" },
       { key: "hemma_idle_home", sub: "chrome", label: "Return to Home when idle",
@@ -12737,6 +12738,7 @@ class HemmaPanel extends HTMLElement {
       this._renderReconcile();
       this._tapEdits = {};
       this._themeEdit = undefined;
+      this._startEdit = undefined;
       this._clean = this._print();
       this._resetUndo(false);
       this._renderTabs();
@@ -13230,12 +13232,18 @@ class HemmaPanel extends HTMLElement {
         try { const r = await this._hass.callWS({ type: "hemma/theme/set", all: this._themeEdit }); this._haThemeAll = !!(r && r.all); themeMissing = !!(r && r.missing); this._themeEdit = undefined; }
         catch (e) { tapErr = tapErr || e; }
       }
-      const themeLeft = this._themeEdit;
+      if (this._startEdit != null) {
+        try { await this._startSet(this._startEdit); this._haStart = this._startEdit; this._startEdit = undefined; }
+        catch (e) { tapErr = tapErr || e; }
+      }
+      const themeLeft = this._themeEdit, startLeft = this._startEdit;
       this._tapEdits = {};
       this._themeEdit = undefined;
+      this._startEdit = undefined;
       this._clean = this._print();
       this._tapEdits = tapLeft;
       this._themeEdit = themeLeft;
+      this._startEdit = startLeft;
       this._resetUndo(true);
       this._markDirty();
       this._status(tapErr ? this._plainError(tapErr, _sx("Couldn't save the Tap setting.")) : "", tapErr ? "err" : undefined);
@@ -13405,7 +13413,32 @@ class HemmaPanel extends HTMLElement {
     const p = this._pair;
     return stable([s.compact, s.scaffold, s.extras, s.chrome,
       p && p.safe !== false
-        ? [p.mobile.compact, p.mobile.chrome, p.mobile.scaffold] : null, this._tapEdits || {}, this._themeEdit == null ? null : this._themeEdit]);
+        ? [p.mobile.compact, p.mobile.chrome, p.mobile.scaffold] : null, this._tapEdits || {}, this._themeEdit == null ? null : this._themeEdit, this._startEdit == null ? null : this._startEdit]);
+  }
+
+  async _startGet() {
+    const H = this._hass, get = async (type) => { try { return ((await H.callWS({ type, key: "core" })) || {}).value || {}; } catch (e) { return null; } };
+    const sys = await get("frontend/get_system_data"), user = await get("frontend/get_user_data");
+    return { sys, user, on: !!sys && sys.default_panel === "hemma" && (!user || !user.default_panel || user.default_panel === "hemma") };
+  }
+
+  async _startSet(on) {
+    const H = this._hass, d = await this._startGet(), key = "hemma_start_prev";
+    let prev = {};
+    try { prev = JSON.parse(localStorage.getItem(key) || "{}") || {}; } catch (e) {}
+    if (on) {
+      prev = { sys: d.sys && d.sys.default_panel !== "hemma" ? d.sys.default_panel || "" : prev.sys || "", user: d.user && d.user.default_panel !== "hemma" ? d.user.default_panel || "" : prev.user || "" };
+      try { localStorage.setItem(key, JSON.stringify(prev)); } catch (e) {}
+    }
+    const alive = (u) => !!u && !!(H.panels || {})[u] && !/^hemma-dashboard/.test(u);
+    for (const [type, cur, back] of [["frontend/set_system_data", d.sys, prev.sys], ["frontend/set_user_data", d.user, prev.user]]) {
+      if (!cur) continue;
+      const v = { ...cur };
+      if (on) v.default_panel = "hemma";
+      else if (v.default_panel === "hemma") { if (alive(back)) v.default_panel = back; else delete v.default_panel; }
+      else continue;
+      await H.callWS({ type, key: "core", value: v });
+    }
   }
 
   _snap() {
@@ -13416,6 +13449,7 @@ class HemmaPanel extends HTMLElement {
       m: p && p.safe !== false ? [p.mobile.compact, p.mobile.chrome, p.mobile.scaffold].map(clone) : null,
       t: clone(this._tapEdits || {}),
       h: this._themeEdit,
+      st: this._startEdit,
     };
   }
 
@@ -13521,6 +13555,7 @@ class HemmaPanel extends HTMLElement {
     if (snap.m && p && p.safe !== false) [p.mobile.compact, p.mobile.chrome, p.mobile.scaffold] = snap.m;
     this._tapEdits = snap.t || {};
     this._themeEdit = snap.h;
+    this._startEdit = snap.st;
     this._room = Math.max(0, Math.min(this._room, s.compact.rooms.length - 1));
     const now = s.compact.rooms[this._room];
     if (tileIdx >= 0 && now && (now.tiles || [])[tileIdx]) this._sel.key = this._tileKey(now.tiles[tileIdx]);
@@ -15082,6 +15117,29 @@ class HemmaPanel extends HTMLElement {
           fs.appendChild(box);
           if (window.ResizeObserver) new ResizeObserver(fit).observe(box);
           requestAnimationFrame(fit);
+          return;
+        }
+
+        if (f.type === "hastart") {
+          if (!(this._hass && this._hass.user && this._hass.user.is_admin)) return;
+          const sw = document.createElement("button");
+          sw.className = "sw";
+          sw.type = "button";
+          sw.setAttribute("role", "switch");
+          sw.setAttribute("aria-label", _sx(f.label));
+          const now = () => (this._startEdit != null ? this._startEdit : !!this._haStart);
+          const show = () => sw.setAttribute("aria-checked", now() ? "true" : "false");
+          show();
+          if (this._haStart == null && this._hass.callWS) this._startGet().then((d) => { this._haStart = d.on; show(); }).catch(() => {});
+          sw.onclick = () => {
+            const want = !now();
+            this._startEdit = want === !!this._haStart ? undefined : want;
+            show();
+            this._markDirty();
+          };
+          row.appendChild(sw);
+          fs.appendChild(row);
+          addHint();
           return;
         }
 

@@ -970,6 +970,7 @@
 	"studio.n_favorites": "{n} favoriter",
 	"studio.media_sources": "Mediakällor",
 	"studio.include_in_favorites": "Visa i Favoriter",
+	"studio.open_hemma_when_home_assistant_starts": "Öppna Hemma när Home Assistant startar",
 	"studio.orchard": "Fruktträdgård",
 	"studio.sunset": "Solnedgång",
 	"studio.theme_needs_line": "För att använda Hemma-temat, lägg till themes: !include_dir_merge_named themes under frontend: i configuration.yaml och starta sedan om Home Assistant.",

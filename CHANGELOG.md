@@ -2,6 +2,10 @@
 
 ## 2.6.4
 
+### New
+
+- **Open Hemma when Home Assistant starts:** a switch in Dashboard Settings, under General, makes Hemma's Home the page Home Assistant opens, for everyone and for you. Switch it off and the page you had before comes back.
+
 ### Fixes
 
 - **Family members without admin rights** no longer risk an IP ban: the Home page only asks Home Assistant for scene details in an admin's browser, since the refused request counted as a failed login.

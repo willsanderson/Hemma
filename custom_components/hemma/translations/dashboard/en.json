@@ -970,6 +970,7 @@
   "studio.n_favorites": "{n} favorites",
   "studio.media_sources": "Media sources",
   "studio.include_in_favorites": "Include in Favorites",
+  "studio.open_hemma_when_home_assistant_starts": "Open Hemma when Home Assistant starts",
   "studio.orchard": "Orchard",
   "studio.sunset": "Sunset",
   "studio.theme_needs_line": "To use the Hemma theme, add themes: !include_dir_merge_named themes under frontend: in configuration.yaml, then restart Home Assistant.",
