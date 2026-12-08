@@ -238,3 +238,44 @@ async def follow_renames(hass: HomeAssistant, mapping: dict[str, str]) -> None:
             )
         else:
             _LOGGER.debug("Hemma: entity ID %s is now %s; nothing of Hemma's used it", old, new)
+
+
+async def async_setup_renames(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Follow entity ID changes from Home Assistant's entity registry, batched."""
+    pending: dict[str, str] = {}
+    timer: list = [None]
+
+    async def flush() -> None:
+        mapping = dict(pending)
+        pending.clear()
+        if mapping:
+            await follow_renames(hass, mapping)
+
+    @callback
+    def fire(_now: Any) -> None:
+        timer[0] = None
+        hass.async_create_task(flush())
+
+    @callback
+    def changed(event: Event) -> None:
+        data = event.data
+        old, new = data.get("old_entity_id"), data.get("entity_id")
+        if data.get("action") != "update" or not old or not new or old == new:
+            return
+        moved = compose(pending, old, new)
+        pending.clear()
+        pending.update(moved)
+        if timer[0]:
+            timer[0]()
+        timer[0] = async_call_later(hass, DELAY, fire)
+
+    @callback
+    def stop() -> None:
+        if timer[0]:
+            timer[0]()
+            timer[0] = None
+        if pending:
+            hass.async_create_task(flush())
+
+    entry.async_on_unload(hass.bus.async_listen(er.EVENT_ENTITY_REGISTRY_UPDATED, changed))
+    entry.async_on_unload(stop)

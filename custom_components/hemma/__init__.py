@@ -22,6 +22,7 @@ from .i18n import rebuild_if_stale as rebuild_translations_if_stale
 from .home import async_setup_home
 from .notify import async_setup_notify
 from .plant_ai import async_setup_plant_ai
+from .renames import async_setup_renames
 from .theme import async_setup_theme
 from .native import async_setup_native, async_unload_native
 from .helpers import async_setup_helpers
@@ -194,6 +195,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     await async_setup_notify(hass)
     await async_setup_home(hass)
     await async_setup_plant_ai(hass)
+    await await async_setup_renames(hass, entry)
 
     def _stamp() -> int:
         try:
