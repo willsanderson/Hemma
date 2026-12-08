@@ -195,7 +195,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     await async_setup_notify(hass)
     await async_setup_home(hass)
     await async_setup_plant_ai(hass)
-    await await async_setup_renames(hass, entry)
+    await async_setup_renames(hass, entry)
 
     def _stamp() -> int:
         try:
