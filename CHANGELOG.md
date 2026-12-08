@@ -2,9 +2,22 @@
 
 ## 2.6.2
 
+### New
+
+- **Focus puts everything in one row.** Now Playing and Cameras join the tile row ahead of Favorites and scroll with it, and the greeting and badges sit at the same height on every Focus page.
+- **The Now Playing tile shows the whole cover**, with the full-screen player's blur behind the title, a soft wash of the album's color and a play button with a progress ring. Track changes crossfade the cover, color and title together.
+- **Entity with buttons** presses button entities (now the default for them) and shows when each was last pressed, controls a number entity with a slider and minus and plus buttons, and takes a third button ([#109](https://github.com/willsanderson/Hemma/issues/109)).
+- **Hide while unavailable**: every tile can hide while its entity is unavailable, and the Show setting now works on the Home page ([#107](https://github.com/willsanderson/Hemma/issues/107)).
+
 ### Fixes
 
-- **Now Playing** widens to fit longer track names in Overview as well as Focus, and a name that still doesn't fit scrolls in the wider tile.
+- **Album colors on iPhone and iPad** still fade slowly but no longer reload the Companion app while media plays ([#105](https://github.com/willsanderson/Hemma/issues/105)).
+- **Two tiles for the same entity** both show on the Home page, and Escape closes an open select menu before the popup ([#110](https://github.com/willsanderson/Hemma/issues/110)).
+- **Smart Sort off** is respected on Home and room pages without a phone layout ([#103](https://github.com/willsanderson/Hemma/issues/103)).
+- **Rooms with non-Latin names** get their own keys in Studio's chips and status badges, the screensaver and the old mobile dashboard ([#104](https://github.com/willsanderson/Hemma/issues/104)).
+- **Now Playing** widens to fit longer names in Overview, and names that still don't fit scroll.
+- **Gradient and Color backgrounds** no longer flash the Home room photo while the dashboard loads.
+- Swiping the Focus row over the camera tile in Chrome scrolls the row instead of nudging the tile.
 
 ## 2.6.1
 

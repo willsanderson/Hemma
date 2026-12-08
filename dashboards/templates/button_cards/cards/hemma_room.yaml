@@ -1076,7 +1076,7 @@ hemma_room:
               entity_cost_today: '[[[ return variables.energy_cost_today ]]]'
               entity_cost_month: '[[[ return variables.energy_cost_month ]]]'
           - type: custom:hemma-status-badges
-            room: '[[[ const n = String(this._config?.name || ""); return (!n || n.indexOf("hemmaGreeting") >= 0) ? "home" : "room_" + n.trim().toLowerCase().replace(/[^a-z0-9]+/g, ""); ]]]'
+            room: '[[[ const n = String(this._config?.name || ""); return (!n || n.indexOf("hemmaGreeting") >= 0) ? "home" : "room_" + (n.trim().toLowerCase().replace(/[^a-z0-9]+/g, "") || n.trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "")); ]]]'
 
 
   extra_styles: |

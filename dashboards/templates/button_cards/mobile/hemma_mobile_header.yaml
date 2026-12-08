@@ -37,13 +37,15 @@ hemma_mobile_header:
     action: |
       [[[
         if (this._config?.name === 'Favorites') return 'none';
-        const slug = String(this._config?.name || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '');
+        const nm = String(this._config?.name || '').trim().toLowerCase();
+        const slug = nm.replace(/[^a-z0-9]+/g, '') || nm.replace(/[^\p{L}\p{N}]+/gu, '');
         const roomKey = variables.room_key || (!variables.hide_caret && slug ? 'room_' + slug : null);
         return roomKey ? 'fire-dom-event' : 'none';
       ]]]
     hemma_filter: |
       [[[
-        const slug = String(this._config?.name || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '');
+        const nm = String(this._config?.name || '').trim().toLowerCase();
+        const slug = nm.replace(/[^a-z0-9]+/g, '') || nm.replace(/[^\p{L}\p{N}]+/gu, '');
         const roomKey = variables.room_key || (!variables.hide_caret && slug ? 'room_' + slug : null);
         return roomKey || 'all';
       ]]]

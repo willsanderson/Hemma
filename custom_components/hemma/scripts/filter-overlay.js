@@ -860,7 +860,7 @@
 
     setConfig(config) {
       if (!config.filter_category && config.room) {
-        const slug = String(config.room).trim().toLowerCase().replace(/[^a-z0-9]+/g, '');
+        const s = String(config.room).trim().toLowerCase(), slug = s.replace(/[^a-z0-9]+/g, '') || s.replace(/[^\p{L}\p{N}]+/gu, '');
         if (slug) config = { ...config, filter_category: 'room_' + slug };
       }
       if (!config.filter_category) throw new Error('hemma-filter-overlay: filter_category or room required');

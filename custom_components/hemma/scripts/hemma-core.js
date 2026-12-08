@@ -916,7 +916,28 @@ window.hemmaMenuGlass = {
       try { var ha = document.querySelector('home-assistant'), x = ha && ha.hass && ha.hass.auth && ha.hass.auth.external; if (x && x.fireMessage) x.fireMessage({ type: 'theme-update' }); } catch (e) {}
     }, wait);
   }
-  function slowS() { return window.matchMedia('(pointer: coarse)').matches ? 1.5 : 12; }
+  var TW = { t: 0 };
+  function tween(el, keys, from, ms, tick, box) {
+    box = box || TW;
+    clearInterval(box.t);
+    var to = {}, t0 = Date.now();
+    keys.forEach(function (k) { to[k] = el.style.getPropertyValue(k); });
+    var step = function () {
+      var p = Math.min(1, (Date.now() - t0) / ms), e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+      keys.forEach(function (k) {
+        var a = from[k], b = to[k];
+        if (!a || !b || a === b) return;
+        el.style.setProperty(k, p >= 1 ? b : /%$/.test(b) ? (parseFloat(a) + (parseFloat(b) - parseFloat(a)) * e).toFixed(2) + '%' : 'color-mix(in oklab, ' + a + ', ' + b + ' ' + (e * 100).toFixed(1) + '%)');
+      });
+      if (tick) tick(p);
+      if (p >= 1) { clearInterval(box.t); box.t = 0; }
+    };
+    step();
+    box.t = setInterval(step, 125);
+  }
+  window._hemmaTween = tween;
+  function snap(el, keys) { var cs = getComputedStyle(el), o = {}; keys.forEach(function (k) { o[k] = cs.getPropertyValue(k).trim(); }); return o; }
+  var HV_KEYS = ['--hv-bg', '--hv-alb', '--hv-alb-k', '--hp-a', '--hp-c', '--hp-d'];
   function paint(mode) {
     var h = document.documentElement;
     if (!cfg.on) return;
@@ -933,12 +954,13 @@ window.hemmaMenuGlass = {
     }
     if (P && bgAlbum) P = palDerive(A, pm);
     var c = A ? 'rgb(' + A.join(',') + ')' : hex(base);
-    var fresh = mode !== 'boot' && !h.style.getPropertyValue('--hv-bg');
+    var fresh = mode !== 'boot' && !h.style.getPropertyValue('--hv-bg'), twFrom = null;
     if (mode === 'boot' || fresh) { h.style.transition = 'none'; requestAnimationFrame(function () { requestAnimationFrame(function () { if (h.style.transition === 'none') h.style.removeProperty('transition'); }); }); }
     if (fresh) getComputedStyle(h).getPropertyValue('--hv-bg');
     else if (mode === 'boot') {}
-    // iOS restyles every element on every frame of this fade and gets killed for memory well before 12s (#105).
-    else if (mode === 'slow') h.style.transition = ['--hv-bg', '--hv-alb', '--hv-alb-k', '--hp-a', '--hp-c', '--hp-d'].map(function (k) { return k + ' ' + slowS() + 's cubic-bezier(.45, 0, .55, 1)'; }).join(', ');
+    // A CSS transition here restyles every element every frame; iOS gets killed for memory well before 12s (#105).
+    else if (mode === 'slow' && window.matchMedia('(pointer: coarse)').matches) { twFrom = snap(h, HV_KEYS); h.style.transition = 'none'; }
+    else if (mode === 'slow') h.style.transition = HV_KEYS.map(function (k) { return k + ' 12s cubic-bezier(.45, 0, .55, 1)'; }).join(', ');
     else if (c !== lastC && h.style.transition) h.style.removeProperty('transition');
     lastC = c;
     h.style.setProperty('--hv-bg', c);
@@ -954,7 +976,9 @@ window.hemmaMenuGlass = {
     metaBase = top ? 'rgb(' + top.join(',') + ')' : (light || c);
     meta(metaOver || metaBase);
     appTheme(light);
-    if (mode === 'slow') window._hemmaThemePing(slowS() * 1000 + 1000); else { topApply(); ext(400); }
+    if (twFrom) tween(h, HV_KEYS, twFrom, 12000);
+    else if (mode !== 'slow') { clearInterval(TW.t); TW.t = 0; }
+    if (mode === 'slow') window._hemmaThemePing(13000); else { topApply(); ext(400); }
     // The icons take the background's own hue, so they shift with it frame for frame, darker by day and lighter at night to stay legible.
     var src = bgAlbum ? 'var(--hv-bg)' : album ? 'rgb(' + album.join(',') + ')' : '';
     if (album) h.style.setProperty('--hv-album-accent', dark || white ? 'oklch(from ' + src + ' 0.86 max(calc(c * 1.8), 0.05) h)' : 'oklch(from ' + src + ' 0.42 max(calc(c * 2.4), 0.06) h)');

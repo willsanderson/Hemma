@@ -1047,8 +1047,8 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       .wrap, .wrap.multi { min-height: var(--hemma-panel-h, calc(100svh - 120px)); padding-top: 64px; }
       .hd b { font-size: 28px; }
       .hd span { font-size: 17px; }
-      .wrap:has(> .ctl) > .hd { gap: 7px; margin-top: 6px; }
-      .wrap:has(> .ctl) > .hd :is(b, span) { font-weight: 500; }
+      .wrap:has(> .ctl, > .stp) > .hd { gap: 7px; margin-top: 6px; }
+      .wrap:has(> .ctl, > .stp) > .hd :is(b, span) { font-weight: 500; }
       .ctl { width: 122px; height: 342px; border-radius: 40px; }
       .knob { border-radius: 36px; }
       .wrap.cover:has(> .ctl):not(.acts-wrap) { padding-bottom: calc(76px + max(20px, var(--hemma-sab, env(safe-area-inset-bottom, 0px)))); }
@@ -1657,6 +1657,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     const close = (after) => {
       if (done) return; done = true;
       document.removeEventListener('pointerdown', away, true);
+      window.removeEventListener('keydown', onEsc, true);
       const fin = () => { m.remove(); if (m._layer) m._layer.remove(); if (wrap._gmenu === m) wrap._gmenu = null; cap.style.opacity = ''; cap.classList.remove('held'); if (after) after(); };
       if (reduce || mac) { if (mac && !reduce) { m.style.pointerEvents = 'none'; m.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: 'ease-out', fill: 'forwards' }).finished.then(fin, fin); } else fin(); return; }
       // Back the way it came: the menu draws into the capsule's middle as the rows blur away, and the capsule comes back out of it.
@@ -1686,7 +1687,8 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       setTimeout(() => ['click', 'touchend'].forEach((t) => document.removeEventListener(t, eat, { capture: true })), 700);
       close();
     };
-    setTimeout(() => document.addEventListener('pointerdown', away, true), 0);
+    const onEsc = (e) => { if (e.key !== 'Escape' && e.key !== 'Esc') return; e.stopPropagation(); e.preventDefault(); close(); };
+    setTimeout(() => { document.addEventListener('pointerdown', away, true); window.addEventListener('keydown', onEsc, true); }, 0);
     const pick = (b) => { if (!b) return; const k = b.dataset.k; if (!mac) { b.classList.add('hl'); setTimeout(() => close(() => { if (k !== current) onPick(k); }), 140); } else close(() => { if (k !== current) onPick(k); }); };
     const rowAt = (x, y) => [...m.querySelectorAll('button')].find((b) => { const r = b.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; });
     const light = (b) => m.querySelectorAll('button').forEach((x) => x.classList.toggle('hl', x === b));
@@ -7462,7 +7464,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
         const url = /^(\/|https?:)/.test(pick) ? pick : (window.hemmaPhotoUrl || String)(`/hemma_assets/rooms/${pick}.jpg`);
         if (seen.has(url)) continue;
         seen.add(url);
-        const t = String(v.title || V.title || v.path || ''), slug = (x) => String(x || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+        const t = String(v.title || V.title || v.path || ''), slug = (x) => { const s = String(x || '').trim().toLowerCase(); return s.replace(/[^a-z0-9]+/g, '') || s.replace(/[^\p{L}\p{N}]+/gu, ''); };
         const area = Object.values(h.areas || {}).find((a) => slug(a.name) === slug(t) || slug(a.area_id) === slug(t));
         const name = area ? area.name : t.replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
         const ppl = Object.keys(V).filter((k) => /^presence_entity_\d+$/.test(k)).sort((a, b) => parseInt(a.slice(16), 10) - parseInt(b.slice(16), 10)).map((k) => V[k]).filter((id) => String(id || '').indexOf('person.') === 0);
@@ -8724,9 +8726,9 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     .pv img:not([src]) { display: none; }
     .pv.in img { opacity: 1; }
     .pv .sh { position: absolute; left: 0; right: 0; bottom: 0; height: 48%; background: linear-gradient(transparent, rgba(0,0,0,0.42)); pointer-events: none; }
-    .pv .lb { position: absolute; left: 14px; bottom: 11px; right: 30px; display: grid; line-height: 1.25; text-shadow: 0 1px 6px rgba(0,0,0,0.45); }
-    .pv .lb b { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .pv .lb small { font-size: 14px; font-weight: 500; color: rgba(255,255,255,0.88); font-variant-numeric: tabular-nums; }
+    .pv .lb { position: absolute; left: var(--hemma-cam-lbx, 14px); bottom: var(--hemma-cam-lby, 11px); right: 30px; display: grid; line-height: var(--hemma-cam-lh, 1.25); text-shadow: 0 1px 6px rgba(0,0,0,0.45); }
+    .pv .lb b { font-size: var(--hemma-cam-fb, 15px); font-weight: var(--hemma-cam-fbw, 600); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pv .lb small { font-size: var(--hemma-cam-fs, 14px); font-weight: 500; color: rgba(255,255,255,0.88); font-variant-numeric: tabular-nums; }
     .pv .dot { position: absolute; right: 14px; top: 14px; width: 11px; height: 11px; border-radius: 50%; background: #0A84FF; }
     .pv .dot[hidden] { display: none; }
     .pv { background-color: rgba(0,0,0,0.4); -webkit-backdrop-filter: blur(22px) saturate(1.2); backdrop-filter: blur(22px) saturate(1.2); }
@@ -8771,7 +8773,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
         ${PV_CSS}
         .hd { display: flex; align-items: center; border: 0; background: none; color: var(--hv-ink, #fff); font: inherit; cursor: pointer; padding: 22px var(--hemma-cam-pad, var(--hemma-rail-left, 16px)) 10px; font-size: 18px; gap: 8px; font-weight: 700; letter-spacing: -0.3px; -webkit-tap-highlight-color: transparent; }
         .hd svg { width: 0.53em; height: 0.88em; flex: none; opacity: .5; margin-top: 0.06em; }
-        .row { display: flex; gap: var(--hemma-cam-gap, 12px); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
+        .row { display: flex; gap: var(--hemma-cam-gap, 12px); overflow-x: var(--hemma-cam-ox, auto); overscroll-behavior-x: var(--hemma-cam-osb, contain); scroll-snap-type: var(--hemma-cam-snap, x mandatory); scrollbar-width: none;
           padding: 0 var(--hemma-cam-pad-r, var(--hemma-cam-pad, var(--hemma-rail-left, 16px))) 0 var(--hemma-cam-pad, var(--hemma-rail-left, 16px)); scroll-padding-left: var(--hemma-cam-pad, var(--hemma-rail-left, 16px)); }
         .row::-webkit-scrollbar { display: none; }
         .pv { width: var(--hemma-cam-w, min(360px, calc(100vw - 48px))); height: var(--hemma-cam-h, auto); aspect-ratio: var(--hemma-cam-ratio, 2 / 1); scroll-snap-align: start; opacity: var(--cat-edge, 1); }
@@ -10921,49 +10923,15 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
         const key = img.src + '|' + img.naturalWidth + 'x' + img.naturalHeight + '|' + (img._loads || 0);
         if (!img.naturalWidth || (!from && fz._src === key)) return;
         fz._src = key;
-        const ar = img.naturalWidth / img.naturalHeight, aw = 320, ah = Math.round(aw / ar), p = 16, y0 = Math.round(ah * 0.55);
-        const W = aw + 2 * p, H = ah + 2 * p, N = W * H, sc = document.createElement('canvas'), sx = sc.getContext('2d');
-        sc.width = W; sc.height = H;
-        sx.beginPath(); sx.roundRect(p, p, aw, ah, aw * (parseFloat(getComputedStyle(img).borderTopLeftRadius) || 18) / Math.max(1, img.clientWidth || 500)); sx.clip();
-        sx.drawImage(from || img, p, p, aw, ah);
-        let px;
-        try { px = sx.getImageData(0, 0, W, H).data; } catch (_) {
+        let css;
+        try { css = frostBake((x, X, Y, w, h) => x.drawImage(from || img, X, Y, w, h), img.naturalWidth / img.naturalHeight, (parseFloat(getComputedStyle(img).borderTopLeftRadius) || 18) / Math.max(1, img.clientWidth || 500), fz.firstChild); } catch (_) {
           fz.hidden = true; fz.firstChild.width = 0; art.classList.add('nofz');
           const alt = !from && local(img.getAttribute('src'));
           if (alt) { const im2 = new Image(); im2.onload = () => { if (fz._src === key) paint(im2); }; im2.src = alt; }
           return;
         }
         fz.hidden = false; art.classList.remove('nofz');
-        const base = new Float32Array(N * 4);
-        for (let i = 0; i < N * 4; i += 4) { const al = px[i + 3] / 255; base[i] = px[i] * al; base[i + 1] = px[i + 1] * al; base[i + 2] = px[i + 2] * al; base[i + 3] = px[i + 3]; }
-        const blur = (r) => {
-          const a = Float32Array.from(base), b = new Float32Array(base.length), n = 2 * r + 1;
-          const pass = (s0, t, lines, len, step, lstep) => {
-            for (let l = 0; l < lines; l++) for (let k = 0; k < 4; k++) {
-              const o = l * lstep + k, at = (i) => (i < 0 || i >= len ? 0 : s0[o + i * step]);
-              let sum = 0; for (let i = -r; i <= r; i++) sum += at(i);
-              for (let i = 0; i < len; i++) { t[o + i * step] = sum / n; sum += at(i + r + 1) - at(i - r); }
-            }
-          };
-          for (let k = 0; k < 3; k++) { pass(a, b, H, W, 4, W * 4); pass(b, a, W, H, W * 4, 4); }
-          return a;
-        };
-        const L = [base, ...[1, 2, 3, 4].map(blur)], top = p + y0, OH = H - top, c = fz.firstChild, cx = c.getContext('2d');
-        c.width = W; c.height = OH;
-        const out = cx.createImageData(W, OH), o = out.data;
-        for (let j = 0; j < OH; j++) {
-          const t = Math.min(1, j / (ah - y0)), f = t * (L.length - 1), k = Math.min(L.length - 2, Math.floor(f)), fr = f - k;
-          const e = Math.min(1, t / 0.25), ramp = e * e * (3 - 2 * e), g = Math.max(0, Math.min(1, (t - 0.1) / 0.7)), v = 0.55 * g * g * (3 - 2 * g), A0 = L[k], A1 = L[k + 1];
-          for (let x = 0; x < W; x++) {
-            const i = ((top + j) * W + x) * 4, q = (j * W + x) * 4;
-            const al = A0[i + 3] + (A1[i + 3] - A0[i + 3]) * fr;
-            if (al < 0.5) { o[q + 3] = 0; continue; }
-            for (let ch = 0; ch < 3; ch++) { const cv = A0[i + ch] + (A1[i + ch] - A0[i + ch]) * fr; o[q + ch] = (cv * (1 - v) + al * v * (ch === 2 ? 0.79 : 0.77)) * 255 / al; }
-            o[q + 3] = al * ramp;
-          }
-        }
-        cx.putImageData(out, 0, 0);
-        fz.style.cssText = `left:${-p / aw * 100}%;right:${-p / aw * 100}%;top:${y0 / ah * 100}%;bottom:${-p / ah * 100}%;`;
+        fz.style.cssText = css;
       };
       if (!img._frostOn) { img._frostOn = true; img.addEventListener('load', () => { img._loads = (img._loads || 0) + 1; if (img._frostPaint) img._frostPaint(); }); }
       img._frostPaint = paint;
@@ -10975,6 +10943,46 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       art.innerHTML = this._config.kind === 'activity' ? `<i style="--i:url(&quot;${MD_GAME}&quot;)"></i>` : this._tv() ? `<i style="--i:url('${escU(iconUrl('tv'))}')"></i>` : `<i style="--i:url(&quot;${MD_NOTE}&quot;)"></i>`;
     }
   }
+  const frostBake = (draw, ar, rr, dst) => {
+    const aw = 320, ah = Math.round(aw / ar), p = 16, y0 = Math.round(ah * 0.55);
+    const W = aw + 2 * p, H = ah + 2 * p, N = W * H, sc = document.createElement('canvas'), sx = sc.getContext('2d');
+    sc.width = W; sc.height = H;
+    if (rr != null) { sx.beginPath(); sx.roundRect(p, p, aw, ah, aw * rr); sx.clip(); }
+    draw(sx, p, p, aw, ah);
+    if (rr == null) { sx.drawImage(sc, p, p, 1, ah, 0, p, p, ah); sx.drawImage(sc, p + aw - 1, p, 1, ah, p + aw, p, p, ah); sx.drawImage(sc, 0, p, W, 1, 0, 0, W, p); sx.drawImage(sc, 0, p + ah - 1, W, 1, 0, p + ah, W, p); }
+    const px = sx.getImageData(0, 0, W, H).data;
+    const base = new Float32Array(N * 4);
+    for (let i = 0; i < N * 4; i += 4) { const al = px[i + 3] / 255; base[i] = px[i] * al; base[i + 1] = px[i + 1] * al; base[i + 2] = px[i + 2] * al; base[i + 3] = px[i + 3]; }
+    const blur = (r) => {
+      const a = Float32Array.from(base), b = new Float32Array(base.length), n = 2 * r + 1;
+      const pass = (s0, t, lines, len, step, lstep) => {
+        for (let l = 0; l < lines; l++) for (let k = 0; k < 4; k++) {
+          const o = l * lstep + k, at = (i) => (i < 0 || i >= len ? 0 : s0[o + i * step]);
+          let sum = 0; for (let i = -r; i <= r; i++) sum += at(i);
+          for (let i = 0; i < len; i++) { t[o + i * step] = sum / n; sum += at(i + r + 1) - at(i - r); }
+        }
+      };
+      for (let k = 0; k < 3; k++) { pass(a, b, H, W, 4, W * 4); pass(b, a, W, H, W * 4, 4); }
+      return a;
+    };
+    const L = [base, ...[1, 2, 3, 4].map(blur)], top = p + y0, OH = H - top, c = dst, cx = c.getContext('2d');
+    c.width = W; c.height = OH;
+    const out = cx.createImageData(W, OH), o = out.data;
+    for (let j = 0; j < OH; j++) {
+      const t = Math.min(1, j / (ah - y0)), f = t * (L.length - 1), k = Math.min(L.length - 2, Math.floor(f)), fr = f - k;
+      const e = Math.min(1, t / 0.25), ramp = e * e * (3 - 2 * e), g = Math.max(0, Math.min(1, (t - 0.1) / 0.7)), v = 0.55 * g * g * (3 - 2 * g), A0 = L[k], A1 = L[k + 1];
+      for (let x = 0; x < W; x++) {
+        const i = ((top + j) * W + x) * 4, q = (j * W + x) * 4;
+        const al = A0[i + 3] + (A1[i + 3] - A0[i + 3]) * fr;
+        if (al < 0.5) { o[q + 3] = 0; continue; }
+        for (let ch = 0; ch < 3; ch++) { const cv = A0[i + ch] + (A1[i + ch] - A0[i + ch]) * fr; o[q + ch] = (cv * (1 - v) + al * v * (ch === 2 ? 0.79 : 0.77)) * 255 / al; }
+        o[q + 3] = al * ramp;
+      }
+    }
+    cx.putImageData(out, 0, 0);
+    return `left:${-p / aw * 100}%;right:${-p / aw * 100}%;top:${y0 / ah * 100}%;bottom:${-p / ah * 100}%;`;
+  };
+  window.hemmaFrostBake = frostBake;
   if (!customElements.get('hemma-media-panel')) customElements.define('hemma-media-panel', HemmaMediaPanel);
   // The full-screen player. Its artwork grows out of the tile or popup it was opened from and shrinks back into it.
   const artOf = (el) => {
@@ -11400,7 +11408,14 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
 
   const ACT_ON = ['on', 'open', 'opening', 'unlocked', 'unlocking', 'playing', 'buffering', 'home', 'connected', 'online', 'cooling', 'heating', 'cleaning', 'running', 'active'];
   const ACT_CSS = `
-    .acts-wrap .ctl, .acts-wrap .run, .acts-wrap .orb { margin: 26px 0 0; }
+    .acts-wrap .ctl, .acts-wrap .run, .acts-wrap .orb, .acts-wrap .stp { margin: 26px 0 0; }
+    .acts-wrap .stp { flex: none; display: flex; align-items: center; justify-content: center; gap: 26px; }
+    .acts-wrap .stp > .ctl { margin: 0; }
+    .sb { position: relative; flex: none; width: 52px; height: 52px; border-radius: 50%; border: 0; padding: 0; cursor: pointer; background: rgba(120,120,120,0.45); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.16); -webkit-backdrop-filter: blur(20px) saturate(1.3); backdrop-filter: blur(20px) saturate(1.3); -webkit-tap-highlight-color: transparent; transition: filter .3s ease, opacity .3s ease; }
+    .sb::before, .sb.up::after { content: ""; position: absolute; left: 50%; top: 50%; width: 18px; height: 2.6px; margin: -1.3px 0 0 -9px; border-radius: 2px; background: #fff; }
+    .sb.up::after { transform: rotate(90deg); }
+    .sb:active { filter: brightness(0.84); }
+    .sb:disabled { opacity: 0.35; cursor: default; }
     .acts-wrap .ctl.white .fill { background: #fff; }
     .acts-wrap .ctl.white .fill { overflow: hidden; z-index: 1; }
     .acts-wrap .ctl.white .glyph { background: rgba(var(--hv-pk, 255,255,255),0.55); }
@@ -11414,6 +11429,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     /* A device's extra functions as small tiles in the dashboard's own style, white when on, each with its state. */
     .btns { flex: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: min(100%, 300px); margin: 26px 0 66px; }
     .btns:has(> .btn:only-child) { grid-template-columns: minmax(0, 1fr); width: min(100%, 150px); }
+    .btns > .btn:nth-child(3):last-child { grid-column: 1 / -1; justify-self: center; width: calc(50% - 5px); }
     .btns:empty { display: none; }
     .btn { position: relative; height: 60px; border: 0; border-radius: 18px; padding: 0 12px 0 10px; display: flex; align-items: center; gap: 10px; min-width: 0; text-align: left;
       background: rgba(var(--hv-pd, 0,0,0),0.26); color: var(--hv-pi, #fff); font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color .3s ease, color .3s ease, filter .4s ease; }
@@ -11430,15 +11446,15 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     .btn .tx b { font-size: 14px; font-weight: 600; }
     .btn .tx small { font-size: 12.5px; font-weight: 500; color: rgba(var(--hv-pk2, 235,235,245),0.6); }
     .btn.on .tx small { color: rgba(60,60,67,0.6); }
-    @media (min-width: 769px) { .btns { margin-bottom: 0; } :host .wrap.acts-wrap > :is(.ctl, .run, .orb) { margin: 30px 0 0; } }
+    @media (min-width: 769px) { .btns { margin-bottom: 0; } :host .wrap.acts-wrap > :is(.ctl, .run, .orb, .stp) { margin: 30px 0 0; } }
     .acts-wrap.bare .btns { display: flex; justify-content: center; width: auto; }
     .acts-wrap.bare .btn { width: 60px; padding: 0; justify-content: center; }
     .acts-wrap.bare .btn .tx { display: none; }
     .knob ha-icon { --mdc-icon-size: 26px; color: var(--hv-pi, #fff); }
-    @media (hover: hover) { .btn:hover, .orb:hover, .run:hover { filter: brightness(0.84); transition: filter .18s ease, background-color .3s ease; } }
+    @media (hover: hover) { .btn:hover, .orb:hover, .run:hover, .sb:not(:disabled):hover { filter: brightness(0.84); transition: filter .18s ease, background-color .3s ease; } }
     @media (max-width: 768px) {
       .btns { margin-bottom: 80px; }
-      :host .wrap.acts-wrap > :is(.ctl, .run, .orb) { margin: auto 0 0; }
+      :host .wrap.acts-wrap > :is(.ctl, .run, .orb, .stp) { margin: auto 0 0; }
       :host .wrap.acts-wrap > .btns { margin: 40px 0 auto; padding-bottom: 80px; box-sizing: content-box; }
     }
   `;
@@ -11469,6 +11485,12 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
         set: (v) => v ? ['fan', 'set_percentage', { percentage: v }] : ['fan', 'turn_off', {}], tap: () => ['fan', 'toggle', {}] };
       if (d === 'cover' && (f & 4)) return { type: 'slider', get: (s) => Number(s.attributes.current_position) || 0,
         set: (v) => ['cover', 'set_cover_position', { position: v }], tap: () => ['cover', 'toggle', {}] };
+      if (d === 'number' || d === 'input_number') {
+        const rng = () => { const t = (this._st() || {}).attributes || {}, mn = Number.isFinite(Number(t.min)) ? Number(t.min) : 0, mx = Number.isFinite(Number(t.max)) && Number(t.max) > mn ? Number(t.max) : mn + 100, sp = Number(t.step) > 0 ? Number(t.step) : 1; return { mn, mx, sp, dp: (String(sp).split('.')[1] || '').length }; };
+        const val = (p) => { const r = rng(); return Number(Math.min(r.mx, Math.max(r.mn, r.mn + Math.round(p / 100 * (r.mx - r.mn) / r.sp) * r.sp)).toFixed(r.dp)); };
+        const pct = (v) => { const r = rng(); return Math.max(0, Math.min(100, Math.round((v - r.mn) / (r.mx - r.mn) * 100))); };
+        return { type: 'slider', white: true, num: true, rng, val, pct, get: (s) => (Number.isFinite(parseFloat(s.state)) ? pct(parseFloat(s.state)) : 0), set: (p) => [d, 'set_value', { value: val(p) }], tap: () => null };
+      }
       if (d === 'lock') return { type: 'switch', on: (s) => ['unlocked', 'unlocking', 'open'].includes(s.state), tap: (s) => ['lock', ['unlocked', 'open'].includes(s.state) ? 'lock' : 'unlock', {}] };
       if (['light', 'fan', 'cover', 'switch', 'input_boolean', 'automation', 'siren', 'humidifier', 'remote', 'media_player'].includes(d))
         return { type: 'switch', on: (s) => ACT_ON.includes(String(s.state).toLowerCase()), tap: () => ['homeassistant', 'toggle', {}] };
@@ -11486,7 +11508,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       if (c.icon && c.icon !== 'default') return c.icon;
       return (window.hemmaDomainGlyph && window.hemmaDomainGlyph(c.entity)) || 'default';
     }
-    _slots() { return [1, 2].filter((n) => this._config['action_' + n + '_enabled'] !== false && this._config['action_' + n + '_entity']); }
+    _slots() { return [1, 2, 3].filter((n) => this._config['action_' + n + '_enabled'] !== false && this._config['action_' + n + '_entity']); }
     _label(n) {
       const c = this._config, own = c['action_' + n + '_label'];
       if (own) return String(own);
@@ -11508,7 +11530,8 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       const main = k.type === 'slider' ? `<button type="button" class="ctl${k.white ? ' white' : ''}" role="slider" aria-valuemin="0" aria-valuemax="100"><span class="fill">${k.white ? `<i class="glyph gin" style="--i:url('${escU(iconUrl(this._mainIcon()))}')"></i>` : ''}</span><i class="glyph" style="--i:url('${escU(iconUrl(this._mainIcon()))}')"></i></button>`
         : k.type === 'switch' ? `<button type="button" class="ctl sw" role="switch"><span class="knob">${this._glyph(this._mainIcon())}</span></button>`
         : `<button type="button" class="${k.type}">${this._glyph(this._mainIcon())}</button>`;
-      root.innerHTML = `<style>${SHEET_CSS}${COVER_CSS}${ACT_CSS}${BIG_CSS}${CAPS_CSS}</style><div class="wrap cover acts-wrap${this._config.show_names === false ? ' bare' : ''}"><div class="hd"><b></b><span></span></div>${main}`
+      const mid = k.num ? `<div class="stp"><button type="button" class="sb dn" aria-label="${esc(T('actions.less', 'Less'))}"></button>${main}<button type="button" class="sb up" aria-label="${esc(T('actions.more', 'More'))}"></button></div>` : main;
+      root.innerHTML = `<style>${SHEET_CSS}${COVER_CSS}${ACT_CSS}${BIG_CSS}${CAPS_CSS}</style><div class="wrap cover acts-wrap${this._config.show_names === false ? ' bare' : ''}"><div class="hd"><b></b><span></span></div>${mid}`
         + `<div class="btns">${this._slots().map((n) => `<button type="button" class="btn" data-n="${n}" data-icon="${esc(this._btnIcon(n))}"><span class="ic">${this._glyph(this._btnIcon(n))}</span><span class="tx"><b></b><small></small></span></button>`).join('')}</div>`
         + `<button type="button" class="corner gear" aria-label="${esc(T('lights.settings', 'Settings'))}"><i style="--i:url(&quot;${GEAR_SOLID}&quot;)"></i></button></div>`;
       root.querySelector('.gear').onclick = () => moreInfo(this, this._config.entity);
@@ -11523,6 +11546,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
         };
       });
       const ctl = root.querySelector('.ctl');
+      if (k.num) root.querySelectorAll('.sb').forEach((b) => { b.onclick = () => this._nudge(b.classList.contains('up') ? 1 : -1); });
       if (k.type === 'slider') {
         let g = null;
         ctl.addEventListener('pointerdown', (e) => { try { ctl.setPointerCapture(e.pointerId); } catch (_) {} g = { y: e.clientY, h: ctl.getBoundingClientRect().height, v0: k.get(this._st()), live: false }; });
@@ -11556,8 +11580,19 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       }
       this._paint();
     }
-    _show(v) {
+    _nudge(dir) {
+      const k = this._k, st = this._st(), cur = this._nv != null ? this._nv : parseFloat(st && st.state);
+      if (!k || !k.num || !Number.isFinite(cur)) return;
+      const r = k.rng();
+      this._nv = Number(Math.min(r.mx, Math.max(r.mn, cur + dir * r.sp)).toFixed(r.dp));
+      this._show(k.pct(this._nv), this._nv);
+      clearTimeout(this._nvT);
+      this._nvT = setTimeout(() => { const v = this._nv; this._nv = null; this._call([String(this._config.entity).split('.')[0], 'set_value', { value: v }]); }, 500);
+    }
+    _numText(v) { const st = this._st(); return st && this._hass.formatEntityState ? this._hass.formatEntityState(st, String(v)) : String(v); }
+    _show(v, exact) {
       const ctl = this.shadowRoot.querySelector('.ctl');
+      if (this._k && this._k.num) { const x = exact != null ? exact : this._k.val(v), r = this._k.rng(), sp = this.shadowRoot.querySelector('.hd span'); this._hdNum = this._numText(x); if (sp) sp.textContent = this._hdNum; this.shadowRoot.querySelectorAll('.sb').forEach((b) => { b.disabled = b.classList.contains('up') ? x >= r.mx : x <= r.mn; }); }
       ctl.querySelector('.fill').style.height = v + '%';
       ctl.classList.toggle('closed', v <= 0);
       ctl.setAttribute('aria-valuenow', String(v));
@@ -11585,9 +11620,15 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       return null;
     }
     _run(n) {
-      const c = this._config, id = c['action_' + n + '_entity'], act = c['action_' + n + '_action'] || 'more-info';
+      const c = this._config, id = c['action_' + n + '_entity'], act = c['action_' + n + '_action'] || (/^(input_)?button\./.test(String(id)) ? 'press' : 'more-info');
       if (act === 'more-info') return moreInfo(this, id);
       if (act === 'toggle') { this._hass.callService(String(id).split('.')[0], 'toggle', { entity_id: id }).catch(() => {}); return; }
+      if (act === 'press') {
+        const d = String(id).split('.')[0], b = this.shadowRoot.querySelector(`.btn[data-n="${n}"]`);
+        if (b) { b._flash = Date.now() + 700; this._paint(); setTimeout(() => this._paint(), 720); }
+        this._hass.callService(d, d.endsWith('button') ? 'press' : ['script', 'scene'].includes(d) ? 'turn_on' : 'toggle', { entity_id: id }).catch(() => {});
+        return;
+      }
       if (act === 'call-service') {
         const full = String(c['action_' + n + '_service'] || '');
         if (full.indexOf('.') < 0) return;
@@ -11621,7 +11662,8 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       const pr = this._progress(st);
       root.querySelector('.hd b').textContent = this._name();
       let sub = this._fmt(st);
-      if (k.type === 'slider') sub = [sub, k.get(st) ? k.get(st) + '%' : ''].filter(Boolean).join(' · ');
+      if (k.type === 'slider' && !k.num) sub = [sub, k.get(st) ? k.get(st) + '%' : ''].filter(Boolean).join(' · ');
+      if (k.num && this._holdUntil && Date.now() < this._holdUntil && this._hdNum) sub = this._hdNum;
       if (pr != null) sub = [sub, pr + '%'].filter(Boolean).join(' · ');
       root.querySelector('.hd span').textContent = sub;
       const ctl = root.querySelector('.ctl');
@@ -11636,13 +11678,15 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
         root.querySelector('.' + k.type).classList.toggle('on', k.type === 'orb' && ACT_ON.includes(String(st.state).toLowerCase()));
       }
       root.querySelectorAll('.btn').forEach((b) => {
-        const n = Number(b.dataset.n), c = this._config, s = this._st(c['action_' + n + '_entity']);
-        const on = !!s && ACT_ON.includes(String(s.state).toLowerCase().replace(/_/g, ' '));
-        b.classList.toggle('on', on);
-        b.classList.toggle('dead', !s || ['unavailable', 'unknown'].includes(s.state));
+        const n = Number(b.dataset.n), c = this._config, id = c['action_' + n + '_entity'], s = this._st(id), act = c['action_' + n + '_action'];
+        const press = act === 'press' || /^(input_)?button\./.test(String(id));
+        const on = !press && !!s && ACT_ON.includes(String(s.state).toLowerCase().replace(/_/g, ' '));
+        b.classList.toggle('on', on || (press && b._flash > Date.now()));
+        b.classList.toggle('dead', !s || s.state === 'unavailable' || (!press && s.state === 'unknown'));
         b.style.setProperty('--act-on', c['action_' + n + '_active_color'] || '');
-        const state = (c['action_' + n + '_action'] === 'navigate') ? T('actions.open', 'Open') : this._fmt(s);
-        const tip = this._label(n) + ' · ' + state;
+        const at = press && s ? Date.parse(s.state) : NaN, ago = Number.isFinite(at) ? Date.now() - at : NaN;
+        const state = act === 'navigate' ? T('actions.open', 'Open') : press ? (!Number.isFinite(ago) ? '' : ago < 5000 ? T('cameras.age_now', 'now') : T('actions.ago', '{t} ago', { t: CAMS.age(ago) })) : this._fmt(s);
+        const tip = state ? this._label(n) + ' · ' + state : this._label(n);
         b.querySelector('.tx b').textContent = this._label(n);
         b.querySelector('.tx small').textContent = state;
         const icon = this._btnIcon(n);

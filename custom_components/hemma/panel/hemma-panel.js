@@ -1,5 +1,5 @@
 
-const PANEL_VERSION = "2.6.1";
+const PANEL_VERSION = "2.6.2";
 const SETUP_KEY = "hemma_panel_setup";
 const TEMPLATES_URL = "/api/hemma/templates";
 const TEMPLATES_URL_STATIC = "/hemma_panel/hemma-templates.json";
@@ -532,8 +532,10 @@ const tileCategory = (tile) => {
   return null;
 };
 
-const roomKeyOf = (name) =>
-  "room_" + String(name || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "");
+const roomKeyOf = (name) => {
+  const s = String(name || "").trim().toLowerCase();
+  return "room_" + (s.replace(/[^a-z0-9]+/g, "") || s.replace(/[^\p{L}\p{N}]+/gu, ""));
+};
 
 const dropPlaceholders = (val) => {
   if (typeof val === "string") return val.indexOf("YOUR_") === -1 ? val : undefined;
@@ -3357,8 +3359,15 @@ const BATTERY_FIELD = { key: "battery_entity", label: "Battery sensor",
   hint: "Appears on the tile at 20% or lower." };
 
 const WHEN_FIELD = (activeLabel) => ({ key: "show_when", label: "Show",
-  type: "select", options: ["", "always"],
-  optionLabels: { "": activeLabel, always: "Always" } });
+  type: "select", options: ["", "always", "available"],
+  optionLabels: { "": activeLabel, always: "Always", available: "While available" } });
+
+const SHOW_FIELD = { key: "show_when", label: "Show", type: "select",
+  options: ["", "available"], optionLabels: { "": "Always", available: "While available" } };
+
+const GAME_SHOW_FIELD = { key: "show_when", label: "Show", type: "select",
+  options: ["", "active", "available"],
+  optionLabels: { "": "Always", active: "While a game is running", available: "While available" } };
 
 const ICON_OPEN_FIELD = { key: "icon_open", label: "Open icon", type: "icon",
   iconDefault: "curtain-open", advanced: true };
@@ -3398,12 +3407,13 @@ const actionFields = (n) => {
     { key: "action_" + n + "_entity", label: "Button " + n,
       domains: ACTION_DOMAINS, reveals: true,
       when: n === 1 ? null
-        : (vars) => set(vars.action_1_entity) || set(vars.action_2_entity),
-      placeholder: n === 1 ? "The entity this button acts on" : "A second button" },
+        : n === 2 ? (vars) => set(vars.action_1_entity) || set(vars.action_2_entity)
+        : (vars) => set(vars.action_2_entity) || set(vars.action_3_entity),
+      placeholder: n === 1 ? "The entity this button acts on" : n === 2 ? "A second button" : "A third button" },
     { key: "action_" + n + "_action", label: "Button " + n + " action",
       type: "select", when: has, reveals: true,
-      options: ["", "toggle", "call-service", "navigate"],
-      optionLabels: { "": "Open more info", toggle: "Toggle it",
+      options: ["", "press", "toggle", "call-service", "navigate"],
+      optionLabels: { "": "Open more info", press: "Press it", toggle: "Toggle it",
         "call-service": "Call a service", navigate: "Go to a page" } },
     { key: "action_" + n + "_service", label: "Button " + n + " service",
       type: "text", placeholder: "light.turn_on",
@@ -3647,7 +3657,7 @@ const TILE_TYPES = [
     entityPlaceholder: "Your Steam, Discord or PlayStation sensor",
     fields: [
       ICON_FIELD,
-      WHEN_FIELD("While a game is running"),
+      GAME_SHOW_FIELD,
     ] },
   { id: "fan", label: "Fan", template: "hemma_fan",
     domains: ["fan"], fields: [ICON_FIELD, TOGGLE_FIELD] },
@@ -3782,6 +3792,7 @@ const TILE_TYPES = [
       ...PROGRESS_FIELDS,
       ...actionFields(1),
       ...actionFields(2),
+      ...actionFields(3),
       { key: "show_button_names", label: "Button names", type: "bool", boolDefault: true },
       { key: "active_entities", type: "list", label: "Active when these are on",
         domains: ACTION_DOMAINS, advanced: true },
@@ -3826,6 +3837,7 @@ const SIZE_FIELD_LARGE = {
 
 // "desktop" is a truthy string, so test the two affirmative values, not truth.
 const tileFieldsFor = (type, phone) => (type && type.fields ? type.fields : [])
+  .concat(type && type.domains && !(type.fields || []).some((f) => f.key === "show_when") ? [SHOW_FIELD] : [])
   .concat(phone === true || phone === "mobile"
     ? [type && type.largeByDefault ? SIZE_FIELD_LARGE : SIZE_FIELD] : []);
 
@@ -4352,8 +4364,11 @@ const tileOnSurface = (t, phone) => {
   return true;
 };
 
-const tileHidesNow = (type, kind, ent, V, states) =>
-  tileShowWhen(type, V) === "active" && !tileActive(kind, ent, V || {}, states);
+const tileHidesNow = (type, kind, ent, V, states) => {
+  const w = tileShowWhen(type, V);
+  return w === "available" ? !ent || ent.state === "unavailable"
+    : w === "active" && !tileActive(kind, ent, V || {}, states);
+};
 
 // hemma_lock's open_doors: the door sensors mapped to its locks that read open.
 const lockOpenDoors = (V, ent, states) => {
@@ -22706,6 +22721,7 @@ class HemmaPanel extends HTMLElement {
         if (from) notes.push(from.name || from.path);
       }
       if (tileShowWhen(type, tile.variables) === "active") notes.push(_sx("Shown when active"));
+      else if (tileShowWhen(type, tile.variables) === "available") notes.push(_sx("Hidden while unavailable"));
     }
     if (notes.length) {
       const c = document.createElement("span");
