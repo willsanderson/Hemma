@@ -7371,6 +7371,54 @@ class HemmaNativePanel extends HTMLElement {
     return this._page === "home" && this._focusOn() && !this._host.classList.contains("ph") ? this._camSet() : null;
   }
 
+  _doorbell() {
+    const H = this._hass, V = this._dashV || {};
+    if (!H || V.cameras_doorbell_front === false || !window.hemmaCameraView) return;
+    const cs = this._camSet();
+    if (!cs) return;
+    const now = Date.now(), seen = (this._dbSeen = this._dbSeen || {});
+    if (!this._dbMap || now - this._dbMapAt > 60000) {
+      const E = H.entities || {}, m = {};
+      this._camAll(cs).forEach((cam) => {
+        const dev = (E[cam] || {}).device_id;
+        if (dev) Object.keys(E).forEach((id) => {
+          if (E[id].device_id !== dev) return;
+          const dc = ((H.states[id] || {}).attributes || {}).device_class;
+          if ((id.startsWith("event.") || id.startsWith("binary_sensor.")) && (dc === "doorbell" || /ding|doorbell/.test(id))) m[id] = cam;
+        });
+      });
+      this._dbMap = m;
+      this._dbMapAt = now;
+    }
+    for (const id of Object.keys(this._dbMap)) {
+      const st = H.states[id];
+      if (!st) continue;
+      const ev = id.startsWith("event."), key = ev ? st.state : st.state === "on" ? st.last_changed : "";
+      const was = seen[id];
+      seen[id] = key;
+      if (was === undefined || !key || key === was || (ev && !(Date.parse(st.state) > now - 30000))) continue;
+      this._ring(this._dbMap[id]);
+    }
+  }
+
+  _ring(cam) {
+    const now = Date.now();
+    let ae = document.activeElement;
+    while (ae && ae.shadowRoot && ae.shadowRoot.activeElement) ae = ae.shadowRoot.activeElement;
+    if (this._edit || (ae && (/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) || ae.isContentEditable))) return;
+    if (this._ringCam === cam && now - (this._ringAt || 0) < 20000) return;
+    this._ringAt = now;
+    this._ringCam = cam;
+    try { if (window.hemmaSaver && window.hemmaSaver.on) window.hemmaSaver.stop(); } catch (e) {}
+    window.hemmaCameraView.open(cam, [cam]);
+    clearTimeout(this._ringT);
+    document.removeEventListener("pointerdown", this._ringTouch, true);
+    let touched = false;
+    this._ringTouch = () => { touched = true; };
+    document.addEventListener("pointerdown", this._ringTouch, { capture: true, once: true });
+    this._ringT = setTimeout(() => { document.removeEventListener("pointerdown", this._ringTouch, true); if (!touched && this._ringAt === now) window.hemmaCameraView.close(); }, 90000);
+  }
+
   _camAll(cam) {
     let all = [];
     try { all = window.hemmaCams.list(this._hass, Object.assign({}, cam.S, { cameras: [] })) || []; } catch (e) {}
@@ -7603,6 +7651,7 @@ class HemmaNativePanel extends HTMLElement {
 
   _refresh() {
     this._sideMotion();
+    this._doorbell();
     if (this._focusOn() && !this._host.classList.contains("ph")) { const rm = this._layout && this._layout.rooms[this._room]; this._fnpSync(this._npHere(this._page || "room", rm), (this._page || "room") === "room" ? rm : null); }
     this._sceneSync();
     this._root.querySelectorAll(".ocam hemma-camera-strip").forEach((c) => { c.hass = this._hass; });

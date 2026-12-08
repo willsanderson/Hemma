@@ -8199,7 +8199,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
         if (!ll || ll.editMode || !ll.config) return null;
         for (const v of ll.config.views || []) {
           const V = (((v.cards || [])[0]) || {}).variables || {};
-          if ((V.hemma_screensaver !== undefined && V.hemma_screensaver !== '' && V.hemma_screensaver !== null) || V.hemma_screensaver_phone) return { ps: V.hemma_phone_saver_style || '', pnight: V.hemma_phone_night || '', pns: V.hemma_phone_night_sensor || '', pnb: parseFloat(V.hemma_phone_night_below) || 10, pnh: V.hemma_phone_night_hours || '', night: V.hemma_screensaver_night || '', ns: V.hemma_screensaver_night_sensor || '', nb: parseFloat(V.hemma_screensaver_night_below) || 10, nh: V.hemma_screensaver_night_hours || '', non: V.hemma_screensaver_night_on || '', noff: V.hemma_screensaver_night_off || '', pnon: V.hemma_phone_night_on || '', pnoff: V.hemma_phone_night_off || '', pcycle: Array.isArray(V.hemma_phone_saver_cycle) ? V.hemma_phone_saver_cycle : null, prot: parseFloat(V.hemma_phone_saver_rotate) || 0, pwait: parseFloat(V.hemma_phone_saver_wait) || 1, pnp: V.hemma_phone_saver_np || '', swipe: V.hemma_screensaver_swipe === true, slide: V.hemma_screensaver_transition === 'slide', rotate: parseFloat(V.hemma_screensaver_rotate) || 0, style: V.hemma_screensaver_style || '', face: V.hemma_screensaver_face || '', bg: V.hemma_screensaver_bg || '', idle: V.hemma_screensaver_idle || '', np: V.hemma_screensaver_np || '', rest: V.hemma_screensaver_bg_rest || '', rabg: V.hemma_screensaver_ra_bg || '', cals: V.hemma_screensaver_calendars || [], cycle: Array.isArray(V.hemma_screensaver_cycle) ? V.hemma_screensaver_cycle : null, cams: Array.isArray(V.hemma_screensaver_cameras) ? V.hemma_screensaver_cameras : null, wdays: parseFloat(V.hemma_screensaver_week_days) || 7, mins: parseFloat(V.hemma_screensaver) || 0, where: V.hemma_screensaver_on || '', phone: V.hemma_screensaver_phone === true ? 'idle' : V.hemma_screensaver_phone || '', every: parseFloat(V.hemma_screensaver_every) || 6, dark: V.hemma_screensaver_dark === undefined || V.hemma_screensaver_dark === '' ? 60 : parseFloat(V.hemma_screensaver_dark) || 0 };
+          if ((V.hemma_screensaver !== undefined && V.hemma_screensaver !== '' && V.hemma_screensaver !== null) || V.hemma_screensaver_phone) return { wake: V.hemma_screensaver_wake || '', ps: V.hemma_phone_saver_style || '', pnight: V.hemma_phone_night || '', pns: V.hemma_phone_night_sensor || '', pnb: parseFloat(V.hemma_phone_night_below) || 10, pnh: V.hemma_phone_night_hours || '', night: V.hemma_screensaver_night || '', ns: V.hemma_screensaver_night_sensor || '', nb: parseFloat(V.hemma_screensaver_night_below) || 10, nh: V.hemma_screensaver_night_hours || '', non: V.hemma_screensaver_night_on || '', noff: V.hemma_screensaver_night_off || '', pnon: V.hemma_phone_night_on || '', pnoff: V.hemma_phone_night_off || '', pcycle: Array.isArray(V.hemma_phone_saver_cycle) ? V.hemma_phone_saver_cycle : null, prot: parseFloat(V.hemma_phone_saver_rotate) || 0, pwait: parseFloat(V.hemma_phone_saver_wait) || 1, pnp: V.hemma_phone_saver_np || '', swipe: V.hemma_screensaver_swipe === true, slide: V.hemma_screensaver_transition === 'slide', rotate: parseFloat(V.hemma_screensaver_rotate) || 0, style: V.hemma_screensaver_style || '', face: V.hemma_screensaver_face || '', bg: V.hemma_screensaver_bg || '', idle: V.hemma_screensaver_idle || '', np: V.hemma_screensaver_np || '', rest: V.hemma_screensaver_bg_rest || '', rabg: V.hemma_screensaver_ra_bg || '', cals: V.hemma_screensaver_calendars || [], cycle: Array.isArray(V.hemma_screensaver_cycle) ? V.hemma_screensaver_cycle : null, cams: Array.isArray(V.hemma_screensaver_cameras) ? V.hemma_screensaver_cameras : null, wdays: parseFloat(V.hemma_screensaver_week_days) || 7, mins: parseFloat(V.hemma_screensaver) || 0, where: V.hemma_screensaver_on || '', phone: V.hemma_screensaver_phone === true ? 'idle' : V.hemma_screensaver_phone || '', every: parseFloat(V.hemma_screensaver_every) || 6, dark: V.hemma_screensaver_dark === undefined || V.hemma_screensaver_dark === '' ? 60 : parseFloat(V.hemma_screensaver_dark) || 0 };
         }
       } catch (_) {}
       return null;
@@ -8238,6 +8238,14 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       if ((window.hemmaPopup && window.hemmaPopup.surface) || window.hemmaMediaFull && window.hemmaMediaFull.open_ || camHost().querySelector('hemma-camera-view, hemma-camera-page, .hemma-remote-layer')) { SAVER.last = Date.now(); return; }
       if (Date.now() - SAVER.last >= (onPhone() ? c.pwait : c.mins) * 60000) window.hemmaSaver.start(optsOf(c));
     }, 5000);
+    let wakeWas = null;
+    setInterval(() => {
+      const c = cfgOf(), id = c && c.wake, h = id && CAMS.hassNow(), st = h && h.states[id], on = !!st && st.state === 'on';
+      if (!id || onPhone()) { wakeWas = null; return; }
+      if (on) SAVER.last = Date.now();
+      if (on && wakeWas === false && SAVER.layer && !(SAVER.opts || {}).preview) window.hemmaSaver.stop();
+      wakeWas = on;
+    }, 1000);
     // Hemma Studio's Preview opens the dashboard with ?hemma_saver=<style> to start one at once.
     const want = new URLSearchParams(location.search).get('hemma_saver'), bgWant = new URLSearchParams(location.search).get('hemma_saver_bg'), idleWant = new URLSearchParams(location.search).get('hemma_saver_idle'), calsWant = new URLSearchParams(location.search).get('hemma_saver_cals');
     if (want !== null) {
@@ -9433,6 +9441,11 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       if (!v) v = document.createElement('hemma-camera-view');
       v.open(id, ids);
     },
+    close() {
+      const v = camHost().querySelector('hemma-camera-view');
+      if (v) v.close();
+    },
+    get open_() { return !!camHost().querySelector('hemma-camera-view'); },
     openAll(ids) {
       const list = (ids || []).filter(Boolean);
       if (list.length === 1) return this.open(list[0], list);
