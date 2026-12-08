@@ -58,7 +58,6 @@ SAFE_VALUE = re.compile(
     r"|[a-z0-9_-]{1,40}|[A-Z]|\d{1,2}:\d{2}(:\d{2})?)$"
 )
 ENTITY_ID = re.compile(r"^[a-z0-9_]+\.[a-z0-9_]+$")
-PRIVATE_DOMAINS = {"person", "device_tracker", "notify", "calendar", "mobile_app", "zone"}
 
 FINGERPRINT_KEY = "hemma_template_fingerprint"
 BUNDLE = f"custom_components/{DOMAIN}/panel/hemma-templates.json"
@@ -77,8 +76,7 @@ OPTIONAL = (
 
 
 def _masked_entity(value: str) -> str:
-    domain = value.partition(".")[0]
-    return f"{domain}.{REDACTED}" if domain in PRIVATE_DOMAINS else value
+    return f"{value.partition('.')[0]}.{REDACTED}"
 
 
 def _scrub(value: Any, key: str = "") -> Any:
