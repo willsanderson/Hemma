@@ -916,6 +916,11 @@ const CSS = `
   .np .meta > :is(b, span) > i { display: inline-block; vertical-align: top; max-width: none; font-style: normal; }
   .np .meta > :is(b, span).mqs { text-overflow: clip; -webkit-mask-image: linear-gradient(90deg, #000 0px, #000 0px, #000 calc(100% - 18px), transparent 100%); mask-image: linear-gradient(90deg, #000 0px, #000 0px, #000 calc(100% - 18px), transparent 100%); animation: npmqf var(--mqd, 12s) linear var(--mqdl, 0s) infinite; }
   .np .meta > .mqs > i { animation: npmq var(--mqd, 12s) linear var(--mqdl, 0s) infinite; }
+  :host(.msaf) .np, :host(.msaf) .np.np, :host(.msaf) .fnp .np.np { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; transition: none !important; background-color: color-mix(in oklab, var(--np1, rgb(40,44,50)) 70%, rgb(28,30,34)) !important; }
+  :host(.msaf) .np *, :host(.msaf) .np::before, :host(.msaf) .np::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; transition: none !important; animation: none !important; }
+  :host(.msaf) .mqs { text-overflow: ellipsis; -webkit-mask-image: none !important; mask-image: none !important; animation: none !important; }
+  :host(.msaf) .mqs > i { animation: none !important; }
+  :host(.msaf) .mqs > i + i { display: none !important; }
   @keyframes npmq { 0%, 12% { transform: translateX(0); } 100% { transform: translateX(calc(-1 * var(--mq, 0px))); } }
   @keyframes npmqf {
     0%, 12% { -webkit-mask-image: linear-gradient(90deg, #000 0px, #000 0px, #000 calc(100% - 18px), transparent 100%); mask-image: linear-gradient(90deg, #000 0px, #000 0px, #000 calc(100% - 18px), transparent 100%); }
@@ -1355,7 +1360,7 @@ const CSS = `
   :host(.mini.lt) .np .trk i { background: #1c1c1e; }
   :host(.mini.lt) .np .ctl svg { fill: #1c1c1e; }
   :host(.glass) .np.np { background-image: linear-gradient(color-mix(in oklab, var(--np1) 24%, transparent), color-mix(in oklab, var(--np1) 24%, transparent)); }
-  :host(.glass.gba) .np.np, :host(.glass.gba) .fnp .np.np { transition: background-color .32s cubic-bezier(.22,1,.36,1), box-shadow .32s cubic-bezier(.22,1,.36,1), --np1 12s cubic-bezier(.45, 0, .55, 1), --np2 12s cubic-bezier(.45, 0, .55, 1); }
+  :host(.glass.gba:not(.msaf)) .np.np, :host(.glass.gba:not(.msaf)) .fnp .np.np { transition: background-color .32s cubic-bezier(.22,1,.36,1), box-shadow .32s cubic-bezier(.22,1,.36,1), --np1 12s cubic-bezier(.45, 0, .55, 1), --np2 12s cubic-bezier(.45, 0, .55, 1); }
   :host(.glass.gbd) .bdl::before, :host(.glass.gbd) .bdl.bdl::before { background-image: var(--gbi) !important; background-size: 100% 100% !important; filter: none !important; transform: none !important; inset: 0 !important; clip-path: none !important; }
   .fnp.hascam { display: flex; align-items: flex-start; gap: 28px; }
   :host(.tab) .fnp.hascam { gap: 22px; }
@@ -1810,7 +1815,7 @@ class HemmaNativePanel extends HTMLElement {
     this._mqp = window.matchMedia("(max-width: 768px), (pointer: coarse) and (max-height: 500px)");
     this._mql = window.matchMedia("(orientation: landscape) and (min-width: 601px)");
     if (PV) PVD = PV;
-    const dev = () => { this._host.classList.toggle("tab", PV ? PVD === "tablet" : this._mq.matches); this._host.classList.toggle("ph", PV ? PVD === "phone" : this._mqp.matches); this._host.classList.toggle("phl", !PV && this._mqp.matches && this._mql.matches); this._host.classList.toggle("pe", this._host.classList.contains("ph") || this._host.classList.contains("tab")); this._edLight(); };
+    const dev = () => { this._host.classList.toggle("tab", PV ? PVD === "tablet" : this._mq.matches); this._host.classList.toggle("ph", PV ? PVD === "phone" : this._mqp.matches); this._host.classList.toggle("phl", !PV && this._mqp.matches && this._mql.matches); this._host.classList.toggle("pe", this._host.classList.contains("ph") || this._host.classList.contains("tab")); this._host.classList.toggle("msaf", !this._host.classList.contains("pe") && /Macintosh/.test(navigator.userAgent) && /AppleWebKit\//.test(navigator.userAgent) && !/Chrome|Chromium|CriOS|Edg|OPR/.test(navigator.userAgent) && !(navigator.maxTouchPoints > 1)); this._edLight(); };
     const insets = () => {
       const ph = PVD === "phone", E = document.documentElement.style;
       [[this._host.style, "--sat", "--sab"], [E, "--hemma-sat", "--hemma-sab"], [E, "--app-safe-area-inset-top", "--app-safe-area-inset-bottom"]].forEach(([st, t, b]) => {
@@ -5700,7 +5705,7 @@ class HemmaNativePanel extends HTMLElement {
       c._npW = W[c.dataset.np] = want;
       if (want === cur) return;
       if (want === base) c.style.removeProperty("width"); else c.style.width = want + "px";
-      if (c.isConnected && c.offsetWidth && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) c.animate([{ width: cur + "px" }, { width: want + "px" }], { duration: 520, easing: "cubic-bezier(.32,.72,0,1)" });
+      if (c.isConnected && c.offsetWidth && !H.contains("msaf") && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) c.animate([{ width: cur + "px" }, { width: want + "px" }], { duration: 520, easing: "cubic-bezier(.32,.72,0,1)" });
     });
   }
 
@@ -5740,6 +5745,7 @@ class HemmaNativePanel extends HTMLElement {
   }
 
   _npXfade(c) {
+    if (this._host.classList.contains("msaf")) return;
     this._regColors();
     const art = c.querySelector(".art");
     if (!art) return;
@@ -6281,16 +6287,20 @@ class HemmaNativePanel extends HTMLElement {
       this._regColors();
       const gsig = solid + (PL ? "|" + PL.a + PL.c + PL.d : "");
       if (gsig !== this._gbcLast) {
-        const H = document.documentElement.style, slow = this._gbSlow && !!this._gbcLast, ease = !slow && !!this._gbcLast && !!this._edit;
+        const touch = this._host.classList.contains("ph") || this._host.classList.contains("tab");
+        const UA = navigator.userAgent, macSaf = !touch && /Macintosh/.test(UA) && /AppleWebKit\//.test(UA) && !/Chrome|Chromium|CriOS|Edg|OPR/.test(UA) && !(navigator.maxTouchPoints > 1);
+        // Mac Safari has hung the GPU during this fade, so it switches at once there.
+        const H = document.documentElement.style, slow = this._gbSlow && !!this._gbcLast && !macSaf, ease = !slow && !!this._gbcLast && !!this._edit && !macSaf;
+        const jump = macSaf && this._gbSlow && !!this._gbcLast;
         this._gbSlow = false;
         this._gbcLast = gsig;
         H.setProperty("transition", slow || ease ? ["--gbc", "--gpa", "--gpc", "--gpd"].map((k) => k + (slow ? " 12s cubic-bezier(.45, 0, .55, 1)" : " .6s cubic-bezier(.4, 0, .2, 1)")).join(", ") : "none");
         H.setProperty("--gbc", solid);
         if (PL) { H.setProperty("--gpa", PL.a); H.setProperty("--gpc", PL.c); H.setProperty("--gpd", PL.d); H.setProperty("--hemma-pa", "var(--gpa)"); }
-        const touch = this._host.classList.contains("ph") || this._host.classList.contains("tab");
         if (window._hemmaThemePing) window._hemmaThemePing(slow ? 13000 : ease ? 700 : 0);
         clearTimeout(this._gbET);
-        if (slow && touch) this._bdNudgeFor(12300); else if (slow) { clearTimeout(this._gbNT); this._gbNT = setTimeout(() => this._bdNudge(), 12100); } else if (ease) { if (touch) this._bdNudgeFor(650); this._gbET = setTimeout(() => { if (!this._gbSlow) H.removeProperty("transition"); if (!touch) this._bdNudge(); }, 650); } else { requestAnimationFrame(() => requestAnimationFrame(() => { if (!this._gbSlow) H.removeProperty("transition"); })); this._bdNudge(); }
+        if (jump) { clearTimeout(this._gbNT); requestAnimationFrame(() => this._bdNudge()); }
+        else if (slow && touch) this._bdNudgeFor(12300); else if (slow) { clearTimeout(this._gbNT); this._gbNT = setTimeout(() => this._bdNudge(), 12100); } else if (ease) { if (touch) this._bdNudgeFor(650); this._gbET = setTimeout(() => { if (!this._gbSlow) H.removeProperty("transition"); if (!touch) this._bdNudge(); }, 650); } else { requestAnimationFrame(() => requestAnimationFrame(() => { if (!this._gbSlow) H.removeProperty("transition"); })); this._bdNudge(); }
       }
       const c = "var(--gbc)";
       const mx = (p, w) => `color-mix(in oklab, ${c} ${p}%, ${w})`;

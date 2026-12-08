@@ -5847,6 +5847,12 @@ const saverXfade = (el, bg) => {
     return null;
   };
   // Dark enough for white text, as Spotify keeps it: hue and saturation stay, brightness about three quarters (within 36 to 70%).
+  const palAny = (d) => {
+    const t = [0, 0, 0];
+    let n = 0;
+    for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 200) continue; const l = hslOf(d[i], d[i + 1], d[i + 2])[2]; if (l < 0.08 || l > 0.92) continue; t[0] += d[i]; t[1] += d[i + 1]; t[2] += d[i + 2]; n++; }
+    return n > 40 ? t.map((v) => v / n) : null;
+  };
   const albumTop = (c) => { const M = Math.max(...c) / 255, k = M ? Math.max(0.36, Math.min(0.7, M * 0.74)) / M : 1; return c.map((v) => Math.round(v * k)); };
   const ALB = new Map();
   window.hemmaAlbumColorNow = (art) => ALB.get(art) || null;
@@ -5855,7 +5861,7 @@ const saverXfade = (el, bg) => {
     if (!art) { done(null); return; }
     const im = new Image(), same = String(art).startsWith('/') || String(art).startsWith(location.origin);
     if (!same) im.crossOrigin = 'anonymous';
-    im.onload = () => { try { const c = document.createElement('canvas'); c.width = c.height = 40; const x = c.getContext('2d'); x.drawImage(im, 0, 0, 40, 40); const v = palVibrant(x.getImageData(0, 0, 40, 40).data); done(v ? albumTop(v) : null); } catch (_) { done(null); } };
+    im.onload = () => { try { const c = document.createElement('canvas'); c.width = c.height = 40; const x = c.getContext('2d'); x.drawImage(im, 0, 0, 40, 40); const px = x.getImageData(0, 0, 40, 40).data, v = palVibrant(px) || palAny(px); done(v ? albumTop(v) : null); } catch (_) { done(null); } };
     im.onerror = () => done(null);
     im.src = art;
   });
@@ -5951,7 +5957,7 @@ const saverXfade = (el, bg) => {
   const svDrift = (el, img) => {
     const on = !!img && img !== 'none', next = on ? img : 'none', prev = el.style.getPropertyValue('--simg').trim();
     const g = prev && prev !== 'none' && prev !== next && el.isConnected && el.shadowRoot && el.shadowRoot.querySelector('.gdr');
-    if (g && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (g && !(/Macintosh/.test(navigator.userAgent) && /AppleWebKit\//.test(navigator.userAgent) && !/Chrome|Chromium|CriOS|Edg|OPR/.test(navigator.userAgent) && !(navigator.maxTouchPoints > 1)) && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       const bi = getComputedStyle(g).backgroundImage, a = g.getAnimations()[0];
       if (bi && bi !== 'none') {
         const c = document.createElement('i');
@@ -9759,6 +9765,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       :host(.fullp) .fcol > .sc > .bar { grid-column: 1 / -1; grid-row: 1; } :host(.fullp) .fcol > .sc > span { grid-row: 2; } :host(.fullp) .fcol > .sc > span:last-child { text-align: right; }
     }
   `;
+  const MAC_WK = /Macintosh/.test(navigator.userAgent) && /AppleWebKit\//.test(navigator.userAgent) && !/Chrome|Chromium|CriOS|Edg|OPR/.test(navigator.userAgent) && !(navigator.maxTouchPoints > 1);
   const MEDIA_CSS = `
     .med .slab { display: flex; flex-direction: column; gap: 14px; align-self: stretch; box-sizing: border-box; margin: 22px 0 0; padding: 20px; border-radius: 30px; background: rgba(var(--hv-pd, 0,0,0),0.3); }
     @media (max-width: 768px) { .med .slab { margin: 26px var(--slab-x, 11px) 0; border-radius: 36px; } .wrap.med:has(.slab) { padding-bottom: calc(max(20px, var(--sab, 0px)) + 72px); } }
@@ -9775,6 +9782,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     .trk { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     .trk .mqt { display: inline-block; white-space: nowrap; }
     .trk .mqs { text-overflow: clip; animation: hmq-fade var(--mqd) linear var(--mqdl) infinite; }
+    ${MAC_WK ? '.trk .mqs, .trk .mqs > * { animation: none !important; -webkit-mask-image: none !important; mask-image: none !important; text-overflow: ellipsis; } .trk .mqs > * + * { display: none !important; }' : ''}
     .trk .mqs > .mqt { animation: hmq var(--mqd) linear var(--mqdl) infinite; }
     @keyframes hmq { 0%, 12% { transform: translateX(0); } 100% { transform: translateX(calc(-1 * var(--mq, 0px))); } }
     @keyframes hmq-fade {
