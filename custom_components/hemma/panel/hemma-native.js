@@ -2307,7 +2307,8 @@ class HemmaNativePanel extends HTMLElement {
   _openPanel(id, content, opts) {
     const kind = content && content.type ? String(content.type).replace(/^custom:hemma-|-panel$/g, "") : PANELS[domainOf(id)];
     const tag = kind && "hemma-" + kind + "-panel";
-    if (!tag || !customElements.get(tag)) { this._moreInfo(id); return; }
+    const st0 = this._hass.states[id];
+    if (!tag || !customElements.get(tag) || !st0 || st0.state === "unavailable") { this._moreInfo(id); return; }
     this._closePanel(true);
     const st = this._hass.states[id];
     const t = (this._layout.rooms[this._room].tiles || []).find((x) => x.entity === id) || {};
@@ -7512,11 +7513,11 @@ class HemmaNativePanel extends HTMLElement {
       const was = seen[id];
       seen[id] = key;
       if (was === undefined || !key || key === was || (ev && !(Date.parse(st.state) > now - 30000))) continue;
-      this._ring(this._dbMap[id]);
+      this._dbRing(this._dbMap[id]);
     }
   }
 
-  _ring(cam) {
+  _dbRing(cam) {
     const now = Date.now();
     let ae = document.activeElement;
     while (ae && ae.shadowRoot && ae.shadowRoot.activeElement) ae = ae.shadowRoot.activeElement;
