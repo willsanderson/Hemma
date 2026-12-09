@@ -16,7 +16,7 @@
 
 ### Fixes
 
-- **Updating or reloading Hemma, or restarting Home Assistant,** no longer leaves you on Home Assistant's Overview: Home stays registered while Hemma reloads, and after a restart you're taken back to Home as soon as it's ready.
+- **Updating or reloading Hemma** no longer sends open dashboards to Home Assistant's Overview; Home stays registered while Hemma reloads.
 - **Family members without admin rights** no longer risk an IP ban: the Home page only asks Home Assistant for scene details in an admin's browser, since the refused request counted as a failed login.
 
 ### Changes
