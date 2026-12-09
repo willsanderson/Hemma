@@ -13,6 +13,7 @@
   };
   const dtf = (lang, o) => cached(DTF, Intl.DateTimeFormat, lang, o);
   const fmtDT = (d, lang, o) => (isNaN(d) ? 'Invalid Date' : dtf(lang, o).format(d));
+  const NUM_COLL = new Intl.Collator(undefined, { numeric: true });
   // Material Design Icons come from Home Assistant's own /static/mdi files, cropped to their 20px drawing area.
   const mdi = window.hemmaMdi = window.hemmaMdi || { paths: {}, files: {}, meta: null };
   mdi.load = mdi.load || function (n) {
@@ -4363,7 +4364,7 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
       label: T('server.unraid', 'Unraid'),
       host: pick({ cpu: 'cpu_usage', temp: 'cpu_temperature', power: 'cpu_power', ram: 'ram_usage', ramUsed: 'ram_used', uptime: 'uptime', version: 'unraid_version',
         started: 'array_started', array: 'array_usage', parityValid: 'parity_valid', parityRun: 'parity_check_running', parityPct: 'parity_progress', dockerMem: 'docker_total_memory_bytes' }),
-      disks: Object.values(disks).filter((d) => d.key !== 'flash').sort((a, b) => rank(a.key) - rank(b.key) || a.key.localeCompare(b.key, undefined, { numeric: true }))
+      disks: Object.values(disks).filter((d) => d.key !== 'flash').sort((a, b) => rank(a.key) - rank(b.key) || NUM_COLL.compare(a.key, b.key))
         .map((d) => ({ ...d, name: label(d.key), ssd: /^cache/.test(d.key) })),
       net: (() => {
         const ids = [].concat(...Object.values(g.k || {})), pickIf = (dir) => { const all = ids.filter((id) => new RegExp('_network_([a-z0-9]+)_' + dir + '$').test(id)); return all.find((id) => /_(br0|bond0|eth0)_/.test(id)) || all[0] || null; };
@@ -4411,7 +4412,7 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
         const name = srvItem(S, id, dev.user || dev.raw, dev === host);
         (by[name] || (by[name] = { name }))[field] = id;
       }));
-      return Object.values(by).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+      return Object.values(by).sort((a, b) => NUM_COLL.compare(a.name, b.name));
     };
     return {
       kind: 'generic', label: host.user || host.raw || P.label, version: host.model || '',
@@ -10575,7 +10576,9 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       wrap.appendChild(box);
       const wr = wrap.getBoundingClientRect(), br = btn.getBoundingClientRect();
       box.style.bottom = Math.max(8, wr.bottom - br.top + 8) + 'px';
+      let tick = 0;
       const paint = () => {
+        if (!box.isConnected) { clearInterval(tick); return; }
         const S = h().states, members = (S[me] && S[me].attributes.group_members) || [me];
         box.querySelectorAll('.sr').forEach((r) => {
           const id = r.dataset.id, a = (S[id] || {}).attributes || {};
@@ -10584,7 +10587,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
         });
       };
       paint();
-      const tick = setInterval(paint, 1000);
+      tick = setInterval(paint, 1000);
       box.querySelectorAll('.sr').forEach((r) => {
         const id = r.dataset.id, em = r.querySelector('em');
         em.addEventListener('pointerdown', (e) => e.stopPropagation());
