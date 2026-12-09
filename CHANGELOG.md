@@ -22,6 +22,7 @@
 - **Artwork colors in Safari** match the cover: Safari picked a duller color than other browsers, such as brown instead of purple. Now Playing tiles, the full-screen player and the screensavers all sample the cover the same way.
 - **The Now Playing tile appears whole when the dashboard loads**, with its cover, blur and color together, instead of filling in one layer at a time. Returning to Home no longer drops its color for a moment.
 - **Closing the full-screen player** shrinks the cover back into the Now Playing tile at the tile's own shape, with the blur and color fading in as it lands.
+- **Opening the player from the Today screensaver** carries the cover's drop shadow as it grows, instead of the shadow popping in once the cover lands.
 - **The PS5 and other Now Playing tiles without a cover address** get the blur and album color too.
 - **Family members without admin rights** no longer risk an IP ban: the Home page only asks Home Assistant for scene details in an admin's browser, since the refused request counted as a failed login.
 

@@ -11141,9 +11141,13 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     const g = document.createElement('div');
     g.className = 'hflip';
     g.style.cssText = `position:fixed;left:${base.left}px;top:${base.top}px;width:${base.width}px;height:${base.height}px;z-index:${host ? 0 : 2147483091};pointer-events:none;transform-origin:0 0;will-change:transform;`;
-    const bs = opening ? getComputedStyle(img).boxShadow : 'none';
+    let bs = opening ? getComputedStyle(img).boxShadow : 'none', ins = '0';
+    if (opening && (!bs || bs === 'none') && img.parentNode && img.parentNode.nodeType === 1) {
+      const pc = getComputedStyle(img.parentNode, '::before');
+      if (pc.content !== 'none' && pc.boxShadow && pc.boxShadow !== 'none') { bs = pc.boxShadow; ins = `${pc.top} ${pc.right} ${pc.bottom} ${pc.left}`; }
+    }
     let sh = null;
-    if (bs && bs !== 'none') { sh = document.createElement('div'); sh.style.cssText = `position:absolute;inset:0;border-radius:${rad}px;box-shadow:${bs};opacity:0;`; g.appendChild(sh); }
+    if (bs && bs !== 'none') { sh = document.createElement('div'); sh.style.cssText = `position:absolute;inset:${ins};border-radius:${rad}px;box-shadow:${bs};opacity:0;`; g.appendChild(sh); }
     const clip = document.createElement('div');
     clip.style.cssText = `position:absolute;inset:0;overflow:hidden;border-radius:${rad}px;`;
     g.appendChild(clip);
@@ -11170,7 +11174,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       const f = opening ? Math.max(0, Math.min(1, (u - 0.2) / 0.4)) : Math.max(0, Math.min(1, 1 - u / 0.35));
       ik.push({ offset: u, transform: `scale(${(k / sx).toFixed(5)}, ${(k / sy).toFixed(5)})` });
       pk.push({ offset: u, transform: ik[i].transform, opacity: (1 - f).toFixed(3) }); fk.push({ offset: u, transform: ik[i].transform, opacity: f.toFixed(3) });
-      sk.push({ offset: u, opacity: Math.max(0, Math.min(1, (u - 0.4) / 0.6)).toFixed(3) });
+      sk.push({ offset: u, opacity: Math.min(1, u / 0.45).toFixed(3) });
     }
     if (host) { const ar = host.querySelector(':scope > .art'); if (ar) ar.after(g); else host.prepend(g); } else camHost().appendChild(g);
     const o = { duration: dur, easing: 'linear', fill: 'forwards' };
