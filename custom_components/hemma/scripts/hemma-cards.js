@@ -5890,7 +5890,7 @@ const saverXfade = (el, bg) => {
     if (!art) { done(null); return; }
     const im = new Image(), same = String(art).startsWith('/') || String(art).startsWith(location.origin);
     if (!same) im.crossOrigin = 'anonymous';
-    im.onload = () => { try { const c = document.createElement('canvas'); c.width = c.height = 40; const x = c.getContext('2d'); x.drawImage(im, 0, 0, 40, 40); const px = x.getImageData(0, 0, 40, 40).data, v = palSpot(px) || palVibrant(px) || palAny(px); done(v ? albumTop(v) : null); } catch (_) { done(null); } };
+    im.onload = () => { try { let src = im, w = im.naturalWidth, h = im.naturalHeight; while (w > 80 || h > 80) { const n = document.createElement('canvas'); n.width = Math.max(40, Math.round(w / 2)); n.height = Math.max(40, Math.round(h / 2)); n.getContext('2d').drawImage(src, 0, 0, n.width, n.height); src = n; w = n.width; h = n.height; } const c = document.createElement('canvas'); c.width = c.height = 40; const x = c.getContext('2d'); x.drawImage(src, 0, 0, 40, 40); const px = x.getImageData(0, 0, 40, 40).data, v = palSpot(px) || palVibrant(px) || palAny(px); done(v ? albumTop(v) : null); } catch (_) { done(null); } };
     im.onerror = () => done(null);
     im.src = art;
   });
@@ -11407,20 +11407,41 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     },
     _land(layer, panel, target, reduce, E) {
       const dest = panel && panel.shadowRoot && (panel.shadowRoot.querySelector('.slab > .art img') || panel.shadowRoot.querySelector('.slab > .art'));
-      let done = () => { layer.remove(); if (FULL.hid) { FULL.hid.style.visibility = ''; FULL.hid = null; } if (target) target.style.visibility = ''; };
-      const back = target ? target.getBoundingClientRect() : null;
+      const tile = target && target.classList && target.classList.contains('art') && target.parentNode && target.parentNode.classList && target.parentNode.classList.contains('np') ? target.parentNode : null;
+      let done = () => { layer.remove(); if (FULL.hid) { FULL.hid.style.visibility = ''; FULL.hid = null; } if (target) target.style.visibility = ''; if (tile) { tile.style.visibility = ''; tile.querySelectorAll(':scope > .meta, :scope > .ctl').forEach((n) => n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' })); } };
+      const back = (tile || target) ? (tile || target).getBoundingClientRect() : null;
       if (reduce || !dest || !back || !back.width) {
         layer.animate([{ transform: layer.style.transform || 'none' }, { transform: 'translateY(100%)' }], { duration: reduce ? 1 : 380, easing: E, fill: 'forwards' }).finished.then(done, done);
         return;
       }
-      target.style.visibility = 'hidden';
-      const r1 = dest.getBoundingClientRect(), start = artLook(dest, 18), end = artLook(target, 12, start.sh);
+      (tile || target).style.visibility = 'hidden';
+      const r1 = dest.getBoundingClientRect(), start = artLook(dest, 18), end = artLook(tile || target, 12, start.sh);
       const gh = artGhost(dest, r1, start, 1);
       dest.style.visibility = 'hidden';
       const dur = 460;
       const fl = artFly(gh, r1, start, back, end, dur, E, true);
       fl.pause();
-      requestAnimationFrame(() => requestAnimationFrame(() => fl.play()));
+      const more = [];
+      if (tile) {
+        const w = document.createElement('div'), im = gh.querySelector(':scope > img');
+        w.style.cssText = 'position:absolute;inset:0;overflow:hidden;border-radius:inherit;';
+        gh.insertBefore(w, gh.firstChild);
+        if (im) { w.appendChild(im); more.push(im.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.1)' }], { duration: dur, easing: E, fill: 'forwards' })); }
+        const lay = [], tf = tile.querySelector(':scope > .fz'), tc = tf && !tf.hidden && tf.firstChild;
+        if (tc && tc.width) {
+          const f = document.createElement('div'), c = document.createElement('canvas');
+          f.style.cssText = tf.style.cssText + 'position:absolute;opacity:0;';
+          c.width = tc.width; c.height = tc.height;
+          try { c.getContext('2d').drawImage(tc, 0, 0); } catch (_) {}
+          c.style.cssText = 'display:block;width:100%;height:100%;';
+          f.appendChild(c); w.appendChild(f); lay.push(f);
+        }
+        const tb = getComputedStyle(tile, '::after').backgroundImage;
+        if (tb && tb !== 'none') { const t2 = document.createElement('div'); t2.style.cssText = 'position:absolute;inset:0;opacity:0;'; t2.style.backgroundImage = tb; w.appendChild(t2); lay.push(t2); }
+        lay.forEach((l) => more.push(l.animate([{ opacity: 0 }, { opacity: 0, offset: 0.35 }, { opacity: 1 }], { duration: dur, easing: 'linear', fill: 'forwards' })));
+        more.forEach((x) => x.pause());
+      }
+      requestAnimationFrame(() => requestAnimationFrame(() => { fl.play(); more.forEach((x) => x.play()); }));
       const done0 = done;
       done = () => { gh.remove(); done0(); };
       [...panel.shadowRoot.querySelectorAll('.fcol, .rmb')].forEach((n) => n.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' }));

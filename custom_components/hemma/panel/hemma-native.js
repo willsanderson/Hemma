@@ -5938,9 +5938,9 @@ class HemmaNativePanel extends HTMLElement {
 
   _npTintMem(ent, set) {
     let m = {};
-    try { m = JSON.parse(localStorage.getItem("hemma_np_tint") || "{}") || {}; } catch (e) {}
+    try { m = JSON.parse(localStorage.getItem("hemma_np_tint2") || "{}") || {}; } catch (e) {}
     const art = this._npArtOf(ent);
-    if (set) { m[ent] = [art, set[0], set[1]]; try { localStorage.setItem("hemma_np_tint", JSON.stringify(m)); } catch (e) {} return set; }
+    if (set) { m[ent] = [art, set[0], set[1]]; try { localStorage.setItem("hemma_np_tint2", JSON.stringify(m)); } catch (e) {} return set; }
     const v = m[ent];
     return v && art && v[0] === art ? [v[1], v[2]] : null;
   }
