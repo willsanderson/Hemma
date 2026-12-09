@@ -13443,6 +13443,10 @@ class HemmaPanel extends HTMLElement {
       else continue;
       await H.callWS({ type, key: "core", value: v });
     }
+    try {
+      if (on) localStorage.setItem("defaultPanel", JSON.stringify("hemma"));
+      else if (localStorage.getItem("defaultPanel") === JSON.stringify("hemma")) localStorage.removeItem("defaultPanel");
+    } catch (e) {}
   }
 
   _snap() {

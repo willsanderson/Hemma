@@ -1817,7 +1817,7 @@ class HemmaNativePanel extends HTMLElement {
     const first = !this._hass;
     this._hass = h;
     if (this._stale(h)) return;
-    if (first) this._boot();
+    if (first) { this._boot(); this._startLocal(); }
     else if (this._layout) {
       if (typeof this._pvDark !== "boolean" && this._hvDark !== undefined && this._darkNow() !== this._hvDark && !this._edit) this._darkFade();
       else { this._hvSet(); this._refresh(); }
@@ -7474,6 +7474,16 @@ class HemmaNativePanel extends HTMLElement {
       }
     };
     this._wfxF = requestAnimationFrame(draw);
+  }
+
+  async _startLocal() {
+    const H = this._hass, get = async (type) => { try { return ((await H.callWS({ type, key: "core" })) || {}).value || {}; } catch (e) { return null; } };
+    const user = await get("frontend/get_user_data"), sys = await get("frontend/get_system_data");
+    const want = (user && user.default_panel) || (sys && sys.default_panel) || "";
+    try {
+      if (want === "hemma") localStorage.setItem("defaultPanel", JSON.stringify("hemma"));
+      else if (localStorage.getItem("defaultPanel") === JSON.stringify("hemma")) localStorage.removeItem("defaultPanel");
+    } catch (e) {}
   }
 
   _doorbell() {
