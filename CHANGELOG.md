@@ -5,7 +5,6 @@
 ### New
 
 - **Rain and snow over the house photo:** when your weather says rain or snow, it falls lightly over the Home page's photo, behind the greeting and fading out above the tiles. It rests on the screensaver and with reduced motion; turn it off under Weather.
-- **Undo after Clear all:** clearing every notification shows "All cleared" with Undo for 10 seconds, and Undo brings them back on every device.
 - **Offline tiles say so:** a device that's unavailable dims its tile and reads "Offline · 2h" instead of looking off, and a light tile with lamps missing reads like "2 On · 1 offline".
 - **Diagnostics download** on the Hemma integration in Home Assistant, with private data left out, to attach to bug reports.
 - **Renamed entities are followed:** change an entity ID in Home Assistant and Hemma updates its dashboards and settings to match, saving a copy of each first in hemma_backups.
