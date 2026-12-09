@@ -2551,8 +2551,8 @@ class HemmaNativePanel extends HTMLElement {
     const fcat = (p) => CATS.some(([k]) => k === p);
     if (this._host.classList.contains("focus") && !this._host.classList.contains("ph") && (fcat(from) || fcat(to)) && from !== "scenes" && to !== "scenes") {
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return null;
-      if ((from === "home" || from === "room") && fcat(to)) return null;
-      this._fsDir = to === "home" || (fcat(from) && fcat(to) && CATS.findIndex(([k]) => k === to) < CATS.findIndex(([k]) => k === from)) ? -1 : 1;
+      if (!(fcat(from) && fcat(to))) return null;
+      this._fsDir = CATS.findIndex(([k]) => k === to) < CATS.findIndex(([k]) => k === from) ? -1 : 1;
       return "fswap";
     }
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return null;
@@ -5916,6 +5916,12 @@ class HemmaNativePanel extends HTMLElement {
     if (!window.hemmaFrostBake || !key || !ae || c._fzKey === key) return c._fzP;
     c._fzKey = key;
     let fz = c.querySelector(":scope > .fz");
+    const L = this._fzLast && this._fzLast.get(c.dataset.np), ar0 = (c.clientWidth || 290) / (c.clientHeight || 195);
+    if (!fz && L && L.key === key && L.cv.width && Math.abs(L.ar - ar0) < 0.01) {
+      fz = document.createElement("span"); fz.className = "fz"; fz.style.cssText = L.css;
+      const cv = document.createElement("canvas"); cv.width = L.cv.width; cv.height = L.cv.height;
+      try { cv.getContext("2d").drawImage(L.cv, 0, 0); fz.appendChild(cv); ae.after(fz); return (c._fzP = Promise.resolve()); } catch (e) { fz = null; }
+    }
     if (!fz) { fz = document.createElement("span"); fz.className = "fz"; fz.hidden = true; fz.innerHTML = "<canvas></canvas>"; ae.after(fz); }
     const same = key.charAt(0) === "/" || key.indexOf(location.origin + "/") === 0;
     const src = (n) => new Promise((ok) => { const m = /url\((['"]?)(.*?)\1\)/.exec(ae.style.backgroundImage || ""), u = m && m[2]; if ((u && u.indexOf("blob:") === 0) || (u && !same) || n > 30) ok(u); else setTimeout(() => src(n + 1).then(ok), 50); });
@@ -5930,7 +5936,7 @@ class HemmaNativePanel extends HTMLElement {
         try {
           fz.style.cssText = window.hemmaFrostBake((x, X, Y, w, h) => x.drawImage(im, sx, sy, sw, sh, X, Y, w, h), ar, null, fz.firstChild);
           fz.hidden = false;
-          (this._fzLast = this._fzLast || new Map()).set(c.dataset.np, { css: fz.style.cssText, cv: fz.firstChild });
+          (this._fzLast = this._fzLast || new Map()).set(c.dataset.np, { css: fz.style.cssText, cv: fz.firstChild, key, ar });
         } catch (e) { fz.hidden = true; }
         done();
       };
