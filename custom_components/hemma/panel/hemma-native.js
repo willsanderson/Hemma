@@ -2551,6 +2551,7 @@ class HemmaNativePanel extends HTMLElement {
     const fcat = (p) => CATS.some(([k]) => k === p);
     if (this._host.classList.contains("focus") && !this._host.classList.contains("ph") && (fcat(from) || fcat(to)) && from !== "scenes" && to !== "scenes") {
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return null;
+      if ((from === "home" || from === "room") && fcat(to)) return null;
       this._fsDir = to === "home" || (fcat(from) && fcat(to) && CATS.findIndex(([k]) => k === to) < CATS.findIndex(([k]) => k === from)) ? -1 : 1;
       return "fswap";
     }
