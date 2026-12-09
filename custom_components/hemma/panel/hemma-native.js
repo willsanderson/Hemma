@@ -1217,7 +1217,7 @@ const CSS = `
   .main.fx .frow .t { flex: none; width: var(--fcol); height: var(--fh); border-radius: 26px; padding: 13px 15px 15px; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 0; }
   .main.fx .frow .t .ic { width: calc(var(--fh) * 0.22); height: calc(var(--fh) * 0.22); font-size: calc(var(--fh) * 0.09); }
   .main.fx .frow .t .ic i { width: 63%; height: 63%; }
-  .main.fx .frow .t[data-d="fan"] .ic i { width: 74%; height: 74%; }
+  .t[data-d="fan"] .ic i { scale: 1.2; }
   .main.fx .frow .t .tx { width: 100%; }
   .main.fx .frow .t b { font-size: 19px; font-weight: 550; letter-spacing: -0.18px; line-height: 1.15; }
   .main.fx .frow .t .tx > span { font-size: 16px; line-height: 1.15; }
