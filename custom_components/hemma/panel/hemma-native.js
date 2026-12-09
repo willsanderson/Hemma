@@ -6144,7 +6144,7 @@ class HemmaNativePanel extends HTMLElement {
     if (r.off) {
       const ms = st ? Date.now() - Date.parse(st.last_changed) : NaN, age = ms >= 60000 && window.hemmaCams && window.hemmaCams.age ? window.hemmaCams.age(ms) : "";
       r.on = false;
-      r.text = age ? T("state.offline_for", "Offline · {t}", { t: age }) : T("state.offline", "Offline");
+      r.text = !st ? T("state.not_found", "Not found") : age ? T("state.offline_for", "Offline · {t}", { t: age }) : T("state.offline", "Offline");
     }
     if (!r.color) r.color = ON_COLOR[domainOf(c.entity)] || FALLBACK_C;
     if (V.icon && !r.icon && window.hemmaIconUrl) r.icon = V.icon;
@@ -6681,7 +6681,7 @@ class HemmaNativePanel extends HTMLElement {
       row = fav && !this._favEmpty(fav) ? `<div class="fgrp"><div class="fgl">${esc(T("nav.favorites", fav.name || "Favorites"))}</div>${this._grid("home|" + fav.name, fav.cards, true)}</div>` : "";
     } else {
       this._cards = [];
-      row = this._grid("room|" + room.name + "|", (room.cards || []).filter((c) => this._hass.states[c.entity]), true);
+      row = this._grid("room|" + room.name + "|", (room.cards || []).filter((c) => c.entity), true);
     }
     const chips = page === "home" ? this._chips(null) : this._roomChips(room);
     return `<div class="fhero">${this._fwxHtml()}<h1>${esc(title)}</h1>${chips}</div><div class="frow${page === "home" && row ? " fgs" : ""}">${row}</div>`;

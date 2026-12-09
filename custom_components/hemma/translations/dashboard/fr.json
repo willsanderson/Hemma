@@ -638,6 +638,7 @@
   "state.healthy": "Sain",
   "state.n_offline": "{n} hors ligne",
   "state.needs_attention": "Attention requise",
+  "state.not_found": "Introuvable",
   "state.off": "Éteint",
   "status.h_left": "{h} h restantes",
   "status.h_min_left": "{h} h {m} min restantes",

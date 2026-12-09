@@ -638,6 +638,7 @@
   "state.healthy": "Healthy",
   "state.n_offline": "{n} offline",
   "state.needs_attention": "Needs Attention",
+  "state.not_found": "Not found",
   "state.off": "Off",
   "status.h_left": "{h} h left",
   "status.h_min_left": "{h} h {m} min left",

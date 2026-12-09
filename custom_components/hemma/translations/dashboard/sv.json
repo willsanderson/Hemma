@@ -638,6 +638,7 @@
 	"state.healthy": "Mår bra",
 	"state.n_offline": "{n} offline",
 	"state.needs_attention": "Kräver åtgärd",
+	"state.not_found": "Hittades inte",
 	"state.off": "Av",
 	"status.h_left": "{h} h kvar",
 	"status.h_min_left": "{h} h {m} min kvar",
