@@ -5785,7 +5785,7 @@ class HemmaNativePanel extends HTMLElement {
       const c = r.controls || {}, ctl = (!r.kind || r.kind === "player") && (c.toggle || c.next || c.prev);
       const art = this._npArtUrl(r);
       const pc = (this._npPrevC && this._npPrevC.get(r.entity)) || this._npTintMem(r.entity), sty = (art ? `--npa:url('${escU(art)}');` : "") + (pc ? `--np1:${pc[0]};--np2:${pc[1]};` : "");
-      return `<div class="np" data-np="${esc(r.entity)}" data-kind="${esc(r.kind || "")}"${sty ? ` style="${sty}"` : ""}><span class="art"${art ? ` style="background-image:url('${escU(art)}')"` : ""}></span><div class="meta"><b><i>${esc(r.title || "")}</i></b><span>${sub ? `<i>${esc(sub)}</i>` : ""}</span><div class="trk"><i></i></div></div>`
+      return `<div class="np" data-np="${esc(r.entity)}" data-kind="${esc(r.kind || "")}"${r.art ? ` data-art="${esc(r.art)}"` : ""}${sty ? ` style="${sty}"` : ""}><span class="art"${art ? ` style="background-image:url('${escU(art)}')"` : ""}></span><div class="meta"><b><i>${esc(r.title || "")}</i></b><span>${sub ? `<i>${esc(sub)}</i>` : ""}</span><div class="trk"><i></i></div></div>`
         + (ctl ? `<div class="ctl">${c.prev ? `<button type="button" data-a="prev" aria-label="${esc(T("media.previous", "Previous"))}">${npg("prev")}</button>` : ""}${c.toggle ? `<button type="button" data-a="toggle" aria-label="${esc(T("media.play", "Play"))}">${npg(r.playing ? "pause" : "play")}</button>` : ""}${c.next ? `<button type="button" data-a="next" aria-label="${esc(T("media.next", "Next"))}">${npg("next")}</button>` : ""}</div>` : "") + `</div>`;
     };
     return head + `<div class="nps">${list.map(card).join("")}</div>`;
@@ -5896,17 +5896,23 @@ class HemmaNativePanel extends HTMLElement {
     setTimeout(go, 1500);
   }
 
+  _npArtOf(ent, c) {
+    const st = this._hass && this._hass.states[ent], a = (st && st.attributes) || {};
+    c = c || (this._root && [...this._root.querySelectorAll(".np")].find((x) => x.dataset.np === ent));
+    return a.entity_picture_local || a.entity_picture || (c && c.dataset.art) || "";
+  }
+
   _npTintMem(ent, set) {
     let m = {};
     try { m = JSON.parse(localStorage.getItem("hemma_np_tint") || "{}") || {}; } catch (e) {}
-    const st = this._hass && this._hass.states[ent], art = st && st.attributes && (st.attributes.entity_picture_local || st.attributes.entity_picture);
+    const art = this._npArtOf(ent);
     if (set) { m[ent] = [art, set[0], set[1]]; try { localStorage.setItem("hemma_np_tint", JSON.stringify(m)); } catch (e) {} return set; }
     const v = m[ent];
     return v && art && v[0] === art ? [v[1], v[2]] : null;
   }
 
   _npFrost(c) {
-    const st = this._hass.states[c.dataset.np], key = st && st.attributes && (st.attributes.entity_picture_local || st.attributes.entity_picture), ae = c.querySelector(".art");
+    const key = this._npArtOf(c.dataset.np, c), ae = c.querySelector(".art");
     if (!window.hemmaFrostBake || !key || !ae || c._fzKey === key) return c._fzP;
     c._fzKey = key;
     let fz = c.querySelector(":scope > .fz");
@@ -5933,7 +5939,7 @@ class HemmaNativePanel extends HTMLElement {
   }
 
   _npTint(c) {
-    const st = this._hass.states[c.dataset.np], art = st && st.attributes && (st.attributes.entity_picture_local || st.attributes.entity_picture);
+    const art = this._npArtOf(c.dataset.np, c);
     if (!art || art === c._tintArt || !window.hemmaAlbumColor) return;
     c._tintArt = art;
     const PC = (this._npPrevC = this._npPrevC || new Map()), ae = c.querySelector(".art");
