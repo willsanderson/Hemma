@@ -5,6 +5,8 @@
 ### New
 
 - **Rain and snow over the house photo:** when your weather says rain or snow, it falls lightly over the Home page's photo, behind the greeting and fading out above the tiles. It rests on the screensaver and with reduced motion; turn it off under Weather.
+- **Fan tiles spin again on the new Home page**, speeding up when the fan turns on and coasting to a stop when it turns off.
+- **Tiles whose device is gone** read "Not found", and Dashboard Settings flags them with a one-tap fix when a likely replacement exists.
 - **Offline tiles say so:** a device that's unavailable dims its tile and reads "Offline · 2h" instead of looking off, and a light tile with lamps missing reads like "2 On · 1 offline".
 - **Diagnostics download** on the Hemma integration in Home Assistant, with private data left out, to attach to bug reports.
 - **Renamed entities are followed:** change an entity ID in Home Assistant and Hemma updates its dashboards and settings to match, saving a copy of each first in hemma_backups.
@@ -14,6 +16,7 @@
 
 ### Fixes
 
+- **Updating or reloading Hemma** no longer sends open dashboards to Home Assistant's Overview; Home stays registered while Hemma reloads.
 - **Family members without admin rights** no longer risk an IP ban: the Home page only asks Home Assistant for scene details in an admin's browser, since the refused request counted as a failed login.
 
 ### Changes

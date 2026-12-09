@@ -253,7 +253,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    """Remove the sidebar entry."""
+    """Unload; Home stays registered so open pages aren't sent elsewhere by a reload."""
     async_remove_panel(hass, PANEL_URL, warn_if_unknown=False)
-    async_unload_native(hass)
     return True
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Take Home out of the sidebar when Hemma is deleted."""
+    async_unload_native(hass)

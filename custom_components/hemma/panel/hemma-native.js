@@ -1217,6 +1217,7 @@ const CSS = `
   .main.fx .frow .t { flex: none; width: var(--fcol); height: var(--fh); border-radius: 26px; padding: 13px 15px 15px; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 0; }
   .main.fx .frow .t .ic { width: calc(var(--fh) * 0.22); height: calc(var(--fh) * 0.22); font-size: calc(var(--fh) * 0.09); }
   .main.fx .frow .t .ic i { width: 63%; height: 63%; }
+  .main.fx .frow .t[data-d="fan"] .ic i { width: 74%; height: 74%; }
   .main.fx .frow .t .tx { width: 100%; }
   .main.fx .frow .t b { font-size: 19px; font-weight: 550; letter-spacing: -0.18px; line-height: 1.15; }
   .main.fx .frow .t .tx > span { font-size: 16px; line-height: 1.15; }
@@ -7170,6 +7171,7 @@ class HemmaNativePanel extends HTMLElement {
     R.querySelectorAll("[data-npcat]").forEach((b) => { b.onclick = () => this._go("media"); });
     this._fnpSync(focus && !ph && this._npHere(page, room), page === "room" ? room : null);
     this._wfx();
+    requestAnimationFrame(() => this._fanSpin());
     R.querySelectorAll(".pill .wv").forEach((b) => { b.onclick = (e) => { e.stopPropagation(); if (this._fnpBox()) { const v = !this._npMin(); this._npMinO = { v, at: Date.now() }; R.querySelectorAll(".fnp").forEach((n) => n.classList.toggle("min", v)); this._hass.callService("input_boolean", v ? "turn_on" : "turn_off", { entity_id: NP_MIN }); return; } const r = this._npList().find((x) => x.playing) || this._npList()[0]; if (r && window.hemmaMediaFull) window.hemmaMediaFull.open({ entity: r.entity, name: r.title || "" }, b); }; });
     hdr.querySelector(".mini").textContent = title;
     if (hdr.querySelector(".wx")) {
@@ -7425,6 +7427,35 @@ class HemmaNativePanel extends HTMLElement {
 
   _fcamS() {
     return this._page === "home" && this._focusOn() && !this._host.classList.contains("ph") ? this._camSet() : null;
+  }
+
+  _fanSpin() {
+    const R = this._root, M = (this._fanM = this._fanM || {}), reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    R.querySelectorAll('.main:not(.prev) .t[data-d="fan"]').forEach((b) => {
+      const i = b.querySelector(".ic i"), id = b.dataset.e;
+      if (!i || !i.animate) return;
+      const on = b.classList.contains("on") && !reduce, m = M[id] || (M[id] = { rate: on ? 1 : 0 });
+      if (m.i !== i) {
+        if (m.a) m.a.cancel();
+        m.i = i;
+        m.a = i.animate([{ transform: "rotate(0deg)" }, { transform: "rotate(360deg)" }], { duration: 900, iterations: Infinity });
+        m.a.playbackRate = m.rate;
+        if (!m.rate) m.a.pause();
+      }
+      if (m.want === on) return;
+      m.want = on;
+      cancelAnimationFrame(m.f);
+      const from = m.rate, to = on ? 1 : 0, t0 = performance.now(), dur = 1500 * Math.abs(to - from);
+      if (on) m.a.play();
+      const step = (t) => {
+        const p = dur ? Math.min(1, (t - t0) / dur) : 1, e = on ? p * p : 1 - (1 - p) * (1 - p);
+        m.rate = from + (to - from) * e;
+        m.a.playbackRate = Math.max(0.001, m.rate);
+        if (p < 1) m.f = requestAnimationFrame(step);
+        else if (!on) { m.rate = 0; m.a.pause(); }
+      };
+      m.f = requestAnimationFrame(step);
+    });
   }
 
   _wfx() {
@@ -7836,6 +7867,7 @@ class HemmaNativePanel extends HTMLElement {
       if (r.icon && this._kind(c) !== "thermostat") b.dataset.icon = r.icon;
       this._iconOf(b.querySelector(".ic"));
     });
+    this._fanSpin();
     const home = this._chipV;
     R.querySelectorAll(".frooms .chip[data-fg]").forEach((c) => { const el = c.querySelector("b + span"), sub = this._froomSub(c); if (el && el.textContent !== sub) el.textContent = sub; });
     R.querySelectorAll(".chip[data-cat]").forEach((c) => {

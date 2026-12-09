@@ -6554,6 +6554,9 @@ class HemmaPanel extends HTMLElement {
         .sidelist #g-rooms .railhead2 { flex:1 1 auto; padding:0 0 7px; }
         .tile .thead .eyebtn { all:unset; box-sizing:border-box; flex:none; width:34px; height:34px; margin-left:auto; display:grid; place-items:center; cursor:pointer; border-radius:50%; }
         .tile .thead .count { order:7; }
+        .tile.gone .thead .count { color: #FF9F0A; }
+        .tile .thead .usealt { order:8; flex:none; border:0; margin-left:8px; padding:4px 10px; border-radius:999px; background:rgba(255,159,10,.18); color:#FF9F0A; font:inherit; font-size:12.5px; font-weight:600; cursor:pointer; white-space:nowrap; }
+        @media (hover: hover) { .tile .thead .usealt:hover { background:rgba(255,159,10,.28); } }
         .tile .thead .eyebtn { order:8; }
         .tile .thead .eyebtn::before { content:""; width:23px; height:18px; background:color-mix(in srgb, var(--ink) 55%, transparent); -webkit-mask:var(--i) center/contain no-repeat; mask:var(--i) center/contain no-repeat; }
         .tile.off .thead .eyebtn::before { background:var(--hemma-color-orange, #FF9230); }
@@ -13418,6 +13421,20 @@ class HemmaPanel extends HTMLElement {
     return stable([s.compact, s.scaffold, s.extras, s.chrome,
       p && p.safe !== false
         ? [p.mobile.compact, p.mobile.chrome, p.mobile.scaffold] : null, this._tapEdits || {}, this._themeEdit == null ? null : this._themeEdit, this._startEdit == null ? null : this._startEdit]);
+  }
+
+  _replacementFor(old, name, room) {
+    const S = (this._hass && this._hass.states) || {}, dom = String(old).split(".")[0], obj = String(old).split(".")[1] || "";
+    const used = new Set(((room && room.tiles) || []).map((t) => t && t.entity).filter(Boolean));
+    const nm = String(name || "").trim().toLowerCase();
+    let best = null, top = 0;
+    Object.keys(S).forEach((id) => {
+      if (id.split(".")[0] !== dom || used.has(id) || ["unavailable", "unknown"].includes(S[id].state)) return;
+      const o = id.split(".")[1], fn = String((S[id].attributes || {}).friendly_name || "").trim().toLowerCase();
+      const score = (o.indexOf(obj + "_") === 0 ? 4 : 0) + (obj && o.indexOf(obj) >= 0 ? 1 : 0) + (nm && fn === nm ? 3 : 0);
+      if (score > top) { top = score; best = id; }
+    });
+    return top >= 3 ? best : null;
   }
 
   async _startGet() {
@@ -22772,6 +22789,31 @@ class HemmaPanel extends HTMLElement {
     head.appendChild(grip);
     const tileOn = (tile.variables || {}).enabled !== false;
     const notes = [];
+    const gone = !!(tile.entity && this._hass && this._hass.states && !this._hass.states[tile.entity]);
+    if (gone) {
+      notes.push(_sx("Not found"));
+      box.classList.add("gone");
+      const alt = this._replacementFor ? this._replacementFor(tile.entity, tile.name, room) : null;
+      if (alt) {
+        const use = document.createElement("button");
+        use.type = "button";
+        use.className = "usealt";
+        const nm = ((this._hass.states[alt] || {}).attributes || {}).friendly_name || alt;
+        use.textContent = _sx("Use {name}", { name: nm });
+        use.title = alt;
+        use.onpointerdown = (ev) => ev.stopPropagation();
+        use.onclick = (ev) => {
+          ev.stopPropagation();
+          const prev = tile.entity;
+          tile.entity = alt;
+          const pair = this._pair && this._pair.mobile && this._pair.mobile.compact;
+          if (pair) (pair.rooms || []).forEach((r) => (r.tiles || []).forEach((x) => { if (x && x.entity === prev) x.entity = alt; }));
+          this._renderForm();
+          this._syncPreview();
+        };
+        head.appendChild(use);
+      }
+    }
     if (!tileOn) {
       notes.push(this._embedDash ? _sx("Hidden") : _sx("Off"));
       box.classList.add("off");
