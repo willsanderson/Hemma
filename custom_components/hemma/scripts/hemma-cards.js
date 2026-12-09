@@ -5341,7 +5341,7 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
         const w = Math.min(540, bmp.width), h = Math.round(bmp.height * w / bmp.width), c = document.createElement('canvas');
         c.width = w; c.height = h; const x = c.getContext('2d'); x.drawImage(bmp, 0, 0, w, h);
         if (!RC_THUMBS.get(src)) RC_THUMBS.set(src, c.toDataURL('image/jpeg', 0.82));
-        if (!SAVER_ART.get(src)) { const p1 = document.createElement('canvas'); p1.width = p1.height = 40; const g = p1.getContext('2d'); g.drawImage(c, 0, 0, 40, 40); const v = palVibrant(g.getImageData(0, 0, 40, 40).data), d = g.getImageData(20, 20, 1, 1).data, k = v ? albumTop(v) : [d[0], d[1], d[2]]; SAVER_ART.set(src, `rgb(${k.join(',')})`); }
+        if (!SAVER_ART.get(src)) { const p1 = document.createElement('canvas'); p1.width = p1.height = 40; const g = p1.getContext('2d'); g.drawImage(window.hemmaShrink(c, 40, 40), 0, 0, 40, 40); const v = palVibrant(g.getImageData(0, 0, 40, 40).data), d = g.getImageData(20, 20, 1, 1).data, k = v ? albumTop(v) : [d[0], d[1], d[2]]; SAVER_ART.set(src, `rgb(${k.join(',')})`); }
         c.width = c.height = 0;
       } catch (_) {}
       if (bmp.close) bmp.close();
@@ -5404,7 +5404,7 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
       }
       blurred(src, (to) => {
         if (tok !== wt) return;
-        if (this._config.flat) { try { const p1 = document.createElement('canvas'); p1.width = p1.height = 40; const g = p1.getContext('2d'); g.drawImage(to, 0, 0, 40, 40); const v = palVibrant(g.getImageData(0, 0, 40, 40).data); const d = g.getImageData(20, 20, 1, 1).data; const c = v ? albumTop(v) : [d[0], d[1], d[2]]; slab.style.setProperty('--flat', `rgb(${c.join(',')})`); } catch (_) {} }
+        if (this._config.flat) { try { const p1 = document.createElement('canvas'); p1.width = p1.height = 40; const g = p1.getContext('2d'); g.drawImage(window.hemmaShrink(to, 40, 40), 0, 0, 40, 40); const v = palVibrant(g.getImageData(0, 0, 40, 40).data); const d = g.getImageData(20, 20, 1, 1).data; const c = v ? albumTop(v) : [d[0], d[1], d[2]]; slab.style.setProperty('--flat', `rgb(${c.join(',')})`); } catch (_) {} }
         const x = cv.getContext('2d');
         let from = null;
         if (fade && cv.width === to.width && cv.height === to.height && cv._shown) { from = document.createElement('canvas'); from.width = cv.width; from.height = cv.height; from.getContext('2d').drawImage(cv, 0, 0); }
@@ -5884,13 +5884,14 @@ const saverXfade = (el, bg) => {
   };
   const albumTop = (c) => { const M = Math.max(...c) / 255, k = M ? Math.max(0.36, Math.min(0.7, M * 0.74)) / M : 1; return c.map((v) => Math.round(v * k)); };
   const ALB = new Map();
+  window.hemmaShrink = window.hemmaShrink || ((src, W, Ht) => { let s = src, w = src.naturalWidth || src.width, h = src.naturalHeight || src.height; while (w > W * 2 || h > Ht * 2) { const n = document.createElement('canvas'); n.width = Math.max(W, Math.round(w / 2)); n.height = Math.max(Ht, Math.round(h / 2)); n.getContext('2d').drawImage(s, 0, 0, n.width, n.height); s = n; w = n.width; h = n.height; } return s; });
   window.hemmaAlbumColorNow = (art) => ALB.get(art) || null;
   window.hemmaAlbumColor = (art) => new Promise((ok) => {
     const done = (v) => { if (v && art) { ALB.delete(art); ALB.set(art, v); if (ALB.size > 24) ALB.delete(ALB.keys().next().value); } ok(v); };
     if (!art) { done(null); return; }
     const im = new Image(), same = String(art).startsWith('/') || String(art).startsWith(location.origin);
     if (!same) im.crossOrigin = 'anonymous';
-    im.onload = () => { try { let src = im, w = im.naturalWidth, h = im.naturalHeight; while (w > 80 || h > 80) { const n = document.createElement('canvas'); n.width = Math.max(40, Math.round(w / 2)); n.height = Math.max(40, Math.round(h / 2)); n.getContext('2d').drawImage(src, 0, 0, n.width, n.height); src = n; w = n.width; h = n.height; } const c = document.createElement('canvas'); c.width = c.height = 40; const x = c.getContext('2d'); x.drawImage(src, 0, 0, 40, 40); const px = x.getImageData(0, 0, 40, 40).data, v = palSpot(px) || palVibrant(px) || palAny(px); done(v ? albumTop(v) : null); } catch (_) { done(null); } };
+    im.onload = () => { try { const src = window.hemmaShrink(im, 40, 40), c = document.createElement('canvas'); c.width = c.height = 40; const x = c.getContext('2d'); x.drawImage(src, 0, 0, 40, 40); const px = x.getImageData(0, 0, 40, 40).data, v = palSpot(px) || palVibrant(px) || palAny(px); done(v ? albumTop(v) : null); } catch (_) { done(null); } };
     im.onerror = () => done(null);
     im.src = art;
   });
@@ -6025,7 +6026,7 @@ const saverXfade = (el, bg) => {
       im.onload = () => {
         try {
           const c = document.createElement('canvas'); c.width = c.height = 40;
-          const x = c.getContext('2d'); x.drawImage(im, 0, 0, 40, 40);
+          const x = c.getContext('2d'); x.drawImage(window.hemmaShrink(im, 40, 40), 0, 0, 40, 40);
           const d = x.getImageData(0, 0, 40, 40).data, bins = new Map();
           for (let i = 0; i < d.length; i += 4) {
             const q = hslOf(d[i], d[i + 1], d[i + 2]);
