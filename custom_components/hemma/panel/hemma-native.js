@@ -1226,6 +1226,16 @@ const CSS = `
   .main.fx.sub .frow { padding-left: 26px; }
   .ftg { display: none; }
   .main.fx .frow .t { position: relative; }
+  .ccdlg { position: fixed; inset: 0; z-index: 500; display: grid; place-items: center; padding: 24px; background: rgba(0,0,0,.4); }
+  .ccd { width: min(560px, 100%); box-sizing: border-box; border-radius: 28px; padding: 22px 22px 18px; color: #fff; background: rgba(44,44,48,.92); -webkit-backdrop-filter: blur(30px) saturate(1.3); backdrop-filter: blur(30px) saturate(1.3); box-shadow: inset 0 .5px 0 rgba(255,255,255,.2), 0 24px 70px rgba(0,0,0,.45); }
+  .ccd h3 { margin: 0; font-size: 19px; font-weight: 700; text-align: center; }
+  .ccd p { margin: 6px 0 14px; font-size: 14px; line-height: 1.4; color: rgba(235,235,245,.66); text-align: center; }
+  .ccd textarea { display: block; width: 100%; box-sizing: border-box; resize: vertical; border: 0; border-radius: 14px; padding: 12px 14px; background: rgba(0,0,0,.28); color: #fff; font: 13.5px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; outline: none; }
+  .ccd .cce { min-height: 18px; margin-top: 8px; font-size: 13px; color: #FF9F0A; }
+  .ccd .ccb { display: flex; gap: 10px; margin-top: 10px; }
+  .ccd .ccb button { flex: 1; height: 44px; border: 0; border-radius: 22px; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; background: rgba(255,255,255,.12); color: #fff; }
+  .ccd .ccb .yes { background: #FF9230; }
+  .ccd .ccb .yes:disabled { opacity: .45; cursor: default; }
   .wfx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; -webkit-mask-image: linear-gradient(transparent 0, #000 12%, #000 58%, transparent 74%); mask-image: linear-gradient(transparent 0, #000 12%, #000 58%, transparent 74%); }
   .dbell { all: unset; position: fixed; z-index: 80; top: 92px; right: calc(4.5vw - 6px); width: 336px; box-sizing: border-box; border-radius: 20px; overflow: hidden; color: #fff; cursor: pointer; display: grid; grid-template-rows: 0fr; visibility: hidden; background: rgba(118,118,128,.34); -webkit-backdrop-filter: blur(26px) saturate(1.5); backdrop-filter: blur(26px) saturate(1.5); box-shadow: inset 0 .5px 0 rgba(255,255,255,.28), 0 10px 30px rgba(0,0,0,.25); transition: grid-template-rows .28s cubic-bezier(.32,.72,0,1), visibility 0s .28s; -webkit-tap-highlight-color: transparent; }
   .dbell.on { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows .38s cubic-bezier(.32,.72,0,1); }
@@ -1598,6 +1608,7 @@ const CSS = `
   :host(.focus.tab) .fnp.fsec .np.np .meta.meta > span { font-size: 14px; line-height: 16.1px; }
   :host(.focus:not(.ph)) .fnp.fsec .np.np .trk { display: none !important; }
   :host(.focus:not(.ph)) .fnp.fsec .np .fz { position: absolute; z-index: 1; display: block; pointer-events: none; }
+  :host(.focus:not(.ph)) .fnp.fsec .np.np.np:not(:has(> .fz:not([hidden])))::after { background: linear-gradient(to top, rgba(0,0,0,.6), rgba(0,0,0,.28) 34%, transparent 62%); }
   :host(.focus:not(.ph)) .fnp.fsec .np .fz[hidden] { display: none; }
   :host(.focus:not(.ph)) .fnp.fsec .np .fz canvas { display: block; width: 100%; height: 100%; }
   :host(.focus:not(.ph)) .fnp.fsec .np.np .ctl.ctl { position: absolute; z-index: 4; top: 13px; left: 15px; right: auto; display: flex; padding: 0; }
@@ -2936,6 +2947,7 @@ class HemmaNativePanel extends HTMLElement {
     ed.querySelector(".edb").insertBefore(s, ed.querySelector(".edb").firstChild);
     s.classList.add("pending");
     this._studio = s;
+    s._askCard = (o) => this._cardDialog(o);
     const ready = () => s._state && s._clean && !s.classList.contains("booting") && s.shadowRoot && s.shadowRoot.querySelector("#save");
     if (s._edUsed && ready() && (s._isDirty() || Date.now() - (s._edAt || 0) > 60000)) { try { await s._load(); } catch (e) {} }
     for (let i = 0; i < 200 && !ready(); i++) await new Promise((r) => setTimeout(r, 50));
@@ -7451,6 +7463,33 @@ class HemmaNativePanel extends HTMLElement {
 
   _fcamS() {
     return this._page === "home" && this._focusOn() && !this._host.classList.contains("ph") ? this._camSet() : null;
+  }
+
+  _cardDialog(o) {
+    return new Promise((done) => {
+      const pane = document.createElement("div");
+      pane.className = "ccdlg";
+      pane.innerHTML = `<div class="ccd"><h3></h3><p></p><textarea spellcheck="false" autocapitalize="off" autocomplete="off"></textarea><div class="cce"></div><div class="ccb"><button type="button" class="no"></button><button type="button" class="yes"></button></div></div>`;
+      const ta = pane.querySelector("textarea"), err = pane.querySelector(".cce"), yes = pane.querySelector(".yes");
+      pane.querySelector("h3").textContent = o.title || "";
+      pane.querySelector("p").textContent = o.message || "";
+      pane.querySelector(".no").textContent = T("native.cancel", "Cancel");
+      yes.textContent = o.confirmLabel || "Add";
+      ta.value = o.value || "";
+      ta.rows = o.rows || 12;
+      const check = () => { const m = o.validate ? o.validate(ta.value) : ""; err.textContent = m || ""; yes.disabled = !!m; return !m; };
+      const end = (v) => { pane.remove(); document.removeEventListener("keydown", esc, true); done(v); };
+      const esc = (e) => { if (e.key === "Escape") { e.stopPropagation(); end(null); } };
+      ta.oninput = check;
+      pane.querySelector(".no").onclick = () => end(null);
+      yes.onclick = () => { if (check()) end(ta.value); };
+      pane.onclick = (e) => { if (e.target === pane) end(null); };
+      document.addEventListener("keydown", esc, true);
+      this._root.appendChild(pane);
+      check();
+      ta.focus();
+      ta.setSelectionRange(ta.value.length, ta.value.length);
+    });
   }
 
   _ccOf(x) {

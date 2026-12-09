@@ -17196,7 +17196,7 @@ class HemmaPanel extends HTMLElement {
       if (!isBareCard(c)) throw new Error(_sx("Stacks, conditional cards and Hemma's own cards can't be tiles."));
       return c;
     };
-    const got = await this._ask({
+    const got = await (this._askCard || this._ask).call(this, {
       title: _sx("Custom card"),
       message: _sx("Paste the card's YAML. It shows as a tile, and a tap opens the card."),
       value: "type: ",
@@ -18061,7 +18061,7 @@ class HemmaPanel extends HTMLElement {
         else delete shown.variables;
       }
     }
-    const got = await this._ask({
+    const got = await (this._askCard || this._ask).call(this, {
       title: _sx("Edit card"),
       message: _sx("The card as it's stored. What you set in the dashboard, the size and "
         + "where it shows, is kept for you and is not written here."),
