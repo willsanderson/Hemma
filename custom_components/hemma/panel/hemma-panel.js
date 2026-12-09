@@ -3768,7 +3768,7 @@ const TILE_TYPES = [
       { key: "room_name", label: "Popup title", type: "text", advanced: true },
     ] },
   { id: "custom", label: "Custom card", template: "hemma_custom", hidden: true,
-    noEntity: true, domains: [], fields: [] },
+    noEntity: true, domains: [], fields: [{ key: "icon", label: "Icon", type: "icon", iconNoGhost: true }] },
   { id: "lock_group", label: "Lock group", hidden: true, multiEntity: true,
     template: ["hemma_lock", "hemma_popup_lock"],
     domains: ["lock"], fields: [
@@ -17190,6 +17190,31 @@ class HemmaPanel extends HTMLElement {
     return tile;
   }
 
+  async _embedCustomCard(room) {
+    const check = (v) => {
+      const c = parseCardText(v);
+      if (!isBareCard(c)) throw new Error(_sx("Stacks, conditional cards and Hemma's own cards can't be tiles."));
+      return c;
+    };
+    const got = await this._ask({
+      title: _sx("Custom card"),
+      message: _sx("Paste the card's YAML. It shows as a tile, and a tap opens the card."),
+      value: "type: ",
+      multiline: true,
+      wide: true,
+      rows: 12,
+      confirmLabel: _sx("Add"),
+      validate: (v) => { try { check(v); return ""; } catch (e) { return e.message; } },
+    });
+    if (!got) return null;
+    let card;
+    try { card = check(typeof got === "string" ? got : got.value); } catch (e) { return null; }
+    const tile = wrapCustomCard(card);
+    room.tiles.push(tile);
+    this._markDirty();
+    return tile;
+  }
+
   _embedHide(tile, hide) {
     if (hide) { tile.variables = tile.variables || {}; tile.variables.enabled = false; }
     else if (tile.variables) { delete tile.variables.enabled; if (!Object.keys(tile.variables).length) delete tile.variables; }
@@ -23143,6 +23168,14 @@ class HemmaPanel extends HTMLElement {
     const entityInDrawer = !noEntityRow && !!type.entityAdvanced && !isGroup;
     if (noEntityRow) {
       addRow(_sx("Name"), nameIn);
+      if (type.id === "custom") {
+        const eb = document.createElement("button");
+        eb.type = "button";
+        eb.className = "mini";
+        eb.textContent = _sx("Edit card\u2026");
+        eb.onclick = () => this._editRawCard(room, tile);
+        addRow(_sx("Card"), eb);
+      }
     } else if (!entityInDrawer) {
       if (autoName) {
         addRow(entityLabel, entCombo.wrap);

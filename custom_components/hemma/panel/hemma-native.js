@@ -5019,6 +5019,7 @@ class HemmaNativePanel extends HTMLElement {
     const special = ["light", "thermostat", "media", "fan", "air_purifier", "humidifier", "cover", "lock", "vacuum", "plant", "cameras", "energy_tile", "battery", "network", "server", "updates", "plex", "game", "lock_group", "cover_group"].map((id) => types.find((t) => t.id === id)).filter(Boolean)
       .filter((t) => !PICK[t.id] || all.some((e) => domainOf(e.id) === PICK[t.id]))
       .map((t) => Object.assign({}, t, { short: T("native.tile_" + t.id, SHORT[t.id] || t.label) }));
+    if (s._embedCustomCard) special.push({ id: "custom", label: "Custom card", icon: "default", short: T("native.tile_custom", "Custom card") });
     const buttons = types.find((t) => t.id === "entity_actions");
     const CAT = [["light", "Lights", "light"], ["climate", "Thermostats", "thermostat"], ["media_player", "Speakers & TVs", "media"], ["fan", "Fans & Purifiers", "fan"], ["cover", "Blinds & Curtains", "curtain-open"], ["lock", "Locks", "lock-fill"], ["vacuum", "Vacuums", "vacuum"], ["humidifier", "Humidifiers", "humidifier"], ["plant", "Plants", "plant"], ["switch", "Switches", "power_on"], ["water_heater", "Water Heaters", "hot_water"], ["camera", "Cameras", "doorbell"], ["alarm_control_panel", "Alarms", "lock-fill"]]
       .map(([d, l, i]) => ({ d, l: T("native.cat_" + d, l), i, n: all.filter((e) => domainOf(e.id) === d).length })).filter((c) => c.n);
@@ -5108,9 +5109,19 @@ class HemmaNativePanel extends HTMLElement {
     return "";
   }
 
-  _edPlace(room, key, id, typeId, box) {
+  async _edPlace(room, key, id, typeId, box) {
     const s = this._studio;
     if (!s || !s._state) return;
+    if (typeId === "custom") {
+      if (box && box.classList.contains("solo")) { this._phSheet(null); setTimeout(() => box.remove(), 460); }
+      else if (box) { box.classList.add("out"); setTimeout(() => box.remove(), 320); }
+      const snap0 = this._edSnap();
+      const t = await s._embedCustomCard(room);
+      if (!t) return;
+      this._edPreview(true);
+      this._edFlip(snap0);
+      return;
+    }
     const st = id && this._hass.states[id];
     const nr = this._layout.rooms.find((r) => String(r.name).trim().toLowerCase() === String(room.name).trim().toLowerCase());
     const name = st ? this._shortName(id, String(st.attributes.friendly_name || id), nr || { name: room.name }) : "";
