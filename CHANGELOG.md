@@ -6,6 +6,7 @@
 
 - **Rain and snow over the house photo:** when your weather says rain or snow, it falls lightly over the Home page's photo, behind the greeting and fading out above the tiles. It rests on the screensaver and with reduced motion; turn it off under Weather.
 - **Custom cards on the Home page** ([#108](https://github.com/willsanderson/Hemma/issues/108)): custom card tiles you added in Studio show on the new Home page as normal Hemma tiles, and a tap opens the card in Hemma's popup. Add new ones from Edit › Add › Custom card by pasting the card's YAML, and change a card or its tile icon from the tile's settings. A card whose code isn't installed reads "Card not loaded" and says which card is missing.
+- **Album covers with borders** no longer show cut-off edges in the Now Playing tile; the cover is zoomed in slightly to hide them.
 - **Fan tiles spin again on the new Home page**, speeding up when the fan turns on and coasting to a stop when it turns off.
 - **Tiles whose device is gone** read "Not found", and Dashboard Settings flags them with a one-tap fix when a likely replacement exists.
 - **Offline tiles say so:** a device that's unavailable dims its tile and reads "Offline · 2h" instead of looking off, and a light tile with lamps missing reads like "2 On · 1 offline".
@@ -22,7 +23,7 @@
 
 ### Changes
 
-- **Show on Home** is gone from Now Playing settings. Focus now shows every player that's playing as its own tile in the row, cameras or not, and Overview and the phone keep one card with a +N tag.
+- **Show on Home** is gone from Now Playing settings. Every layout shows one Now Playing tile, with a +N tag when more is playing; tap it for the Media page.
 
 ## 2.6.3
 

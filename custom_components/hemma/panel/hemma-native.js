@@ -1589,7 +1589,7 @@ const CSS = `
   :host(.focus:not(.ph)) .fnp.fsec .np.np.np { color: #fff; width: var(--fcw); height: var(--fsz); padding: 0; display: block; border-radius: 26px; overflow: hidden; isolation: isolate; transition: --np1 .52s cubic-bezier(.4,0,.2,1); background: rgba(40,40,46,.55); }
   :host(.focus:not(.ph)) .fnp.fsec .np.np.np::before { display: none; }
   :host(.focus:not(.ph)) .fnp.fsec .np.np.np::after { content: ""; display: block; position: absolute; inset: 0; width: auto; z-index: 2; border-radius: 0; filter: none; opacity: 1; pointer-events: none; background: linear-gradient(to top, color-mix(in srgb, var(--np1) 70%, transparent) 0%, color-mix(in srgb, var(--np1) 49%, transparent) 28%, color-mix(in srgb, var(--np1) 21%, transparent) 49%, transparent 70%); }
-  :host(.focus:not(.ph)) .fnp.fsec .np.np .art.art { position: absolute; inset: 0; width: auto; height: auto; border-radius: 0; background-size: cover; background-position: center; }
+  :host(.focus:not(.ph)) .fnp.fsec .np.np .art.art { position: absolute; inset: -5%; width: auto; height: auto; border-radius: 0; background-size: cover; background-position: center; }
   :host(.focus:not(.ph)) .fnp.fsec .np.np .meta.meta { position: absolute; z-index: 4; left: 15px; right: 15px; bottom: 15px; padding: 0; text-shadow: 0 1px 6px rgba(0,0,0,.25); }
   :host(.focus:not(.ph)) .fnp.fsec .np.np .meta.meta b { font-size: 19px; font-weight: 550; letter-spacing: -0.18px; line-height: 1.15; }
   :host(.focus:not(.ph)) .fnp.fsec .np.np .meta.meta > span { margin-top: 0; font-size: 16px; font-weight: 400; line-height: 1.15; letter-spacing: -0.006em; color: rgba(255,255,255,.72); }
@@ -5907,7 +5907,7 @@ class HemmaNativePanel extends HTMLElement {
       im.onload = () => {
         if (c._fzKey !== key) { done(); return; }
         const cw = c.clientWidth || 290, ch = c.clientHeight || 195, ar = cw / ch, nw = im.naturalWidth, nh = im.naturalHeight;
-        const sw = nw / nh > ar ? nh * ar : nw, sh = nw / nh > ar ? nh : nw / ar, sx = (nw - sw) / 2, sy = (nh - sh) / 2;
+        const Z = 1.1, sw = (nw / nh > ar ? nh * ar : nw) / Z, sh = (nw / nh > ar ? nh : nw / ar) / Z, sx = (nw - sw) / 2, sy = (nh - sh) / 2;
         try {
           fz.style.cssText = window.hemmaFrostBake((x, X, Y, w, h) => x.drawImage(im, sx, sy, sw, sh, X, Y, w, h), ar, null, fz.firstChild);
           fz.hidden = false;
@@ -7741,7 +7741,7 @@ class HemmaNativePanel extends HTMLElement {
     if (!hdr) return;
     requestAnimationFrame(() => this._fnpPlace());
     this._fnpArgs = [on, room];
-    const old = this._fnpBox(), l = on ? this._npList(room) : [], one = 0;
+    const old = this._fnpBox(), l = on ? this._npList(room) : [], one = this._page === "media" ? 0 : 1;
     const cam = this._fcamS();
     const sig = one + ":" + l.map((r) => [r.entity, r.title, r.subtitle, r.source, this._npArtKey(r)].join("|")).join(";") + (cam ? "|cam:" + cam.ids.join(",") : "");
     if (!l.length && !cam) { if (old) old.remove(); this._fslotDrop(); this._fheroReset(); return; }
