@@ -2309,7 +2309,7 @@ class HemmaNativePanel extends HTMLElement {
     const kind = content && content.type ? String(content.type).replace(/^custom:hemma-|-panel$/g, "") : PANELS[domainOf(id)];
     const tag = kind && "hemma-" + kind + "-panel";
     const st0 = this._hass.states[id];
-    if (!tag || !customElements.get(tag) || !st0 || st0.state === "unavailable") { this._moreInfo(id); return; }
+    if (!tag || !customElements.get(tag) || (kind !== "card" && (!st0 || st0.state === "unavailable"))) { this._moreInfo(id); return; }
     this._closePanel(true);
     const st = this._hass.states[id];
     const t = (this._layout.rooms[this._room].tiles || []).find((x) => x.entity === id) || {};
@@ -2367,6 +2367,8 @@ class HemmaNativePanel extends HTMLElement {
         if (!c || typeof c !== "object") return;
         if (Array.isArray(c)) { c.forEach(walk); return; }
         if (!c.entity && c.type === "custom:button-card" && c.template) { const e = this._sysEntity(c.template, c.variables); if (e) c = Object.assign({}, c, { entity: e }); }
+        const cc = this._ccOf(c);
+        if (cc) { if (!raw.some((x) => x.entity === cc.entity)) raw.push(cc); if (!tiles.some((t) => t.entity === cc.entity)) tiles.push({ entity: cc.entity }); return; }
         if (c.entity && c.type === "custom:button-card") {
           if (!raw.some((x) => x.entity === c.entity)) raw.push({ tpl: [].concat(c.template || []), entity: c.entity, name: typeof c.name === "string" && c.name.indexOf("[[[") < 0 ? c.name : "", V: c.variables || {} });
           const st = S[c.entity];
@@ -2698,7 +2700,7 @@ class HemmaNativePanel extends HTMLElement {
         if (t.includes("hemma_mobile_header")) { head = c; return; }
         if (head && c.type === "custom:hemma-smart-row") {
           const fav = !!(head.variables && head.variables.favorites) || /^favou?rites$/i.test(String(head.name || "").trim());
-          rows.push({ name: head.name, fav, cards: (c.cards || []).map((x) => (x && !x.entity ? Object.assign({}, x, { entity: this._sysEntity(x.template, x.variables) }) : x)).filter((x) => x && x.entity).map((x) => ({ tpl: [].concat(x.template || []), entity: x.entity, name: typeof x.name === "string" && x.name.indexOf("[[[") < 0 ? x.name : "", V: x.variables || {} })) });
+          rows.push({ name: head.name, fav, cards: (c.cards || []).map((x) => this._ccOf(x) || (x && !x.entity ? Object.assign({}, x, { entity: this._sysEntity(x.template, x.variables) }) : x)).filter((x) => x && x.entity).map((x) => (x.cc ? x : { tpl: [].concat(x.template || []), entity: x.entity, name: typeof x.name === "string" && x.name.indexOf("[[[") < 0 ? x.name : "", V: x.variables || {} })) });
           head = null;
         }
       });
@@ -6033,6 +6035,7 @@ class HemmaNativePanel extends HTMLElement {
   }
 
   _kind(c) {
+    if (c.cc) return "custom";
     const K = ["thermostat", "lock", "light", "cover", "battery", "network", "energy", "plex_recently_added", "updates", "cameras", "entity_actions", "vacuum", "plant", "air_purifier", "server"];
     for (const t of c.tpl) { const k = String(t).replace(/^hemma_/, ""); if (K.includes(k)) return k; }
     return "";
@@ -6130,6 +6133,14 @@ class HemmaNativePanel extends HTMLElement {
       }
     } else if (k === "air_purifier") {
       r.icon = V.icon || "purifier"; r.color = "#00C3D0";
+    } else if (k === "custom") {
+      const cc = c.cc, ce = cc.entity && S[cc.entity], typ = String(cc.type || ""), tag = typ.indexOf("custom:") === 0 ? typ.slice(7) : "";
+      const missing = !!tag && !!this._ccReady && !customElements.get(tag);
+      if (ce) { const s0 = this._state(cc.entity); r.on = s0.on; r.text = s0.text; } else { r.on = false; r.text = V.subtitle || ""; }
+      if (missing) { r.on = false; r.text = T("native.card_not_loaded", "Card not loaded"); r.dead = true; }
+      const ic = V.icon || cc.icon || "";
+      r.icon = ic && ic.indexOf(":") < 0 ? ic : (cc.entity && window.hemmaDomainGlyph && window.hemmaDomainGlyph(cc.entity)) || "default";
+      this._customLoad();
     } else if (k === "vacuum") {
       r.text = st ? (window.hemmaVacuumWord ? window.hemmaVacuumWord(this._hass, st) : fmt(st)) : ""; r.icon = "vacuum"; r.color = "#FF9230";
     }
@@ -6141,8 +6152,9 @@ class HemmaNativePanel extends HTMLElement {
       const game = (g && !["none", "unknown", "unavailable"].includes(g)) || !["playing", "paused", "idle", "on", "off", "home", "away", "online", "offline", "standby", "unavailable", "unknown", "none", "null", ""].includes(s);
       r.hide = !(c.tpl.includes("hemma_game") ? game && !["offline", "off", "none", "unavailable", "unknown", ""].includes(s) : r.on);
     }
-    if (c.entity && (!st || st.state === "unavailable")) r.off = true;
-    if (r.off) {
+    if (k !== "custom" && c.entity && (!st || st.state === "unavailable")) r.off = true;
+    if (r.dead) r.off = true;
+    else if (r.off) {
       const ms = st ? Date.now() - Date.parse(st.last_changed) : NaN, age = ms >= 60000 && window.hemmaCams && window.hemmaCams.age ? window.hemmaCams.age(ms) : "";
       r.on = false;
       r.text = !st ? T("state.not_found", "Not found") : age ? T("state.offline_for", "Offline · {t}", { t: age }) : T("state.offline", "Offline");
@@ -6213,6 +6225,7 @@ class HemmaNativePanel extends HTMLElement {
 
   _openCard(c) {
     const V = c.V || {}, k = this._kind(c), e = c.entity, nm = c.name || undefined;
+    if (k === "custom") { const r = this._kindState(c); this._openPanel(e, { type: "custom:hemma-card-panel", name: c.name || "", state: r.text, card: c.cc, card_entity: c.cc.entity || "", missing: !!r.dead }); return; }
     const map = {
       battery: { type: "custom:hemma-battery-panel", name: nm || T("battery.title", "Batteries"), batteries: Array.isArray(V.batteries) ? V.batteries : null, entity_filter: Array.isArray(V.entity_filter) ? V.entity_filter : null, pairs: V.battery_entities || {}, icons: V.device_icons || {}, names: V.device_names || {} },
       network: Object.assign({ type: "custom:hemma-network-panel", name: "", entity_download: V.entity_download || e, entity_upload: V.entity_upload || V.upload_sensor || null }, Object.fromEntries(["entity_ping", "entity_status", "entity_stat_1", "entity_stat_2", "entity_stat_3", "entity_stat_4", "action_1_entity", "action_1_label", "action_1_status", "action_1_confirm_helper", "action_1_done_helper", "action_2_entity", "action_2_label", "action_2_status", "action_2_confirm_helper", "action_2_done_helper"].map((x) => [x, V[x] || null])), { idle_threshold: V.idle_threshold, light_threshold: V.light_threshold, heavy_threshold: V.heavy_threshold }),
@@ -7427,6 +7440,37 @@ class HemmaNativePanel extends HTMLElement {
 
   _fcamS() {
     return this._page === "home" && this._focusOn() && !this._host.classList.contains("ph") ? this._camSet() : null;
+  }
+
+  _ccOf(x) {
+    if (!x || x.type !== "custom:button-card" || ![].concat(x.template || []).includes("hemma_custom")) return null;
+    const card = x.custom_fields && x.custom_fields.card;
+    if (!card || typeof card !== "object") return null;
+    const j = JSON.stringify(card);
+    let h = 5381;
+    for (let i = 0; i < j.length; i++) h = ((h << 5) + h + j.charCodeAt(i)) | 0;
+    const nm = typeof x.name === "string" && x.name.indexOf("[[[") < 0 ? x.name : card.name || card.title || "";
+    return { tpl: ["hemma_custom"], entity: "hemma_custom." + (h >>> 0).toString(36), name: nm, V: x.variables || {}, cc: card };
+  }
+
+  _customLoad() {
+    if (this._ccLoading) return;
+    this._ccLoading = (async () => {
+      let res = [];
+      try { res = await this._hass.callWS({ type: "lovelace/resources" }); } catch (e) {}
+      const mine = /\/hemma_scripts\/|\/hemma_assets\/|hemma-(core|cards|icons|i18n)\.js/;
+      for (const r of res || []) {
+        if (!r || !r.url || mine.test(r.url) || r.type === "css") continue;
+        try {
+          if (r.type === "js") { if (![...document.scripts].some((s) => s.getAttribute("src") === r.url)) await new Promise((ok) => { const s = document.createElement("script"); s.src = r.url; s.onload = s.onerror = ok; document.head.appendChild(s); }); }
+          else await import(r.url);
+        } catch (e) {}
+      }
+      try { if (window.hemmaLovelaceLoad) await window.hemmaLovelaceLoad(); } catch (e) {}
+      await new Promise((ok) => setTimeout(ok, 1500));
+      this._ccReady = true;
+      if (this.isConnected) this._refresh();
+    })();
   }
 
   _fanSpin() {

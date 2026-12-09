@@ -11726,6 +11726,53 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
   }
   if (!customElements.get('hemma-actions-panel')) customElements.define('hemma-actions-panel', HemmaActionsPanel);
 
+  // A custom card from Studio, opened from its Hemma tile; the card draws itself, Hemma only frames it.
+  class HemmaCardPanel extends HTMLElement {
+    constructor() { super(); this.attachShadow({ mode: 'open' }); }
+    setConfig(c) { this._config = c || {}; this._built = false; }
+    getCardSize() { return 8; }
+    set hass(h) { this._hass = h; if (!this._built) this._build(); else this._paint(); }
+    _paint() {
+      const c = this._config, st = c.card_entity && this._hass.states[c.card_entity], sp = this.shadowRoot.querySelector('.hd span');
+      if (sp) sp.textContent = c.missing ? T('native.card_not_loaded', 'Card not loaded') : st ? (this._hass.formatEntityState ? this._hass.formatEntityState(st) : st.state) : (c.state || '');
+      if (this._card) this._card.hass = this._hass;
+    }
+    _build() {
+      if (!this._config || !this._hass) return;
+      this._built = true;
+      const c = this._config, typ = String((c.card || {}).type || '');
+      this.shadowRoot.innerHTML = `<style>${SHEET_CSS}
+        .wrap.ccw { align-items: stretch; }
+        .ccw .hd { align-self: center; }
+        .ccbox { width: 100%; max-width: 560px; margin: 26px auto 0; box-sizing: border-box; }
+        .ccbox > * { display: block; }
+        .ccmiss { margin: 60px auto 0; max-width: 320px; text-align: center; color: rgba(235,235,245,0.72); font-size: 15px; line-height: 1.5; }
+        .ccmiss b { display: block; color: var(--hv-pi, #fff); font-size: 17px; margin-bottom: 6px; }
+        .ccmiss code { background: rgba(255,255,255,0.1); padding: 2px 6px; border-radius: 6px; font-size: 13px; }
+      </style><div class="wrap ccw"><div class="hd"><b></b><span></span></div><div class="ccbox"></div>${c.card_entity ? `<button type="button" class="corner gear" aria-label="${esc(T('lights.settings', 'Settings'))}"><i style="--i:url(&quot;${GEAR_SOLID}&quot;)"></i></button>` : ''}</div>`;
+      this.shadowRoot.querySelector('.hd b').textContent = c.name || '';
+      const gear = this.shadowRoot.querySelector('.gear');
+      if (gear) gear.onclick = () => moreInfo(this, c.card_entity);
+      const box = this.shadowRoot.querySelector('.ccbox');
+      const miss = () => { box.innerHTML = `<div class="ccmiss"><b>${esc(T('native.card_not_installed', "This card isn't installed"))}</b>${esc(T('native.card_missing_hint', 'Hemma couldn’t find {card}. Install it through HACS, then reload the page.', { card: typ }))}</div>`; };
+      if (c.missing) miss();
+      else (async () => {
+        if (window.hemmaLovelaceLoad) await window.hemmaLovelaceLoad();
+        for (let i = 0; i < 100 && !window.loadCardHelpers; i++) await new Promise((r) => setTimeout(r, 50));
+        try {
+          const helpers = window.loadCardHelpers ? await window.loadCardHelpers() : null;
+          if (!helpers) throw new Error('no helpers');
+          const el = helpers.createCardElement(c.card);
+          el.hass = this._hass;
+          this._card = el;
+          box.appendChild(el);
+        } catch (e) { miss(); }
+      })();
+      this._paint();
+    }
+  }
+  if (!customElements.get('hemma-card-panel')) customElements.define('hemma-card-panel', HemmaCardPanel);
+
   // Tile Tap: Ask First confirms anything that changes a device; View Only lets nothing through.
   const boot = () => {
     const ha = document.querySelector('home-assistant');
