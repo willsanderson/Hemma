@@ -22906,22 +22906,9 @@ class HemmaPanel extends HTMLElement {
       : [{ id: "remove", label: _sx("Remove tile") }];
     if (type.raw || type.id === "custom") {
       menu.unshift({ id: "edit", label: _sx("Edit card\u2026") });
-      // A phone view has no slot under the row, so it is not offered one.
-      if ((this._state || {}).surface !== "mobile") {
-        menu.splice(1, 0, { id: "down", label: _sx("Move below the tiles") });
-      }
     }
     dots.onclick = () => this._menuAt(dots, menu, (id) => {
       if (id === "edit") return this._editRawCard(room, tile);
-      if (id === "down") {
-        const inner = tile.template === CUSTOM_TEMPLATE
-          ? clone((tile.custom_fields || {}).card || {}) : omit(tile, ["variables"]);
-        room.tiles.splice(i, 1);
-        room._extraCards = (room._extraCards || []).concat([inner]);
-        this._markDirty();
-        this._renderForm();
-        return this._status(_sx("Moved below the tiles"), "ok");
-      }
       if (id === "remove") return removeTile();
       if (id === "move") return this._moveTileMenu(dots, room, tile);
       if (id === "copy") return this._copyTileMenu(dots, room, tile);

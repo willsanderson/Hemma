@@ -1105,6 +1105,8 @@ const CSS = `
   :host(.glass.nboot) .bdl.bdl::before { clip-path: none; }
   .page.snapv { pointer-events: none; z-index: 5; }
   :host(.nboot) *, :host(.nboot) *::before, :host(.nboot) *::after { transition: none !important; }
+  .np.np.np.npw > .art, .np.np.np.npw > .fz, .np.np.np.npw::after { opacity: 0 !important; }
+  .np.np.np.npr > .art, .np.np.np.npr > .fz, .np.np.np.npr::after { transition: opacity .35s cubic-bezier(.4,0,.2,1) !important; }
   .hdim { position: fixed; inset: 0; z-index: 69; background: rgba(0,0,0,.28); pointer-events: none; }
   :host(.glass.night) .hdim { background: rgba(0,0,0,.22); -webkit-backdrop-filter: blur(2.5px); backdrop-filter: blur(2.5px); }
   :host(.glass.night) .mnu.hold { background: rgba(30,30,32,.32); -webkit-backdrop-filter: blur(12px) saturate(1.6); backdrop-filter: blur(12px) saturate(1.6); color: #fff; box-shadow: 0 18px 50px rgba(0,0,0,.3), inset 0 0 0 .5px rgba(255,255,255,.14); }
@@ -1598,7 +1600,7 @@ const CSS = `
   :host(.focus:not(.ph)) .fnp.fsec .np.np .ctl.ctl svg { fill: #fff; }
   :host(.focus:not(.ph)) .fnp.fsec .np.np.np { color: #fff; width: var(--fcw); height: var(--fsz); padding: 0; display: block; border-radius: 26px; overflow: hidden; isolation: isolate; transition: --np1 .52s cubic-bezier(.4,0,.2,1); background: rgba(40,40,46,.55); }
   :host(.focus:not(.ph)) .fnp.fsec .np.np.np::before { display: none; }
-  :host(.focus:not(.ph)) .fnp.fsec .np.np.np::after { content: ""; display: block; position: absolute; inset: 0; width: auto; z-index: 2; border-radius: 0; filter: none; opacity: 1; pointer-events: none; background: linear-gradient(to top, color-mix(in srgb, var(--np1) 70%, transparent) 0%, color-mix(in srgb, var(--np1) 49%, transparent) 28%, color-mix(in srgb, var(--np1) 21%, transparent) 49%, transparent 70%); }
+  :host(.focus:not(.ph)) .fnp.fsec .np.np.np::after { content: ""; display: block; position: absolute; inset: 0; width: auto; z-index: 2; border-radius: 0; filter: none; opacity: 1; pointer-events: none; background: linear-gradient(to top, color-mix(in srgb, var(--np1) 88%, transparent) 0%, color-mix(in srgb, var(--np1) 70%, transparent) 28%, color-mix(in srgb, var(--np1) 36%, transparent) 50%, transparent 74%); }
   :host(.focus:not(.ph)) .fnp.fsec .np.np .art.art { position: absolute; inset: -5%; width: auto; height: auto; border-radius: 0; background-size: cover; background-position: center; }
   :host(.focus:not(.ph)) .fnp.fsec .np.np .meta.meta { position: absolute; z-index: 4; left: 15px; right: 15px; bottom: 15px; padding: 0; text-shadow: 0 1px 6px rgba(0,0,0,.25); }
   :host(.focus:not(.ph)) .fnp.fsec .np.np .meta.meta b { font-size: 19px; font-weight: 550; letter-spacing: -0.18px; line-height: 1.15; }
@@ -5754,6 +5756,35 @@ class HemmaNativePanel extends HTMLElement {
     return String((r && r.art) || "").replace(/([?&])token=[^&]*&?/, "$1").replace(/[?&]$/, "") + "|" + ((r && r.title) || "");
   }
 
+  _npOk(c) {
+    const D = (this._npDec = this._npDec || new Set()), a = c.querySelector(".art"), m = a && /url\((['"]?)(.*?)\1\)/.exec(a.style.backgroundImage || ""), u = m && m[2];
+    if (!u || /^\//.test(u) || u.indexOf(location.origin + "/") === 0) return !c.dataset.art;
+    if (!D.has(u)) { D.add(u); const im = new Image(); im.src = u; im.decode().then(() => D.add(u + "#ok"), () => D.add(u + "#ok")); return false; }
+    if (!D.has(u + "#ok")) return false;
+    if (c.closest(".fnp.fsec") && !c.querySelector(":scope > .fz:not([hidden])")) return false;
+    return !!c.style.getPropertyValue("--np1");
+  }
+
+  _npReady(cap) {
+    const t0 = Date.now(), want = () => { try { return this._npList().length > 0; } catch (e) { return false; } };
+    return new Promise((done) => { const tick = () => { const cs = [...this._root.querySelectorAll(".np")]; if (Date.now() - t0 > cap || ((cs.length || !want()) && cs.every((c) => this._npOk(c) && !c.classList.contains("npw")))) done(); else setTimeout(tick, 30); }; tick(); });
+  }
+
+  _npWait(c) {
+    if (c._npw0) return;
+    c._npw0 = 1;
+    if (this._npOk(c)) return;
+    c.classList.add("npw");
+    const t0 = Date.now(), tick = () => {
+      if (!c.isConnected) return;
+      if (Date.now() - t0 < 4000 && !this._npOk(c)) { setTimeout(tick, 40); return; }
+      if (!this._host.classList.contains("nboot")) c.classList.add("npr");
+      c.classList.remove("npw");
+      setTimeout(() => c.classList.remove("npr"), 450);
+    };
+    setTimeout(tick, 40);
+  }
+
   _npArtUrl(r) {
     let u = String(r.art || "");
     if (!u) return "";
@@ -5855,8 +5886,11 @@ class HemmaNativePanel extends HTMLElement {
     const P = (this._npArtPrev = this._npArtPrev || new Map()), id = c.dataset.np, prev = P.get(id);
     const meta = c.querySelector(".meta"), MT = (this._npMetaPrev = this._npMetaPrev || new Map()), pm = MT.get(id);
     const txt = meta ? [...meta.querySelectorAll(":scope > b > i:first-child, :scope > span > i:first-child")].map((e) => e.textContent).join("\n") : "";
+    const SR = (this._npArtSrc = this._npArtSrc || new Map()), src = c.dataset.art || url, same = SR.get(id) === src;
     if (url) P.set(id, url);
+    SR.set(id, src);
     if (meta) MT.set(id, { txt, html: meta.innerHTML });
+    if (same || c.classList.contains("npw")) return;
     if (!prev || !url || prev === url || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let gm = null, hold = null;
     if (meta && pm && pm.txt !== txt) {
@@ -5999,6 +6033,7 @@ class HemmaNativePanel extends HTMLElement {
     cards.forEach((c) => {
       if (document.documentElement.classList.contains("hv-ink-w")) c.style.setProperty("--npk", "80%");
       if (c.closest(".fnp.fsec")) this._npFrost(c);
+      this._npWait(c);
       this._npXfade(c);
       const PC = (this._npPrevC = this._npPrevC || new Map()), pc = PC.get(c.dataset.np);
       if (pc && !c.style.getPropertyValue("--np1")) { c.style.setProperty("--np1", pc[0]); c.style.setProperty("--np2", pc[1]); }
@@ -7141,7 +7176,7 @@ class HemmaNativePanel extends HTMLElement {
   }
 
   _render(how) {
-    if (!this._unboot && this._host.classList.contains("nboot")) { this._unboot = true; requestAnimationFrame(() => requestAnimationFrame(() => { this._host.classList.remove("nboot"); this._root.querySelectorAll(".snapv").forEach((v) => v.remove()); })); }
+    if (!this._unboot && this._host.classList.contains("nboot")) { this._unboot = true; this._npReady(1200).then(() => requestAnimationFrame(() => { this._host.classList.remove("nboot"); this._root.querySelectorAll(".snapv").forEach((v) => v.remove()); })); }
 
     this._host.classList.toggle("mini", document.documentElement.classList.contains("hemma-hv") && !this._isGlass());
     this._flatSync();
