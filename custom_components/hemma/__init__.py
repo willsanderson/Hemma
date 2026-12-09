@@ -7,6 +7,7 @@ import os
 from datetime import timedelta
 
 from homeassistant.components.frontend import (
+    add_extra_js_url,
     async_register_built_in_panel,
     async_remove_panel,
 )
@@ -182,6 +183,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         hass.http.register_view(panel_view(URL_BASE, panel_dir))
         hass.http.register_view(scripts_view(SCRIPTS_URL_BASE, scripts_dir))
         hass.data[DOMAIN + "_files_view"] = True
+
+    if not hass.data.get(DOMAIN + "_start_js"):
+        try:
+            start_stamp = await hass.async_add_executor_job(os.path.getmtime, os.path.join(panel_dir, "hemma-start.js"))
+            add_extra_js_url(hass, f"{URL_BASE}/hemma-start.js?v={int(start_stamp)}")
+            hass.data[DOMAIN + "_start_js"] = True
+        except OSError:
+            pass
 
     await _sync_script_resources(hass, scripts_dir)
     # Re-stamped whenever a script changes, not only at startup: an edited script kept its old URL, and Safari served its cached copy.
