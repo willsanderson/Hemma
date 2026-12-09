@@ -5533,8 +5533,8 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
     m.set = (k, v) => { m.delete(k); set(k, v); while (m.size > max) m.delete(m.keys().next().value); try { localStorage.setItem(key, JSON.stringify([...m])); } catch (_) {} return m; };
     return m;
   };
-  const SAVER_GLOWS = keptMap('hemma_saver_glows', 24);
-  const SAVER_ART = keptMap('hemma_saver_art', 48);
+  const SAVER_GLOWS = keptMap('hemma_saver_glows2', 24);
+  const SAVER_ART = keptMap('hemma_saver_art2', 48);
   const RC_THUMBS = keptMap('hemma_rc_thumbs', 12);
   const saverCss = `
     :host { position: fixed; inset: 0; z-index: 2147483080; display: block; background: #000; color: #fff; font-family: var(--primary-font-family, var(--hemma-font, -apple-system, system-ui, sans-serif)); -webkit-user-select: none; user-select: none; }
@@ -5885,6 +5885,59 @@ const saverXfade = (el, bg) => {
   const albumTop = (c) => { const M = Math.max(...c) / 255, k = M ? Math.max(0.36, Math.min(0.7, M * 0.74)) / M : 1; return c.map((v) => Math.round(v * k)); };
   const ALB = new Map();
   window.hemmaShrink = window.hemmaShrink || ((src, W, Ht) => { let s = src, w = src.naturalWidth || src.width, h = src.naturalHeight || src.height; while (w > W * 2 || h > Ht * 2) { const n = document.createElement('canvas'); n.width = Math.max(W, Math.round(w / 2)); n.height = Math.max(Ht, Math.round(h / 2)); n.getContext('2d').drawImage(s, 0, 0, n.width, n.height); s = n; w = n.width; h = n.height; } return s; });
+  window.hemmaArtFrame = (im) => {
+    const S = 160, c = document.createElement('canvas');
+    c.width = c.height = S;
+    const x = c.getContext('2d', { willReadFrequently: true });
+    x.drawImage(window.hemmaShrink(im, S, S), 0, 0, S, S);
+    const d = x.getImageData(0, 0, S, S).data, M = Math.floor(S * 0.06);
+    const at = (sd, n, s) => { const i = sd === 0 ? s : sd === 1 ? S - 1 - n : sd === 2 ? s : n, j = sd === 0 ? n : sd === 1 ? s : sd === 2 ? S - 1 - n : s, k = (j * S + i) * 4; return [d[k], d[k + 1], d[k + 2]]; };
+    const line = (sd, n) => { const o = []; for (let s = 0; s < S; s++) o.push(at(sd, n, s)); return o; };
+    const mean = (a) => a.reduce((m, p) => [m[0] + p[0], m[1] + p[1], m[2] + p[2]], [0, 0, 0]).map((v) => v / a.length);
+    const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+    const ref = mean([0, 1, 2, 3].flatMap((sd) => line(sd, 0)));
+    const out = [];
+    for (let sd = 0; sd < 4; sd++) {
+      let n = 0;
+      while (n <= M && line(sd, n).filter((p) => dist(p, ref) > 28).length <= S * 0.04) n++;
+      if (!n || n > M || dist(mean(line(sd, n + 1)), ref) < 40) return null;
+      out.push(n);
+    }
+    if (Math.max(...out) - Math.min(...out) > Math.max(2, Math.max(...out) * 0.5)) return null;
+    return out.map((n) => (n + 1) / S);
+  };
+  const ART_CLEAN = new Map(), artKey = (u) => String(u || '').replace(location.origin, '');
+  window.hemmaArtCleanNow = (u) => { const e = u && ART_CLEAN.get(artKey(u)); return e && e.done ? e.url : null; };
+  window.hemmaArtClean = (u, alias) => {
+    if (!u) return Promise.resolve(u);
+    let e = ART_CLEAN.get(artKey(u));
+    if (!e) {
+      e = { done: false, url: u };
+      e.p = new Promise((ok) => {
+        const fin = (v) => { e.done = true; e.url = v; ok(v); };
+        const im = new Image();
+        if (!/^(blob:|data:|\/)/.test(u) && !String(u).startsWith(location.origin)) im.crossOrigin = 'anonymous';
+        im.onerror = () => fin(u);
+        im.onload = () => {
+          let f = null;
+          try { f = window.hemmaArtFrame(im); } catch (_) {}
+          if (!f) { fin(u); return; }
+          try {
+            const W = im.naturalWidth, H = im.naturalHeight, sx = Math.round(f[3] * W), sy = Math.round(f[0] * H), sw = Math.round(W * (1 - f[1] - f[3])), sh = Math.round(H * (1 - f[0] - f[2]));
+            const c = document.createElement('canvas');
+            c.width = sw; c.height = sh;
+            c.getContext('2d').drawImage(im, sx, sy, sw, sh, 0, 0, sw, sh);
+            c.toBlob((b) => fin(b ? URL.createObjectURL(b) : u), 'image/jpeg', 0.92);
+          } catch (_) { fin(u); }
+        };
+        im.src = u;
+      });
+      ART_CLEAN.set(artKey(u), e);
+      if (ART_CLEAN.size > 32) { const [k, v] = ART_CLEAN.entries().next().value; ART_CLEAN.delete(k); if (v.done && v.url !== k && String(v.url).startsWith('blob:') && ![...ART_CLEAN.values()].some((w) => w.url === v.url)) setTimeout(() => URL.revokeObjectURL(v.url), 60000); }
+    }
+    if (alias && !ART_CLEAN.has(artKey(alias))) ART_CLEAN.set(artKey(alias), e);
+    return e.p;
+  };
   window.hemmaAlbumColorNow = (art) => ALB.get(art) || null;
   window.hemmaAlbumColor = (art) => new Promise((ok) => {
     const done = (v) => { if (v && art) { ALB.delete(art); ALB.set(art, v); if (ALB.size > 24) ALB.delete(ALB.keys().next().value); } ok(v); };
@@ -6469,7 +6522,11 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       saverGlow(saverArtNow());
       if (keep) return;
       md._src = src;
-      saverXfade($('.md .ar'), src.art ? `url("${String(src.art).replace(/"/g, '%22')}")` : '');
+      const arEl = $('.md .ar'), aw = src.art || '', bgOf = (u) => (u ? `url("${String(u).replace(/"/g, '%22')}")` : '');
+      arEl._artWant = aw;
+      if (!aw || !window.hemmaArtClean) saverXfade(arEl, bgOf(aw));
+      else if (window.hemmaArtCleanNow(aw)) saverXfade(arEl, bgOf(window.hemmaArtCleanNow(aw)));
+      else window.hemmaArtClean(aw).then((u) => { if (arEl._artWant === aw) saverXfade(arEl, bgOf(u)); });
       $('.md .t').textContent = src.title || ''; $('.md .a').textContent = src.subtitle || '';
       const st = hs.states[src.entity], on = st && st.state === 'playing';
       const pl = $('.md .pl'), ctl = src.kind !== 'activity' && !!st && /^media_player\./.test(src.entity) && !!((st.attributes || {}).supported_features & 16385);
@@ -10918,13 +10975,23 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     // An image that failed stays failed until its address changes; retrying it on every update made the cover flicker.
     _setArt(art, pic) {
       if (!art) return;
+      if (pic && pic !== this._artFailed && window.hemmaArtClean) {
+        const now = window.hemmaArtCleanNow(pic);
+        this._artWant = pic;
+        if (!now) { art.dataset.wait = '1'; window.hemmaArtClean(pic).then(() => { if (this._artWant === pic && art.isConnected) this._setArt(art, pic); }); return; }
+        delete art.dataset.wait;
+        if (now !== pic) return this._setArtSrc(art, pic, now);
+      }
+      return this._setArtSrc(art, pic, pic);
+    }
+    _setArtSrc(art, pic, use) {
       let img = art.querySelector('img');
       if (!pic || pic === this._artFailed) { if (img) img.remove(); const fz = art.querySelector('.fz'); if (fz) fz.remove(); this._placeholder(art); return; }
       const ph = art.querySelector('i'); if (ph) ph.remove(); art.classList.remove('ph');
       if (!img) { img = document.createElement('img'); img.alt = ''; art.appendChild(img); }
-      img.onerror = () => { this._artFailed = img.getAttribute('src'); img.remove(); this._placeholder(art); this._glow(''); };
+      img.onerror = () => { this._artFailed = pic; img.remove(); this._placeholder(art); this._glow(''); };
       const prev = img.getAttribute('src');
-      if (prev !== pic) {
+      if (prev !== use) {
         if (this._config.full && prev && img.complete && img.naturalWidth) {
           const x = document.createElement('div'), fc = art.querySelector(':scope > .fz canvas');
           x.className = 'xf';
@@ -10940,7 +11007,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
           img.addEventListener('load', () => requestAnimationFrame(go), { once: true });
           img.addEventListener('error', go, { once: true });
         }
-        img.src = pic;
+        img.src = use;
       }
       if (this._config.full) this._frost(art, img);
     }
@@ -11289,7 +11356,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
           if (FULL.layer !== layer) return;
           const R = panel.shadowRoot, dest = R && (R.querySelector('.slab > .art img') || R.querySelector('.slab > .art'));
           const r1 = dest && dest.getBoundingClientRect();
-          if ((!r1 || !r1.width || (dest.tagName === 'IMG' && !dest.complete)) && n++ < 40) { requestAnimationFrame(fly); return; }
+          if ((!r1 || !r1.width || (dest.tagName === 'IMG' && !dest.complete) || R.querySelector('.slab > .art[data-wait]')) && n++ < 40) { requestAnimationFrame(fly); return; }
           const r0 = origin.getBoundingClientRect();
           if (!dest || !r1.width || !r0.width) { layer.style.opacity = ''; layer.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300 }); return; }
           if (dest.tagName !== 'IMG') { layer.style.opacity = ''; layer.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300 }); return; }

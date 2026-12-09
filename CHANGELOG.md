@@ -6,7 +6,7 @@
 
 - **Rain and snow over the house photo:** when your weather says rain or snow, it falls lightly over the Home page's photo, behind the greeting and fading out above the tiles. It rests on the screensaver and with reduced motion; turn it off under Weather.
 - **Custom cards on the Home page** ([#108](https://github.com/willsanderson/Hemma/issues/108)): custom card tiles you added in Studio show on the new Home page as normal Hemma tiles, and a tap opens the card in Hemma's popup. Add new ones from Edit › Add › Custom card by pasting the card's YAML, and change a card or its tile icon from the tile's settings. A card whose code isn't installed reads "Card not loaded" and says which card is missing.
-- **Album covers with borders** no longer show cut-off edges in the Now Playing tile; the cover is zoomed in slightly to hide them.
+- **Covers with a frame** around the artwork have only the frame trimmed off, so the rounded corners never look clipped. Hemma checks each cover for a solid band on all four sides, and covers without one are shown exactly as before. This applies to Now Playing tiles, the full-screen player and the Today screensaver.
 - **Fan tiles spin again on the new Home page**, speeding up when the fan turns on and coasting to a stop when it turns off.
 - **Tiles whose device is gone** read "Not found", and Dashboard Settings flags them with a one-tap fix when a likely replacement exists.
 - **Offline tiles say so:** a device that's unavailable dims its tile and reads "Offline · 2h" instead of looking off, and a light tile with lamps missing reads like "2 On · 1 offline".
@@ -19,6 +19,10 @@
 ### Fixes
 
 - **Updating or reloading Hemma** no longer sends open dashboards to Home Assistant's Overview; Home stays registered while Hemma reloads.
+- **Artwork colors in Safari** match the cover: Safari picked a duller color than other browsers, such as brown instead of purple. Now Playing tiles, the full-screen player and the screensavers all sample the cover the same way.
+- **The Now Playing tile appears whole when the dashboard loads**, with its cover, blur and color together, instead of filling in one layer at a time. Returning to Home no longer drops its color for a moment.
+- **Closing the full-screen player** shrinks the cover back into the Now Playing tile at the tile's own shape, with the blur and color fading in as it lands.
+- **The PS5 and other Now Playing tiles without a cover address** get the blur and album color too.
 - **Family members without admin rights** no longer risk an IP ban: the Home page only asks Home Assistant for scene details in an admin's browser, since the refused request counted as a failed login.
 
 ### Changes

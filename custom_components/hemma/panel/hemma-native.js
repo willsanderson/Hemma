@@ -5796,10 +5796,14 @@ class HemmaNativePanel extends HTMLElement {
     M.set(k, "");
     fetch(u, { credentials: "same-origin" }).then((x) => (x.ok ? x.blob() : null)).then((b) => {
       if (!b || !b.size) { M.delete(k); return; }
-      const bu = URL.createObjectURL(b);
-      M.set(k, bu);
-      if (M.size > 16) { const [ok, ov] = M.entries().next().value; M.delete(ok); if (ov) setTimeout(() => URL.revokeObjectURL(ov), 60000); }
-      this._root.querySelectorAll(`.np[data-np="${window.CSS.escape(r.entity)}"]`).forEach((c) => { c.style.setProperty("--npa", `url('${bu}')`); const a = c.querySelector(".art"); if (a) a.style.backgroundImage = `url('${bu}')`; });
+      const raw = URL.createObjectURL(b);
+      const put = (bu) => {
+        if (M.get(k) !== "") return;
+        M.set(k, bu);
+        if (M.size > 16) { const [ok, ov] = M.entries().next().value; M.delete(ok); if (ov) setTimeout(() => URL.revokeObjectURL(ov), 60000); }
+        this._root.querySelectorAll(`.np[data-np="${window.CSS.escape(r.entity)}"]`).forEach((c) => { c.style.setProperty("--npa", `url('${bu}')`); const a = c.querySelector(".art"); if (a) a.style.backgroundImage = `url('${bu}')`; });
+      };
+      if (window.hemmaArtClean) window.hemmaArtClean(raw, u).then(put); else put(raw);
     }, () => M.delete(k));
     return u;
   }
