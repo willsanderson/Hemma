@@ -14651,6 +14651,7 @@ window.hemmaMenuGlass = {
       // Cleared down to nothing, it closes; the empty line is only for opening with nothing there.
       if (!none) nc._had = true;
       if (!none && nc._yield) { var later = nc._yield; nc._yield = null; later(); }
+      if (none && nc._undo) { head.style.display = ''; taper(); return; }
       if (none && nc._had) {
         var leaving = [].some.call(list.children, function (el) { return el._gone; });
         setTimeout(function () { if (_center === nc && !_rows.length) nc._close(); }, leaving ? 220 : 0);
@@ -14848,9 +14849,9 @@ window.hemmaMenuGlass = {
         clearing = false;
         expand(false);
         var before = { cleared_at: _cleared.cleared_at, ids: Object.assign({}, _cleared.ids) };
-        clearRows(all, true);
         undoCard(before);
-        if (_rows.length) {
+        clearRows(all, true);
+        if (_rows.length || nc._undo) {
           if (fadeX) fadeX.cancel();
           headOut.forEach(function (an) { an.cancel(); });
           back.forEach(function (y) {
@@ -14869,11 +14870,13 @@ window.hemmaMenuGlass = {
       u.className = 'hemma-nc-card hemma-nc-undo';
       u.innerHTML = '<span class="hemma-nc-uok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><b>' + window._hemmaUI.esc(_hemmaT('notify.all_cleared', 'All cleared')) + '</b><button type="button">' + window._hemmaUI.esc(_hemmaT('notify.undo', 'Undo')) + '</button><i></i>';
       head.parentNode.insertBefore(u, head.nextSibling);
+      nc._undo = true;
       requestAnimationFrame(function () { requestAnimationFrame(function () { u.classList.add('run'); }); });
-      var t = setTimeout(function () { u.remove(); }, 10000);
+      var t = setTimeout(function () { nc._undo = false; u.remove(); if (_center === nc && !_rows.length) nc._close(); }, 10000);
       u.querySelector('button').addEventListener('click', function (e) {
         e.stopPropagation();
         clearTimeout(t);
+        nc._undo = false;
         u.remove();
         _cleared = { cleared_at: before.cleared_at, ids: before.ids };
         keepCleared();
