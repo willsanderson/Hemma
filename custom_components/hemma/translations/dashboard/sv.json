@@ -1801,6 +1801,8 @@
 	"native.done": "Klar",
 	"ui.common.refresh": "Uppdatera",
 	"native.edit_dashboard": "Redigera vy",
+	"native.edit_home_view": "Redigera hemvy",
+	"native.edit_room_view": "Redigera rumsvy",
 	"native.edit_tile": "Redigera ruta",
 	"native.favorites_note": "Favoriter visas även på startsidan.",
 	"native.hide_msg": "Du kan visa den igen i Instrumentpanelens inställningar.",

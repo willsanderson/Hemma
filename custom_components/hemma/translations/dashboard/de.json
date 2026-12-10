@@ -1801,6 +1801,8 @@
 	"native.done": "Fertig",
 	"ui.common.refresh": "Aktualisieren",
 	"native.edit_dashboard": "Ansicht bearbeiten",
+	"native.edit_home_view": "Zuhause-Ansicht bearbeiten",
+	"native.edit_room_view": "Raumansicht bearbeiten",
 	"native.edit_tile": "Kachel bearbeiten",
 	"native.favorites_note": "Favoriten erscheinen auch auf der Startseite.",
 	"native.hide_msg": "Du kannst sie in den Dashboard-Einstellungen wieder einblenden.",

@@ -1801,6 +1801,8 @@
   "native.done": "完成",
   "ui.common.refresh": "刷新",
   "native.edit_dashboard": "编辑视图",
+  "native.edit_home_view": "编辑家庭视图",
+  "native.edit_room_view": "编辑房间视图",
   "native.edit_tile": "编辑磁贴",
   "native.favorites_note": "收藏也会显示在首页。",
   "native.hide_msg": "可在“仪表盘设置”中重新显示。",

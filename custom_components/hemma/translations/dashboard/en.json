@@ -1801,6 +1801,8 @@
   "native.done": "Done",
   "ui.common.refresh": "Refresh",
   "native.edit_dashboard": "Edit View",
+  "native.edit_home_view": "Edit Home View",
+  "native.edit_room_view": "Edit Room View",
   "native.edit_tile": "Edit Tile",
   "native.favorites_note": "Favorites also appear on the Home page.",
   "native.hide_msg": "You can show it again in Dashboard Settings.",

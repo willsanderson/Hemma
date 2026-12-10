@@ -1801,6 +1801,8 @@
   "native.done": "Terminé",
   "ui.common.refresh": "Actualiser",
   "native.edit_dashboard": "Modifier la vue",
+  "native.edit_home_view": "Modifier la vue Maison",
+  "native.edit_room_view": "Modifier la vue de la pièce",
   "native.edit_tile": "Modifier la tuile",
   "native.favorites_note": "Les favoris apparaissent aussi sur la page Accueil.",
   "native.hide_msg": "Vous pourrez l'afficher de nouveau dans les réglages du tableau de bord.",
