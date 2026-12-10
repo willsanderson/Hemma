@@ -818,6 +818,7 @@ const CSS = `
   .t .ic.pic, .t.on .ic.pic { overflow: hidden; background: rgba(255,255,255,.14); }
   .t.on .ic.pic { background: rgba(118,118,128,.14); }
   .t .ic.pic img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 50%; }
+  .t .ic ha-icon { --mdc-icon-size: 24px; display: flex; }
   .t .ic i { width: 27px; height: 27px; background: currentColor; -webkit-mask: var(--i) center/contain no-repeat; mask: var(--i) center/contain no-repeat; }
   .t .ic.num { color: rgba(255,255,255,0.9); }
   .t.on .ic { background: var(--c, #FFCC00); color: #fff; }
@@ -1105,8 +1106,8 @@ const CSS = `
   :host(.glass.nboot) .bdl.bdl::before { clip-path: none; }
   .page.snapv { pointer-events: none; z-index: 5; }
   :host(.nboot) *, :host(.nboot) *::before, :host(.nboot) *::after { transition: none !important; }
-  .np.np.np.npw > .art, .np.np.np.npw > .fz, .np.np.np.npw::after { opacity: 0 !important; }
-  .np.np.np.npr > .art, .np.np.np.npr > .fz, .np.np.np.npr::after { transition: opacity .35s cubic-bezier(.4,0,.2,1) !important; }
+  .np.np.np.npw > .art, .np.np.np.npw > .fz, .np.np.np.npw > .face, .np.np.np.npw::after { opacity: 0 !important; }
+  .np.np.np.npr > .art, .np.np.np.npr > .fz, .np.np.np.npr > .face, .np.np.np.npr::after { transition: opacity .35s cubic-bezier(.4,0,.2,1) !important; }
   .hdim { position: fixed; inset: 0; z-index: 69; background: rgba(0,0,0,.28); pointer-events: none; }
   :host(.glass.night) .hdim { background: rgba(0,0,0,.22); -webkit-backdrop-filter: blur(2.5px); backdrop-filter: blur(2.5px); }
   :host(.glass.night) .mnu.hold { background: rgba(30,30,32,.32); -webkit-backdrop-filter: blur(12px) saturate(1.6); backdrop-filter: blur(12px) saturate(1.6); color: #fff; box-shadow: 0 18px 50px rgba(0,0,0,.3), inset 0 0 0 .5px rgba(255,255,255,.14); }
@@ -1219,7 +1220,6 @@ const CSS = `
   .main.fx .frow .t { flex: none; width: var(--fcol); height: var(--fh); border-radius: 26px; padding: 13px 15px 15px; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 0; }
   .main.fx .frow .t .ic { width: calc(var(--fh) * 0.22); height: calc(var(--fh) * 0.22); font-size: calc(var(--fh) * 0.09); }
   .main.fx .frow .t .ic i { width: 63%; height: 63%; }
-  .t[data-d="fan"] .ic i { scale: 1.2; }
   .main.fx .frow .t .tx { width: 100%; }
   .main.fx .frow .t b { font-size: 19px; font-weight: 550; letter-spacing: -0.18px; line-height: 1.15; }
   .main.fx .frow .t .tx > span { font-size: 16px; line-height: 1.15; }
@@ -1238,6 +1238,7 @@ const CSS = `
   .ccd .ccb button { flex: 1; height: 44px; border: 0; border-radius: 22px; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; background: rgba(255,255,255,.12); color: #fff; }
   .ccd .ccb .yes { background: #FF9230; }
   .ccd .ccb .yes:disabled { opacity: .45; cursor: default; }
+  .ccd textarea::placeholder { color: rgba(255,255,255,.3); }
   .wfx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; -webkit-mask-image: linear-gradient(transparent 0, #000 12%, #000 58%, transparent 74%); mask-image: linear-gradient(transparent 0, #000 12%, #000 58%, transparent 74%); }
   .dbell { all: unset; position: fixed; z-index: 80; top: 92px; right: calc(4.5vw - 6px); width: 336px; box-sizing: border-box; border-radius: 20px; overflow: hidden; color: #fff; cursor: pointer; display: grid; grid-template-rows: 0fr; visibility: hidden; background: rgba(118,118,128,.34); -webkit-backdrop-filter: blur(26px) saturate(1.5); backdrop-filter: blur(26px) saturate(1.5); box-shadow: inset 0 .5px 0 rgba(255,255,255,.28), 0 10px 30px rgba(0,0,0,.25); transition: grid-template-rows .28s cubic-bezier(.32,.72,0,1), visibility 0s .28s; -webkit-tap-highlight-color: transparent; }
   .dbell.on { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows .38s cubic-bezier(.32,.72,0,1); }
@@ -1600,17 +1601,25 @@ const CSS = `
   :host(.focus:not(.ph)) .fnp.fsec .np.np .ctl.ctl svg { fill: #fff; }
   :host(.focus:not(.ph)) .fnp.fsec .np.np.np { color: #fff; width: var(--fcw); height: var(--fsz); padding: 0; display: block; border-radius: 26px; overflow: hidden; isolation: isolate; transition: --np1 .52s cubic-bezier(.4,0,.2,1); background: rgba(40,40,46,.55); }
   :host(.focus:not(.ph)) .fnp.fsec .np.np.np::before { display: none; }
+  :host(.focus:not(.ph)) .fnp.fsec .np.np.np:not(.npw):has(> .art[style*="url("]) { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  :host(.focus:not(.ph)) .fnp.fsec .np.np.np:not(.npw):has(> .art[style*="url("]) { box-shadow: 0 2px 8px rgba(0,0,0,.1); }
+  :host(.focus:not(.ph)) .fnp.fsec .np .face { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 1; display: block; pointer-events: none; }
+  :host(.focus:not(.ph)) .fnp.fsec .np.np.np.hasface > .art, :host(.focus:not(.ph)) .fnp.fsec .np.np.np.hasface > .fz { visibility: hidden; }
+  :host(.focus:not(.ph)) .fnp.fsec .np.np.np.hasface::after { content: none !important; }
   :host(.focus:not(.ph)) .fnp.fsec .np.np.np::after { content: ""; display: block; position: absolute; inset: 0; width: auto; z-index: 2; border-radius: 0; filter: none; opacity: 1; pointer-events: none; background: linear-gradient(to top, color-mix(in srgb, var(--np1) 88%, transparent) 0%, color-mix(in srgb, var(--np1) 70%, transparent) 28%, color-mix(in srgb, var(--np1) 36%, transparent) 50%, transparent 74%); }
   :host(.focus:not(.ph)) .fnp.fsec .np.np .art.art { position: absolute; inset: -5%; width: auto; height: auto; border-radius: 0; background-size: cover; background-position: center; }
   :host(.focus:not(.ph)) .fnp.fsec .np.np .meta.meta { position: absolute; z-index: 4; left: 15px; right: 15px; bottom: 15px; padding: 0; text-shadow: 0 1px 6px rgba(0,0,0,.25); }
   :host(.focus:not(.ph)) .fnp.fsec .np.np .meta.meta b { font-size: 19px; font-weight: 550; letter-spacing: -0.18px; line-height: 1.15; }
   :host(.focus:not(.ph)) .fnp.fsec .np.np .meta.meta > span { margin-top: 0; font-size: 16px; font-weight: 400; line-height: 1.15; letter-spacing: -0.006em; color: rgba(255,255,255,.72); }
+  :host(.focus:not(.ph)) .fnp.fsec .np.np .meta.meta > :is(b, span) { padding: 6px 10px; margin-left: -10px; margin-right: -10px; margin-bottom: -6px; }
+  :host(.focus:not(.ph)) .fnp.fsec .np.np .meta.meta > b { margin-top: -6px; }
+  :host(.focus:not(.ph)) .fnp.fsec .np.np .meta.meta > span { margin-top: -12px; }
   :host(.focus.tab) .fnp.fsec .np.np .meta.meta { left: 12px; right: 12px; bottom: 12px; }
   :host(.focus.tab) .fnp.fsec .np.np .meta.meta b { font-size: 15px; letter-spacing: normal; line-height: 17.25px; }
   :host(.focus.tab) .fnp.fsec .np.np .meta.meta > span { font-size: 14px; line-height: 16.1px; }
   :host(.focus:not(.ph)) .fnp.fsec .np.np .trk { display: none !important; }
   :host(.focus:not(.ph)) .fnp.fsec .np .fz { position: absolute; z-index: 1; display: block; pointer-events: none; }
-  :host(.focus:not(.ph)) .fnp.fsec .np.np.np:not(:has(> .fz:not([hidden])))::after { background: linear-gradient(to top, rgba(0,0,0,.6), rgba(0,0,0,.28) 34%, transparent 62%); }
+  :host(.focus:not(.ph)) .fnp.fsec .np.np.np:not(:has(> .fz:not([hidden]))):not(:has(> .artx))::after { background: linear-gradient(to top, rgba(0,0,0,.6), rgba(0,0,0,.28) 34%, transparent 62%); }
   :host(.focus:not(.ph)) .fnp.fsec .np .fz[hidden] { display: none; }
   :host(.focus:not(.ph)) .fnp.fsec .np .fz canvas { display: block; width: 100%; height: 100%; }
   :host(.focus:not(.ph)) .fnp.fsec .np.np .ctl.ctl { position: absolute; z-index: 4; top: 13px; left: 15px; right: auto; display: flex; padding: 0; }
@@ -2789,8 +2798,9 @@ class HemmaNativePanel extends HTMLElement {
   _chipColor(k, sub) {
     const V = this._chipV || {}, S = this._hass.states, off = "var(--hemma-badge-icon-inactive, rgba(235,235,245,.6))";
     if (k === "climate") {
-      const act = [V.climate_entity, V.climate_entity_2, V.climate_entity_3].filter(Boolean).some((id) => { const st = S[id]; if (!st) return false; if (["heating", "cooling", "fan_only", "fan", "drying"].includes((st.attributes || {}).hvac_action)) return true; return !["off", "unavailable", "unknown"].includes(st.state); });
-      if (act) return "var(--hemma-badge-climate-color, #00C3D0)";
+      const run = this._hvacRun();
+      if (run === "heat") return "var(--hemma-badge-climate-heat-color, var(--hemma-color-orange, #FF9230))";
+      if (run) return "var(--hemma-badge-climate-color, #00C3D0)";
       const id = V.temp_sensor_1 || V.temp_sensor || V.temp_sensor_2, v = parseFloat((S[id] || {}).state);
       if (!id || isNaN(v)) return off;
       const c = this._isC(id), t = c ? [18, 21, 24, 27, 29] : [65, 70, 76, 81, 85];
@@ -2809,6 +2819,18 @@ class HemmaNativePanel extends HTMLElement {
     return null;
   }
 
+  _hvacRun() {
+    const V = this._chipV || {}, S = this._hass.states;
+    const runs = [V.climate_entity || V.climate_entity_1, V.climate_entity_2, V.climate_entity_3].filter(Boolean).map((id) => {
+      const st = S[id];
+      if (!st || ["off", "unavailable", "unknown"].includes(st.state)) return "";
+      const a = (st.attributes || {}).hvac_action;
+      if (a != null) return a === "heating" || a === "preheating" ? "heat" : a === "cooling" ? "cool" : ["fan", "drying"].includes(a) ? "fan" : "";
+      return st.state === "heat" ? "heat" : st.state === "cool" ? "cool" : ["fan_only", "dry"].includes(st.state) ? "fan" : "";
+    });
+    return runs.includes("heat") ? "heat" : runs.includes("cool") ? "cool" : runs.includes("fan") ? "fan" : "";
+  }
+
   _chipCol(k) {
     const COL = { climate: "var(--hemma-badge-climate-color, #00C3D0)", lights: "var(--hemma-badge-light-color, #FFCC00)", people: "rgb(47, 150, 255)", media: "var(--hemma-color-pink, #FF4D70)", security: "var(--hemma-color-mint, #00C8B3)", energy: "var(--hemma-color-green, #30D158)" };
     return COL[k];
@@ -2820,7 +2842,7 @@ class HemmaNativePanel extends HTMLElement {
 
   _chips(active, keep) {
     const COL = { climate: "var(--hemma-badge-climate-color, #00C3D0)", lights: "var(--hemma-badge-light-color, #FFCC00)", people: "rgb(47, 150, 255)", media: "var(--hemma-color-pink, #FF4D70)", security: "var(--hemma-color-mint, #00C8B3)", energy: "var(--hemma-color-green, #30D158)" };
-    return `<div class="chips">${CATS.filter(([k]) => !keep || keep(k)).map(([k, label, ic]) => { const sub = this._chipText(k); return `<button type="button" class="chip${k === active ? " on" : ""}" data-cat="${k}" style="--c:${((cc) => k === active ? this._chipOn(k, cc) : cc || COL[k])(this._chipColor(k, sub))}"><i style="--i:${this._icon(this._chipIcon(k, ic))}"></i><span><b>${esc(T("filter." + (k === "people" ? "people" : k), label))}</b>${sub ? `<span>${esc(sub)}</span>` : ""}</span></button>`; }).join("")}</div>`;
+    return `<div class="chips">${CATS.filter(([k]) => !keep || keep(k)).map(([k, label, ic]) => { const sub = this._chipText(k); return `<button type="button" class="chip${k === active ? " on" : ""}" data-cat="${k}"${k === "climate" && this._hvacRun() ? ' data-spin="1"' : ""} style="--c:${((cc) => k === active ? this._chipOn(k, cc) : cc || COL[k])(this._chipColor(k, sub))}"><i style="--i:${this._icon(this._chipIcon(k, ic))}"></i><span><b>${esc(T("filter." + (k === "people" ? "people" : k), label))}</b>${sub ? `<span>${esc(sub)}</span>` : ""}</span></button>`; }).join("")}</div>`;
   }
 
   _catOf(id) {
@@ -5761,7 +5783,7 @@ class HemmaNativePanel extends HTMLElement {
     if (!u || /^\//.test(u) || u.indexOf(location.origin + "/") === 0) return !c.dataset.art;
     if (!D.has(u)) { D.add(u); const im = new Image(); im.src = u; im.decode().then(() => D.add(u + "#ok"), () => D.add(u + "#ok")); return false; }
     if (!D.has(u + "#ok")) return false;
-    if (c.closest(".fnp.fsec") && !c.querySelector(":scope > .fz:not([hidden])")) return false;
+    if (c.closest(".fnp.fsec") && !c.classList.contains("hasface")) return false;
     return !!c.style.getPropertyValue("--np1");
   }
 
@@ -5773,7 +5795,7 @@ class HemmaNativePanel extends HTMLElement {
   _npWait(c) {
     if (c._npw0) return;
     c._npw0 = 1;
-    if (this._npOk(c)) return;
+    if ((this._npArtPrev && this._npArtPrev.has(c.dataset.np)) || this._npOk(c)) return;
     c.classList.add("npw");
     const t0 = Date.now(), tick = () => {
       if (!c.isConnected) return;
@@ -5894,7 +5916,7 @@ class HemmaNativePanel extends HTMLElement {
     if (url) P.set(id, url);
     SR.set(id, src);
     if (meta) MT.set(id, { txt, html: meta.innerHTML });
-    if (same || c.classList.contains("npw")) return;
+    if (same || c.classList.contains("npw") || c.closest(".fnp.fsec")) return;
     if (!prev || !url || prev === url || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let gm = null, hold = null;
     if (meta && pm && pm.txt !== txt) {
@@ -5910,7 +5932,11 @@ class HemmaNativePanel extends HTMLElement {
     }
     const g = document.createElement("span"), cs = getComputedStyle(art), row = !!c.closest(".fnp.fsec"), pz = row && this._fzLast && this._fzLast.get(id);
     g.className = "artx";
-    g.style.cssText = `position:absolute;left:${art.offsetLeft}px;top:${art.offsetTop}px;width:${art.offsetWidth}px;height:${art.offsetHeight}px;border-radius:${cs.borderRadius};background:url("${prev.replace(/"/g, "%22")}") center/cover no-repeat;pointer-events:none;z-index:1`;
+    g.style.cssText = "position:absolute;inset:0;pointer-events:none;z-index:1";
+    const gi = document.createElement("span");
+    const ab = cs.position === "absolute";
+    gi.style.cssText = `position:absolute;left:${ab ? cs.left : art.offsetLeft + "px"};top:${ab ? cs.top : art.offsetTop + "px"};width:${cs.width};height:${cs.height};box-sizing:${cs.boxSizing};border-radius:${cs.borderRadius};background:url("${prev.replace(/"/g, "%22")}") ${cs.backgroundPosition}/${cs.backgroundSize} no-repeat`;
+    g.appendChild(gi);
     if (pz && pz.cv.width) { const w = document.createElement("span"), cv = document.createElement("canvas"); w.className = "fz"; w.style.cssText = pz.css; cv.width = pz.cv.width; cv.height = pz.cv.height; try { cv.getContext("2d").drawImage(pz.cv, 0, 0); } catch (e) {} w.appendChild(cv); g.appendChild(w); }
     c.appendChild(g);
     if (gm && c.closest(".fnp.fsec")) { gm.style.zIndex = "4"; c.appendChild(gm); }
@@ -5949,37 +5975,126 @@ class HemmaNativePanel extends HTMLElement {
     return v && art && v[0] === art ? [v[1], v[2]] : null;
   }
 
-  _npFrost(c) {
-    const key = this._npArtOf(c.dataset.np, c), ae = c.querySelector(".art");
-    if (!window.hemmaFrostBake || !key || !ae || c._fzKey === key) return c._fzP;
-    c._fzKey = key;
-    let fz = c.querySelector(":scope > .fz");
-    const L = this._fzLast && this._fzLast.get(c.dataset.np), ar0 = (c.clientWidth || 290) / (c.clientHeight || 195);
-    if (!fz && L && L.key === key && L.cv.width && Math.abs(L.ar - ar0) < 0.01) {
-      fz = document.createElement("span"); fz.className = "fz"; fz.style.cssText = L.css;
-      const cv = document.createElement("canvas"); cv.width = L.cv.width; cv.height = L.cv.height;
-      try { cv.getContext("2d").drawImage(L.cv, 0, 0); fz.appendChild(cv); ae.after(fz); return (c._fzP = Promise.resolve()); } catch (e) { fz = null; }
+  _npCover(c) {
+    const art = this._npArtOf(c.dataset.np, c), ae = c.querySelector(":scope > .art");
+    if (!art || !ae) return Promise.resolve(null);
+    if (c._covK === art && c._covP) return c._covP;
+    const m = /url\((['"]?)(.*?)\1\)/.exec(ae.style.backgroundImage || ""), u = m && m[2];
+    const same = art.charAt(0) === "/" || art.indexOf(location.origin + "/") === 0;
+    if (!u || (same && u.indexOf("blob:") !== 0)) return Promise.resolve(null);
+    c._covK = art;
+    const im = new Image();
+    im.src = u;
+    c._covP = im.decode().then(() => im, () => { if (c._covK === art) { c._covK = null; c._covP = null; } return null; });
+    return c._covP;
+  }
+
+  async _npFace(c) {
+    if (!c.closest(".fnp.fsec") || c._faceBusy) return;
+    const art = this._npArtOf(c.dataset.np, c), col = c.style.getPropertyValue("--np1").trim();
+    if (!art || !col || c._tintDone !== art) return;
+    const w = c.clientWidth, h = c.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1), perf = !!(window._hemmaPerf && window._hemmaPerf.on());
+    const k = [art, col, w, h, dpr, perf].join("|");
+    if (!w || !h || c._faceK === k) return;
+    c._faceBusy = true;
+    let im = null;
+    try { im = await this._npCover(c); } catch (e) {}
+    c._faceBusy = false;
+    if (!im || !c.isConnected || this._npArtOf(c.dataset.np, c) !== art || c.style.getPropertyValue("--np1").trim() !== col) return;
+    c._faceK = k;
+    const pic = this._npCompose(im, Math.round(w * dpr), Math.round(h * dpr), col, perf);
+    (this._faceMem = this._faceMem || new Map()).set(c.dataset.np, { art, col, pic });
+    this._npShow(c, pic);
+  }
+
+  _npCompose(im, W, H, col, perf) {
+    const mk = (a, b) => { const k = document.createElement("canvas"); k.width = Math.max(1, Math.round(a)); k.height = Math.max(1, Math.round(b)); return k; };
+    const ss = (t) => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
+    const lin = (g, f) => { for (let i = 0; i <= 10; i++) g.addColorStop(i / 10, f(i / 10)); return g; };
+    const nw = im.naturalWidth, nh = im.naturalHeight, ar = W / H, Z = 1.1;
+    const sw = (nw / nh > ar ? nh * ar : nw) / Z, sh = (nw / nh > ar ? nh : nw / ar) / Z;
+    const out = mk(W, H), x = out.getContext("2d");
+    x.imageSmoothingQuality = "high";
+    x.drawImage(im, (nw - sw) / 2, (nh - sh) / 2, sw, sh, 0, 0, W, H);
+    if (!perf) {
+      const y0 = Math.round(H * 0.55), R = H - y0, fr = mk(W, R), fx = fr.getContext("2d");
+      fx.imageSmoothingQuality = "high";
+      fx.drawImage(out, 0, y0, W, R, 0, 0, W, R);
+      [140, 92, 66, 52].forEach((lw, i) => {
+        const sm = mk(lw, lw * H / W), sx2 = sm.getContext("2d");
+        sx2.imageSmoothingQuality = "high";
+        sx2.drawImage(window.hemmaShrink ? window.hemmaShrink(out, sm.width, sm.height) : out, 0, 0, sm.width, sm.height);
+        const lc = mk(W, R), lx = lc.getContext("2d");
+        lx.imageSmoothingQuality = "high";
+        let g = sm;
+        while (g.width * 2 < W) { const n = mk(g.width * 2, g.height * 2), nx = n.getContext("2d"); nx.imageSmoothingQuality = "high"; nx.drawImage(g, 0, 0, n.width, n.height); g = n; }
+        lx.drawImage(g, 0, y0 * g.height / H, g.width, R * g.height / H, 0, 0, W, R);
+        lx.globalCompositeOperation = "destination-in";
+        lx.fillStyle = lin(lx.createLinearGradient(0, 0, 0, R), (t) => `rgba(0,0,0,${Math.max(0, Math.min(1, t * 4 - i)).toFixed(3)})`);
+        lx.fillRect(0, 0, W, R);
+        fx.drawImage(lc, 0, 0);
+      });
+      fx.fillStyle = lin(fx.createLinearGradient(0, 0, 0, R), (t) => `rgba(196,196,201,${(0.55 * ss((t - 0.1) / 0.7)).toFixed(3)})`);
+      fx.fillRect(0, 0, W, R);
+      fx.globalCompositeOperation = "destination-in";
+      fx.fillStyle = lin(fx.createLinearGradient(0, 0, 0, R), (t) => `rgba(0,0,0,${ss(t / 0.45).toFixed(3)})`);
+      fx.fillRect(0, 0, W, R);
+      x.drawImage(fr, 0, y0);
     }
-    if (!fz) { fz = document.createElement("span"); fz.className = "fz"; fz.hidden = true; fz.innerHTML = "<canvas></canvas>"; ae.after(fz); }
-    const same = key.charAt(0) === "/" || key.indexOf(location.origin + "/") === 0;
-    const src = (n) => new Promise((ok) => { const m = /url\((['"]?)(.*?)\1\)/.exec(ae.style.backgroundImage || ""), u = m && m[2]; if ((u && u.indexOf("blob:") === 0) || (u && !same) || n > 30) ok(u); else setTimeout(() => src(n + 1).then(ok), 50); });
-    return (c._fzP = src(0).then((u) => new Promise((done) => {
-      if (!u || c._fzKey !== key) { done(); return; }
-      const im = new Image();
-      im.onerror = () => { if (c._fzKey === key) c._fzKey = null; done(); };
-      im.onload = () => {
-        if (c._fzKey !== key) { done(); return; }
-        const cw = c.clientWidth || 290, ch = c.clientHeight || 195, ar = cw / ch, nw = im.naturalWidth, nh = im.naturalHeight;
-        const Z = 1.1, sw = (nw / nh > ar ? nh * ar : nw) / Z, sh = (nw / nh > ar ? nh : nw / ar) / Z, sx = (nw - sw) / 2, sy = (nh - sh) / 2;
-        try {
-          fz.style.cssText = window.hemmaFrostBake((x, X, Y, w, h) => x.drawImage(im, sx, sy, sw, sh, X, Y, w, h), ar, null, fz.firstChild);
-          fz.hidden = false;
-          (this._fzLast = this._fzLast || new Map()).set(c.dataset.np, { css: fz.style.cssText, cv: fz.firstChild, key, ar });
-        } catch (e) { fz.hidden = true; }
-        done();
-      };
-      im.src = u;
-    })));
+    const m = /rgba?\(([^)]+)\)/.exec(col), rgb = m ? m[1].split(",").slice(0, 3).join(",") : "0,0,0", g = x.createLinearGradient(0, H, 0, 0);
+    [[0, 0.88], [0.28, 0.7], [0.5, 0.36], [0.74, 0]].forEach(([o, a]) => g.addColorStop(o, `rgba(${rgb},${a})`));
+    x.fillStyle = g;
+    x.fillRect(0, 0, W, H);
+    return out;
+  }
+
+  _npShow(c, pic) {
+    let f = c.querySelector(":scope > canvas.face");
+    const hold = c._xfHold && f;
+    if (!f) { f = document.createElement("canvas"); f.className = "face"; c.querySelector(":scope > .art").after(f); }
+    c._xfHold = false;
+    if (!hold) {
+      if (f.width !== pic.width || f.height !== pic.height) { f.width = pic.width; f.height = pic.height; }
+      f.getContext("2d").drawImage(pic, 0, 0);
+      c.classList.add("hasface");
+      return;
+    }
+    const old = document.createElement("canvas");
+    old.width = f.width; old.height = f.height;
+    old.getContext("2d").drawImage(f, 0, 0);
+    if (f.width !== pic.width || f.height !== pic.height) { f.width = pic.width; f.height = pic.height; }
+    const fx = f.getContext("2d"), om = c.querySelector(":scope > .metax"), nm = c.querySelector(":scope > .meta:not(.metax)"), btn = c.querySelector('.ctl [data-a="toggle"]');
+    const p0 = parseFloat(c.style.getPropertyValue("--npp")) || 0, D = 520;
+    let t0 = 0, fr = 0;
+    const step = (t) => {
+      if (!t0) t0 = t;
+      const p = Math.min(1, (t - t0) / D), e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+      fx.globalAlpha = 1;
+      fx.drawImage(old, 0, 0, f.width, f.height);
+      fx.globalAlpha = e;
+      fx.drawImage(pic, 0, 0);
+      fx.globalAlpha = 1;
+      const p1 = c._nppWant != null ? c._nppWant : p0;
+      c.style.setProperty("--npp", (p0 + (p1 - p0) * e).toFixed(4));
+      if (btn) { const bf = p < 1 ? `blur(${(12 + (++fr % 2) * 0.01).toFixed(2)}px) saturate(1.3)` : ""; btn.style.webkitBackdropFilter = bf; btn.style.backdropFilter = bf; }
+      if (om) om.style.opacity = String(1 - e);
+      if (nm) nm.style.opacity = p < 1 ? String(e) : "";
+      if (p < 1 && f.isConnected) { requestAnimationFrame(step); return; }
+      c._nppHold = false;
+      if (om) om.remove();
+      old.width = old.height = 0;
+    };
+    requestAnimationFrame(step);
+  }
+
+  _npFaceRestore(c) {
+    const M = this._faceMem && this._faceMem.get(c.dataset.np);
+    if (!M || M.art !== this._npArtOf(c.dataset.np, c) || c.querySelector(":scope > canvas.face")) return;
+    c.style.setProperty("--np1", M.col);
+    c._tintArt = c._tintDone = M.art;
+    this._npShow(c, M.pic);
+    const w = c.clientWidth, h = c.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1), perf = !!(window._hemmaPerf && window._hemmaPerf.on());
+    c._faceK = [M.art, M.col, w, h, dpr, perf].join("|");
   }
 
   _npTint(c) {
@@ -5995,7 +6110,7 @@ class HemmaNativePanel extends HTMLElement {
       const c1 = `rgb(${v.join(",")})`, c2 = `rgb(${v.map((x) => Math.round(x * 0.6)).join(",")})`;
       PC.set(c.dataset.np, [c1, c2]);
       this._npTintMem(c.dataset.np, [c1, c2]);
-      requestAnimationFrame(() => requestAnimationFrame(() => { if (c._tintArt !== art) return; c.style.setProperty("--np1", c1); c.style.setProperty("--np2", c2); }));
+      requestAnimationFrame(() => requestAnimationFrame(() => { if (c._tintArt !== art) return; c.style.setProperty("--np1", c1); c.style.setProperty("--np2", c2); c._tintDone = art; this._npFace(c); }));
     }, retry);
   }
 
@@ -6014,13 +6129,16 @@ class HemmaNativePanel extends HTMLElement {
     if (!cards.length) return;
     const step = () => this._root.querySelectorAll(".np").forEach((c) => {
       this._npTint(c);
+      if (c.closest(".fnp.fsec")) this._npFace(c);
       const st = this._hass.states[c.dataset.np], a = (st && st.attributes) || {};
       this._npIcon(c);
       const dur = Number(a.media_duration), pos = Number(a.media_position);
       c.classList.toggle("nod", !(dur > 0) || !Number.isFinite(pos));
       if (!(dur > 0) || !Number.isFinite(pos)) { c.querySelector(".trk").style.display = "none"; return; }
       const at = pos + (st.state === "playing" && a.media_position_updated_at ? (Date.now() - Date.parse(a.media_position_updated_at)) / 1000 : 0);
-      c.style.setProperty("--npp", Math.min(1, Math.max(0, at / dur)).toFixed(4));
+      const pp = Math.min(1, Math.max(0, at / dur));
+      c._nppWant = pp;
+      if (!c._nppHold) c.style.setProperty("--npp", pp.toFixed(4));
       c.querySelector(".trk").style.display = "";
       c.querySelector(".trk i").style.width = Math.min(100, (at / dur) * 100).toFixed(2) + "%";
     });
@@ -6036,7 +6154,7 @@ class HemmaNativePanel extends HTMLElement {
     if (document.fonts && !this._mqFonts) { this._mqFonts = 1; document.fonts.ready.then(() => this._npMq()); }
     cards.forEach((c) => {
       if (document.documentElement.classList.contains("hv-ink-w")) c.style.setProperty("--npk", "80%");
-      if (c.closest(".fnp.fsec")) this._npFrost(c);
+      if (c.closest(".fnp.fsec")) { this._npFaceRestore(c); this._npFace(c); }
       this._npWait(c);
       this._npXfade(c);
       const PC = (this._npPrevC = this._npPrevC || new Map()), pc = PC.get(c.dataset.np);
@@ -6211,10 +6329,10 @@ class HemmaNativePanel extends HTMLElement {
     } else if (k === "custom") {
       const cc = c.cc, ce = cc.entity && S[cc.entity], typ = String(cc.type || ""), tag = typ.indexOf("custom:") === 0 ? typ.slice(7) : "";
       const missing = !!tag && !!this._ccReady && !customElements.get(tag);
-      if (ce) { const s0 = this._state(cc.entity); r.on = s0.on; r.text = s0.text; } else { r.on = false; r.text = V.subtitle || ""; }
+      if (ce) { const s0 = this._state(cc.entity); r.on = s0.on; r.text = s0.text; r.color = ON_COLOR[domainOf(cc.entity)] || TEAL; } else { r.on = false; r.text = V.subtitle || ""; }
       if (missing) { r.on = false; r.text = T("native.card_not_loaded", "Card not loaded"); r.dead = true; }
-      const ic = V.icon || cc.icon || "";
-      r.icon = ic && ic.indexOf(":") < 0 ? ic : (cc.entity && window.hemmaDomainGlyph && window.hemmaDomainGlyph(cc.entity)) || "default";
+      const ic = V.icon || (typeof cc.icon === "string" && cc.icon.indexOf("[[[") < 0 ? cc.icon : "");
+      r.icon = ic || (cc.entity && window.hemmaDomainGlyph && window.hemmaDomainGlyph(cc.entity)) || "default";
       this._customLoad();
     } else if (k === "vacuum") {
       r.text = st ? (window.hemmaVacuumWord ? window.hemmaVacuumWord(this._hass, st) : fmt(st)) : ""; r.icon = "vacuum"; r.color = "#FF9230";
@@ -6959,6 +7077,7 @@ class HemmaNativePanel extends HTMLElement {
     this._root.querySelectorAll(".chip, .hdr .nav, .mnav, .hdr .pill").forEach((c) => { if (!c._cap) { c._cap = 1; ro.observe(c); } c._capK = null; this._capOne(c); });
   }
 
+
   _capPath(w, h) {
     const R = h / 2, rad = (d) => d * Math.PI / 180;
     let sm = 0.8;
@@ -7529,13 +7648,16 @@ class HemmaNativePanel extends HTMLElement {
       yes.textContent = o.confirmLabel || "Add";
       ta.value = o.value || "";
       ta.rows = o.rows || 12;
-      const check = () => { const m = o.validate ? o.validate(ta.value) : ""; err.textContent = m || ""; yes.disabled = !!m; return !m; };
+      if (o.placeholder) ta.placeholder = o.placeholder;
+      const check = () => { const empty = !ta.value.trim(), m = empty ? "" : o.validate ? o.validate(ta.value) : ""; err.textContent = m || ""; yes.disabled = empty || !!m; return !empty && !m; };
       const end = (v) => { pane.remove(); document.removeEventListener("keydown", esc, true); done(v); };
       const esc = (e) => { if (e.key === "Escape") { e.stopPropagation(); end(null); } };
       ta.oninput = check;
       pane.querySelector(".no").onclick = () => end(null);
       yes.onclick = () => { if (check()) end(ta.value); };
-      pane.onclick = (e) => { if (e.target === pane) end(null); };
+      let downOut = false;
+      pane.onpointerdown = (e) => { downOut = e.target === pane; };
+      pane.onclick = (e) => { if (e.target === pane && downOut) end(null); };
       document.addEventListener("keydown", esc, true);
       this._root.appendChild(pane);
       check();
@@ -7577,10 +7699,11 @@ class HemmaNativePanel extends HTMLElement {
 
   _fanSpin() {
     const R = this._root, M = (this._fanM = this._fanM || {}), reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    R.querySelectorAll('.main:not(.prev) .t[data-d="fan"]').forEach((b) => {
-      const i = b.querySelector(".ic i"), id = b.dataset.e;
+    const chips = [...R.querySelectorAll('.chip[data-cat="climate"]')];
+    [...R.querySelectorAll('.main:not(.prev) .t[data-d="fan"]'), ...chips].forEach((b) => {
+      const chip = b.classList.contains("chip"), i = b.querySelector(chip ? ":scope > i" : ".ic i"), id = chip ? "chip|" + chips.indexOf(b) : b.dataset.e;
       if (!i || !i.animate) return;
-      const on = b.classList.contains("on") && !reduce, m = M[id] || (M[id] = { rate: on ? 1 : 0 });
+      const on = (chip ? b.dataset.spin === "1" : b.classList.contains("on")) && !reduce, m = M[id] || (M[id] = { rate: on ? 1 : 0 });
       if (m.i !== i) {
         if (m.a) m.a.cancel();
         m.i = i;
@@ -7680,6 +7803,8 @@ class HemmaNativePanel extends HTMLElement {
           if ((id.startsWith("event.") || id.startsWith("binary_sensor.")) && (dc === "doorbell" || /ding|doorbell/.test(id))) m[id] = cam;
         });
       });
+      const own = V.cameras_doorbell_sensor;
+      if (own && H.states[own]) m[own] = Object.values(m)[0] || this._camAll(cs)[0];
       this._dbMap = m;
       this._dbMapAt = now;
     }
@@ -7858,11 +7983,42 @@ class HemmaNativePanel extends HTMLElement {
     }
     const ofng = old && old.querySelector(".fng"), ofcg = old && old.querySelector(".fcg");
     const push = cam && ofcg && !!ofng !== !!box.querySelector(".fng") ? { at: ofcg.getBoundingClientRect(), gone: ofng ? ofng.cloneNode(true) : null, from: ofng ? ofng.getBoundingClientRect() : null } : null;
+    const oc = old && old.querySelector(".np"), nc = oc && box.querySelector(`.np[data-np="${window.CSS.escape(oc.dataset.np)}"]`);
     if (old) old.replaceWith(box); else hdr.appendChild(box);
+    if (nc && this._focusOn() && !this._host.classList.contains("ph") && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) this._npHandoff(oc, nc);
     this._fnpPlace();
     this._npTick();
     if (push) this._fnpPush(box, push);
   }
+
+  _npHandoff(oc, nc) {
+    const of = oc.querySelector(":scope > canvas.face");
+    if (!of || !oc.classList.contains("hasface")) return;
+    nc.querySelector(":scope > .art").after(of);
+    nc.classList.add("hasface");
+    nc._xfHold = true;
+    nc._nppHold = true;
+    nc.style.setProperty("--npp", oc.style.getPropertyValue("--npp") || "0");
+    const om = oc.querySelector(":scope > .meta"), nm = nc.querySelector(":scope > .meta");
+    if (om && nm && om.textContent !== nm.textContent) {
+      om.classList.add("metax");
+      om.style.cssText += ";z-index:5;pointer-events:none";
+      nm.after(om);
+      nm.style.opacity = "0";
+    }
+    setTimeout(() => {
+      if (!nc._xfHold || !nc.isConnected) return;
+      nc._xfHold = false;
+      nc._nppHold = false;
+      nc.classList.remove("hasface");
+      const f = nc.querySelector(":scope > canvas.face"), x = nc.querySelector(":scope > .metax"), n = nc.querySelector(":scope > .meta:not(.metax)");
+      if (f) f.remove();
+      if (x) x.remove();
+      if (n) n.style.opacity = "";
+    }, 8000);
+  }
+
+
 
   _fnpPush(box, push) {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -8023,9 +8179,11 @@ class HemmaNativePanel extends HTMLElement {
       if (el && el.textContent !== sub) el.textContent = sub;
       const cc = c.classList.contains("on") ? this._chipOn(c.dataset.cat, this._chipColor(c.dataset.cat, sub)) : this._chipColor(c.dataset.cat, sub);
       if (cc && c.style.getPropertyValue("--c") !== cc) c.style.setProperty("--c", cc);
+      if (c.dataset.cat === "climate") { if (this._hvacRun()) c.dataset.spin = "1"; else delete c.dataset.spin; }
       if (c.dataset.cat === "security") { const i = c.querySelector("i"), ic = this._chipIcon("security", "lock-fill"); if (i && i._ic !== ic) { i._ic = ic; i.style.setProperty("--i", this._icon(ic)); } }
     });
     this._chipV = home;
+    this._fanSpin();
     if (this._resortLater) { this._resortLater = false; this._resortArm(this._calm() ? 0 : 2000); }
     if (this._resortDue && !this._pop && !this._edit) {
       this._resortDue = false;
@@ -8058,6 +8216,7 @@ class HemmaNativePanel extends HTMLElement {
   _iconOf(ic) {
     const b = ic.parentNode, name = b.dataset.icon;
     if (b.dataset.e === "__cameras") return;
+    if (name && name.indexOf(":") > 0) { if (ic.dataset.n !== name) { ic.dataset.n = name; ic.classList.remove("num"); ic.innerHTML = `<ha-icon icon="${esc(name)}"></ha-icon>`; } return; }
     if (name && window.hemmaIconUrl) { if (ic.dataset.n !== name) { ic.dataset.n = name; ic.classList.remove("num"); ic.innerHTML = `<i style="--i:url('${window.hemmaIconUrl(name)}')"></i>`; this._glyphFit(ic.firstChild, window.hemmaIconUrl(name)); } return; }
     const st = this._hass.states[b.dataset.e], c = b.dataset.c != null && this._cards ? this._cards[+b.dataset.c] : null;
     if (st) this._paintIcon(ic, st, c && c.V && c.V.temp_sensor);
@@ -8065,7 +8224,8 @@ class HemmaNativePanel extends HTMLElement {
 
   _glyphFit(i, url) {
     const G = this._glyphs || (this._glyphs = new Map());
-    const apply = (s) => { if (s && i.isConnected !== false) i.style.scale = s.toFixed(3); };
+    const fan = window.hemmaIconUrl && url === window.hemmaIconUrl("fan");
+    const apply = (s) => { if (s && i.isConnected !== false) i.style.scale = (fan ? 0.88 : s).toFixed(3); };
     if (!G.has(url)) {
       G.set(url, new Promise((done) => {
         const img = new Image();

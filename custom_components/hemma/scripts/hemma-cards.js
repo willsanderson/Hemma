@@ -872,6 +872,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       .slab .g2 > .w + .w { border-left: 0.5px solid rgba(var(--hv-pk, 255,255,255),0.14); padding-left: 16px; }
       .slab .ftiles { gap: 0; }
       .slab .list.list { background: var(--hv-slab-group, rgba(var(--hv-pk, 255,255,255),0.07)); border-radius: 20px; padding: 2px 14px; }
+      .slab > .list.list:only-child { background: none; border-radius: 0; padding: 0; }
       .two .slab { overflow: visible; }
       .slab .w.fcard { background: var(--hv-slab-group, rgba(var(--hv-pk, 255,255,255),0.07)); border-radius: 20px; padding: 12px 14px 10px; }
       .slab .ftiles > .w + .w { border-left: 0.5px solid rgba(var(--hv-pk, 255,255,255),0.14); padding-left: 14px; }
@@ -9581,14 +9582,16 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
   };
   const RM_CSS = `
     /* The remote and apps buttons are drawn in the controls' own dimmed color, and a press fills a circle behind them. No hover, no tooltip. */
-    .tp button.rmb, .tp button.apb { position: relative; color: rgba(var(--hv-pk, 255,255,255),0.4); }
-    .tp button.rmb svg.rmg { height: 22px; width: auto; position: relative; }
-    .tp button.apb svg { height: 20px; width: auto; position: relative; }
-    .tp button.rmb::before, .tp button.apb::before { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: rgba(var(--hv-pk, 255,255,255),0.14); opacity: 0; transition: opacity .3s ease; }
-    .tp button.rmb:active::before, .tp button.apb:active::before { opacity: 1; transition: none; }
-    .tp button.apb:disabled, .tp button.apb:disabled:hover { opacity: .45; cursor: default; }
-    .tp button.apb:disabled::before { display: none; }
-    @media (hover: hover) { .tp button.rmb:hover, .tp button.apb:hover { opacity: 1; } }
+    .trow { display: flex; align-items: center; gap: 12px; min-width: 0; } .trow > .trk { flex: 1; } .trow > button { flex: none; margin-right: -10px; }
+    .tp.side { height: 52px; }
+    :is(.tp, .trow) button.rmb, :is(.tp, .trow) button.apb { position: relative; color: rgba(var(--hv-pk, 255,255,255),0.4); }
+    :is(.tp, .trow) button.rmb svg.rmg { height: 22px; width: auto; position: relative; }
+    :is(.tp, .trow) button.apb svg { height: 20px; width: auto; position: relative; }
+    :is(.tp, .trow) button.rmb::before, :is(.tp, .trow) button.apb::before { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: rgba(var(--hv-pk, 255,255,255),0.14); opacity: 0; transition: opacity .3s ease; }
+    :is(.tp, .trow) button.rmb:active::before, :is(.tp, .trow) button.apb:active::before { opacity: 1; transition: none; }
+    :is(.tp, .trow) button.apb:disabled, :is(.tp, .trow) button.apb:disabled:hover { opacity: .45; cursor: default; }
+    :is(.tp, .trow) button.apb:disabled::before { display: none; }
+    @media (hover: hover) { :is(.tp, .trow) button.rmb:hover, :is(.tp, .trow) button.apb:hover { opacity: 1; } }
     .tp .rsp { width: 52px; height: 52px; flex: none; }
     /* Speaker sheet: each speaker a capsule filled to its volume, ticked when it plays with this one. */
     .spk { position: absolute; z-index: 5; left: 14px; right: 14px; border-radius: 24px; padding: 8px; display: grid; gap: 6px; box-sizing: border-box;
@@ -9899,8 +9902,8 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     .bar.live { touch-action: none; cursor: pointer; }
     .bar > i { position: absolute; left: 0; top: 0; bottom: 0; background: rgba(var(--hv-pk, 255,255,255),0.9); border-radius: inherit; }
     .tp { display: flex; justify-content: space-between; align-items: center; padding: 0 10px; }
-    .tp button { border: 0; background: none; color: var(--hv-pi, #fff); padding: 4px; cursor: pointer; display: grid; place-items: center; -webkit-tap-highlight-color: transparent; transition: opacity .2s ease; }
-    .tp button { width: 52px; height: 52px; }
+    :is(.tp, .trow) button { border: 0; background: none; color: var(--hv-pi, #fff); padding: 4px; cursor: pointer; display: grid; place-items: center; -webkit-tap-highlight-color: transparent; transition: opacity .2s ease; }
+    :is(.tp, .trow) button { width: 52px; height: 52px; }
     .tp button svg { display: block; width: auto; height: 20px; }
     .tp button.pp svg { height: 30px; }
     .tp button svg.g10 { height: 32px; width: 32px; }
@@ -9983,7 +9986,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     // The tile grows into the player card on every screen, not only on a phone.
     hemmaHero() {
       const pop = window.hemmaPopup && window.hemmaPopup.element, art = this.shadowRoot && this.shadowRoot.querySelector('.art.cover');
-      if (pop && pop.hasAttribute('stage') && art && art.getBoundingClientRect().width) return { el: art, icon: art, clone: () => { const c = cloneShown(art).el; c.style.boxShadow = getComputedStyle(art).boxShadow; return c; } };
+      if (pop && pop.hasAttribute('stage') && art && !art.classList.contains('ph') && art.getBoundingClientRect().width) return { el: art, icon: art, clone: () => { const c = cloneShown(art).el; c.style.boxShadow = getComputedStyle(art).boxShadow; return c; } };
       const el = this.shadowRoot && this.shadowRoot.querySelector('.slab:not(.bare)'); return el && el.getBoundingClientRect().width ? { el, card: true } : null;
     }
     connectedCallback() { clearInterval(this._tick); this._tick = setInterval(() => this._progress(), 1000); }
@@ -10160,7 +10163,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
           : rm && atv && f(MF.SOURCE) ? `<button type="button" class="apb" data-notip disabled>${RM_I.apps}</button>` : '';
       const l = L || (R ? '<span class="rsp"></span>' : ''), r = R || (L ? '<span class="rsp"></span>' : '');
       // Playback a player can't take from Home Assistant isn't offered: only the remote, apps or speakers stay.
-      if (!(f(MF.PAUSE) || f(MF.PLAY) || f(MF.PREV) || f(MF.NEXT) || f(MF.SEEK))) return L || R ? `<div class="tp">${l}<span class="rsp"></span>${r}</div>` : '';
+      if (!(f(MF.PAUSE) || f(MF.PLAY) || f(MF.PREV) || f(MF.NEXT) || f(MF.SEEK))) return L || R ? `<div class="tp side">${l}<span class="rsp"></span>${r}</div>` : '';
       if (this._video()) {
         return `<div class="tp">${l}<button type="button" class="back10" aria-label="${esc(T('media.back_10', 'Back 10 seconds'))}">${MD_I.b10}</button>`
           + `<button type="button" class="pp"></button><button type="button" class="fwd10" aria-label="${esc(T('media.forward_10', 'Forward 10 seconds'))}">${MD_I.f10}</button>${r}</div>`;
@@ -10213,6 +10216,8 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
         + (!this._config.full && hero && mode !== 'activity' && window.hemmaMediaFull ? `<button type="button" class="corner open fexp" data-notip aria-label="${esc(T('media.full_screen', 'Full screen'))}"><i style="--i:url(&quot;${MF_EXPAND}&quot;)"></i></button>` : '')
         + `<button type="button" class="corner gear" aria-label="${esc(T('lights.settings', 'Settings'))}"><i style="--i:url(&quot;${GEAR_SOLID}&quot;)"></i></button>`
         + (rm ? this._remotePage() : '') + `</div>`;
+      const side = !this._config.full && root.querySelector('.slab > .tp.side'), strk = side && root.querySelector('.slab > .trk:not(.quiet)');
+      if (strk) { const row = document.createElement('div'); row.className = 'trow'; strk.replaceWith(row); row.append(strk, ...side.querySelectorAll('button')); side.textContent = ''; }
       if (this._config.full) {
         const slab = root.querySelector('.slab'), col = document.createElement('div');
         col.className = 'fcol';
@@ -11021,7 +11026,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
         if (!img.naturalWidth || (!from && fz._src === key)) return;
         fz._src = key;
         let css;
-        try { css = frostBake((x, X, Y, w, h) => x.drawImage(from || img, X, Y, w, h), img.naturalWidth / img.naturalHeight, (parseFloat(getComputedStyle(img).borderTopLeftRadius) || 18) / Math.max(1, img.clientWidth || 500), fz.firstChild); } catch (_) {
+        try { css = frostBake((x, X, Y, w, h) => x.drawImage(from || img, X, Y, w, h), img.naturalWidth / img.naturalHeight, (parseFloat(getComputedStyle(img).borderTopLeftRadius) || 18) / Math.max(1, img.clientWidth || 500), fz.firstChild, { res: window._hemmaPerf && window._hemmaPerf.on() ? 320 : Math.min(1600, Math.max(320, (img.clientWidth || 0) * (window.devicePixelRatio || 1))) }); } catch (_) {
           fz.hidden = true; fz.firstChild.width = 0; art.classList.add('nofz');
           const alt = !from && local(img.getAttribute('src'));
           if (alt) { const im2 = new Image(); im2.onload = () => { if (fz._src === key) paint(im2); }; im2.src = alt; }
@@ -11040,43 +11045,42 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       art.innerHTML = this._config.kind === 'activity' ? `<i style="--i:url(&quot;${MD_GAME}&quot;)"></i>` : this._tv() ? `<i style="--i:url('${escU(iconUrl('tv'))}')"></i>` : `<i style="--i:url(&quot;${MD_NOTE}&quot;)"></i>`;
     }
   }
-  const frostBake = (draw, ar, rr, dst) => {
-    const aw = 320, ah = Math.round(aw / ar), p = 16, y0 = Math.round(ah * 0.55);
-    const W = aw + 2 * p, H = ah + 2 * p, N = W * H, sc = document.createElement('canvas'), sx = sc.getContext('2d');
-    sc.width = W; sc.height = H;
+  const frostBake = (draw, ar, rr, dst, opt) => {
+    const aw = Math.round((opt && opt.res) || 320), fade = (opt && opt.fade) || 0.25, ah = Math.round(aw / ar), p = Math.round(16 * aw / 320), y0 = Math.round(ah * 0.55);
+    const W = aw + 2 * p, H = ah + 2 * p, top = p + y0, OH = H - top, mk = (a, b) => { const k = document.createElement('canvas'); k.width = Math.max(1, Math.round(a)); k.height = Math.max(1, Math.round(b)); return k; };
+    const ss = (t) => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); }, run = Math.max(1, ah - y0);
+    const lin = (g, f) => { for (let i = 0; i <= 12; i++) { const y = i / 12; g.addColorStop(y, f(Math.min(1, y * OH / run))); } return g; };
+    const sc = mk(W, H), sx = sc.getContext('2d');
     if (rr != null) { sx.beginPath(); sx.roundRect(p, p, aw, ah, aw * rr); sx.clip(); }
     draw(sx, p, p, aw, ah);
     if (rr == null) { sx.drawImage(sc, p, p, 1, ah, 0, p, p, ah); sx.drawImage(sc, p + aw - 1, p, 1, ah, p + aw, p, p, ah); sx.drawImage(sc, 0, p, W, 1, 0, 0, W, p); sx.drawImage(sc, 0, p + ah - 1, W, 1, 0, p + ah, W, p); }
-    const px = sx.getImageData(0, 0, W, H).data;
-    const base = new Float32Array(N * 4);
-    for (let i = 0; i < N * 4; i += 4) { const al = px[i + 3] / 255; base[i] = px[i] * al; base[i + 1] = px[i + 1] * al; base[i + 2] = px[i + 2] * al; base[i + 3] = px[i + 3]; }
-    const blur = (r) => {
-      const a = Float32Array.from(base), b = new Float32Array(base.length), n = 2 * r + 1;
-      const pass = (s0, t, lines, len, step, lstep) => {
-        for (let l = 0; l < lines; l++) for (let k = 0; k < 4; k++) {
-          const o = l * lstep + k, at = (i) => (i < 0 || i >= len ? 0 : s0[o + i * step]);
-          let sum = 0; for (let i = -r; i <= r; i++) sum += at(i);
-          for (let i = 0; i < len; i++) { t[o + i * step] = sum / n; sum += at(i + r + 1) - at(i - r); }
-        }
-      };
-      for (let k = 0; k < 3; k++) { pass(a, b, H, W, 4, W * 4); pass(b, a, W, H, W * 4, 4); }
-      return a;
-    };
-    const L = [base, ...[1, 2, 3, 4].map(blur)], top = p + y0, OH = H - top, c = dst, cx = c.getContext('2d');
+    const c = dst, cx = c.getContext('2d');
     c.width = W; c.height = OH;
-    const out = cx.createImageData(W, OH), o = out.data;
-    for (let j = 0; j < OH; j++) {
-      const t = Math.min(1, j / (ah - y0)), f = t * (L.length - 1), k = Math.min(L.length - 2, Math.floor(f)), fr = f - k;
-      const e = Math.min(1, t / 0.25), ramp = e * e * (3 - 2 * e), g = Math.max(0, Math.min(1, (t - 0.1) / 0.7)), v = 0.55 * g * g * (3 - 2 * g), A0 = L[k], A1 = L[k + 1];
-      for (let x = 0; x < W; x++) {
-        const i = ((top + j) * W + x) * 4, q = (j * W + x) * 4;
-        const al = A0[i + 3] + (A1[i + 3] - A0[i + 3]) * fr;
-        if (al < 0.5) { o[q + 3] = 0; continue; }
-        for (let ch = 0; ch < 3; ch++) { const cv = A0[i + ch] + (A1[i + ch] - A0[i + ch]) * fr; o[q + ch] = (cv * (1 - v) + al * v * (ch === 2 ? 0.79 : 0.77)) * 255 / al; }
-        o[q + 3] = al * ramp;
-      }
-    }
-    cx.putImageData(out, 0, 0);
+    cx.clearRect(0, 0, W, OH);
+    cx.imageSmoothingQuality = 'high';
+    cx.drawImage(sc, 0, top, W, OH, 0, 0, W, OH);
+    [140, 92, 66, 52].forEach((lw, i) => {
+      const sw = lw * W / aw, sm = mk(sw, sw * H / W), smx = sm.getContext('2d');
+      smx.imageSmoothingQuality = 'high';
+      smx.drawImage(window.hemmaShrink ? window.hemmaShrink(sc, sm.width, sm.height) : sc, 0, 0, sm.width, sm.height);
+      const lc = mk(W, OH), lx = lc.getContext('2d');
+      lx.imageSmoothingQuality = 'high';
+      let g = sm;
+      while (g.width * 2 < W) { const n = mk(g.width * 2, g.height * 2), nx = n.getContext('2d'); nx.imageSmoothingQuality = 'high'; nx.drawImage(g, 0, 0, n.width, n.height); g = n; }
+      lx.drawImage(g, 0, top * g.height / H, g.width, OH * g.height / H, 0, 0, W, OH);
+      lx.globalCompositeOperation = 'destination-in';
+      lx.fillStyle = lin(lx.createLinearGradient(0, 0, 0, OH), (t) => `rgba(0,0,0,${Math.max(0, Math.min(1, t * 4 - i)).toFixed(3)})`);
+      lx.fillRect(0, 0, W, OH);
+      cx.globalCompositeOperation = 'source-over';
+      cx.drawImage(lc, 0, 0);
+    });
+    cx.globalCompositeOperation = 'source-atop';
+    cx.fillStyle = lin(cx.createLinearGradient(0, 0, 0, OH), (t) => `rgba(196,196,201,${(0.55 * ss((t - 0.1) / 0.7)).toFixed(3)})`);
+    cx.fillRect(0, 0, W, OH);
+    cx.globalCompositeOperation = 'destination-in';
+    cx.fillStyle = lin(cx.createLinearGradient(0, 0, 0, OH), (t) => `rgba(0,0,0,${ss(t / fade).toFixed(3)})`);
+    cx.fillRect(0, 0, W, OH);
+    cx.globalCompositeOperation = 'source-over';
     return `left:${-p / aw * 100}%;right:${-p / aw * 100}%;top:${y0 / ah * 100}%;bottom:${-p / ah * 100}%;`;
   };
   window.hemmaFrostBake = frostBake;
@@ -11479,7 +11483,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     },
     _land(layer, panel, target, reduce, E) {
       const dest = panel && panel.shadowRoot && (panel.shadowRoot.querySelector('.slab > .art img') || panel.shadowRoot.querySelector('.slab > .art'));
-      const tile = target && target.classList && target.classList.contains('art') && target.parentNode && target.parentNode.classList && target.parentNode.classList.contains('np') ? target.parentNode : null;
+      const tile = target && target.classList && target.classList.contains('art') && target.parentNode && target.parentNode.classList && target.parentNode.classList.contains('np') && target.parentNode.closest('.fnp.fsec') && getComputedStyle(target).position === 'absolute' ? target.parentNode : null;
       let done = () => { layer.remove(); if (FULL.hid) { FULL.hid.style.visibility = ''; FULL.hid = null; } if (target) target.style.visibility = ''; if (tile) { tile.style.visibility = ''; tile.querySelectorAll(':scope > .meta, :scope > .ctl').forEach((n) => n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' })); } };
       const back = (tile || target) ? (tile || target).getBoundingClientRect() : null;
       if (reduce || !dest || !back || !back.width) {
@@ -11507,6 +11511,14 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
           try { c.getContext('2d').drawImage(tc, 0, 0); } catch (_) {}
           c.style.cssText = 'display:block;width:100%;height:100%;';
           f.appendChild(c); w.appendChild(f); lay.push(f);
+        }
+        const tfc = tile.querySelector(':scope > canvas.face');
+        if (tfc && tfc.width) {
+          const c2 = document.createElement('canvas');
+          c2.width = tfc.width; c2.height = tfc.height;
+          try { c2.getContext('2d').drawImage(tfc, 0, 0); } catch (_) {}
+          c2.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;opacity:0;';
+          w.appendChild(c2); lay.push(c2);
         }
         const tb = getComputedStyle(tile, '::after').backgroundImage;
         if (tb && tb !== 'none') { const t2 = document.createElement('div'); t2.style.cssText = 'position:absolute;inset:0;opacity:0;'; t2.style.backgroundImage = tb; w.appendChild(t2); lay.push(t2); }
@@ -11589,7 +11601,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     connectedCallback() { if (window.hemmaIconCardSeen) window.hemmaIconCardSeen(this); }
     hemmaHero() {
       const r = this.shadowRoot, ctl = r.querySelector('.ctl'), one = r.querySelector('.run, .orb');
-      if (ctl) return { el: ctl, icon: ctl.querySelector(':scope > .glyph, .knob i'), fill: ctl.querySelector('.fill, .knob') };
+      if (ctl) return { el: ctl, icon: ctl.querySelector('.fill > .gin, :scope > .glyph, .knob i'), fill: ctl.querySelector('.fill, .knob') };
       return one ? { el: one, icon: one.querySelector('i, ha-icon') } : null;
     }
     _st(id) { return this._hass.states[id || this._config.entity]; }
@@ -11841,24 +11853,32 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
         .ccbox > * { display: block; }
         .ccmiss { margin: 60px auto 0; max-width: 320px; text-align: center; color: rgba(235,235,245,0.72); font-size: 15px; line-height: 1.5; }
         .ccmiss b { display: block; color: var(--hv-pi, #fff); font-size: 17px; margin-bottom: 6px; }
+        .ccmiss .ccname { white-space: nowrap; }
         .ccmiss code { background: rgba(255,255,255,0.1); padding: 2px 6px; border-radius: 6px; font-size: 13px; }
       </style><div class="wrap ccw"><div class="hd"><b></b><span></span></div><div class="ccbox"></div>${c.card_entity ? `<button type="button" class="corner gear" aria-label="${esc(T('lights.settings', 'Settings'))}"><i style="--i:url(&quot;${GEAR_SOLID}&quot;)"></i></button>` : ''}</div>`;
       this.shadowRoot.querySelector('.hd b').textContent = c.name || '';
       const gear = this.shadowRoot.querySelector('.gear');
       if (gear) gear.onclick = () => moreInfo(this, c.card_entity);
       const box = this.shadowRoot.querySelector('.ccbox');
-      const miss = () => { box.innerHTML = `<div class="ccmiss"><b>${esc(T('native.card_not_installed', "This card isn't installed"))}</b>${esc(T('native.card_missing_hint', 'Hemma couldn’t find {card}. Install it through HACS, then reload the page.', { card: typ }))}</div>`; };
+      const miss = () => { box.innerHTML = `<div class="ccmiss"><b>${esc(T('native.card_not_installed', "This card isn't installed"))}</b>${esc(T('native.card_missing_hint', 'Hemma couldn’t find {card}. Install it through HACS, then reload the page.', { card: '\u0001' })).replace('\u0001', `<span class="ccname">${esc(typ)}</span>`)}</div>`; };
       if (c.missing) miss();
       else (async () => {
         if (window.hemmaLovelaceLoad) await window.hemmaLovelaceLoad();
+        try { if (this._hass.loadFragmentTranslation) await this._hass.loadFragmentTranslation('lovelace'); } catch (e) {}
         for (let i = 0; i < 100 && !window.loadCardHelpers; i++) await new Promise((r) => setTimeout(r, 50));
         try {
           const helpers = window.loadCardHelpers ? await window.loadCardHelpers() : null;
           if (!helpers) throw new Error('no helpers');
-          const el = helpers.createCardElement(c.card);
-          el.hass = this._hass;
-          this._card = el;
-          box.appendChild(el);
+          const tag = typ.indexOf('custom:') === 0 ? typ.slice(7) : '';
+          if (tag && !customElements.get(tag)) await Promise.race([customElements.whenDefined(tag), new Promise((r) => setTimeout(r, 10000))]);
+          const make = () => {
+            const el = helpers.createCardElement(c.card);
+            el.hass = this._hass;
+            el.addEventListener('ll-rebuild', (ev) => { ev.stopPropagation(); if (el.isConnected) el.replaceWith(make()); }, { once: true });
+            this._card = el;
+            return el;
+          };
+          box.appendChild(make());
         } catch (e) { miss(); }
       })();
       this._paint();
@@ -12000,7 +12020,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
   const masks = new Map();
   const maskImg = (url) => {
     let m = masks.get(url);
-    if (!m) { m = new Image(); m.src = url; masks.set(url, m); m.decode().catch(() => {}); }
+    if (!m) { m = new Image(); m.src = url.startsWith('data:') ? url + '%3C%21--fly--%3E' : url; masks.set(url, m); m.decode().catch(() => {}); }
     return m.complete && m.naturalWidth ? m : null;
   };
   const fitIn = (iw, ih, w, h, fit) => {

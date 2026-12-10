@@ -40,7 +40,7 @@ hemma_server:
         img_cell:
           - opacity: "1 !important"
           - filter: none !important
-          - background: "var(--hemma-color-indigo, #5E5CE6) !important"
+          - background: "var(--hemma-popup-primary-color, #00c3d0) !important"
         entity_picture:
           - opacity: "1 !important"
           - filter: none !important

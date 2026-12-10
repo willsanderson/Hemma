@@ -1,5 +1,5 @@
 
-const PANEL_VERSION = "2.6.3";
+const PANEL_VERSION = "2.6.4";
 const SETUP_KEY = "hemma_panel_setup";
 const TEMPLATES_URL = "/api/hemma/templates";
 const TEMPLATES_URL_STATIC = "/hemma_panel/hemma-templates.json";
@@ -1730,6 +1730,7 @@ const SECTIONS = [
     fields: [
       { key: "cameras_list", label: "Show these cameras", type: "list", domains: ["camera"], always: true, ord: 1, empty: "All cameras", placeholder: "Add Camera" },
       { key: "cameras_doorbell_front", label: "Open camera when doorbell rings", type: "bool", boolDefault: true, always: true, ord: 2 },
+      { ...E("cameras_doorbell_sensor", "Doorbell sensor", ["binary_sensor", "event"]), always: true, ord: 2.5 },
       { ...T("cameras_refresh", "Preview refresh (seconds)"), always: true, ord: 3, placeholder: "10" },
       { ...MAP("cameras_preview_from", "Preview picture from", "cameras_list", ["camera"]), overAll: "camera", always: true, ord: 3.5 },
       { ...T("cameras_motion_minutes", "Motion dot (minutes)"), advanced: true, ord: 4, placeholder: "5" },
@@ -17199,7 +17200,8 @@ class HemmaPanel extends HTMLElement {
     const got = await (this._askCard || this._ask).call(this, {
       title: _sx("Custom card"),
       message: _sx("Paste the card's YAML. It shows as a tile, and a tap opens the card."),
-      value: "type: ",
+      value: "",
+      placeholder: "type: markdown\ncontent: Hello",
       multiline: true,
       wide: true,
       rows: 12,

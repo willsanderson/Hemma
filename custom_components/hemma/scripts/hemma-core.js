@@ -1110,15 +1110,15 @@ window.hemmaMenuGlass = {
   function scope() { try { var H = document.documentElement, was = H.classList.contains('hv-ha'); H.classList.toggle('hv-ha', !mine[seg()]); if (was !== H.classList.contains('hv-ha') && window._hemmaThemePing) setTimeout(function () { window._hemmaThemePing(0); }, 50); } catch (e) {} }
   try { window.addEventListener('location-changed', function () { setTimeout(scope, 0); }); window.addEventListener('popstate', scope); } catch (e) {}
   scope();
-  var TW = 'hemma_tile_width';
+  var TW_KEY = 'hemma_tile_width';
   try { var twc = document.createElement('style'); twc.id = 'hemma-tile-width'; twc.textContent = '@media (hover:hover) and (pointer:fine){html.hemma-tw-wide{--hemma-entity-col-width-desktop:calc(clamp(290px, calc(var(--hemma-u, 10px) * 29), 319px) * 1.15)!important;--hemma-entity-height-desktop:clamp(160px, calc(22svh + (var(--hemma-u, 10px) - 10px) * 42), min(calc(clamp(290px, calc(var(--hemma-u, 10px) * 29), 319px) / var(--hemma-entity-aspect-desktop, 1.487)), 24svh))!important;}html.hemma-tw-xwide{--hemma-entity-col-width-desktop:calc(clamp(290px, calc(var(--hemma-u, 10px) * 29), 319px) * 1.3)!important;--hemma-entity-height-desktop:clamp(160px, calc(22svh + (var(--hemma-u, 10px) - 10px) * 42), min(calc(clamp(290px, calc(var(--hemma-u, 10px) * 29), 319px) / var(--hemma-entity-aspect-desktop, 1.487)), 24svh))!important;}}'; document.head.appendChild(twc); } catch (e) {}
-  try { var tw0 = localStorage.getItem(TW); if (tw0) document.documentElement.classList.add('hemma-tw-' + tw0); } catch (e) {}
+  try { var tw0 = localStorage.getItem(TW_KEY); if (tw0) document.documentElement.classList.add('hemma-tw-' + tw0); } catch (e) {}
   window._hemmaTileWidth = function (v) {
     v = v === 'wide' || v === 'xwide' ? v : '';
     var hc = document.documentElement.classList;
     if (hc.contains('hemma-tw-wide') === (v === 'wide') && hc.contains('hemma-tw-xwide') === (v === 'xwide')) return;
     hc.toggle('hemma-tw-wide', v === 'wide'); hc.toggle('hemma-tw-xwide', v === 'xwide');
-    try { if (v) localStorage.setItem(TW, v); else localStorage.removeItem(TW); } catch (e) {}
+    try { if (v) localStorage.setItem(TW_KEY, v); else localStorage.removeItem(TW_KEY); } catch (e) {}
     var nav = document.querySelector('hemma-nav-bar');
     if (nav && nav._sortSoon) { nav._sortSig = null; nav._sortSoon(true); }
   };

@@ -922,6 +922,7 @@
 	"studio.door_sensor": "Dörrsensor",
 	"studio.door_window_sensors": "Dörr- och fönstersensorer",
 	"studio.doorbell": "Dörrklocka",
+	"studio.doorbell_sensor": "Sensor för dörrklockan",
 	"studio.doors": "Dörrar",
 	"studio.download_speed": "Nedladdningshastighet",
 	"studio.drag_reorder": "Dra för att ändra ordning",
