@@ -4,6 +4,7 @@
 
 ### New
 
+- **Phone landscape follows Apple Home:** a small centered title sits level with the ••• pill, which no longer touches the top of the screen. Content is inset from the screen's curves like Apple's, the header veil is taller when you scroll, and the tab bar is compact with each icon beside its label. The weather is hidden in landscape.
 - **Simplified Chinese** ([#112](https://github.com/willsanderson/Hemma/pull/112)): the dashboard, Studio and the integration's setup are now available in Simplified Chinese, following Home Assistant's own terms. The room badges, time-ago text, tile picker and Studio previews are translated in every language too. Thanks @fgprodigal, Hemma's first Chinese contributor.
 
 ### Fixes

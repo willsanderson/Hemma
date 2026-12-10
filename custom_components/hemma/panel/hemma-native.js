@@ -377,11 +377,19 @@ const CSS = `
   .sblr { position: absolute; inset: 0; z-index: 1; pointer-events: none; -webkit-backdrop-filter: var(--hv-ov-bf, blur(40px)); backdrop-filter: var(--hv-ov-bf, blur(40px)); background: var(--hv-ov-bg, rgba(0,0,0,.22)); }
   .mnav { display: none; }
   .ntop { display: none; }
-  :host(.phl) .main, :host(.phl) .main.main { padding-left: max(16px, var(--sal, env(safe-area-inset-left, 0px))); padding-right: max(16px, var(--sar, env(safe-area-inset-right, 0px))); }
+  :host(.ph.phl) { --sat: 22px; --phx: calc(var(--sal, env(safe-area-inset-left, 0px)) + 16px); --phxr: calc(var(--sar, env(safe-area-inset-right, 0px)) + 16px); }
+  :host(.phl) .main, :host(.phl) .main.main { padding-left: var(--phx); padding-right: var(--phxr); }
+  :host(.ph.phl) .main.main { padding-top: 69px; }
   :host(.ph.phl) .main .grid.grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  :host(.ph.phl) .hdr .pill.pill { right: max(16px, var(--sar, env(safe-area-inset-right, 0px))); }
-  :host(.ph.phl) .hdr .back.back, :host(.ph.phl) .hdr .mini.mini, :host(.ph.phl) .hdr .edplus.edplus { left: max(16px, var(--sal, env(safe-area-inset-left, 0px))); }
-  :host(.ph.tbar.phl) .mnav { left: 50%; right: auto; width: min(400px, calc(100% - 32px)); transform: translateX(-50%); }
+  :host(.ph.phl) .top.top { display: none; }
+  :host(.ph.phl) .hdr { height: calc(var(--sat, env(safe-area-inset-top, 0px)) + 56px); }
+  :host(.ph.phl) .hdr .pill.pill { right: calc(var(--sar, env(safe-area-inset-right, 0px)) * .6); }
+  :host(.ph.phl) .hdr .back.back, :host(.ph.phl) .hdr .edplus.edplus { left: calc(var(--sal, env(safe-area-inset-left, 0px)) * .6); }
+  :host(.ph.phl) .hdr .mini.mini { display: block; left: 0; right: 0; padding: 0 140px; box-sizing: border-box; text-align: center; font-size: 19px; font-weight: 600; letter-spacing: -.3px; opacity: 1 !important; transform: none !important; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  :host(.ph.phl) .main > .sveil i { height: calc(var(--svb) + 24px); }
+  :host(.ph.tbar.phl) .mnav { left: 50%; right: auto; width: 307px; height: 44px; padding: 3px; border-radius: 22px; bottom: 20px; transform: translateX(-50%); }
+  :host(.ph.tbar.phl) .mnav button { flex-direction: row; gap: 7px; font-size: 13px; font-weight: 600; letter-spacing: -.1px; border-radius: 19px; }
+  :host(.ph.tbar.phl) .mnav button i { width: 20px; height: 18px; }
   :host(.ph.tbar) .mnav { display: flex; position: fixed; left: 50px; right: 50px; bottom: max(21px, calc(var(--sab, env(safe-area-inset-bottom, 0px)) - 13px)); height: 62px; z-index: 9; border-radius: 31px; align-items: stretch; padding: 4px; box-sizing: border-box; isolation: isolate; color: #fff; }
   :host(.ph.tbar:not(.glass)) .mnav { background: color-mix(in oklab, var(--hvbg) 45%, rgb(14 14 16)); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 4px 14px rgba(0,0,0,.12), inset 0 0 0 .5px rgba(255,255,255,.1); color: #fff; }
 
@@ -1067,10 +1075,10 @@ const CSS = `
     :host(.ph) .np { width: 100%; max-width: 398px; border-radius: 26px; }
     :host(.ph) .np .meta { padding-top: 8.5px; }
     :host(.ph) .scs { margin: 0 -16px; padding: 0 16px; }
-    :host(.ph.phl) .scs.scs, :host(.ph.phl) .chips.chips, :host(.ph.phl) .bds.bds, :host(.ph.phl) .main > .sveil.sveil { margin-left: calc(-1 * max(16px, var(--sal, env(safe-area-inset-left, 0px)))); margin-right: calc(-1 * max(16px, var(--sar, env(safe-area-inset-right, 0px)))); }
-    :host(.ph.phl) .scs.scs { padding-left: max(16px, var(--sal, env(safe-area-inset-left, 0px))); padding-right: max(16px, var(--sar, env(safe-area-inset-right, 0px))); scroll-padding: 0 max(16px, var(--sar, env(safe-area-inset-right, 0px))) 0 max(16px, var(--sal, env(safe-area-inset-left, 0px))); }
-    :host(.ph.phl) .chips.chips { padding-left: calc(max(16px, var(--sal, env(safe-area-inset-left, 0px))) - 3px); padding-right: max(16px, var(--sar, env(safe-area-inset-right, 0px))); scroll-padding: 0 max(16px, var(--sar, env(safe-area-inset-right, 0px))) 0 calc(max(16px, var(--sal, env(safe-area-inset-left, 0px))) - 3px); }
-    :host(.ph.phl) .bds.bds { padding-left: calc(max(16px, var(--sal, env(safe-area-inset-left, 0px))) + 7px); padding-right: max(16px, var(--sar, env(safe-area-inset-right, 0px))); }
+    :host(.ph.phl) .scs.scs, :host(.ph.phl) .chips.chips, :host(.ph.phl) .bds.bds, :host(.ph.phl) .main > .sveil.sveil { margin-left: calc(-1 * var(--phx)); margin-right: calc(-1 * var(--phxr)); }
+    :host(.ph.phl) .scs.scs { padding-left: var(--phx); padding-right: var(--phxr); scroll-padding: 0 var(--phxr) 0 var(--phx); }
+    :host(.ph.phl) .chips.chips { padding-left: calc(var(--phx) - 3px); padding-right: var(--phxr); scroll-padding: 0 var(--phxr) 0 calc(var(--phx) - 3px); }
+    :host(.ph.phl) .bds.bds { padding-left: calc(var(--phx) + 7px); padding-right: var(--phxr); }
     :host(.ph) .sc { width: min(41vw, 176px); border-radius: 26px; background: var(--hv-off, rgba(255,255,255,.09)); }
     :host(.ph) .sc.on { background: rgba(255,255,255,0.94); }
     :host(.ph) .scg { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px 10.5px; margin-top: 18px; }
