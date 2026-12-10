@@ -1116,6 +1116,10 @@ const CSS = `
   :host(.glass.night) .mnu.hold .msep { background: rgba(255,255,255,.16); }
   :host(.glass.night) .mnu.hold button:hover, :host(.glass.night) .mnu.hold button:focus-visible { background: rgba(255,255,255,.14); }
   :host(.glass.night) .mnu.hold button.pr { background: rgba(255,255,255,.1); }
+  :host(.glass.night) .mnu.mnavm { background: rgba(28,28,30,.66); -webkit-backdrop-filter: blur(30px) saturate(1.8); backdrop-filter: blur(30px) saturate(1.8); color: #fff; box-shadow: 0 18px 50px rgba(0,0,0,.3), inset 0 0 0 .5px rgba(255,255,255,.14); }
+  :host(.glass.night) .mnu.mnavm button { color: #fff; }
+  :host(.glass.night) .mnu.mnavm button:hover, :host(.glass.night) .mnu.mnavm button:focus-visible { background: rgba(255,255,255,.14); }
+  :host(.glass.night) .mnu.mnavm .msep { background: rgba(255,255,255,.16); }
   .t.hlift, .chip.hlift { position: fixed; z-index: 70; margin: 0; box-sizing: border-box; pointer-events: none; box-shadow: 0 14px 34px rgba(0,0,0,.3); }
   .nbub { position: absolute; left: 0; z-index: 0; pointer-events: none; }
   .nbub .bw { position: absolute; inset: 0; transform-origin: 50% 50%; will-change: transform; }
@@ -7249,6 +7253,15 @@ class HemmaNativePanel extends HTMLElement {
     items.center = true;
     items.up = true;
     this._macMenu(btn, items);
+    const h = this._host.classList, ic = h.contains("glass") && !h.contains("night") && this._root.querySelector(".mnu.mnavm button.cur .mi i");
+    const rgb = ic && (getComputedStyle(ic).backgroundColor.match(/[\d.]+/g) || []).slice(0, 3).map(Number);
+    if (rgb && rgb.length === 3) {
+      const lum = (c) => c.map((v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
+      const menu = lum([244, 242, 238]);
+      let k = 1;
+      while (k > 0.3 && (menu + 0.05) / (lum(rgb.map((v) => v * k)) + 0.05) < 3) k -= 0.05;
+      if (k < 1) ic.style.setProperty("background", `rgb(${rgb.map((v) => Math.round(v * k)).join(",")})`, "important");
+    }
   }
 
   _chipMenu(chip, H) {

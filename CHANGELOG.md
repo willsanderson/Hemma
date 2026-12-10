@@ -8,6 +8,7 @@
 
 ### Fixes
 
+- **The phone's Rooms and Devices menus** turn dark in dark mode, matching the press-and-hold tile menu, and in light mode a pale accent color on the current room's icon is deepened just enough to stay readable.
 - **Only the fan icon spins:** air purifiers and other fan devices with their own icon no longer spin on the Home page, the classic dashboard or in Studio's preview.
 - **The Standby Digital clock** fits its digits once it's on screen, so they no longer run under the Dynamic Island in landscape.
 
