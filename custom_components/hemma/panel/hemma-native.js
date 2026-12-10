@@ -1018,10 +1018,19 @@ const CSS = `
     :host(.ph) .main > .sveil i { position: absolute; left: 0; right: 0; top: 0; height: calc(var(--svb) + 12px); opacity: 0; transition: opacity .22s ease-in-out; -webkit-backdrop-filter: blur(22px) saturate(1.2) brightness(.97); backdrop-filter: blur(22px) saturate(1.2) brightness(.97); }
     :host(.mini.ph) .main > .sveil i { height: calc(var(--svb) + 44px); -webkit-backdrop-filter: none; backdrop-filter: none; background: linear-gradient(var(--hvbg) calc(var(--svb) + 6px), transparent); }
     :host(.ph) .main > .sveil.on i { opacity: 1; }
-    :host(.glass.ph) .hdr .veil.veil, :host(.glass.ph) .main > .sveil i:not(.vb) { background: color-mix(in oklab, color-mix(in oklab, var(--hvbg) 72%, rgb(20 20 22)) 52%, transparent); -webkit-backdrop-filter: none; backdrop-filter: none; }
+    :host(.glass.ph) .hdr .veil.veil, :host(.glass.ph) .main > .sveil i:not(.vb) { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
     :host(.glass.ph:not(.bdc)) .hdr .vb { display: block; position: absolute; left: 0; right: 0; top: 0; bottom: 0; pointer-events: none; opacity: 0; transition: opacity .22s ease-in-out; -webkit-backdrop-filter: var(--vb); backdrop-filter: var(--vb); -webkit-mask-image: var(--vm); mask-image: var(--vm); }
     :host(.glass.ph) .col.scrolled .hdr .vb { opacity: 1; }
-    :host(.glass.ph) .vb.v1 { --vb: blur(4px) saturate(1.5) !important; --vm: linear-gradient(to bottom, #000 100%, transparent 100%) !important; } :host(.glass.ph) .vb.v2 { --vb: blur(5px) !important; --vm: linear-gradient(to bottom, #000 70%, transparent 100%) !important; } :host(.glass.ph) .vb.v3 { --vb: blur(7px) !important; --vm: linear-gradient(to bottom, #000 35%, transparent 90%) !important; } :host(.glass.ph) .vb.v4 { display: none !important; } :host(.glass.ph) .vb.v5 { display: none !important; } :host(.glass.ph) .vb.v6 { display: none !important; }
+    .vwp { display: none; }
+    :host(.ph) .hdr { --vh: calc(var(--sat, env(safe-area-inset-top, 0px)) + 52px); }
+    :host(.ph) .main > .sveil { --vh: calc(var(--svb) + 12px); }
+    :host(.glass.ph) .vwp.bdl { display: block; position: fixed; inset: 0; z-index: auto; pointer-events: none; opacity: 0; transition: opacity .22s ease-in-out; -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,.9) 0, rgba(0,0,0,.62) calc(var(--vh) * .6), rgba(0,0,0,.4) var(--vh), transparent var(--vh)); mask-image: linear-gradient(to bottom, rgba(0,0,0,.9) 0, rgba(0,0,0,.62) calc(var(--vh) * .6), rgba(0,0,0,.4) var(--vh), transparent var(--vh)); }
+    :host(.glass.ph) .col.scrolled .hdr .vwp, :host(.glass.ph) .main > .sveil.on .vwp { opacity: 1; }
+    :host(.glass.ph) .hdr .veil.veil { border-bottom: 0; }
+    :host(.glass.ph) .vb.v1 { box-shadow: inset 0 -.5px 0 rgba(255,255,255,.2); }
+    :host(.ph.phl) .hdr { --vh: calc(var(--sat, env(safe-area-inset-top, 0px)) + 56px); }
+    :host(.ph.phl) .main > .sveil { --vh: calc(var(--svb) + 24px); }
+    :host(.glass.ph) .vb.v1 { --vb: blur(2px) !important; --vm: linear-gradient(to bottom, #000 100%, transparent 100%) !important; } :host(.glass.ph) .vb.v2 { --vb: blur(5px) !important; --vm: linear-gradient(to bottom, #000 30%, transparent 70%) !important; } :host(.glass.ph) .vb.v3 { --vb: blur(12px) !important; --vm: linear-gradient(to bottom, #000 0%, transparent 45%) !important; } :host(.glass.ph) .vb.v4 { --vb: blur(20px) !important; --vm: linear-gradient(to bottom, #000 0%, transparent 25%) !important; } :host(.glass.ph) .vb.v5 { display: none !important; } :host(.glass.ph) .vb.v6 { display: none !important; }
     :host(.ph) .main > .sveil i.vb { -webkit-backdrop-filter: var(--vb); backdrop-filter: var(--vb); -webkit-mask-image: var(--vm); mask-image: var(--vm); }
     :host(.ph:not(.glass)) .main > .sveil i.vb { display: none; }
     :host(.ph) .main > .chips.pin { position: sticky; z-index: 3; }
@@ -2169,7 +2178,7 @@ class HemmaNativePanel extends HTMLElement {
       if (has("wx")) { const id = this._wxId(); if (id) this._moreInfo(id); }
     });
     this._root.addEventListener("click", (e) => { const t = e.composedPath().find((n) => n.classList && (n.classList.contains("t") || n.classList.contains("np"))); if (t) { this._tapEl = t; this._tapAt = Date.now(); } }, true);
-    this._root.innerHTML = `<style>${CSS}</style><div class="bdl"></div><div class="ntop"></div><div class="page"><nav class="side"></nav><div class="col"><main class="main"></main><div class="hdr"><div class="veil"></div>${VBL}<div class="mini"></div><div class="nav"></div></div></div><div class="tbar"><div class="status"></div><div class="batt"></div></div></div>`;
+    this._root.innerHTML = `<style>${CSS}</style><div class="bdl"></div><div class="ntop"></div><div class="page"><nav class="side"></nav><div class="col"><main class="main"></main><div class="hdr"><div class="bdl vwp"></div><div class="veil"></div>${VBL}<div class="mini"></div><div class="nav"></div></div></div><div class="tbar"><div class="status"></div><div class="batt"></div></div></div>`;
     if (!customElements.get("hemma-icon") && !window.hemmaIconUrl) {
       try {
         let res = [];
@@ -6442,7 +6451,7 @@ class HemmaNativePanel extends HTMLElement {
     if (!h1 || !mini) return null;
     const sv = document.createElement("div");
     sv.className = "sveil";
-    sv.innerHTML = "<i></i>" + VBL;
+    sv.innerHTML = '<b class="bdl vwp"></b><i></i>' + VBL;
     main.insertBefore(sv, main.firstChild);
     mini.classList.add("ctr");
     let st = null, on = false;
