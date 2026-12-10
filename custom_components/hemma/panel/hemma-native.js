@@ -35,6 +35,7 @@ const SECTIONS = [
 ];
 const CATS = [["climate", "Climate", "fan"], ["lights", "Lights", "light"], ["people", "People", "person"], ["media", "Media", "media"], ["security", "Security", "lock-fill"], ["energy", "Energy", "energy"]];
 const T = (k, en, v) => window._hemmaT ? window._hemmaT(k, en, v) : String(en).replace(/\{(\w+)\}/g, (m, p) => (v && p in v ? String(v[p]) : m));
+const categoryLabel = (key, label) => key === "people" ? T("filter.presence", "People") : T("filter." + key, label);
 const DTF = new Map();
 const dtf = (lang, o) => {
   const k = JSON.stringify(lang) + "|" + JSON.stringify(o);
@@ -2842,7 +2843,7 @@ class HemmaNativePanel extends HTMLElement {
 
   _chips(active, keep) {
     const COL = { climate: "var(--hemma-badge-climate-color, #00C3D0)", lights: "var(--hemma-badge-light-color, #FFCC00)", people: "rgb(47, 150, 255)", media: "var(--hemma-color-pink, #FF4D70)", security: "var(--hemma-color-mint, #00C8B3)", energy: "var(--hemma-color-green, #30D158)" };
-    return `<div class="chips">${CATS.filter(([k]) => !keep || keep(k)).map(([k, label, ic]) => { const sub = this._chipText(k); return `<button type="button" class="chip${k === active ? " on" : ""}" data-cat="${k}"${k === "climate" && this._hvacRun() ? ' data-spin="1"' : ""} style="--c:${((cc) => k === active ? this._chipOn(k, cc) : cc || COL[k])(this._chipColor(k, sub))}"><i style="--i:${this._icon(this._chipIcon(k, ic))}"></i><span><b>${esc(T("filter." + (k === "people" ? "people" : k), label))}</b>${sub ? `<span>${esc(sub)}</span>` : ""}</span></button>`; }).join("")}</div>`;
+    return `<div class="chips">${CATS.filter(([k]) => !keep || keep(k)).map(([k, label, ic]) => { const sub = this._chipText(k); return `<button type="button" class="chip${k === active ? " on" : ""}" data-cat="${k}"${k === "climate" && this._hvacRun() ? ' data-spin="1"' : ""} style="--c:${((cc) => k === active ? this._chipOn(k, cc) : cc || COL[k])(this._chipColor(k, sub))}"><i style="--i:${this._icon(this._chipIcon(k, ic))}"></i><span><b>${esc(categoryLabel(k, label))}</b>${sub ? `<span>${esc(sub)}</span>` : ""}</span></button>`; }).join("")}</div>`;
   }
 
   _catOf(id) {
@@ -7220,7 +7221,7 @@ class HemmaNativePanel extends HTMLElement {
     const mask = (ic) => `<i style="display:block;width:20px;height:20px;background:currentColor;-webkit-mask:${ic} center/contain no-repeat;mask:${ic} center/contain no-repeat"></i>`;
     const items = kind === "rooms"
       ? this._layout.rooms.map((r, i) => ({ label: r.name, icon: mask(this._roomIconAt(r.name)), cur: page === "room" && i === this._room, run: () => { this._room = i; this._go("room", i); } }))
-      : CATS.map(([k, l, ic]) => ({ label: T("filter." + k, l), icon: mask(this._icon(ic)), cur: page === k, run: () => { this._catRoom = null; this._go(k); } }));
+      : CATS.map(([k, l, ic]) => ({ label: categoryLabel(k, l), icon: mask(this._icon(ic)), cur: page === k, run: () => { this._catRoom = null; this._go(k); } }));
     items.cls = "mm mnavm";
     try { window.dispatchEvent(new CustomEvent("haptic", { detail: "light" })); } catch (e) {}
     items.center = true;
@@ -7323,7 +7324,7 @@ class HemmaNativePanel extends HTMLElement {
     R.querySelector(".page").classList.toggle("sideon", (tab && !!this._side) || (fd && (!!this._sideFd || (!!this._edit && !this._setm))));
     R.querySelector(".side").innerHTML = `<button type="button" class="tg" aria-label="${esc(T("nav.sidebar", "Sidebar"))}"><svg class="nvb" viewBox="0 0 25 19.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="1" y="1" width="23" height="17.5" rx="4"/><path d="M7.4 5.1h10.2"/></svg></button><div class="clock"></div><button type="button" class="homeb${page === "home" ? " on" : ""}"><i style="--i:${this._icon("home")}"></i>${esc(T("nav.home", "Home"))}</button>${scOn ? `<button type="button" class="homeb scb${page === "scenes" ? " on" : ""}" data-scenes><i style="--i:${this._icon("scenes")}"></i>${esc(T("nav.scenes", "Scenes"))}</button>` : ""}`
       + `<div class="hd">${esc(T("nav.rooms", "Rooms"))}<i></i>${this._edit ? `<button type="button" class="hp" aria-label="${esc(T("native.add_room", "Add a room"))}" title="${esc(T("native.add_room", "Add a room"))}"></button>` : ""}</div>` + rooms.map((r, i) => `<button type="button" data-room="${i}" class="${page === "room" && i === this._room ? "on" : ""}"><i style="--i:${roomIcon(r)}"></i><span class="rn">${esc(r.name)}</span><span class="sm"><img alt="" src="${window.hemmaIconUrl ? window.hemmaIconUrl("person-walking-motion") : ""}"></span>${this._edit ? `<span class="rd" role="button" tabindex="0" aria-label="${esc(T("native.room_options", "Options for {name}", { name: r.name }))}"></span>` : ""}</button>`).join("")
-      + `<div class="hd cat">${esc(T("nav.categories", "Categories"))}<i></i></div>` + CATS.map(([k, l, ic]) => `<button type="button" class="cat${page === k ? " on" : ""}" data-cat="${k}"><i style="--i:${this._icon(ic)}"></i>${esc(T("filter." + k, l))}</button>`).join("");
+      + `<div class="hd cat">${esc(T("nav.categories", "Categories"))}<i></i></div>` + CATS.map(([k, l, ic]) => `<button type="button" class="cat${page === k ? " on" : ""}" data-cat="${k}"><i style="--i:${this._icon(ic)}"></i>${esc(categoryLabel(k, l))}</button>`).join("");
     this._gripWire(R.querySelector(".side"));
     this._tick();
     requestAnimationFrame(() => this._sideMotion());
@@ -7351,7 +7352,7 @@ class HemmaNativePanel extends HTMLElement {
       main.innerHTML = `<div class="top"><h1>${esc(title)}</h1>${tab ? this._wxHtml() : ""}</div>${this._scenesHtml(null, "page")}`;
     } else {
       const c = CATS.find(([k]) => k === page);
-      title = T("filter." + page, c[1]);
+      title = categoryLabel(page, c[1]);
       const V = this._chipV || {};
       const gauges = page === "climate" ? this._badges({ sensors: { temp: V.temp_sensor_1 || V.temp_sensor, humidity: V.humidity_sensor, quality: V.quality_sensor, aqi: [V.aqi_entity_pm25, V.aqi_entity_pm10, V.aqi_entity_voc, V.aqi_entity_co2].filter(Boolean) } }, true) : "";
       if (FC) main.innerHTML = this._focusCatBody(page, title, gauges);
