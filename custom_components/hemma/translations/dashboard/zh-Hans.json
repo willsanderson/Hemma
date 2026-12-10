@@ -1916,5 +1916,21 @@
   "studio.around_the_home": "家庭动态",
   "studio.button_entity": "此按钮控制的实体",
   "studio.second_button": "第二个按钮",
-  "studio.third_button": "第三个按钮"
+  "studio.third_button": "第三个按钮",
+  "native.room_no_tiles": "此房间暂无磁贴。",
+  "native.tile_game": "游戏活动",
+  "native.cat_climate": "恒温器",
+  "native.cat_media_player": "扬声器和电视",
+  "native.cat_fan": "风扇和空气净化器",
+  "native.cat_cover": "百叶帘和窗帘",
+  "native.cat_vacuum": "扫地机器人",
+  "native.cat_humidifier": "加湿器",
+  "native.cat_switch": "开关",
+  "native.cat_water_heater": "热水器",
+  "native.cat_alarm_control_panel": "警报器",
+  "studio.mock_show_title": "剧集名称",
+  "studio.mock_song_title": "歌曲名称",
+  "studio.mock_artist": "艺人",
+  "studio.mock_sunny": "晴",
+  "studio.mock_high_low": "最高 {high}° 最低 {low}°"
 }

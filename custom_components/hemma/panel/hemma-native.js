@@ -2955,7 +2955,7 @@ class HemmaNativePanel extends HTMLElement {
       const w = ed.querySelector(".edsk") || ed.querySelector(".edwait");
       if (!w) return;
       w.className = "edwait msg";
-      w.innerHTML = `<div class="edfail"><p>${esc(msg)}</p><button type="button" class="edretry">${esc(T("studio.try_again", "Try Again"))}</button></div>`;
+      w.innerHTML = `<div class="edfail"><p>${esc(msg)}</p><button type="button" class="edretry">${esc(T("plant.ai_retry", "Try Again"))}</button></div>`;
       w.querySelector(".edretry").onclick = () => {
         const keep = [...ed.classList], tt = (ed.querySelector(".edtt") || {}).textContent;
         if (this._studioWarm && !this._studioWarm._state) this._studioWarm = null;
@@ -5052,15 +5052,37 @@ class HemmaNativePanel extends HTMLElement {
     const live = (e) => !["unavailable", "unknown"].includes(S[e.id].state);
     const sugg = all.filter((e) => live(e) && DEV.includes(domainOf(e.id)) && (fav || !native || !native.area ? e.area && domainOf(e.id) !== "switch" : e.area === native.area))
       .sort((a, b) => areaName(a.area).localeCompare(areaName(b.area)) || a.name.localeCompare(b.name)).slice(0, 5);
-    const SHORT = { energy_tile: "Energy", battery: "Batteries", plex: "Recently Added", game: "Game Activity", lock_group: "Locks", cover_group: "Covers", media: "Media", air_purifier: "Purifier" };
+    const SHORT = {
+      energy_tile: T("filter.energy", "Energy"),
+      battery: T("battery.title", "Batteries"),
+      plex: T("plex.recently_added", "Recently Added"),
+      game: T("native.tile_game", "Game Activity"),
+      lock_group: T("locks.popup.title", "Locks"),
+      cover_group: T("covers.title", "Covers"),
+      media: T("media.title", "Media"),
+      air_purifier: T("sensors.purifier", "Purifier"),
+    };
     const PICK = { light: "light", thermostat: "climate", media: "media_player", fan: "fan", air_purifier: "fan", humidifier: "humidifier", cover: "cover", lock: "lock", vacuum: "vacuum", plant: "plant" };
     const special = ["light", "thermostat", "media", "fan", "air_purifier", "humidifier", "cover", "lock", "vacuum", "plant", "cameras", "energy_tile", "battery", "network", "server", "updates", "plex", "game", "lock_group", "cover_group"].map((id) => types.find((t) => t.id === id)).filter(Boolean)
       .filter((t) => !PICK[t.id] || all.some((e) => domainOf(e.id) === PICK[t.id]))
-      .map((t) => Object.assign({}, t, { short: T("native.tile_" + t.id, SHORT[t.id] || t.label) }));
+      .map((t) => Object.assign({}, t, { short: SHORT[t.id] || t.label }));
     if (s._embedCustomCard) special.push({ id: "custom", label: "Custom card", icon: "default", short: T("native.tile_custom", "Custom card") });
     const buttons = types.find((t) => t.id === "entity_actions");
-    const CAT = [["light", "Lights", "light"], ["climate", "Thermostats", "thermostat"], ["media_player", "Speakers & TVs", "media"], ["fan", "Fans & Purifiers", "fan"], ["cover", "Blinds & Curtains", "curtain-open"], ["lock", "Locks", "lock-fill"], ["vacuum", "Vacuums", "vacuum"], ["humidifier", "Humidifiers", "humidifier"], ["plant", "Plants", "plant"], ["switch", "Switches", "power_on"], ["water_heater", "Water Heaters", "hot_water"], ["camera", "Cameras", "doorbell"], ["alarm_control_panel", "Alarms", "lock-fill"]]
-      .map(([d, l, i]) => ({ d, l: T("native.cat_" + d, l), i, n: all.filter((e) => domainOf(e.id) === d).length })).filter((c) => c.n);
+    const CAT = [
+      ["light", T("filter.lights", "Lights"), "light"],
+      ["climate", T("native.cat_climate", "Thermostats"), "thermostat"],
+      ["media_player", T("native.cat_media_player", "Speakers & TVs"), "media"],
+      ["fan", T("native.cat_fan", "Fans & Purifiers"), "fan"],
+      ["cover", T("native.cat_cover", "Blinds & Curtains"), "curtain-open"],
+      ["lock", T("locks.popup.title", "Locks"), "lock-fill"],
+      ["vacuum", T("native.cat_vacuum", "Vacuums"), "vacuum"],
+      ["humidifier", T("native.cat_humidifier", "Humidifiers"), "humidifier"],
+      ["plant", T("notify.group.plants", "Plants"), "plant"],
+      ["switch", T("native.cat_switch", "Switches"), "power_on"],
+      ["water_heater", T("native.cat_water_heater", "Water Heaters"), "hot_water"],
+      ["camera", T("cameras.title", "Cameras"), "doorbell"],
+      ["alarm_control_panel", T("native.cat_alarm_control_panel", "Alarms"), "lock-fill"],
+    ].map(([d, l, i]) => ({ d, l, i, n: all.filter((e) => domainOf(e.id) === d).length })).filter((c) => c.n);
     const icon = (n) => (window.hemmaIconUrl ? `url('${window.hemmaIconUrl(n)}')` : "none");
     const dIcon = { light: "light", switch: "power_on", fan: "fan", climate: "thermostat", cover: "curtain-open", lock: "lock-fill", media_player: "media", humidifier: "humidifier", vacuum: "vacuum", camera: "doorbell", plant: "plant", sensor: "status", binary_sensor: "status", water_heater: "hot_water", alarm_control_panel: "lock-fill", script: "play", button: "play", scene: "scenes" };
     const KIND = { light: "Light", switch: "Switch", fan: "Fan", climate: "Thermostat", cover: "Cover", lock: "Lock", media_player: "Media", humidifier: "Humidifier", vacuum: "Vacuum", camera: "Camera", plant: "Plant", water_heater: "Water heater", alarm_control_panel: "Alarm", sensor: "Sensor", binary_sensor: "Sensor", script: "Script", button: "Button", scene: "Scene" };
@@ -5095,12 +5117,12 @@ class HemmaNativePanel extends HTMLElement {
         h2.textContent = head;
         const tiles = special.filter((t) => t.short.toLowerCase().includes(q) || String(t.label).toLowerCase().includes(q));
         const hit = all.filter((e) => e.name.toLowerCase().includes(q) || e.id.includes(q)).slice(0, 80);
-        list.innerHTML = (tiles.length ? `<div class="gt">${esc(T("studio.tiles", "Tiles"))}</div>${tileGrid(tiles)}` : "")
+        list.innerHTML = (tiles.length ? `<div class="gt">${esc(T("native.wl_c_tiles", "Tiles"))}</div>${tileGrid(tiles)}` : "")
           + (hit.length ? `<div class="gt">${esc(T("native.devices", "Devices"))}</div><div class="g">${hit.map((e) => row(e)).join("")}</div>` : "")
           + (!tiles.length && !hit.length ? `<div class="none">${esc(T("native.no_matches", "No matches"))}</div>` : "");
       } else {
         h2.textContent = head;
-        list.innerHTML = (special.length ? `<div class="gt">${esc(T("studio.tiles", "Tiles"))}</div>${tileGrid(special)}` : "")
+        list.innerHTML = (special.length ? `<div class="gt">${esc(T("native.wl_c_tiles", "Tiles"))}</div>${tileGrid(special)}` : "")
           + (sugg.length ? `<div class="gt">${esc(T("native.suggested_for", "Suggested for {name}", { name: title }))}</div><div class="g">${sugg.map((e) => row(e)).join("")}</div>` : "")
           + `<div class="gt">${esc(T("native.all_devices", "All Devices"))}</div><div class="g">${CAT.map((c) => `<button type="button" class="ent ad-c" data-cat="${esc(c.d)}"><span class="ei" style="--i:${icon(c.i)}"></span><span class="tx"><b>${esc(c.l)}</b></span><span class="ad-n">${c.n}</span><span class="ad-ch"></span></button>`).join("")}${buttons ? `<button type="button" class="ent ad-c" data-type="entity_actions"><span class="ei" style="--i:${icon("plug")}"></span><span class="tx"><b>${esc(T("native.custom_buttons", "Custom Buttons"))}</b></span><span class="ad-pl"></span></button>` : ""}</div>`;
       }
@@ -5623,7 +5645,7 @@ class HemmaNativePanel extends HTMLElement {
     return SECTIONS.map(([key, label]) => {
       const list = shown.filter((t) => this._sectionOf(t.entity) === key);
       if (key === "security" && ((room.sensors || {}).cameras || []).some((c) => this._hass.states[c])) list.push({ entity: "__cameras" });
-      return list.length ? `<h3>${label}</h3><div class="grid">${this._litFirst(list).map((t) => this._tileHtml(t, room)).join("")}</div>` : "";
+      return list.length ? `<h3>${esc(categoryLabel(key, label))}</h3><div class="grid">${this._litFirst(list).map((t) => this._tileHtml(t, room)).join("")}</div>` : "";
     }).join("");
   }
 
@@ -7342,7 +7364,7 @@ class HemmaNativePanel extends HTMLElement {
       main.innerHTML = this._focusBody(page, room, title);
     } else if (page === "room") {
       title = room.name;
-      main.innerHTML = `<div class="top"><h1>${esc(title)}</h1>${tab ? this._wxHtml() : ""}</div><div class="bds">${this._badges(room)}</div>${this._roomBody(room) || (this._edit ? this._grid("room|" + room.name + "|", [], true) : '<div class="empty">No tiles in this room.</div>')}`;
+      main.innerHTML = `<div class="top"><h1>${esc(title)}</h1>${tab ? this._wxHtml() : ""}</div><div class="bds">${this._badges(room)}</div>${this._roomBody(room) || (this._edit ? this._grid("room|" + room.name + "|", [], true) : `<div class="empty">${esc(T("native.room_no_tiles", "No tiles in this room."))}</div>`)}`;
     } else if (page === "home") {
       title = (this._dashV || {}).hero_title === "home" ? T("nav.home", "Home") : window.hemmaGreeting ? window.hemmaGreeting(this._hass, this._hass.states, {}).replace(/&amp;/g, "&").replace(/&lt;/g, "<") : T("nav.home", "Home");
       if (ph) title = T("nav.home", "Home");

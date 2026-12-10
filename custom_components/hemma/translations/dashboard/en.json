@@ -1916,5 +1916,21 @@
   "studio.around_the_home": "Around the Home",
   "studio.button_entity": "The entity this button acts on",
   "studio.second_button": "A second button",
-  "studio.third_button": "A third button"
+  "studio.third_button": "A third button",
+  "native.room_no_tiles": "No tiles in this room.",
+  "native.tile_game": "Game Activity",
+  "native.cat_climate": "Thermostats",
+  "native.cat_media_player": "Speakers & TVs",
+  "native.cat_fan": "Fans & Purifiers",
+  "native.cat_cover": "Blinds & Curtains",
+  "native.cat_vacuum": "Vacuums",
+  "native.cat_humidifier": "Humidifiers",
+  "native.cat_switch": "Switches",
+  "native.cat_water_heater": "Water Heaters",
+  "native.cat_alarm_control_panel": "Alarms",
+  "studio.mock_show_title": "Show Title",
+  "studio.mock_song_title": "Song Title",
+  "studio.mock_artist": "Artist",
+  "studio.mock_sunny": "Sunny",
+  "studio.mock_high_low": "H:{high}° L:{low}°"
 }
