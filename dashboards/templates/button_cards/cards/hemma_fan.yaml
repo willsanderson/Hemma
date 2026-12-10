@@ -24,6 +24,7 @@ hemma_fan:
     card:
       - --hemma-fan-animation: >
           [[[
+            if (String(variables.icon || 'fan').replace(/^mdi[:-]/, '') !== 'fan') return 'none';
             const s = String(entity?.state || '').toLowerCase();
             const isOn = s === 'on';
             const prev = this._hemmaPrevFan;

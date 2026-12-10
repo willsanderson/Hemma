@@ -8,6 +8,7 @@
 
 ### Fixes
 
+- **Only the fan icon spins:** air purifiers and other fan devices with their own icon no longer spin on the Home page, the classic dashboard or in Studio's preview.
 - **The Standby Digital clock** fits its digits once it's on screen, so they no longer run under the Dynamic Island in landscape.
 
 ## 2.6.4

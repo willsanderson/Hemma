@@ -20870,10 +20870,9 @@ class HemmaPanel extends HTMLElement {
           const derived = type && type.glyphFromEntity
             ? type.glyphFromEntity[String(tile.entity || "").split(".")[0]]
             : null;
-          g.style.setProperty("--i",
-            "url('" + iconUrl(picked || derived || TILE_ICON[kind] || "tile") + "')");
-          // hemma_fan spins its glyph while the fan runs.
-          g.classList.toggle("spin", kind === "fan" && active);
+          const gname = picked || derived || TILE_ICON[kind] || "tile";
+          g.style.setProperty("--i", "url('" + iconUrl(gname) + "')");
+          g.classList.toggle("spin", kind === "fan" && active && String(gname).replace(/^mdi[:-]/, "") === "fan");
           circle.style.setProperty("--sc", kind === "plant" && active
             ? "var(--hemma-color-yellow, #FFCC00)"
             : (TILE_COLOR[kind] || TILE_TINT));

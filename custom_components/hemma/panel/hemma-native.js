@@ -7735,11 +7735,14 @@ class HemmaNativePanel extends HTMLElement {
 
   _fanSpin() {
     const R = this._root, M = (this._fanM = this._fanM || {}), reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const chips = [...R.querySelectorAll('.chip[data-cat="climate"]')];
+    const chips = [...R.querySelectorAll('.chip[data-cat="climate"]')], fanU = window.hemmaIconUrl ? window.hemmaIconUrl("fan") : null;
     [...R.querySelectorAll('.main:not(.prev) .t[data-d="fan"]'), ...chips].forEach((b) => {
       const chip = b.classList.contains("chip"), i = b.querySelector(chip ? ":scope > i" : ".ic i"), id = chip ? "chip|" + chips.indexOf(b) : b.dataset.e;
       if (!i || !i.animate) return;
-      const on = (chip ? b.dataset.spin === "1" : b.classList.contains("on")) && !reduce, m = M[id] || (M[id] = { rate: on ? 1 : 0 });
+      const fan = !!fanU && (i.getAttribute("style") || "").includes(fanU);
+      const on = fan && (chip ? b.dataset.spin === "1" : b.classList.contains("on")) && !reduce, m = M[id] || (M[id] = { rate: on ? 1 : 0 });
+      if (!fan && m.a) { cancelAnimationFrame(m.f); m.a.cancel(); delete M[id]; return; }
+      if (!fan) return;
       if (m.i !== i) {
         if (m.a) m.a.cancel();
         m.i = i;
