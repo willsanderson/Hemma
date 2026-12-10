@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.6.5
+
+### New
+
+- **Simplified Chinese** ([#112](https://github.com/willsanderson/Hemma/pull/112)): the dashboard, Studio and the integration's setup are now available in Simplified Chinese, following Home Assistant's own terms. The room badges, time-ago text, tile picker and Studio previews are translated in every language too. Thanks @fgprodigal, Hemma's first Chinese contributor.
+
+### Fixes
+
+- **The Standby Digital clock** fits its digits once it's on screen, so they no longer run under the Dynamic Island in landscape.
+
 ## 2.6.4
 
 ### New

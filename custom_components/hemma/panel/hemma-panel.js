@@ -2956,7 +2956,7 @@ const SAVER_BG = { "": "#97a9ae", sand: "#c8b9a2", sage: "#a3b29a", blue: "#93a7
 const saverIsClock = (k) => !k || k === "clock" || k === "clock_photo";
 const SAVER_STYLES = [["", "Today"], ["face", "Clock"], ["np", "Now Playing"], ["recent", "Recently Added"], ["week", "Week"], ["calendar", "Calendar"], ["cameras", "Cameras"]];
 const mockDate = (date, options) => {
-  const root = document.querySelector("home-assistant");
+  const root = document.querySelector ? document.querySelector("home-assistant") : null;
   const lang = (root && root.hass && root.hass.language) || "en";
   return new Intl.DateTimeFormat(lang, { ...options, timeZone: "UTC" }).format(new Date(date));
 };
