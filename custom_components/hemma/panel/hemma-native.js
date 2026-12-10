@@ -7254,8 +7254,10 @@ class HemmaNativePanel extends HTMLElement {
     items.up = true;
     this._macMenu(btn, items);
     const h = this._host.classList, ic = h.contains("glass") && !h.contains("night") && this._root.querySelector(".mnu.mnavm button.cur .mi i");
-    const rgb = ic && (getComputedStyle(ic).backgroundColor.match(/[\d.]+/g) || []).slice(0, 3).map(Number);
-    if (rgb && rgb.length === 3) {
+    const px = ic && document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+    if (px) { px.canvas.width = px.canvas.height = 1; px.fillStyle = getComputedStyle(ic).backgroundColor; px.fillRect(0, 0, 1, 1); }
+    const rgb = px && [...px.getImageData(0, 0, 1, 1).data.slice(0, 3)];
+    if (rgb) {
       const lum = (c) => c.map((v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
       const menu = lum([244, 242, 238]);
       let k = 1;
