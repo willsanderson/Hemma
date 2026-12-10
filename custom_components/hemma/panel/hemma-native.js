@@ -7480,12 +7480,19 @@ class HemmaNativePanel extends HTMLElement {
     if (t != null) {
       ent = se.temp;
       const c = this._isC(se.temp), L = c ? [18, 21, 24, 27, 29] : [65, 70, 76, 81, 85];
-      const label = t <= L[0] ? "Very Cold" : t <= L[1] ? "Cool" : t <= L[2] ? "Comfortable" : t <= L[3] ? "Warm" : t <= L[4] ? "Hot" : "Very Hot";
-      badge(t <= L[1] ? "temp-low" : t <= L[3] ? "temp-medium" : "temp-high", "Temperature", `${label} · ${Math.round(t)}°`, c ? (t - 7) / 28 : (t - 45) / 50, "--hemma-badge-temp-" + (t <= L[0] ? "very-cold" : t <= L[1] ? "cool" : t <= L[2] ? "comfortable" : t <= L[3] ? "warm" : t <= L[4] ? "hot" : "very-hot") + "-color");
+      const label = t <= L[0] ? T("temp.very_cold", "Very Cold") : t <= L[1] ? T("temp.cool", "Cool")
+        : t <= L[2] ? T("temp.comfortable", "Comfortable") : t <= L[3] ? T("temp.warm", "Warm")
+        : t <= L[4] ? T("temp.hot", "Hot") : T("temp.very_hot", "Very Hot");
+      badge(t <= L[1] ? "temp-low" : t <= L[3] ? "temp-medium" : "temp-high", T("temp.title", "Temperature"), `${label} · ${Math.round(t)}°`, c ? (t - 7) / 28 : (t - 45) / 50, "--hemma-badge-temp-" + (t <= L[0] ? "very-cold" : t <= L[1] ? "cool" : t <= L[2] ? "comfortable" : t <= L[3] ? "warm" : t <= L[4] ? "hot" : "very-hot") + "-color");
     }
     const h = num(se.humidity);
-    if (h != null) ent = se.humidity;
-    if (h != null) badge("humidity", "Humidity", `${h < 30 ? "Very Dry" : h < 40 ? "Dry" : h < 61 ? "Comfortable" : h < 70 ? "Humid" : "Very Humid"} · ${Math.round(h)}%`, h / 100, h <= 29.99 ? "--hemma-badge-humidity-dry-color" : h >= 61 ? "--hemma-badge-humidity-high-color" : "--hemma-badge-climate-color");
+    if (h != null) {
+      ent = se.humidity;
+      const label = h < 30 ? T("humidity.very_dry", "Very Dry") : h < 40 ? T("humidity.dry", "Dry")
+        : h < 61 ? T("humidity.comfortable", "Comfortable") : h < 70 ? T("humidity.humid", "Humid")
+        : T("humidity.very_humid", "Very Humid");
+      badge("humidity", T("humidity.title", "Humidity"), `${label} · ${Math.round(h)}%`, h / 100, h <= 29.99 ? "--hemma-badge-humidity-dry-color" : h >= 61 ? "--hemma-badge-humidity-high-color" : "--hemma-badge-climate-color");
+    }
     const q = se.quality && S[se.quality];
     if (q && q.state !== "unavailable") {
       const st0 = String(q.state).trim().toLowerCase(), base = { excellent: 0, good: 0.5, moderate: 1, fair: 1, poor: 2, bad: 3, "very bad": 3, "very poor": 3 }[st0];
@@ -7509,9 +7516,15 @@ class HemmaNativePanel extends HTMLElement {
     if (lg) { xa = ` data-lt="${esc(se.lights)}" role="button" tabindex="0"`; const ids = Array.isArray(lg.attributes.entity_id) ? lg.attributes.entity_id : [se.lights]; const n = ids.filter((id) => S[id] && S[id].state === "on").length; badge("light", T("filter.lights", "Lights"), !ids.length ? T("lights.off", "Off") : n === 0 ? T("lights.all_off", "All Off") : n === ids.length ? T("lights.all_on", "All On") : T("lights.n_on", "{n} On", { n })); }
     const R = this._roomSensors(room), on = (ids) => ids.some((id) => id.indexOf("event.") === 0 ? Date.now() - this._eventAt(id) < 60000 : S[id] && S[id].state === "on");
     const mi = (id) => ` data-mi="${esc(id)}" role="button" tabindex="0"`;
-    if (R.motion.length) { xa = mi(R.motion[0]); const t = on(R.motion) ? null : this._lastSeen(R.motion); badge("motion", "Motion", on(R.motion) ? "Detected" : t ? this._ago(t) : "Not Detected"); }
-    if (R.occupancy.length) xa = mi(R.occupancy[0]);
-    if (R.occupancy.length) badge("person-walking", "Occupancy", on(R.occupancy) ? "Detected" : "Not Detected");
+    if (R.motion.length) {
+      xa = mi(R.motion[0]);
+      const detected = on(R.motion), last = detected ? null : this._lastSeen(R.motion);
+      badge("motion", T("motion.title", "Motion"), detected ? T("motion.detected", "Detected") : last ? this._ago(last) : T("motion.not_detected", "Not Detected"));
+    }
+    if (R.occupancy.length) {
+      xa = mi(R.occupancy[0]);
+      badge("person-walking", T("occupancy.title", "Occupancy"), on(R.occupancy) ? T("motion.detected", "Detected") : T("motion.not_detected", "Not Detected"));
+    }
     return out.join("");
   }
 
@@ -7543,12 +7556,12 @@ class HemmaNativePanel extends HTMLElement {
 
   _ago(t) {
     const m = Math.floor((Date.now() - t) / 60000);
-    if (m < 1) return "Just now";
-    if (m < 60) return m === 1 ? "1 minute ago" : `${m} minutes ago`;
+    if (m < 1) return T("time.just_now_cap", "Just now");
+    if (m < 60) return m === 1 ? T("time.minute_ago", "{n} minute ago", { n: m }) : T("time.minutes_ago", "{n} minutes ago", { n: m });
     const h = Math.floor(m / 60);
-    if (h < 24) return h === 1 ? "1 hour ago" : `${h} hours ago`;
+    if (h < 24) return h === 1 ? T("time.hour_ago", "{n} hour ago", { n: h }) : T("time.hours_ago", "{n} hours ago", { n: h });
     const d = Math.floor(h / 24);
-    return d === 1 ? "1 day ago" : `${d} days ago`;
+    return d === 1 ? T("time.day_ago", "{n} day ago", { n: d }) : T("time.days_ago", "{n} days ago", { n: d });
   }
 
   _roomSensors(room) {
