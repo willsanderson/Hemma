@@ -1027,7 +1027,7 @@ const CSS = `
     :host(.glass.ph) .vwp.bdl { display: block; position: fixed; inset: 0; z-index: auto; pointer-events: none; opacity: 0; transition: opacity .22s ease-in-out; -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,.9) 0, rgba(0,0,0,.62) calc(var(--vh) * .6), rgba(0,0,0,.4) var(--vh), transparent var(--vh)); mask-image: linear-gradient(to bottom, rgba(0,0,0,.9) 0, rgba(0,0,0,.62) calc(var(--vh) * .6), rgba(0,0,0,.4) var(--vh), transparent var(--vh)); }
     :host(.glass.ph) .col.scrolled .hdr .vwp, :host(.glass.ph) .main > .sveil.on .vwp { opacity: 1; }
     :host(.glass.ph) .hdr .veil.veil { border-bottom: 0; }
-    :host(.glass.ph) .vb.v1 { box-shadow: inset 0 -.5px 0 rgba(255,255,255,.2); }
+    :host(.glass.ph) .vb.v1 { box-shadow: inset 0 -.5px 0 rgba(255,255,255,.11); }
     :host(.ph.phl) .hdr { --vh: calc(var(--sat, env(safe-area-inset-top, 0px)) + 56px); }
     :host(.ph.phl) .main > .sveil { --vh: calc(var(--svb) + 24px); }
     :host(.glass.ph) .vb.v1 { --vb: blur(2px) !important; --vm: linear-gradient(to bottom, #000 100%, transparent 100%) !important; } :host(.glass.ph) .vb.v2 { --vb: blur(5px) !important; --vm: linear-gradient(to bottom, #000 30%, transparent 70%) !important; } :host(.glass.ph) .vb.v3 { --vb: blur(12px) !important; --vm: linear-gradient(to bottom, #000 0%, transparent 45%) !important; } :host(.glass.ph) .vb.v4 { --vb: blur(20px) !important; --vm: linear-gradient(to bottom, #000 0%, transparent 25%) !important; } :host(.glass.ph) .vb.v5 { display: none !important; } :host(.glass.ph) .vb.v6 { display: none !important; }
