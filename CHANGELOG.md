@@ -1,5 +1,49 @@
 # Changelog
 
+## 2.6.4
+
+### New
+
+- **Rain and snow over the house photo:** when your weather says rain or snow, it falls lightly over the Home page's photo, behind the greeting and fading out above the tiles. It rests on the screensaver and with reduced motion; turn it off under Weather.
+- **Custom cards on the Home page** ([#108](https://github.com/willsanderson/Hemma/issues/108)): custom card tiles you added in Studio show on the new Home page as normal Hemma tiles, and a tap opens the card in Hemma's popup. Add new ones from Edit › Add › Custom card by pasting the card's YAML, and change a card or its tile icon from the tile's settings. A card whose code isn't installed reads "Card not loaded" and says which card is missing. Tiles take the card's entity color, and the dialog starts empty with an example.
+- **Covers with a frame** around the artwork have only the frame trimmed off, so the rounded corners never look clipped. Hemma checks each cover for a solid band on all four sides, and covers without one are shown exactly as before. This applies to Now Playing tiles, the full-screen player and the Today screensaver.
+- **MDI icons on tiles:** a tile or custom card with an `mdi:` icon (or any `prefix:name` icon set) shows it. The icon picker still offers Hemma's own icons.
+- **The Climate badge shows what your system is doing**, like Apple Home: orange while heating, teal while cooling or running the fan, and the room's temperature color when the thermostat is idle or off. Its fan spins while the system runs. The badge also sees the first thermostat again; it had been ignored on the Home page.
+- **Fan tiles spin again on the new Home page**, speeding up when the fan turns on and coasting to a stop when it turns off.
+- **Tiles whose device is gone** read "Not found", and Dashboard Settings flags them with a one-tap fix when a likely replacement exists.
+- **Offline tiles say so:** a device that's unavailable dims its tile and reads "Offline · 2h" instead of looking off, and a light tile with lamps missing reads like "2 On · 1 offline".
+- **Diagnostics download** on the Hemma integration in Home Assistant, with private data left out, to attach to bug reports.
+- **Renamed entities are followed:** change an entity ID in Home Assistant and Hemma updates its dashboards and settings to match, saving a copy of each first in hemma_backups.
+- **Wake on motion:** pick a motion, occupancy or presence sensor under Screensaver › Wake on, and a wall tablet leaves its screensaver when someone walks in, and won't start it while they're there.
+- **The doorbell comes to the front:** when a doorbell camera rings, every open Hemma dashboard leaves its screensaver and shows a banner in the top corner with the camera's picture and who rang. Tap it for the full camera view; it leaves by itself after 30 seconds. Turn it off under Cameras › Open camera when doorbell rings. If your doorbell's ring comes from a different integration than its camera (for example Scrypted over MQTT), pick it under Cameras › Doorbell sensor.
+- **Hemma as start page:** a switch in Dashboard Settings, under General, makes Hemma's Home the page Home Assistant opens, for everyone and for you. Switch it off and the page you had before comes back.
+
+### Fixes
+
+- **Updating or reloading Hemma** no longer sends open dashboards to Home Assistant's Overview; Home stays registered while Hemma reloads.
+- **Artwork colors in Safari** match the cover: Safari picked a duller color than other browsers, such as brown instead of purple. Now Playing tiles, the full-screen player and the screensavers all sample the cover the same way.
+- **Track changes crossfade again on the Focus Now Playing tile:** the old cover and its blur dissolve into the new one in place, with the color held throughout, instead of the tile going blank or losing its tint for a moment. The blur behind the title is also baked about four times faster.
+- **The Now Playing tile appears whole when the dashboard loads**, with its cover, blur and color together, instead of filling in one layer at a time. Returning to Home no longer drops its color for a moment.
+- **The Focus Now Playing tile's blur** fades in gradually and stays sharp on Retina screens, with no hard line where it starts, the title's shadow is no longer clipped into boxes, and the tile is cut once with Apple's continuous corners, so its edges stay clean, with no light rim and no trace of the previous cover during a crossfade.
+- **Closing the full-screen player** shrinks the cover back into the Now Playing tile at the tile's own shape, with the blur and color fading in as it lands.
+- **Opening the player from the Today screensaver** carries the cover's drop shadow as it grows, instead of the shadow popping in once the cover lands.
+- **Phone popups that open a list**, like a room in Batteries or Usage by Device in Energy, show one clean container instead of a card inside a card, matching desktop and iPad.
+- **The fan icon on tiles** is a touch larger, so it matches the bulb and other icons beside it.
+- **Opening a speaker or player with no cover** grows the tile into the player card, instead of the tile's icon swelling to the size of the artwork.
+- **The Entity with buttons popup** keeps its slider icon through the open animation in Safari, instead of losing it for a moment as it lands.
+- **Custom card popups** wait for a card's code if it is still loading instead of showing an error, and the card's own messages (such as a gauge warning) are no longer blank.
+- **The Minimal style on YAML dashboards** no longer shows a red ButtonCardJSTemplateError on room cards. A variable name was reused, so the color animation crashed whenever the background changed (#111, thanks @diggi-85).
+- **The PS5 and other Now Playing tiles without a cover address** get the blur and album color too.
+- **Family members without admin rights** no longer risk an IP ban: the Home page only asks Home Assistant for scene details in an admin's browser, since the refused request counted as a failed login.
+
+### Changes
+
+- **Players without playback controls,** like Spotify, show their speaker button beside the song title in the media popup, instead of alone on an empty row.
+- **French is more natural throughout Studio and the dashboard,** with wording from a native speaker. Thanks @iblur01 (#106).
+- **Blurred covers are built on the GPU:** the Now Playing tile, the full-screen player and the Today screensaver make their frosted covers about 400 times faster than before (under a millisecond instead of up to a second per cover), so older wall tablets no longer stall on a track change or when the player opens. The full-screen player's blur is now built at the screen's own resolution and scaled up smoothly, so it no longer looks soft or blocky on Retina screens. In Performance mode the Focus Now Playing tile skips the blur and keeps only the color.
+
+- **Show on Home** is gone from Now Playing settings. Every layout shows one Now Playing tile, with a +N tag when more is playing; tap it for the Media page.
+
 ## 2.6.3
 
 ### Fixes

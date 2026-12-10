@@ -213,8 +213,8 @@ async def async_setup_native(hass: HomeAssistant, panel_dir: str) -> None:
 def _register(hass: HomeAssistant, stamp: int, dash: dict) -> None:
     module = f"{URL_BASE}/hemma-native.js?v={stamp}"
     for url, shown in ((NATIVE_URL, True), (OLD_URL, False)):
-        async_remove_panel(hass, url, warn_if_unknown=False)
         async_register_built_in_panel(
+            update=True,
             hass=hass,
             component_name="custom",
             frontend_url_path=url,

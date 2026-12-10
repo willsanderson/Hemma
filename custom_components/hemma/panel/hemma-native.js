@@ -35,6 +35,14 @@ const SECTIONS = [
 ];
 const CATS = [["climate", "Climate", "fan"], ["lights", "Lights", "light"], ["people", "People", "person"], ["media", "Media", "media"], ["security", "Security", "lock-fill"], ["energy", "Energy", "energy"]];
 const T = (k, en, v) => window._hemmaT ? window._hemmaT(k, en, v) : String(en).replace(/\{(\w+)\}/g, (m, p) => (v && p in v ? String(v[p]) : m));
+const DTF = new Map();
+const dtf = (lang, o) => {
+  const k = JSON.stringify(lang) + "|" + JSON.stringify(o);
+  let f = DTF.get(k);
+  if (!f) { if (DTF.size > 64) DTF.clear(); f = new Intl.DateTimeFormat(lang, o); DTF.set(k, f); }
+  return f;
+};
+const fmtDT = (d, lang, o) => (isNaN(d) ? "Invalid Date" : dtf(lang, o).format(d));
 const NPG = {
   pause: [14.6484, 19.3945, "M1.55859 19.3828L4.23047 19.3828C5.25 19.3828 5.78906 18.8438 5.78906 17.8125L5.78906 1.55859C5.78906 0.480469 5.25 0 4.23047 0L1.55859 0C0.539062 0 0 0.527344 0 1.55859L0 17.8125C0 18.8438 0.539062 19.3828 1.55859 19.3828ZM10.0781 19.3828L12.7383 19.3828C13.7695 19.3828 14.2969 18.8438 14.2969 17.8125L14.2969 1.55859C14.2969 0.480469 13.7695 0 12.7383 0L10.0781 0C9.04688 0 8.50781 0.527344 8.50781 1.55859L8.50781 17.8125C8.50781 18.8438 9.04688 19.3828 10.0781 19.3828Z"],
   play: [19.6289, 19.6992, "M2.13281 17.9766C2.13281 19.1367 2.80078 19.6875 3.59766 19.6875C3.94922 19.6875 4.3125 19.5703 4.67578 19.3828L18.3281 11.4023C19.3008 10.8398 19.6289 10.4531 19.6289 9.84375C19.6289 9.22266 19.3008 8.84766 18.3281 8.28516L4.67578 0.304688C4.3125 0.105469 3.94922 0 3.59766 0C2.80078 0 2.13281 0.550781 2.13281 1.71094Z"],
@@ -590,7 +598,8 @@ const CSS = `
   .edb .studio.pending { opacity: 0; pointer-events: none; }
   .edsk { position: absolute; inset: 0; z-index: 1; padding: 0 18px; pointer-events: none; }
   .edsk .skh { display: block; width: 74px; height: 11px; margin: 46.25px 14px 12.25px; border-radius: 6px; background: rgba(255,255,255,.12); }
-  .edsk .skg + .skh { margin-top: 30.25px; }
+  .edsk .skg + .skh { margin-top: 24px; }
+  .edsk > .skg:first-child { margin-top: 18.5px; }
   .edsk { overflow: hidden; }
   .edsk .skg .skd { flex: none; margin-left: auto; width: 52px; height: 11px; border-radius: 6px; background: rgba(255,255,255,.08); animation: edsk 1.4s ease-in-out infinite; }
   .edsk .skg span.ska { height: 52px; }
@@ -809,6 +818,7 @@ const CSS = `
   .t .ic.pic, .t.on .ic.pic { overflow: hidden; background: rgba(255,255,255,.14); }
   .t.on .ic.pic { background: rgba(118,118,128,.14); }
   .t .ic.pic img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 50%; }
+  .t .ic ha-icon { --mdc-icon-size: 24px; display: flex; }
   .t .ic i { width: 27px; height: 27px; background: currentColor; -webkit-mask: var(--i) center/contain no-repeat; mask: var(--i) center/contain no-repeat; }
   .t .ic.num { color: rgba(255,255,255,0.9); }
   .t.on .ic { background: var(--c, #FFCC00); color: #fff; }
@@ -1096,6 +1106,8 @@ const CSS = `
   :host(.glass.nboot) .bdl.bdl::before { clip-path: none; }
   .page.snapv { pointer-events: none; z-index: 5; }
   :host(.nboot) *, :host(.nboot) *::before, :host(.nboot) *::after { transition: none !important; }
+  .np.np.np.npw > .art, .np.np.np.npw > .fz, .np.np.np.npw > .face, .np.np.np.npw::after { opacity: 0 !important; }
+  .np.np.np.npr > .art, .np.np.np.npr > .fz, .np.np.np.npr > .face, .np.np.np.npr::after { transition: opacity .35s cubic-bezier(.4,0,.2,1) !important; }
   .hdim { position: fixed; inset: 0; z-index: 69; background: rgba(0,0,0,.28); pointer-events: none; }
   :host(.glass.night) .hdim { background: rgba(0,0,0,.22); -webkit-backdrop-filter: blur(2.5px); backdrop-filter: blur(2.5px); }
   :host(.glass.night) .mnu.hold { background: rgba(30,30,32,.32); -webkit-backdrop-filter: blur(12px) saturate(1.6); backdrop-filter: blur(12px) saturate(1.6); color: #fff; box-shadow: 0 18px 50px rgba(0,0,0,.3), inset 0 0 0 .5px rgba(255,255,255,.14); }
@@ -1216,6 +1228,37 @@ const CSS = `
   .main.fx.sub .frow { padding-left: 26px; }
   .ftg { display: none; }
   .main.fx .frow .t { position: relative; }
+  .ccdlg { position: fixed; inset: 0; z-index: 500; display: grid; place-items: center; padding: 24px; background: rgba(0,0,0,.4); }
+  .ccd { width: min(560px, 100%); box-sizing: border-box; border-radius: 28px; padding: 22px 22px 18px; color: #fff; background: rgba(44,44,48,.92); -webkit-backdrop-filter: blur(30px) saturate(1.3); backdrop-filter: blur(30px) saturate(1.3); box-shadow: inset 0 .5px 0 rgba(255,255,255,.2), 0 24px 70px rgba(0,0,0,.45); }
+  .ccd h3 { margin: 0; font-size: 19px; font-weight: 700; text-align: center; }
+  .ccd p { margin: 6px 0 14px; font-size: 14px; line-height: 1.4; color: rgba(235,235,245,.66); text-align: center; }
+  .ccd textarea { display: block; width: 100%; box-sizing: border-box; resize: vertical; border: 0; border-radius: 14px; padding: 12px 14px; background: rgba(0,0,0,.28); color: #fff; font: 13.5px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; outline: none; }
+  .ccd .cce { min-height: 18px; margin-top: 8px; font-size: 13px; color: #FF9F0A; }
+  .ccd .ccb { display: flex; gap: 10px; margin-top: 10px; }
+  .ccd .ccb button { flex: 1; height: 44px; border: 0; border-radius: 22px; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; background: rgba(255,255,255,.12); color: #fff; }
+  .ccd .ccb .yes { background: #FF9230; }
+  .ccd .ccb .yes:disabled { opacity: .45; cursor: default; }
+  .ccd textarea::placeholder { color: rgba(255,255,255,.3); }
+  .wfx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; -webkit-mask-image: linear-gradient(transparent 0, #000 12%, #000 58%, transparent 74%); mask-image: linear-gradient(transparent 0, #000 12%, #000 58%, transparent 74%); }
+  .dbell { all: unset; position: fixed; z-index: 80; top: 92px; right: calc(4.5vw - 6px); width: 336px; box-sizing: border-box; border-radius: 20px; overflow: hidden; color: #fff; cursor: pointer; display: grid; grid-template-rows: 0fr; visibility: hidden; background: rgba(118,118,128,.34); -webkit-backdrop-filter: blur(26px) saturate(1.5); backdrop-filter: blur(26px) saturate(1.5); box-shadow: inset 0 .5px 0 rgba(255,255,255,.28), 0 10px 30px rgba(0,0,0,.25); transition: grid-template-rows .28s cubic-bezier(.32,.72,0,1), visibility 0s .28s; -webkit-tap-highlight-color: transparent; }
+  .dbell.on { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows .38s cubic-bezier(.32,.72,0,1); }
+  .dbell .dw { min-height: 0; overflow: hidden; display: block; }
+  .dbell .dp { position: relative; display: block; height: 189px; background: rgba(0,0,0,.35); }
+  .dbell .dp img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .dbell .dp img:not([src]) { visibility: hidden; }
+  .dbell .lv { position: absolute; right: 10px; bottom: 10px; padding: 3px 8px; border-radius: 7px; background: #FF9F0A; color: #fff; font: 800 11px/1.1 inherit; letter-spacing: .4px; text-transform: uppercase; font-style: normal; }
+  .dbell .db { display: flex; align-items: center; gap: 11px; padding: 10px 14px 11px 11px; }
+  .dbell .di { flex: none; width: 34px; height: 34px; border-radius: 50%; background: #0A84FF; display: grid; place-items: center; }
+  .dbell .di svg { width: 18px; height: 18px; fill: #fff; }
+  .dbell .dt { min-width: 0; display: grid; line-height: 1.2; text-align: left; }
+  .dbell .dt b { font-size: 15px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dbell .dt small { font-size: 13px; color: rgba(235,235,245,.72); margin-top: 1px; }
+  .dbell em { margin-left: auto; align-self: flex-start; padding-top: 3px; font-size: 12.5px; font-style: normal; color: rgba(235,235,245,.6); }
+  :host(.tab) .dbell { right: 10px; }
+  :host(.ph) .dbell { left: 12px; right: 12px; width: auto; top: calc(var(--sat, env(safe-area-inset-top, 0px)) + 8px); }
+  :host(.ph) .dbell .dp { height: 200px; }
+  @media (prefers-reduced-motion: reduce) { .dbell, .dbell.on { transition: none; } }
+  .t.off > :not(.rsz):not(.rm) { opacity: .55; }
   .main.fx .frow .ftg { display: block; position: absolute; top: 22px; right: 15px; width: 42px; height: 24px; box-sizing: border-box; border-radius: 12px; background: transparent; box-shadow: inset 0 0 0 2px var(--hemma-toggle-off-color, rgba(255,255,255,.8)); transition: background-color .2s ease, box-shadow .2s ease; cursor: pointer; }
   .main.fx .frow .ftg::after, .t.hlift .ftg::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--hemma-toggle-off-color, rgba(255,255,255,.8)); transition: transform .2s ease, background-color .2s ease; }
   .main.fx .frow .ftg.on { background: var(--hemma-toggle-track-fill, rgba(0,0,0,.75)); box-shadow: none; }
@@ -1558,16 +1601,25 @@ const CSS = `
   :host(.focus:not(.ph)) .fnp.fsec .np.np .ctl.ctl svg { fill: #fff; }
   :host(.focus:not(.ph)) .fnp.fsec .np.np.np { color: #fff; width: var(--fcw); height: var(--fsz); padding: 0; display: block; border-radius: 26px; overflow: hidden; isolation: isolate; transition: --np1 .52s cubic-bezier(.4,0,.2,1); background: rgba(40,40,46,.55); }
   :host(.focus:not(.ph)) .fnp.fsec .np.np.np::before { display: none; }
-  :host(.focus:not(.ph)) .fnp.fsec .np.np.np::after { content: ""; display: block; position: absolute; inset: 0; width: auto; z-index: 2; border-radius: 0; filter: none; opacity: 1; pointer-events: none; background: linear-gradient(to top, color-mix(in srgb, var(--np1) 70%, transparent) 0%, color-mix(in srgb, var(--np1) 49%, transparent) 28%, color-mix(in srgb, var(--np1) 21%, transparent) 49%, transparent 70%); }
-  :host(.focus:not(.ph)) .fnp.fsec .np.np .art.art { position: absolute; inset: 0; width: auto; height: auto; border-radius: 0; background-size: cover; background-position: center; }
+  :host(.focus:not(.ph)) .fnp.fsec .np.np.np:not(.npw):has(> .art[style*="url("]) { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  :host(.focus:not(.ph)) .fnp.fsec .np.np.np:not(.npw):has(> .art[style*="url("]) { box-shadow: 0 2px 8px rgba(0,0,0,.1); }
+  :host(.focus:not(.ph)) .fnp.fsec .np .face { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 1; display: block; pointer-events: none; }
+  :host(.focus:not(.ph)) .fnp.fsec .np.np.np.hasface > .art, :host(.focus:not(.ph)) .fnp.fsec .np.np.np.hasface > .fz { visibility: hidden; }
+  :host(.focus:not(.ph)) .fnp.fsec .np.np.np.hasface::after { content: none !important; }
+  :host(.focus:not(.ph)) .fnp.fsec .np.np.np::after { content: ""; display: block; position: absolute; inset: 0; width: auto; z-index: 2; border-radius: 0; filter: none; opacity: 1; pointer-events: none; background: linear-gradient(to top, color-mix(in srgb, var(--np1) 88%, transparent) 0%, color-mix(in srgb, var(--np1) 70%, transparent) 28%, color-mix(in srgb, var(--np1) 36%, transparent) 50%, transparent 74%); }
+  :host(.focus:not(.ph)) .fnp.fsec .np.np .art.art { position: absolute; inset: -5%; width: auto; height: auto; border-radius: 0; background-size: cover; background-position: center; }
   :host(.focus:not(.ph)) .fnp.fsec .np.np .meta.meta { position: absolute; z-index: 4; left: 15px; right: 15px; bottom: 15px; padding: 0; text-shadow: 0 1px 6px rgba(0,0,0,.25); }
   :host(.focus:not(.ph)) .fnp.fsec .np.np .meta.meta b { font-size: 19px; font-weight: 550; letter-spacing: -0.18px; line-height: 1.15; }
   :host(.focus:not(.ph)) .fnp.fsec .np.np .meta.meta > span { margin-top: 0; font-size: 16px; font-weight: 400; line-height: 1.15; letter-spacing: -0.006em; color: rgba(255,255,255,.72); }
+  :host(.focus:not(.ph)) .fnp.fsec .np.np .meta.meta > :is(b, span) { padding: 6px 10px; margin-left: -10px; margin-right: -10px; margin-bottom: -6px; }
+  :host(.focus:not(.ph)) .fnp.fsec .np.np .meta.meta > b { margin-top: -6px; }
+  :host(.focus:not(.ph)) .fnp.fsec .np.np .meta.meta > span { margin-top: -12px; }
   :host(.focus.tab) .fnp.fsec .np.np .meta.meta { left: 12px; right: 12px; bottom: 12px; }
   :host(.focus.tab) .fnp.fsec .np.np .meta.meta b { font-size: 15px; letter-spacing: normal; line-height: 17.25px; }
   :host(.focus.tab) .fnp.fsec .np.np .meta.meta > span { font-size: 14px; line-height: 16.1px; }
   :host(.focus:not(.ph)) .fnp.fsec .np.np .trk { display: none !important; }
   :host(.focus:not(.ph)) .fnp.fsec .np .fz { position: absolute; z-index: 1; display: block; pointer-events: none; }
+  :host(.focus:not(.ph)) .fnp.fsec .np.np.np:not(:has(> .fz:not([hidden]))):not(:has(> .artx))::after { background: linear-gradient(to top, rgba(0,0,0,.6), rgba(0,0,0,.28) 34%, transparent 62%); }
   :host(.focus:not(.ph)) .fnp.fsec .np .fz[hidden] { display: none; }
   :host(.focus:not(.ph)) .fnp.fsec .np .fz canvas { display: block; width: 100%; height: 100%; }
   :host(.focus:not(.ph)) .fnp.fsec .np.np .ctl.ctl { position: absolute; z-index: 4; top: 13px; left: 15px; right: auto; display: flex; padding: 0; }
@@ -1788,7 +1840,7 @@ class HemmaNativePanel extends HTMLElement {
     const first = !this._hass;
     this._hass = h;
     if (this._stale(h)) return;
-    if (first) this._boot();
+    if (first) { this._boot(); this._startLocal(); }
     else if (this._layout) {
       if (typeof this._pvDark !== "boolean" && this._hvDark !== undefined && this._darkNow() !== this._hvDark && !this._edit) this._darkFade();
       else { this._hvSet(); this._refresh(); }
@@ -2115,6 +2167,7 @@ class HemmaNativePanel extends HTMLElement {
     }
     try { await this._addSensors(); } catch (e) {}
     await this._chipCfg();
+    this._followDash();
     const want = (location.pathname.split("/")[2] || "");
     const at = this._layout.rooms.findIndex((r) => r.id === want);
     this._room = at >= 0 ? at : 0;
@@ -2277,7 +2330,8 @@ class HemmaNativePanel extends HTMLElement {
   _openPanel(id, content, opts) {
     const kind = content && content.type ? String(content.type).replace(/^custom:hemma-|-panel$/g, "") : PANELS[domainOf(id)];
     const tag = kind && "hemma-" + kind + "-panel";
-    if (!tag || !customElements.get(tag)) { this._moreInfo(id); return; }
+    const st0 = this._hass.states[id];
+    if (!tag || !customElements.get(tag) || (kind !== "card" && (!st0 || st0.state === "unavailable"))) { this._moreInfo(id); return; }
     this._closePanel(true);
     const st = this._hass.states[id];
     const t = (this._layout.rooms[this._room].tiles || []).find((x) => x.entity === id) || {};
@@ -2335,6 +2389,8 @@ class HemmaNativePanel extends HTMLElement {
         if (!c || typeof c !== "object") return;
         if (Array.isArray(c)) { c.forEach(walk); return; }
         if (!c.entity && c.type === "custom:button-card" && c.template) { const e = this._sysEntity(c.template, c.variables); if (e) c = Object.assign({}, c, { entity: e }); }
+        const cc = this._ccOf(c);
+        if (cc) { if (!raw.some((x) => x.entity === cc.entity)) raw.push(cc); if (!tiles.some((t) => t.entity === cc.entity)) tiles.push({ entity: cc.entity }); return; }
         if (c.entity && c.type === "custom:button-card") {
           if (!raw.some((x) => x.entity === c.entity)) raw.push({ tpl: [].concat(c.template || []), entity: c.entity, name: typeof c.name === "string" && c.name.indexOf("[[[") < 0 ? c.name : "", V: c.variables || {} });
           const st = S[c.entity];
@@ -2506,7 +2562,8 @@ class HemmaNativePanel extends HTMLElement {
     const fcat = (p) => CATS.some(([k]) => k === p);
     if (this._host.classList.contains("focus") && !this._host.classList.contains("ph") && (fcat(from) || fcat(to)) && from !== "scenes" && to !== "scenes") {
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return null;
-      this._fsDir = to === "home" || (fcat(from) && fcat(to) && CATS.findIndex(([k]) => k === to) < CATS.findIndex(([k]) => k === from)) ? -1 : 1;
+      if (!(fcat(from) && fcat(to))) return null;
+      this._fsDir = CATS.findIndex(([k]) => k === to) < CATS.findIndex(([k]) => k === from) ? -1 : 1;
       return "fswap";
     }
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return null;
@@ -2666,7 +2723,7 @@ class HemmaNativePanel extends HTMLElement {
         if (t.includes("hemma_mobile_header")) { head = c; return; }
         if (head && c.type === "custom:hemma-smart-row") {
           const fav = !!(head.variables && head.variables.favorites) || /^favou?rites$/i.test(String(head.name || "").trim());
-          rows.push({ name: head.name, fav, cards: (c.cards || []).map((x) => (x && !x.entity ? Object.assign({}, x, { entity: this._sysEntity(x.template, x.variables) }) : x)).filter((x) => x && x.entity).map((x) => ({ tpl: [].concat(x.template || []), entity: x.entity, name: typeof x.name === "string" && x.name.indexOf("[[[") < 0 ? x.name : "", V: x.variables || {} })) });
+          rows.push({ name: head.name, fav, cards: (c.cards || []).map((x) => this._ccOf(x) || (x && !x.entity ? Object.assign({}, x, { entity: this._sysEntity(x.template, x.variables) }) : x)).filter((x) => x && x.entity).map((x) => (x.cc ? x : { tpl: [].concat(x.template || []), entity: x.entity, name: typeof x.name === "string" && x.name.indexOf("[[[") < 0 ? x.name : "", V: x.variables || {} })) });
           head = null;
         }
       });
@@ -2741,8 +2798,9 @@ class HemmaNativePanel extends HTMLElement {
   _chipColor(k, sub) {
     const V = this._chipV || {}, S = this._hass.states, off = "var(--hemma-badge-icon-inactive, rgba(235,235,245,.6))";
     if (k === "climate") {
-      const act = [V.climate_entity, V.climate_entity_2, V.climate_entity_3].filter(Boolean).some((id) => { const st = S[id]; if (!st) return false; if (["heating", "cooling", "fan_only", "fan", "drying"].includes((st.attributes || {}).hvac_action)) return true; return !["off", "unavailable", "unknown"].includes(st.state); });
-      if (act) return "var(--hemma-badge-climate-color, #00C3D0)";
+      const run = this._hvacRun();
+      if (run === "heat") return "var(--hemma-badge-climate-heat-color, var(--hemma-color-orange, #FF9230))";
+      if (run) return "var(--hemma-badge-climate-color, #00C3D0)";
       const id = V.temp_sensor_1 || V.temp_sensor || V.temp_sensor_2, v = parseFloat((S[id] || {}).state);
       if (!id || isNaN(v)) return off;
       const c = this._isC(id), t = c ? [18, 21, 24, 27, 29] : [65, 70, 76, 81, 85];
@@ -2761,6 +2819,18 @@ class HemmaNativePanel extends HTMLElement {
     return null;
   }
 
+  _hvacRun() {
+    const V = this._chipV || {}, S = this._hass.states;
+    const runs = [V.climate_entity || V.climate_entity_1, V.climate_entity_2, V.climate_entity_3].filter(Boolean).map((id) => {
+      const st = S[id];
+      if (!st || ["off", "unavailable", "unknown"].includes(st.state)) return "";
+      const a = (st.attributes || {}).hvac_action;
+      if (a != null) return a === "heating" || a === "preheating" ? "heat" : a === "cooling" ? "cool" : ["fan", "drying"].includes(a) ? "fan" : "";
+      return st.state === "heat" ? "heat" : st.state === "cool" ? "cool" : ["fan_only", "dry"].includes(st.state) ? "fan" : "";
+    });
+    return runs.includes("heat") ? "heat" : runs.includes("cool") ? "cool" : runs.includes("fan") ? "fan" : "";
+  }
+
   _chipCol(k) {
     const COL = { climate: "var(--hemma-badge-climate-color, #00C3D0)", lights: "var(--hemma-badge-light-color, #FFCC00)", people: "rgb(47, 150, 255)", media: "var(--hemma-color-pink, #FF4D70)", security: "var(--hemma-color-mint, #00C8B3)", energy: "var(--hemma-color-green, #30D158)" };
     return COL[k];
@@ -2772,7 +2842,7 @@ class HemmaNativePanel extends HTMLElement {
 
   _chips(active, keep) {
     const COL = { climate: "var(--hemma-badge-climate-color, #00C3D0)", lights: "var(--hemma-badge-light-color, #FFCC00)", people: "rgb(47, 150, 255)", media: "var(--hemma-color-pink, #FF4D70)", security: "var(--hemma-color-mint, #00C8B3)", energy: "var(--hemma-color-green, #30D158)" };
-    return `<div class="chips">${CATS.filter(([k]) => !keep || keep(k)).map(([k, label, ic]) => { const sub = this._chipText(k); return `<button type="button" class="chip${k === active ? " on" : ""}" data-cat="${k}" style="--c:${((cc) => k === active ? this._chipOn(k, cc) : cc || COL[k])(this._chipColor(k, sub))}"><i style="--i:${this._icon(this._chipIcon(k, ic))}"></i><span><b>${esc(T("filter." + (k === "people" ? "people" : k), label))}</b>${sub ? `<span>${esc(sub)}</span>` : ""}</span></button>`; }).join("")}</div>`;
+    return `<div class="chips">${CATS.filter(([k]) => !keep || keep(k)).map(([k, label, ic]) => { const sub = this._chipText(k); return `<button type="button" class="chip${k === active ? " on" : ""}" data-cat="${k}"${k === "climate" && this._hvacRun() ? ' data-spin="1"' : ""} style="--c:${((cc) => k === active ? this._chipOn(k, cc) : cc || COL[k])(this._chipColor(k, sub))}"><i style="--i:${this._icon(this._chipIcon(k, ic))}"></i><span><b>${esc(T("filter." + (k === "people" ? "people" : k), label))}</b>${sub ? `<span>${esc(sub)}</span>` : ""}</span></button>`; }).join("")}</div>`;
   }
 
   _catOf(id) {
@@ -2863,7 +2933,7 @@ class HemmaNativePanel extends HTMLElement {
     R.querySelectorAll(".ed, .edhalo").forEach((n) => n.remove());
     const ed = document.createElement("div");
     ed.className = "ed";
-    ed.innerHTML = `<div class="grab"></div><div class="edh"><div class="er1"><button type="button" class="edx" aria-label="${esc(T("native.cancel", "Cancel"))}" title="${esc(T("native.cancel", "Cancel"))}"><i class="sfx" aria-hidden="true"></i></button><b class="edtt"></b><button type="button" class="edok" aria-label="${esc(T("native.done", "Done"))}" title="${esc(T("native.done", "Done"))}"><i class="sfc" aria-hidden="true"></i></button><label class="edsr"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.8" cy="6.8" r="5.3" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="m10.8 10.8 3.7 3.7" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg><input type="search" class="edq" autocomplete="off" spellcheck="false" placeholder="${esc(T("native.search", "Search"))}" aria-label="${esc(T("native.search", "Search"))}"><kbd>${/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || "") ? "⌘K" : "Ctrl K"}</kbd></label><span class="eur"><button type="button" class="edu" aria-label="${esc(T("native.undo", "Undo"))}" title="${esc(T("native.undo", "Undo"))}" disabled><i class="sfi sfu" aria-hidden="true"></i></button><button type="button" class="edr" aria-label="${esc(T("native.redo", "Redo"))}" title="${esc(T("native.redo", "Redo"))}" disabled><i class="sfi sfr" aria-hidden="true"></i></button></span><button type="button" class="edhi" aria-label="${esc(T("native.history", "Version History"))}" title="${esc(T("native.history", "Version History"))}"><i class="sfi sfh" aria-hidden="true"></i></button></div><div class="er0"><button type="button" class="edroom" aria-haspopup="menu"><i></i><span></span><svg width="9" height="14" viewBox="0 0 8 14" aria-hidden="true"><path d="M1 5 4 2l3 3M1 9l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div><div class="edb"><div class="edsk" aria-hidden="true"><i class="skh"></i><div class="skg"><span><b></b><em></em><i class="skd"></i></span></div><i class="skh"></i><div class="skg">${"<span><b></b><em></em><i class=\"skd\"></i></span>".repeat(3)}<span class="ska"><em></em></span></div><i class="skh"></i><div class="skg">${"<span><b></b><em></em></span>".repeat(6)}</div><i class="skh"></i><div class="skg">${"<span><b></b><em></em></span>".repeat(4)}</div></div><div class="edres" hidden></div></div><button type="button" class="edchg" hidden aria-haspopup="dialog" aria-expanded="false"><span></span><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8l4-4 4 4"/></svg></button>`;
+    ed.innerHTML = `<div class="grab"></div><div class="edh"><div class="er1"><button type="button" class="edx" aria-label="${esc(T("native.cancel", "Cancel"))}" title="${esc(T("native.cancel", "Cancel"))}"><i class="sfx" aria-hidden="true"></i></button><b class="edtt"></b><button type="button" class="edok" aria-label="${esc(T("native.done", "Done"))}" title="${esc(T("native.done", "Done"))}"><i class="sfc" aria-hidden="true"></i></button><label class="edsr"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.8" cy="6.8" r="5.3" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="m10.8 10.8 3.7 3.7" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg><input type="search" class="edq" autocomplete="off" spellcheck="false" placeholder="${esc(T("native.search", "Search"))}" aria-label="${esc(T("native.search", "Search"))}"><kbd>${/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || "") ? "⌘K" : "Ctrl K"}</kbd></label><span class="eur"><button type="button" class="edu" aria-label="${esc(T("native.undo", "Undo"))}" title="${esc(T("native.undo", "Undo"))}" disabled><i class="sfi sfu" aria-hidden="true"></i></button><button type="button" class="edr" aria-label="${esc(T("native.redo", "Redo"))}" title="${esc(T("native.redo", "Redo"))}" disabled><i class="sfi sfr" aria-hidden="true"></i></button></span><button type="button" class="edhi" aria-label="${esc(T("native.history", "Version History"))}" title="${esc(T("native.history", "Version History"))}"><i class="sfi sfh" aria-hidden="true"></i></button></div><div class="er0"><button type="button" class="edroom" aria-haspopup="menu"><i></i><span></span><svg width="9" height="14" viewBox="0 0 8 14" aria-hidden="true"><path d="M1 5 4 2l3 3M1 9l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div><div class="edb"><div class="edsk" aria-hidden="true"><div class="skg"><span><b></b><em></em><i class="skd"></i></span></div><i class="skh"></i><div class="skg">${"<span><b></b><em></em><i class=\"skd\"></i></span>".repeat(3)}<span class="ska"><em></em></span></div><i class="skh"></i><div class="skg">${"<span><b></b><em></em></span>".repeat(6)}</div><i class="skh"></i><div class="skg">${"<span><b></b><em></em></span>".repeat(4)}</div></div><div class="edres" hidden></div></div><button type="button" class="edchg" hidden aria-haspopup="dialog" aria-expanded="false"><span></span><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8l4-4 4 4"/></svg></button>`;
     R.appendChild(ed);
     ed.classList.toggle("flatm", document.documentElement.classList.contains("hemma-hv") && !this._isGlass());
     this._pvBar();
@@ -2902,6 +2972,7 @@ class HemmaNativePanel extends HTMLElement {
     ed.querySelector(".edb").insertBefore(s, ed.querySelector(".edb").firstChild);
     s.classList.add("pending");
     this._studio = s;
+    s._askCard = (o) => this._cardDialog(o);
     const ready = () => s._state && s._clean && !s.classList.contains("booting") && s.shadowRoot && s.shadowRoot.querySelector("#save");
     if (s._edUsed && ready() && (s._isDirty() || Date.now() - (s._edAt || 0) > 60000)) { try { await s._load(); } catch (e) {} }
     for (let i = 0; i < 200 && !ready(); i++) await new Promise((r) => setTimeout(r, 50));
@@ -3033,7 +3104,7 @@ class HemmaNativePanel extends HTMLElement {
     try { d = JSON.parse(localStorage.getItem(this._edDraftKey()) || "null"); } catch (e) { d = null; }
     if (!d || !d.snap || d.dash !== s._embedDash) return;
     if (s._isDirty() || d.base !== this._edHash(s._clean || "")) { this._edDraftDrop(); return; }
-    const when = new Date(d.at).toLocaleString((this._hass && this._hass.language) || undefined, { weekday: "short", hour: "numeric", minute: "2-digit" });
+    const when = fmtDT(new Date(d.at), (this._hass && this._hass.language) || undefined, { weekday: "short", hour: "numeric", minute: "2-digit" });
     const n = d.n || 1;
     const ok = await this._alert({ title: T("native.draft_q", "Restore Unsaved Changes?"), message: (n === 1 ? T("native.draft_one", "You left the editor with 1 unsaved change ({when}).", { when }) : T("native.draft_msg", "You left the editor with {n} unsaved changes ({when}).", { n, when })), ok: T("native.restore", "Restore"), cancel: T("native.discard", "Discard") });
     if (this._studio !== s || !this._edit) return;
@@ -3144,7 +3215,7 @@ class HemmaNativePanel extends HTMLElement {
 
   _edWhen(at, withDay) {
     const d = new Date(at * 1000), L = (this._hass && this._hass.language) || undefined;
-    const t = d.toLocaleTimeString(L, { hour: "numeric", minute: "2-digit" });
+    const t = fmtDT(d, L, { hour: "numeric", minute: "2-digit" });
     if (!withDay) return t;
     return this._edDay(at) + ", " + t;
   }
@@ -3155,8 +3226,8 @@ class HemmaNativePanel extends HTMLElement {
     const diff = Math.round((day(now) - day(d)) / 86400000);
     if (diff === 0) return T("native.today", "Today");
     if (diff === 1) return T("native.yesterday", "Yesterday");
-    if (diff < 7) return d.toLocaleDateString(L, { weekday: "long" });
-    return d.toLocaleDateString(L, { month: "long", day: "numeric", year: d.getFullYear() === now.getFullYear() ? undefined : "numeric" });
+    if (diff < 7) return fmtDT(d, L, { weekday: "long" });
+    return fmtDT(d, L, { month: "long", day: "numeric", year: d.getFullYear() === now.getFullYear() ? undefined : "numeric" });
   }
 
   _edHistShell(title, back, onBack) {
@@ -4985,6 +5056,7 @@ class HemmaNativePanel extends HTMLElement {
     const special = ["light", "thermostat", "media", "fan", "air_purifier", "humidifier", "cover", "lock", "vacuum", "plant", "cameras", "energy_tile", "battery", "network", "server", "updates", "plex", "game", "lock_group", "cover_group"].map((id) => types.find((t) => t.id === id)).filter(Boolean)
       .filter((t) => !PICK[t.id] || all.some((e) => domainOf(e.id) === PICK[t.id]))
       .map((t) => Object.assign({}, t, { short: T("native.tile_" + t.id, SHORT[t.id] || t.label) }));
+    if (s._embedCustomCard) special.push({ id: "custom", label: "Custom card", icon: "default", short: T("native.tile_custom", "Custom card") });
     const buttons = types.find((t) => t.id === "entity_actions");
     const CAT = [["light", "Lights", "light"], ["climate", "Thermostats", "thermostat"], ["media_player", "Speakers & TVs", "media"], ["fan", "Fans & Purifiers", "fan"], ["cover", "Blinds & Curtains", "curtain-open"], ["lock", "Locks", "lock-fill"], ["vacuum", "Vacuums", "vacuum"], ["humidifier", "Humidifiers", "humidifier"], ["plant", "Plants", "plant"], ["switch", "Switches", "power_on"], ["water_heater", "Water Heaters", "hot_water"], ["camera", "Cameras", "doorbell"], ["alarm_control_panel", "Alarms", "lock-fill"]]
       .map(([d, l, i]) => ({ d, l: T("native.cat_" + d, l), i, n: all.filter((e) => domainOf(e.id) === d).length })).filter((c) => c.n);
@@ -5074,9 +5146,19 @@ class HemmaNativePanel extends HTMLElement {
     return "";
   }
 
-  _edPlace(room, key, id, typeId, box) {
+  async _edPlace(room, key, id, typeId, box) {
     const s = this._studio;
     if (!s || !s._state) return;
+    if (typeId === "custom") {
+      if (box && box.classList.contains("solo")) { this._phSheet(null); setTimeout(() => box.remove(), 460); }
+      else if (box) { box.classList.add("out"); setTimeout(() => box.remove(), 320); }
+      const snap0 = this._edSnap();
+      const t = await s._embedCustomCard(room);
+      if (!t) return;
+      this._edPreview(true);
+      this._edFlip(snap0);
+      return;
+    }
     const st = id && this._hass.states[id];
     const nr = this._layout.rooms.find((r) => String(r.name).trim().toLowerCase() === String(room.name).trim().toLowerCase());
     const name = st ? this._shortName(id, String(st.attributes.friendly_name || id), nr || { name: room.name }) : "";
@@ -5133,7 +5215,23 @@ class HemmaNativePanel extends HTMLElement {
     if (dirty) { await Promise.all([this._edReload(), new Promise((r) => setTimeout(r, 500))]); if (!this._edit) this._renderKeep(); }
   }
 
+  _followDash() {
+    const C = this._hass && this._hass.connection;
+    if (PV || this._llSub || !C) return;
+    this._llSub = C.subscribeEvents((ev) => {
+      const u = (ev.data || {}).url_path, d = this._dash || {};
+      if (!u || (u !== d.desktop && u !== d.mobile)) return;
+      clearTimeout(this._llT);
+      this._llT = setTimeout(async () => {
+        if (this._edit || !this._layout || !this._host.isConnected || Date.now() - (this._reloadAt || 0) < 3000) return;
+        await this._edReload();
+        if (!this._edit) this._renderKeep();
+      }, 1500);
+    }, "lovelace_updated").catch(() => { this._llSub = null; });
+  }
+
   async _edReload() {
+    this._reloadAt = Date.now();
     try { await this._addSensors(); } catch (e) {}
     await this._chipCfg();
     this._hvDark = undefined;
@@ -5680,6 +5778,35 @@ class HemmaNativePanel extends HTMLElement {
     return String((r && r.art) || "").replace(/([?&])token=[^&]*&?/, "$1").replace(/[?&]$/, "") + "|" + ((r && r.title) || "");
   }
 
+  _npOk(c) {
+    const D = (this._npDec = this._npDec || new Set()), a = c.querySelector(".art"), m = a && /url\((['"]?)(.*?)\1\)/.exec(a.style.backgroundImage || ""), u = m && m[2];
+    if (!u || /^\//.test(u) || u.indexOf(location.origin + "/") === 0) return !c.dataset.art;
+    if (!D.has(u)) { D.add(u); const im = new Image(); im.src = u; im.decode().then(() => D.add(u + "#ok"), () => D.add(u + "#ok")); return false; }
+    if (!D.has(u + "#ok")) return false;
+    if (c.closest(".fnp.fsec") && !c.classList.contains("hasface")) return false;
+    return !!c.style.getPropertyValue("--np1");
+  }
+
+  _npReady(cap) {
+    const t0 = Date.now(), want = () => { try { return this._npList().length > 0; } catch (e) { return false; } };
+    return new Promise((done) => { const tick = () => { const cs = [...this._root.querySelectorAll(".np")]; if (Date.now() - t0 > cap || ((cs.length || !want()) && cs.every((c) => this._npOk(c) && !c.classList.contains("npw")))) done(); else setTimeout(tick, 30); }; tick(); });
+  }
+
+  _npWait(c) {
+    if (c._npw0) return;
+    c._npw0 = 1;
+    if ((this._npArtPrev && this._npArtPrev.has(c.dataset.np)) || this._npOk(c)) return;
+    c.classList.add("npw");
+    const t0 = Date.now(), tick = () => {
+      if (!c.isConnected) return;
+      if (Date.now() - t0 < 4000 && !this._npOk(c)) { setTimeout(tick, 40); return; }
+      if (!this._host.classList.contains("nboot")) c.classList.add("npr");
+      c.classList.remove("npw");
+      setTimeout(() => c.classList.remove("npr"), 450);
+    };
+    setTimeout(tick, 40);
+  }
+
   _npArtUrl(r) {
     let u = String(r.art || "");
     if (!u) return "";
@@ -5691,10 +5818,14 @@ class HemmaNativePanel extends HTMLElement {
     M.set(k, "");
     fetch(u, { credentials: "same-origin" }).then((x) => (x.ok ? x.blob() : null)).then((b) => {
       if (!b || !b.size) { M.delete(k); return; }
-      const bu = URL.createObjectURL(b);
-      M.set(k, bu);
-      if (M.size > 16) { const [ok, ov] = M.entries().next().value; M.delete(ok); if (ov) setTimeout(() => URL.revokeObjectURL(ov), 60000); }
-      this._root.querySelectorAll(`.np[data-np="${window.CSS.escape(r.entity)}"]`).forEach((c) => { c.style.setProperty("--npa", `url('${bu}')`); const a = c.querySelector(".art"); if (a) a.style.backgroundImage = `url('${bu}')`; });
+      const raw = URL.createObjectURL(b);
+      const put = (bu) => {
+        if (M.get(k) !== "") return;
+        M.set(k, bu);
+        if (M.size > 16) { const [ok, ov] = M.entries().next().value; M.delete(ok); if (ov) setTimeout(() => URL.revokeObjectURL(ov), 60000); }
+        this._root.querySelectorAll(`.np[data-np="${window.CSS.escape(r.entity)}"]`).forEach((c) => { c.style.setProperty("--npa", `url('${bu}')`); const a = c.querySelector(".art"); if (a) a.style.backgroundImage = `url('${bu}')`; });
+      };
+      if (window.hemmaArtClean) window.hemmaArtClean(raw, u).then(put); else put(raw);
     }, () => M.delete(k));
     return u;
   }
@@ -5711,7 +5842,7 @@ class HemmaNativePanel extends HTMLElement {
       const c = r.controls || {}, ctl = (!r.kind || r.kind === "player") && (c.toggle || c.next || c.prev);
       const art = this._npArtUrl(r);
       const pc = (this._npPrevC && this._npPrevC.get(r.entity)) || this._npTintMem(r.entity), sty = (art ? `--npa:url('${escU(art)}');` : "") + (pc ? `--np1:${pc[0]};--np2:${pc[1]};` : "");
-      return `<div class="np" data-np="${esc(r.entity)}" data-kind="${esc(r.kind || "")}"${sty ? ` style="${sty}"` : ""}><span class="art"${art ? ` style="background-image:url('${escU(art)}')"` : ""}></span><div class="meta"><b><i>${esc(r.title || "")}</i></b><span>${sub ? `<i>${esc(sub)}</i>` : ""}</span><div class="trk"><i></i></div></div>`
+      return `<div class="np" data-np="${esc(r.entity)}" data-kind="${esc(r.kind || "")}"${r.art ? ` data-art="${esc(r.art)}"` : ""}${sty ? ` style="${sty}"` : ""}><span class="art"${art ? ` style="background-image:url('${escU(art)}')"` : ""}></span><div class="meta"><b><i>${esc(r.title || "")}</i></b><span>${sub ? `<i>${esc(sub)}</i>` : ""}</span><div class="trk"><i></i></div></div>`
         + (ctl ? `<div class="ctl">${c.prev ? `<button type="button" data-a="prev" aria-label="${esc(T("media.previous", "Previous"))}">${npg("prev")}</button>` : ""}${c.toggle ? `<button type="button" data-a="toggle" aria-label="${esc(T("media.play", "Play"))}">${npg(r.playing ? "pause" : "play")}</button>` : ""}${c.next ? `<button type="button" data-a="next" aria-label="${esc(T("media.next", "Next"))}">${npg("next")}</button>` : ""}</div>` : "") + `</div>`;
     };
     return head + `<div class="nps">${list.map(card).join("")}</div>`;
@@ -5781,8 +5912,11 @@ class HemmaNativePanel extends HTMLElement {
     const P = (this._npArtPrev = this._npArtPrev || new Map()), id = c.dataset.np, prev = P.get(id);
     const meta = c.querySelector(".meta"), MT = (this._npMetaPrev = this._npMetaPrev || new Map()), pm = MT.get(id);
     const txt = meta ? [...meta.querySelectorAll(":scope > b > i:first-child, :scope > span > i:first-child")].map((e) => e.textContent).join("\n") : "";
+    const SR = (this._npArtSrc = this._npArtSrc || new Map()), src = c.dataset.art || url, same = SR.get(id) === src;
     if (url) P.set(id, url);
+    SR.set(id, src);
     if (meta) MT.set(id, { txt, html: meta.innerHTML });
+    if (same || c.classList.contains("npw") || c.closest(".fnp.fsec")) return;
     if (!prev || !url || prev === url || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let gm = null, hold = null;
     if (meta && pm && pm.txt !== txt) {
@@ -5798,7 +5932,11 @@ class HemmaNativePanel extends HTMLElement {
     }
     const g = document.createElement("span"), cs = getComputedStyle(art), row = !!c.closest(".fnp.fsec"), pz = row && this._fzLast && this._fzLast.get(id);
     g.className = "artx";
-    g.style.cssText = `position:absolute;left:${art.offsetLeft}px;top:${art.offsetTop}px;width:${art.offsetWidth}px;height:${art.offsetHeight}px;border-radius:${cs.borderRadius};background:url("${prev.replace(/"/g, "%22")}") center/cover no-repeat;pointer-events:none;z-index:1`;
+    g.style.cssText = "position:absolute;inset:0;pointer-events:none;z-index:1";
+    const gi = document.createElement("span");
+    const ab = cs.position === "absolute";
+    gi.style.cssText = `position:absolute;left:${ab ? cs.left : art.offsetLeft + "px"};top:${ab ? cs.top : art.offsetTop + "px"};width:${cs.width};height:${cs.height};box-sizing:${cs.boxSizing};border-radius:${cs.borderRadius};background:url("${prev.replace(/"/g, "%22")}") ${cs.backgroundPosition}/${cs.backgroundSize} no-repeat`;
+    g.appendChild(gi);
     if (pz && pz.cv.width) { const w = document.createElement("span"), cv = document.createElement("canvas"); w.className = "fz"; w.style.cssText = pz.css; cv.width = pz.cv.width; cv.height = pz.cv.height; try { cv.getContext("2d").drawImage(pz.cv, 0, 0); } catch (e) {} w.appendChild(cv); g.appendChild(w); }
     c.appendChild(g);
     if (gm && c.closest(".fnp.fsec")) { gm.style.zIndex = "4"; c.appendChild(gm); }
@@ -5822,44 +5960,145 @@ class HemmaNativePanel extends HTMLElement {
     setTimeout(go, 1500);
   }
 
+  _npArtOf(ent, c) {
+    const st = this._hass && this._hass.states[ent], a = (st && st.attributes) || {};
+    c = c || (this._root && [...this._root.querySelectorAll(".np")].find((x) => x.dataset.np === ent));
+    return a.entity_picture_local || a.entity_picture || (c && c.dataset.art) || "";
+  }
+
   _npTintMem(ent, set) {
     let m = {};
-    try { m = JSON.parse(localStorage.getItem("hemma_np_tint") || "{}") || {}; } catch (e) {}
-    const st = this._hass && this._hass.states[ent], art = st && st.attributes && (st.attributes.entity_picture_local || st.attributes.entity_picture);
-    if (set) { m[ent] = [art, set[0], set[1]]; try { localStorage.setItem("hemma_np_tint", JSON.stringify(m)); } catch (e) {} return set; }
+    try { m = JSON.parse(localStorage.getItem("hemma_np_tint2") || "{}") || {}; } catch (e) {}
+    const art = this._npArtOf(ent);
+    if (set) { m[ent] = [art, set[0], set[1]]; try { localStorage.setItem("hemma_np_tint2", JSON.stringify(m)); } catch (e) {} return set; }
     const v = m[ent];
     return v && art && v[0] === art ? [v[1], v[2]] : null;
   }
 
-  _npFrost(c) {
-    const st = this._hass.states[c.dataset.np], key = st && st.attributes && (st.attributes.entity_picture_local || st.attributes.entity_picture), ae = c.querySelector(".art");
-    if (!window.hemmaFrostBake || !key || !ae || c._fzKey === key) return c._fzP;
-    c._fzKey = key;
-    let fz = c.querySelector(":scope > .fz");
-    if (!fz) { fz = document.createElement("span"); fz.className = "fz"; fz.hidden = true; fz.innerHTML = "<canvas></canvas>"; ae.after(fz); }
-    const same = key.charAt(0) === "/" || key.indexOf(location.origin + "/") === 0;
-    const src = (n) => new Promise((ok) => { const m = /url\((['"]?)(.*?)\1\)/.exec(ae.style.backgroundImage || ""), u = m && m[2]; if ((u && u.indexOf("blob:") === 0) || (u && !same) || n > 30) ok(u); else setTimeout(() => src(n + 1).then(ok), 50); });
-    return (c._fzP = src(0).then((u) => new Promise((done) => {
-      if (!u || c._fzKey !== key) { done(); return; }
-      const im = new Image();
-      im.onerror = () => { if (c._fzKey === key) c._fzKey = null; done(); };
-      im.onload = () => {
-        if (c._fzKey !== key) { done(); return; }
-        const cw = c.clientWidth || 290, ch = c.clientHeight || 195, ar = cw / ch, nw = im.naturalWidth, nh = im.naturalHeight;
-        const sw = nw / nh > ar ? nh * ar : nw, sh = nw / nh > ar ? nh : nw / ar, sx = (nw - sw) / 2, sy = (nh - sh) / 2;
-        try {
-          fz.style.cssText = window.hemmaFrostBake((x, X, Y, w, h) => x.drawImage(im, sx, sy, sw, sh, X, Y, w, h), ar, null, fz.firstChild);
-          fz.hidden = false;
-          (this._fzLast = this._fzLast || new Map()).set(c.dataset.np, { css: fz.style.cssText, cv: fz.firstChild });
-        } catch (e) { fz.hidden = true; }
-        done();
-      };
-      im.src = u;
-    })));
+  _npCover(c) {
+    const art = this._npArtOf(c.dataset.np, c), ae = c.querySelector(":scope > .art");
+    if (!art || !ae) return Promise.resolve(null);
+    if (c._covK === art && c._covP) return c._covP;
+    const m = /url\((['"]?)(.*?)\1\)/.exec(ae.style.backgroundImage || ""), u = m && m[2];
+    const same = art.charAt(0) === "/" || art.indexOf(location.origin + "/") === 0;
+    if (!u || (same && u.indexOf("blob:") !== 0)) return Promise.resolve(null);
+    c._covK = art;
+    const im = new Image();
+    im.src = u;
+    c._covP = im.decode().then(() => im, () => { if (c._covK === art) { c._covK = null; c._covP = null; } return null; });
+    return c._covP;
+  }
+
+  async _npFace(c) {
+    if (!c.closest(".fnp.fsec") || c._faceBusy) return;
+    const art = this._npArtOf(c.dataset.np, c), col = c.style.getPropertyValue("--np1").trim();
+    if (!art || !col || c._tintDone !== art) return;
+    const w = c.clientWidth, h = c.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1), perf = !!(window._hemmaPerf && window._hemmaPerf.on());
+    const k = [art, col, w, h, dpr, perf].join("|");
+    if (!w || !h || c._faceK === k) return;
+    c._faceBusy = true;
+    let im = null;
+    try { im = await this._npCover(c); } catch (e) {}
+    c._faceBusy = false;
+    if (!im || !c.isConnected || this._npArtOf(c.dataset.np, c) !== art || c.style.getPropertyValue("--np1").trim() !== col) return;
+    c._faceK = k;
+    const pic = this._npCompose(im, Math.round(w * dpr), Math.round(h * dpr), col, perf);
+    (this._faceMem = this._faceMem || new Map()).set(c.dataset.np, { art, col, pic });
+    this._npShow(c, pic);
+  }
+
+  _npCompose(im, W, H, col, perf) {
+    const mk = (a, b) => { const k = document.createElement("canvas"); k.width = Math.max(1, Math.round(a)); k.height = Math.max(1, Math.round(b)); return k; };
+    const ss = (t) => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
+    const lin = (g, f) => { for (let i = 0; i <= 10; i++) g.addColorStop(i / 10, f(i / 10)); return g; };
+    const nw = im.naturalWidth, nh = im.naturalHeight, ar = W / H, Z = 1.1;
+    const sw = (nw / nh > ar ? nh * ar : nw) / Z, sh = (nw / nh > ar ? nh : nw / ar) / Z;
+    const out = mk(W, H), x = out.getContext("2d");
+    x.imageSmoothingQuality = "high";
+    x.drawImage(im, (nw - sw) / 2, (nh - sh) / 2, sw, sh, 0, 0, W, H);
+    if (!perf) {
+      const y0 = Math.round(H * 0.55), R = H - y0, fr = mk(W, R), fx = fr.getContext("2d");
+      fx.imageSmoothingQuality = "high";
+      fx.drawImage(out, 0, y0, W, R, 0, 0, W, R);
+      [140, 92, 66, 52].forEach((lw, i) => {
+        const sm = mk(lw, lw * H / W), sx2 = sm.getContext("2d");
+        sx2.imageSmoothingQuality = "high";
+        sx2.drawImage(window.hemmaShrink ? window.hemmaShrink(out, sm.width, sm.height) : out, 0, 0, sm.width, sm.height);
+        const lc = mk(W, R), lx = lc.getContext("2d");
+        lx.imageSmoothingQuality = "high";
+        let g = sm;
+        while (g.width * 2 < W) { const n = mk(g.width * 2, g.height * 2), nx = n.getContext("2d"); nx.imageSmoothingQuality = "high"; nx.drawImage(g, 0, 0, n.width, n.height); g = n; }
+        lx.drawImage(g, 0, y0 * g.height / H, g.width, R * g.height / H, 0, 0, W, R);
+        lx.globalCompositeOperation = "destination-in";
+        lx.fillStyle = lin(lx.createLinearGradient(0, 0, 0, R), (t) => `rgba(0,0,0,${Math.max(0, Math.min(1, t * 4 - i)).toFixed(3)})`);
+        lx.fillRect(0, 0, W, R);
+        fx.drawImage(lc, 0, 0);
+      });
+      fx.fillStyle = lin(fx.createLinearGradient(0, 0, 0, R), (t) => `rgba(196,196,201,${(0.55 * ss((t - 0.1) / 0.7)).toFixed(3)})`);
+      fx.fillRect(0, 0, W, R);
+      fx.globalCompositeOperation = "destination-in";
+      fx.fillStyle = lin(fx.createLinearGradient(0, 0, 0, R), (t) => `rgba(0,0,0,${ss(t / 0.45).toFixed(3)})`);
+      fx.fillRect(0, 0, W, R);
+      x.drawImage(fr, 0, y0);
+    }
+    const m = /rgba?\(([^)]+)\)/.exec(col), rgb = m ? m[1].split(",").slice(0, 3).join(",") : "0,0,0", g = x.createLinearGradient(0, H, 0, 0);
+    [[0, 0.88], [0.28, 0.7], [0.5, 0.36], [0.74, 0]].forEach(([o, a]) => g.addColorStop(o, `rgba(${rgb},${a})`));
+    x.fillStyle = g;
+    x.fillRect(0, 0, W, H);
+    return out;
+  }
+
+  _npShow(c, pic) {
+    let f = c.querySelector(":scope > canvas.face");
+    const hold = c._xfHold && f;
+    if (!f) { f = document.createElement("canvas"); f.className = "face"; c.querySelector(":scope > .art").after(f); }
+    c._xfHold = false;
+    if (!hold) {
+      if (f.width !== pic.width || f.height !== pic.height) { f.width = pic.width; f.height = pic.height; }
+      f.getContext("2d").drawImage(pic, 0, 0);
+      c.classList.add("hasface");
+      return;
+    }
+    const old = document.createElement("canvas");
+    old.width = f.width; old.height = f.height;
+    old.getContext("2d").drawImage(f, 0, 0);
+    if (f.width !== pic.width || f.height !== pic.height) { f.width = pic.width; f.height = pic.height; }
+    const fx = f.getContext("2d"), om = c.querySelector(":scope > .metax"), nm = c.querySelector(":scope > .meta:not(.metax)"), btn = c.querySelector('.ctl [data-a="toggle"]');
+    const p0 = parseFloat(c.style.getPropertyValue("--npp")) || 0, D = 520;
+    let t0 = 0, fr = 0;
+    const step = (t) => {
+      if (!t0) t0 = t;
+      const p = Math.min(1, (t - t0) / D), e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+      fx.globalAlpha = 1;
+      fx.drawImage(old, 0, 0, f.width, f.height);
+      fx.globalAlpha = e;
+      fx.drawImage(pic, 0, 0);
+      fx.globalAlpha = 1;
+      const p1 = c._nppWant != null ? c._nppWant : p0;
+      c.style.setProperty("--npp", (p0 + (p1 - p0) * e).toFixed(4));
+      if (btn) { const bf = p < 1 ? `blur(${(12 + (++fr % 2) * 0.01).toFixed(2)}px) saturate(1.3)` : ""; btn.style.webkitBackdropFilter = bf; btn.style.backdropFilter = bf; }
+      if (om) om.style.opacity = String(1 - e);
+      if (nm) nm.style.opacity = p < 1 ? String(e) : "";
+      if (p < 1 && f.isConnected) { requestAnimationFrame(step); return; }
+      c._nppHold = false;
+      if (om) om.remove();
+      old.width = old.height = 0;
+    };
+    requestAnimationFrame(step);
+  }
+
+  _npFaceRestore(c) {
+    const M = this._faceMem && this._faceMem.get(c.dataset.np);
+    if (!M || M.art !== this._npArtOf(c.dataset.np, c) || c.querySelector(":scope > canvas.face")) return;
+    c.style.setProperty("--np1", M.col);
+    c._tintArt = c._tintDone = M.art;
+    this._npShow(c, M.pic);
+    const w = c.clientWidth, h = c.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1), perf = !!(window._hemmaPerf && window._hemmaPerf.on());
+    c._faceK = [M.art, M.col, w, h, dpr, perf].join("|");
   }
 
   _npTint(c) {
-    const st = this._hass.states[c.dataset.np], art = st && st.attributes && (st.attributes.entity_picture_local || st.attributes.entity_picture);
+    const art = this._npArtOf(c.dataset.np, c);
     if (!art || art === c._tintArt || !window.hemmaAlbumColor) return;
     c._tintArt = art;
     const PC = (this._npPrevC = this._npPrevC || new Map()), ae = c.querySelector(".art");
@@ -5871,7 +6110,7 @@ class HemmaNativePanel extends HTMLElement {
       const c1 = `rgb(${v.join(",")})`, c2 = `rgb(${v.map((x) => Math.round(x * 0.6)).join(",")})`;
       PC.set(c.dataset.np, [c1, c2]);
       this._npTintMem(c.dataset.np, [c1, c2]);
-      requestAnimationFrame(() => requestAnimationFrame(() => { if (c._tintArt !== art) return; c.style.setProperty("--np1", c1); c.style.setProperty("--np2", c2); }));
+      requestAnimationFrame(() => requestAnimationFrame(() => { if (c._tintArt !== art) return; c.style.setProperty("--np1", c1); c.style.setProperty("--np2", c2); c._tintDone = art; this._npFace(c); }));
     }, retry);
   }
 
@@ -5890,13 +6129,16 @@ class HemmaNativePanel extends HTMLElement {
     if (!cards.length) return;
     const step = () => this._root.querySelectorAll(".np").forEach((c) => {
       this._npTint(c);
+      if (c.closest(".fnp.fsec")) this._npFace(c);
       const st = this._hass.states[c.dataset.np], a = (st && st.attributes) || {};
       this._npIcon(c);
       const dur = Number(a.media_duration), pos = Number(a.media_position);
       c.classList.toggle("nod", !(dur > 0) || !Number.isFinite(pos));
       if (!(dur > 0) || !Number.isFinite(pos)) { c.querySelector(".trk").style.display = "none"; return; }
       const at = pos + (st.state === "playing" && a.media_position_updated_at ? (Date.now() - Date.parse(a.media_position_updated_at)) / 1000 : 0);
-      c.style.setProperty("--npp", Math.min(1, Math.max(0, at / dur)).toFixed(4));
+      const pp = Math.min(1, Math.max(0, at / dur));
+      c._nppWant = pp;
+      if (!c._nppHold) c.style.setProperty("--npp", pp.toFixed(4));
       c.querySelector(".trk").style.display = "";
       c.querySelector(".trk i").style.width = Math.min(100, (at / dur) * 100).toFixed(2) + "%";
     });
@@ -5912,7 +6154,8 @@ class HemmaNativePanel extends HTMLElement {
     if (document.fonts && !this._mqFonts) { this._mqFonts = 1; document.fonts.ready.then(() => this._npMq()); }
     cards.forEach((c) => {
       if (document.documentElement.classList.contains("hv-ink-w")) c.style.setProperty("--npk", "80%");
-      if (c.closest(".fnp.fsec")) this._npFrost(c);
+      if (c.closest(".fnp.fsec")) { this._npFaceRestore(c); this._npFace(c); }
+      this._npWait(c);
       this._npXfade(c);
       const PC = (this._npPrevC = this._npPrevC || new Map()), pc = PC.get(c.dataset.np);
       if (pc && !c.style.getPropertyValue("--np1")) { c.style.setProperty("--np1", pc[0]); c.style.setProperty("--np2", pc[1]); }
@@ -5985,6 +6228,7 @@ class HemmaNativePanel extends HTMLElement {
   }
 
   _kind(c) {
+    if (c.cc) return "custom";
     const K = ["thermostat", "lock", "light", "cover", "battery", "network", "energy", "plex_recently_added", "updates", "cameras", "entity_actions", "vacuum", "plant", "air_purifier", "server"];
     for (const t of c.tpl) { const k = String(t).replace(/^hemma_/, ""); if (K.includes(k)) return k; }
     return "";
@@ -6005,8 +6249,10 @@ class HemmaNativePanel extends HTMLElement {
       const mems = (id) => { const a = (S[id] || {}).attributes; return a && Array.isArray(a.entity_id) ? a.entity_id.filter((x) => typeof x === "string" && x.indexOf("light.") === 0) : []; };
       if (!V.as_light && mems(c.entity).length) {
         const seen = new Set(), units = (id) => { if (!id || seen.has(id)) return []; const m = mems(id); if (!m.length || !m.some((x) => mems(x).length)) return [id]; seen.add(id); return m.flatMap(units); };
-        const all = [...new Set(units(c.entity))], on = all.filter((id) => (S[id] || {}).state === "on").length;
-        r.text = on === 0 ? T("lights.all_off", "All Off") : on === all.length ? T("lights.all_on", "All On") : T("lights.n_on", "{n} On", { n: on });
+        const all = [...new Set(units(c.entity))], on = all.filter((id) => (S[id] || {}).state === "on").length, gone = all.filter((id) => !S[id] || S[id].state === "unavailable").length;
+        r.text = on === 0 ? T("lights.all_off", "All Off") : on === all.length - gone ? T("lights.all_on", "All On") : T("lights.n_on", "{n} On", { n: on });
+        if (gone && gone === all.length) r.off = true;
+        else if (gone) r.text += " · " + T("state.n_offline", "{n} offline", { n: gone });
       }
       r.icon = "light"; r.color = "#FFCC00";
     } else if (k === "cover") {
@@ -6080,6 +6326,14 @@ class HemmaNativePanel extends HTMLElement {
       }
     } else if (k === "air_purifier") {
       r.icon = V.icon || "purifier"; r.color = "#00C3D0";
+    } else if (k === "custom") {
+      const cc = c.cc, ce = cc.entity && S[cc.entity], typ = String(cc.type || ""), tag = typ.indexOf("custom:") === 0 ? typ.slice(7) : "";
+      const missing = !!tag && !!this._ccReady && !customElements.get(tag);
+      if (ce) { const s0 = this._state(cc.entity); r.on = s0.on; r.text = s0.text; r.color = ON_COLOR[domainOf(cc.entity)] || TEAL; } else { r.on = false; r.text = V.subtitle || ""; }
+      if (missing) { r.on = false; r.text = T("native.card_not_loaded", "Card not loaded"); r.dead = true; }
+      const ic = V.icon || (typeof cc.icon === "string" && cc.icon.indexOf("[[[") < 0 ? cc.icon : "");
+      r.icon = ic || (cc.entity && window.hemmaDomainGlyph && window.hemmaDomainGlyph(cc.entity)) || "default";
+      this._customLoad();
     } else if (k === "vacuum") {
       r.text = st ? (window.hemmaVacuumWord ? window.hemmaVacuumWord(this._hass, st) : fmt(st)) : ""; r.icon = "vacuum"; r.color = "#FF9230";
     }
@@ -6090,6 +6344,13 @@ class HemmaNativePanel extends HTMLElement {
       const a = (st && st.attributes) || {}, s = String((st && st.state) || "").trim().toLowerCase(), g = String(a.game == null ? "" : a.game).trim().toLowerCase();
       const game = (g && !["none", "unknown", "unavailable"].includes(g)) || !["playing", "paused", "idle", "on", "off", "home", "away", "online", "offline", "standby", "unavailable", "unknown", "none", "null", ""].includes(s);
       r.hide = !(c.tpl.includes("hemma_game") ? game && !["offline", "off", "none", "unavailable", "unknown", ""].includes(s) : r.on);
+    }
+    if (k !== "custom" && c.entity && (!st || st.state === "unavailable")) r.off = true;
+    if (r.dead) r.off = true;
+    else if (r.off) {
+      const ms = st ? Date.now() - Date.parse(st.last_changed) : NaN, age = ms >= 60000 && window.hemmaCams && window.hemmaCams.age ? window.hemmaCams.age(ms) : "";
+      r.on = false;
+      r.text = !st ? T("state.not_found", "Not found") : age ? T("state.offline_for", "Offline · {t}", { t: age }) : T("state.offline", "Offline");
     }
     if (!r.color) r.color = ON_COLOR[domainOf(c.entity)] || FALLBACK_C;
     if (V.icon && !r.icon && window.hemmaIconUrl) r.icon = V.icon;
@@ -6102,7 +6363,7 @@ class HemmaNativePanel extends HTMLElement {
     const V = c.V || {}, tg = V.show_toggle === true || (V.show_toggle == null && k === "lock");
     const tgOn = st && ["on", "open", "opening", "playing", "unlocked", "unlocking", "cleaning", "returning", "cool", "heat"].concat([].concat((c.V || {}).active_states || []).map((x) => String(x).toLowerCase())).includes(String(st.state).toLowerCase());
     const sz = String(V.size || "").toLowerCase(), big = this._host.classList.contains("ph") && (sz === "large" || (k === "entity_actions" && sz !== "small"));
-    return `<button type="button" class="t${r.on ? " on" : ""}${r.hide ? " hide" : ""}${big ? " big" : ""}" data-e="${esc(c.entity)}" data-d="${esc(String(c.entity || "").split(".")[0])}" data-c="${i}"${r.icon && k !== "thermostat" ? ` data-icon="${esc(r.icon)}"` : ""} style="--c:${r.color}"><span class="ic"></span>${tg ? `<span class="ftg${tgOn ? " on" : ""}" data-tg role="switch" aria-checked="${tgOn ? "true" : "false"}"></span>` : ""}<span class="tx"><b>${esc(name)}</b><span>${esc(r.text)}</span></span></button>`;
+    return `<button type="button" class="t${r.on ? " on" : ""}${r.off ? " off" : ""}${r.hide ? " hide" : ""}${big ? " big" : ""}" data-e="${esc(c.entity)}" data-d="${esc(String(c.entity || "").split(".")[0])}" data-c="${i}"${r.icon && k !== "thermostat" ? ` data-icon="${esc(r.icon)}"` : ""} style="--c:${r.color}"><span class="ic"></span>${tg ? `<span class="ftg${tgOn ? " on" : ""}" data-tg role="switch" aria-checked="${tgOn ? "true" : "false"}"></span>` : ""}<span class="tx"><b>${esc(name)}</b><span>${esc(r.text)}</span></span></button>`;
   }
 
   _subHdr(main, col, hdr) {
@@ -6157,6 +6418,7 @@ class HemmaNativePanel extends HTMLElement {
 
   _openCard(c) {
     const V = c.V || {}, k = this._kind(c), e = c.entity, nm = c.name || undefined;
+    if (k === "custom") { const r = this._kindState(c); this._openPanel(e, { type: "custom:hemma-card-panel", name: c.name || "", state: r.text, card: c.cc, card_entity: c.cc.entity || "", missing: !!r.dead }); return; }
     const map = {
       battery: { type: "custom:hemma-battery-panel", name: nm || T("battery.title", "Batteries"), batteries: Array.isArray(V.batteries) ? V.batteries : null, entity_filter: Array.isArray(V.entity_filter) ? V.entity_filter : null, pairs: V.battery_entities || {}, icons: V.device_icons || {}, names: V.device_names || {} },
       network: Object.assign({ type: "custom:hemma-network-panel", name: "", entity_download: V.entity_download || e, entity_upload: V.entity_upload || V.upload_sensor || null }, Object.fromEntries(["entity_ping", "entity_status", "entity_stat_1", "entity_stat_2", "entity_stat_3", "entity_stat_4", "action_1_entity", "action_1_label", "action_1_status", "action_1_confirm_helper", "action_1_done_helper", "action_2_entity", "action_2_label", "action_2_status", "action_2_confirm_helper", "action_2_done_helper"].map((x) => [x, V[x] || null])), { idle_threshold: V.idle_threshold, light_threshold: V.light_threshold, heavy_threshold: V.heavy_threshold }),
@@ -6462,7 +6724,7 @@ class HemmaNativePanel extends HTMLElement {
 
   _sceneFetch(id) {
     const H = this._hass;
-    if (!H || this._scDead || this._scAsked.has(id)) return;
+    if (!H || this._scDead || this._scAsked.has(id) || !(H.user && H.user.is_admin)) return;
     this._scAsked.add(id);
     const sid = ((H.states[id] || {}).attributes || {}).id;
     if (!sid || !H.callApi) return;
@@ -6626,7 +6888,7 @@ class HemmaNativePanel extends HTMLElement {
       row = fav && !this._favEmpty(fav) ? `<div class="fgrp"><div class="fgl">${esc(T("nav.favorites", fav.name || "Favorites"))}</div>${this._grid("home|" + fav.name, fav.cards, true)}</div>` : "";
     } else {
       this._cards = [];
-      row = this._grid("room|" + room.name + "|", (room.cards || []).filter((c) => this._hass.states[c.entity]), true);
+      row = this._grid("room|" + room.name + "|", (room.cards || []).filter((c) => c.entity), true);
     }
     const chips = page === "home" ? this._chips(null) : this._roomChips(room);
     return `<div class="fhero">${this._fwxHtml()}<h1>${esc(title)}</h1>${chips}</div><div class="frow${page === "home" && row ? " fgs" : ""}">${row}</div>`;
@@ -6814,6 +7076,7 @@ class HemmaNativePanel extends HTMLElement {
     const ro = this._capRO || (this._capRO = new ResizeObserver((es) => es.forEach((e) => this._capOne(e.target))));
     this._root.querySelectorAll(".chip, .hdr .nav, .mnav, .hdr .pill").forEach((c) => { if (!c._cap) { c._cap = 1; ro.observe(c); } c._capK = null; this._capOne(c); });
   }
+
 
   _capPath(w, h) {
     const R = h / 2, rad = (d) => d * Math.PI / 180;
@@ -7036,7 +7299,7 @@ class HemmaNativePanel extends HTMLElement {
   }
 
   _render(how) {
-    if (!this._unboot && this._host.classList.contains("nboot")) { this._unboot = true; requestAnimationFrame(() => requestAnimationFrame(() => { this._host.classList.remove("nboot"); this._root.querySelectorAll(".snapv").forEach((v) => v.remove()); })); }
+    if (!this._unboot && this._host.classList.contains("nboot")) { this._unboot = true; this._npReady(1200).then(() => requestAnimationFrame(() => { this._host.classList.remove("nboot"); this._root.querySelectorAll(".snapv").forEach((v) => v.remove()); })); }
 
     this._host.classList.toggle("mini", document.documentElement.classList.contains("hemma-hv") && !this._isGlass());
     this._flatSync();
@@ -7114,6 +7377,8 @@ class HemmaNativePanel extends HTMLElement {
     R.querySelectorAll("[data-scenes]").forEach((b) => { b.onclick = () => (b.classList.contains("scn") ? this._scenesMenu(b) : this._go("scenes")); });
     R.querySelectorAll("[data-npcat]").forEach((b) => { b.onclick = () => this._go("media"); });
     this._fnpSync(focus && !ph && this._npHere(page, room), page === "room" ? room : null);
+    this._wfx();
+    requestAnimationFrame(() => this._fanSpin());
     R.querySelectorAll(".pill .wv").forEach((b) => { b.onclick = (e) => { e.stopPropagation(); if (this._fnpBox()) { const v = !this._npMin(); this._npMinO = { v, at: Date.now() }; R.querySelectorAll(".fnp").forEach((n) => n.classList.toggle("min", v)); this._hass.callService("input_boolean", v ? "turn_on" : "turn_off", { entity_id: NP_MIN }); return; } const r = this._npList().find((x) => x.playing) || this._npList()[0]; if (r && window.hemmaMediaFull) window.hemmaMediaFull.open({ entity: r.entity, name: r.title || "" }, b); }; });
     hdr.querySelector(".mini").textContent = title;
     if (hdr.querySelector(".wx")) {
@@ -7188,12 +7453,12 @@ class HemmaNativePanel extends HTMLElement {
   }
 
   _clkHtml() {
-    const now = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    const now = fmtDT(new Date(), [], { hour: "numeric", minute: "2-digit" });
     return `<span class="fct">${esc(now)}</span><span class="fcd">${esc(window.hemmaDate ? window.hemmaDate(this._hass, "short") : new Date().toDateString().slice(0, 10))}</span>`;
   }
 
   _tick() {
-    const now = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    const now = fmtDT(new Date(), [], { hour: "numeric", minute: "2-digit" });
     this._root.querySelectorAll(".side .clock").forEach((c) => { c.textContent = now; });
     this._root.querySelectorAll(".hdr .fclk").forEach((c) => { c.innerHTML = this._clkHtml(); this._clkFit(c); });
     const st = this._root.querySelector(".status");
@@ -7371,6 +7636,235 @@ class HemmaNativePanel extends HTMLElement {
     return this._page === "home" && this._focusOn() && !this._host.classList.contains("ph") ? this._camSet() : null;
   }
 
+  _cardDialog(o) {
+    return new Promise((done) => {
+      const pane = document.createElement("div");
+      pane.className = "ccdlg";
+      pane.innerHTML = `<div class="ccd"><h3></h3><p></p><textarea spellcheck="false" autocapitalize="off" autocomplete="off"></textarea><div class="cce"></div><div class="ccb"><button type="button" class="no"></button><button type="button" class="yes"></button></div></div>`;
+      const ta = pane.querySelector("textarea"), err = pane.querySelector(".cce"), yes = pane.querySelector(".yes");
+      pane.querySelector("h3").textContent = o.title || "";
+      pane.querySelector("p").textContent = o.message || "";
+      pane.querySelector(".no").textContent = T("native.cancel", "Cancel");
+      yes.textContent = o.confirmLabel || "Add";
+      ta.value = o.value || "";
+      ta.rows = o.rows || 12;
+      if (o.placeholder) ta.placeholder = o.placeholder;
+      const check = () => { const empty = !ta.value.trim(), m = empty ? "" : o.validate ? o.validate(ta.value) : ""; err.textContent = m || ""; yes.disabled = empty || !!m; return !empty && !m; };
+      const end = (v) => { pane.remove(); document.removeEventListener("keydown", esc, true); done(v); };
+      const esc = (e) => { if (e.key === "Escape") { e.stopPropagation(); end(null); } };
+      ta.oninput = check;
+      pane.querySelector(".no").onclick = () => end(null);
+      yes.onclick = () => { if (check()) end(ta.value); };
+      let downOut = false;
+      pane.onpointerdown = (e) => { downOut = e.target === pane; };
+      pane.onclick = (e) => { if (e.target === pane && downOut) end(null); };
+      document.addEventListener("keydown", esc, true);
+      this._root.appendChild(pane);
+      check();
+      ta.focus();
+      ta.setSelectionRange(ta.value.length, ta.value.length);
+    });
+  }
+
+  _ccOf(x) {
+    if (!x || x.type !== "custom:button-card" || ![].concat(x.template || []).includes("hemma_custom")) return null;
+    const card = x.custom_fields && x.custom_fields.card;
+    if (!card || typeof card !== "object") return null;
+    const j = JSON.stringify(card);
+    let h = 5381;
+    for (let i = 0; i < j.length; i++) h = ((h << 5) + h + j.charCodeAt(i)) | 0;
+    const nm = typeof x.name === "string" && x.name.indexOf("[[[") < 0 ? x.name : card.name || card.title || "";
+    return { tpl: ["hemma_custom"], entity: "hemma_custom." + (h >>> 0).toString(36), name: nm, V: x.variables || {}, cc: card };
+  }
+
+  _customLoad() {
+    if (this._ccLoading) return;
+    this._ccLoading = (async () => {
+      let res = [];
+      try { res = await this._hass.callWS({ type: "lovelace/resources" }); } catch (e) {}
+      const mine = /\/hemma_scripts\/|\/hemma_assets\/|hemma-(core|cards|icons|i18n)\.js/;
+      for (const r of res || []) {
+        if (!r || !r.url || mine.test(r.url) || r.type === "css") continue;
+        try {
+          if (r.type === "js") { if (![...document.scripts].some((s) => s.getAttribute("src") === r.url)) await new Promise((ok) => { const s = document.createElement("script"); s.src = r.url; s.onload = s.onerror = ok; document.head.appendChild(s); }); }
+          else await import(r.url);
+        } catch (e) {}
+      }
+      try { if (window.hemmaLovelaceLoad) await window.hemmaLovelaceLoad(); } catch (e) {}
+      await new Promise((ok) => setTimeout(ok, 1500));
+      this._ccReady = true;
+      if (this.isConnected) this._refresh();
+    })();
+  }
+
+  _fanSpin() {
+    const R = this._root, M = (this._fanM = this._fanM || {}), reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const chips = [...R.querySelectorAll('.chip[data-cat="climate"]')];
+    [...R.querySelectorAll('.main:not(.prev) .t[data-d="fan"]'), ...chips].forEach((b) => {
+      const chip = b.classList.contains("chip"), i = b.querySelector(chip ? ":scope > i" : ".ic i"), id = chip ? "chip|" + chips.indexOf(b) : b.dataset.e;
+      if (!i || !i.animate) return;
+      const on = (chip ? b.dataset.spin === "1" : b.classList.contains("on")) && !reduce, m = M[id] || (M[id] = { rate: on ? 1 : 0 });
+      if (m.i !== i) {
+        if (m.a) m.a.cancel();
+        m.i = i;
+        m.a = i.animate([{ transform: "rotate(0deg)" }, { transform: "rotate(360deg)" }], { duration: 900, iterations: Infinity });
+        m.a.playbackRate = m.rate;
+        if (!m.rate) m.a.pause();
+      }
+      if (m.want === on) return;
+      m.want = on;
+      cancelAnimationFrame(m.f);
+      const from = m.rate, to = on ? 1 : 0, t0 = performance.now(), dur = 1500 * Math.abs(to - from);
+      if (on) m.a.play();
+      const step = (t) => {
+        const p = dur ? Math.min(1, (t - t0) / dur) : 1, e = on ? p * p : 1 - (1 - p) * (1 - p);
+        m.rate = from + (to - from) * e;
+        m.a.playbackRate = Math.max(0.001, m.rate);
+        if (p < 1) m.f = requestAnimationFrame(step);
+        else if (!on) { m.rate = 0; m.a.pause(); }
+      };
+      m.f = requestAnimationFrame(step);
+    });
+  }
+
+  _wfx() {
+    const H = this._hass, V = this._dashV || {}, C = this._host.classList;
+    const wid = V.weather_entity || Object.keys((H && H.states) || {}).find((k) => k.indexOf("weather.") === 0), w = wid && H.states[wid] ? H.states[wid].state : "";
+    const photo = C.contains("glass") ? !C.contains("gbd") : C.contains("mph");
+    const kind = /rain|pouring|lightning-rainy/.test(w) && w !== "snowy-rainy" ? (w === "pouring" ? "pour" : "rain") : /snowy/.test(w) ? "snow" : "";
+    const want = V.hemma_weather_fx !== false && photo && this._page === "home" && !this._edit && kind && !window.matchMedia("(prefers-reduced-motion: reduce)").matches ? kind : "";
+    if (want === this._wfxOn) return;
+    this._wfxOn = want;
+    cancelAnimationFrame(this._wfxF);
+    let cv = this._root.querySelector(".wfx");
+    if (!want) { if (cv) cv.remove(); return; }
+    if (!cv) { cv = document.createElement("canvas"); cv.className = "wfx"; cv.setAttribute("aria-hidden", "true"); const bdl = this._root.querySelector(".bdl"); bdl.after(cv); }
+    const x = cv.getContext("2d"), r = (a, b) => a + Math.random() * (b - a), snow = want === "snow", wind = 0.16;
+    let W = 0, Hh = 0, drops = [];
+    const size = () => { W = cv.clientWidth; Hh = cv.clientHeight; cv.width = W; cv.height = Hh; };
+    const make = () => {
+      const k = Math.max(0.4, (W * Hh) / (1512 * 982)), out = [];
+      const L = snow ? [{ n: 90, s: [1, 1.8], sp: [18, 32], a: [0.5, 0.75] }, { n: 60, s: [1.6, 2.6], sp: [30, 52], a: [0.7, 0.95] }]
+        : [{ n: 140, len: [7, 12], sp: [420, 560], a: [0.05, 0.09], w: 0.8 }, { n: 90, len: [12, 20], sp: [640, 820], a: [0.07, 0.13], w: 1 }, { n: want === "pour" ? 80 : 40, len: [20, 32], sp: [900, 1150], a: [0.09, 0.17], w: 1.3 }];
+      L.forEach((l) => { for (let i = 0; i < Math.round(l.n * k); i++) out.push({ l, x: r(-60, W + 60), y: r(-Hh, Hh), len: l.len ? r(...l.len) : 0, s: l.s ? r(...l.s) : 0, sp: r(...l.sp), a: r(...l.a), ph: r(0, 6.28) }); });
+      return out;
+    };
+    size(); drops = make();
+    if (!this._wfxRo && window.ResizeObserver) { this._wfxRo = new ResizeObserver(() => { const c = this._root.querySelector(".wfx"); if (c && (c.clientWidth !== c.width || c.clientHeight !== c.height)) { this._wfxOn = ""; this._wfx(); } }); this._wfxRo.observe(this._host); }
+    let t0 = performance.now();
+    const draw = (t) => {
+      if (this._wfxOn !== want || !cv.isConnected) return;
+      this._wfxF = requestAnimationFrame(draw);
+      const dt = Math.min(0.05, (t - t0) / 1000);
+      t0 = t;
+      if (document.hidden || (window.hemmaSaver && window.hemmaSaver.on)) return;
+      x.clearRect(0, 0, W, Hh);
+      x.lineCap = "round";
+      for (const d of drops) {
+        if (snow) {
+          d.y += d.sp * dt; d.ph += dt * 0.8; d.x += Math.sin(d.ph) * 12 * dt;
+          if (d.y > Hh + 4) { d.y = r(-30, -4); d.x = r(-20, W + 20); }
+          x.fillStyle = "rgba(255,255,255," + d.a + ")"; x.beginPath(); x.arc(d.x, d.y, d.s, 0, 6.283); x.fill();
+        } else {
+          d.y += d.sp * dt; d.x += d.sp * wind * dt;
+          if (d.y - d.len > Hh) { d.y = r(-120, -10); d.x = r(-60, W + 60); d.sp = r(...d.l.sp); d.len = r(...d.l.len); d.a = r(...d.l.a); }
+          const g = x.createLinearGradient(d.x, d.y, d.x - d.len * wind, d.y - d.len);
+          g.addColorStop(0, "rgba(220,230,245," + d.a + ")"); g.addColorStop(1, "rgba(220,230,245,0)");
+          x.strokeStyle = g; x.lineWidth = d.l.w; x.beginPath(); x.moveTo(d.x, d.y); x.lineTo(d.x - d.len * wind, d.y - d.len); x.stroke();
+        }
+      }
+    };
+    this._wfxF = requestAnimationFrame(draw);
+  }
+
+  async _startLocal() {
+    const H = this._hass, get = async (type) => { try { return ((await H.callWS({ type, key: "core" })) || {}).value || {}; } catch (e) { return null; } };
+    const user = await get("frontend/get_user_data"), sys = await get("frontend/get_system_data");
+    const want = (user && user.default_panel) || (sys && sys.default_panel) || "";
+    try {
+      if (want === "hemma") localStorage.setItem("defaultPanel", JSON.stringify("hemma"));
+      else if (localStorage.getItem("defaultPanel") === JSON.stringify("hemma")) localStorage.removeItem("defaultPanel");
+    } catch (e) {}
+  }
+
+  _doorbell() {
+    const H = this._hass, V = this._dashV || {};
+    if (!H || V.cameras_doorbell_front === false || !window.hemmaCameraView) return;
+    const cs = this._camSet();
+    if (!cs) return;
+    const now = Date.now(), seen = (this._dbSeen = this._dbSeen || {});
+    if (!this._dbMap || now - this._dbMapAt > 60000) {
+      const E = H.entities || {}, m = {};
+      this._camAll(cs).forEach((cam) => {
+        const dev = (E[cam] || {}).device_id;
+        if (dev) Object.keys(E).forEach((id) => {
+          if (E[id].device_id !== dev) return;
+          const dc = ((H.states[id] || {}).attributes || {}).device_class;
+          if ((id.startsWith("event.") || id.startsWith("binary_sensor.")) && (dc === "doorbell" || /ding|doorbell/.test(id))) m[id] = cam;
+        });
+      });
+      const own = V.cameras_doorbell_sensor;
+      if (own && H.states[own]) m[own] = Object.values(m)[0] || this._camAll(cs)[0];
+      this._dbMap = m;
+      this._dbMapAt = now;
+    }
+    for (const id of Object.keys(this._dbMap)) {
+      const st = H.states[id];
+      if (!st) continue;
+      const ev = id.startsWith("event."), key = ev ? st.state : st.state === "on" ? st.last_changed : "";
+      const was = seen[id];
+      seen[id] = key;
+      if (was === undefined || !key || key === was || (ev && !(Date.parse(st.state) > now - 30000))) continue;
+      this._dbRing(this._dbMap[id]);
+    }
+  }
+
+  _dbRing(cam) {
+    const now = Date.now();
+    let ae = document.activeElement;
+    while (ae && ae.shadowRoot && ae.shadowRoot.activeElement) ae = ae.shadowRoot.activeElement;
+    if (this._edit || (ae && (/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) || ae.isContentEditable))) return;
+    if (this._ringCam === cam && now - (this._ringAt || 0) < 20000) return;
+    this._ringAt = now;
+    this._ringCam = cam;
+    try { if (window.hemmaSaver && window.hemmaSaver.on) window.hemmaSaver.stop(); } catch (e) {}
+    this._bellShow(cam);
+  }
+
+  _bellShow(cam) {
+    const C = window.hemmaCams;
+    if (!C) return;
+    let b = this._root.querySelector(".dbell");
+    if (!b) {
+      b = document.createElement("button");
+      b.type = "button";
+      b.className = "dbell";
+      b.innerHTML = `<span class="dw"><span class="dp"><img alt=""><i class="lv">${esc(T("cameras.live", "Live"))}</i></span><span class="db"><span class="di"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22zm7-6V11a7 7 0 0 0-5.5-6.84V3.5a1.5 1.5 0 0 0-3 0v.66A7 7 0 0 0 5 11v5l-2 2v1h18v-1z"/></svg></span><span class="dt"><b></b><small></small></span><em></em></span></span>`;
+      this._root.appendChild(b);
+    }
+    const S = (this._camSet() || {}).S, nm = C.nameOf(this._hass, cam, S);
+    b.querySelector("b").textContent = T("cameras.rang", "{name} rang", { name: nm });
+    b.querySelector("small").textContent = T("cameras.tap_to_open", "Tap to open");
+    b.querySelector("em").textContent = T("cameras.age_now", "now");
+    b.setAttribute("aria-label", b.querySelector("b").textContent);
+    const img = b.querySelector("img"), load = () => { const u = C.still(this._hass, cam, Date.now()); if (!u) return; const im = new Image(); im.onload = () => { img.src = u; }; im.src = u; };
+    img.removeAttribute("src");
+    load();
+    clearInterval(this._bellI);
+    this._bellI = setInterval(load, 1000);
+    b.onclick = () => { this._bellHide(); window.hemmaCameraView.open(cam, [cam]); };
+    b.classList.add("on");
+    clearTimeout(this._bellT);
+    this._bellT = setTimeout(() => this._bellHide(), 30000);
+  }
+
+  _bellHide() {
+    clearInterval(this._bellI);
+    clearTimeout(this._bellT);
+    const b = this._root.querySelector(".dbell");
+    if (b) b.classList.remove("on");
+  }
+
   _camAll(cam) {
     let all = [];
     try { all = window.hemmaCams.list(this._hass, Object.assign({}, cam.S, { cameras: [] })) || []; } catch (e) {}
@@ -7385,15 +7879,6 @@ class HemmaNativePanel extends HTMLElement {
     let ids = [];
     try { ids = window.hemmaCams.list(this._hass, S) || []; } catch (e) {}
     return ids.length ? { S, ids } : null;
-  }
-
-  _npCap() {
-    if (this._fcamS()) return 1;
-    const want = String((this._dashV || {}).np_home_count || ""), main = this._root.querySelector(".main:not(.prev)"), fr = main && main.querySelector(".frow");
-    const n = want === "fit" ? 99 : Math.max(1, parseInt(want, 10) || 1);
-    if (n === 1 || !fr) return 1;
-    const pad = parseFloat(getComputedStyle(fr).paddingLeft) || 0, avail = main.getBoundingClientRect().width - 2 * pad, cw = this._host.classList.contains("tab") ? 312 : 352;
-    return Math.max(1, Math.min(n, Math.floor((avail + 12) / (cw + 12))));
   }
 
   _npHere(page, room) {
@@ -7472,7 +7957,7 @@ class HemmaNativePanel extends HTMLElement {
     if (!hdr) return;
     requestAnimationFrame(() => this._fnpPlace());
     this._fnpArgs = [on, room];
-    const old = this._fnpBox(), l = on ? this._npList(room) : [], one = this._page !== "media" ? this._npCap() : 0;
+    const old = this._fnpBox(), l = on ? this._npList(room) : [], one = this._page === "media" ? 0 : 1;
     const cam = this._fcamS();
     const sig = one + ":" + l.map((r) => [r.entity, r.title, r.subtitle, r.source, this._npArtKey(r)].join("|")).join(";") + (cam ? "|cam:" + cam.ids.join(",") : "");
     if (!l.length && !cam) { if (old) old.remove(); this._fslotDrop(); this._fheroReset(); return; }
@@ -7498,11 +7983,42 @@ class HemmaNativePanel extends HTMLElement {
     }
     const ofng = old && old.querySelector(".fng"), ofcg = old && old.querySelector(".fcg");
     const push = cam && ofcg && !!ofng !== !!box.querySelector(".fng") ? { at: ofcg.getBoundingClientRect(), gone: ofng ? ofng.cloneNode(true) : null, from: ofng ? ofng.getBoundingClientRect() : null } : null;
+    const oc = old && old.querySelector(".np"), nc = oc && box.querySelector(`.np[data-np="${window.CSS.escape(oc.dataset.np)}"]`);
     if (old) old.replaceWith(box); else hdr.appendChild(box);
+    if (nc && this._focusOn() && !this._host.classList.contains("ph") && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) this._npHandoff(oc, nc);
     this._fnpPlace();
     this._npTick();
     if (push) this._fnpPush(box, push);
   }
+
+  _npHandoff(oc, nc) {
+    const of = oc.querySelector(":scope > canvas.face");
+    if (!of || !oc.classList.contains("hasface")) return;
+    nc.querySelector(":scope > .art").after(of);
+    nc.classList.add("hasface");
+    nc._xfHold = true;
+    nc._nppHold = true;
+    nc.style.setProperty("--npp", oc.style.getPropertyValue("--npp") || "0");
+    const om = oc.querySelector(":scope > .meta"), nm = nc.querySelector(":scope > .meta");
+    if (om && nm && om.textContent !== nm.textContent) {
+      om.classList.add("metax");
+      om.style.cssText += ";z-index:5;pointer-events:none";
+      nm.after(om);
+      nm.style.opacity = "0";
+    }
+    setTimeout(() => {
+      if (!nc._xfHold || !nc.isConnected) return;
+      nc._xfHold = false;
+      nc._nppHold = false;
+      nc.classList.remove("hasface");
+      const f = nc.querySelector(":scope > canvas.face"), x = nc.querySelector(":scope > .metax"), n = nc.querySelector(":scope > .meta:not(.metax)");
+      if (f) f.remove();
+      if (x) x.remove();
+      if (n) n.style.opacity = "";
+    }, 8000);
+  }
+
+
 
   _fnpPush(box, push) {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -7612,6 +8128,8 @@ class HemmaNativePanel extends HTMLElement {
 
   _refresh() {
     this._sideMotion();
+    this._doorbell();
+    this._wfx();
     if (this._focusOn() && !this._host.classList.contains("ph")) { const rm = this._layout && this._layout.rooms[this._room]; this._fnpSync(this._npHere(this._page || "room", rm), (this._page || "room") === "room" ? rm : null); }
     this._sceneSync();
     this._root.querySelectorAll(".ocam hemma-camera-strip").forEach((c) => { c.hass = this._hass; });
@@ -7651,6 +8169,7 @@ class HemmaNativePanel extends HTMLElement {
       if (r.icon && this._kind(c) !== "thermostat") b.dataset.icon = r.icon;
       this._iconOf(b.querySelector(".ic"));
     });
+    this._fanSpin();
     const home = this._chipV;
     R.querySelectorAll(".frooms .chip[data-fg]").forEach((c) => { const el = c.querySelector("b + span"), sub = this._froomSub(c); if (el && el.textContent !== sub) el.textContent = sub; });
     R.querySelectorAll(".chip[data-cat]").forEach((c) => {
@@ -7660,9 +8179,11 @@ class HemmaNativePanel extends HTMLElement {
       if (el && el.textContent !== sub) el.textContent = sub;
       const cc = c.classList.contains("on") ? this._chipOn(c.dataset.cat, this._chipColor(c.dataset.cat, sub)) : this._chipColor(c.dataset.cat, sub);
       if (cc && c.style.getPropertyValue("--c") !== cc) c.style.setProperty("--c", cc);
+      if (c.dataset.cat === "climate") { if (this._hvacRun()) c.dataset.spin = "1"; else delete c.dataset.spin; }
       if (c.dataset.cat === "security") { const i = c.querySelector("i"), ic = this._chipIcon("security", "lock-fill"); if (i && i._ic !== ic) { i._ic = ic; i.style.setProperty("--i", this._icon(ic)); } }
     });
     this._chipV = home;
+    this._fanSpin();
     if (this._resortLater) { this._resortLater = false; this._resortArm(this._calm() ? 0 : 2000); }
     if (this._resortDue && !this._pop && !this._edit) {
       this._resortDue = false;
@@ -7695,6 +8216,7 @@ class HemmaNativePanel extends HTMLElement {
   _iconOf(ic) {
     const b = ic.parentNode, name = b.dataset.icon;
     if (b.dataset.e === "__cameras") return;
+    if (name && name.indexOf(":") > 0) { if (ic.dataset.n !== name) { ic.dataset.n = name; ic.classList.remove("num"); ic.innerHTML = `<ha-icon icon="${esc(name)}"></ha-icon>`; } return; }
     if (name && window.hemmaIconUrl) { if (ic.dataset.n !== name) { ic.dataset.n = name; ic.classList.remove("num"); ic.innerHTML = `<i style="--i:url('${window.hemmaIconUrl(name)}')"></i>`; this._glyphFit(ic.firstChild, window.hemmaIconUrl(name)); } return; }
     const st = this._hass.states[b.dataset.e], c = b.dataset.c != null && this._cards ? this._cards[+b.dataset.c] : null;
     if (st) this._paintIcon(ic, st, c && c.V && c.V.temp_sensor);
@@ -7702,7 +8224,8 @@ class HemmaNativePanel extends HTMLElement {
 
   _glyphFit(i, url) {
     const G = this._glyphs || (this._glyphs = new Map());
-    const apply = (s) => { if (s && i.isConnected !== false) i.style.scale = s.toFixed(3); };
+    const fan = window.hemmaIconUrl && url === window.hemmaIconUrl("fan");
+    const apply = (s) => { if (s && i.isConnected !== false) i.style.scale = (fan ? 0.88 : s).toFixed(3); };
     if (!G.has(url)) {
       G.set(url, new Promise((done) => {
         const img = new Image();

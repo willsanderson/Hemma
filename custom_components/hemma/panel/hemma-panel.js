@@ -1,5 +1,5 @@
 
-const PANEL_VERSION = "2.6.3";
+const PANEL_VERSION = "2.6.4";
 const SETUP_KEY = "hemma_panel_setup";
 const TEMPLATES_URL = "/api/hemma/templates";
 const TEMPLATES_URL_STATIC = "/hemma_panel/hemma-templates.json";
@@ -1456,6 +1456,7 @@ const SECTIONS = [
       { key: "show_assist", sub: "chrome", label: "Show Assist button", type: "bool",
         boolDefault: true, auto: true, scope: "dashboard" },
       { key: "_hemma_theme_all", sub: "chrome", label: "Use Hemma theme everywhere", type: "hatheme", always: true, scope: "dashboard" },
+      { key: "_hemma_start", sub: "chrome", label: "Hemma as start page", type: "hastart", always: true, scope: "dashboard" },
       { key: "hemma_smart_sort", sub: "chrome", label: "Smart Sort", type: "bool",
         boolDefault: true, auto: true, scope: "dashboard" },
       { key: "hemma_idle_home", sub: "chrome", label: "Return to Home when idle",
@@ -1549,6 +1550,8 @@ const SECTIONS = [
       { key: "hemma_screensaver_on", label: "Show on", type: "select", auto: true, scope: "dashboard",
         when: (vars) => !!vars.hemma_screensaver,
         options: ["", "all"], optionLabels: { "": "Tablets", all: "Tablets and desktops" } },
+      { ...E("hemma_screensaver_wake", "Wake on", ["binary_sensor"]), classes: ["motion", "occupancy", "presence"], auto: true, scope: "dashboard",
+        when: (vars) => !!vars.hemma_screensaver },
       { key: "hemma_screensaver_swipe", label: "Swipe between screensavers", type: "bool", boolDefault: false, auto: true, scope: "dashboard",
         when: (vars) => !!vars.hemma_screensaver },
       { key: "hemma_screensaver_rotate", label: "Rotate screensavers", type: "select", auto: true, scope: "dashboard",
@@ -1627,6 +1630,7 @@ const SECTIONS = [
     fields: [
       { ...E("weather_entity", "Weather", ["weather"]), always: true },
       { key: "show_temp_unit", label: "Show °F or °C", type: "bool", boolDefault: false, auto: true },
+      { key: "hemma_weather_fx", label: "Rain and snow on photo", type: "bool", boolDefault: true, auto: true },
       { ...E("weather_temp_sensor", "Temperature", ["sensor"]),
         advanced: true, placeholder: "From weather" },
     ],
@@ -1713,8 +1717,6 @@ const SECTIONS = [
       { id: "steam", label: "Steam" },
     ],
     fields: [
-      { key: "np_home_count", label: "Show on Home", type: "select", auto: true, scope: "dashboard", ord: 4,
-        options: ["", "2", "3", "fit"], optionLabels: { "": "One", "2": "Two", "3": "Three", fit: "All That Fit" } },
       { key: "start_minimized", label: "Start minimized", type: "bool", boolDefault: false,
         auto: true, scope: "dashboard", ord: 5 },
 
@@ -1727,6 +1729,8 @@ const SECTIONS = [
     scope: "dashboard", toggleFn: "cameras",
     fields: [
       { key: "cameras_list", label: "Show these cameras", type: "list", domains: ["camera"], always: true, ord: 1, empty: "All cameras", placeholder: "Add Camera" },
+      { key: "cameras_doorbell_front", label: "Open camera when doorbell rings", type: "bool", boolDefault: true, always: true, ord: 2 },
+      { ...E("cameras_doorbell_sensor", "Doorbell sensor", ["binary_sensor", "event"]), always: true, ord: 2.5 },
       { ...T("cameras_refresh", "Preview refresh (seconds)"), always: true, ord: 3, placeholder: "10" },
       { ...MAP("cameras_preview_from", "Preview picture from", "cameras_list", ["camera"]), overAll: "camera", always: true, ord: 3.5 },
       { ...T("cameras_motion_minutes", "Motion dot (minutes)"), advanced: true, ord: 4, placeholder: "5" },
@@ -3765,7 +3769,7 @@ const TILE_TYPES = [
       { key: "room_name", label: "Popup title", type: "text", advanced: true },
     ] },
   { id: "custom", label: "Custom card", template: "hemma_custom", hidden: true,
-    noEntity: true, domains: [], fields: [] },
+    noEntity: true, domains: [], fields: [{ key: "icon", label: "Icon", type: "icon", iconNoGhost: true }] },
   { id: "lock_group", label: "Lock group", hidden: true, multiEntity: true,
     template: ["hemma_lock", "hemma_popup_lock"],
     domains: ["lock"], fields: [
@@ -6551,6 +6555,9 @@ class HemmaPanel extends HTMLElement {
         .sidelist #g-rooms .railhead2 { flex:1 1 auto; padding:0 0 7px; }
         .tile .thead .eyebtn { all:unset; box-sizing:border-box; flex:none; width:34px; height:34px; margin-left:auto; display:grid; place-items:center; cursor:pointer; border-radius:50%; }
         .tile .thead .count { order:7; }
+        .tile.gone .thead .count { color: #FF9F0A; }
+        .tile .thead .usealt { order:8; flex:none; border:0; margin-left:8px; padding:4px 10px; border-radius:999px; background:rgba(255,159,10,.18); color:#FF9F0A; font:inherit; font-size:12.5px; font-weight:600; cursor:pointer; white-space:nowrap; }
+        @media (hover: hover) { .tile .thead .usealt:hover { background:rgba(255,159,10,.28); } }
         .tile .thead .eyebtn { order:8; }
         .tile .thead .eyebtn::before { content:""; width:23px; height:18px; background:color-mix(in srgb, var(--ink) 55%, transparent); -webkit-mask:var(--i) center/contain no-repeat; mask:var(--i) center/contain no-repeat; }
         .tile.off .thead .eyebtn::before { background:var(--hemma-color-orange, #FF9230); }
@@ -12739,6 +12746,7 @@ class HemmaPanel extends HTMLElement {
       this._renderReconcile();
       this._tapEdits = {};
       this._themeEdit = undefined;
+      this._startEdit = undefined;
       this._clean = this._print();
       this._resetUndo(false);
       this._renderTabs();
@@ -13232,12 +13240,18 @@ class HemmaPanel extends HTMLElement {
         try { const r = await this._hass.callWS({ type: "hemma/theme/set", all: this._themeEdit }); this._haThemeAll = !!(r && r.all); themeMissing = !!(r && r.missing); this._themeEdit = undefined; }
         catch (e) { tapErr = tapErr || e; }
       }
-      const themeLeft = this._themeEdit;
+      if (this._startEdit != null) {
+        try { await this._startSet(this._startEdit); this._haStart = this._startEdit; this._startEdit = undefined; }
+        catch (e) { tapErr = tapErr || e; }
+      }
+      const themeLeft = this._themeEdit, startLeft = this._startEdit;
       this._tapEdits = {};
       this._themeEdit = undefined;
+      this._startEdit = undefined;
       this._clean = this._print();
       this._tapEdits = tapLeft;
       this._themeEdit = themeLeft;
+      this._startEdit = startLeft;
       this._resetUndo(true);
       this._markDirty();
       this._status(tapErr ? this._plainError(tapErr, _sx("Couldn't save the Tap setting.")) : "", tapErr ? "err" : undefined);
@@ -13407,7 +13421,50 @@ class HemmaPanel extends HTMLElement {
     const p = this._pair;
     return stable([s.compact, s.scaffold, s.extras, s.chrome,
       p && p.safe !== false
-        ? [p.mobile.compact, p.mobile.chrome, p.mobile.scaffold] : null, this._tapEdits || {}, this._themeEdit == null ? null : this._themeEdit]);
+        ? [p.mobile.compact, p.mobile.chrome, p.mobile.scaffold] : null, this._tapEdits || {}, this._themeEdit == null ? null : this._themeEdit, this._startEdit == null ? null : this._startEdit]);
+  }
+
+  _replacementFor(old, name, room) {
+    const S = (this._hass && this._hass.states) || {}, dom = String(old).split(".")[0], obj = String(old).split(".")[1] || "";
+    const used = new Set(((room && room.tiles) || []).map((t) => t && t.entity).filter(Boolean));
+    const nm = String(name || "").trim().toLowerCase();
+    let best = null, top = 0;
+    Object.keys(S).forEach((id) => {
+      if (id.split(".")[0] !== dom || used.has(id) || ["unavailable", "unknown"].includes(S[id].state)) return;
+      const o = id.split(".")[1], fn = String((S[id].attributes || {}).friendly_name || "").trim().toLowerCase();
+      const score = (o.indexOf(obj + "_") === 0 ? 4 : 0) + (obj && o.indexOf(obj) >= 0 ? 1 : 0) + (nm && fn === nm ? 3 : 0);
+      if (score > top) { top = score; best = id; }
+    });
+    return top >= 3 ? best : null;
+  }
+
+  async _startGet() {
+    const H = this._hass, get = async (type) => { try { return ((await H.callWS({ type, key: "core" })) || {}).value || {}; } catch (e) { return null; } };
+    const sys = await get("frontend/get_system_data"), user = await get("frontend/get_user_data");
+    return { sys, user, on: !!sys && sys.default_panel === "hemma" && (!user || !user.default_panel || user.default_panel === "hemma") };
+  }
+
+  async _startSet(on) {
+    const H = this._hass, d = await this._startGet(), key = "hemma_start_prev";
+    let prev = {};
+    try { prev = JSON.parse(localStorage.getItem(key) || "{}") || {}; } catch (e) {}
+    if (on) {
+      prev = { sys: d.sys && d.sys.default_panel !== "hemma" ? d.sys.default_panel || "" : prev.sys || "", user: d.user && d.user.default_panel !== "hemma" ? d.user.default_panel || "" : prev.user || "" };
+      try { localStorage.setItem(key, JSON.stringify(prev)); } catch (e) {}
+    }
+    const alive = (u) => !!u && !!(H.panels || {})[u] && !/^hemma-dashboard/.test(u);
+    for (const [type, cur, back] of [["frontend/set_system_data", d.sys, prev.sys], ["frontend/set_user_data", d.user, prev.user]]) {
+      if (!cur) continue;
+      const v = { ...cur };
+      if (on) v.default_panel = "hemma";
+      else if (v.default_panel === "hemma") { if (alive(back)) v.default_panel = back; else delete v.default_panel; }
+      else continue;
+      await H.callWS({ type, key: "core", value: v });
+    }
+    try {
+      if (on) localStorage.setItem("defaultPanel", JSON.stringify("hemma"));
+      else if (localStorage.getItem("defaultPanel") === JSON.stringify("hemma")) localStorage.removeItem("defaultPanel");
+    } catch (e) {}
   }
 
   _snap() {
@@ -13418,6 +13475,7 @@ class HemmaPanel extends HTMLElement {
       m: p && p.safe !== false ? [p.mobile.compact, p.mobile.chrome, p.mobile.scaffold].map(clone) : null,
       t: clone(this._tapEdits || {}),
       h: this._themeEdit,
+      st: this._startEdit,
     };
   }
 
@@ -13523,6 +13581,7 @@ class HemmaPanel extends HTMLElement {
     if (snap.m && p && p.safe !== false) [p.mobile.compact, p.mobile.chrome, p.mobile.scaffold] = snap.m;
     this._tapEdits = snap.t || {};
     this._themeEdit = snap.h;
+    this._startEdit = snap.st;
     this._room = Math.max(0, Math.min(this._room, s.compact.rooms.length - 1));
     const now = s.compact.rooms[this._room];
     if (tileIdx >= 0 && now && (now.tiles || [])[tileIdx]) this._sel.key = this._tileKey(now.tiles[tileIdx]);
@@ -15084,6 +15143,29 @@ class HemmaPanel extends HTMLElement {
           fs.appendChild(box);
           if (window.ResizeObserver) new ResizeObserver(fit).observe(box);
           requestAnimationFrame(fit);
+          return;
+        }
+
+        if (f.type === "hastart") {
+          if (!(this._hass && this._hass.user && this._hass.user.is_admin)) return;
+          const sw = document.createElement("button");
+          sw.className = "sw";
+          sw.type = "button";
+          sw.setAttribute("role", "switch");
+          sw.setAttribute("aria-label", _sx(f.label));
+          const now = () => (this._startEdit != null ? this._startEdit : !!this._haStart);
+          const show = () => sw.setAttribute("aria-checked", now() ? "true" : "false");
+          show();
+          if (this._haStart == null && this._hass.callWS) this._startGet().then((d) => { this._haStart = d.on; show(); }).catch(() => {});
+          sw.onclick = () => {
+            const want = !now();
+            this._startEdit = want === !!this._haStart ? undefined : want;
+            show();
+            this._markDirty();
+          };
+          row.appendChild(sw);
+          fs.appendChild(row);
+          addHint();
           return;
         }
 
@@ -17109,6 +17191,32 @@ class HemmaPanel extends HTMLElement {
     return tile;
   }
 
+  async _embedCustomCard(room) {
+    const check = (v) => {
+      const c = parseCardText(v);
+      if (!isBareCard(c)) throw new Error(_sx("Stacks, conditional cards and Hemma's own cards can't be tiles."));
+      return c;
+    };
+    const got = await (this._askCard || this._ask).call(this, {
+      title: _sx("Custom card"),
+      message: _sx("Paste the card's YAML. It shows as a tile, and a tap opens the card."),
+      value: "",
+      placeholder: "type: markdown\ncontent: Hello",
+      multiline: true,
+      wide: true,
+      rows: 12,
+      confirmLabel: _sx("Add"),
+      validate: (v) => { try { check(v); return ""; } catch (e) { return e.message; } },
+    });
+    if (!got) return null;
+    let card;
+    try { card = check(typeof got === "string" ? got : got.value); } catch (e) { return null; }
+    const tile = wrapCustomCard(card);
+    room.tiles.push(tile);
+    this._markDirty();
+    return tile;
+  }
+
   _embedHide(tile, hide) {
     if (hide) { tile.variables = tile.variables || {}; tile.variables.enabled = false; }
     else if (tile.variables) { delete tile.variables.enabled; if (!Object.keys(tile.variables).length) delete tile.variables; }
@@ -17955,7 +18063,7 @@ class HemmaPanel extends HTMLElement {
         else delete shown.variables;
       }
     }
-    const got = await this._ask({
+    const got = await (this._askCard || this._ask).call(this, {
       title: _sx("Edit card"),
       message: _sx("The card as it's stored. What you set in the dashboard, the size and "
         + "where it shows, is kept for you and is not written here."),
@@ -22708,6 +22816,31 @@ class HemmaPanel extends HTMLElement {
     head.appendChild(grip);
     const tileOn = (tile.variables || {}).enabled !== false;
     const notes = [];
+    const gone = !!(tile.entity && this._hass && this._hass.states && !this._hass.states[tile.entity]);
+    if (gone) {
+      notes.push(_sx("Not found"));
+      box.classList.add("gone");
+      const alt = this._replacementFor ? this._replacementFor(tile.entity, tile.name, room) : null;
+      if (alt) {
+        const use = document.createElement("button");
+        use.type = "button";
+        use.className = "usealt";
+        const nm = ((this._hass.states[alt] || {}).attributes || {}).friendly_name || alt;
+        use.textContent = _sx("Use {name}", { name: nm });
+        use.title = alt;
+        use.onpointerdown = (ev) => ev.stopPropagation();
+        use.onclick = (ev) => {
+          ev.stopPropagation();
+          const prev = tile.entity;
+          tile.entity = alt;
+          const pair = this._pair && this._pair.mobile && this._pair.mobile.compact;
+          if (pair) (pair.rooms || []).forEach((r) => (r.tiles || []).forEach((x) => { if (x && x.entity === prev) x.entity = alt; }));
+          this._renderForm();
+          this._syncPreview();
+        };
+        head.appendChild(use);
+      }
+    }
     if (!tileOn) {
       notes.push(this._embedDash ? _sx("Hidden") : _sx("Off"));
       box.classList.add("off");
@@ -22775,22 +22908,9 @@ class HemmaPanel extends HTMLElement {
       : [{ id: "remove", label: _sx("Remove tile") }];
     if (type.raw || type.id === "custom") {
       menu.unshift({ id: "edit", label: _sx("Edit card\u2026") });
-      // A phone view has no slot under the row, so it is not offered one.
-      if ((this._state || {}).surface !== "mobile") {
-        menu.splice(1, 0, { id: "down", label: _sx("Move below the tiles") });
-      }
     }
     dots.onclick = () => this._menuAt(dots, menu, (id) => {
       if (id === "edit") return this._editRawCard(room, tile);
-      if (id === "down") {
-        const inner = tile.template === CUSTOM_TEMPLATE
-          ? clone((tile.custom_fields || {}).card || {}) : omit(tile, ["variables"]);
-        room.tiles.splice(i, 1);
-        room._extraCards = (room._extraCards || []).concat([inner]);
-        this._markDirty();
-        this._renderForm();
-        return this._status(_sx("Moved below the tiles"), "ok");
-      }
       if (id === "remove") return removeTile();
       if (id === "move") return this._moveTileMenu(dots, room, tile);
       if (id === "copy") return this._copyTileMenu(dots, room, tile);
@@ -23037,6 +23157,14 @@ class HemmaPanel extends HTMLElement {
     const entityInDrawer = !noEntityRow && !!type.entityAdvanced && !isGroup;
     if (noEntityRow) {
       addRow(_sx("Name"), nameIn);
+      if (type.id === "custom") {
+        const eb = document.createElement("button");
+        eb.type = "button";
+        eb.className = "mini";
+        eb.textContent = _sx("Edit card\u2026");
+        eb.onclick = () => this._editRawCard(room, tile);
+        addRow(_sx("Card"), eb);
+      }
     } else if (!entityInDrawer) {
       if (autoName) {
         addRow(entityLabel, entCombo.wrap);

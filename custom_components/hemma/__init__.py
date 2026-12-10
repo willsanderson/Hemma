@@ -22,6 +22,7 @@ from .i18n import rebuild_if_stale as rebuild_translations_if_stale
 from .home import async_setup_home
 from .notify import async_setup_notify
 from .plant_ai import async_setup_plant_ai
+from .renames import async_setup_renames
 from .theme import async_setup_theme
 from .native import async_setup_native, async_unload_native
 from .helpers import async_setup_helpers
@@ -194,6 +195,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     await async_setup_notify(hass)
     await async_setup_home(hass)
     await async_setup_plant_ai(hass)
+    await async_setup_renames(hass, entry)
 
     def _stamp() -> int:
         try:
@@ -251,7 +253,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    """Remove the sidebar entry."""
+    """Unload; Home stays registered so open pages aren't sent elsewhere by a reload."""
     async_remove_panel(hass, PANEL_URL, warn_if_unknown=False)
-    async_unload_native(hass)
     return True
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Take Home out of the sidebar when Hemma is deleted."""
+    async_unload_native(hass)

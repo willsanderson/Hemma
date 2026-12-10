@@ -4,6 +4,16 @@
   window._hemmaCards = true;
 
   const T = (k, en, v) => (window._hemmaT ? window._hemmaT(k, en, v) : String(en).replace(/\{(\w+)\}/g, (m, p) => (v && p in v ? v[p] : m)));
+  const DTF = new Map(), NF = new Map();
+  const cached = (map, C, lang, o) => {
+    const k = JSON.stringify(lang) + '|' + JSON.stringify(o);
+    let f = map.get(k);
+    if (!f) { if (map.size > 64) map.clear(); f = new C(lang, o); map.set(k, f); }
+    return f;
+  };
+  const dtf = (lang, o) => cached(DTF, Intl.DateTimeFormat, lang, o);
+  const fmtDT = (d, lang, o) => (isNaN(d) ? 'Invalid Date' : dtf(lang, o).format(d));
+  const NUM_COLL = new Intl.Collator(undefined, { numeric: true });
   // Material Design Icons come from Home Assistant's own /static/mdi files, cropped to their 20px drawing area.
   const mdi = window.hemmaMdi = window.hemmaMdi || { paths: {}, files: {}, meta: null };
   mdi.load = mdi.load || function (n) {
@@ -862,6 +872,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       .slab .g2 > .w + .w { border-left: 0.5px solid rgba(var(--hv-pk, 255,255,255),0.14); padding-left: 16px; }
       .slab .ftiles { gap: 0; }
       .slab .list.list { background: var(--hv-slab-group, rgba(var(--hv-pk, 255,255,255),0.07)); border-radius: 20px; padding: 2px 14px; }
+      .slab > .list.list:only-child { background: none; border-radius: 0; padding: 0; }
       .two .slab { overflow: visible; }
       .slab .w.fcard { background: var(--hv-slab-group, rgba(var(--hv-pk, 255,255,255),0.07)); border-radius: 20px; padding: 12px 14px 10px; }
       .slab .ftiles > .w + .w { border-left: 0.5px solid rgba(var(--hv-pk, 255,255,255),0.14); padding-left: 14px; }
@@ -3074,7 +3085,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       const where = s === 'home' || s === 'not_home' || !zone ? fmt : T('presence.at', 'At {zone}', { zone: s });
       const t = new Date(st.last_changed), today = new Date().toDateString() === t.toDateString();
       const lang = (h.locale && h.locale.language) || undefined;
-      const when = today ? t.toLocaleTimeString(lang, { hour: 'numeric', minute: '2-digit' }) : t.toLocaleDateString(lang, { weekday: 'short', hour: 'numeric', minute: '2-digit' });
+      const when = today ? fmtDT(t, lang, { hour: 'numeric', minute: '2-digit' }) : fmtDT(t, lang, { weekday: 'short', hour: 'numeric', minute: '2-digit' });
       root.querySelector('.hd b').textContent = name;
       root.querySelector('.hd span').textContent = where + ' · ' + T('presence.since', 'since {t}', { t: when });
       const img = root.querySelector('.av img');
@@ -3695,7 +3706,7 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
       const svg = chartSvg(series.map((p) => p.v), 'var(--accent)', false, top);
       plot.innerHTML = svg || `<div class="empty">${esc(T('energy.no_history', 'No history yet'))}</div>`;
       axis.style.display = svg ? '' : 'none';
-      const fmt = (d, o) => d.toLocaleString(this._hass.locale && this._hass.locale.language || undefined, o);
+      const fmt = (d, o) => fmtDT(d, this._hass.locale && this._hass.locale.language || undefined, o);
       if (svg) scrub(plot, series, (v) => powerParts(v).join(' '), (t) => fmt(new Date(t), r === 'month' ? { month: 'short', day: 'numeric' } : r === 'week' ? { weekday: 'short', hour: 'numeric' } : { hour: 'numeric', minute: '2-digit' }), false, top);
       axis.innerHTML = r === 'day'
         ? `<span>${fmt(start, { hour: 'numeric' })}</span><span>${esc(T('energy.now', 'Now'))}</span>`
@@ -3710,7 +3721,7 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
       big.innerHTML = `${esc(v)}<small>${esc(u)}</small>`;
       root.querySelector('.tier').textContent = this._tier(w);
       const unit = (st, d) => (st && st.attributes.unit_of_measurement) || d;
-      const val = (st, digits) => { const n = num(st); return n == null ? '—' : n.toLocaleString(undefined, { maximumFractionDigits: digits, minimumFractionDigits: digits }); };
+      const val = (st, digits) => { const n = num(st); return n == null ? '—' : cached(NF, Intl.NumberFormat, undefined, { maximumFractionDigits: digits, minimumFractionDigits: digits }).format(n); };
       // A currency reads $34.55 at one size.
       const money = (st) => {
         const n = num(st), u = unit(st, '');
@@ -3882,7 +3893,7 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
         const plot = w.querySelector('.plot');
         const svg = chartSvg(series.map((p) => p.v), w.style.getPropertyValue('--accent'));
         plot.innerHTML = svg || `<div class="empty">${esc(T('energy.no_history', 'No history yet'))}</div>`;
-        if (svg) scrub(plot, series, (v) => (Math.abs(v) >= 100 ? Math.round(v) : Math.round(v * 10) / 10) + (u ? ' ' + u : ''), (t) => new Date(t).toLocaleString(lang, { hour: 'numeric', minute: '2-digit' }));
+        if (svg) scrub(plot, series, (v) => (Math.abs(v) >= 100 ? Math.round(v) : Math.round(v * 10) / 10) + (u ? ' ' + u : ''), (t) => fmtDT(new Date(t), lang, { hour: 'numeric', minute: '2-digit' }));
       });
     }
   }
@@ -4169,7 +4180,7 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
       const svg = dn ? chartSvg(series.map((p) => p.v), 'var(--hemma-color-blue, #0088FF)', false, top) : '', svgU = un && upS && upS.length > 1 ? chartSvg(upS.map((p) => p.v), 'var(--hemma-color-teal, #00C3D0)', false, top) : '';
       plot.innerHTML = svg || svgU ? `${svg ? `<div class="lyr">${svg}</div>` : ''}${svgU ? `<div class="lyr">${svgU}</div>` : ''}` : `<div class="empty">${esc(T('energy.no_history', 'No history yet'))}</div>`;
       const lang = (this._hass.locale && this._hass.locale.language) || undefined;
-      if (svg || svgU) scrub(plot, svg ? series : upS, (v) => mbpsText(v) + ' Mbit/s', (t) => new Date(t).toLocaleTimeString(lang, { hour: 'numeric', minute: '2-digit' }));
+      if (svg || svgU) scrub(plot, svg ? series : upS, (v) => mbpsText(v) + ' Mbit/s', (t) => fmtDT(new Date(t), lang, { hour: 'numeric', minute: '2-digit' }));
       this.shadowRoot.querySelector('.axis').innerHTML = `<span>${esc(T('network.hour_ago', '1 hour ago'))}</span><span>${esc(T('energy.now', 'Now'))}</span>`;
     }
     _paint() {
@@ -4354,7 +4365,7 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
       label: T('server.unraid', 'Unraid'),
       host: pick({ cpu: 'cpu_usage', temp: 'cpu_temperature', power: 'cpu_power', ram: 'ram_usage', ramUsed: 'ram_used', uptime: 'uptime', version: 'unraid_version',
         started: 'array_started', array: 'array_usage', parityValid: 'parity_valid', parityRun: 'parity_check_running', parityPct: 'parity_progress', dockerMem: 'docker_total_memory_bytes' }),
-      disks: Object.values(disks).filter((d) => d.key !== 'flash').sort((a, b) => rank(a.key) - rank(b.key) || a.key.localeCompare(b.key, undefined, { numeric: true }))
+      disks: Object.values(disks).filter((d) => d.key !== 'flash').sort((a, b) => rank(a.key) - rank(b.key) || NUM_COLL.compare(a.key, b.key))
         .map((d) => ({ ...d, name: label(d.key), ssd: /^cache/.test(d.key) })),
       net: (() => {
         const ids = [].concat(...Object.values(g.k || {})), pickIf = (dir) => { const all = ids.filter((id) => new RegExp('_network_([a-z0-9]+)_' + dir + '$').test(id)); return all.find((id) => /_(br0|bond0|eth0)_/.test(id)) || all[0] || null; };
@@ -4402,7 +4413,7 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
         const name = srvItem(S, id, dev.user || dev.raw, dev === host);
         (by[name] || (by[name] = { name }))[field] = id;
       }));
-      return Object.values(by).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+      return Object.values(by).sort((a, b) => NUM_COLL.compare(a.name, b.name));
     };
     return {
       kind: 'generic', label: host.user || host.raw || P.label, version: host.model || '',
@@ -5131,7 +5142,7 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
         const i = this._list[Number(b.dataset.k)];
         const lang = (this._hass.locale && this._hass.locale.language) || undefined;
         const epNo = (e) => { const m = /E(\d+)/i.exec(clean(e.number)); return m ? T('plex.episode_n', 'Episode {n}', { n: Number(m[1]) }) : clean(e.number); };
-        const aired = (e) => { const d = e.aired ? new Date(e.aired + 'T12:00:00') : null; return d && !isNaN(d) ? T('plex.aired', 'Aired {d}', { d: d.toLocaleDateString(lang, { month: 'short', day: 'numeric' }) }) : ''; };
+        const aired = (e) => { const d = e.aired ? new Date(e.aired + 'T12:00:00') : null; return d && !isNaN(d) ? T('plex.aired', 'Aired {d}', { d: fmtDT(d, lang, { month: 'short', day: 'numeric' }) }) : ''; };
         const order = (e) => { const m = /S(\d+)E(\d+)/i.exec(clean(e.number)); return m ? Number(m[1]) * 1000 + Number(m[2]) : 0; };
         const named = (e) => { const n = clean(e.episode); return n && !/^episode\s*\d+$/i.test(n) && n.toLowerCase() !== clean(e.number).toLowerCase() ? n : epNo(e); };
         const spoil = (e) => this._config.hide_spoilers === true && !!e.flag;
@@ -5331,7 +5342,7 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
         const w = Math.min(540, bmp.width), h = Math.round(bmp.height * w / bmp.width), c = document.createElement('canvas');
         c.width = w; c.height = h; const x = c.getContext('2d'); x.drawImage(bmp, 0, 0, w, h);
         if (!RC_THUMBS.get(src)) RC_THUMBS.set(src, c.toDataURL('image/jpeg', 0.82));
-        if (!SAVER_ART.get(src)) { const p1 = document.createElement('canvas'); p1.width = p1.height = 40; const g = p1.getContext('2d'); g.drawImage(c, 0, 0, 40, 40); const v = palVibrant(g.getImageData(0, 0, 40, 40).data), d = g.getImageData(20, 20, 1, 1).data, k = v ? albumTop(v) : [d[0], d[1], d[2]]; SAVER_ART.set(src, `rgb(${k.join(',')})`); }
+        if (!SAVER_ART.get(src)) { const p1 = document.createElement('canvas'); p1.width = p1.height = 40; const g = p1.getContext('2d'); g.drawImage(window.hemmaShrink(c, 40, 40), 0, 0, 40, 40); const v = palVibrant(g.getImageData(0, 0, 40, 40).data), d = g.getImageData(20, 20, 1, 1).data, k = v ? albumTop(v) : [d[0], d[1], d[2]]; SAVER_ART.set(src, `rgb(${k.join(',')})`); }
         c.width = c.height = 0;
       } catch (_) {}
       if (bmp.close) bmp.close();
@@ -5394,7 +5405,7 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
       }
       blurred(src, (to) => {
         if (tok !== wt) return;
-        if (this._config.flat) { try { const p1 = document.createElement('canvas'); p1.width = p1.height = 40; const g = p1.getContext('2d'); g.drawImage(to, 0, 0, 40, 40); const v = palVibrant(g.getImageData(0, 0, 40, 40).data); const d = g.getImageData(20, 20, 1, 1).data; const c = v ? albumTop(v) : [d[0], d[1], d[2]]; slab.style.setProperty('--flat', `rgb(${c.join(',')})`); } catch (_) {} }
+        if (this._config.flat) { try { const p1 = document.createElement('canvas'); p1.width = p1.height = 40; const g = p1.getContext('2d'); g.drawImage(window.hemmaShrink(to, 40, 40), 0, 0, 40, 40); const v = palVibrant(g.getImageData(0, 0, 40, 40).data); const d = g.getImageData(20, 20, 1, 1).data; const c = v ? albumTop(v) : [d[0], d[1], d[2]]; slab.style.setProperty('--flat', `rgb(${c.join(',')})`); } catch (_) {} }
         const x = cv.getContext('2d');
         let from = null;
         if (fade && cv.width === to.width && cv.height === to.height && cv._shown) { from = document.createElement('canvas'); from.width = cv.width; from.height = cv.height; from.getContext('2d').drawImage(cv, 0, 0); }
@@ -5444,7 +5455,7 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
         const at = new Date(it.airdate), d0 = new Date(); d0.setHours(0, 0, 0, 0);
         const a0 = new Date(at); a0.setHours(0, 0, 0, 0);
         const n = Math.round((d0 - a0) / 864e5), lang = (this._hass && this._hass.language) || undefined;
-        const day = isNaN(at) ? '' : n <= 0 ? T('saver.today', 'Today').toLocaleLowerCase(lang) : n === 1 ? T('time.yesterday', 'Yesterday').toLocaleLowerCase(lang) : n < 7 ? at.toLocaleDateString(lang, { weekday: 'long' }) : at.toLocaleDateString(lang, { month: 'short', day: 'numeric' });
+        const day = isNaN(at) ? '' : n <= 0 ? T('saver.today', 'Today').toLocaleLowerCase(lang) : n === 1 ? T('time.yesterday', 'Yesterday').toLocaleLowerCase(lang) : n < 7 ? fmtDT(at, lang, { weekday: 'long' }) : fmtDT(at, lang, { month: 'short', day: 'numeric' });
         const l3 = [run, day ? T('plex.added', 'Added {t}', { t: day }) : ''].filter(Boolean).join(' \u00b7 ');
         meta.innerHTML = `<b>${esc(F.clean(it.title))}</b>${l2 ? `<span>${esc(l2)}</span>` : ''}${l3 ? `<small>${esc(l3)}</small>` : ''}`;
         if (anim) { meta.classList.remove('sw'); void meta.offsetWidth; meta.classList.add('sw'); }
@@ -5523,8 +5534,8 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
     m.set = (k, v) => { m.delete(k); set(k, v); while (m.size > max) m.delete(m.keys().next().value); try { localStorage.setItem(key, JSON.stringify([...m])); } catch (_) {} return m; };
     return m;
   };
-  const SAVER_GLOWS = keptMap('hemma_saver_glows', 24);
-  const SAVER_ART = keptMap('hemma_saver_art', 48);
+  const SAVER_GLOWS = keptMap('hemma_saver_glows2', 24);
+  const SAVER_ART = keptMap('hemma_saver_art2', 48);
   const RC_THUMBS = keptMap('hemma_rc_thumbs', 12);
   const saverCss = `
     :host { position: fixed; inset: 0; z-index: 2147483080; display: block; background: #000; color: #fff; font-family: var(--primary-font-family, var(--hemma-font, -apple-system, system-ui, sans-serif)); -webkit-user-select: none; user-select: none; }
@@ -5584,7 +5595,7 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
   const saverTake = () => { const st = {}; SAVER_KEYS.forEach((k) => { st[k] = SAVER[k]; SAVER[k] = null; }); return st; };
   const saverPut = (st) => { SAVER_KEYS.forEach((k) => { SAVER[k] = st[k]; }); };
   const saverEnd = (st) => {
-    ['clock', 'mini', 'shift', 'wx', 'fc', 'cal', 'adv', 'tint'].forEach((k) => clearInterval(st[k]));
+    ['clock', 'mini', 'pill', 'shift', 'wx', 'fc', 'cal', 'adv', 'tint'].forEach((k) => clearInterval(st[k]));
     clearTimeout(st.darkT);
     if (st.unfit) st.unfit();
     if (st.key) document.removeEventListener('keydown', st.key, true);
@@ -5874,13 +5885,67 @@ const saverXfade = (el, bg) => {
   };
   const albumTop = (c) => { const M = Math.max(...c) / 255, k = M ? Math.max(0.36, Math.min(0.7, M * 0.74)) / M : 1; return c.map((v) => Math.round(v * k)); };
   const ALB = new Map();
+  window.hemmaShrink = window.hemmaShrink || ((src, W, Ht) => { let s = src, w = src.naturalWidth || src.width, h = src.naturalHeight || src.height; while (w > W * 2 || h > Ht * 2) { const n = document.createElement('canvas'); n.width = Math.max(W, Math.round(w / 2)); n.height = Math.max(Ht, Math.round(h / 2)); n.getContext('2d').drawImage(s, 0, 0, n.width, n.height); s = n; w = n.width; h = n.height; } return s; });
+  window.hemmaArtFrame = (im) => {
+    const S = 160, c = document.createElement('canvas');
+    c.width = c.height = S;
+    const x = c.getContext('2d', { willReadFrequently: true });
+    x.drawImage(window.hemmaShrink(im, S, S), 0, 0, S, S);
+    const d = x.getImageData(0, 0, S, S).data, M = Math.floor(S * 0.06);
+    const at = (sd, n, s) => { const i = sd === 0 ? s : sd === 1 ? S - 1 - n : sd === 2 ? s : n, j = sd === 0 ? n : sd === 1 ? s : sd === 2 ? S - 1 - n : s, k = (j * S + i) * 4; return [d[k], d[k + 1], d[k + 2]]; };
+    const line = (sd, n) => { const o = []; for (let s = 0; s < S; s++) o.push(at(sd, n, s)); return o; };
+    const mean = (a) => a.reduce((m, p) => [m[0] + p[0], m[1] + p[1], m[2] + p[2]], [0, 0, 0]).map((v) => v / a.length);
+    const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+    const ref = mean([0, 1, 2, 3].flatMap((sd) => line(sd, 0)));
+    const out = [];
+    for (let sd = 0; sd < 4; sd++) {
+      let n = 0;
+      while (n <= M && line(sd, n).filter((p) => dist(p, ref) > 28).length <= S * 0.04) n++;
+      if (!n || n > M || dist(mean(line(sd, n + 1)), ref) < 40) return null;
+      out.push(n);
+    }
+    if (Math.max(...out) - Math.min(...out) > Math.max(2, Math.max(...out) * 0.5)) return null;
+    return out.map((n) => (n + 1) / S);
+  };
+  const ART_CLEAN = new Map(), artKey = (u) => String(u || '').replace(location.origin, '');
+  window.hemmaArtCleanNow = (u) => { const e = u && ART_CLEAN.get(artKey(u)); return e && e.done ? e.url : null; };
+  window.hemmaArtClean = (u, alias) => {
+    if (!u) return Promise.resolve(u);
+    let e = ART_CLEAN.get(artKey(u));
+    if (!e) {
+      e = { done: false, url: u };
+      e.p = new Promise((ok) => {
+        const fin = (v) => { e.done = true; e.url = v; ok(v); };
+        const im = new Image();
+        if (!/^(blob:|data:|\/)/.test(u) && !String(u).startsWith(location.origin)) im.crossOrigin = 'anonymous';
+        im.onerror = () => fin(u);
+        im.onload = () => {
+          let f = null;
+          try { f = window.hemmaArtFrame(im); } catch (_) {}
+          if (!f) { fin(u); return; }
+          try {
+            const W = im.naturalWidth, H = im.naturalHeight, sx = Math.round(f[3] * W), sy = Math.round(f[0] * H), sw = Math.round(W * (1 - f[1] - f[3])), sh = Math.round(H * (1 - f[0] - f[2]));
+            const c = document.createElement('canvas');
+            c.width = sw; c.height = sh;
+            c.getContext('2d').drawImage(im, sx, sy, sw, sh, 0, 0, sw, sh);
+            c.toBlob((b) => fin(b ? URL.createObjectURL(b) : u), 'image/jpeg', 0.92);
+          } catch (_) { fin(u); }
+        };
+        im.src = u;
+      });
+      ART_CLEAN.set(artKey(u), e);
+      if (ART_CLEAN.size > 32) { const [k, v] = ART_CLEAN.entries().next().value; ART_CLEAN.delete(k); if (v.done && v.url !== k && String(v.url).startsWith('blob:') && ![...ART_CLEAN.values()].some((w) => w.url === v.url)) setTimeout(() => URL.revokeObjectURL(v.url), 60000); }
+    }
+    if (alias && !ART_CLEAN.has(artKey(alias))) ART_CLEAN.set(artKey(alias), e);
+    return e.p;
+  };
   window.hemmaAlbumColorNow = (art) => ALB.get(art) || null;
   window.hemmaAlbumColor = (art) => new Promise((ok) => {
     const done = (v) => { if (v && art) { ALB.delete(art); ALB.set(art, v); if (ALB.size > 24) ALB.delete(ALB.keys().next().value); } ok(v); };
     if (!art) { done(null); return; }
     const im = new Image(), same = String(art).startsWith('/') || String(art).startsWith(location.origin);
     if (!same) im.crossOrigin = 'anonymous';
-    im.onload = () => { try { const c = document.createElement('canvas'); c.width = c.height = 40; const x = c.getContext('2d'); x.drawImage(im, 0, 0, 40, 40); const px = x.getImageData(0, 0, 40, 40).data, v = palSpot(px) || palVibrant(px) || palAny(px); done(v ? albumTop(v) : null); } catch (_) { done(null); } };
+    im.onload = () => { try { const src = window.hemmaShrink(im, 40, 40), c = document.createElement('canvas'); c.width = c.height = 40; const x = c.getContext('2d'); x.drawImage(src, 0, 0, 40, 40); const px = x.getImageData(0, 0, 40, 40).data, v = palSpot(px) || palVibrant(px) || palAny(px); done(v ? albumTop(v) : null); } catch (_) { done(null); } };
     im.onerror = () => done(null);
     im.src = art;
   });
@@ -6015,7 +6080,7 @@ const saverXfade = (el, bg) => {
       im.onload = () => {
         try {
           const c = document.createElement('canvas'); c.width = c.height = 40;
-          const x = c.getContext('2d'); x.drawImage(im, 0, 0, 40, 40);
+          const x = c.getContext('2d'); x.drawImage(window.hemmaShrink(im, 40, 40), 0, 0, 40, 40);
           const d = x.getImageData(0, 0, 40, 40).data, bins = new Map();
           for (let i = 0; i < d.length; i += 4) {
             const q = hslOf(d[i], d[i + 1], d[i + 2]);
@@ -6200,7 +6265,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       $$('.l-pct').forEach((n) => { n.innerHTML = pct > 0 ? `${pct}<small>%</small>` : esc(T('state.off', 'Off')); });
       const n = target().filter((k) => CAMS.hassNow().states[k].state === 'on').length;
       box.querySelector('.l-nm').innerHTML = `${esc(scopes[si][0])}<span>${esc(n === 1 ? T('saver.light_on_one', '1 light on') : n ? T('saver.lights_on', '{n} lights on', { n }) : T('saver.lights_off', 'All lights off'))}</span>`;
-      box.querySelector('.l-ck').textContent = new Date().toLocaleTimeString(lang, { hour: 'numeric', minute: '2-digit' }).replace(/\s?[AaPp]\.?\s?[Mm]\.?$/, '');
+      box.querySelector('.l-ck').textContent = fmtDT(new Date(), lang, { hour: 'numeric', minute: '2-digit' }).replace(/\s?[AaPp]\.?\s?[Mm]\.?$/, '');
       box.querySelector('.l-chips').innerHTML = pick ? `<button type="button" class="l-bk" aria-label="${esc(T('ui.back', 'Back'))}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3 5 8l5 5"/></svg></button>` + favs.map((f, i) => `<button type="button" class="l-sw${i === swi ? ' on' : ''}" data-w="${i}" style="--s:${favCss(f)}" aria-label="${esc(T('lights.favorite', 'Favorite {n}', { n: i + 1 }))}"></button>`).join('')
         : (scopes.length > 2 ? scopes.map((s, i) => `<button type="button" data-i="${i}"${i === si ? ' class="on"' : ''}>${esc(s[0])}</button>`).join('') : '') + `<button type="button" class="l-cb" aria-label="${esc(T('lights.color', 'Color'))}"></button>`;
     };
@@ -6335,8 +6400,8 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     const rot = (q, deg) => $(q).setAttribute('transform', `rotate(${deg} 170 170)`);
     const tick = () => {
       const d = new Date();
-      $('.wd b').textContent = d.toLocaleDateString(lang, { weekday: 'short' });
-      $('.wd span').textContent = d.toLocaleDateString(lang, { month: 'short' });
+      $('.wd b').textContent = fmtDT(d, lang, { weekday: 'short' });
+      $('.wd span').textContent = fmtDT(d, lang, { month: 'short' });
       $('.n').textContent = d.getDate();
       const sec = d.getSeconds(), min = d.getMinutes() + sec / 60, hr = (d.getHours() % 12) + min / 60;
       rot('.hh', hr * 30); rot('.mh', min * 6); rot('.sh', sec * 6);
@@ -6407,8 +6472,8 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       else b.animate([{ transform: 'translateY(-4px)' }, { transform: 'none' }], { duration: 420, easing: spring });
     };
     let lockWait = 0;
-    const h12 = new Intl.DateTimeFormat(lang, { hour: 'numeric' }).resolvedOptions().hour12;
-    const clk = (d) => h12 ? String(d.getHours() % 12 || 12) + (d.getMinutes() ? ':' + String(d.getMinutes()).padStart(2, '0') : '') : d.toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' });
+    const h12 = dtf(lang, { hour: 'numeric' }).resolvedOptions().hour12;
+    const clk = (d) => h12 ? String(d.getHours() % 12 || 12) + (d.getMinutes() ? ':' + String(d.getMinutes()).padStart(2, '0') : '') : fmtDT(d, lang, { hour: '2-digit', minute: '2-digit' });
     const span = (a, b) => {
       if (+a === +b) return h12 ? `${esc(clk(a))}<small>${a.getHours() < 12 ? 'AM' : 'PM'}</small>` : esc(clk(a));
       if (!h12) return esc(clk(a) + '–' + clk(b));
@@ -6428,7 +6493,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
         const later = !today.length ? evs : [];
         cal = { head: days.length ? T('saver.all_day', '{n} all-day', { n: days.length }) : later.length ? T('saver.up_next', 'Up Next') : !timed.length ? T('saver.no_events', 'No more events today') : '', list: timed.length ? timed : later };
         const d0 = new Date(now); d0.setHours(0, 0, 0, 0);
-        const dayOf = (d) => { const z = new Date(d); z.setHours(0, 0, 0, 0); const n = Math.round((z - d0) / 864e5); return n === 1 ? T('saver.tomorrow', 'Tomorrow') : d.toLocaleDateString(lang, { weekday: 'short' }); };
+        const dayOf = (d) => { const z = new Date(d); z.setHours(0, 0, 0, 0); const n = Math.round((z - d0) / 864e5); return n === 1 ? T('saver.tomorrow', 'Tomorrow') : fmtDT(d, lang, { weekday: 'short' }); };
         const when = (e) => later.length ? (e.day ? esc(dayOf(e.a)) : `${esc(dayOf(e.a))} ${span(e.a, e.b)}`) : span(e.a, e.b);
         const max = cal.head ? 2 : 3, shown = cal.list.slice(0, max), rest = cal.list.length - shown.length;
         $('.cal').innerHTML = (cal.head ? `<div class="hd">${ico('calendar')}<span>${esc(cal.head)}</span></div>` : '')
@@ -6458,7 +6523,11 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       saverGlow(saverArtNow());
       if (keep) return;
       md._src = src;
-      saverXfade($('.md .ar'), src.art ? `url("${String(src.art).replace(/"/g, '%22')}")` : '');
+      const arEl = $('.md .ar'), aw = src.art || '', bgOf = (u) => (u ? `url("${String(u).replace(/"/g, '%22')}")` : '');
+      arEl._artWant = aw;
+      if (!aw || !window.hemmaArtClean) saverXfade(arEl, bgOf(aw));
+      else if (window.hemmaArtCleanNow(aw)) saverXfade(arEl, bgOf(window.hemmaArtCleanNow(aw)));
+      else window.hemmaArtClean(aw).then((u) => { if (arEl._artWant === aw) saverXfade(arEl, bgOf(u)); });
       $('.md .t').textContent = src.title || ''; $('.md .a').textContent = src.subtitle || '';
       const st = hs.states[src.entity], on = st && st.state === 'playing';
       const pl = $('.md .pl'), ctl = src.kind !== 'activity' && !!st && /^media_player\./.test(src.entity) && !!((st.attributes || {}).supported_features & 16385);
@@ -6514,7 +6583,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       if (!wid || !hs.connection) return;
       hs.connection.sendMessagePromise({ type: 'call_service', domain: 'weather', service: 'get_forecasts', service_data: { type: 'daily' }, target: { entity_id: wid }, return_response: true }).then((r) => {
         fc = (((r && r.response) || {})[wid] || {}).forecast || null;
-        if (fc) $('.fc').innerHTML = fc.slice(1, 6).map((d) => `<div><span>${esc(new Date(d.datetime).toLocaleDateString(lang, { weekday: 'short' }))}</span><i style="--i:url('${wxIcon(d.condition)}')"></i><span>${Math.round(d.temperature)}° / ${Math.round(d.templow != null ? d.templow : d.temperature)}°</span></div>`).join('');
+        if (fc) $('.fc').innerHTML = fc.slice(1, 6).map((d) => `<div><span>${esc(fmtDT(new Date(d.datetime), lang, { weekday: 'short' }))}</span><i style="--i:url('${wxIcon(d.condition)}')"></i><span>${Math.round(d.temperature)}° / ${Math.round(d.templow != null ? d.templow : d.temperature)}°</span></div>`).join('');
         wx(); media();
       }).catch(() => {});
     };
@@ -6780,7 +6849,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       rot('.hh', warp(hr * 30)); rot('.mh', warp(min * 6));
       if (d.getSeconds() % 10 === 0) syncSec();
       const fd = svg.querySelector('.fd');
-      if (fd) fd.textContent = d.toLocaleDateString(lang, { weekday: 'short' }).toUpperCase().replace(/\.$/, '') + ' ' + d.getDate();
+      if (fd) fd.textContent = fmtDT(d, lang, { weekday: 'short' }).toUpperCase().replace(/\.$/, '') + ' ' + d.getDate();
     };
     // Now Playing: the face takes the artwork's color while it plays, as Today's Artwork Color does, and goes back to the Background color after.
     let artFor = null;
@@ -6920,15 +6989,15 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       x.font = `${cs.fontWeight} 100px ${cs.fontFamily}`;
       sp.style.fontSize = (q.b - q.t) * r.height / (x.measureText('0').actualBoundingBoxAscent / 100) + 'px';
     };
-    const h12 = new Intl.DateTimeFormat(lang, { hour: 'numeric' }).resolvedOptions().hour12;
-    const at = (iso) => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleTimeString(lang, { hour: 'numeric', minute: '2-digit' }); };
+    const h12 = dtf(lang, { hour: 'numeric' }).resolvedOptions().hour12;
+    const at = (iso) => { const d = new Date(iso); return isNaN(d) ? '' : fmtDT(d, lang, { hour: 'numeric', minute: '2-digit' }); };
     let last = '';
     const tick = () => {
       const d = new Date(), hs = CAMS.hassNow() || h;
       const hh = h12 ? String(d.getHours() % 12 || 12) : String(d.getHours()).padStart(2, '0'), mm = ':' + String(d.getMinutes()).padStart(2, '0');
       const key = hh + mm;
       if (key !== last && stackLine($('.hh'), hh) & stackLine($('.mm'), mm)) last = key;
-      $('.dt').textContent = d.toLocaleDateString(lang, { weekday: 'short' }).toUpperCase().replace(/\.$/, '') + ' ' + d.getDate();
+      $('.dt').textContent = fmtDT(d, lang, { weekday: 'short' }).toUpperCase().replace(/\.$/, '') + ' ' + d.getDate();
       const sun = hs.states['sun.sun'], a = (sun && sun.attributes) || {};
       const rise = a.next_rising && new Date(a.next_rising), set = a.next_setting && new Date(a.next_setting);
       const up = rise && (!set || rise < set), when = up ? a.next_rising : a.next_setting;
@@ -6993,7 +7062,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       .ct { position: absolute; transform: translate(-50%, -50%); border-radius: 50%; display: grid; place-items: center; line-height: 1; font-weight: 650; background: var(--ct); color: var(--cx); }
     </style><div class="glows"></div><div class="cw"><svg class="cv"></svg><div class="cg"></div><div class="ch"><span></span><span></span></div><div class="ct"></div></div>${MINI_HTML}<div class="dark"></div>`;
     const $ = (q) => sr.querySelector(q);
-    const clockTxt = (d) => d.toLocaleTimeString(lang, { hour: 'numeric', minute: '2-digit' }).replace(/\s?[AaPp]\.?\s?[Mm]\.?$/, '');
+    const clockTxt = (d) => fmtDT(d, lang, { hour: 'numeric', minute: '2-digit' }).replace(/\s?[AaPp]\.?\s?[Mm]\.?$/, '');
     const first = () => {
       const f = h && h.locale && h.locale.first_weekday, m = { sunday: 0, monday: 1, tuesday: 2, wednesday: 3, thursday: 4, friday: 5, saturday: 6 };
       if (f in m) return m[f];
@@ -7014,11 +7083,11 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       const cp = (pt ? 83.7 : 100) * k, p = (pt ? Math.max(74.5, Math.min(110, (H / k - 304) / 6)) : 74.5) * k, fs = 45 * k;
       const top0 = (H - (123.5 * k + 6 * p)) / 2 + 14 * k, wc = top0 + 104.5 * k, gx = W / 2, c1 = gx - 3 * cp;
       Object.assign(hd.style, { left: (c1 - 36 * k) + 'px', right: (W - gx - 3 * cp - 33 * k) + 'px', top: (top0 - fs * 0.135) + 'px', fontSize: (fs * 0.98) + 'px' });
-      hd.firstElementChild.textContent = now.toLocaleDateString(lang, { month: 'long', year: 'numeric' });
+      hd.firstElementChild.textContent = fmtDT(now, lang, { month: 'long', year: 'numeric' });
       const y = now.getFullYear(), mo = now.getMonth(), td = now.getDate();
       const lead = (new Date(y, mo, 1).getDay() - fw + 7) % 7, start = new Date(y, mo, 1 - lead);
       let html = '';
-      for (let i = 0; i < 7; i++) { const d = new Date(start); d.setDate(start.getDate() + i); html += `<div class="w" style="left:${c1 + i * cp}px;top:${wc + fs * 0.02}px;font-size:${fs}px">${esc(d.toLocaleDateString(lang, { weekday: 'narrow' }))}</div>`; }
+      for (let i = 0; i < 7; i++) { const d = new Date(start); d.setDate(start.getDate() + i); html += `<div class="w" style="left:${c1 + i * cp}px;top:${wc + fs * 0.02}px;font-size:${fs}px">${esc(fmtDT(d, lang, { weekday: 'narrow' }))}</div>`; }
       let tp = null;
       for (let i = 0; i < 42; i++) {
         const d = new Date(start); d.setDate(start.getDate() + i);
@@ -7225,7 +7294,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     const x0 = (fr.left - sb.left) / k, y0 = (fr.top - sb.top) / k, y1 = (fr.bottom - sb.top) / k;
     const H = y1 - y0, n = Math.max(2, Math.min(5, Math.floor((H - 74) / 61)));
     const now = (from.querySelector('.cd') || {}).textContent || '', tp = (from.querySelector('.tp') || {}).textContent || '';
-    const day = (d, i) => i ? new Date(d.datetime).toLocaleDateString(lang, { weekday: 'short' }) : T('saver.today', 'Today');
+    const day = (d, i) => i ? fmtDT(new Date(d.datetime), lang, { weekday: 'short' }) : T('saver.today', 'Today');
     const dim = Object.assign(document.createElement('div'), { className: 'sn-dim' }), box = Object.assign(document.createElement('div'), { className: 'sn sw' });
     Object.assign(box.style, { left: x0 + 'px', top: y0 + 'px', width: Math.max(300, stg.offsetWidth - x0 - 24) + 'px', bottom: 'auto' });
     const ico = (c) => `<b style="--i:url(&quot;${wxIcon(c)}&quot;)"></b>`;
@@ -7253,7 +7322,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     if (!sr.querySelector('style.sn-css')) sr.appendChild(Object.assign(document.createElement('style'), { className: 'sn-css', textContent: SNOTE_CSS }));
     const host = sr.host, lang = (CAMS.hassNow().locale || {}).language || 'en';
     const url = (n) => (window.hemmaIconUrl ? window.hemmaIconUrl(n) : '');
-    const at = (w) => { try { return new Date(w).toLocaleTimeString(lang, { hour: 'numeric', minute: '2-digit' }); } catch (_) { return ''; } };
+    const at = (w) => { try { return fmtDT(new Date(w), lang, { hour: 'numeric', minute: '2-digit' }); } catch (_) { return ''; } };
     const rows = N.rows, E = 'cubic-bezier(0.32, 0.72, 0, 1)';
     const count = () => T(rows.length === 1 ? 'saver.notification_one' : 'saver.notifications', rows.length === 1 ? '1 notification' : '{n} notifications', { n: rows.length });
     const stg = sr.querySelector('.stg'), sb = stg.getBoundingClientRect(), k = sb.width / stg.offsetWidth || 1;
@@ -7431,9 +7500,9 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     const $ = (q) => sr.querySelector(q), stg = $('.stg');
     if (stg) stg.lang = String(lang || 'en');
     if (kind !== 'cameras') stageFit(sr);
-    const h12 = new Intl.DateTimeFormat(lang, { hour: 'numeric' }).resolvedOptions().hour12;
-    const clockTxt = (d) => d.toLocaleTimeString(lang, { hour: 'numeric', minute: '2-digit' }).replace(/\s?[AaPp]\.?\s?[Mm]\.?$/, '');
-    const dateTwo = (d) => `${esc(d.toLocaleDateString(lang, { weekday: 'long' }))} <span>${esc(d.toLocaleDateString(lang, { month: 'long', day: 'numeric' }))}</span>`;
+    const h12 = dtf(lang, { hour: 'numeric' }).resolvedOptions().hour12;
+    const clockTxt = (d) => fmtDT(d, lang, { hour: 'numeric', minute: '2-digit' }).replace(/\s?[AaPp]\.?\s?[Mm]\.?$/, '');
+    const dateTwo = (d) => `${esc(fmtDT(d, lang, { weekday: 'long' }))} <span>${esc(fmtDT(d, lang, { month: 'long', day: 'numeric' }))}</span>`;
     const wid = saverViewVar('weather_entity') || Object.keys(h.states).find((k) => k.indexOf('weather.') === 0);
     let fc = null, evs = null;
     const wxNow = () => {
@@ -7512,9 +7581,9 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
           const day = (evs || []).filter((e) => e.a < b && e.b > a && (i || e.day || e.b > d)).slice(0, 4);
           n += day.length;
           const f = (fc || []).find((z) => { const t = new Date(z.datetime); return t >= a && t < b; });
-          cols += `<div class="d${i ? '' : ' td'}"><div class="dh"><div class="wd">${esc(i ? a.toLocaleDateString(lang, { weekday: 'short' }).replace(/\.$/, '') : T('saver.today', 'Today'))}</div><div class="n num">${a.getDate()}</div></div>`
+          cols += `<div class="d${i ? '' : ' td'}"><div class="dh"><div class="wd">${esc(i ? fmtDT(a, lang, { weekday: 'short' }).replace(/\.$/, '') : T('saver.today', 'Today'))}</div><div class="n num">${a.getDate()}</div></div>`
             + `<div class="fx">${f ? `<i class="wi" style="--i:url('${wxIcon(f.condition)}')"></i>${Math.round(f.temperature)}°<span>${f.templow != null ? Math.round(f.templow) + '°' : ''}</span>` : ''}</div>`
-            + (day.length ? `<div class="ev">${day.map((e) => `<div class="e" style="--c:${e.c}"><b>${esc(e.name)}</b><span>${esc(e.day ? T('saver.all_day_one', 'All day') : e.a.toLocaleTimeString(lang, { hour: 'numeric', minute: '2-digit' }))}</span></div>`).join('')}</div>` : `<div class="no">${esc(T('saver.nothing_planned', 'Nothing planned'))}</div>`) + '</div>';
+            + (day.length ? `<div class="ev">${day.map((e) => `<div class="e" style="--c:${e.c}"><b>${esc(e.name)}</b><span>${esc(e.day ? T('saver.all_day_one', 'All day') : fmtDT(e.a, lang, { hour: 'numeric', minute: '2-digit' }))}</span></div>`).join('')}</div>` : `<div class="no">${esc(T('saver.nothing_planned', 'Nothing planned'))}</div>`) + '</div>';
         }
         put(`<div class="hd"><div><h1>${esc(T('saver.this_week', 'This Week'))}</h1></div><div class="tm num">${esc(clockTxt(d))}</div></div><div class="gr">${cols}</div>`);
       }
@@ -7801,7 +7870,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     const wid = saverViewVar('weather_entity') || Object.keys(h.states).find((k) => k.indexOf('weather.') === 0);
     const cals = (Array.isArray(o.cals) && o.cals.length ? o.cals : Object.keys(h.states)).filter((k) => k.indexOf('calendar.') === 0 && h.states[k]);
     let fc = null, next = null, built = '';
-    const timeTxt = (d) => d.toLocaleTimeString(lang, { hour: 'numeric', minute: '2-digit' });
+    const timeTxt = (d) => fmtDT(d, lang, { hour: 'numeric', minute: '2-digit' });
     const arrow = '<svg viewBox="0 0 20 20"><path d="M17 3L2 9.5l6.5 2L10.5 18z" fill="currentColor"/></svg>';
     const build = () => {
       const pr = document.createElement('div');
@@ -7857,8 +7926,8 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       const cw = Math.min(hh * 0.11, (w - Math.max(w * 0.07, 40) - w * 0.52) / 7), x0 = Math.max(w * 0.56 - cw / 2, w * 0.52), fs = hh * 0.05;
       const first = (new Date(y, mo, 1).getDay() - f0 + 7) % 7, days = new Date(y, mo + 1, 0).getDate(), rows = Math.ceil((first + days) / 7);
       const top = hh * 0.17, wk = top + hh * 0.107, r0 = wk + hh * 0.123, rh = Math.min(hh * 0.113, (hh * 0.9 - r0) / Math.max(1, rows - 1));
-      let o = `<text x="${x0 + cw / 2 - fs * 0.35}" y="${top}" style="fill:var(--red)" font-size="${(hh * 0.056).toFixed(0)}" font-weight="700" letter-spacing="0.5">${esc(d.toLocaleDateString(lang, { month: 'long' }).toUpperCase())}</text>`;
-      for (let i = 0; i < 7; i++) { const wd = (f0 + i) % 7, lab = new Date(2023, 0, 1 + wd).toLocaleDateString(lang, { weekday: 'narrow' }); o += `<text x="${(x0 + cw * (i + 0.5)).toFixed(1)}" y="${wk.toFixed(1)}" style="fill:var(--dim)" font-size="${(fs * 0.92).toFixed(0)}" font-weight="600" text-anchor="middle">${esc(lab)}</text>`; }
+      let o = `<text x="${x0 + cw / 2 - fs * 0.35}" y="${top}" style="fill:var(--red)" font-size="${(hh * 0.056).toFixed(0)}" font-weight="700" letter-spacing="0.5">${esc(fmtDT(d, lang, { month: 'long' }).toUpperCase())}</text>`;
+      for (let i = 0; i < 7; i++) { const wd = (f0 + i) % 7, lab = fmtDT(new Date(2023, 0, 1 + wd), lang, { weekday: 'narrow' }); o += `<text x="${(x0 + cw * (i + 0.5)).toFixed(1)}" y="${wk.toFixed(1)}" style="fill:var(--dim)" font-size="${(fs * 0.92).toFixed(0)}" font-weight="600" text-anchor="middle">${esc(lab)}</text>`; }
       for (let n = 1; n <= days; n++) {
         const k = first + n - 1, r = Math.floor(k / 7), c = k % 7, wd = (f0 + c) % 7, x = x0 + cw * (c + 0.5), yy = r0 + rh * r;
         if (n === d.getDate()) o += `<circle cx="${x.toFixed(1)}" cy="${(yy - fs * 0.36).toFixed(1)}" r="${(fs * 0.98).toFixed(1)}" style="fill:var(--tc, var(--red))"/>`;
@@ -7905,7 +7974,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       }
       if (mode === 'analog') {
         const g = $('.mid'), w = W(), hh = H(), fs = hh * 0.056, y = hh / 2 + fs * 0.36, mx = layer._mx || w * 0.28;
-        const wd = d.toLocaleDateString(lang, { weekday: 'short' }).toUpperCase();
+        const wd = fmtDT(d, lang, { weekday: 'short' }).toUpperCase();
         const key = d.getDate() + '|' + (next ? next.a.getTime() : '');
         if (g && g._k !== key) {
           g._k = key;
@@ -7915,8 +7984,8 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
         }
       }
       if (mode === 'digital') {
-        $('.dg .d').textContent = d.toLocaleDateString(lang, { weekday: 'long', month: 'long', day: 'numeric' });
-        { const tx = d.toLocaleTimeString(lang, { hour: 'numeric', minute: '2-digit' }).replace(/\s?[AaPp]\.?\s?[Mm]\.?$/, ''), tm = $('.dg .tm'); if (tm._t !== tx) { tm._t = tx; let k = 0; tm.innerHTML = [...tx].map((ch) => (/\d/.test(ch) ? `<span class="${k++ % 2 ? 'b' : 'a'}">${ch}</span>` : `<span class="c">${ch === '.' ? ':' : ch}</span>`)).join(''); }
+        $('.dg .d').textContent = fmtDT(d, lang, { weekday: 'long', month: 'long', day: 'numeric' });
+        { const tx = fmtDT(d, lang, { hour: 'numeric', minute: '2-digit' }).replace(/\s?[AaPp]\.?\s?[Mm]\.?$/, ''), tm = $('.dg .tm'); if (tm._t !== tx) { tm._t = tx; let k = 0; tm.innerHTML = [...tx].map((ch) => (/\d/.test(ch) ? `<span class="${k++ % 2 ? 'b' : 'a'}">${ch}</span>` : `<span class="c">${ch === '.' ? ':' : ch}</span>`)).join(''); }
           const w = W(); if (tm._f !== tx + w) { tm._f = tx + w; tm.style.fontSize = ''; const room = w - 2 * ((layer._ins || 0) + 12), tw = tm.scrollWidth; if (tw > room) tm.style.fontSize = (parseFloat(getComputedStyle(tm).fontSize) * room / tw).toFixed(1) + 'px'; } }
       }
       if (mode === 'np') {
@@ -7957,7 +8026,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
           const sub = it.eps && it.eps.length > 1 ? T('plex.n_new_episodes', '{n} new episodes', { n: it.eps.length }) : it.tv ? [se ? `S${Number(se[1])}, E${Number(se[2])}` : cl(it.number), cl(it.episode)].filter(Boolean).join(' · ') : [T('plex.movie', 'Movie'), (String(it.aired || '').match(/^(\d{4})/) || [])[1] || ''].filter(Boolean).join(' · ');
           $('.mp .sub2').textContent = sub;
           const at = new Date(it.airdate), days = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(at.getFullYear(), at.getMonth(), at.getDate())) / 864e5);
-          $('.mp .wh').textContent = !isFinite(days) ? '' : days <= 0 ? T('plex.added_today', 'Added today') : days === 1 ? T('plex.added_yesterday', 'Added yesterday') : days < 7 ? T('plex.added_on', 'Added {day}', { day: at.toLocaleDateString(lang, { weekday: 'long' }) }) : T('plex.added_on', 'Added {day}', { day: at.toLocaleDateString(lang, { month: 'short', day: 'numeric' }) });
+          $('.mp .wh').textContent = !isFinite(days) ? '' : days <= 0 ? T('plex.added_today', 'Added today') : days === 1 ? T('plex.added_yesterday', 'Added yesterday') : days < 7 ? T('plex.added_on', 'Added {day}', { day: fmtDT(at, lang, { weekday: 'long' }) }) : T('plex.added_on', 'Added {day}', { day: fmtDT(at, lang, { month: 'short', day: 'numeric' }) });
           sr.querySelectorAll('.mp .dots i').forEach((x, k) => x.classList.toggle('on', k === raIdx));
         }
       }
@@ -8090,8 +8159,8 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       const lang = h.language || undefined;
       const tick = () => {
         const d = new Date();
-        sr.querySelector('.clock b').textContent = d.toLocaleTimeString(lang, { hour: 'numeric', minute: '2-digit' }).replace(/\s?[AP]M$/i, '');
-        const ds = window.hemmaDate ? window.hemmaDate(h, 'short') : d.toLocaleDateString(lang, { weekday: 'short', month: 'short', day: 'numeric' }), dk = ds.search(/[\s,]/);
+        sr.querySelector('.clock b').textContent = fmtDT(d, lang, { hour: 'numeric', minute: '2-digit' }).replace(/\s?[AP]M$/i, '');
+        const ds = window.hemmaDate ? window.hemmaDate(h, 'short') : fmtDT(d, lang, { weekday: 'short', month: 'short', day: 'numeric' }), dk = ds.search(/[\s,]/);
         const cs = sr.querySelector('.clock small');
         if (cs._v !== ds) { cs._v = ds; cs.innerHTML = dk > 0 ? esc(ds.slice(0, dk)) + ' <span>' + esc(ds.slice(dk).replace(/^[\s,]+/, '')) + '</span>' : esc(ds); }
       };
@@ -8104,8 +8173,8 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
         const n = Math.round((d0 - a0) / 86400000);
         if (n <= 0) return T('saver.today', 'Today');
         if (n === 1) return T('time.yesterday', 'Yesterday');
-        if (n < 7) return at.toLocaleDateString(lang, { weekday: 'long' });
-        return at.toLocaleDateString(lang, { month: 'short', day: 'numeric' });
+        if (n < 7) return fmtDT(at, lang, { weekday: 'long' });
+        return fmtDT(at, lang, { month: 'short', day: 'numeric' });
       };
       panel.addEventListener('hemma-ra-item', (e) => { sr.querySelector('.lbl small').textContent = dayOf(e.detail); });
       if (panel._raAt) sr.querySelector('.lbl small').textContent = dayOf(panel._raAt);
@@ -8152,7 +8221,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       SAVER.layer = null;
       SAVER.last = Date.now();
       try { localStorage.removeItem('hemma_saver_on'); } catch (_) {}
-      clearInterval(SAVER.clock); clearInterval(SAVER.mini); clearInterval(SAVER.pill); clearInterval(SAVER.shift); clearInterval(SAVER.wx); clearInterval(SAVER.fc); clearInterval(SAVER.cal); clearInterval(SAVER.adv); clearTimeout(SAVER.darkT);
+      clearInterval(SAVER.clock); clearInterval(SAVER.mini); clearInterval(SAVER.pill); clearInterval(SAVER.shift); clearInterval(SAVER.wx); clearInterval(SAVER.fc); clearInterval(SAVER.cal); clearInterval(SAVER.adv); clearInterval(SAVER.tint); clearTimeout(SAVER.darkT);
       if (SAVER.unfit) { SAVER.unfit(); SAVER.unfit = null; }
       if (quick) { layer.remove(); document.removeEventListener('keydown', SAVER.key, true); return; }
       document.removeEventListener('keydown', SAVER.key, true);
@@ -8165,7 +8234,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       if (!old) return;
       const dimmed = !!(old.shadowRoot && old.shadowRoot.querySelector('.dark.on'));
       SAVER.layer = null; SAVER.npv = null;
-      clearInterval(SAVER.clock); clearInterval(SAVER.mini); clearInterval(SAVER.pill); clearInterval(SAVER.shift); clearInterval(SAVER.wx); clearInterval(SAVER.fc); clearInterval(SAVER.cal); clearInterval(SAVER.adv); clearTimeout(SAVER.darkT);
+      clearInterval(SAVER.clock); clearInterval(SAVER.mini); clearInterval(SAVER.pill); clearInterval(SAVER.shift); clearInterval(SAVER.wx); clearInterval(SAVER.fc); clearInterval(SAVER.cal); clearInterval(SAVER.adv); clearInterval(SAVER.tint); clearTimeout(SAVER.darkT);
       if (SAVER.unfit) { SAVER.unfit(); SAVER.unfit = null; }
       document.removeEventListener('keydown', SAVER.key, true);
       this.start(Object.assign({}, SAVER.opts || {}, { instant: true }));
@@ -8199,7 +8268,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
         if (!ll || ll.editMode || !ll.config) return null;
         for (const v of ll.config.views || []) {
           const V = (((v.cards || [])[0]) || {}).variables || {};
-          if ((V.hemma_screensaver !== undefined && V.hemma_screensaver !== '' && V.hemma_screensaver !== null) || V.hemma_screensaver_phone) return { ps: V.hemma_phone_saver_style || '', pnight: V.hemma_phone_night || '', pns: V.hemma_phone_night_sensor || '', pnb: parseFloat(V.hemma_phone_night_below) || 10, pnh: V.hemma_phone_night_hours || '', night: V.hemma_screensaver_night || '', ns: V.hemma_screensaver_night_sensor || '', nb: parseFloat(V.hemma_screensaver_night_below) || 10, nh: V.hemma_screensaver_night_hours || '', non: V.hemma_screensaver_night_on || '', noff: V.hemma_screensaver_night_off || '', pnon: V.hemma_phone_night_on || '', pnoff: V.hemma_phone_night_off || '', pcycle: Array.isArray(V.hemma_phone_saver_cycle) ? V.hemma_phone_saver_cycle : null, prot: parseFloat(V.hemma_phone_saver_rotate) || 0, pwait: parseFloat(V.hemma_phone_saver_wait) || 1, pnp: V.hemma_phone_saver_np || '', swipe: V.hemma_screensaver_swipe === true, slide: V.hemma_screensaver_transition === 'slide', rotate: parseFloat(V.hemma_screensaver_rotate) || 0, style: V.hemma_screensaver_style || '', face: V.hemma_screensaver_face || '', bg: V.hemma_screensaver_bg || '', idle: V.hemma_screensaver_idle || '', np: V.hemma_screensaver_np || '', rest: V.hemma_screensaver_bg_rest || '', rabg: V.hemma_screensaver_ra_bg || '', cals: V.hemma_screensaver_calendars || [], cycle: Array.isArray(V.hemma_screensaver_cycle) ? V.hemma_screensaver_cycle : null, cams: Array.isArray(V.hemma_screensaver_cameras) ? V.hemma_screensaver_cameras : null, wdays: parseFloat(V.hemma_screensaver_week_days) || 7, mins: parseFloat(V.hemma_screensaver) || 0, where: V.hemma_screensaver_on || '', phone: V.hemma_screensaver_phone === true ? 'idle' : V.hemma_screensaver_phone || '', every: parseFloat(V.hemma_screensaver_every) || 6, dark: V.hemma_screensaver_dark === undefined || V.hemma_screensaver_dark === '' ? 60 : parseFloat(V.hemma_screensaver_dark) || 0 };
+          if ((V.hemma_screensaver !== undefined && V.hemma_screensaver !== '' && V.hemma_screensaver !== null) || V.hemma_screensaver_phone) return { wake: V.hemma_screensaver_wake || '', ps: V.hemma_phone_saver_style || '', pnight: V.hemma_phone_night || '', pns: V.hemma_phone_night_sensor || '', pnb: parseFloat(V.hemma_phone_night_below) || 10, pnh: V.hemma_phone_night_hours || '', night: V.hemma_screensaver_night || '', ns: V.hemma_screensaver_night_sensor || '', nb: parseFloat(V.hemma_screensaver_night_below) || 10, nh: V.hemma_screensaver_night_hours || '', non: V.hemma_screensaver_night_on || '', noff: V.hemma_screensaver_night_off || '', pnon: V.hemma_phone_night_on || '', pnoff: V.hemma_phone_night_off || '', pcycle: Array.isArray(V.hemma_phone_saver_cycle) ? V.hemma_phone_saver_cycle : null, prot: parseFloat(V.hemma_phone_saver_rotate) || 0, pwait: parseFloat(V.hemma_phone_saver_wait) || 1, pnp: V.hemma_phone_saver_np || '', swipe: V.hemma_screensaver_swipe === true, slide: V.hemma_screensaver_transition === 'slide', rotate: parseFloat(V.hemma_screensaver_rotate) || 0, style: V.hemma_screensaver_style || '', face: V.hemma_screensaver_face || '', bg: V.hemma_screensaver_bg || '', idle: V.hemma_screensaver_idle || '', np: V.hemma_screensaver_np || '', rest: V.hemma_screensaver_bg_rest || '', rabg: V.hemma_screensaver_ra_bg || '', cals: V.hemma_screensaver_calendars || [], cycle: Array.isArray(V.hemma_screensaver_cycle) ? V.hemma_screensaver_cycle : null, cams: Array.isArray(V.hemma_screensaver_cameras) ? V.hemma_screensaver_cameras : null, wdays: parseFloat(V.hemma_screensaver_week_days) || 7, mins: parseFloat(V.hemma_screensaver) || 0, where: V.hemma_screensaver_on || '', phone: V.hemma_screensaver_phone === true ? 'idle' : V.hemma_screensaver_phone || '', every: parseFloat(V.hemma_screensaver_every) || 6, dark: V.hemma_screensaver_dark === undefined || V.hemma_screensaver_dark === '' ? 60 : parseFloat(V.hemma_screensaver_dark) || 0 };
         }
       } catch (_) {}
       return null;
@@ -8238,6 +8307,14 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       if ((window.hemmaPopup && window.hemmaPopup.surface) || window.hemmaMediaFull && window.hemmaMediaFull.open_ || camHost().querySelector('hemma-camera-view, hemma-camera-page, .hemma-remote-layer')) { SAVER.last = Date.now(); return; }
       if (Date.now() - SAVER.last >= (onPhone() ? c.pwait : c.mins) * 60000) window.hemmaSaver.start(optsOf(c));
     }, 5000);
+    let wakeWas = null;
+    setInterval(() => {
+      const c = cfgOf(), id = c && c.wake, h = id && CAMS.hassNow(), st = h && h.states[id], on = !!st && st.state === 'on';
+      if (!id || onPhone()) { wakeWas = null; return; }
+      if (on) SAVER.last = Date.now();
+      if (on && wakeWas === false && SAVER.layer && !(SAVER.opts || {}).preview) window.hemmaSaver.stop();
+      wakeWas = on;
+    }, 1000);
     // Hemma Studio's Preview opens the dashboard with ?hemma_saver=<style> to start one at once.
     const want = new URLSearchParams(location.search).get('hemma_saver'), bgWant = new URLSearchParams(location.search).get('hemma_saver_bg'), idleWant = new URLSearchParams(location.search).get('hemma_saver_idle'), calsWant = new URLSearchParams(location.search).get('hemma_saver_cals');
     if (want !== null) {
@@ -8444,7 +8521,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       this._acts = out.filter((a) => { const k = a.id + a.at.getTime(); if (seen.has(k)) return false; seen.add(k); return true; }).sort((a, b) => b.at - a.at).slice(0, 6);
       this._paint();
     }
-    _time(d) { return d.toLocaleTimeString((this._hass.locale && this._hass.locale.language) || undefined, { hour: 'numeric', minute: '2-digit' }); }
+    _time(d) { return fmtDT(d, (this._hass.locale && this._hass.locale.language) || undefined, { hour: 'numeric', minute: '2-digit' }); }
     _paint() {
       const root = this.shadowRoot, wrap = root.querySelector('.wrap');
       if (!wrap || !this._hass) return;
@@ -8596,7 +8673,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       const seen = new Set();
       return out.filter((a) => { const k = a.at.getTime(); if (seen.has(k)) return false; seen.add(k); return true; }).sort((a, b) => b.at - a.at).slice(0, 40);
     };
-    const time = (hass, d) => d.toLocaleTimeString((hass.locale && hass.locale.language) || undefined, { hour: 'numeric', minute: '2-digit' });
+    const time = (hass, d) => fmtDT(d, (hass.locale && hass.locale.language) || undefined, { hour: 'numeric', minute: '2-digit' });
     const live = async (hass, id, quiet) => {
       const el = document.createElement('div');
       el.className = 'feed';
@@ -8678,19 +8755,20 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     };
     const show = (src, at, h) => { b.querySelector('img').src = src; b._at = at; b.classList.add('in'); b._paint(h); };
     const onFrame = (e) => {
-      if (!b.isConnected) { window.removeEventListener('hemma-cam-frame', onFrame); return; }
+      if (!b.isConnected) { b._drop(); return; }
       const f = e.detail === id && (window._hemmaCamFrames || {})[id];
       if (f) show(f.src, f.at, CAMS.hassNow() || hass);
     };
     window.addEventListener('hemma-cam-frame', onFrame);
     const wake = () => {
-      if (!b.isConnected) { document.removeEventListener('visibilitychange', wake); window.removeEventListener('pageshow', wake); return; }
+      if (!b.isConnected) { b._drop(); return; }
       if (document.hidden) return;
       b._fails = 0; b._busy = false;
       setTimeout(() => { if (b.isConnected) b._load(CAMS.hassNow() || hass); }, 400);
     };
     document.addEventListener('visibilitychange', wake);
     window.addEventListener('pageshow', wake);
+    b._drop = () => { window.removeEventListener('hemma-cam-frame', onFrame); document.removeEventListener('visibilitychange', wake); window.removeEventListener('pageshow', wake); };
     b._load = (h) => {
       if (CAMS.dead(h, id) || b._busy) return;
       const url = CAMS.still(h, id, Date.now());
@@ -8766,6 +8844,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     }
     _build(ids) {
       this._sig = ids.join('|');
+      this.shadowRoot.querySelectorAll('.pv').forEach((b) => b._drop && b._drop());
       const S = this._S(), head = this._config.heading;
       this.style.display = ids.length ? '' : 'none';
       this.shadowRoot.innerHTML = `<style>
@@ -8806,6 +8885,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     open(ids) {
       this._ids = ids;
       const h = this._hass = CAMS.hassNow(), S = CAMS.settings() || {};
+      this.shadowRoot.querySelectorAll('.pv').forEach((b) => b._drop && b._drop());
       this.shadowRoot.innerHTML = `<style>
         :host { position: fixed; inset: 0; z-index: 1000; display: block; color: #fff; font-family: var(--hemma-font, -apple-system, system-ui, sans-serif); -webkit-user-select: none; user-select: none; }
         ${PV_CSS}
@@ -8826,6 +8906,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       this._tick = camTicker(this, S.refresh);
       this._tick.start();
       this.shadowRoot.querySelectorAll('.pv').forEach((b) => b._load(h));
+      clearInterval(this._watch);
       this._watch = setInterval(() => { this._hass = CAMS.hassNow(); }, 2000);
       this.animate([{ opacity: 0, transform: 'translateX(40px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(0.2, 0.9, 0.25, 1)' });
       lockScroll(true);
@@ -8834,7 +8915,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       if (this._tick) this._tick.stop();
       clearInterval(this._watch);
       const a = this.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(40px)' }], { duration: 240, easing: 'ease-in', fill: 'forwards' });
-      const gone = () => { this.remove(); if (!camHost().querySelector('hemma-camera-view')) lockScroll(false); };
+      const gone = () => { this.remove(); this.shadowRoot.querySelectorAll('.pv').forEach((b) => b._drop && b._drop()); if (!camHost().querySelector('hemma-camera-view')) lockScroll(false); };
       a.finished.then(gone, gone);
     }
   }
@@ -9247,7 +9328,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       if (f && f.card) { try { f.card.hass = h; if (h.states[this._sel]) f.card.stateObj = h.states[this._sel]; } catch (_) {} }
     }
     connectedCallback() { if (this._built && !this._feed && !this._away) this._live(); }
-    disconnectedCallback() { this._stop(); clearInterval(this._tick); clearInterval(this._back); this._built = false; }
+    disconnectedCallback() { this._stop(); if (this._onFrame) window.removeEventListener('hemma-cam-frame', this._onFrame); clearInterval(this._tick); clearInterval(this._back); this._built = false; }
     _ids() {
       const c = this._config, S = this._hass.states, ex = Array.isArray(c.exclude) ? c.exclude : [];
       const own = (Array.isArray(c.cameras) && c.cameras.length ? c.cameras : [c.entity]).filter((id) => typeof id === 'string' && id.startsWith('camera.') && S[id] && ex.indexOf(id) < 0);
@@ -9433,6 +9514,11 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       if (!v) v = document.createElement('hemma-camera-view');
       v.open(id, ids);
     },
+    close() {
+      const v = camHost().querySelector('hemma-camera-view');
+      if (v) v.close();
+    },
+    get open_() { return !!camHost().querySelector('hemma-camera-view'); },
     openAll(ids) {
       const list = (ids || []).filter(Boolean);
       if (list.length === 1) return this.open(list[0], list);
@@ -9496,14 +9582,16 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
   };
   const RM_CSS = `
     /* The remote and apps buttons are drawn in the controls' own dimmed color, and a press fills a circle behind them. No hover, no tooltip. */
-    .tp button.rmb, .tp button.apb { position: relative; color: rgba(var(--hv-pk, 255,255,255),0.4); }
-    .tp button.rmb svg.rmg { height: 22px; width: auto; position: relative; }
-    .tp button.apb svg { height: 20px; width: auto; position: relative; }
-    .tp button.rmb::before, .tp button.apb::before { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: rgba(var(--hv-pk, 255,255,255),0.14); opacity: 0; transition: opacity .3s ease; }
-    .tp button.rmb:active::before, .tp button.apb:active::before { opacity: 1; transition: none; }
-    .tp button.apb:disabled, .tp button.apb:disabled:hover { opacity: .45; cursor: default; }
-    .tp button.apb:disabled::before { display: none; }
-    @media (hover: hover) { .tp button.rmb:hover, .tp button.apb:hover { opacity: 1; } }
+    .trow { display: flex; align-items: center; gap: 12px; min-width: 0; } .trow > .trk { flex: 1; } .trow > button { flex: none; margin-right: -10px; }
+    .tp.side { height: 52px; }
+    :is(.tp, .trow) button.rmb, :is(.tp, .trow) button.apb { position: relative; color: rgba(var(--hv-pk, 255,255,255),0.4); }
+    :is(.tp, .trow) button.rmb svg.rmg { height: 22px; width: auto; position: relative; }
+    :is(.tp, .trow) button.apb svg { height: 20px; width: auto; position: relative; }
+    :is(.tp, .trow) button.rmb::before, :is(.tp, .trow) button.apb::before { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: rgba(var(--hv-pk, 255,255,255),0.14); opacity: 0; transition: opacity .3s ease; }
+    :is(.tp, .trow) button.rmb:active::before, :is(.tp, .trow) button.apb:active::before { opacity: 1; transition: none; }
+    :is(.tp, .trow) button.apb:disabled, :is(.tp, .trow) button.apb:disabled:hover { opacity: .45; cursor: default; }
+    :is(.tp, .trow) button.apb:disabled::before { display: none; }
+    @media (hover: hover) { :is(.tp, .trow) button.rmb:hover, :is(.tp, .trow) button.apb:hover { opacity: 1; } }
     .tp .rsp { width: 52px; height: 52px; flex: none; }
     /* Speaker sheet: each speaker a capsule filled to its volume, ticked when it plays with this one. */
     .spk { position: absolute; z-index: 5; left: 14px; right: 14px; border-radius: 24px; padding: 8px; display: grid; gap: 6px; box-sizing: border-box;
@@ -9814,8 +9902,8 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     .bar.live { touch-action: none; cursor: pointer; }
     .bar > i { position: absolute; left: 0; top: 0; bottom: 0; background: rgba(var(--hv-pk, 255,255,255),0.9); border-radius: inherit; }
     .tp { display: flex; justify-content: space-between; align-items: center; padding: 0 10px; }
-    .tp button { border: 0; background: none; color: var(--hv-pi, #fff); padding: 4px; cursor: pointer; display: grid; place-items: center; -webkit-tap-highlight-color: transparent; transition: opacity .2s ease; }
-    .tp button { width: 52px; height: 52px; }
+    :is(.tp, .trow) button { border: 0; background: none; color: var(--hv-pi, #fff); padding: 4px; cursor: pointer; display: grid; place-items: center; -webkit-tap-highlight-color: transparent; transition: opacity .2s ease; }
+    :is(.tp, .trow) button { width: 52px; height: 52px; }
     .tp button svg { display: block; width: auto; height: 20px; }
     .tp button.pp svg { height: 30px; }
     .tp button svg.g10 { height: 32px; width: 32px; }
@@ -9898,7 +9986,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     // The tile grows into the player card on every screen, not only on a phone.
     hemmaHero() {
       const pop = window.hemmaPopup && window.hemmaPopup.element, art = this.shadowRoot && this.shadowRoot.querySelector('.art.cover');
-      if (pop && pop.hasAttribute('stage') && art && art.getBoundingClientRect().width) return { el: art, icon: art, clone: () => { const c = cloneShown(art).el; c.style.boxShadow = getComputedStyle(art).boxShadow; return c; } };
+      if (pop && pop.hasAttribute('stage') && art && !art.classList.contains('ph') && art.getBoundingClientRect().width) return { el: art, icon: art, clone: () => { const c = cloneShown(art).el; c.style.boxShadow = getComputedStyle(art).boxShadow; return c; } };
       const el = this.shadowRoot && this.shadowRoot.querySelector('.slab:not(.bare)'); return el && el.getBoundingClientRect().width ? { el, card: true } : null;
     }
     connectedCallback() { clearInterval(this._tick); this._tick = setInterval(() => this._progress(), 1000); }
@@ -10075,7 +10163,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
           : rm && atv && f(MF.SOURCE) ? `<button type="button" class="apb" data-notip disabled>${RM_I.apps}</button>` : '';
       const l = L || (R ? '<span class="rsp"></span>' : ''), r = R || (L ? '<span class="rsp"></span>' : '');
       // Playback a player can't take from Home Assistant isn't offered: only the remote, apps or speakers stay.
-      if (!(f(MF.PAUSE) || f(MF.PLAY) || f(MF.PREV) || f(MF.NEXT) || f(MF.SEEK))) return L || R ? `<div class="tp">${l}<span class="rsp"></span>${r}</div>` : '';
+      if (!(f(MF.PAUSE) || f(MF.PLAY) || f(MF.PREV) || f(MF.NEXT) || f(MF.SEEK))) return L || R ? `<div class="tp side">${l}<span class="rsp"></span>${r}</div>` : '';
       if (this._video()) {
         return `<div class="tp">${l}<button type="button" class="back10" aria-label="${esc(T('media.back_10', 'Back 10 seconds'))}">${MD_I.b10}</button>`
           + `<button type="button" class="pp"></button><button type="button" class="fwd10" aria-label="${esc(T('media.forward_10', 'Forward 10 seconds'))}">${MD_I.f10}</button>${r}</div>`;
@@ -10128,6 +10216,8 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
         + (!this._config.full && hero && mode !== 'activity' && window.hemmaMediaFull ? `<button type="button" class="corner open fexp" data-notip aria-label="${esc(T('media.full_screen', 'Full screen'))}"><i style="--i:url(&quot;${MF_EXPAND}&quot;)"></i></button>` : '')
         + `<button type="button" class="corner gear" aria-label="${esc(T('lights.settings', 'Settings'))}"><i style="--i:url(&quot;${GEAR_SOLID}&quot;)"></i></button>`
         + (rm ? this._remotePage() : '') + `</div>`;
+      const side = !this._config.full && root.querySelector('.slab > .tp.side'), strk = side && root.querySelector('.slab > .trk:not(.quiet)');
+      if (strk) { const row = document.createElement('div'); row.className = 'trow'; strk.replaceWith(row); row.append(strk, ...side.querySelectorAll('button')); side.textContent = ''; }
       if (this._config.full) {
         const slab = root.querySelector('.slab'), col = document.createElement('div');
         col.className = 'fcol';
@@ -10549,7 +10639,9 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       wrap.appendChild(box);
       const wr = wrap.getBoundingClientRect(), br = btn.getBoundingClientRect();
       box.style.bottom = Math.max(8, wr.bottom - br.top + 8) + 'px';
+      let tick = 0;
       const paint = () => {
+        if (!box.isConnected) { clearInterval(tick); return; }
         const S = h().states, members = (S[me] && S[me].attributes.group_members) || [me];
         box.querySelectorAll('.sr').forEach((r) => {
           const id = r.dataset.id, a = (S[id] || {}).attributes || {};
@@ -10558,7 +10650,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
         });
       };
       paint();
-      const tick = setInterval(paint, 1000);
+      tick = setInterval(paint, 1000);
       box.querySelectorAll('.sr').forEach((r) => {
         const id = r.dataset.id, em = r.querySelector('em');
         em.addEventListener('pointerdown', (e) => e.stopPropagation());
@@ -10656,7 +10748,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
             if (det) {
               const m = row && row.started ? Math.max(1, Math.round((Date.now() - row.started) / 60000)) : 0;
               const lang = (this._hass.locale && this._hass.locale.language) || undefined;
-              const html = this._config.full && m ? `<div class="sb"><i style="width:${Math.min(100, m / 240 * 100).toFixed(1)}%"></i></div><div class="st"><span>${esc(new Date(row.started).toLocaleTimeString(lang, { hour: 'numeric', minute: '2-digit' }))}</span><span>${esc(m < 60 ? T('media.n_min', '{n} min', { n: m }) : T('media.n_h_m', '{h} h {m} min', { h: Math.floor(m / 60), m: m % 60 }))}</span></div>` : '';
+              const html = this._config.full && m ? `<div class="sb"><i style="width:${Math.min(100, m / 240 * 100).toFixed(1)}%"></i></div><div class="st"><span>${esc(fmtDT(new Date(row.started), lang, { hour: 'numeric', minute: '2-digit' }))}</span><span>${esc(m < 60 ? T('media.n_min', '{n} min', { n: m }) : T('media.n_h_m', '{h} h {m} min', { h: Math.floor(m / 60), m: m % 60 }))}</span></div>` : '';
               det.classList.toggle('sess', !!html);
               if (det.innerHTML !== html) det.innerHTML = html;
             }
@@ -10710,7 +10802,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
         const lastA = S['sensor.steam_achievement_last'] && S['sensor.steam_achievement_last'].state;
         const rows = [
           [T('media.last_unlocked', 'Last unlocked'), hasAch && lastA && !/^(unknown|unavailable|none)$/i.test(lastA) ? lastA : ''],
-          [T('media.started', 'Started'), src.started ? new Date(src.started).toLocaleTimeString(lang, { hour: 'numeric', minute: '2-digit' }) : ''],
+          [T('media.started', 'Started'), src.started ? fmtDT(new Date(src.started), lang, { hour: 'numeric', minute: '2-digit' }) : ''],
           [T('media.player', 'Player'), [String(sa.real_name || '').split(' ')[0], sa.level != null ? T('media.level_n', 'Level {n}', { n: sa.level }) : ''].filter(Boolean).join(' · ')],
         ].filter((r) => r[1]);
         const av = st.attributes.entity_picture;
@@ -10730,12 +10822,12 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
         const rows = [
           [T('media.playing_on_label', 'Playing on'), src.subtitle ? where : ''],
           [T('media.playing_for', 'Playing for'), mins ? (mins < 60 ? T('media.n_min', '{n} min', { n: mins }) : T('media.n_h_m', '{h} h {m} min', { h: Math.floor(mins / 60), m: mins % 60 })) : ''],
-          [T('media.started', 'Started'), src.started ? new Date(src.started).toLocaleTimeString(lang, { hour: 'numeric', minute: '2-digit' }) : ''],
+          [T('media.started', 'Started'), src.started ? fmtDT(new Date(src.started), lang, { hour: 'numeric', minute: '2-digit' }) : ''],
           [T('media.trophies', 'Trophies'), src.trophies != null && src.trophies !== '' ? String(src.trophies) : ''],
         ].filter((r) => r[1]);
         const sess = this._config.full && src.started;
         const html = sess
-          ? `<div class="sb"><i style="width:${Math.min(100, mins / 240 * 100).toFixed(1)}%"></i></div><div class="st"><span>${esc(new Date(src.started).toLocaleTimeString(lang, { hour: 'numeric', minute: '2-digit' }))}</span><span>${esc(mins < 60 ? T('media.n_min', '{n} min', { n: mins }) : T('media.n_h_m', '{h} h {m} min', { h: Math.floor(mins / 60), m: mins % 60 }))}</span></div>`
+          ? `<div class="sb"><i style="width:${Math.min(100, mins / 240 * 100).toFixed(1)}%"></i></div><div class="st"><span>${esc(fmtDT(new Date(src.started), lang, { hour: 'numeric', minute: '2-digit' }))}</span><span>${esc(mins < 60 ? T('media.n_min', '{n} min', { n: mins }) : T('media.n_h_m', '{h} h {m} min', { h: Math.floor(mins / 60), m: mins % 60 }))}</span></div>`
           : rows.map((r) => `<div><span>${esc(r[0])}</span><b>${esc(r[1])}</b></div>`).join('');
         const det = q('.det');
         if (det) det.classList.toggle('sess', !!sess);
@@ -10888,13 +10980,23 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     // An image that failed stays failed until its address changes; retrying it on every update made the cover flicker.
     _setArt(art, pic) {
       if (!art) return;
+      if (pic && pic !== this._artFailed && window.hemmaArtClean) {
+        const now = window.hemmaArtCleanNow(pic);
+        this._artWant = pic;
+        if (!now) { art.dataset.wait = '1'; window.hemmaArtClean(pic).then(() => { if (this._artWant === pic && art.isConnected) this._setArt(art, pic); }); return; }
+        delete art.dataset.wait;
+        if (now !== pic) return this._setArtSrc(art, pic, now);
+      }
+      return this._setArtSrc(art, pic, pic);
+    }
+    _setArtSrc(art, pic, use) {
       let img = art.querySelector('img');
       if (!pic || pic === this._artFailed) { if (img) img.remove(); const fz = art.querySelector('.fz'); if (fz) fz.remove(); this._placeholder(art); return; }
       const ph = art.querySelector('i'); if (ph) ph.remove(); art.classList.remove('ph');
       if (!img) { img = document.createElement('img'); img.alt = ''; art.appendChild(img); }
-      img.onerror = () => { this._artFailed = img.getAttribute('src'); img.remove(); this._placeholder(art); this._glow(''); };
+      img.onerror = () => { this._artFailed = pic; img.remove(); this._placeholder(art); this._glow(''); };
       const prev = img.getAttribute('src');
-      if (prev !== pic) {
+      if (prev !== use) {
         if (this._config.full && prev && img.complete && img.naturalWidth) {
           const x = document.createElement('div'), fc = art.querySelector(':scope > .fz canvas');
           x.className = 'xf';
@@ -10910,7 +11012,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
           img.addEventListener('load', () => requestAnimationFrame(go), { once: true });
           img.addEventListener('error', go, { once: true });
         }
-        img.src = pic;
+        img.src = use;
       }
       if (this._config.full) this._frost(art, img);
     }
@@ -10924,7 +11026,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
         if (!img.naturalWidth || (!from && fz._src === key)) return;
         fz._src = key;
         let css;
-        try { css = frostBake((x, X, Y, w, h) => x.drawImage(from || img, X, Y, w, h), img.naturalWidth / img.naturalHeight, (parseFloat(getComputedStyle(img).borderTopLeftRadius) || 18) / Math.max(1, img.clientWidth || 500), fz.firstChild); } catch (_) {
+        try { css = frostBake((x, X, Y, w, h) => x.drawImage(from || img, X, Y, w, h), img.naturalWidth / img.naturalHeight, (parseFloat(getComputedStyle(img).borderTopLeftRadius) || 18) / Math.max(1, img.clientWidth || 500), fz.firstChild, { res: window._hemmaPerf && window._hemmaPerf.on() ? 320 : Math.min(1600, Math.max(320, (img.clientWidth || 0) * (window.devicePixelRatio || 1))) }); } catch (_) {
           fz.hidden = true; fz.firstChild.width = 0; art.classList.add('nofz');
           const alt = !from && local(img.getAttribute('src'));
           if (alt) { const im2 = new Image(); im2.onload = () => { if (fz._src === key) paint(im2); }; im2.src = alt; }
@@ -10943,43 +11045,42 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       art.innerHTML = this._config.kind === 'activity' ? `<i style="--i:url(&quot;${MD_GAME}&quot;)"></i>` : this._tv() ? `<i style="--i:url('${escU(iconUrl('tv'))}')"></i>` : `<i style="--i:url(&quot;${MD_NOTE}&quot;)"></i>`;
     }
   }
-  const frostBake = (draw, ar, rr, dst) => {
-    const aw = 320, ah = Math.round(aw / ar), p = 16, y0 = Math.round(ah * 0.55);
-    const W = aw + 2 * p, H = ah + 2 * p, N = W * H, sc = document.createElement('canvas'), sx = sc.getContext('2d');
-    sc.width = W; sc.height = H;
+  const frostBake = (draw, ar, rr, dst, opt) => {
+    const aw = Math.round((opt && opt.res) || 320), fade = (opt && opt.fade) || 0.25, ah = Math.round(aw / ar), p = Math.round(16 * aw / 320), y0 = Math.round(ah * 0.55);
+    const W = aw + 2 * p, H = ah + 2 * p, top = p + y0, OH = H - top, mk = (a, b) => { const k = document.createElement('canvas'); k.width = Math.max(1, Math.round(a)); k.height = Math.max(1, Math.round(b)); return k; };
+    const ss = (t) => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); }, run = Math.max(1, ah - y0);
+    const lin = (g, f) => { for (let i = 0; i <= 12; i++) { const y = i / 12; g.addColorStop(y, f(Math.min(1, y * OH / run))); } return g; };
+    const sc = mk(W, H), sx = sc.getContext('2d');
     if (rr != null) { sx.beginPath(); sx.roundRect(p, p, aw, ah, aw * rr); sx.clip(); }
     draw(sx, p, p, aw, ah);
     if (rr == null) { sx.drawImage(sc, p, p, 1, ah, 0, p, p, ah); sx.drawImage(sc, p + aw - 1, p, 1, ah, p + aw, p, p, ah); sx.drawImage(sc, 0, p, W, 1, 0, 0, W, p); sx.drawImage(sc, 0, p + ah - 1, W, 1, 0, p + ah, W, p); }
-    const px = sx.getImageData(0, 0, W, H).data;
-    const base = new Float32Array(N * 4);
-    for (let i = 0; i < N * 4; i += 4) { const al = px[i + 3] / 255; base[i] = px[i] * al; base[i + 1] = px[i + 1] * al; base[i + 2] = px[i + 2] * al; base[i + 3] = px[i + 3]; }
-    const blur = (r) => {
-      const a = Float32Array.from(base), b = new Float32Array(base.length), n = 2 * r + 1;
-      const pass = (s0, t, lines, len, step, lstep) => {
-        for (let l = 0; l < lines; l++) for (let k = 0; k < 4; k++) {
-          const o = l * lstep + k, at = (i) => (i < 0 || i >= len ? 0 : s0[o + i * step]);
-          let sum = 0; for (let i = -r; i <= r; i++) sum += at(i);
-          for (let i = 0; i < len; i++) { t[o + i * step] = sum / n; sum += at(i + r + 1) - at(i - r); }
-        }
-      };
-      for (let k = 0; k < 3; k++) { pass(a, b, H, W, 4, W * 4); pass(b, a, W, H, W * 4, 4); }
-      return a;
-    };
-    const L = [base, ...[1, 2, 3, 4].map(blur)], top = p + y0, OH = H - top, c = dst, cx = c.getContext('2d');
+    const c = dst, cx = c.getContext('2d');
     c.width = W; c.height = OH;
-    const out = cx.createImageData(W, OH), o = out.data;
-    for (let j = 0; j < OH; j++) {
-      const t = Math.min(1, j / (ah - y0)), f = t * (L.length - 1), k = Math.min(L.length - 2, Math.floor(f)), fr = f - k;
-      const e = Math.min(1, t / 0.25), ramp = e * e * (3 - 2 * e), g = Math.max(0, Math.min(1, (t - 0.1) / 0.7)), v = 0.55 * g * g * (3 - 2 * g), A0 = L[k], A1 = L[k + 1];
-      for (let x = 0; x < W; x++) {
-        const i = ((top + j) * W + x) * 4, q = (j * W + x) * 4;
-        const al = A0[i + 3] + (A1[i + 3] - A0[i + 3]) * fr;
-        if (al < 0.5) { o[q + 3] = 0; continue; }
-        for (let ch = 0; ch < 3; ch++) { const cv = A0[i + ch] + (A1[i + ch] - A0[i + ch]) * fr; o[q + ch] = (cv * (1 - v) + al * v * (ch === 2 ? 0.79 : 0.77)) * 255 / al; }
-        o[q + 3] = al * ramp;
-      }
-    }
-    cx.putImageData(out, 0, 0);
+    cx.clearRect(0, 0, W, OH);
+    cx.imageSmoothingQuality = 'high';
+    cx.drawImage(sc, 0, top, W, OH, 0, 0, W, OH);
+    [140, 92, 66, 52].forEach((lw, i) => {
+      const sw = lw * W / aw, sm = mk(sw, sw * H / W), smx = sm.getContext('2d');
+      smx.imageSmoothingQuality = 'high';
+      smx.drawImage(window.hemmaShrink ? window.hemmaShrink(sc, sm.width, sm.height) : sc, 0, 0, sm.width, sm.height);
+      const lc = mk(W, OH), lx = lc.getContext('2d');
+      lx.imageSmoothingQuality = 'high';
+      let g = sm;
+      while (g.width * 2 < W) { const n = mk(g.width * 2, g.height * 2), nx = n.getContext('2d'); nx.imageSmoothingQuality = 'high'; nx.drawImage(g, 0, 0, n.width, n.height); g = n; }
+      lx.drawImage(g, 0, top * g.height / H, g.width, OH * g.height / H, 0, 0, W, OH);
+      lx.globalCompositeOperation = 'destination-in';
+      lx.fillStyle = lin(lx.createLinearGradient(0, 0, 0, OH), (t) => `rgba(0,0,0,${Math.max(0, Math.min(1, t * 4 - i)).toFixed(3)})`);
+      lx.fillRect(0, 0, W, OH);
+      cx.globalCompositeOperation = 'source-over';
+      cx.drawImage(lc, 0, 0);
+    });
+    cx.globalCompositeOperation = 'source-atop';
+    cx.fillStyle = lin(cx.createLinearGradient(0, 0, 0, OH), (t) => `rgba(196,196,201,${(0.55 * ss((t - 0.1) / 0.7)).toFixed(3)})`);
+    cx.fillRect(0, 0, W, OH);
+    cx.globalCompositeOperation = 'destination-in';
+    cx.fillStyle = lin(cx.createLinearGradient(0, 0, 0, OH), (t) => `rgba(0,0,0,${ss(t / fade).toFixed(3)})`);
+    cx.fillRect(0, 0, W, OH);
+    cx.globalCompositeOperation = 'source-over';
     return `left:${-p / aw * 100}%;right:${-p / aw * 100}%;top:${y0 / ah * 100}%;bottom:${-p / ah * 100}%;`;
   };
   window.hemmaFrostBake = frostBake;
@@ -11044,9 +11145,13 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     const g = document.createElement('div');
     g.className = 'hflip';
     g.style.cssText = `position:fixed;left:${base.left}px;top:${base.top}px;width:${base.width}px;height:${base.height}px;z-index:${host ? 0 : 2147483091};pointer-events:none;transform-origin:0 0;will-change:transform;`;
-    const bs = opening ? getComputedStyle(img).boxShadow : 'none';
+    let bs = opening ? getComputedStyle(img).boxShadow : 'none', ins = '0';
+    if (opening && (!bs || bs === 'none') && img.parentNode && img.parentNode.nodeType === 1) {
+      const pc = getComputedStyle(img.parentNode, '::before');
+      if (pc.content !== 'none' && pc.boxShadow && pc.boxShadow !== 'none') { bs = pc.boxShadow; ins = `${pc.top} ${pc.right} ${pc.bottom} ${pc.left}`; }
+    }
     let sh = null;
-    if (bs && bs !== 'none') { sh = document.createElement('div'); sh.style.cssText = `position:absolute;inset:0;border-radius:${rad}px;box-shadow:${bs};opacity:0;`; g.appendChild(sh); }
+    if (bs && bs !== 'none') { sh = document.createElement('div'); sh.style.cssText = `position:absolute;inset:${ins};border-radius:${rad}px;box-shadow:${bs};opacity:0;`; g.appendChild(sh); }
     const clip = document.createElement('div');
     clip.style.cssText = `position:absolute;inset:0;overflow:hidden;border-radius:${rad}px;`;
     g.appendChild(clip);
@@ -11073,7 +11178,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       const f = opening ? Math.max(0, Math.min(1, (u - 0.2) / 0.4)) : Math.max(0, Math.min(1, 1 - u / 0.35));
       ik.push({ offset: u, transform: `scale(${(k / sx).toFixed(5)}, ${(k / sy).toFixed(5)})` });
       pk.push({ offset: u, transform: ik[i].transform, opacity: (1 - f).toFixed(3) }); fk.push({ offset: u, transform: ik[i].transform, opacity: f.toFixed(3) });
-      sk.push({ offset: u, opacity: Math.max(0, Math.min(1, (u - 0.4) / 0.6)).toFixed(3) });
+      sk.push({ offset: u, opacity: Math.min(1, u / 0.45).toFixed(3) });
     }
     if (host) { const ar = host.querySelector(':scope > .art'); if (ar) ar.after(g); else host.prepend(g); } else camHost().appendChild(g);
     const o = { duration: dur, easing: 'linear', fill: 'forwards' };
@@ -11259,7 +11364,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
           if (FULL.layer !== layer) return;
           const R = panel.shadowRoot, dest = R && (R.querySelector('.slab > .art img') || R.querySelector('.slab > .art'));
           const r1 = dest && dest.getBoundingClientRect();
-          if ((!r1 || !r1.width || (dest.tagName === 'IMG' && !dest.complete)) && n++ < 40) { requestAnimationFrame(fly); return; }
+          if ((!r1 || !r1.width || (dest.tagName === 'IMG' && !dest.complete) || R.querySelector('.slab > .art[data-wait]')) && n++ < 40) { requestAnimationFrame(fly); return; }
           const r0 = origin.getBoundingClientRect();
           if (!dest || !r1.width || !r0.width) { layer.style.opacity = ''; layer.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300 }); return; }
           if (dest.tagName !== 'IMG') { layer.style.opacity = ''; layer.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300 }); return; }
@@ -11378,20 +11483,49 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     },
     _land(layer, panel, target, reduce, E) {
       const dest = panel && panel.shadowRoot && (panel.shadowRoot.querySelector('.slab > .art img') || panel.shadowRoot.querySelector('.slab > .art'));
-      let done = () => { layer.remove(); if (FULL.hid) { FULL.hid.style.visibility = ''; FULL.hid = null; } if (target) target.style.visibility = ''; };
-      const back = target ? target.getBoundingClientRect() : null;
+      const tile = target && target.classList && target.classList.contains('art') && target.parentNode && target.parentNode.classList && target.parentNode.classList.contains('np') && target.parentNode.closest('.fnp.fsec') && getComputedStyle(target).position === 'absolute' ? target.parentNode : null;
+      let done = () => { layer.remove(); if (FULL.hid) { FULL.hid.style.visibility = ''; FULL.hid = null; } if (target) target.style.visibility = ''; if (tile) { tile.style.visibility = ''; tile.querySelectorAll(':scope > .meta, :scope > .ctl').forEach((n) => n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' })); } };
+      const back = (tile || target) ? (tile || target).getBoundingClientRect() : null;
       if (reduce || !dest || !back || !back.width) {
         layer.animate([{ transform: layer.style.transform || 'none' }, { transform: 'translateY(100%)' }], { duration: reduce ? 1 : 380, easing: E, fill: 'forwards' }).finished.then(done, done);
         return;
       }
-      target.style.visibility = 'hidden';
-      const r1 = dest.getBoundingClientRect(), start = artLook(dest, 18), end = artLook(target, 12, start.sh);
+      (tile || target).style.visibility = 'hidden';
+      const r1 = dest.getBoundingClientRect(), start = artLook(dest, 18), end = artLook(tile || target, 12, start.sh);
       const gh = artGhost(dest, r1, start, 1);
       dest.style.visibility = 'hidden';
       const dur = 460;
       const fl = artFly(gh, r1, start, back, end, dur, E, true);
       fl.pause();
-      requestAnimationFrame(() => requestAnimationFrame(() => fl.play()));
+      const more = [];
+      if (tile) {
+        const w = document.createElement('div'), im = gh.querySelector(':scope > img');
+        w.style.cssText = 'position:absolute;inset:0;overflow:hidden;border-radius:inherit;';
+        gh.insertBefore(w, gh.firstChild);
+        if (im) { w.appendChild(im); more.push(im.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.1)' }], { duration: dur, easing: E, fill: 'forwards' })); }
+        const lay = [], tf = tile.querySelector(':scope > .fz'), tc = tf && !tf.hidden && tf.firstChild;
+        if (tc && tc.width) {
+          const f = document.createElement('div'), c = document.createElement('canvas');
+          f.style.cssText = tf.style.cssText + 'position:absolute;opacity:0;';
+          c.width = tc.width; c.height = tc.height;
+          try { c.getContext('2d').drawImage(tc, 0, 0); } catch (_) {}
+          c.style.cssText = 'display:block;width:100%;height:100%;';
+          f.appendChild(c); w.appendChild(f); lay.push(f);
+        }
+        const tfc = tile.querySelector(':scope > canvas.face');
+        if (tfc && tfc.width) {
+          const c2 = document.createElement('canvas');
+          c2.width = tfc.width; c2.height = tfc.height;
+          try { c2.getContext('2d').drawImage(tfc, 0, 0); } catch (_) {}
+          c2.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;opacity:0;';
+          w.appendChild(c2); lay.push(c2);
+        }
+        const tb = getComputedStyle(tile, '::after').backgroundImage;
+        if (tb && tb !== 'none') { const t2 = document.createElement('div'); t2.style.cssText = 'position:absolute;inset:0;opacity:0;'; t2.style.backgroundImage = tb; w.appendChild(t2); lay.push(t2); }
+        lay.forEach((l) => more.push(l.animate([{ opacity: 0 }, { opacity: 0, offset: 0.35 }, { opacity: 1 }], { duration: dur, easing: 'linear', fill: 'forwards' })));
+        more.forEach((x) => x.pause());
+      }
+      requestAnimationFrame(() => requestAnimationFrame(() => { fl.play(); more.forEach((x) => x.play()); }));
       const done0 = done;
       done = () => { gh.remove(); done0(); };
       [...panel.shadowRoot.querySelectorAll('.fcol, .rmb')].forEach((n) => n.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' }));
@@ -11467,7 +11601,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     connectedCallback() { if (window.hemmaIconCardSeen) window.hemmaIconCardSeen(this); }
     hemmaHero() {
       const r = this.shadowRoot, ctl = r.querySelector('.ctl'), one = r.querySelector('.run, .orb');
-      if (ctl) return { el: ctl, icon: ctl.querySelector(':scope > .glyph, .knob i'), fill: ctl.querySelector('.fill, .knob') };
+      if (ctl) return { el: ctl, icon: ctl.querySelector('.fill > .gin, :scope > .glyph, .knob i'), fill: ctl.querySelector('.fill, .knob') };
       return one ? { el: one, icon: one.querySelector('i, ha-icon') } : null;
     }
     _st(id) { return this._hass.states[id || this._config.entity]; }
@@ -11697,6 +11831,61 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
   }
   if (!customElements.get('hemma-actions-panel')) customElements.define('hemma-actions-panel', HemmaActionsPanel);
 
+  // A custom card from Studio, opened from its Hemma tile; the card draws itself, Hemma only frames it.
+  class HemmaCardPanel extends HTMLElement {
+    constructor() { super(); this.attachShadow({ mode: 'open' }); }
+    setConfig(c) { this._config = c || {}; this._built = false; }
+    getCardSize() { return 8; }
+    set hass(h) { this._hass = h; if (!this._built) this._build(); else this._paint(); }
+    _paint() {
+      const c = this._config, st = c.card_entity && this._hass.states[c.card_entity], sp = this.shadowRoot.querySelector('.hd span');
+      if (sp) sp.textContent = c.missing ? T('native.card_not_loaded', 'Card not loaded') : st ? (this._hass.formatEntityState ? this._hass.formatEntityState(st) : st.state) : (c.state || '');
+      if (this._card) this._card.hass = this._hass;
+    }
+    _build() {
+      if (!this._config || !this._hass) return;
+      this._built = true;
+      const c = this._config, typ = String((c.card || {}).type || '');
+      this.shadowRoot.innerHTML = `<style>${SHEET_CSS}
+        .wrap.ccw { align-items: stretch; }
+        .ccw .hd { align-self: center; }
+        .ccbox { width: 100%; max-width: 560px; margin: 26px auto 0; box-sizing: border-box; }
+        .ccbox > * { display: block; }
+        .ccmiss { margin: 60px auto 0; max-width: 320px; text-align: center; color: rgba(235,235,245,0.72); font-size: 15px; line-height: 1.5; }
+        .ccmiss b { display: block; color: var(--hv-pi, #fff); font-size: 17px; margin-bottom: 6px; }
+        .ccmiss .ccname { white-space: nowrap; }
+        .ccmiss code { background: rgba(255,255,255,0.1); padding: 2px 6px; border-radius: 6px; font-size: 13px; }
+      </style><div class="wrap ccw"><div class="hd"><b></b><span></span></div><div class="ccbox"></div>${c.card_entity ? `<button type="button" class="corner gear" aria-label="${esc(T('lights.settings', 'Settings'))}"><i style="--i:url(&quot;${GEAR_SOLID}&quot;)"></i></button>` : ''}</div>`;
+      this.shadowRoot.querySelector('.hd b').textContent = c.name || '';
+      const gear = this.shadowRoot.querySelector('.gear');
+      if (gear) gear.onclick = () => moreInfo(this, c.card_entity);
+      const box = this.shadowRoot.querySelector('.ccbox');
+      const miss = () => { box.innerHTML = `<div class="ccmiss"><b>${esc(T('native.card_not_installed', "This card isn't installed"))}</b>${esc(T('native.card_missing_hint', 'Hemma couldn’t find {card}. Install it through HACS, then reload the page.', { card: '\u0001' })).replace('\u0001', `<span class="ccname">${esc(typ)}</span>`)}</div>`; };
+      if (c.missing) miss();
+      else (async () => {
+        if (window.hemmaLovelaceLoad) await window.hemmaLovelaceLoad();
+        try { if (this._hass.loadFragmentTranslation) await this._hass.loadFragmentTranslation('lovelace'); } catch (e) {}
+        for (let i = 0; i < 100 && !window.loadCardHelpers; i++) await new Promise((r) => setTimeout(r, 50));
+        try {
+          const helpers = window.loadCardHelpers ? await window.loadCardHelpers() : null;
+          if (!helpers) throw new Error('no helpers');
+          const tag = typ.indexOf('custom:') === 0 ? typ.slice(7) : '';
+          if (tag && !customElements.get(tag)) await Promise.race([customElements.whenDefined(tag), new Promise((r) => setTimeout(r, 10000))]);
+          const make = () => {
+            const el = helpers.createCardElement(c.card);
+            el.hass = this._hass;
+            el.addEventListener('ll-rebuild', (ev) => { ev.stopPropagation(); if (el.isConnected) el.replaceWith(make()); }, { once: true });
+            this._card = el;
+            return el;
+          };
+          box.appendChild(make());
+        } catch (e) { miss(); }
+      })();
+      this._paint();
+    }
+  }
+  if (!customElements.get('hemma-card-panel')) customElements.define('hemma-card-panel', HemmaCardPanel);
+
   // Tile Tap: Ask First confirms anything that changes a device; View Only lets nothing through.
   const boot = () => {
     const ha = document.querySelector('home-assistant');
@@ -11831,7 +12020,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
   const masks = new Map();
   const maskImg = (url) => {
     let m = masks.get(url);
-    if (!m) { m = new Image(); m.src = url; masks.set(url, m); m.decode().catch(() => {}); }
+    if (!m) { m = new Image(); m.src = url.startsWith('data:') ? url + '%3C%21--fly--%3E' : url; masks.set(url, m); m.decode().catch(() => {}); }
     return m.complete && m.naturalWidth ? m : null;
   };
   const fitIn = (iw, ih, w, h, fit) => {

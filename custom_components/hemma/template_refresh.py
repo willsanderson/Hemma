@@ -7,6 +7,7 @@ panel's byte for byte, so stable() and the FNV hash below copy its JSON.stringif
 
 from __future__ import annotations
 
+import asyncio
 import copy
 import json
 import logging
@@ -188,8 +189,12 @@ def rename_layouts(node: Any) -> Any:
     return node
 
 
-def _backup(config_dir: str, url_path: str, config: dict) -> str:
-    rel = os.path.join(BACKUPS, time.strftime(f"dashboard-{url_path}-%Y%m%d-%H%M%S.json"))
+def run_lock(hass: HomeAssistant) -> asyncio.Lock:
+    return hass.data.setdefault(f"{DOMAIN}_dashboards_lock", asyncio.Lock())
+
+
+def backup(config_dir: str, url_path: str, config: Any, kind: str = "dashboard") -> str:
+    rel = os.path.join(BACKUPS, time.strftime(f"{kind}-{url_path}-%Y%m%d-%H%M%S.json"))
     os.makedirs(os.path.join(config_dir, BACKUPS), exist_ok=True)
     with open(os.path.join(config_dir, rel), "w", encoding="utf-8") as f:
         json.dump(config, f, ensure_ascii=False)
@@ -232,7 +237,7 @@ async def _run(hass: HomeAssistant) -> None:
         if not changed and prints == seen and not renamed:
             continue
         try:
-            rel = await hass.async_add_executor_job(_backup, hass.config.config_dir, name, cfg)
+            rel = await hass.async_add_executor_job(backup, hass.config.config_dir, name, cfg)
             await board.async_save(nxt)
         except Exception:  # noqa: BLE001
             _LOGGER.exception("Hemma: could not update the templates of %s", name)
@@ -243,7 +248,8 @@ async def _run(hass: HomeAssistant) -> None:
 async def async_setup_template_refresh(hass: HomeAssistant, entry) -> None:
     async def _go(_event: Event | None = None) -> None:
         try:
-            await _run(hass)
+            async with run_lock(hass):
+                await _run(hass)
         except Exception:  # noqa: BLE001 - never block setup over a refresh
             _LOGGER.exception("Hemma: template refresh failed")
 
