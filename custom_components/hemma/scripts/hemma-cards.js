@@ -7986,7 +7986,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       if (mode === 'digital') {
         $('.dg .d').textContent = fmtDT(d, lang, { weekday: 'long', month: 'long', day: 'numeric' });
         { const tx = fmtDT(d, lang, { hour: 'numeric', minute: '2-digit' }).replace(/\s?[AaPp]\.?\s?[Mm]\.?$/, ''), tm = $('.dg .tm'); if (tm._t !== tx) { tm._t = tx; let k = 0; tm.innerHTML = [...tx].map((ch) => (/\d/.test(ch) ? `<span class="${k++ % 2 ? 'b' : 'a'}">${ch}</span>` : `<span class="c">${ch === '.' ? ':' : ch}</span>`)).join(''); }
-          const w = W(); if (tm._f !== tx + w) { tm._f = tx + w; tm.style.fontSize = ''; const room = w - 2 * ((layer._ins || 0) + 12), tw = tm.scrollWidth; if (tw > room) tm.style.fontSize = (parseFloat(getComputedStyle(tm).fontSize) * room / tw).toFixed(1) + 'px'; } }
+          const w = W(), fk = tx + w + document.fonts.status; if (tm._f !== fk) { tm._f = fk; tm.style.fontSize = ''; const room = w - 2 * ((layer._ins || 0) + 12), tw = tm.scrollWidth; if (!tw) tm._f = ''; if (tw > room) tm.style.fontSize = (parseFloat(getComputedStyle(tm).fontSize) * room / tw).toFixed(1) + 'px'; } }
       }
       if (mode === 'np') {
         $('.mp .ck').textContent = timeTxt(d).replace(/\s?[AaPp]\.?\s?[Mm]\.?$/, '');
