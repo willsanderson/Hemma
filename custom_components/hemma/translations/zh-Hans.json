@@ -1,0 +1,46 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Hemma",
+        "description": "将 Hemma 添加到侧边栏，你可以从那里设置仪表盘。"
+      }
+    },
+    "abort": {
+      "already_configured": "Hemma 已设置。"
+    },
+    "create_entry": {
+      "default": "Hemma 已就绪。[打开 Hemma](/hemma-studio) 创建仪表盘，之后也可随时从侧边栏打开。"
+    }
+  },
+  "issues": {
+    "theme_not_loaded": {
+      "title": "无法加载 Hemma 主题",
+      "description": "Home Assistant 通过 `configuration.yaml` 加载主题。请添加以下配置，或将 `themes:` 行添加到已有的 `frontend:` 段中：\n\n```yaml\nfrontend:\n  themes: !include_dir_merge_named themes\n```\n\n然后重启 Home Assistant。Hemma 会自动更新 `themes/hemma/` 中的主题文件。"
+    },
+    "theme_replaced": {
+      "title": "Hemma 主题已更新",
+      "description": "Hemma 现在会自动更新主题，已替换 `themes/hemma/` 中的副本。原副本有修改，已备份到 `{path}`。\n\n如需保留自定义修改，请将主题复制到新文件，并为主题指定一个新名称。"
+    },
+    "theme_duplicate": {
+      "title": "发现重复的 Hemma 主题",
+      "description": "Hemma 会自动更新 `themes/hemma/hemma.yaml` 中的主题，但以下文件也定义了名为 Hemma 的主题：`{paths}`。\n\n请删除重复的主题，或更改其名称，以便 Hemma 继续更新主题。"
+    },
+    "helpers_missing": {
+      "title": "无法创建部分 Hemma 辅助元素",
+      "description": "Hemma 会在“设置 > 设备与服务 > 辅助元素”下自动创建辅助元素，但以下项目未能创建：{helpers}。请从侧边栏打开 Hemma，点击“修复”，或从 ⋯ 菜单选择“重新运行设置”。如果有同名实体且该实体并非辅助元素，请先重命名或移除它。"
+    }
+  },
+  "services": {
+    "light_smart_toggle": {
+      "name": "智能切换灯光",
+      "description": "关闭灯光或灯光组，并记住当时开启的灯。再次切换时只开启这些灯。",
+      "fields": {
+        "light_entity": {
+          "name": "灯光",
+          "description": "要控制的灯光或灯光组。"
+        }
+      }
+    }
+  }
+}
