@@ -6633,6 +6633,7 @@ class HemmaNativePanel extends HTMLElement {
     if (k === "lock" && domainOf(t) === "lock") { H.callService("lock", ["unlocked", "unlocking", "open", "opening"].includes(s) ? "lock" : "unlock", { entity_id: t }); return true; }
     if (k === "cover" && domainOf(t) === "cover") { H.callService("cover", ["open", "opening"].includes(s) ? "close_cover" : "open_cover", { entity_id: t }); return true; }
     if (["lock", "cover"].includes(k)) return false;
+    if (domainOf(t) === "timer") { if (s !== "active") return false; H.callService("timer", "cancel", { entity_id: t }); return true; }
     if (V.toggle_service) { const [dm, sv] = String(V.toggle_service).split("."); H.callService(dm, sv, V.toggle_service_data || { entity_id: t }); return true; }
     const td = domainOf(t);
     if (td === "climate") { H.callService("climate", s === "off" ? "turn_on" : "turn_off", { entity_id: t }); return true; }
@@ -8646,6 +8647,7 @@ class HemmaNativePanel extends HTMLElement {
     }
     b.addEventListener("click", (e) => {
       const d = domainOf(id);
+      if (d === "timer" && (this._hass.states[id] || {}).state === "active" && e.composedPath().some((n) => n.classList && n.classList.contains("ic"))) { this._hass.callService("timer", "cancel", { entity_id: id }); return; }
       if (e.composedPath().some((n) => n.classList && n.classList.contains("ic")) && TOGGLE.includes(d)) {
         this._hass.callService("homeassistant", "toggle", { entity_id: id });
         return;
