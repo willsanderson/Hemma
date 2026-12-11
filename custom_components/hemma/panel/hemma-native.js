@@ -396,7 +396,7 @@ const CSS = `
   :host(.ph.tbar) .mnav { display: flex; position: fixed; left: 50px; right: 50px; bottom: max(21px, calc(var(--sab, env(safe-area-inset-bottom, 0px)) - 13px)); height: 62px; z-index: 9; border-radius: 31px; align-items: stretch; padding: 4px; box-sizing: border-box; isolation: isolate; color: #fff; }
   :host(.ph.tbar:not(.glass)) .mnav { background: color-mix(in oklab, var(--hvbg) 45%, rgb(14 14 16)); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 4px 14px rgba(0,0,0,.12), inset 0 0 0 .5px rgba(255,255,255,.1); color: #fff; }
 
-  .mnav > button > .tglow { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
+  .mnav > button > .tglow { position: absolute; inset: -14px -10px; border-radius: 0; pointer-events: none; }
   .mnav.lensing button.on { background: transparent !important; }
   :host(.glass) .mnu.mnavm { background: rgba(246,244,240,.72); -webkit-backdrop-filter: blur(30px) saturate(1.8); backdrop-filter: blur(30px) saturate(1.8); color: #1c1c1e; box-shadow: 0 18px 50px rgba(0,0,0,.28), inset 0 .5px 0 rgba(255,255,255,.7); }
   :host(.glass) .mnu.mnavm button { color: #1c1c1e; }
@@ -4911,7 +4911,7 @@ class HemmaNativePanel extends HTMLElement {
       f.className = "tglow";
       if (btn) f.style.cssText = `position:absolute;top:0;right:0;width:${r.width}px;height:${r.height}px;border-radius:999px;pointer-events:none;z-index:0`;
       const bx = btn ? ((btn.getBoundingClientRect().left + btn.getBoundingClientRect().width / 2 - r.left) / r.width * 100) : x;
-      f.style.background = btn ? `radial-gradient(circle 72px at ${bx.toFixed(1)}% 50%, rgba(255,255,255,0.25) 0%, rgba(255,255,255,0.13) 40%, rgba(255,255,255,0.05) 75%, rgba(255,255,255,0) 100%)` : `radial-gradient(circle at ${x.toFixed(1)}% ${y.toFixed(1)}%, rgba(255,255,255,0.34) 0%, rgba(255,255,255,0.15) 55%, rgba(255,255,255,0) 100%)`;
+      f.style.background = btn ? `radial-gradient(circle 72px at ${bx.toFixed(1)}% 50%, rgba(255,255,255,0.25) 0%, rgba(255,255,255,0.13) 40%, rgba(255,255,255,0.05) 75%, rgba(255,255,255,0) 100%)` : `radial-gradient(circle ${Math.round(Math.min(r.width, r.height) * 0.95)}px at ${(e.clientX - r.left + 10).toFixed(1)}px ${(e.clientY - r.top + 14).toFixed(1)}px, rgba(255,255,255,0.3) 0%, rgba(255,255,255,0.14) 40%, rgba(255,255,255,0.05) 70%, rgba(255,255,255,0) 100%)`;
       el.prepend(f);
       const a = f.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 140, easing: "ease-out", fill: "forwards" });
       setTimeout(() => { if (f.dataset.gone) return; a.cancel(); f.style.opacity = "1"; const b = f.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420, easing: "cubic-bezier(0.4, 0, 0.6, 1)", fill: "forwards" }); b.finished.then(() => f.remove(), () => f.remove()); }, 140);
