@@ -2709,8 +2709,55 @@ class HemmaNativePanel extends HTMLElement {
     return res;
   }
 
+  _popSwipe(e) {
+    const t = e.touches[0] || e.changedTouches[0], P = window.hemmaPopup, el = P && P.element, sur = P && P.surface;
+    if (e.type === "touchstart") {
+      this._psw = null;
+      if (!el || !sur || el.hasAttribute("closing") || e.touches.length !== 1 || !t || t.clientX > 24 || !this._host.classList.contains("ph")) return false;
+      this._psw = { el, sur, sc: el.shadowRoot && el.shadowRoot.querySelector(".scrim"), x0: t.clientX, y0: t.clientY, pts: [[t.clientX, e.timeStamp]], on: false };
+      e.stopImmediatePropagation();
+      return true;
+    }
+    const w = this._psw;
+    if (!w) return false;
+    e.stopImmediatePropagation();
+    if (e.type === "touchmove") {
+      const dx = t.clientX - w.x0, dy = t.clientY - w.y0;
+      if (!w.on) {
+        if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { this._psw = null; return true; }
+        if (dx < 8 || dx < Math.abs(dy)) return true;
+        w.on = true; w.x0 = t.clientX - 1; w.sur.style.transition = "none";
+        if (w.sc) w.sc.style.transition = "none";
+      }
+      e.preventDefault();
+      w.pts.push([t.clientX, e.timeStamp]); if (w.pts.length > 6) w.pts.shift();
+      const px = Math.max(0, t.clientX - w.x0);
+      w.sur.style.transform = `translateX(${px.toFixed(1)}px)`;
+      if (w.sc) w.sc.style.opacity = String(Math.max(0, 1 - px / window.innerWidth).toFixed(3));
+      return true;
+    }
+    this._psw = null;
+    if (!w.on) return true;
+    const a = w.pts[0], b = w.pts[w.pts.length - 1], v = b[1] > a[1] ? (b[0] - a[0]) / (b[1] - a[1]) : 0, x = b[0] - w.x0, W = window.innerWidth;
+    if ((x > W * 0.33 && v > -0.2) || v > 0.45) {
+      w.el.setAttribute("swipe-out", "");
+      w.sur.style.transition = `transform ${Math.round(160 + 200 * (1 - x / W))}ms cubic-bezier(0.2, 0.8, 0.2, 1)`;
+      w.sur.style.transform = `translateX(${W}px)`;
+      if (w.sc) { w.sc.style.transition = w.sur.style.transition.replace("transform", "opacity"); w.sc.style.opacity = "0"; }
+      setTimeout(() => { if (w.el._morphReset) w.el._morphReset(); w.el.close(); setTimeout(() => { if (w.sc) { w.sc.style.removeProperty("opacity"); w.sc.style.removeProperty("transition"); } }, 450); }, Math.round(140 + 200 * (1 - x / W)));
+    } else {
+      w.sur.style.transition = "transform 260ms cubic-bezier(0.32, 0.72, 0, 1)";
+      w.sur.style.transform = "translateX(0px)";
+      if (w.sc) { w.sc.style.transition = "opacity 260ms ease"; w.sc.style.opacity = "1"; }
+      setTimeout(() => { w.sur.style.removeProperty("transform"); w.sur.style.removeProperty("transition"); if (w.sc) { w.sc.style.removeProperty("opacity"); w.sc.style.removeProperty("transition"); } }, 280);
+    }
+    return true;
+  }
+
   _swipeTouch(e) {
     const t = e.touches[0] || e.changedTouches[0];
+    if (this._popSwipe(e)) return;
+    if (window.hemmaPopup && window.hemmaPopup.surface) return;
     if (e.type === "touchstart") {
       if (this._sw && this._sw.settling) { e.stopImmediatePropagation(); return; }
       this._sw = null;
