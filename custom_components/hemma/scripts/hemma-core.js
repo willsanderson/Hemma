@@ -1145,7 +1145,7 @@ window.hemmaMenuGlass = {
   function palGet(name, mode, when) {
     if (!name || (name !== 'dynamic' && !PAL[name])) return null;
     var cols = name === 'dynamic' ? palDynamic(when).cols : PAL[name].map(rgbHex), K = [12, 12, 16], cream = [251, 248, 243];
-    var w = mode === 'd' ? [[0.62, K], [0.48, K], [0.6, K], [0.34, [8, 8, 10]]] : mode === 'l' ? [[0.35, cream], [0.42, cream], [0.35, cream], [0.6, cream]] : null;
+    var w = mode === 'd' ? (name === 'dynamic' ? [[0.88, K], [0.78, K], [0.86, K], [0.62, [8, 8, 10]]] : [[0.62, K], [0.48, K], [0.6, K], [0.34, [8, 8, 10]]]) : mode === 'l' ? [[0.35, cream], [0.42, cream], [0.35, cream], [0.6, cream]] : null;
     if (w) cols = cols.map(function (c, j) { return okMix(c, w[j][1], w[j][0]); });
     if (mode === 'w') cols = palInk(cols);
     var css = function (c) { return 'rgb(' + c.map(function (v) { return Math.round(Math.max(0, Math.min(255, v))); }).join(',') + ')'; };
