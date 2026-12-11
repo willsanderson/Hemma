@@ -26,6 +26,7 @@
 - **Dynamic Gradient in dark mode** is lighter: the palette already darkens itself at night, so dark mode no longer darkens it as much on top.
 - **The phone's Rooms and Devices menus** turn dark in dark mode, matching the press-and-hold tile menu, and in light mode a pale accent color on the current room's icon is deepened just enough to stay readable.
 - **Dashboard Settings are simpler:** the Dialogs section and the date settings, which only the classic dashboard read, are gone. Weather "Conditions" offers Icon and description, or Icon only.
+- **The Energy page always shows today's data:** the charts could show the numbers from when the dashboard was first opened (0.00 after a night in the background) until a reload. They now refresh whenever the page is shown or the app comes back to the front.
 - **Only the fan icon spins:** air purifiers and other fan devices with their own icon no longer spin on the Home page, the classic dashboard or in Studio's preview.
 - **The Standby Digital clock** fits its digits once it's on screen, so they no longer run under the Dynamic Island in landscape.
 

@@ -9406,10 +9406,24 @@ window.hemmaMenuGlass = {
       hv();
       this._hvMo = new MutationObserver(hv);
       this._hvMo.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-      this._energyDevices().then((devices) => { if (devices) this._drawEnergy(row, devices); else this.style.display = 'none'; });
+      this._enRow = row;
+      this._energyDevices().then((devices) => { if (devices) { this._enDevs = devices; this._enFresh(true); } else this.style.display = 'none'; });
+      this._onVis = () => { if (!document.hidden) this._enFresh(); };
+      document.addEventListener('visibilitychange', this._onVis);
+    }
+    _enFresh(force) {
+      if (!this._enDevs || !this._enRow || (!force && (!this.isConnected || Date.now() - (this._enAt || 0) < 60000))) return;
+      this._enAt = Date.now();
+      this._drawEnergy(this._enRow, this._enDevs);
     }
     disconnectedCallback() { if (this._hvMo) this._hvMo.disconnect(); clearTimeout(this._energyTick); this._cat = null; }
-    connectedCallback() { if (this._started) this._cat = 'energy'; }
+    connectedCallback() {
+      if (!this._started) return;
+      this._cat = 'energy';
+      if (this._hvMo) this._hvMo.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+      this.classList.toggle('hv', document.documentElement.classList.contains('hemma-hv'));
+      this._enFresh();
+    }
   }
   HemmaEnergyCard.prototype._energyDevices = HemmaNavBar.prototype._energyDevices;
   HemmaEnergyCard.prototype._drawEnergy = HemmaNavBar.prototype._drawEnergy;
