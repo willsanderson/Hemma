@@ -1517,6 +1517,9 @@ const CSS = `
   :host(.ph) .hdr .pill.pill { height: 44px; top: calc(var(--sat, env(safe-area-inset-top, 0px)) + 2px); }
   :host(.ph) .hdr .pill.pill button { width: 44px; height: 44px; }
   :host(.ph) .hdr .pill.pill .bc { left: 23px; top: 10px; }
+  :host(.ph) .hdr .pill.pill { height: 44px; top: calc(var(--sat, env(safe-area-inset-top, 0px)) + 2px); }
+  :host(.ph) .hdr .pill.pill button { width: 44px; height: 44px; }
+  :host(.ph) .hdr .pill.pill .bc { left: 23px; top: 10px; }
   :host(.glass) h3.nph .npm::before, :host(.glass.ph) h3.nph .npm::before { background: rgba(255,255,255,.22); }
   :host(.glass.fd) .nav::after, :host(.glass) .hdr .pill::after, :host(.glass) .mnav::after, :host(.glass.fd:not(.tab):not(.ph)) .page .side button.tg::after, :host(.glass.tab) .page.sideon .side button.tg::after, :host(.glass) .hdr .back.back::after, :host(.glass) h3.nph .npm::after { content: ""; position: absolute; inset: 0; z-index: -1; box-sizing: border-box; border-radius: inherit; padding: 1px; pointer-events: none; -webkit-backdrop-filter: brightness(calc(1.38 + var(--nbk, 0) * .002)); backdrop-filter: brightness(calc(1.38 + var(--nbk, 0) * .002)); mask: linear-gradient(#000 0, rgba(0,0,0,.45) 13%, transparent 31%, transparent 69%, rgba(0,0,0,.45) 87%, #000 100%) intersect, linear-gradient(#000 0 0) subtract, linear-gradient(#000 0 0) content-box intersect; }
   :host(.glass.fd) .nav button.on { background: rgba(0,0,0,.26); }
@@ -7581,7 +7584,7 @@ class HemmaNativePanel extends HTMLElement {
       const w = pill.offsetWidth, h = pill.offsetHeight;
       if (!w || !h || pill._shK === w + "x" + h) return;
       pill._shK = w + "x" + h;
-      const R = h / 2, A = Math.min(1.265 * R, w / 2), N = 40, q = [];
+      const br = parseFloat(getComputedStyle(pill).borderTopLeftRadius) || h / 2, R = Math.min(h / 2, br), A = Math.min(1.265 * R, w / 2), N = 40, q = [];
       for (let i = 0; i <= N; i++) { const f = (i / N) * Math.PI / 2, u = Math.pow(Math.cos(f), 2 / 2.95), v = Math.pow(Math.sin(f), 2 / 1.9); q.push([A * (1 - u), R * (1 - v)]); }
       const pts = [];
       q.forEach(([x, y]) => pts.push([x, y]));
