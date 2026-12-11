@@ -2655,13 +2655,14 @@ class HemmaNativePanel extends HTMLElement {
   }
 
   _glassFx(el, into, ms, delay) {
-    const v = "visible", f = (a, b) => (into ? [b, a] : [a, b]), o = { duration: ms, delay: delay || 0, easing: into ? "cubic-bezier(0.25, 0.1, 0.25, 1)" : "cubic-bezier(0.2, 0.8, 0.2, 1)", fill: "both" }, out = [];
+    const v = "visible", f = (a, b) => (into ? [b, a] : [a, b]), o = { duration: ms, delay: delay || 0, easing: into ? "cubic-bezier(0.25, 0.1, 0.25, 1)" : "cubic-bezier(0.3, 0, 0.8, 0.6)", fill: into ? "backwards" : "forwards" }, out = [];
     el.style.transformOrigin = "50% 50%";
-    out.push(el.animate(f({ transform: "scale(1)", visibility: v }, { transform: "scale(1.18)", visibility: v }), o));
+    out.push(el.animate(f({ transform: "scale(1)", visibility: v }, { transform: `scale(${into ? 1.12 : 1.45})`, visibility: v }), o));
     ["::before", "::after"].forEach((pe) => { try { out.push(el.animate(f({ opacity: 1 }, { opacity: 0 }), Object.assign({ pseudoElement: pe }, o))); } catch (e) {} });
-    [...el.children].forEach((c) => out.push(c.animate(f({ opacity: 1, filter: "blur(0px)" }, { opacity: 0, filter: "blur(6px)" }), o)));
+    [...el.children].forEach((c) => out.push(c.animate(c.tagName === "U" ? f({ opacity: 1 }, { opacity: 0 }) : f({ opacity: 1, filter: "blur(0px)" }, { opacity: 0, filter: "blur(5px)" }), o)));
     return out;
   }
+
 
   _afterXing(f) {
     if (!this._xing) { requestAnimationFrame(f); return; }
@@ -2818,7 +2819,7 @@ class HemmaNativePanel extends HTMLElement {
       end(660, () => { bl.el.remove(); staged.forEach((c) => { c.style.transformOrigin = ""; }); lift.forEach(([c, p, z]) => { c.style.position = p; c.style.zIndex = z; }); });
     }
     if (back && this._backNew) {
-      if (this._host.classList.contains("ph")) this._glassFx(back, true, 300, 110).forEach((x) => held.push(x));
+      if (this._host.classList.contains("ph")) this._glassFx(back, true, 280, 110).forEach((x) => { x.pause(); held.push(x); });
       else { A(back, [{ opacity: 0 }, { opacity: 1 }], { duration: 280, easing: "ease" }); A(back, [{ transform: "scale(0.8)" }, { transform: "none" }], { duration: 400, easing: "cubic-bezier(.34, 1.56, .64, 1)" }); }
     }
     if (!waits.length) waits.push([700, () => held.forEach((x) => { try { x.cancel(); } catch (e) {} })]);
@@ -7561,7 +7562,7 @@ class HemmaNativePanel extends HTMLElement {
     const pl0 = hdr.querySelector(".pill");
     this._pillFrom = pl0 ? +pl0.classList.contains("gone") : -1;
     const oldBack = ph && page !== "room" && hdr.querySelector(".back:not(.bghost)");
-    if (oldBack && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) { oldBack.classList.add("bghost"); oldBack.onclick = null; oldBack.style.pointerEvents = "none"; const an = this._glassFx(oldBack, false, 260); Promise.all(an.map((x) => x.finished)).then(() => oldBack.remove(), () => oldBack.remove()); }
+    if (oldBack && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) { oldBack.classList.add("bghost"); oldBack.onclick = null; oldBack.style.pointerEvents = "none"; const an = this._glassFx(oldBack, false, 170); Promise.all(an.map((x) => x.finished)).then(() => oldBack.remove(), () => oldBack.remove()); }
     hdr.querySelectorAll(".bghost").forEach((n) => { if (n !== oldBack && !n.getAnimations().length) n.remove(); });
     hdr.querySelectorAll(".back:not(.bghost), .pill, .wx, .ok, .edplus, .fclk").forEach((n) => n.remove());
     hdr.insertAdjacentHTML("beforeend", (fd ? `<div class="fclk">${this._clkHtml()}</div>` : "") + (page === "home" || F || FC || (ph && page !== "room") ? "" : `<button type="button" class="back" aria-label="${esc(T("nav.home", "Home"))}">${NAVU}<svg viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.4 1.6 1.8 10l8.6 8.4"/></svg></button>`)
