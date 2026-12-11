@@ -1038,7 +1038,7 @@ const CSS = `
     :host(.ph) .main > .sveil i.vb { -webkit-backdrop-filter: var(--vb); backdrop-filter: var(--vb); -webkit-mask-image: var(--vm); mask-image: var(--vm); }
     :host(.ph:not(.glass)) .main > .sveil i.vb { display: none; }
     :host(.ph) .main > .chips.pin { position: sticky; z-index: 3; }
-    :host(.ph) .hdr .back { left: 16px; top: calc(var(--sat, env(safe-area-inset-top, 0px)) + 4px); width: 40px; height: 40px; background: var(--hv-tab-fill, rgba(255,255,255,.2)); }
+    :host(.ph) .hdr .back { left: 16px; top: calc(var(--sat, env(safe-area-inset-top, 0px)) + 2px); width: 44px; height: 44px; background: var(--hv-tab-fill, rgba(255,255,255,.2)); }
     :host(.ph) .hdr .back svg { width: 12px; height: 20px; }
     :host(.ph) .main.sub { padding-top: calc(var(--sat, env(safe-area-inset-top, 0px)) + 55px); }
     :host(.ph) .main.sub .chips { margin-top: 19px; }
@@ -2632,7 +2632,7 @@ class HemmaNativePanel extends HTMLElement {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return null;
     const cat = (p) => p !== "home" && p !== "room" && p !== "scenes";
     if (this._host.classList.contains("ph")) {
-      if (!this._root.querySelector(".main.under") && (from === "home" || cat(from)) && (to === "home" || cat(to))) return "filter";
+      if (!this._root.querySelector(".main.under") && (from === "home" || from === "room" || cat(from)) && (to === "home" || to === "room" || cat(to))) return "filter";
       return from === "home" ? "sheetIn" : to === "home" ? "sheetOut" : null;
     }
     if (from === "home") return cat(to) ? "rise" : "push";
@@ -2685,7 +2685,7 @@ class HemmaNativePanel extends HTMLElement {
       const home = this._page === "home", top0 = prev.scrollTop < 8, TL = ".t, .sc, .np, .cam, .encard, .chip";
       const leaves = (el) => (el.matches(TL) || !el.querySelector(TL) ? [el] : [...el.children].flatMap(leaves));
       const H = window.innerHeight, seen = (el) => { const r = el.getBoundingClientRect(); return r.bottom > -40 && r.top < H + 40; };
-      const DEC = "cubic-bezier(0.16, 1, 0.3, 1)", rise = home ? 0 : Math.round(H * 0.48), LAG = home ? 0 : 30;
+      const toRoom = this._page === "room", DEC = "cubic-bezier(0.16, 1, 0.3, 1)", rise = home ? 0 : toRoom ? 24 : Math.round(H * 0.48), LAG = home ? 0 : 30;
       const sink = { transform: "translateY(10px) scale(0.94)", opacity: 0 }, rest = { transform: "translateY(0px) scale(1)", opacity: 1 };
       const orig = (el) => { const r = el.getBoundingClientRect(), cx = window.innerWidth / 2; el.style.transformOrigin = el.matches(".top") ? "0 50%" : `${(cx - r.left).toFixed(1)}px ${(H * 0.3 - r.top).toFixed(1)}px`; moved.push([el, "transform-origin"]); };
       next.scrollTop = 0;
@@ -2701,7 +2701,7 @@ class HemmaNativePanel extends HTMLElement {
       kids(next, ".top, .chips").forEach((c) => {
         if (!seen(c)) return;
         if (home) { orig(c); A0(c, [sink, rest], { duration: 460, delay: 40, easing: DEC }); return; }
-        A0(c, [{ transform: `translateY(${rise}px)` }, { transform: "translateY(0px)" }], { duration: 480, delay: LAG, easing: DEC });
+        A0(c, [{ transform: `translateY(${rise}px)` }, { transform: "translateY(0px)" }], { duration: toRoom ? 340 : 480, delay: LAG, easing: DEC });
         leaves(c).forEach((l) => { if (seen(l)) A0(l, [{ opacity: 0 }, { opacity: 1 }], { duration: 220, delay: LAG, easing: "ease-out" }); });
       });
       end(720);
@@ -7508,7 +7508,7 @@ class HemmaNativePanel extends HTMLElement {
     const pl0 = hdr.querySelector(".pill");
     this._pillFrom = pl0 ? +pl0.classList.contains("gone") : -1;
     hdr.querySelectorAll(".back, .pill, .wx, .ok, .edplus, .fclk").forEach((n) => n.remove());
-    hdr.insertAdjacentHTML("beforeend", (fd ? `<div class="fclk">${this._clkHtml()}</div>` : "") + (page === "home" || F || FC || ph ? "" : `<button type="button" class="back" aria-label="${esc(T("nav.home", "Home"))}"><svg viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.4 1.6 1.8 10l8.6 8.4"/></svg></button>`)
+    hdr.insertAdjacentHTML("beforeend", (fd ? `<div class="fclk">${this._clkHtml()}</div>` : "") + (page === "home" || F || FC || (ph && page !== "room") ? "" : `<button type="button" class="back" aria-label="${esc(T("nav.home", "Home"))}"><svg viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.4 1.6 1.8 10l8.6 8.4"/></svg></button>`)
       + (!ph && (fd || (tab && focus) || (!tab && !F)) ? this._wxHtml() : "") + (this._edit ? `<button type="button" class="ok" aria-label="${esc(T("native.done", "Done"))}" title="${esc(T("native.done", "Done"))}"><i class="sfc" aria-hidden="true"></i><b class="okn"></b></button>` : "") + "" + `<div class="pill${ph && page !== "home" && !this._edit ? " gone" : ""}">${NAVU}${!tab && !ph && (this._dashV || {}).show_assist !== false && ((this._hass.config || {}).components || []).includes("conversation") ? `<button type="button" class="as" aria-label="${esc(T("menu.assist", "Assist"))}"><i style="--i:${this._icon("assist-fill")}"></i></button>` : ""}<button type="button" class="nb" aria-label="${esc(T("notify.title", "Notifications"))}"><i style="--i:${this._icon("bell")}"></i><b class="bc"></b></button><s></s><button type="button" class="more" aria-label="${esc(T("ui.more", "More"))}"><i style="--i:${dots}"></i></button></div>`);
     this._clkFit(hdr.querySelector(".fclk"));
     this._pillShape(hdr.querySelector(".pill"));
