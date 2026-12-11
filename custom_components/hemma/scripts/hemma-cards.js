@@ -1479,6 +1479,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     .act small { font-size: 12px; max-width: 84px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .ctl.sw { margin: auto 0 0; }
     .ptile { flex: none; margin: 22px 0 66px; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 18px 8px 14px; box-sizing: border-box; border: 0; border-radius: 16px; background: rgba(var(--hv-pd, 0,0,0),0.22); color: var(--hv-pi, #fff); font: inherit; text-align: left; cursor: pointer; transition: filter .4s ease; -webkit-tap-highlight-color: transparent; }
+    .wrap .ptile.ptile.ptile.ptile.ptile { padding-top: 8px; padding-bottom: 8px; }
     .ptile i { width: 20px; height: 20px; flex: none; display: block; background: currentColor; -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat; }
     .ptile span { display: grid; gap: 1px; }
     .ptile small { font-size: 12.5px; color: rgba(var(--hv-pk2, 235,235,245),0.6); }
