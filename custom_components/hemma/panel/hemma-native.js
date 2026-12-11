@@ -2611,6 +2611,7 @@ class HemmaNativePanel extends HTMLElement {
   _go(page, room) {
     if (page === "home" || page === "room") this._catRoom = null;
     const from = this._page || "room", fromRoom = this._room;
+    this._from = from;
     this._page = page;
     if (room != null) this._room = room;
     history.replaceState(null, "", "/hemma/" + (page === "room" ? this._layout.rooms[this._room].id : page === "home" || page === "scenes" ? page : "c-" + page));
@@ -2682,29 +2683,33 @@ class HemmaNativePanel extends HTMLElement {
       [...pill.children].forEach((c) => A0(c, c.tagName === "U" ? f({ opacity: 1 }, { opacity: 0 }) : f({ opacity: 1, filter: "blur(0px)" }, { opacity: 0, filter: "blur(6px)" }), o));
     }
     if (how === "filter") {
-      const home = this._page === "home", top0 = prev.scrollTop < 8, TL = ".t, .sc, .np, .cam, .encard, .chip";
+      const home = this._page === "home", toRoom = this._page === "room", fromRoom = this._from === "room", roomy = toRoom || fromRoom;
+      const top0 = prev.scrollTop < 8, TL = ".t, .sc, .np, .cam, .encard, .chip";
+      const keep = roomy ? ".top" : ".top, .chips";
       const leaves = (el) => (el.matches(TL) || !el.querySelector(TL) ? [el] : [...el.children].flatMap(leaves));
       const H = window.innerHeight, seen = (el) => { const r = el.getBoundingClientRect(); return r.bottom > -40 && r.top < H + 40; };
-      const toRoom = this._page === "room", DEC = "cubic-bezier(0.16, 1, 0.3, 1)", rise = home ? 0 : toRoom ? 24 : Math.round(H * 0.48), LAG = home ? 0 : 30;
+      const DEC = "cubic-bezier(0.16, 1, 0.3, 1)", rise = home ? 0 : toRoom ? 24 : Math.round(H * 0.48), LAG = home ? 0 : roomy ? 70 : 30;
+      const OUTD = roomy ? 200 : home ? 240 : 380, IND = roomy ? 300 : 460;
       const sink = { transform: "translateY(10px) scale(0.94)", opacity: 0 }, rest = { transform: "translateY(0px) scale(1)", opacity: 1 };
       const orig = (el) => { const r = el.getBoundingClientRect(), cx = window.innerWidth / 2; el.style.transformOrigin = el.matches(".top") ? "0 50%" : `${(cx - r.left).toFixed(1)}px ${(H * 0.3 - r.top).toFixed(1)}px`; moved.push([el, "transform-origin"]); };
       next.scrollTop = 0;
       const pt = prev.querySelector(":scope > .top"), nt = next.querySelector(":scope > .top");
-      if (top0) prev.querySelectorAll(":scope > .chips").forEach((c) => { c.style.visibility = "hidden"; });
+      if (top0 && !roomy) prev.querySelectorAll(":scope > .chips").forEach((c) => { c.style.visibility = "hidden"; });
       if (!top0 && pt) pt.style.visibility = "hidden";
-      kids(prev, top0 ? ".chips" : ".top, .chips").forEach((c) => {
+      kids(prev, top0 && !roomy ? ".chips" : top0 ? ".sveil" : ".top, .chips").forEach((c) => {
         if (!seen(c)) { c.style.visibility = "hidden"; return; }
         orig(c);
-        A0(c, home ? [rest, { opacity: 0 }] : [rest, sink], { duration: home ? 240 : 380, easing: "cubic-bezier(0.3, 0, 0.6, 1)" });
+        A0(c, home && !fromRoom ? [rest, { opacity: 0 }] : home ? [{ opacity: 1 }, { opacity: 0 }] : [rest, sink], { duration: OUTD, easing: "cubic-bezier(0.3, 0, 0.6, 1)" });
       });
-      if (nt) { orig(nt); A0(nt, home ? [sink, rest] : [{ opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)" }], { duration: home ? 440 : 320, delay: home ? 40 : 60, easing: home ? DEC : "ease-out" }); }
-      kids(next, ".top, .chips").forEach((c) => {
+      if (nt) { orig(nt); A0(nt, home ? [sink, rest] : [{ opacity: 0 }, { opacity: 1 }], { duration: home ? (roomy ? 340 : 440) : 260, delay: home ? (roomy ? 90 : 40) : LAG, easing: home ? DEC : "ease-out" }); }
+      kids(next, keep).forEach((c) => {
         if (!seen(c)) return;
-        if (home) { orig(c); A0(c, [sink, rest], { duration: 460, delay: 40, easing: DEC }); return; }
-        A0(c, [{ transform: `translateY(${rise}px)` }, { transform: "translateY(0px)" }], { duration: toRoom ? 340 : 480, delay: LAG, easing: DEC });
-        leaves(c).forEach((l) => { if (seen(l)) A0(l, [{ opacity: 0 }, { opacity: 1 }], { duration: 220, delay: LAG, easing: "ease-out" }); });
+        if (home) { orig(c); A0(c, [sink, rest], { duration: roomy ? 360 : 460, delay: roomy ? 90 : 40, easing: DEC }); return; }
+        if (c.matches(".chips, .bds")) { A0(c, [{ opacity: 0 }, { opacity: 1 }], { duration: 240, delay: LAG, easing: "ease-out" }); return; }
+        A0(c, [{ transform: `translateY(${rise}px)` }, { transform: "translateY(0px)" }], { duration: toRoom ? 360 : 480, delay: LAG, easing: DEC });
+        leaves(c).forEach((l) => { if (seen(l)) A0(l, [{ opacity: 0 }, { opacity: 1 }], { duration: roomy ? 240 : 220, delay: LAG, easing: "ease-out" }); });
       });
-      end(720);
+      end(roomy ? 560 : 720);
     } else if (how === "push" || how === "pop") {
       const dir = how === "pop" ? -1 : 1, V = Math.max(next.clientWidth, window.innerWidth), o = { duration: 480, easing: "cubic-bezier(0.3, 0, 0, 1)" };
       const pt = prev.querySelector(".top");
@@ -2788,7 +2793,7 @@ class HemmaNativePanel extends HTMLElement {
       end(660, () => { bl.el.remove(); staged.forEach((c) => { c.style.transformOrigin = ""; }); lift.forEach(([c, p, z]) => { c.style.position = p; c.style.zIndex = z; }); });
     }
     if (back && this._backNew) {
-      if (this._host.classList.contains("ph")) A(back, [{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: "ease" });
+      if (this._host.classList.contains("ph")) A0(back, [{ opacity: 0 }, { opacity: 1 }], { duration: 240, delay: 60, easing: "ease-out" });
       else { A(back, [{ opacity: 0 }, { opacity: 1 }], { duration: 280, easing: "ease" }); A(back, [{ transform: "scale(0.8)" }, { transform: "none" }], { duration: 400, easing: "cubic-bezier(.34, 1.56, .64, 1)" }); }
     }
     if (!waits.length) waits.push([700, () => held.forEach((x) => { try { x.cancel(); } catch (e) {} })]);
