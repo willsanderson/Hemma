@@ -8150,6 +8150,7 @@ class HemmaNativePanel extends HTMLElement {
     box.dataset.sig = sig;
     box.innerHTML = cam ? (l.length ? `<div class="fng">${this._npHtml(l, one, true)}</div>` : "") + `<div class="fcg"><h3 class="nph lk" data-cams>${esc(T("cameras.title", "Cameras"))}<i style="--i:${CHEV}"></i></h3></div>` : this._npHtml(l, one, true);
     box.querySelectorAll("[data-npcat]").forEach((b) => { b.onclick = () => this._go("media"); });
+    box.querySelectorAll("h3.nph .npm").forEach((n) => this._pillShape(n));
     if (cam) {
       box.querySelector(".fcg").appendChild(this._camStrip(cam));
       box.querySelector("[data-cams]").onclick = () => { if (window.hemmaCameraView) window.hemmaCameraView.openAll(this._camAll(cam)); };
