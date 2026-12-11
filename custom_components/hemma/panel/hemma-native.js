@@ -2703,9 +2703,10 @@ class HemmaNativePanel extends HTMLElement {
       const f = (a, b) => (into ? [b, a] : [a, b]);
       pill.style.transformOrigin = "50% 50%";
       A0(pill, into ? f({ transform: "scale(1)" }, { transform: "scale(1.18)" }) : f({ transform: "scale(1)", visibility: v, opacity: 1 }, { transform: "scale(1.18)", visibility: v, opacity: 1 }), o);
-      if (this._host.classList.contains("glass")) ["::before", "::after"].forEach((pe) => A0(pill, f({ opacity: 1 }, { opacity: 0 }), Object.assign({ pseudoElement: pe }, o)));
-      else A0(pill, f({ opacity: 1 }, { opacity: 0 }), o);
-      [...pill.children].forEach((c) => A0(c, c.tagName === "U" ? f({ opacity: 1 }, { opacity: 0 }) : f({ opacity: 1, filter: "blur(0px)" }, { opacity: 0, filter: "blur(6px)" }), o));
+      const glass = this._host.classList.contains("glass");
+      if (glass && !into) ["::before", "::after"].forEach((pe) => A0(pill, f({ opacity: 1 }, { opacity: 0 }), Object.assign({ pseudoElement: pe }, o)));
+      else if (!glass) A0(pill, f({ opacity: 1 }, { opacity: 0 }), o);
+      [...pill.children].forEach((c) => { if (c.tagName === "U") { if (!into) A0(c, f({ opacity: 1 }, { opacity: 0 }), o); } else A0(c, f({ opacity: 1, filter: "blur(0px)" }, { opacity: 0, filter: "blur(6px)" }), o); });
     }
     if (how === "filter") {
       const home = this._page === "home", toRoom = this._page === "room", fromRoom = this._from === "room", roomy = toRoom || fromRoom;
