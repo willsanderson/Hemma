@@ -866,6 +866,7 @@ const CSS = `
   :host(.glass.ph) .bdl.bdl::after { inset: 0; filter: none; z-index: 1; background-image: linear-gradient(to bottom, var(--pw0) 0%, var(--pw1) 28%, var(--pw2) 62%, var(--pw3) 100%); background-size: 100% 100%; }
   :host(.glass.ph.night) { --pw0: rgba(0,0,0,.30); --pw1: rgba(0,0,0,.14); --pw2: color-mix(in oklab, var(--hemma-sampled-night-mid, #42444a) 30%, transparent); --pw3: color-mix(in oklab, var(--hemma-sampled-night-base, #2b2c2e) 52%, transparent); --pmb: .9; --pmf: var(--hemma-sampled-night-base, #2b2c2e); }
   :host(.glass.ph.gflat) .bdl.bdl::after { background-image: none; }
+  :host(.glass.gflat) .bdl.bdl { filter: none; }
   :host(.glass.ph.night.gdyn) { --pw0: rgba(0,0,0,.1); --pw1: rgba(0,0,0,.03); --pw2: color-mix(in oklab, var(--hemma-sampled-night-mid, #42444a) 12%, transparent); --pw3: color-mix(in oklab, var(--hemma-sampled-night-base, #2b2c2e) 26%, transparent); }
   :host(.glass.ph:not(.night)) { --pw0: rgba(18,16,14,.20); --pw1: rgba(18,16,14,.06); --pw2: color-mix(in oklab, var(--hemma-sampled-day-mid, #706a64) 20%, transparent); --pw3: color-mix(in oklab, var(--hemma-sampled-day-base, #524f4d) 42%, transparent); --pmb: .96; --pmf: var(--hemma-sampled-day-base, #524f4d); }
   :host(.glass) .chip.on b { color: #1c1c1e; }

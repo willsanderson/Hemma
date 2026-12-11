@@ -677,11 +677,11 @@ window.hemmaMenuGlass = {
 // Studio's Appearance > Style. Flat color in place of the photo and of the glass: light with dark text by day, deep slate at night.
 (function () {
   var KEY = 'hemma_hv';
-  var TINT = { gray: '97a9ae', sand: 'c8b9a2', sage: 'a3b29a', blue: '93a7c2', rose: 'c6a9ad', lavender: 'afa9c9', sea: '90b7b6', clay: 'cea796', plum: 'c0a0b4', honey: 'cab992' , sky: '5a7bb5' };
+  var TINT = { gray: '97a9ae', sand: 'c8b9a2', sage: 'a3b29a', blue: '93a7c2', rose: 'c6a9ad', lavender: 'afa9c9', sea: '90b7b6', clay: 'cea796', plum: 'c0a0b4', honey: 'cab992' , sky: '4073b5' };
   var NIGHT = '49575c';
-  var NIGHTS = { gray: '49575c', sand: '5b564e', sage: '4c5944', blue: '44556d', rose: '654d51', lavender: '56506a', sea: '395c5b', clay: '684e42', plum: '664b5c', honey: '5c543f' , sky: '5a7bb5' };
+  var NIGHTS = { gray: '49575c', sand: '5b564e', sage: '4c5944', blue: '44556d', rose: '654d51', lavender: '56506a', sea: '395c5b', clay: '684e42', plum: '664b5c', honey: '5c543f' , sky: '4073b5' };
   // Light mode with white text: each color deep enough for white text to read at about 5.6:1.
-  var DEEP = { gray: '5d6a6e', sand: '6f6656', sage: '606b59', blue: '59697c', rose: '776366', lavender: '6a657c', sea: '506d6d', clay: '7e6255', plum: '78616f', honey: '72674a' , sky: '5a7bb5' };
+  var DEEP = { gray: '5d6a6e', sand: '6f6656', sage: '606b59', blue: '59697c', rose: '776366', lavender: '6a657c', sea: '506d6d', clay: '7e6255', plum: '78616f', honey: '72674a' , sky: '4073b5' };
   var FLAT = 'html.hemma-hv{'
     + '--hemma-perf-none:none!important;--hemma-perf-scrim:transparent!important;'
     + '--hemma-pill-highlight:none!important;'
