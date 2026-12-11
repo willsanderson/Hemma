@@ -1058,6 +1058,9 @@ const CSS = `
     :host(.ph) .main { padding: calc(var(--sat, env(safe-area-inset-top, 0px)) + 55px) 16px calc(var(--sab, env(safe-area-inset-bottom, 0px)) + 40px); }
     :host(.ph) .hdr { height: calc(var(--sat, env(safe-area-inset-top, 0px)) + 52px); }
     :host(.ph) .hdr .pill.pill.gone { opacity: 0; visibility: hidden; pointer-events: none; }
+    :host(.glass) .hdr .pill.morph.morph > u { display: none !important; }
+    :host(.glass) .hdr .pill.morph.morph::before { -webkit-clip-path: none !important; clip-path: none !important; }
+    :host(.glass) .hdr .pill.morph.morph::after { content: "" !important; }
     :host(.ph) .hdr .pill { top: calc(var(--sat, env(safe-area-inset-top, 0px)) + 4px); right: 16px; height: 40px; padding: 0 8px; background: var(--hv-tab-fill, rgba(40,40,44,.78)); }
     :host(.ph) .hdr .pill button { width: 40px; height: 40px; }
     :host(.ph) .hdr .pill s { height: 18px; margin: 0 2px; background: rgba(255,255,255,0.22); }
@@ -7598,6 +7601,7 @@ class HemmaNativePanel extends HTMLElement {
   _pillShape(pill) {
     if (!pill || !pill.querySelector("u.hl")) return;
     const draw = () => {
+      if (pill.classList.contains("grown") || pill.classList.contains("held")) return;
       const w = pill.offsetWidth, h = pill.offsetHeight;
       if (!w || !h || pill._shK === w + "x" + h) return;
       pill._shK = w + "x" + h;
@@ -8648,7 +8652,7 @@ class HemmaNativePanel extends HTMLElement {
     m.style.setProperty("box-shadow", "none", "important");
     m.style.setProperty("-webkit-backdrop-filter", "none", "important");
     m.style.setProperty("backdrop-filter", "none", "important");
-    pill.classList.add("grown");
+    pill.classList.add("grown", "morph");
     const S = pill.style, kids = [...pill.children].filter((k) => !k.classList.contains("tglow") && k.tagName !== "U");
     S.boxSizing = "border-box";
     S.justifyContent = "flex-end";
@@ -8668,7 +8672,7 @@ class HemmaNativePanel extends HTMLElement {
         grow = pill.animate([now, g0], { duration: 330, easing: "cubic-bezier(.32,.72,0,1)", fill: "forwards" });
         fades.forEach((f) => f.cancel());
         fades = kids.map((k) => k.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 175, delay: 130, easing: "ease-out", fill: "backwards" }));
-        const done = () => { grow.cancel(); S.removeProperty("box-sizing"); S.removeProperty("justify-content"); fin(); };
+        const done = () => { grow.cancel(); S.removeProperty("box-sizing"); S.removeProperty("justify-content"); pill.classList.remove("morph"); fin(); };
         grow.finished.then(done, done);
       },
       into: (fin) => {
@@ -8683,7 +8687,7 @@ class HemmaNativePanel extends HTMLElement {
         m.style.removeProperty("background");
         m.animate([{ left: mr.left + "px", width: mr.width + "px", height: mr.height + "px", borderRadius: rad, backgroundColor: "rgba(0,0,0,0)" }, { backgroundColor: "rgba(0,0,0,0)", offset: 0.5 },
           { left: pr.right - d + "px", width: d + "px", height: d + "px", borderRadius: d / 2 + "px", backgroundColor: orange }], { duration: 290, easing: E, fill: "forwards" });
-        const done = () => { S.removeProperty("box-sizing"); S.removeProperty("justify-content"); fin(); };
+        const done = () => { S.removeProperty("box-sizing"); S.removeProperty("justify-content"); pill.classList.remove("morph"); fin(); };
         grow.finished.then(done, done);
       },
     };
