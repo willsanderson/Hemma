@@ -9246,14 +9246,40 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       this.shadowRoot.querySelectorAll('.pv').forEach((b) => b._load(h));
       clearInterval(this._watch);
       this._watch = setInterval(() => { this._hass = CAMS.hassNow(); }, 2000);
-      this.animate([{ opacity: 0, transform: 'translateX(40px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(0.2, 0.9, 0.25, 1)' });
+      const peer = !this._peer && window.hemmaPushPeer && window.hemmaPushPeer();
+      if (peer && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        this._peer = peer;
+        this._slide(peer.V, 0, 480);
+      } else if (!this._peer) this.animate([{ opacity: 0, transform: 'translateX(40px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(0.2, 0.9, 0.25, 1)' });
       lockScroll(true);
     }
-    close() {
+    _place(x) {
+      const P = this._peer;
+      this.style.transform = x ? `translateX(${x.toFixed(1)}px)` : '';
+      if (P) P.els.forEach((el) => { el.style.transform = `translateX(${(x - P.V).toFixed(1)}px)`; });
+    }
+    _slide(x0, x1, ms) {
+      const P = this._peer, E = 'cubic-bezier(0.3, 0, 0, 1)', o = { duration: ms, easing: E };
+      const an = [this.animate([{ transform: `translateX(${x0}px)` }, { transform: `translateX(${x1}px)` }], o)];
+      if (P) P.els.forEach((el) => an.push(el.animate([{ transform: `translateX(${x0 - P.V}px)` }, { transform: `translateX(${x1 - P.V}px)` }], o)));
+      this._place(x1);
+      return Promise.all(an.map((a) => a.finished.catch(() => {})));
+    }
+    _dragTo(x) { this.getAnimations().forEach((a) => a.cancel()); if (this._peer) this._peer.els.forEach((el) => el.getAnimations().forEach((a) => a.cancel())); this._place(Math.max(0, x)); }
+    _dragEnd(go, x) {
+      if (go) { this.close(x); return; }
+      this._slide(x, 0, Math.round(180 + 260 * (x / ((this._peer && this._peer.V) || 400))));
+    }
+    close(from) {
       if (this._tick) this._tick.stop();
       clearInterval(this._watch);
+      const gone = () => {
+        if (this._peer) { this._peer.els.forEach((el) => { el.style.transform = ''; }); this._peer = null; }
+        this.style.transform = '';
+        this.remove(); this.shadowRoot.querySelectorAll('.pv').forEach((b) => b._drop && b._drop()); if (!camHost().querySelector('hemma-camera-view')) lockScroll(false);
+      };
+      if (this._peer) { const V = this._peer.V, x = from || 0; this._slide(x, V, Math.round(180 + 300 * (1 - x / V))).then(gone); return; }
       const a = this.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(40px)' }], { duration: 240, easing: 'ease-in', fill: 'forwards' });
-      const gone = () => { this.remove(); this.shadowRoot.querySelectorAll('.pv').forEach((b) => b._drop && b._drop()); if (!camHost().querySelector('hemma-camera-view')) lockScroll(false); };
       a.finished.then(gone, gone);
     }
   }

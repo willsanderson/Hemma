@@ -1997,6 +1997,10 @@ class HemmaNativePanel extends HTMLElement {
     window.addEventListener("keydown", this._onKeyCap, true);
     window.addEventListener("keydown", this._onKey);
     window.hemmaSensorPop = (id) => this.isConnected && !this._miBusy && this._sensorPop(id);
+    window.hemmaPushPeer = () => {
+      const m = this.isConnected && this._host.classList.contains("ph") && !this._xing && this._root.querySelector(".main:not(.prev):not(.under)");
+      return m ? { els: [...m.children], V: window.innerWidth } : null;
+    };
     if (!this._swH) this._swH = (e) => this._swipeTouch(e);
     ["touchstart", "touchmove", "touchend", "touchcancel"].forEach((t) => window.addEventListener(t, this._swH, { capture: true, passive: false }));
   }
@@ -2754,9 +2758,44 @@ class HemmaNativePanel extends HTMLElement {
     return true;
   }
 
+  _camSwipe(e) {
+    const t = e.touches[0] || e.changedTouches[0];
+    if (e.type === "touchstart") {
+      this._csw = null;
+      const ha = document.querySelector("home-assistant"), host = (ha && ha.shadowRoot) || document.body;
+      const pg = host.querySelector("hemma-camera-page");
+      if (!pg || host.querySelector("hemma-camera-view") || !pg._peer || e.touches.length !== 1 || !t || t.clientX > 24) return false;
+      this._csw = { pg, x0: t.clientX, y0: t.clientY, pts: [[t.clientX, e.timeStamp]], on: false };
+      e.stopImmediatePropagation();
+      return true;
+    }
+    const w = this._csw;
+    if (!w) return false;
+    e.stopImmediatePropagation();
+    if (e.type === "touchmove") {
+      const dx = t.clientX - w.x0, dy = t.clientY - w.y0;
+      if (!w.on) {
+        if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { this._csw = null; return true; }
+        if (dx < 8 || dx < Math.abs(dy)) return true;
+        w.on = true; w.x0 = t.clientX - 1;
+      }
+      e.preventDefault();
+      w.pts.push([t.clientX, e.timeStamp]); if (w.pts.length > 6) w.pts.shift();
+      w.pg._dragTo(t.clientX - w.x0);
+      return true;
+    }
+    this._csw = null;
+    if (!w.on) return true;
+    const a = w.pts[0], b = w.pts[w.pts.length - 1], v = b[1] > a[1] ? (b[0] - a[0]) / (b[1] - a[1]) : 0, x = Math.max(0, b[0] - w.x0);
+    w.pg._dragEnd((x > window.innerWidth * 0.33 && v > -0.2) || v > 0.45, x);
+    return true;
+  }
+
   _swipeTouch(e) {
     const t = e.touches[0] || e.changedTouches[0];
+    if (this._camSwipe(e)) return;
     if (this._popSwipe(e)) return;
+    { const ha = document.querySelector("home-assistant"), host = (ha && ha.shadowRoot) || document.body; if (host.querySelector("hemma-camera-page, hemma-camera-view")) return; }
     if (window.hemmaPopup && window.hemmaPopup.surface) return;
     if (e.type === "touchstart") {
       if (this._sw && this._sw.settling) { e.stopImmediatePropagation(); return; }
