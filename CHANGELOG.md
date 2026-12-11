@@ -3,33 +3,27 @@
 ## 2.6.5
 
 ### New
-
 - **Clean one room from its room page:** if your robot vacuum supports cleaning by area (Home Assistant 2026.3+, with its segments mapped to areas in the vacuum's settings), the room page shows a Vacuum badge with the robot's state. Tapping it opens the vacuum popup with that room already picked, so Start cleans just that room.
-
 - **Home Assistant repairs on the bell:** open repairs from Settings > Repairs show as one row in the notifications (for admins), and tapping it opens the Repairs page. The Software Updates popup lists them too, under its own Repairs heading.
 - **Lock popup on iPhone:** the lock control sits 29pt lower, where Apple Home places it.
 - **Phone rooms slide like the tablet:** Home to a room pushes the room in from the right, and the back button slides it away, with the tablet Overview's timing. On a room page, a swipe from the left edge drags the room back to Home and lets go to finish or spring back; on Home the edge still opens the Home Assistant sidebar.
 - **Timers:** add a Home Assistant Timer helper from the new Timer tile in the Add sheet. The tile counts down live, and tapping its icon while it runs pauses the timer. Its popup offers HomeView's presets; a tap starts the timer at once and grows the preset into an iOS Clock style ring of 60 ticks that dim as time runs out, with the end time, pause and cancel. When a timer finishes, a chime plays, a running screensaver closes and the bell shows "Timer done".
 - **Sensor history popup:** door, window, garage, motion, presence and alarm sensors open their own popup from room badges, the bell, and Hemma's other popups: how long the current state has lasted, the last 24 hours or 7 days as a band, and every change with its duration. Colors follow the kind of sensor (orange for openings, red for alarms, teal for motion), never the badge's current state.
-
 - **Phone landscape follows Apple Home:** a small centered title sits level with the ••• pill, which no longer touches the top of the screen. Content is inset from the screen's curves like Apple's, the header veil is taller when you scroll, and the tab bar is compact with each icon beside its label. The weather is hidden in landscape.
-- **Phone navigation follows Apple Home:** tapping a category chip on Home filters the page in place, with the old page blurring away and the new one rising in, and tapping the chip again returns Home. The ••• pill only shows on Home and evaporates as you leave. Rooms use the same quick depth transition and have a round back button; categories go back with the chip or the tab bar. On other pages the small title in the top veil is centered, and in Glass the veil is tinted from your background so white tiles no longer shine through it.
-- **Phone Glass navbar and ••• pill** take their color from what's behind them like Apple Home's: the fill lifts the background instead of darkening it, the edges glow in its color, and over light tiles the navbar dims so its labels stay readable.
+- **Phone navigation follows Apple Home:** tapping a category chip on Home filters the page in place, with the old page blurring away and the new one rising in, and tapping the chip again returns Home. The ••• pill only shows on Home and evaporates as you leave. Rooms slide in (see below) and have a round glass back button; categories go back with the chip or the tab bar. On other pages the small title in the top veil is centered, and in Glass the veil fades the page into your wallpaper under a soft blur, never tinting it.
+- **Glass navbars, ••• pill and back button** take their color from what's behind them like Apple Home's, on the phone, tablet and desktop: the fill lifts the background instead of darkening it, the edges glow in its color, and over light tiles the phone navbar dims so its labels stay readable.
+- **Sky backdrop color:** the blue of Apple Home's own wallpaper, the same in light and dark mode.
 - **A HomeView icon** for tiles, drawn to match Apple Home's: pick `homeview` in the icon picker.
 - **Edit Home View and Edit Room View** now lead the press-and-hold tile menu, above a divider, and name the view you're on.
 - **Simplified Chinese** ([#112](https://github.com/willsanderson/Hemma/pull/112)): the dashboard, Studio and the integration's setup are now available in Simplified Chinese, following Home Assistant's own terms. The room badges, time-ago text, tile picker and Studio previews are translated in every language too. Thanks @fgprodigal, Hemma's first Chinese contributor.
 
 ### Fixes
-
 - **Security slots use the right words:** sensors that aren't doors or windows (smoke, leak, occupancy, vibration and others) read in Home Assistant's own words, such as "Detected", "Wet" or "Clear", instead of "Open" and "Closed". Smoke, gas, leak and similar alarms count as alerts.
-
 - **The PS5 popup** shows who is playing, the playtime and when the session started again, now that the PS5 reports as a media player with no controls.
-
 - **Now Playing tiles from players with outside artwork** (like the PS5) load with their tint and blur again. The tile now uses Home Assistant's local copy of the artwork, so it no longer appears blank and then flat.
-
 - **Dynamic Gradient in dark mode** is lighter: the palette already darkens itself at night, so dark mode no longer darkens it as much on top.
-
 - **The phone's Rooms and Devices menus** turn dark in dark mode, matching the press-and-hold tile menu, and in light mode a pale accent color on the current room's icon is deepened just enough to stay readable.
+- **Dashboard Settings are simpler:** the Dialogs section and the date settings, which only the classic dashboard read, are gone. Weather "Conditions" offers Icon and description, or Icon only.
 - **Only the fan icon spins:** air purifiers and other fan devices with their own icon no longer spin on the Home page, the classic dashboard or in Studio's preview.
 - **The Standby Digital clock** fits its digits once it's on screen, so they no longer run under the Dynamic Island in landscape.
 
