@@ -4,7 +4,7 @@
 
 ### New
 
-- **Clean one room from its room page:** if your robot vacuum supports cleaning by area (Home Assistant 2026.3+, with its segments mapped to areas in the vacuum's settings), the room page shows a Vacuum badge. Tap it to clean that room; tap again while it cleans to send the robot home.
+- **Clean one room from its room page:** if your robot vacuum supports cleaning by area (Home Assistant 2026.3+, with its segments mapped to areas in the vacuum's settings), the room page shows a Vacuum badge with the robot's state. Tapping it opens the vacuum popup with that room already picked, so Start cleans just that room.
 
 - **Home Assistant repairs on the bell:** open repairs from Settings > Repairs show as one row in the notifications (for admins), and tapping it opens the Repairs page. The Software Updates popup lists them too, under its own Repairs heading.
 - **Lock popup on iPhone:** the lock control sits 29pt lower, where Apple Home places it.

@@ -2689,8 +2689,9 @@ class HemmaNativePanel extends HTMLElement {
     const vid = Object.keys(this._vacAreas || {}).find((v) => (this._vacAreas[v] || []).includes(room.area));
     const st = vid && this._hass.states[vid];
     if (!st || st.state === "unavailable") return "";
-    const busy = ["cleaning", "returning"].includes(st.state), here = busy && (this._vacRoom || {})[vid] === room.area;
-    const sub = here ? T("vacuum.cleaning", "Cleaning") : busy ? T("vacuum.busy", "Busy") : T("vacuum.clean_room", "Clean Room");
+    const here = st.state === "cleaning";
+    let sub = st.state;
+    try { sub = this._hass.formatEntityState(st); } catch (e) {}
     return `<div class="bd" data-vac="${esc(vid)}" data-area="${esc(room.area)}" role="button" tabindex="0"><i class="mo" style="--i:${this._icon(here ? "vacuum-clean" : "vacuum")}"></i><div><b>${esc(T("vacuum.title", "Vacuum"))}</b><span>${esc(sub)}</span></div></div>`;
   }
 
@@ -7916,11 +7917,8 @@ class HemmaNativePanel extends HTMLElement {
     this._root.querySelectorAll(".main:not(.prev) .bd[data-vac]").forEach((b) => {
       const go = () => {
         if (this._edit) return;
-        const vid = b.dataset.vac, area = b.dataset.area, st = this._hass.states[vid], here = (this._vacRoom || {})[vid] === area && st && ["cleaning", "returning"].includes(st.state);
-        if (here) { this._hass.callService("vacuum", "return_to_base", { entity_id: vid }); return; }
-        (this._vacRoom = this._vacRoom || {})[vid] = area;
-        this._hass.callService("vacuum", "clean_area", { entity_id: vid, cleaning_area_id: [area] });
-        const sp = b.querySelector("span"); if (sp) sp.textContent = T("vacuum.starting", "Starting…");
+        this._tapEl = b; this._tapAt = Date.now();
+        this._openPanel(b.dataset.vac, { type: "custom:hemma-vacuum-panel", rooms: [b.dataset.area] });
       };
       b.onclick = go;
       b.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } };

@@ -3195,7 +3195,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
   const VAC_KIND = { vac: ['vacuum.vacuum', 'Vacuum'], vm: ['vacuum.vacuum_mop', 'Vacuum & Mop'], mop: ['vacuum.mop', 'Mop'] };
   class HemmaVacuumPanel extends HTMLElement {
     constructor() { super(); this.attachShadow({ mode: 'open' }); this._rooms = new Set(); this._areas = null; this._modes = null; }
-    setConfig(c) { this._config = c || {}; this._built = false; }
+    setConfig(c) { this._config = c || {}; this._built = false; if (Array.isArray(this._config.rooms)) this._rooms = new Set(this._config.rooms.filter(Boolean)); }
     getCardSize() { return 8; }
     set hass(h) { this._hass = h; if (!this._built) this._build(); else this._paint(); }
     hemmaHero() { const pw = this.shadowRoot.querySelector('.play'); return pw ? { el: pw, icon: pw.querySelector('i') } : null; }
