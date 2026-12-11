@@ -2724,17 +2724,17 @@ class HemmaNativePanel extends HTMLElement {
       kids(prev, top0 && !roomy ? ".chips" : top0 ? ".sveil" : ".top, .chips").forEach((c) => {
         if (!seen(c)) { c.style.visibility = "hidden"; return; }
         orig(c);
-        A0(c, home && !fromRoom ? [rest, { opacity: 0 }] : home ? [{ opacity: 1 }, { opacity: 0 }] : roomy ? [rest, sink] : [rest, { transform: "translateY(16px) scale(0.97)", opacity: 0 }], { duration: OUTD, easing: "cubic-bezier(0.25, 0.1, 0.25, 1)" });
+        const ao = A0(c, home && !fromRoom ? [rest, { opacity: 0 }] : home ? [{ opacity: 1 }, { opacity: 0 }] : roomy ? [rest, sink] : [rest, { transform: "translateY(16px) scale(0.97)", opacity: 0 }], { duration: OUTD, easing: "cubic-bezier(0.25, 0.1, 0.25, 1)" });
+        if (ao) { const hide = () => { c.style.visibility = "hidden"; }; ao.finished.then(hide, hide); }
       });
       if (nt) { orig(nt); A0(nt, home ? [sink, rest] : [{ opacity: 0 }, { opacity: 1 }], { duration: home ? (roomy ? 340 : 440) : 260, delay: home ? (roomy ? 90 : 40) : LAG, easing: home ? DEC : "ease-out" }); }
       let nth = 0;
       kids(next, keep).forEach((c) => {
-        if (!seen(c)) return;
         const st = !home && !roomy && !c.matches(".chips, .bds") ? Math.min(4, nth++) * 40 : 0;
         if (home) { orig(c); A0(c, [sink, rest], { duration: roomy ? 360 : 460, delay: roomy ? 90 : 40, easing: DEC }); return; }
         if (c.matches(".chips, .bds")) { A0(c, [{ opacity: 0 }, { opacity: 1 }], { duration: 240, delay: LAG, easing: "ease-out" }); return; }
         A0(c, [{ transform: `translateY(${rise}px)` }, { transform: "translateY(0px)" }], { duration: toRoom ? 360 : 560, delay: LAG + st, easing: roomy ? DEC : "cubic-bezier(0.2, 0.9, 0.3, 1)" });
-        leaves(c).forEach((l) => { if (seen(l)) A0(l, [{ opacity: 0 }, { opacity: 1 }], { duration: roomy ? 240 : 320, delay: LAG + st, easing: "ease-out" }); });
+        leaves(c).forEach((l) => { A0(l, [{ opacity: 0 }, { opacity: 1 }], { duration: roomy ? 240 : 320, delay: LAG + st, easing: "ease-out" }); });
       });
       end(roomy ? 560 : 860);
     } else if (how === "push" || how === "pop") {
@@ -2832,9 +2832,9 @@ class HemmaNativePanel extends HTMLElement {
     const settle = () => { for (let i = waits.length - 1; i >= 0; i--) if (clock >= waits[i][0]) { const w = waits.splice(i, 1)[0]; w[1](); } };
     const step = (now) => {
       const dt = last ? now - last : 0;
-      if (last) clock += Math.min(dt, 20);
+      if (last) clock += Math.min(dt, 34);
       last = now;
-      ok = dt && dt < 25 ? ok + 1 : 0;
+      ok = dt && dt < 40 ? ok + 1 : 0;
       if (ok >= 2) {
         live = true;
         held.forEach((a) => { try { if (a.playState !== "idle") { a.currentTime = clock; a.play(); } } catch (e) {} });
