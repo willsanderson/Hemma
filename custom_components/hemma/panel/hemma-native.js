@@ -2657,7 +2657,7 @@ class HemmaNativePanel extends HTMLElement {
   _glassFx(el, into, ms, delay) {
     const v = "visible", f = (a, b) => (into ? [b, a] : [a, b]), o = { duration: ms, delay: delay || 0, easing: into ? "cubic-bezier(0.25, 0.1, 0.25, 1)" : "cubic-bezier(0.3, 0, 0.8, 0.6)", fill: into ? "backwards" : "forwards" }, out = [];
     el.style.transformOrigin = "50% 50%";
-    out.push(el.animate(f({ transform: "scale(1)", visibility: v }, { transform: `scale(${into ? 1.12 : 1.2})`, visibility: v }), o));
+    out.push(el.animate(f({ transform: "scale(1)", visibility: v }, { transform: `scale(${into ? 1.12 : 1.32})`, visibility: v }), o));
     ["::before", "::after"].forEach((pe) => { try { out.push(el.animate(f({ opacity: 1 }, { opacity: 0 }), Object.assign({ pseudoElement: pe }, o))); } catch (e) {} });
     [...el.children].forEach((c) => out.push(c.animate(c.tagName === "U" ? f({ opacity: 1 }, { opacity: 0 }) : f({ opacity: 1, filter: "blur(0px)" }, { opacity: 0, filter: "blur(5px)" }), o)));
     return out;
@@ -2827,7 +2827,8 @@ class HemmaNativePanel extends HTMLElement {
     if (!waits.length) waits.push([700, () => held.forEach((x) => { try { x.cancel(); } catch (e) {} })]);
     this._xing = true;
     if (how === "filter") this._host.classList.add("xing");
-    const fin = () => { this._host.classList.remove("xing"); this._xing = false; const q = this._xingQ || []; this._xingQ = []; q.forEach((f) => requestAnimationFrame(f)); };
+    const fin = () => { this._host.classList.remove("xing"); this._xing = false; if (this._renderLater) { this._renderLater = false; requestAnimationFrame(() => { if (!this._xing) { const m = this._root.querySelector(".main:not(.prev):not(.under)"), y = m ? m.scrollTop : 0; this._render(); const m2 = this._root.querySelector(".main:not(.prev):not(.under)"); if (m2) m2.scrollTop = y; } }); } const q = this._xingQ || []; this._xingQ = []; q.forEach((f) => requestAnimationFrame(f)); };
+    clearTimeout(this._xingT); this._xingT = setTimeout(() => { if (this._xing) fin(); }, 1600);
     waits.push([Math.max(...waits.map((w) => w[0])) + 20, fin]);
     let clock = 0, last = 0, ok = 0, live = false;
     const settle = () => { for (let i = waits.length - 1; i >= 0; i--) if (clock >= waits[i][0]) { const w = waits.splice(i, 1)[0]; w[1](); } };
@@ -7502,6 +7503,7 @@ class HemmaNativePanel extends HTMLElement {
   }
 
   _render(how) {
+    if (!how && this._xing) { this._renderLater = true; return; }
     if (!this._unboot && this._host.classList.contains("nboot")) { this._unboot = true; this._npReady(1200).then(() => requestAnimationFrame(() => { this._host.classList.remove("nboot"); this._root.querySelectorAll(".snapv").forEach((v) => v.remove()); })); }
 
     this._host.classList.toggle("mini", document.documentElement.classList.contains("hemma-hv") && !this._isGlass());
@@ -7564,7 +7566,7 @@ class HemmaNativePanel extends HTMLElement {
     const pl0 = hdr.querySelector(".pill");
     this._pillFrom = pl0 ? +pl0.classList.contains("gone") : -1;
     const oldBack = ph && page !== "room" && hdr.querySelector(".back:not(.bghost)");
-    if (oldBack && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) { oldBack.classList.add("bghost"); oldBack.onclick = null; oldBack.style.pointerEvents = "none"; const an = this._glassFx(oldBack, false, 120); Promise.all(an.map((x) => x.finished)).then(() => oldBack.remove(), () => oldBack.remove()); }
+    if (oldBack && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) { oldBack.classList.add("bghost"); oldBack.onclick = null; oldBack.style.pointerEvents = "none"; const an = this._glassFx(oldBack, false, 145); Promise.all(an.map((x) => x.finished)).then(() => oldBack.remove(), () => oldBack.remove()); }
     hdr.querySelectorAll(".bghost").forEach((n) => { if (n !== oldBack && !n.getAnimations().length) n.remove(); });
     hdr.querySelectorAll(".back:not(.bghost), .pill, .wx, .ok, .edplus, .fclk").forEach((n) => n.remove());
     hdr.insertAdjacentHTML("beforeend", (fd ? `<div class="fclk">${this._clkHtml()}</div>` : "") + (page === "home" || F || FC || (ph && page !== "room") ? "" : `<button type="button" class="back" aria-label="${esc(T("nav.home", "Home"))}">${NAVU}<svg viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.4 1.6 1.8 10l8.6 8.4"/></svg></button>`)
