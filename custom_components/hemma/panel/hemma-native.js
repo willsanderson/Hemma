@@ -410,17 +410,6 @@ const CSS = `
   :host(.acc) .side button i { color: var(--acc); }
   :host(.glass) .mnav button.on { background: rgba(0,0,0,.26); }
   :host(:not(.glass)) .mnav button.on { background: rgba(0,0,0,.22); }
-  :host(.ph.tbar) .mnav { touch-action: none; -webkit-user-select: none; user-select: none; }
-  :host(.ph.tbar) .mnav > button:active { opacity: 1; }
-  .mnav > .nlens { position: absolute; left: 0; top: var(--lt, 4px); width: var(--lw, 90px); height: var(--lh, 54px); z-index: 2; pointer-events: none; border-radius: 999px; opacity: 0; transform: translateX(var(--lx, 0px)); transition: opacity .2s ease, transform .42s cubic-bezier(.3, 1.35, .55, 1); }
-  .mnav.drag > .nlens { opacity: 1; transform: translateX(var(--lx, 0px)) scale(1.15); transition: opacity .12s ease, transform .16s cubic-bezier(.2, .8, .2, 1); }
-  .mnav.drag.flow > .nlens { transition: opacity .12s ease, transform .38s cubic-bezier(.3, 1.25, .5, 1); }
-  :host(:not(.glass)) .mnav > .nlens { background: rgba(255,255,255,.18); }
-  .mnav > .nlens { isolation: isolate; }
-  .mnav > .nlens::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
-  :host(.ph.tbar) .mnav.mnav.drag > button.on.on.on { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .mnav.drag > button { color: #fff; }
-  .mnav.drag > button.hov { color: var(--acc, var(--hemma-color-orange, #FF9230)); }
   :host(.ph) .mnav button.on { color: oklch(from var(--acc0, var(--hemma-color-orange, #FF9230)) .845 min(c, .19) calc(h + 14)); }
   :host(.ph.gbd) .mnav button.on, :host(.ph.mini:not(.mph)) .mnav button.on { color: oklch(from var(--acc, var(--acc0, var(--hemma-color-orange, #FF9230))) .845 min(c, .19) calc(h + 14)); }
   .mnav button:focus-visible { box-shadow: 0 0 0 2px rgba(255,255,255,.55); }
@@ -1172,15 +1161,6 @@ const CSS = `
   .nav > button { position: relative; z-index: 1; }
   .nav.lensing > button, .nav.nbq > button { transition: color .22s ease !important; }
   :host(.glass) .nav.lensing:not(.nbland) > button.on:not(.tg) { color: inherit; }
-  .nlens { position: absolute; z-index: 3; pointer-events: none; border-radius: 9999px; overflow: hidden; box-shadow: 0 8px 22px -8px rgba(0,0,0,.3); }
-  .nlens.drag { transition: left .14s cubic-bezier(.32,.72,0,1), width .14s cubic-bezier(.32,.72,0,1); }
-  .nlens.drag .lm { transition: left .14s cubic-bezier(.32,.72,0,1), transform-origin .14s cubic-bezier(.32,.72,0,1); }
-  .nlens .lb { position: absolute; inset: 0; z-index: 0; border-radius: inherit; background: rgba(255,255,255,.12); -webkit-backdrop-filter: blur(5px) saturate(1.4) brightness(1.08); backdrop-filter: blur(5px) saturate(1.4) brightness(1.08); }
-  .hdr .nlens .nav.lm.lm { position: absolute; z-index: 1; left: 0; top: 0; display: flex; align-items: center; box-sizing: border-box; max-width: none; overflow: visible; transform: none; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; opacity: 1; pointer-events: none; isolation: auto; transition: none; }
-  .hdr .nlens .nav.lm::before, .hdr .nlens .nav.lm::after { display: none; }
-  .hdr .nlens .nav.lm button { background: none !important; flex: none; }
-  .nlens .lr { position: absolute; inset: 0; z-index: 2; box-shadow: inset 0 0 7px rgba(0,0,0,.12); border-radius: inherit; padding: 1.2px; background: linear-gradient(rgba(255,255,255,.95), rgba(255,255,255,.22) 28%, transparent 42%, transparent 60%, rgba(255,255,255,.16) 74%, rgba(255,255,255,.6)); -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
-  :host(.lt) .nlens .lb, :host(.glass.gd) .nlens .lb { background: rgba(255,255,255,.4); }
   .nav .tg, .side .tg { display: grid; place-items: center; padding: 0 12px; opacity: .9; }
   .tg svg { display: block; width: 16.7px; height: 13.2px; }
   .side .tg { all: unset; position: fixed; z-index: 31; left: 16px; top: 40.5px; height: 36px; padding: 0 12px; display: none; place-items: center; cursor: pointer; }
@@ -1536,12 +1516,43 @@ const CSS = `
   :host(.glass:not(.ph):not(.gd)) .hdr .nav.nav.nav > u.hl { -webkit-backdrop-filter: brightness(1.5); backdrop-filter: brightness(1.5); -webkit-mask: var(--pm) 0 0 / 100% 100% no-repeat; mask: var(--pm) 0 0 / 100% 100% no-repeat; }
   :host(.glass:not(.ph):not(.gd)) .hdr .nav.nav.nav > u.k0 { background: rgba(0,0,0,0.37); -webkit-clip-path: var(--pk0); clip-path: var(--pk0); -webkit-mask: linear-gradient(transparent 0, rgba(0,0,0,.12) 1.6%, rgba(0,0,0,.32) 6.6%, rgba(0,0,0,.65) 14.6%, rgba(0,0,0,.9) 25%, #000 35%, #000 65%, rgba(0,0,0,.9) 75%, rgba(0,0,0,.65) 85.4%, rgba(0,0,0,.32) 93.4%, rgba(0,0,0,.12) 98.4%, transparent 100%); mask: linear-gradient(transparent 0, rgba(0,0,0,.12) 1.6%, rgba(0,0,0,.32) 6.6%, rgba(0,0,0,.65) 14.6%, rgba(0,0,0,.9) 25%, #000 35%, #000 65%, rgba(0,0,0,.9) 75%, rgba(0,0,0,.65) 85.4%, rgba(0,0,0,.32) 93.4%, rgba(0,0,0,.12) 98.4%, transparent 100%); }
   :host(.glass:not(.ph):not(.gd)) .hdr .nav.nav.nav > u.k1 { background: rgba(0,0,0,0.62); -webkit-clip-path: var(--pk1); clip-path: var(--pk1); -webkit-mask: linear-gradient(transparent 0, rgba(0,0,0,.12) 1.6%, rgba(0,0,0,.32) 6.6%, rgba(0,0,0,.65) 14.6%, rgba(0,0,0,.9) 25%, #000 35%, #000 65%, rgba(0,0,0,.9) 75%, rgba(0,0,0,.65) 85.4%, rgba(0,0,0,.32) 93.4%, rgba(0,0,0,.12) 98.4%, transparent 100%); mask: linear-gradient(transparent 0, rgba(0,0,0,.12) 1.6%, rgba(0,0,0,.32) 6.6%, rgba(0,0,0,.65) 14.6%, rgba(0,0,0,.9) 25%, #000 35%, #000 65%, rgba(0,0,0,.9) 75%, rgba(0,0,0,.65) 85.4%, rgba(0,0,0,.32) 93.4%, rgba(0,0,0,.12) 98.4%, transparent 100%); }
-  :host(.glass.ph.tbar) .mnav > .nlens.nlens::before { background: none; -webkit-backdrop-filter: saturate(1.12) brightness(1.05); backdrop-filter: saturate(1.12) brightness(1.05); box-shadow: none; -webkit-mask: none; mask: none; padding: 0; inset: 0; -webkit-clip-path: var(--po); clip-path: var(--po); }
-  :host(.glass.ph.tbar) .mnav > .nlens.nlens::after { content: none; }
-  :host(.glass.ph.tbar) .mnav > .nlens.nlens.shp > u { display: block; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
-  :host(.glass.ph.tbar) .mnav > .nlens.nlens > u.hl { -webkit-backdrop-filter: brightness(1.5); backdrop-filter: brightness(1.5); -webkit-mask: var(--pm) 0 0 / 100% 100% no-repeat; mask: var(--pm) 0 0 / 100% 100% no-repeat; }
-  :host(.glass.ph.tbar) .mnav > .nlens.nlens > u.k0 { background: rgba(0,0,0,0.37); -webkit-clip-path: var(--pk0); clip-path: var(--pk0); -webkit-mask: linear-gradient(transparent 0, rgba(0,0,0,.12) 1.6%, rgba(0,0,0,.32) 6.6%, rgba(0,0,0,.65) 14.6%, rgba(0,0,0,.9) 25%, #000 35%, #000 65%, rgba(0,0,0,.9) 75%, rgba(0,0,0,.65) 85.4%, rgba(0,0,0,.32) 93.4%, rgba(0,0,0,.12) 98.4%, transparent 100%); mask: linear-gradient(transparent 0, rgba(0,0,0,.12) 1.6%, rgba(0,0,0,.32) 6.6%, rgba(0,0,0,.65) 14.6%, rgba(0,0,0,.9) 25%, #000 35%, #000 65%, rgba(0,0,0,.9) 75%, rgba(0,0,0,.65) 85.4%, rgba(0,0,0,.32) 93.4%, rgba(0,0,0,.12) 98.4%, transparent 100%); }
-  :host(.glass.ph.tbar) .mnav > .nlens.nlens > u.k1 { background: rgba(0,0,0,0.62); -webkit-clip-path: var(--pk1); clip-path: var(--pk1); -webkit-mask: linear-gradient(transparent 0, rgba(0,0,0,.12) 1.6%, rgba(0,0,0,.32) 6.6%, rgba(0,0,0,.65) 14.6%, rgba(0,0,0,.9) 25%, #000 35%, #000 65%, rgba(0,0,0,.9) 75%, rgba(0,0,0,.65) 85.4%, rgba(0,0,0,.32) 93.4%, rgba(0,0,0,.12) 98.4%, transparent 100%); mask: linear-gradient(transparent 0, rgba(0,0,0,.12) 1.6%, rgba(0,0,0,.32) 6.6%, rgba(0,0,0,.65) 14.6%, rgba(0,0,0,.9) 25%, #000 35%, #000 65%, rgba(0,0,0,.9) 75%, rgba(0,0,0,.65) 85.4%, rgba(0,0,0,.32) 93.4%, rgba(0,0,0,.12) 98.4%, transparent 100%); }
+  :host(.glass:not(.ph):not(.gd)) .hdr .nav.nav.nav button.on.on:not(.tg) { background: none; -webkit-backdrop-filter: blur(14px) saturate(1.5) brightness(.75); backdrop-filter: blur(14px) saturate(1.5) brightness(.75); }
+  :host(.glass.ph:not(.gd)) .hdr .pill::before { background: none; -webkit-backdrop-filter: blur(14px) saturate(1) brightness(1.12); backdrop-filter: blur(14px) saturate(1) brightness(1.12); box-shadow: none; -webkit-clip-path: var(--po); clip-path: var(--po); }
+  :host(.glass.ph:not(.gd)) .hdr .pill::after { content: none; }
+  :host(.glass.ph:not(.gd)) .hdr .pill.shp > u { display: block; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+  :host(.glass.ph:not(.gd)) .hdr .pill > u.hl { -webkit-backdrop-filter: brightness(1.5); backdrop-filter: brightness(1.5); -webkit-mask: var(--pm) 0 0 / 100% 100% no-repeat; mask: var(--pm) 0 0 / 100% 100% no-repeat; }
+  :host(.glass.ph:not(.gd)) .hdr .pill > u.k0 { background: rgba(0,0,0,0.37); -webkit-clip-path: var(--pk0); clip-path: var(--pk0); -webkit-mask: linear-gradient(transparent 0, rgba(0,0,0,.12) 1.6%, rgba(0,0,0,.32) 6.6%, rgba(0,0,0,.65) 14.6%, rgba(0,0,0,.9) 25%, #000 35%, #000 65%, rgba(0,0,0,.9) 75%, rgba(0,0,0,.65) 85.4%, rgba(0,0,0,.32) 93.4%, rgba(0,0,0,.12) 98.4%, transparent 100%); mask: linear-gradient(transparent 0, rgba(0,0,0,.12) 1.6%, rgba(0,0,0,.32) 6.6%, rgba(0,0,0,.65) 14.6%, rgba(0,0,0,.9) 25%, #000 35%, #000 65%, rgba(0,0,0,.9) 75%, rgba(0,0,0,.65) 85.4%, rgba(0,0,0,.32) 93.4%, rgba(0,0,0,.12) 98.4%, transparent 100%); }
+  :host(.glass.ph:not(.gd)) .hdr .pill > u.k1 { background: rgba(0,0,0,0.62); -webkit-clip-path: var(--pk1); clip-path: var(--pk1); -webkit-mask: linear-gradient(transparent 0, rgba(0,0,0,.12) 1.6%, rgba(0,0,0,.32) 6.6%, rgba(0,0,0,.65) 14.6%, rgba(0,0,0,.9) 25%, #000 35%, #000 65%, rgba(0,0,0,.9) 75%, rgba(0,0,0,.65) 85.4%, rgba(0,0,0,.32) 93.4%, rgba(0,0,0,.12) 98.4%, transparent 100%); mask: linear-gradient(transparent 0, rgba(0,0,0,.12) 1.6%, rgba(0,0,0,.32) 6.6%, rgba(0,0,0,.65) 14.6%, rgba(0,0,0,.9) 25%, #000 35%, #000 65%, rgba(0,0,0,.9) 75%, rgba(0,0,0,.65) 85.4%, rgba(0,0,0,.32) 93.4%, rgba(0,0,0,.12) 98.4%, transparent 100%); }
+  :host(.ph) .hdr .pill.pill { height: 44px; top: calc(var(--sat, env(safe-area-inset-top, 0px)) + 2px); }
+  :host(.ph) .hdr .pill.pill button { width: 44px; height: 44px; }
+  :host(.ph) .hdr .pill.pill .bc { left: 23px; top: 10px; }
+  :host(.glass.ph.tbar:not(.gd)) .mnav::before { background: none; -webkit-backdrop-filter: blur(14px) saturate(1.65) contrast(.66) brightness(1.09); backdrop-filter: blur(14px) saturate(1.65) contrast(.66) brightness(1.09); box-shadow: none; -webkit-clip-path: var(--po); clip-path: var(--po); }
+  :host(.glass.ph.tbar:not(.gd)) .mnav::after { content: none; }
+  :host(.glass.ph.tbar:not(.gd)) .mnav.shp > u { display: block; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+  :host(.glass.ph.tbar:not(.gd)) .mnav > u.hl { -webkit-backdrop-filter: brightness(1.5); backdrop-filter: brightness(1.5); -webkit-mask: var(--pm) 0 0 / 100% 100% no-repeat; mask: var(--pm) 0 0 / 100% 100% no-repeat; }
+  :host(.glass.ph.tbar:not(.gd)) .mnav > u.k0 { background: rgba(0,0,0,0.37); -webkit-clip-path: var(--pk0); clip-path: var(--pk0); -webkit-mask: linear-gradient(transparent 0, rgba(0,0,0,.12) 1.6%, rgba(0,0,0,.32) 6.6%, rgba(0,0,0,.65) 14.6%, rgba(0,0,0,.9) 25%, #000 35%, #000 65%, rgba(0,0,0,.9) 75%, rgba(0,0,0,.65) 85.4%, rgba(0,0,0,.32) 93.4%, rgba(0,0,0,.12) 98.4%, transparent 100%); mask: linear-gradient(transparent 0, rgba(0,0,0,.12) 1.6%, rgba(0,0,0,.32) 6.6%, rgba(0,0,0,.65) 14.6%, rgba(0,0,0,.9) 25%, #000 35%, #000 65%, rgba(0,0,0,.9) 75%, rgba(0,0,0,.65) 85.4%, rgba(0,0,0,.32) 93.4%, rgba(0,0,0,.12) 98.4%, transparent 100%); }
+  :host(.glass.ph.tbar:not(.gd)) .mnav > u.k1 { background: rgba(0,0,0,0.62); -webkit-clip-path: var(--pk1); clip-path: var(--pk1); -webkit-mask: linear-gradient(transparent 0, rgba(0,0,0,.12) 1.6%, rgba(0,0,0,.32) 6.6%, rgba(0,0,0,.65) 14.6%, rgba(0,0,0,.9) 25%, #000 35%, #000 65%, rgba(0,0,0,.9) 75%, rgba(0,0,0,.65) 85.4%, rgba(0,0,0,.32) 93.4%, rgba(0,0,0,.12) 98.4%, transparent 100%); mask: linear-gradient(transparent 0, rgba(0,0,0,.12) 1.6%, rgba(0,0,0,.32) 6.6%, rgba(0,0,0,.65) 14.6%, rgba(0,0,0,.9) 25%, #000 35%, #000 65%, rgba(0,0,0,.9) 75%, rgba(0,0,0,.65) 85.4%, rgba(0,0,0,.32) 93.4%, rgba(0,0,0,.12) 98.4%, transparent 100%); }
+  :host(.glass.ph.tbar:not(.gd)) .mnav button.on.on { background: none; -webkit-backdrop-filter: blur(14px) saturate(1.5) brightness(.75); backdrop-filter: blur(14px) saturate(1.5) brightness(.75); }
+  :host(.ph.tbar:not(.phl)) .mnav.mnav { left: 55px; right: 55px; }
+  :host(.glass:not(.gd)) h3.nph .npm.npm { position: relative; height: 28px; min-width: 38px; padding: 0 10.5px 0 11.5px; margin: -3px 0 -3px 4px; }
+  :host(.glass:not(.gd)) h3.nph .npm.npm::before { background: none; -webkit-backdrop-filter: blur(14px) saturate(1) brightness(1.12); backdrop-filter: blur(14px) saturate(1) brightness(1.12); box-shadow: none; -webkit-clip-path: var(--po); clip-path: var(--po); }
+  :host(.glass:not(.gd)) h3.nph .npm.npm::after { content: none; }
+  :host(.glass:not(.gd)) h3.nph .npm.npm.shp > u { display: block; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+  :host(.glass:not(.gd)) h3.nph .npm.npm > u.hl { -webkit-backdrop-filter: brightness(1.5); backdrop-filter: brightness(1.5); -webkit-mask: var(--pm) 0 0 / 100% 100% no-repeat; mask: var(--pm) 0 0 / 100% 100% no-repeat; }
+  :host(.glass:not(.gd)) h3.nph .npm.npm > u.k0 { background: rgba(0,0,0,0.37); -webkit-clip-path: var(--pk0); clip-path: var(--pk0); -webkit-mask: linear-gradient(transparent 0, rgba(0,0,0,.12) 1.6%, rgba(0,0,0,.32) 6.6%, rgba(0,0,0,.65) 14.6%, rgba(0,0,0,.9) 25%, #000 35%, #000 65%, rgba(0,0,0,.9) 75%, rgba(0,0,0,.65) 85.4%, rgba(0,0,0,.32) 93.4%, rgba(0,0,0,.12) 98.4%, transparent 100%); mask: linear-gradient(transparent 0, rgba(0,0,0,.12) 1.6%, rgba(0,0,0,.32) 6.6%, rgba(0,0,0,.65) 14.6%, rgba(0,0,0,.9) 25%, #000 35%, #000 65%, rgba(0,0,0,.9) 75%, rgba(0,0,0,.65) 85.4%, rgba(0,0,0,.32) 93.4%, rgba(0,0,0,.12) 98.4%, transparent 100%); }
+  :host(.glass:not(.gd)) h3.nph .npm.npm > u.k1 { background: rgba(0,0,0,0.62); -webkit-clip-path: var(--pk1); clip-path: var(--pk1); -webkit-mask: linear-gradient(transparent 0, rgba(0,0,0,.12) 1.6%, rgba(0,0,0,.32) 6.6%, rgba(0,0,0,.65) 14.6%, rgba(0,0,0,.9) 25%, #000 35%, #000 65%, rgba(0,0,0,.9) 75%, rgba(0,0,0,.65) 85.4%, rgba(0,0,0,.32) 93.4%, rgba(0,0,0,.12) 98.4%, transparent 100%); mask: linear-gradient(transparent 0, rgba(0,0,0,.12) 1.6%, rgba(0,0,0,.32) 6.6%, rgba(0,0,0,.65) 14.6%, rgba(0,0,0,.9) 25%, #000 35%, #000 65%, rgba(0,0,0,.9) 75%, rgba(0,0,0,.65) 85.4%, rgba(0,0,0,.32) 93.4%, rgba(0,0,0,.12) 98.4%, transparent 100%); }
+  :host(.glass:not(.ph):not(.gd)) .hdr .pill.pill.pill::before { background: none; -webkit-backdrop-filter: blur(14px) saturate(1) brightness(1.12); backdrop-filter: blur(14px) saturate(1) brightness(1.12); box-shadow: none; -webkit-mask: none; mask: none; padding: 0; inset: 0; -webkit-clip-path: var(--po); clip-path: var(--po); }
+  :host(.glass:not(.ph):not(.gd)) .hdr .pill.pill.pill::after { content: none; }
+  :host(.glass:not(.ph):not(.gd)) .hdr .pill.pill.pill.shp > u { display: block; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+  :host(.glass:not(.ph):not(.gd)) .hdr .pill.pill.pill > u.hl { -webkit-backdrop-filter: brightness(1.5); backdrop-filter: brightness(1.5); -webkit-mask: var(--pm) 0 0 / 100% 100% no-repeat; mask: var(--pm) 0 0 / 100% 100% no-repeat; }
+  :host(.glass:not(.ph):not(.gd)) .hdr .pill.pill.pill > u.k0 { background: rgba(0,0,0,0.37); -webkit-clip-path: var(--pk0); clip-path: var(--pk0); -webkit-mask: linear-gradient(transparent 0, rgba(0,0,0,.12) 1.6%, rgba(0,0,0,.32) 6.6%, rgba(0,0,0,.65) 14.6%, rgba(0,0,0,.9) 25%, #000 35%, #000 65%, rgba(0,0,0,.9) 75%, rgba(0,0,0,.65) 85.4%, rgba(0,0,0,.32) 93.4%, rgba(0,0,0,.12) 98.4%, transparent 100%); mask: linear-gradient(transparent 0, rgba(0,0,0,.12) 1.6%, rgba(0,0,0,.32) 6.6%, rgba(0,0,0,.65) 14.6%, rgba(0,0,0,.9) 25%, #000 35%, #000 65%, rgba(0,0,0,.9) 75%, rgba(0,0,0,.65) 85.4%, rgba(0,0,0,.32) 93.4%, rgba(0,0,0,.12) 98.4%, transparent 100%); }
+  :host(.glass:not(.ph):not(.gd)) .hdr .pill.pill.pill > u.k1 { background: rgba(0,0,0,0.62); -webkit-clip-path: var(--pk1); clip-path: var(--pk1); -webkit-mask: linear-gradient(transparent 0, rgba(0,0,0,.12) 1.6%, rgba(0,0,0,.32) 6.6%, rgba(0,0,0,.65) 14.6%, rgba(0,0,0,.9) 25%, #000 35%, #000 65%, rgba(0,0,0,.9) 75%, rgba(0,0,0,.65) 85.4%, rgba(0,0,0,.32) 93.4%, rgba(0,0,0,.12) 98.4%, transparent 100%); mask: linear-gradient(transparent 0, rgba(0,0,0,.12) 1.6%, rgba(0,0,0,.32) 6.6%, rgba(0,0,0,.65) 14.6%, rgba(0,0,0,.9) 25%, #000 35%, #000 65%, rgba(0,0,0,.9) 75%, rgba(0,0,0,.65) 85.4%, rgba(0,0,0,.32) 93.4%, rgba(0,0,0,.12) 98.4%, transparent 100%); }
+  :host(.glass:not(.ph):not(.gd)) .hdr .nav.nav.nav::before { background: none; -webkit-backdrop-filter: blur(14px) saturate(1) brightness(1.12); backdrop-filter: blur(14px) saturate(1) brightness(1.12); box-shadow: none; -webkit-mask: none; mask: none; padding: 0; inset: 0; -webkit-clip-path: var(--po); clip-path: var(--po); }
+  :host(.glass:not(.ph):not(.gd)) .hdr .nav.nav.nav::after { content: none; }
+  :host(.glass:not(.ph):not(.gd)) .hdr .nav.nav.nav.shp > u { display: block; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+  :host(.glass:not(.ph):not(.gd)) .hdr .nav.nav.nav > u.hl { -webkit-backdrop-filter: brightness(1.5); backdrop-filter: brightness(1.5); -webkit-mask: var(--pm) 0 0 / 100% 100% no-repeat; mask: var(--pm) 0 0 / 100% 100% no-repeat; }
+  :host(.glass:not(.ph):not(.gd)) .hdr .nav.nav.nav > u.k0 { background: rgba(0,0,0,0.37); -webkit-clip-path: var(--pk0); clip-path: var(--pk0); -webkit-mask: linear-gradient(transparent 0, rgba(0,0,0,.12) 1.6%, rgba(0,0,0,.32) 6.6%, rgba(0,0,0,.65) 14.6%, rgba(0,0,0,.9) 25%, #000 35%, #000 65%, rgba(0,0,0,.9) 75%, rgba(0,0,0,.65) 85.4%, rgba(0,0,0,.32) 93.4%, rgba(0,0,0,.12) 98.4%, transparent 100%); mask: linear-gradient(transparent 0, rgba(0,0,0,.12) 1.6%, rgba(0,0,0,.32) 6.6%, rgba(0,0,0,.65) 14.6%, rgba(0,0,0,.9) 25%, #000 35%, #000 65%, rgba(0,0,0,.9) 75%, rgba(0,0,0,.65) 85.4%, rgba(0,0,0,.32) 93.4%, rgba(0,0,0,.12) 98.4%, transparent 100%); }
+  :host(.glass:not(.ph):not(.gd)) .hdr .nav.nav.nav > u.k1 { background: rgba(0,0,0,0.62); -webkit-clip-path: var(--pk1); clip-path: var(--pk1); -webkit-mask: linear-gradient(transparent 0, rgba(0,0,0,.12) 1.6%, rgba(0,0,0,.32) 6.6%, rgba(0,0,0,.65) 14.6%, rgba(0,0,0,.9) 25%, #000 35%, #000 65%, rgba(0,0,0,.9) 75%, rgba(0,0,0,.65) 85.4%, rgba(0,0,0,.32) 93.4%, rgba(0,0,0,.12) 98.4%, transparent 100%); mask: linear-gradient(transparent 0, rgba(0,0,0,.12) 1.6%, rgba(0,0,0,.32) 6.6%, rgba(0,0,0,.65) 14.6%, rgba(0,0,0,.9) 25%, #000 35%, #000 65%, rgba(0,0,0,.9) 75%, rgba(0,0,0,.65) 85.4%, rgba(0,0,0,.32) 93.4%, rgba(0,0,0,.12) 98.4%, transparent 100%); }
   :host(.glass:not(.ph):not(.gd)) .hdr .nav.nav.nav button.on.on:not(.tg) { background: none; -webkit-backdrop-filter: blur(14px) saturate(1.5) brightness(.75); backdrop-filter: blur(14px) saturate(1.5) brightness(.75); }
   :host(.glass) h3.nph .npm::before, :host(.glass.ph) h3.nph .npm::before { background: rgba(255,255,255,.22); }
   :host(.glass.fd) .nav::after, :host(.glass) .hdr .pill::after, :host(.glass) .mnav::after, :host(.glass.fd:not(.tab):not(.ph)) .page .side button.tg::after, :host(.glass.tab) .page.sideon .side button.tg::after, :host(.glass) .hdr .back.back::after, :host(.glass) h3.nph .npm::after { content: ""; position: absolute; inset: 0; z-index: -1; box-sizing: border-box; border-radius: inherit; padding: 1px; pointer-events: none; -webkit-backdrop-filter: brightness(calc(1.38 + var(--nbk, 0) * .002)); backdrop-filter: brightness(calc(1.38 + var(--nbk, 0) * .002)); mask: linear-gradient(#000 0, rgba(0,0,0,.45) 13%, transparent 31%, transparent 69%, rgba(0,0,0,.45) 87%, #000 100%) intersect, linear-gradient(#000 0 0) subtract, linear-gradient(#000 0 0) content-box intersect; }
@@ -7169,50 +7180,6 @@ class HemmaNativePanel extends HTMLElement {
       nav.setAttribute("aria-label", T("nav.navigation", "Navigation"));
       nav.innerHTML = b("home", T("nav.home", "Home"), this._icon("home")) + b("rooms", T("nav.rooms", "Rooms"), this._icon("door-closed")) + b("devices", T("native.devices", "Devices"), grid);
       nav.querySelector('[data-k="home"]').onclick = () => { const m = this._root.querySelector(".main:not(.under)"); if (this._page === "home" && m && m.scrollTop > 0) m.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); else this._go("home"); };
-      nav.insertAdjacentHTML("beforeend", `<div class="nlens" aria-hidden="true">${NAVU}</div>`);
-      const lens = nav.querySelector(".nlens"), tabs = () => [...nav.children].filter((c) => c.tagName === "BUTTON");
-      let D = null;
-      const near = (cx) => tabs().reduce((a, t) => { const d = Math.abs(t.offsetLeft + t.offsetWidth / 2 - cx); return !a || d < a.d ? { t, d } : a; }, null).t;
-      const hov = (t) => tabs().forEach((x) => x.classList.toggle("hov", x === t));
-      const end = (pick) => {
-        if (!D) return;
-        const d = D;
-        D = null;
-        const t = near(d.lx + d.w / 2);
-        lens.style.setProperty("--lx", t.offsetLeft + "px");
-        nav.classList.remove("drag", "flow");
-        hov(null);
-        if (!pick) { this._tabBar(this._page); return; }
-        tabs().forEach((x) => x.classList.toggle("on", x === t));
-        t.click();
-        nav._eat = true;
-        setTimeout(() => { nav._eat = false; }, 400);
-      };
-      nav.addEventListener("click", (e) => { if (nav._eat && e.isTrusted) { nav._eat = false; e.stopPropagation(); e.preventDefault(); } }, true);
-      nav.addEventListener("pointerdown", (e) => {
-        const b = e.target.closest("button");
-        if (!b || b.parentElement !== nav || e.button > 0) return;
-        const on = nav.querySelector(":scope > button.on") || b;
-        D = { id: e.pointerId, off: e.clientX - b.getBoundingClientRect().left, w: b.offsetWidth, lx: b.offsetLeft };
-        lens.style.setProperty("--lw", D.w + "px");
-        lens.style.setProperty("--lh", b.offsetHeight + "px");
-        lens.style.setProperty("--lt", b.offsetTop + "px");
-        lens.style.setProperty("--lx", on.offsetLeft + "px");
-        this._pillShape(lens);
-        nav.classList.add("drag");
-        hov(b);
-        if (on !== b) { nav.classList.add("flow"); lens.getBoundingClientRect(); lens.style.setProperty("--lx", D.lx + "px"); clearTimeout(nav._flowT); nav._flowT = setTimeout(() => nav.classList.remove("flow"), 380); }
-        try { nav.setPointerCapture(e.pointerId); } catch (x) {}
-      });
-      nav.addEventListener("pointermove", (e) => {
-        if (!D || e.pointerId !== D.id) return;
-        const nr = nav.getBoundingClientRect(), bs = tabs(), lo = bs[0].offsetLeft, hi = bs[bs.length - 1].offsetLeft;
-        D.lx = Math.max(lo, Math.min(hi, e.clientX - nr.left - D.off));
-        lens.style.setProperty("--lx", D.lx + "px");
-        hov(near(D.lx + D.w / 2));
-      });
-      nav.addEventListener("pointerup", (e) => { if (D && e.pointerId === D.id) end(true); });
-      nav.addEventListener("pointercancel", (e) => { if (D && e.pointerId === D.id) end(false); });
       nav.querySelector('[data-k="rooms"]').onclick = (e) => this._tabMenu(e.currentTarget, "rooms");
       nav.querySelector('[data-k="devices"]').onclick = (e) => this._tabMenu(e.currentTarget, "devices");
       nav.insertAdjacentHTML("afterbegin", NAVU);
@@ -7222,8 +7189,7 @@ class HemmaNativePanel extends HTMLElement {
     const was = nav.querySelector("button.on"), fill = was ? getComputedStyle(was).backgroundColor : "";
     nav.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x.dataset.k === sel));
     const now = nav.querySelector("button.on");
-    if (was && now && was !== now && !nav._noLens && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) this._tabLens(nav, was, now, fill);
-    nav._noLens = false;
+    if (was && now && was !== now && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) this._tabLens(nav, was, now, fill);
     nav.style.background = "";
     this._pillShape(nav);
   }
@@ -7412,7 +7378,6 @@ class HemmaNativePanel extends HTMLElement {
     try { window.dispatchEvent(new CustomEvent("haptic", { detail: "light" })); } catch (e) {}
     items.center = true;
     items.up = true;
-    items.onClose = (picked) => { if (!picked) setTimeout(() => this._tabBar(this._page), 0); };
     this._macMenu(btn, items);
     const h = this._host.classList, ic = h.contains("glass") && !h.contains("night") && this._root.querySelector(".mnu.mnavm button.cur .mi i");
     const px = ic && document.createElement("canvas").getContext("2d", { willReadFrequently: true });
