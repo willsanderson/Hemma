@@ -5903,7 +5903,7 @@ class HemmaNativePanel extends HTMLElement {
     if (!u) return "";
     const S = this._hass.states, m = /\/api\/(image_proxy|media_player_proxy)\/([a-z_]+\.[^?/]+)/.exec(u);
     if (m) { const a = (S[m[2]] || {}).attributes || {}, cur = m[1] === "image_proxy" ? a.entity_picture : a.entity_picture_local; if (cur && cur.indexOf("/api/" + m[1] + "/") >= 0) u = cur; }
-    if (!/^\//.test(u) && u.indexOf(location.origin + "/") !== 0) return u;
+    if (!/^\//.test(u) && u.indexOf(location.origin + "/") !== 0) { const loc = ((S[r.entity] || {}).attributes || {}).entity_picture_local; if (loc && loc.charAt(0) === "/") u = loc; else return u; }
     const k = this._npArtKey(r), M = (this._npBlob = this._npBlob || new Map());
     if (M.has(k)) return M.get(k) || u;
     M.set(k, "");

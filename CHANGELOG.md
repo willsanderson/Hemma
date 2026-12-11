@@ -13,6 +13,8 @@
 
 ### Fixes
 
+- **Now Playing tiles from players with outside artwork** (like the PS5) load with their tint and blur again. The tile now uses Home Assistant's local copy of the artwork, so it no longer appears blank and then flat.
+
 - **Dynamic Gradient in dark mode** is lighter: the palette already darkens itself at night, so dark mode no longer darkens it as much on top.
 
 - **The phone's Rooms and Devices menus** turn dark in dark mode, matching the press-and-hold tile menu, and in light mode a pale accent color on the current room's icon is deepened just enough to stay readable.
