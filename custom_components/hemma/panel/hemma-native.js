@@ -2680,7 +2680,7 @@ class HemmaNativePanel extends HTMLElement {
       A0(pill, f({ transform: "scale(1)", visibility: v, opacity: 1 }, { transform: "scale(1.18)", visibility: v, opacity: 1 }), o);
       if (this._host.classList.contains("glass")) ["::before", "::after"].forEach((pe) => A0(pill, f({ opacity: 1 }, { opacity: 0 }), Object.assign({ pseudoElement: pe }, o)));
       else A0(pill, f({ opacity: 1 }, { opacity: 0 }), o);
-      [...pill.children].forEach((c) => A0(c, f({ opacity: 1, filter: "blur(0px)" }, { opacity: 0, filter: "blur(6px)" }), o));
+      [...pill.children].forEach((c) => A0(c, c.tagName === "U" ? f({ opacity: 1 }, { opacity: 0 }) : f({ opacity: 1, filter: "blur(0px)" }, { opacity: 0, filter: "blur(6px)" }), o));
     }
     if (how === "filter") {
       const home = this._page === "home", top0 = prev.scrollTop < 8, rise = home ? 24 : 72, TL = ".t, .sc, .np, .cam, .encard, .chip";
@@ -8636,7 +8636,7 @@ class HemmaNativePanel extends HTMLElement {
     m.style.setProperty("-webkit-backdrop-filter", "none", "important");
     m.style.setProperty("backdrop-filter", "none", "important");
     pill.classList.add("grown");
-    const S = pill.style, kids = [...pill.children].filter((k) => !k.classList.contains("tglow"));
+    const S = pill.style, kids = [...pill.children].filter((k) => !k.classList.contains("tglow") && k.tagName !== "U");
     S.boxSizing = "border-box";
     S.justifyContent = "flex-end";
     const zeta = 0.72, w0 = 15, wd = w0 * Math.sqrt(1 - zeta * zeta), sp = (t) => 1 - Math.exp(-zeta * w0 * t) * (Math.cos(wd * t) + (zeta * w0 / wd) * Math.sin(wd * t));
