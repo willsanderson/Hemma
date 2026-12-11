@@ -2663,6 +2663,18 @@ class HemmaNativePanel extends HTMLElement {
   }
 
 
+  _depthTop(top, out, o) {
+    const res = [];
+    if (!top) return res;
+    [...top.children].forEach((c) => {
+      const right = c.matches(".wx"), dx = right ? -10 : 10;
+      c.style.transformOrigin = right ? "100% 60%" : "0 60%";
+      const far = { transform: `translate(${dx}px, 14px) scale(0.95)`, opacity: 0 }, near = { transform: "translate(0px, 0px) scale(1)", opacity: 1 };
+      res.push([c, out ? [near, far] : [far, near], o]);
+    });
+    return res;
+  }
+
   _afterXing(f) {
     if (!this._xing) { requestAnimationFrame(f); return; }
     (this._xingQ = this._xingQ || []).push(f);
@@ -2723,7 +2735,7 @@ class HemmaNativePanel extends HTMLElement {
       if (!home && !roomy) {
         if (top0) prev.querySelectorAll(":scope > .chips").forEach((c) => { c.style.visibility = "hidden"; });
         const done = (an, el) => { if (an) { const h = () => { el.style.visibility = "hidden"; }; an.finished.then(h, h); } };
-        if (pt && top0) { pt.style.transformOrigin = "0 60%"; moved.push([pt, "transform-origin"]); done(A0(pt, [{ transform: "translateY(0px) scale(1)", opacity: 1 }, { transform: "translate(6px, 14px) scale(0.96)", opacity: 0 }], { duration: 460, delay: 60, easing: "cubic-bezier(0.25, 0.1, 0.25, 1)" }), pt); }
+        if (pt && top0) { this._depthTop(pt, true, { duration: 460, delay: 60, easing: "cubic-bezier(0.25, 0.1, 0.25, 1)" }).forEach(([el, kf, o]) => { moved.push([el, "transform-origin"]); A0(el, kf, o); }); setTimeout(() => { pt.style.visibility = "hidden"; }, 560); }
         else if (pt) pt.style.visibility = "hidden";
         kids(prev, ".top, .chips").forEach((c) => {
           if (!seen(c)) { c.style.visibility = "hidden"; return; }
@@ -2747,7 +2759,8 @@ class HemmaNativePanel extends HTMLElement {
         const ao = A0(c, home && !fromRoom ? [{ transform: "translateY(0px)", opacity: 1 }, { transform: "translateY(10px)", opacity: 0 }] : home ? [{ opacity: 1 }, { opacity: 0 }] : roomy ? [rest, sink] : [rest, { transform: "translateY(16px) scale(0.97)", opacity: 0 }], { duration: OUTD, easing: "cubic-bezier(0.25, 0.1, 0.25, 1)" });
         if (ao) { const hide = () => { c.style.visibility = "hidden"; }; ao.finished.then(hide, hide); }
       });
-      if (nt) { orig(nt); A0(nt, home ? (roomy ? [sink, rest] : [{ transform: "translate(6px, 14px) scale(0.96)", opacity: 0 }, rest]) : [{ opacity: 0 }, { opacity: 1 }], { duration: home ? (roomy ? 340 : 480) : 260, delay: home ? (roomy ? 90 : 100) : LAG, easing: home ? (roomy ? DEC : "cubic-bezier(0.25, 0.1, 0.25, 1)") : "ease-out" }); }
+      if (nt && home && !roomy) this._depthTop(nt, false, { duration: 480, delay: 100, easing: "cubic-bezier(0.25, 0.1, 0.25, 1)" }).forEach(([el, kf, o]) => { moved.push([el, "transform-origin"]); A0(el, kf, o); });
+      else if (nt) { orig(nt); A0(nt, home ? [sink, rest] : [{ opacity: 0 }, { opacity: 1 }], { duration: home ? (roomy ? 340 : 480) : 260, delay: home ? (roomy ? 90 : 100) : LAG, easing: home ? (roomy ? DEC : "cubic-bezier(0.25, 0.1, 0.25, 1)") : "ease-out" }); }
       let nth = 0;
       kids(next, keep).forEach((c) => {
         const st = !home && !roomy && !c.matches(".chips, .bds") ? Math.min(4, nth++) * 40 : 0;
