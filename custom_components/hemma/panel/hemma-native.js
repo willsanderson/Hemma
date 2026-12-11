@@ -378,6 +378,7 @@ const CSS = `
   .mnu .ck { width: 14px; height: 12px; margin-left: auto; padding-left: 14px; flex: none; }
   .sblr { position: absolute; inset: 0; z-index: 1; pointer-events: none; -webkit-backdrop-filter: var(--hv-ov-bf, blur(40px)); backdrop-filter: var(--hv-ov-bf, blur(40px)); background: var(--hv-ov-bg, rgba(0,0,0,.22)); }
   .mnav { display: none; }
+  :host(.xing) .main *, :host(.xing) .main *::before { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
   .ntop { display: none; }
   :host(.ph.phl) { --sat: 22px; --phx: calc(var(--sal, env(safe-area-inset-left, 0px)) + 16px); --phxr: calc(var(--sar, env(safe-area-inset-right, 0px)) + 16px); }
   :host(.phl) .main, :host(.phl) .main.main { padding-left: var(--phx); padding-right: var(--phxr); }
@@ -2643,6 +2644,11 @@ class HemmaNativePanel extends HTMLElement {
     return "fade";
   }
 
+  _afterXing(f) {
+    if (!this._xing) { requestAnimationFrame(f); return; }
+    (this._xingQ = this._xingQ || []).push(f);
+  }
+
   _transition(how, prev, next) {
     const R = this._root, col = R.querySelector(".col"), held = [];
     const E = "cubic-bezier(0.32, 0.72, 0, 1)", FX = "cubic-bezier(0.25, 0.46, 0.45, 0.94)";
@@ -2797,12 +2803,27 @@ class HemmaNativePanel extends HTMLElement {
       else { A(back, [{ opacity: 0 }, { opacity: 1 }], { duration: 280, easing: "ease" }); A(back, [{ transform: "scale(0.8)" }, { transform: "none" }], { duration: 400, easing: "cubic-bezier(.34, 1.56, .64, 1)" }); }
     }
     if (!waits.length) waits.push([700, () => held.forEach((x) => { try { x.cancel(); } catch (e) {} })]);
-    let clock = 0, last = 0;
+    this._xing = true;
+    if (how === "filter") this._host.classList.add("xing");
+    const fin = () => { this._host.classList.remove("xing"); this._xing = false; const q = this._xingQ || []; this._xingQ = []; q.forEach((f) => requestAnimationFrame(f)); };
+    waits.push([Math.max(...waits.map((w) => w[0])) + 20, fin]);
+    let clock = 0, last = 0, ok = 0, live = false;
+    const settle = () => { for (let i = waits.length - 1; i >= 0; i--) if (clock >= waits[i][0]) { const w = waits.splice(i, 1)[0]; w[1](); } };
     const step = (now) => {
-      if (last) clock += Math.min(now - last, 20);
+      const dt = last ? now - last : 0;
+      if (last) clock += Math.min(dt, 20);
       last = now;
+      ok = dt && dt < 25 ? ok + 1 : 0;
+      if (ok >= 2) {
+        live = true;
+        held.forEach((a) => { try { if (a.playState !== "idle") { a.currentTime = clock; a.play(); } } catch (e) {} });
+        settle();
+        waits.forEach((w) => setTimeout(w[1], Math.max(0, w[0] - clock)));
+        waits.length = 0;
+        return;
+      }
       held.forEach((a) => { try { if (a.playState !== "idle") a.currentTime = clock; } catch (e) {} });
-      for (let i = waits.length - 1; i >= 0; i--) if (clock >= waits[i][0]) { const w = waits.splice(i, 1)[0]; w[1](); }
+      settle();
       if (waits.length) requestAnimationFrame(step);
     };
     requestAnimationFrame(step);
@@ -4306,7 +4327,7 @@ class HemmaNativePanel extends HTMLElement {
 
   _navPress(hdr) {
     const nav = hdr.querySelector(".nav");
-    if (nav) requestAnimationFrame(() => { nav.style.touchAction = nav.scrollWidth > nav.clientWidth + 1 ? "" : "pan-y"; });
+    if (nav) this._afterXing(() => { nav.style.touchAction = nav.scrollWidth > nav.clientWidth + 1 ? "" : "pan-y"; });
     hdr.querySelectorAll(".nav button[data-home], .nav button[data-room]").forEach((b) => {
       b.onpointerdown = (e) => {
         if (e.button || this._edit) return;
@@ -7597,7 +7618,7 @@ class HemmaNativePanel extends HTMLElement {
       if (FC && sr) { if (!ff) sr.appendChild(Object.assign(document.createElement("style"), { className: "fenfit", textContent: FEN_BASE })); requestAnimationFrame(() => this._fenFit()); }
       else if (ff) ff.remove(); } catch (e) {} }
     else if (!this._enKeep && customElements.get("hemma-energy-card") && (this._rows || []).some((r) => r.cards.some((c) => this._rowCat(c) === "energy"))) setTimeout(() => { try { const en = this._enWarm(), box = this._enPark(); if (!en.isConnected) { en.hass = this._hass; box.appendChild(en); } } catch (e) {} }, 400);
-    requestAnimationFrame(() => this._capsules());
+    this._afterXing(() => this._capsules());
     this._painted = {};
     main.querySelectorAll(".t[data-e]").forEach((b) => { const id = b.dataset.e; if (id !== "__cameras") this._painted[id] = this._hass.states[id]; });
     if (prev) this._transition(how, prev, main);
