@@ -2663,6 +2663,20 @@ class HemmaNativePanel extends HTMLElement {
   }
 
 
+  _vacBadge(room) {
+    if (!room || !room.area) return "";
+    if (!this._vacAreas && !this._vacAsk) {
+      this._vacAsk = true;
+      this._hass.callWS({ type: "hemma/vacuum/areas" }).then((m) => { this._vacAreas = m || {}; if (Object.keys(this._vacAreas).length && this._page === "room") this._render(); }, () => { this._vacAreas = {}; });
+    }
+    const vid = Object.keys(this._vacAreas || {}).find((v) => (this._vacAreas[v] || []).includes(room.area));
+    const st = vid && this._hass.states[vid];
+    if (!st || st.state === "unavailable") return "";
+    const busy = ["cleaning", "returning"].includes(st.state), here = busy && (this._vacRoom || {})[vid] === room.area;
+    const sub = here ? T("vacuum.cleaning", "Cleaning") : busy ? T("vacuum.busy", "Busy") : T("vacuum.clean_room", "Clean Room");
+    return `<div class="bd" data-vac="${esc(vid)}" data-area="${esc(room.area)}" role="button" tabindex="0"><i class="mo" style="--i:${this._icon(here ? "vacuum-clean" : "vacuum")}"></i><div><b>${esc(T("vacuum.title", "Vacuum"))}</b><span>${esc(sub)}</span></div></div>`;
+  }
+
   _depthTop(top, out, o) {
     const res = [];
     if (!top) return res;
@@ -7564,7 +7578,7 @@ class HemmaNativePanel extends HTMLElement {
       main.innerHTML = this._focusBody(page, room, title);
     } else if (page === "room") {
       title = room.name;
-      main.innerHTML = `<div class="top"><h1>${esc(title)}</h1>${tab ? this._wxHtml() : ""}</div><div class="bds">${this._badges(room)}</div>${this._roomBody(room) || (this._edit ? this._grid("room|" + room.name + "|", [], true) : `<div class="empty">${esc(T("native.room_no_tiles", "No tiles in this room."))}</div>`)}`;
+      main.innerHTML = `<div class="top"><h1>${esc(title)}</h1>${tab ? this._wxHtml() : ""}</div><div class="bds">${this._badges(room)}${this._vacBadge(room)}</div>${this._roomBody(room) || (this._edit ? this._grid("room|" + room.name + "|", [], true) : `<div class="empty">${esc(T("native.room_no_tiles", "No tiles in this room."))}</div>`)}`;
     } else if (page === "home") {
       title = (this._dashV || {}).hero_title === "home" ? T("nav.home", "Home") : window.hemmaGreeting ? window.hemmaGreeting(this._hass, this._hass.states, {}).replace(/&amp;/g, "&").replace(/&lt;/g, "<") : T("nav.home", "Home");
       if (ph) title = T("nav.home", "Home");
@@ -7800,6 +7814,18 @@ class HemmaNativePanel extends HTMLElement {
       const open = () => this._openPanel(b.dataset.ent, { type: "custom:hemma-sensor-panel", kind, name: home ? "" : b.dataset.n || "", include: null, scope: home ? "home" : null, rooms: home ? rooms : null }, { title: "", dismissable: true, close: false, sheet: true, style: "--popup-min-width: 440px; --popup-max-width: 440px; --popup-min-width-narrow: 440px; --hemma-popup-radius: 30px;" });
       b.onclick = () => { if (!this._edit) open(); };
       b.onkeydown = (e) => { if ((e.key === "Enter" || e.key === " ") && !this._edit) { e.preventDefault(); open(); } };
+    });
+    this._root.querySelectorAll(".main:not(.prev) .bd[data-vac]").forEach((b) => {
+      const go = () => {
+        if (this._edit) return;
+        const vid = b.dataset.vac, area = b.dataset.area, st = this._hass.states[vid], here = (this._vacRoom || {})[vid] === area && st && ["cleaning", "returning"].includes(st.state);
+        if (here) { this._hass.callService("vacuum", "return_to_base", { entity_id: vid }); return; }
+        (this._vacRoom = this._vacRoom || {})[vid] = area;
+        this._hass.callService("vacuum", "clean_area", { entity_id: vid, cleaning_area_id: [area] });
+        const sp = b.querySelector("span"); if (sp) sp.textContent = T("vacuum.starting", "Starting…");
+      };
+      b.onclick = go;
+      b.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } };
     });
     this._root.querySelectorAll(".main:not(.prev) .bd[data-mi]").forEach((b) => {
       b.onclick = () => { if (!this._edit) this._moreInfo(b.dataset.mi); };
