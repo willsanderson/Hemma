@@ -232,7 +232,7 @@
           window.hemmaPopup.open({ title: '', dismissable: true, close: false, sheet: true, style: STATUS_POP_STYLE[t] || '', content: { type: 'custom:' + t, entity: id, name: (it && it.name) || '' } });
           return;
         }
-        this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: id }, bubbles: true, composed: true }));
+        moreInfo(this, id);
       }));
     }
   }
@@ -2359,7 +2359,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     @media (hover: hover) { .li:hover::after, .pt:hover::after { opacity: var(--hv-hov-op, .14); transition: opacity .18s ease; } .pillb:hover, .lbl button:hover { filter: brightness(1.12); } }
     @media (max-width: 768px) { .lst .hd { margin-bottom: 24px; } }
   `;
-  const moreInfo = (el, id) => el.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: id }, bubbles: true, composed: true }));
+  const moreInfo = (el, id) => { if (window.hemmaSensorPop && window.hemmaSensorPop(id)) return; el.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: id }, bubbles: true, composed: true })); };
   const ICO = (name, k) => `<i style="--i:url('${escU(iconUrl(name))}')${k ? `;--k:${k}` : ''}"></i>`;
   const ICX = (uri, k) => `<i style="--i:url('${escU(uri)}')${k ? `;--k:${k}` : ''}"></i>`;
   const needMdi = (names, done) => {
@@ -4356,7 +4356,7 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
       secs.style.cssText = 'display:flex;flex-direction:column;gap:10px;flex:none';
       secs.addEventListener('click', (e) => {
         const b = e.target.closest('.t');
-        if (b) this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: b.dataset.id }, bubbles: true, composed: true }));
+        if (b) moreInfo(this, b.dataset.id);
       });
       this._paint();
     }

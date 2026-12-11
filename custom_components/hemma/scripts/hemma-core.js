@@ -14486,6 +14486,7 @@ window.hemmaMenuGlass = {
       if (row.nav) { history.pushState(null, '', row.nav); window.dispatchEvent(new CustomEvent('location-changed', { detail: { replace: false } })); return; }
       if (row.opens) { openTarget(row.opens, row.entity); return; }
       if (!row.entity) return;
+      if (window.hemmaSensorPop && window.hemmaSensorPop(row.entity)) return;
       var h = ha();
       if (h) {
         h.dispatchEvent(new CustomEvent('hass-more-info', {
@@ -15274,6 +15275,7 @@ window.hemmaMenuGlass = {
       if (row.nav) { history.pushState(null, '', row.nav); window.dispatchEvent(new CustomEvent('location-changed', { detail: { replace: false } })); return; }
       if (row.opens) { openTarget(row.opens, row.entity); return; }
       if (!row.entity) return;
+      if (window.hemmaSensorPop && window.hemmaSensorPop(row.entity)) return;
       var h = document.querySelector('home-assistant');
       if (h) h.dispatchEvent(new CustomEvent('hass-more-info', { bubbles: true, composed: true, detail: { entityId: row.entity } }));
     },
