@@ -379,7 +379,6 @@ const CSS = `
   .sblr { position: absolute; inset: 0; z-index: 1; pointer-events: none; -webkit-backdrop-filter: var(--hv-ov-bf, blur(40px)); backdrop-filter: var(--hv-ov-bf, blur(40px)); background: var(--hv-ov-bg, rgba(0,0,0,.22)); }
   .mnav { display: none; }
   :host(.glass.ph) .hdr .back.back.back.back.prs::before { background: none; -webkit-backdrop-filter: blur(14px) brightness(1.55) saturate(2.4); backdrop-filter: blur(14px) brightness(1.55) saturate(2.4); }
-  :host(.xing) .main *, :host(.xing) .main *::before { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
   .ntop { display: none; }
   :host(.ph.phl) { --sat: 22px; --phx: calc(var(--sal, env(safe-area-inset-left, 0px)) + 16px); --phxr: calc(var(--sar, env(safe-area-inset-right, 0px)) + 16px); }
   :host(.phl) .main, :host(.phl) .main.main { padding-left: var(--phx); padding-right: var(--phxr); }
@@ -1061,7 +1060,7 @@ const CSS = `
     :host(.ph) .hdr { height: calc(var(--sat, env(safe-area-inset-top, 0px)) + 52px); }
     :host(.ph) .hdr .pill.pill.gone { opacity: 0; visibility: hidden; pointer-events: none; }
     :host(.glass) .hdr .pill.morph.morph > u { display: none !important; }
-    :host(.glass) .hdr .pill.morph.morph::before { -webkit-clip-path: none !important; clip-path: none !important; box-shadow: inset .5px 0 0 rgba(0,0,0,.5), inset -.5px 0 0 rgba(0,0,0,.5), inset 1px 0 0 rgba(0,0,0,.28), inset -1px 0 0 rgba(0,0,0,.28) !important; }
+    :host(.glass) .hdr .pill.morph.morph::before { -webkit-clip-path: none !important; clip-path: none !important; box-shadow: inset .34px 0 0 rgba(255,255,255,.18), inset .67px 0 0 rgba(0,0,0,.62), inset -.34px 0 0 rgba(255,255,255,.18), inset -.67px 0 0 rgba(0,0,0,.62) !important; }
     :host(.glass) .hdr .pill.morph.morph::after { content: "" !important; }
     :host(.ph) .hdr .pill { top: calc(var(--sat, env(safe-area-inset-top, 0px)) + 4px); right: 16px; height: 40px; padding: 0 8px; background: var(--hv-tab-fill, rgba(40,40,44,.78)); }
     :host(.ph) .hdr .pill button { width: 40px; height: 40px; }
@@ -2826,7 +2825,6 @@ class HemmaNativePanel extends HTMLElement {
     }
     if (!waits.length) waits.push([700, () => held.forEach((x) => { try { x.cancel(); } catch (e) {} })]);
     this._xing = true;
-    if (how === "filter") this._host.classList.add("xing");
     const fin = () => { this._host.classList.remove("xing"); this._xing = false; if (this._renderLater) { this._renderLater = false; requestAnimationFrame(() => { if (!this._xing) { const m = this._root.querySelector(".main:not(.prev):not(.under)"), y = m ? m.scrollTop : 0; this._render(); const m2 = this._root.querySelector(".main:not(.prev):not(.under)"); if (m2) m2.scrollTop = y; } }); } const q = this._xingQ || []; this._xingQ = []; q.forEach((f) => requestAnimationFrame(f)); };
     clearTimeout(this._xingT); this._xingT = setTimeout(() => { if (this._xing) fin(); }, 1600);
     waits.push([Math.max(...waits.map((w) => w[0])) + 20, fin]);
@@ -6405,7 +6403,7 @@ class HemmaNativePanel extends HTMLElement {
       const S = this._hass.states, ts = S[V.weather_temp_sensor], we = S[wid];
       unit = String((ts && ts.attributes.unit_of_measurement) || (we && we.attributes.temperature_unit) || (this._hass.config && this._hass.config.unit_system && this._hass.config.unit_system.temperature) || "").replace("°", "").trim();
     }
-    return `<div class="wx"><span><b>${w.t}°${esc(unit)}</b><em>${esc(w.cond)}</em></span>${w.file ? `<img alt="" src="/hemma_assets/weather/${w.file}-fill.svg?v=3"${WXVB[w.file] ? ` style="--ww:${WXVB[w.file][0]};--wh:${WXVB[w.file][1]}"` : ""}>` : ""}</div>`;
+    return `<div class="wx"><span><b>${w.t}°${esc(unit)}</b>${V.conditions === "icon" ? "" : `<em>${esc(w.cond)}</em>`}</span>${w.file ? `<img alt="" src="/hemma_assets/weather/${w.file}-fill.svg?v=3"${WXVB[w.file] ? ` style="--ww:${WXVB[w.file][0]};--wh:${WXVB[w.file][1]}"` : ""}>` : ""}</div>`;
   }
 
   _kind(c) {
