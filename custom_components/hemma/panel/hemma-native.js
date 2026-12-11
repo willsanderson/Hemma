@@ -1060,7 +1060,7 @@ const CSS = `
     :host(.ph) .hdr { height: calc(var(--sat, env(safe-area-inset-top, 0px)) + 52px); }
     :host(.ph) .hdr .pill.pill.gone { opacity: 0; visibility: hidden; pointer-events: none; }
     :host(.glass) .hdr .pill.morph.morph > u { display: none !important; }
-    :host(.glass) .hdr .pill.morph.morph::before { -webkit-clip-path: none !important; clip-path: none !important; }
+    :host(.glass) .hdr .pill.morph.morph::before { -webkit-clip-path: none !important; clip-path: none !important; box-shadow: inset .5px 0 0 rgba(0,0,0,.5), inset -.5px 0 0 rgba(0,0,0,.5), inset 1px 0 0 rgba(0,0,0,.28), inset -1px 0 0 rgba(0,0,0,.28) !important; }
     :host(.glass) .hdr .pill.morph.morph::after { content: "" !important; }
     :host(.ph) .hdr .pill { top: calc(var(--sat, env(safe-area-inset-top, 0px)) + 4px); right: 16px; height: 40px; padding: 0 8px; background: var(--hv-tab-fill, rgba(40,40,44,.78)); }
     :host(.ph) .hdr .pill button { width: 40px; height: 40px; }
