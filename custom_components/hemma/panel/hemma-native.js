@@ -2747,7 +2747,7 @@ class HemmaNativePanel extends HTMLElement {
         const ao = A0(c, home && !fromRoom ? [{ transform: "translateY(0px)", opacity: 1 }, { transform: "translateY(10px)", opacity: 0 }] : home ? [{ opacity: 1 }, { opacity: 0 }] : roomy ? [rest, sink] : [rest, { transform: "translateY(16px) scale(0.97)", opacity: 0 }], { duration: OUTD, easing: "cubic-bezier(0.25, 0.1, 0.25, 1)" });
         if (ao) { const hide = () => { c.style.visibility = "hidden"; }; ao.finished.then(hide, hide); }
       });
-      if (nt) { orig(nt); A0(nt, home ? (roomy ? [sink, rest] : [{ transform: "translate(-6px, 14px) scale(0.96)", opacity: 0 }, rest]) : [{ opacity: 0 }, { opacity: 1 }], { duration: home ? (roomy ? 340 : 480) : 260, delay: home ? (roomy ? 90 : 100) : LAG, easing: home ? (roomy ? DEC : "cubic-bezier(0.25, 0.1, 0.25, 1)") : "ease-out" }); }
+      if (nt) { orig(nt); A0(nt, home ? (roomy ? [sink, rest] : [{ transform: "translate(6px, 14px) scale(0.96)", opacity: 0 }, rest]) : [{ opacity: 0 }, { opacity: 1 }], { duration: home ? (roomy ? 340 : 480) : 260, delay: home ? (roomy ? 90 : 100) : LAG, easing: home ? (roomy ? DEC : "cubic-bezier(0.25, 0.1, 0.25, 1)") : "ease-out" }); }
       let nth = 0;
       kids(next, keep).forEach((c) => {
         const st = !home && !roomy && !c.matches(".chips, .bds") ? Math.min(4, nth++) * 40 : 0;
@@ -2849,26 +2849,12 @@ class HemmaNativePanel extends HTMLElement {
     const fin = () => { this._host.classList.remove("xing"); this._xing = false; if (this._renderLater) { this._renderLater = false; requestAnimationFrame(() => { if (!this._xing) { const m = this._root.querySelector(".main:not(.prev):not(.under)"), y = m ? m.scrollTop : 0; this._render(); const m2 = this._root.querySelector(".main:not(.prev):not(.under)"); if (m2) m2.scrollTop = y; } }); } const q = this._xingQ || []; this._xingQ = []; q.forEach((f) => requestAnimationFrame(f)); };
     clearTimeout(this._xingT); this._xingT = setTimeout(() => { if (this._xing) fin(); }, 1600);
     waits.push([Math.max(...waits.map((w) => w[0])) + 20, fin]);
-    let clock = 0, last = 0, ok = 0, live = false;
-    const settle = () => { for (let i = waits.length - 1; i >= 0; i--) if (clock >= waits[i][0]) { const w = waits.splice(i, 1)[0]; w[1](); } };
-    const step = (now) => {
-      const dt = last ? now - last : 0;
-      if (last) clock += Math.min(dt, 34);
-      last = now;
-      ok = dt && dt < 40 ? ok + 1 : 0;
-      if (ok >= 2) {
-        live = true;
-        held.forEach((a) => { try { if (a.playState !== "idle") { a.currentTime = clock; a.play(); } } catch (e) {} });
-        settle();
-        waits.forEach((w) => setTimeout(w[1], Math.max(0, w[0] - clock)));
-        waits.length = 0;
-        return;
-      }
-      held.forEach((a) => { try { if (a.playState !== "idle") a.currentTime = clock; } catch (e) {} });
-      settle();
-      if (waits.length) requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
+    requestAnimationFrame(() => requestAnimationFrame((t0) => {
+      const now = document.timeline.currentTime;
+      held.forEach((a) => { try { if (a.playState !== "idle") { a.play(); a.startTime = now; } } catch (e) {} });
+      waits.forEach((w) => setTimeout(w[1], w[0]));
+      waits.length = 0;
+    }));
   }
 
   async _chipCfg() {
