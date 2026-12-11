@@ -2657,7 +2657,7 @@ class HemmaNativePanel extends HTMLElement {
   _glassFx(el, into, ms, delay) {
     const v = "visible", f = (a, b) => (into ? [b, a] : [a, b]), o = { duration: ms, delay: delay || 0, easing: into ? "cubic-bezier(0.25, 0.1, 0.25, 1)" : "cubic-bezier(0.3, 0, 0.8, 0.6)", fill: into ? "backwards" : "forwards" }, out = [];
     el.style.transformOrigin = "50% 50%";
-    out.push(el.animate(f({ transform: "scale(1)", visibility: v }, { transform: `scale(${into ? 1.12 : 1.45})`, visibility: v }), o));
+    out.push(el.animate(f({ transform: "scale(1)", visibility: v }, { transform: `scale(${into ? 1.12 : 1.2})`, visibility: v }), o));
     ["::before", "::after"].forEach((pe) => { try { out.push(el.animate(f({ opacity: 1 }, { opacity: 0 }), Object.assign({ pseudoElement: pe }, o))); } catch (e) {} });
     [...el.children].forEach((c) => out.push(c.animate(c.tagName === "U" ? f({ opacity: 1 }, { opacity: 0 }) : f({ opacity: 1, filter: "blur(0px)" }, { opacity: 0, filter: "blur(5px)" }), o)));
     return out;
@@ -2714,8 +2714,8 @@ class HemmaNativePanel extends HTMLElement {
       const keep = roomy ? ".top" : ".top, .chips";
       const leaves = (el) => (el.matches(TL) || !el.querySelector(TL) ? [el] : [...el.children].flatMap(leaves));
       const H = window.innerHeight, seen = (el) => { const r = el.getBoundingClientRect(); return r.bottom > -40 && r.top < H + 40; };
-      const DEC = "cubic-bezier(0.16, 1, 0.3, 1)", rise = home ? 0 : toRoom ? 24 : Math.round(H * 0.48), LAG = home ? 0 : roomy ? 70 : 30;
-      const OUTD = roomy ? 200 : home ? 240 : 380, IND = roomy ? 300 : 460;
+      const DEC = "cubic-bezier(0.16, 1, 0.3, 1)", rise = home ? 0 : toRoom ? 24 : 56, LAG = home ? 0 : roomy ? 70 : 120;
+      const OUTD = roomy ? 200 : home ? 200 : 300, IND = roomy ? 300 : 460;
       const sink = { transform: "translateY(10px) scale(0.94)", opacity: 0 }, rest = { transform: "translateY(0px) scale(1)", opacity: 1 };
       const orig = (el) => { const r = el.getBoundingClientRect(), cx = window.innerWidth / 2; el.style.transformOrigin = el.matches(".top") ? "0 50%" : `${(cx - r.left).toFixed(1)}px ${(H * 0.3 - r.top).toFixed(1)}px`; moved.push([el, "transform-origin"]); };
       next.scrollTop = 0;
@@ -2725,17 +2725,19 @@ class HemmaNativePanel extends HTMLElement {
       kids(prev, top0 && !roomy ? ".chips" : top0 ? ".sveil" : ".top, .chips").forEach((c) => {
         if (!seen(c)) { c.style.visibility = "hidden"; return; }
         orig(c);
-        A0(c, home && !fromRoom ? [rest, { opacity: 0 }] : home ? [{ opacity: 1 }, { opacity: 0 }] : [rest, sink], { duration: OUTD, easing: "cubic-bezier(0.3, 0, 0.6, 1)" });
+        A0(c, home && !fromRoom ? [rest, { opacity: 0 }] : home ? [{ opacity: 1 }, { opacity: 0 }] : roomy ? [rest, sink] : [rest, { transform: "translateY(16px) scale(0.97)", opacity: 0 }], { duration: OUTD, easing: "cubic-bezier(0.25, 0.1, 0.25, 1)" });
       });
       if (nt) { orig(nt); A0(nt, home ? [sink, rest] : [{ opacity: 0 }, { opacity: 1 }], { duration: home ? (roomy ? 340 : 440) : 260, delay: home ? (roomy ? 90 : 40) : LAG, easing: home ? DEC : "ease-out" }); }
+      let nth = 0;
       kids(next, keep).forEach((c) => {
         if (!seen(c)) return;
+        const st = !home && !roomy && !c.matches(".chips, .bds") ? Math.min(4, nth++) * 40 : 0;
         if (home) { orig(c); A0(c, [sink, rest], { duration: roomy ? 360 : 460, delay: roomy ? 90 : 40, easing: DEC }); return; }
         if (c.matches(".chips, .bds")) { A0(c, [{ opacity: 0 }, { opacity: 1 }], { duration: 240, delay: LAG, easing: "ease-out" }); return; }
-        A0(c, [{ transform: `translateY(${rise}px)` }, { transform: "translateY(0px)" }], { duration: toRoom ? 360 : 480, delay: LAG, easing: DEC });
-        leaves(c).forEach((l) => { if (seen(l)) A0(l, [{ opacity: 0 }, { opacity: 1 }], { duration: roomy ? 240 : 220, delay: LAG, easing: "ease-out" }); });
+        A0(c, [{ transform: `translateY(${rise}px)` }, { transform: "translateY(0px)" }], { duration: toRoom ? 360 : 560, delay: LAG + st, easing: roomy ? DEC : "cubic-bezier(0.2, 0.9, 0.3, 1)" });
+        leaves(c).forEach((l) => { if (seen(l)) A0(l, [{ opacity: 0 }, { opacity: 1 }], { duration: roomy ? 240 : 320, delay: LAG + st, easing: "ease-out" }); });
       });
-      end(roomy ? 560 : 720);
+      end(roomy ? 560 : 860);
     } else if (how === "push" || how === "pop") {
       const dir = how === "pop" ? -1 : 1, V = Math.max(next.clientWidth, window.innerWidth), o = { duration: 480, easing: "cubic-bezier(0.3, 0, 0, 1)" };
       const pt = prev.querySelector(".top");
@@ -7562,7 +7564,7 @@ class HemmaNativePanel extends HTMLElement {
     const pl0 = hdr.querySelector(".pill");
     this._pillFrom = pl0 ? +pl0.classList.contains("gone") : -1;
     const oldBack = ph && page !== "room" && hdr.querySelector(".back:not(.bghost)");
-    if (oldBack && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) { oldBack.classList.add("bghost"); oldBack.onclick = null; oldBack.style.pointerEvents = "none"; const an = this._glassFx(oldBack, false, 170); Promise.all(an.map((x) => x.finished)).then(() => oldBack.remove(), () => oldBack.remove()); }
+    if (oldBack && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) { oldBack.classList.add("bghost"); oldBack.onclick = null; oldBack.style.pointerEvents = "none"; const an = this._glassFx(oldBack, false, 120); Promise.all(an.map((x) => x.finished)).then(() => oldBack.remove(), () => oldBack.remove()); }
     hdr.querySelectorAll(".bghost").forEach((n) => { if (n !== oldBack && !n.getAnimations().length) n.remove(); });
     hdr.querySelectorAll(".back:not(.bghost), .pill, .wx, .ok, .edplus, .fclk").forEach((n) => n.remove());
     hdr.insertAdjacentHTML("beforeend", (fd ? `<div class="fclk">${this._clkHtml()}</div>` : "") + (page === "home" || F || FC || (ph && page !== "room") ? "" : `<button type="button" class="back" aria-label="${esc(T("nav.home", "Home"))}">${NAVU}<svg viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.4 1.6 1.8 10l8.6 8.4"/></svg></button>`)
