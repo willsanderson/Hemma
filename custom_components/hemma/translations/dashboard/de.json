@@ -564,6 +564,8 @@
 	"security.n_open": "{n} offen",
 	"security.no_alerts": "Keine Warnungen",
 	"security.open": "Offen",
+	"security.on": "An",
+	"security.off": "Aus",
 	"sensors.now": "Jetzt",
 	"sensors.purifier": "Luftreiniger",
 	"sensors.readings": "Messwerte",

@@ -564,6 +564,8 @@
   "security.n_open": "{n} 个已打开",
   "security.no_alerts": "暂无警报",
   "security.open": "已打开",
+  "security.on": "开",
+  "security.off": "关",
   "sensors.now": "现在",
   "sensors.purifier": "空气净化器",
   "sensors.readings": "读数",

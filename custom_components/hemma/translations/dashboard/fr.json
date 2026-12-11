@@ -564,6 +564,8 @@
   "security.n_open": "{n} ouverts",
   "security.no_alerts": "Aucune alerte",
   "security.open": "Ouvert",
+  "security.on": "Activé",
+  "security.off": "Désactivé",
   "sensors.now": "Maintenant",
   "sensors.purifier": "Purificateur",
   "sensors.readings": "Mesures",

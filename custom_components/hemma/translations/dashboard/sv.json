@@ -564,6 +564,8 @@
 	"security.n_open": "{n} öppna",
 	"security.no_alerts": "Inga varningar",
 	"security.open": "Öppen",
+	"security.on": "På",
+	"security.off": "Av",
 	"sensors.now": "Nu",
 	"sensors.purifier": "Luftrenare",
 	"sensors.readings": "Mätvärden",

@@ -17,6 +17,8 @@
 
 ### Fixes
 
+- **Security slots use the right words:** sensors that aren't doors or windows (smoke, leak, occupancy, vibration and others) read in Home Assistant's own words, such as "Detected", "Wet" or "Clear", instead of "Open" and "Closed". Smoke, gas, leak and similar alarms count as alerts.
+
 - **The PS5 popup** shows who is playing, the playtime and when the session started again, now that the PS5 reports as a media player with no controls.
 
 - **Now Playing tiles from players with outside artwork** (like the PS5) load with their tint and blur again. The tile now uses Home Assistant's local copy of the artwork, so it no longer appears blank and then flat.

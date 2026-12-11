@@ -564,6 +564,8 @@
   "security.n_open": "{n} Open",
   "security.no_alerts": "No Alerts",
   "security.open": "Open",
+  "security.on": "On",
+  "security.off": "Off",
   "sensors.now": "Now",
   "sensors.purifier": "Purifier",
   "sensors.readings": "Readings",

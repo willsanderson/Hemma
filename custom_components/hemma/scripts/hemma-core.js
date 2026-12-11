@@ -16182,6 +16182,12 @@ window.hemmaMenuGlass = {
     }
     if (d === 'binary_sensor' && dc === 'motion') return { kind: 'motion', alert: false, icon: 'person-walking-motion', text: s === 'on' ? T('motion.title', 'Motion') : L('component.binary_sensor.entity_component.motion.state.off', 'Clear') };
     var on = !dead && s === 'on';
+    if (d === 'binary_sensor' && dc && !/^(door|window|garage_door|garage|opening)$/.test(dc)) {
+      var alarmDc = /^(smoke|gas|moisture|problem|safety|carbon_monoxide|heat|tamper)$/.test(dc), seen = /^(occupancy|presence)$/.test(dc);
+      var word = L('component.binary_sensor.entity_component.' + dc + '.state.' + (on ? 'on' : 'off'), '');
+      return { kind: seen ? 'motion' : alarmDc ? 'alarm' : 'sensor', alert: on && alarmDc, icon: seen ? 'person-walking-motion' : alarmDc ? 'exclamation' : (on ? 'door-open' : 'door-closed'),
+        text: dead ? T('cameras.offline', 'Offline') : word || (on ? T('security.on', 'On') : T('security.off', 'Off')) };
+    }
     return { kind: 'opening', alert: on, icon: dc === 'window' ? (on ? 'window-shade-open' : 'window-shade-closed') : garage ? (on ? 'garage-open' : 'garage-closed') : (on ? 'door-open' : 'door-closed'),
       text: on ? T('security.open', 'Open') : T('security.closed', 'Closed') };
   };
