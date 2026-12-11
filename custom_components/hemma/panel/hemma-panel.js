@@ -90,10 +90,10 @@ function _studioDate(hass, style) {
   return out.replace(/\s+/g, " ").trim();
 }
 // hemma-core's HomeView TINT and NIGHT, value for value.
-const HV_TINT = { gray: "#97a9ae", sand: "#c8b9a2", sage: "#a3b29a", blue: "#93a7c2", rose: "#c6a9ad", lavender: "#afa9c9", sea: "#90b7b6", clay: "#cea796", plum: "#c0a0b4", honey: "#cab992" };
+const HV_TINT = { gray: "#97a9ae", sand: "#c8b9a2", sage: "#a3b29a", blue: "#93a7c2", rose: "#c6a9ad", lavender: "#afa9c9", sea: "#90b7b6", clay: "#cea796", plum: "#c0a0b4", honey: "#cab992" , sky: "#5a7bb5" };
 const HV_NIGHT = "#49575c";
-const HV_NIGHTS = { gray: "#49575c", sand: "#5b564e", sage: "#4c5944", blue: "#44556d", rose: "#654d51", lavender: "#56506a", sea: "#395c5b", clay: "#684e42", plum: "#664b5c", honey: "#5c543f" };
-const HV_DEEP = { gray: "#5d6a6e", sand: "#6f6656", sage: "#606b59", blue: "#59697c", rose: "#776366", lavender: "#6a657c", sea: "#506d6d", clay: "#7e6255", plum: "#78616f", honey: "#72674a" };
+const HV_NIGHTS = { gray: "#49575c", sand: "#5b564e", sage: "#4c5944", blue: "#44556d", rose: "#654d51", lavender: "#56506a", sea: "#395c5b", clay: "#684e42", plum: "#664b5c", honey: "#5c543f" , sky: "#5a7bb5" };
+const HV_DEEP = { gray: "#5d6a6e", sand: "#6f6656", sage: "#606b59", blue: "#59697c", rose: "#776366", lavender: "#6a657c", sea: "#506d6d", clay: "#7e6255", plum: "#78616f", honey: "#72674a" , sky: "#5a7bb5" };
 const GLASS_WASH = { day: "radial-gradient(70% 55% at 0% 58%, rgba(30,30,32,0.42) 0%, rgba(30,30,32,0.18) 50%, rgba(30,30,32,0) 80%), linear-gradient(to bottom, rgba(30,30,32,0.22) 0%, rgba(30,30,32,0) 15%), radial-gradient(70% 60% at 88% 6%, rgba(255,252,246,0.20) 0%, rgba(255,252,246,0) 65%), linear-gradient(to top, rgba(250,247,242,0.30) 0%, rgba(250,247,242,0.14) 22%, rgba(250,247,242,0) 45%)", night: "radial-gradient(70% 55% at 0% 58%, rgba(20,19,18,0.50) 0%, rgba(20,19,18,0.22) 50%, rgba(20,19,18,0) 80%), linear-gradient(to bottom, rgba(20,19,18,0.28) 0%, rgba(20,19,18,0) 15%), radial-gradient(70% 60% at 88% 6%, rgba(255,236,214,0.12) 0%, rgba(255,236,214,0) 65%), linear-gradient(to top, rgba(255,236,214,0.18) 0%, rgba(255,236,214,0.08) 22%, rgba(255,236,214,0) 45%), linear-gradient(rgba(20,19,18,0.08), rgba(20,19,18,0.08)), linear-gradient(rgba(255,255,255,0.06), rgba(255,255,255,0.06))" };
 const hvInkW = (V, dark) => !dark && (V || {}).hemma_hv_text === "white";
 const hvColor = (V, dark) => (V || {}).hemma_style !== "homeview" ? ""
@@ -1372,15 +1372,15 @@ const HV_PAL_SW = {"pal:lagoon": "linear-gradient(135deg, #6db3ad, #12919e 55%, 
 const HV_PAL_SW_D = {"pal:lagoon": "linear-gradient(135deg, #628483, #274a52 55%, #111e29)", "pal:sunset": "linear-gradient(135deg, #927d5b, #65443d 55%, #261823)", "pal:orchard": "linear-gradient(135deg, #7f8865, #425241 55%, #19231e)", "pal:mist": "linear-gradient(135deg, #797f89, #424854 55%, #191c24)", "pal:ember": "linear-gradient(135deg, #8e745e, #5b3e33 55%, #1e1514)", "pal:slate": "linear-gradient(135deg, #76797f, #3d4048 55%, #15161a)", "pal:dune": "linear-gradient(135deg, #8d8072, #5a4a41 55%, #211a18)", "pal:harbor": "linear-gradient(135deg, #767f88, #364451 55%, #10181f)", "pal:dynamic": "conic-gradient(#65443d, #5b3e33, #425241, #274a52, #424854, #364451, #3d4048, #5a4a41, #65443d)"};
 const HV_PAL_LABELS = { "pal:dynamic": "Dynamic", "pal:lagoon": "Lagoon", "pal:sunset": "Sunset", "pal:orchard": "Orchard", "pal:mist": "Mist", "pal:ember": "Ember", "pal:slate": "Slate", "pal:dune": "Dune", "pal:harbor": "Harbor" };
 const hvGradient = (v) => v.hemma_hv_backdrop === "gradient" || v.hemma_hv_backdrop_phone === "gradient";
-const BG_COLORS = ["", "sand", "sage", "blue", "rose", "lavender", "sea", "clay", "plum", "honey"];
+const BG_COLORS = ["", "sand", "sage", "blue", "sky", "rose", "lavender", "sea", "clay", "plum", "honey"];
 const BG_FIELD = (key, label, pal, when) => ({ key, label, type: "select", auto: true, scope: "dashboard", when, _bg: pal ? "pal" : "color",
   options: (pal ? HV_PALS.map((p) => "pal:" + p) : []).concat(BG_COLORS),
-  swatches: { ...SW_LIGHT, ...HV_PAL_SW }, darkSwatch: { ...HV_PAL_SW_D, "": "#49575c", sand: "#5b564e", sage: "#4c5944", blue: "#44556d", rose: "#654d51", lavender: "#56506a", sea: "#395c5b", clay: "#684e42", plum: "#664b5c", honey: "#5c543f" },
-  optionLabels: { ...HV_PAL_LABELS, "": "Gray", sand: "Sand", sage: "Sage", blue: "Blue", rose: "Rose", lavender: "Lavender", sea: "Sea", clay: "Clay", plum: "Plum", honey: "Honey" } });
+  swatches: { ...SW_LIGHT, ...HV_PAL_SW }, darkSwatch: { ...HV_PAL_SW_D, "": "#49575c", sand: "#5b564e", sage: "#4c5944", blue: "#44556d", rose: "#654d51", lavender: "#56506a", sea: "#395c5b", clay: "#684e42", plum: "#664b5c", honey: "#5c543f", sky: "#5a7bb5" },
+  optionLabels: { ...HV_PAL_LABELS, "": "Gray", sand: "Sand", sage: "Sage", blue: "Blue", rose: "Rose", lavender: "Lavender", sea: "Sea", clay: "Clay", plum: "Plum", honey: "Honey", sky: "Sky" } });
 const hvColorValue = (v) => ((v.hemma_hv_color === "album" ? v.hemma_hv_rest : v.hemma_hv_color) || "");
 const bgFieldValue = (f, v) => (f._bg === "pal" && HV_PALS.includes(v.hemma_hv_palette) ? "pal:" + v.hemma_hv_palette : hvColorValue(v));
 const hvBgValue = (v) => (hvGradient(v) && HV_PALS.includes(v.hemma_hv_palette) ? "pal:" + v.hemma_hv_palette : ((v.hemma_hv_color === "album" ? v.hemma_hv_rest : v.hemma_hv_color) || ""));
-const SW_LIGHT = { "": "#97a9ae", sand: "#c8b9a2", sage: "#a3b29a", blue: "#93a7c2", rose: "#c6a9ad", lavender: "#afa9c9", sea: "#90b7b6", clay: "#cea796", plum: "#c0a0b4", honey: "#cab992" };
+const SW_LIGHT = { "": "#97a9ae", sand: "#c8b9a2", sage: "#a3b29a", blue: "#93a7c2", rose: "#c6a9ad", lavender: "#afa9c9", sea: "#90b7b6", clay: "#cea796", plum: "#c0a0b4", honey: "#cab992", sky: "#5a7bb5" };
 const SECTIONS = [
   {
     label: "Appearance", icon: "home", iconColor: "var(--hemma-color-blue, #0088FF)", group: "rooms",

@@ -865,6 +865,7 @@ const CSS = `
   :host(.glass.ph) .bdl.bdl::before { clip-path: none; inset: -40px; transform: none; background-image: var(--gph, none); background-size: cover; background-position: 50% 50%; filter: blur(9px) saturate(1.05) brightness(var(--pmb)); z-index: 0; }
   :host(.glass.ph) .bdl.bdl::after { inset: 0; filter: none; z-index: 1; background-image: linear-gradient(to bottom, var(--pw0) 0%, var(--pw1) 28%, var(--pw2) 62%, var(--pw3) 100%); background-size: 100% 100%; }
   :host(.glass.ph.night) { --pw0: rgba(0,0,0,.30); --pw1: rgba(0,0,0,.14); --pw2: color-mix(in oklab, var(--hemma-sampled-night-mid, #42444a) 30%, transparent); --pw3: color-mix(in oklab, var(--hemma-sampled-night-base, #2b2c2e) 52%, transparent); --pmb: .9; --pmf: var(--hemma-sampled-night-base, #2b2c2e); }
+  :host(.glass.ph.gflat) .bdl.bdl::after { background-image: none; }
   :host(.glass.ph.night.gdyn) { --pw0: rgba(0,0,0,.1); --pw1: rgba(0,0,0,.03); --pw2: color-mix(in oklab, var(--hemma-sampled-night-mid, #42444a) 12%, transparent); --pw3: color-mix(in oklab, var(--hemma-sampled-night-base, #2b2c2e) 26%, transparent); }
   :host(.glass.ph:not(.night)) { --pw0: rgba(18,16,14,.20); --pw1: rgba(18,16,14,.06); --pw2: color-mix(in oklab, var(--hemma-sampled-day-mid, #706a64) 20%, transparent); --pw3: color-mix(in oklab, var(--hemma-sampled-day-base, #524f4d) 42%, transparent); --pmb: .96; --pmf: var(--hemma-sampled-day-base, #524f4d); }
   :host(.glass) .chip.on b { color: #1c1c1e; }
@@ -6724,7 +6725,7 @@ class HemmaNativePanel extends HTMLElement {
     const phn = this._host.classList.contains("ph"), bp = V.hemma_hv_backdrop_phone, bk = phn && bp ? (bp === "photo" ? "" : bp) : V.hemma_hv_backdrop;
     const gb = bk === "gradient" || bk === "color" ? bk : "";
     if (this._host.classList.contains("gbd") !== !!gb) { this._host.classList.toggle("gbd", !!gb); this._accSync(); }
-    if (!gb) { this._host.classList.remove("gba"); document.documentElement.classList.remove("hemma-gpal"); document.documentElement.style.removeProperty("--hemma-gbi"); delete document.documentElement.dataset.hemmaPal; delete document.documentElement.dataset.hemmaPm; clearTimeout(this._palT); }
+    if (!gb) { this._host.classList.remove("gba", "gflat", "gdyn"); document.documentElement.classList.remove("hemma-gpal"); document.documentElement.style.removeProperty("--hemma-gbi"); delete document.documentElement.dataset.hemmaPal; delete document.documentElement.dataset.hemmaPm; clearTimeout(this._palT); }
     if (gb) {
       const HV = window._hemmaHV, album = V.hemma_hv_color === "album", key = album ? (V.hemma_hv_rest || "gray") : (V.hemma_hv_color || "gray");
       const raw = HV && HV.color ? String(HV.color(key, dark) || "") : "";
@@ -6735,6 +6736,7 @@ class HemmaNativePanel extends HTMLElement {
       if (PL && V.hemma_hv_palette === "dynamic") this._palT = setTimeout(() => { if (this.isConnected && this._gbArgs) this._glassBg(...this._gbArgs); }, 60000);
       document.documentElement.classList.toggle("hemma-gpal", !!PL);
       this._host.classList.toggle("gdyn", !!PL && V.hemma_hv_palette === "dynamic");
+      this._host.classList.toggle("gflat", gb === "color" && key === "sky");
       if (PL) solid = PL.b;
       this._host.classList.toggle("gba", album);
       if (album) { this._gbdArtOn(); const v = this._gbdCover && HV && HV.albumBg ? HV.albumBg(this._gbdCover, key, dark) : null; if (v) { solid = `rgb(${v.join(",")})`; if (PL) PL = window._hemmaPal.derive(v, pm); } } else this._gbdArtOff();

@@ -6017,7 +6017,7 @@ const saverXfade = (el, bg) => {
     const P = svPal(key, dark, rgb);
     return P ? [svRad('90% 60% at 8% 0%', '72%', P.a), svRad('70% 55% at 100% 38%', '70%', `color-mix(in oklab, ${P.c} 80%, transparent)`), svRad('110% 70% at 50% 100%', '75%', P.d), `linear-gradient(${P.b}, ${P.b})`].join(', ') : null;
   };
-  const CLOCK_BG = { '': '#97a9ae', sand: '#c8b9a2', sage: '#a3b29a', blue: '#93a7c2', rose: '#c6a9ad', lavender: '#afa9c9', sea: '#90b7b6', clay: '#cea796', plum: '#c0a0b4', honey: '#cab992', black: '#000' };
+  const CLOCK_BG = { '': '#97a9ae', sand: '#c8b9a2', sage: '#a3b29a', blue: '#93a7c2', rose: '#c6a9ad', lavender: '#afa9c9', sea: '#90b7b6', clay: '#cea796', plum: '#c0a0b4', honey: '#cab992', sky: '#5a7bb5', black: '#000' };
   const CLOUD_CSS = `
     .glows { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
     .glay { position: absolute; inset: 0; }
@@ -6381,7 +6381,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     const dashKey = window._hemmaHV && window._hemmaHV.key ? window._hemmaHV.key() : null;
     const ck = ck0 === '' ? (dashKey && dashKey !== 'gray' ? dashKey : '') : ck0 === 'gray' ? '' : ck0;
     const pal = window._hemmaHV && window._hemmaHV.palette ? window._hemmaHV.palette() : null;
-    const NIGHTS = { '': '#49575c', sand: '#5b564e', sage: '#4c5944', blue: '#44556d', rose: '#654d51', lavender: '#56506a', sea: '#395c5b', clay: '#684e42', plum: '#664b5c', honey: '#5c543f' };
+    const NIGHTS = { '': '#49575c', sand: '#5b564e', sage: '#4c5944', blue: '#44556d', rose: '#654d51', lavender: '#56506a', sea: '#395c5b', clay: '#684e42', plum: '#664b5c', honey: '#5c543f', sky: '#5a7bb5' };
     const bgc0 = ck === 'black' ? CLOCK_BG.black : pal ? '#' + (pal.light[ck || 'gray'] || pal.light.gray) : (CLOCK_BG[ck] || CLOCK_BG['']);
     const bgc = (svPal(gk, hvDark) || {}).b || (hvDark ? (pal ? '#' + (pal.dark[ck || 'gray'] || pal.dark.gray) : (NIGHTS[ck] || NIGHTS[''])) : bgc0), bgi = saverBgImg(gk, hvDark);
     let ticks = '', nums = '';
@@ -6732,7 +6732,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     const dashKey = window._hemmaHV && window._hemmaHV.key ? window._hemmaHV.key() : null;
     const ck = ck0 === '' || ck0 === 'black' ? (dashKey && dashKey !== 'gray' ? dashKey : '') : ck0 === 'gray' ? '' : ck0;
     const pal = window._hemmaHV && window._hemmaHV.palette ? window._hemmaHV.palette() : null;
-    const NIGHTS = { '': '#49575c', sand: '#5b564e', sage: '#4c5944', blue: '#44556d', rose: '#654d51', lavender: '#56506a', sea: '#395c5b', clay: '#684e42', plum: '#664b5c', honey: '#5c543f' };
+    const NIGHTS = { '': '#49575c', sand: '#5b564e', sage: '#4c5944', blue: '#44556d', rose: '#654d51', lavender: '#56506a', sea: '#395c5b', clay: '#684e42', plum: '#664b5c', honey: '#5c543f', sky: '#5a7bb5' };
     const tone = (svPal(gk, false) || {}).b || (pal ? '#' + (pal.light[ck || 'gray'] || pal.light.gray) : (CLOCK_BG[ck] || CLOCK_BG['']));
     const toneN = (svPal(gk, true) || {}).b || (pal ? '#' + (pal.dark[ck || 'gray'] || pal.dark.gray) : (NIGHTS[ck] || NIGHTS['']));
     const classic = o.face === 'classic';
@@ -7490,7 +7490,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     const dashKey = window._hemmaHV && window._hemmaHV.key ? window._hemmaHV.key() : null;
     const ck = ck0 === '' || ck0 === 'black' ? (dashKey && dashKey !== 'gray' ? dashKey : '') : ck0 === 'gray' ? '' : ck0;
     const pal = window._hemmaHV && window._hemmaHV.palette ? window._hemmaHV.palette() : null;
-    const NIGHTS = { '': '#49575c', sand: '#5b564e', sage: '#4c5944', blue: '#44556d', rose: '#654d51', lavender: '#56506a', sea: '#395c5b', clay: '#684e42', plum: '#664b5c', honey: '#5c543f' };
+    const NIGHTS = { '': '#49575c', sand: '#5b564e', sage: '#4c5944', blue: '#44556d', rose: '#654d51', lavender: '#56506a', sea: '#395c5b', clay: '#684e42', plum: '#664b5c', honey: '#5c543f', sky: '#5a7bb5' };
     const tone = (svPal(gk, false) || {}).b || (pal ? '#' + (pal.light[ck || 'gray'] || pal.light.gray) : (CLOCK_BG[ck] || CLOCK_BG['']));
     const toneN = (svPal(gk, true) || {}).b || (pal ? '#' + (pal.dark[ck || 'gray'] || pal.dark.gray) : (NIGHTS[ck] || NIGHTS['']));
     layer.style.setProperty('--sbg', kind === 'photos' || kind === 'cameras' ? '#000' : night ? toneN : tone);
