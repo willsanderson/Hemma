@@ -2664,9 +2664,8 @@ class HemmaNativePanel extends HTMLElement {
       return A0(el, out, o);
     };
     const kids = (m, skip) => [...m.children].filter((c) => !c.matches(skip || ".top"));
-    let goNow;
-    const startP = new Promise((r) => { goNow = r; });
-    const end = (ms, f, keep) => startP.then(() => setTimeout(() => { if (!keep) prev.remove(); next.style.zIndex = ""; held.forEach((a) => { try { a.cancel(); } catch (e) {} }); moved.forEach(([el, k]) => el.style.removeProperty(k)); if (f) f(); }, ms));
+    const waits = [];
+    const end = (ms, f, keep) => waits.push([ms, () => { if (!keep) prev.remove(); next.style.zIndex = ""; held.forEach((a) => { try { a.cancel(); } catch (e) {} }); moved.forEach(([el, k]) => el.style.removeProperty(k)); if (f) f(); }]);
     prev.classList.add("prev");
     const back = R.querySelector(".hdr .back");
     const OUT = "cubic-bezier(0.2, 0.8, 0.2, 1)", pill = this._host.classList.contains("ph") && R.querySelector(".hdr .pill");
@@ -2789,10 +2788,16 @@ class HemmaNativePanel extends HTMLElement {
       if (this._host.classList.contains("ph")) A(back, [{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: "ease" });
       else { A(back, [{ opacity: 0 }, { opacity: 1 }], { duration: 280, easing: "ease" }); A(back, [{ transform: "scale(0.8)" }, { transform: "none" }], { duration: 400, easing: "cubic-bezier(.34, 1.56, .64, 1)" }); }
     }
-    const go = () => { held.forEach((a) => { if (a.playState === "paused") a.play(); }); goNow(); };
-    let last = 0, ok = 0, n = 0;
-    const tick = (t) => { ok = last && t - last < 25 ? ok + 1 : 0; last = t; if (ok >= 2 || ++n > 9) go(); else requestAnimationFrame(tick); };
-    requestAnimationFrame(tick);
+    if (!waits.length) waits.push([700, () => held.forEach((x) => { try { x.cancel(); } catch (e) {} })]);
+    let clock = 0, last = 0;
+    const step = (now) => {
+      if (last) clock += Math.min(now - last, 20);
+      last = now;
+      held.forEach((a) => { try { if (a.playState !== "idle") a.currentTime = clock; } catch (e) {} });
+      for (let i = waits.length - 1; i >= 0; i--) if (clock >= waits[i][0]) { const w = waits.splice(i, 1)[0]; w[1](); }
+      if (waits.length) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
   }
 
   async _chipCfg() {
