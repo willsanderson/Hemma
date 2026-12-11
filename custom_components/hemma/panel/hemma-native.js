@@ -1996,9 +1996,12 @@ class HemmaNativePanel extends HTMLElement {
     };
     window.addEventListener("keydown", this._onKeyCap, true);
     window.addEventListener("keydown", this._onKey);
+    if (!this._swH) this._swH = (e) => this._swipeTouch(e);
+    ["touchstart", "touchmove", "touchend", "touchcancel"].forEach((t) => window.addEventListener(t, this._swH, { capture: true, passive: false }));
   }
 
   disconnectedCallback() {
+    if (this._swH) ["touchstart", "touchmove", "touchend", "touchcancel"].forEach((t) => window.removeEventListener(t, this._swH, { capture: true }));
     if (this._onVis) { document.removeEventListener("visibilitychange", this._onVis); this._onVis = null; }
     this._topSync("");
     this._accArtStop();
@@ -2654,7 +2657,10 @@ class HemmaNativePanel extends HTMLElement {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return null;
     const cat = (p) => p !== "home" && p !== "room" && p !== "scenes";
     if (this._host.classList.contains("ph")) {
-      if (!this._root.querySelector(".main.under") && (from === "home" || from === "room" || cat(from)) && (to === "home" || to === "room" || cat(to))) return "filter";
+      const solo = !this._root.querySelector(".main.under");
+      if (solo && from === "home" && to === "room") return "push";
+      if (solo && from === "room" && to === "home") return "pop";
+      if (solo && (from === "home" || from === "room" || cat(from)) && (to === "home" || to === "room" || cat(to))) return "filter";
       return from === "home" ? "sheetIn" : to === "home" ? "sheetOut" : null;
     }
     if (from === "home") return cat(to) ? "rise" : "push";
@@ -2698,6 +2704,70 @@ class HemmaNativePanel extends HTMLElement {
       res.push([c, out ? [near, far] : [far, near], o]);
     });
     return res;
+  }
+
+  _swipeTouch(e) {
+    const t = e.touches[0] || e.changedTouches[0];
+    if (e.type === "touchstart") {
+      if (this._sw && this._sw.settling) { e.stopImmediatePropagation(); return; }
+      this._sw = null;
+      if (e.touches.length !== 1 || !t || t.clientX > 24 || this._page !== "room" || this._edit || this._pop || this._xing || !this._host.classList.contains("ph") || !this.isConnected) return;
+      if (document.querySelector("dialog[open], ha-more-info-dialog") || (this._core && this._core.isOpen && this._core.isOpen())) return;
+      this._sw = { x0: t.clientX, y0: t.clientY, pts: [[t.clientX, e.timeStamp]], on: false, p: 0 };
+      e.stopImmediatePropagation();
+      return;
+    }
+    const sw = this._sw;
+    if (!sw || sw.settling) return;
+    e.stopImmediatePropagation();
+    if (e.type === "touchmove") {
+      const dx = t.clientX - sw.x0, dy = t.clientY - sw.y0;
+      if (!sw.on) {
+        if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { this._sw = null; return; }
+        if (dx < 8 || dx < Math.abs(dy)) return;
+        sw.on = true; sw.x0 = t.clientX - 1;
+        this._go("home");
+        if (!sw.fin) { this._sw = null; return; }
+      }
+      e.preventDefault();
+      sw.pts.push([t.clientX, e.timeStamp]); if (sw.pts.length > 6) sw.pts.shift();
+      this._swipeSet(Math.max(0, Math.min(1, (t.clientX - sw.x0) / sw.V)));
+      return;
+    }
+    if (!sw.on) { this._sw = null; return; }
+    const a = sw.pts[0], b = sw.pts[sw.pts.length - 1], v = b[1] > a[1] ? (b[0] - a[0]) / (b[1] - a[1]) : 0;
+    this._swipeEnd(sw.p > 0.33 && v > -0.2 || v > 0.45);
+  }
+
+  _swipeSet(p) {
+    const sw = this._sw;
+    sw.p = p;
+    sw.a.forEach((c) => { c.style.transform = `translateX(${(p * sw.V).toFixed(1)}px)`; });
+    sw.b.forEach((c) => { c.style.transform = `translateX(${(-(1 - p) * sw.V).toFixed(1)}px)`; });
+  }
+
+  _swipeEnd(go) {
+    const sw = this._sw, to = go ? 1 : 0, ms = Math.round(180 + 260 * Math.abs(to - sw.p)), o = { duration: ms, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)", fill: "forwards" };
+    sw.settling = true;
+    const all = sw.a.map((c) => [c, sw.p * sw.V, to * sw.V]).concat(sw.b.map((c) => [c, -(1 - sw.p) * sw.V, -(1 - to) * sw.V]));
+    const an = all.map(([c, x0, x1]) => c.animate([{ transform: `translateX(${x0}px)` }, { transform: `translateX(${x1}px)` }], o));
+    const done = () => {
+      all.forEach(([c]) => { c.style.transform = ""; });
+      an.forEach((x) => { try { x.cancel(); } catch (e) {} });
+      (sw.held || []).forEach((x) => { try { x.cancel(); } catch (e) {} });
+      if (go) { sw.prev.remove(); this._sw = null; sw.fin(); return; }
+      sw.next.remove();
+      sw.prev.classList.remove("prev");
+      const y = sw.prev.scrollTop;
+      this._page = "room"; this._from = "home";
+      history.replaceState(null, "", "/hemma/" + this._layout.rooms[this._room].id);
+      this._sw = null;
+      sw.fin();
+      this._render(null);
+      const m = this._root.querySelector(".main:not(.prev):not(.under)");
+      if (m) m.scrollTop = y;
+    };
+    an[0] ? an[0].finished.then(done, done) : done();
   }
 
   _afterXing(f) {
@@ -2798,12 +2868,19 @@ class HemmaNativePanel extends HTMLElement {
       }
     } else if (how === "push" || how === "pop") {
       const dir = how === "pop" ? -1 : 1, V = Math.max(next.clientWidth, window.innerWidth), o = { duration: 480, easing: "cubic-bezier(0.3, 0, 0, 1)" };
+      const ph = this._host.classList.contains("ph"), AX = ph ? A0 : A, skip = ph ? ":not(*)" : ".top";
       const pt = prev.querySelector(".top");
-      if (pt) pt.style.visibility = "hidden";
+      if (pt && !ph) pt.style.visibility = "hidden";
       next.scrollTop = 0;
-      kids(prev).forEach((c) => A(c, [{ transform: "translateX(0)" }, { transform: `translateX(${-dir * V}px)` }], o));
-      kids(next).forEach((c) => A(c, [{ transform: `translateX(${dir * V}px)` }, { transform: "translateX(0)" }], o));
-      end(520);
+      const sw = this._sw && this._sw.on && how === "pop" ? this._sw : null;
+      if (sw) {
+        sw.prev = prev; sw.next = next; sw.V = V; sw.a = kids(prev, skip); sw.b = kids(next, skip);
+        this._swipeSet(sw.p || 0);
+      } else {
+        kids(prev, skip).forEach((c) => AX(c, [{ transform: "translateX(0px)" }, { transform: `translateX(${-dir * V}px)` }], o));
+        kids(next, skip).forEach((c) => AX(c, [{ transform: `translateX(${dir * V}px)` }, { transform: "translateX(0px)" }], o));
+        end(520);
+      }
     } else if (how === "rise") {
       prev.style.opacity = "0";
       const head = kids(next, ".top, h3, .grid, .scg, .nps, .scs, .encard, .empty").filter((c) => c.matches(".chips"));
@@ -2885,6 +2962,12 @@ class HemmaNativePanel extends HTMLElement {
     if (!waits.length) waits.push([700, () => held.forEach((x) => { try { x.cancel(); } catch (e) {} })]);
     this._xing = true;
     const fin = () => { this._host.classList.remove("xing"); this._xing = false; if (this._renderLater) { this._renderLater = false; requestAnimationFrame(() => { if (!this._xing) { const m = this._root.querySelector(".main:not(.prev):not(.under)"), y = m ? m.scrollTop : 0; this._render(); const m2 = this._root.querySelector(".main:not(.prev):not(.under)"); if (m2) m2.scrollTop = y; } }); } const q = this._xingQ || []; this._xingQ = []; q.forEach((f) => requestAnimationFrame(f)); };
+    if (this._sw && this._sw.prev === prev && !this._sw.fin) {
+      this._sw.fin = fin;
+      held.forEach((a) => { try { a.play(); } catch (e) {} });
+      this._sw.held = held;
+      return;
+    }
     clearTimeout(this._xingT); this._xingT = setTimeout(() => { if (this._xing) fin(); }, 1600);
     waits.push([Math.max(...waits.map((w) => w[0])) + 20, fin]);
     requestAnimationFrame(() => requestAnimationFrame((t0) => {
