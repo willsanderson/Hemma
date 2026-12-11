@@ -1145,7 +1145,7 @@ window.hemmaMenuGlass = {
   function palGet(name, mode, when) {
     if (!name || (name !== 'dynamic' && !PAL[name])) return null;
     var cols = name === 'dynamic' ? palDynamic(when).cols : PAL[name].map(rgbHex), K = [12, 12, 16], cream = [251, 248, 243];
-    var w = mode === 'd' ? (name === 'dynamic' ? [[0.88, K], [0.78, K], [0.86, K], [0.62, [8, 8, 10]]] : [[0.62, K], [0.48, K], [0.6, K], [0.34, [8, 8, 10]]]) : mode === 'l' ? [[0.35, cream], [0.42, cream], [0.35, cream], [0.6, cream]] : null;
+    var w = mode === 'd' ? (name === 'dynamic' ? [[0.74, K], [0.62, K], [0.72, K], [0.46, [8, 8, 10]]] : [[0.62, K], [0.48, K], [0.6, K], [0.34, [8, 8, 10]]]) : mode === 'l' ? [[0.35, cream], [0.42, cream], [0.35, cream], [0.6, cream]] : null;
     if (w) cols = cols.map(function (c, j) { return okMix(c, w[j][1], w[j][0]); });
     if (mode === 'w') cols = palInk(cols);
     var css = function (c) { return 'rgb(' + c.map(function (v) { return Math.round(Math.max(0, Math.min(255, v))); }).join(',') + ')'; };
@@ -1155,6 +1155,7 @@ window.hemmaMenuGlass = {
   function palDerive(A, mode) {
     var W = [255, 255, 255], C = [251, 248, 243];
     var cols = mode === 'd' ? [okMix(A, W, 0.76), A, okMix(A, [233, 201, 168], 0.86), okMix(A, [0, 0, 0], 0.8)] : mode === 'l' ? [okMix(A, C, 0.4), A, okMix(A, C, 0.6), okMix(A, [58, 53, 48], 0.9)] : [okMix(A, W, 0.6), A, okMix(A, [242, 220, 203], 0.78), okMix(A, [0, 0, 0], 0.84)];
+    if (mode === 'd') cols = cols.map(function (c, j) { return okMix(c, [12, 12, 16], [0.74, 0.7, 0.74, 0.62][j]); });
     if (mode === 'w') cols = palInk(cols);
     var css = function (c) { return 'rgb(' + c.map(function (v) { return Math.round(Math.max(0, Math.min(255, v))); }).join(',') + ')'; };
     return { a: css(cols[0]), b: css(cols[1]), c: css(cols[2]), d: css(cols[3]), base: cols[1].map(Math.round), top: cols[0].map(Math.round) };
