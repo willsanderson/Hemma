@@ -13212,6 +13212,32 @@ window.hemmaMenuGlass = {
     return rows.sort(function (a, b) { return b.when - a.when; }).slice(0, 12);
   }
 
+  // Home Assistant's open repairs (Settings > Repairs), admins only, like HA's own list.
+  var REPAIRS = [], repairsSig = '', REPAIRS_SEEN = {};
+  function fetchRepairs(hass) {
+    if (!hass.callWS || !(hass.user && hass.user.is_admin) || !on('repairs')) return Promise.resolve(false);
+    return hass.callWS({ type: 'repairs/list_issues' }).then(function (res) {
+      var rank = { critical: 0, error: 1, warning: 2 };
+      var list = ((res && res.issues) || []).filter(function (i) { return !i.ignored && i.active !== false && !i.dismissed_version; });
+      list.sort(function (a, b) { return (rank[a.severity] == null ? 3 : rank[a.severity]) - (rank[b.severity] == null ? 3 : rank[b.severity]) || String(b.created || '').localeCompare(String(a.created || '')); });
+      var doms = list.map(function (i) { return i.issue_domain || i.domain; }).filter(function (d, k, all) { return all.indexOf(d) === k; });
+      var load = doms.length && hass.loadBackendTranslation ? Promise.resolve(hass.loadBackendTranslation('issues', doms)).catch(function () {}) : Promise.resolve();
+      return load.then(function () {
+        var H = hassOf() || hass;
+        REPAIRS = list.map(function (i) {
+          var dom = i.issue_domain || i.domain, t = '';
+          try { t = H.localize('component.' + dom + '.issues.' + i.translation_key + '.title', i.translation_placeholders || {}); } catch (e) {}
+          return { id: i.domain + '/' + i.issue_id, severity: i.severity, title: t || String(i.translation_key || i.issue_id).replace(/_/g, ' '), when: Date.parse(i.created || '') || Date.now() };
+        });
+        var sig = REPAIRS.map(function (r) { return r.id; }).join('|');
+        var changed = sig !== repairsSig;
+        repairsSig = sig;
+        return changed;
+      });
+    }).catch(function () { return false; });
+  }
+  window._hemmaRepairs = function () { return REPAIRS.slice(); };
+
   function standing(hass) {
     var rows = [];
     var S = hass.states;
@@ -13251,6 +13277,18 @@ window.hemmaMenuGlass = {
         tone: 'accent',
         entity: updates[0].entity_id,
         opens: ['hemma_updates', 'hemma_popup_updates'],
+      });
+    }
+
+    if (REPAIRS.length && on('repairs')) {
+      rows.push({
+        id: 'hemma:repairs:' + repairsSig,
+        when: (REPAIRS_SEEN[repairsSig] = REPAIRS_SEEN[repairsSig] || Math.max(Date.now() - 1000, REPAIRS.reduce(function (t, r) { return Math.max(t, r.when); }, 0))),
+        label: REPAIRS.length === 1 ? _hemmaT('notify.repair_one', 'Repair needed') : _hemmaT('notify.repairs_n', '{n} repairs needed', { n: REPAIRS.length }),
+        sub: REPAIRS[0].title,
+        icon: 'exclamation',
+        tone: 'warn',
+        nav: '/config/repairs',
       });
     }
 
@@ -13485,7 +13523,7 @@ window.hemmaMenuGlass = {
 
     var live = standing(hass);
     var ids = watched(hass);
-    var crossings = fetchSince(hass).then(function (asked) { if (asked) live = standing(hass); });
+    var crossings = Promise.all([fetchSince(hass), fetchRepairs(hass)]).then(function (r) { if (r[0] || r[1]) live = standing(hass); });
     var since = new Date(Date.now() - HOURS * 3600 * 1000).toISOString();
 
     var fetch = (ids.length && hass.callWS)
@@ -14431,6 +14469,7 @@ window.hemmaMenuGlass = {
 
     var activate = function (row) {
       nc._close();
+      if (row.nav) { history.pushState(null, '', row.nav); window.dispatchEvent(new CustomEvent('location-changed', { detail: { replace: false } })); return; }
       if (row.opens) { openTarget(row.opens, row.entity); return; }
       if (!row.entity) return;
       var h = ha();
@@ -15218,6 +15257,7 @@ window.hemmaMenuGlass = {
     activate: function (row) {
       if (!row) return;
       if (_center) _center._close();
+      if (row.nav) { history.pushState(null, '', row.nav); window.dispatchEvent(new CustomEvent('location-changed', { detail: { replace: false } })); return; }
       if (row.opens) { openTarget(row.opens, row.entity); return; }
       if (!row.entity) return;
       var h = document.querySelector('home-assistant');

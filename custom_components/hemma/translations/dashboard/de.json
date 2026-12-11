@@ -423,6 +423,8 @@
 	"notify.plex.movie": "Film",
 	"notify.rang": "{name} hat geklingelt",
 	"notify.restart_pending": "Neustart ausstehend",
+	"notify.repair_one": "Reparatur nötig",
+	"notify.repairs_n": "{n} Reparaturen nötig",
 	"notify.safety.carbon_monoxide": "Kohlenmonoxid erkannt",
 	"notify.safety.gas": "Gas erkannt",
 	"notify.safety.moisture": "Wasser erkannt",

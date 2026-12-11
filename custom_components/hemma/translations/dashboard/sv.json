@@ -423,6 +423,8 @@
 	"notify.plex.movie": "Film",
 	"notify.rang": "{name} ringde",
 	"notify.restart_pending": "Omstart väntar",
+	"notify.repair_one": "Reparation behövs",
+	"notify.repairs_n": "{n} reparationer behövs",
 	"notify.safety.carbon_monoxide": "Kolmonoxid upptäckt",
 	"notify.safety.gas": "Gas upptäckt",
 	"notify.safety.moisture": "Vatten upptäckt",

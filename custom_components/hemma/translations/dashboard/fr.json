@@ -423,6 +423,8 @@
   "notify.plex.movie": "Film",
   "notify.rang": "{name} a sonné",
   "notify.restart_pending": "Redémarrage en attente",
+  "notify.repair_one": "Réparation requise",
+  "notify.repairs_n": "{n} réparations requises",
   "notify.safety.carbon_monoxide": "Monoxyde de carbone détecté",
   "notify.safety.gas": "Gaz détecté",
   "notify.safety.moisture": "Fuite d'eau détectée",

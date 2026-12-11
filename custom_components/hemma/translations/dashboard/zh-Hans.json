@@ -423,6 +423,8 @@
   "notify.plex.movie": "电影",
   "notify.rang": "{name}响了",
   "notify.restart_pending": "等待重启",
+  "notify.repair_one": "需要修复",
+  "notify.repairs_n": "{n} 项需要修复",
   "notify.safety.carbon_monoxide": "检测到一氧化碳",
   "notify.safety.gas": "检测到燃气",
   "notify.safety.moisture": "检测到漏水",
