@@ -3,6 +3,7 @@
 ## 2.6.5
 
 ### New
+
 - **Clean one room from its room page:** if your robot vacuum supports cleaning by area (Home Assistant 2026.3+, with its segments mapped to areas in the vacuum's settings), the room page shows a Vacuum badge with the robot's state. Tapping it opens the vacuum popup with that room already picked, so Start cleans just that room.
 - **Home Assistant repairs on the bell:** open repairs from Settings > Repairs show as one row in the notifications (for admins), and tapping it opens the Repairs page. The Software Updates popup lists them too, under its own Repairs heading.
 - **Lock popup on iPhone:** the lock control sits 29pt lower, where Apple Home places it.
@@ -18,6 +19,7 @@
 - **Simplified Chinese** ([#112](https://github.com/willsanderson/Hemma/pull/112)): the dashboard, Studio and the integration's setup are now available in Simplified Chinese, following Home Assistant's own terms. The room badges, time-ago text, tile picker and Studio previews are translated in every language too. Thanks @fgprodigal, Hemma's first Chinese contributor.
 
 ### Fixes
+
 - **Security slots use the right words:** sensors that aren't doors or windows (smoke, leak, occupancy, vibration and others) read in Home Assistant's own words, such as "Detected", "Wet" or "Clear", instead of "Open" and "Closed". Smoke, gas, leak and similar alarms count as alerts.
 - **The PS5 popup** shows who is playing, the playtime and when the session started again, now that the PS5 reports as a media player with no controls.
 - **Now Playing tiles from players with outside artwork** (like the PS5) load with their tint and blur again. The tile now uses Home Assistant's local copy of the artwork, so it no longer appears blank and then flat.
