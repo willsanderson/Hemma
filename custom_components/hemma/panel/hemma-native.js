@@ -414,6 +414,7 @@ const CSS = `
   :host(.ph.tbar) .mnav > button:active { opacity: 1; }
   .mnav > .nlens { position: absolute; left: 0; top: var(--lt, 4px); width: var(--lw, 90px); height: var(--lh, 54px); z-index: 2; pointer-events: none; border-radius: 999px; opacity: 0; transform: translateX(var(--lx, 0px)); transition: opacity .2s ease, transform .42s cubic-bezier(.3, 1.35, .55, 1); }
   .mnav.drag > .nlens { opacity: 1; transform: translateX(var(--lx, 0px)) scale(1.15); transition: opacity .12s ease, transform .16s cubic-bezier(.2, .8, .2, 1); }
+  .mnav.drag.flow > .nlens { transition: opacity .12s ease, transform .38s cubic-bezier(.3, 1.25, .5, 1); }
   :host(:not(.glass)) .mnav > .nlens { background: rgba(255,255,255,.18); }
   .mnav > .nlens { isolation: isolate; }
   .mnav > .nlens::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
@@ -7179,10 +7180,10 @@ class HemmaNativePanel extends HTMLElement {
         D = null;
         const t = near(d.lx + d.w / 2);
         lens.style.setProperty("--lx", t.offsetLeft + "px");
-        nav.classList.remove("drag");
+        nav.classList.remove("drag", "flow");
         hov(null);
-        if (!pick) return;
-        if (t !== nav.querySelector("button.on")) nav._noLens = true;
+        if (!pick) { this._tabBar(this._page); return; }
+        tabs().forEach((x) => x.classList.toggle("on", x === t));
         t.click();
         nav._eat = true;
         setTimeout(() => { nav._eat = false; }, 400);
@@ -7191,14 +7192,16 @@ class HemmaNativePanel extends HTMLElement {
       nav.addEventListener("pointerdown", (e) => {
         const b = e.target.closest("button");
         if (!b || b.parentElement !== nav || e.button > 0) return;
+        const on = nav.querySelector(":scope > button.on") || b;
         D = { id: e.pointerId, off: e.clientX - b.getBoundingClientRect().left, w: b.offsetWidth, lx: b.offsetLeft };
         lens.style.setProperty("--lw", D.w + "px");
         lens.style.setProperty("--lh", b.offsetHeight + "px");
         lens.style.setProperty("--lt", b.offsetTop + "px");
-        lens.style.setProperty("--lx", D.lx + "px");
+        lens.style.setProperty("--lx", on.offsetLeft + "px");
         this._pillShape(lens);
         nav.classList.add("drag");
         hov(b);
+        if (on !== b) { nav.classList.add("flow"); lens.getBoundingClientRect(); lens.style.setProperty("--lx", D.lx + "px"); clearTimeout(nav._flowT); nav._flowT = setTimeout(() => nav.classList.remove("flow"), 380); }
         try { nav.setPointerCapture(e.pointerId); } catch (x) {}
       });
       nav.addEventListener("pointermove", (e) => {
@@ -7409,6 +7412,7 @@ class HemmaNativePanel extends HTMLElement {
     try { window.dispatchEvent(new CustomEvent("haptic", { detail: "light" })); } catch (e) {}
     items.center = true;
     items.up = true;
+    items.onClose = (picked) => { if (!picked) setTimeout(() => this._tabBar(this._page), 0); };
     this._macMenu(btn, items);
     const h = this._host.classList, ic = h.contains("glass") && !h.contains("night") && this._root.querySelector(".mnu.mnavm button.cur .mi i");
     const px = ic && document.createElement("canvas").getContext("2d", { willReadFrequently: true });
