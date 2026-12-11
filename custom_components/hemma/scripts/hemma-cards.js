@@ -10113,6 +10113,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       if (this._config.kind === 'activity') return 'activity';
       if (!s || s.state === 'unavailable' || s.state === 'unknown') return 'gone';
       const a = s.attributes;
+      if (a.media_content_type === 'game' && ['playing', 'paused'].includes(s.state) && !(Number(a.supported_features) & 16433)) { const r = this._config.src || (window._hemmaNPSources ? (window._hemmaNPSources(this._hass.states, artNPVars()) || []).find((x) => x && x.entity === this._config.entity) : null); if (r && (r.started || r.subtitle)) { this._actSrc = r; return 'activity'; } }
       if (['playing', 'paused'].includes(s.state) && (a.media_title || a.media_artist || a.entity_picture || a.app_name)) return 'media';
       // An idle Apple TV shows as an empty player; a TV keeps its inputs.
       const atv = ((this._hass.entities || {})[this._config.entity] || {}).platform === 'apple_tv';
@@ -10709,7 +10710,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       if (!q('.hd')) return;
       const a = (s && s.attributes) || {}, mode = this._mode(s);
       const state = s ? (this._hass.formatEntityState ? this._hass.formatEntityState(s) : s.state) : '';
-      const src = this._config.src || {}, ta = mode === 'plex' ? ((this._tau() || {}).attributes || {}) : null;
+      const src = this._config.src || this._actSrc || {}, ta = mode === 'plex' ? ((this._tau() || {}).attributes || {}) : null;
       q('.hd b').textContent = mode === 'plex' ? 'Plex' : mode === 'activity' ? (src.source || this._name()) : this._room() || this._name();
       q('.hd span').textContent = mode === 'quiet' ? T('media.not_playing', 'Not Playing')
         : mode === 'plex' ? [ta.state === 'paused' ? T('media.paused', 'Paused') : T('media.playing', 'Playing'), ta.player].filter(Boolean).join(' · ')
@@ -10820,7 +10821,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
         const mins = src.started ? Math.max(1, Math.round((Date.now() - src.started) / 60000)) : 0;
         const lang = (this._hass.locale && this._hass.locale.language) || undefined;
         const rows = [
-          [T('media.playing_on_label', 'Playing on'), src.subtitle ? where : ''],
+          [T('media.playing_on_label', 'Playing on'), src.subtitle && src.source && src.source !== src.title ? where : ''],
           [T('media.playing_for', 'Playing for'), mins ? (mins < 60 ? T('media.n_min', '{n} min', { n: mins }) : T('media.n_h_m', '{h} h {m} min', { h: Math.floor(mins / 60), m: mins % 60 })) : ''],
           [T('media.started', 'Started'), src.started ? fmtDT(new Date(src.started), lang, { hour: 'numeric', minute: '2-digit' }) : ''],
           [T('media.trophies', 'Trophies'), src.trophies != null && src.trophies !== '' ? String(src.trophies) : ''],
