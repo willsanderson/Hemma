@@ -378,7 +378,7 @@ const CSS = `
   .mnu .ck { width: 14px; height: 12px; margin-left: auto; padding-left: 14px; flex: none; }
   .sblr { position: absolute; inset: 0; z-index: 1; pointer-events: none; -webkit-backdrop-filter: var(--hv-ov-bf, blur(40px)); backdrop-filter: var(--hv-ov-bf, blur(40px)); background: var(--hv-ov-bg, rgba(0,0,0,.22)); }
   .mnav { display: none; }
-  :host(.glass.ph) .hdr .back.back.back.back.prs::before { background: color-mix(in oklab, var(--acc, #5ac8fa) 70%, transparent); -webkit-backdrop-filter: blur(14px) brightness(1.4) saturate(1.6); backdrop-filter: blur(14px) brightness(1.4) saturate(1.6); transition: background-color .1s ease; }
+  :host(.glass.ph) .hdr .back.back.back.back.prs::before { background: none; -webkit-backdrop-filter: blur(14px) brightness(1.55) saturate(2.4); backdrop-filter: blur(14px) brightness(1.55) saturate(2.4); }
   :host(.xing) .main *, :host(.xing) .main *::before { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
   .ntop { display: none; }
   :host(.ph.phl) { --sat: 22px; --phx: calc(var(--sal, env(safe-area-inset-left, 0px)) + 16px); --phxr: calc(var(--sar, env(safe-area-inset-right, 0px)) + 16px); }
