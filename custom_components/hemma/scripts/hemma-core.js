@@ -13292,6 +13292,20 @@ window.hemmaMenuGlass = {
       });
     }
 
+    var tdone = window._hemmaTimerDone || {};
+    Object.keys(tdone).forEach(function (id) {
+      if (Date.now() - tdone[id] > 3600000 || !S[id]) return;
+      rows.push({
+        id: 'hemma:timer:' + id + '@' + tdone[id],
+        when: tdone[id],
+        label: _hemmaT('notify.timer_done', 'Timer done'),
+        sub: nameOf(S[id]),
+        icon: 'timer',
+        tone: 'warn',
+        entity: id,
+      });
+    });
+
     if (restarts.length && on('restart')) {
       rows.push({
         id: 'hemma:restart',

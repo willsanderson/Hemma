@@ -190,10 +190,10 @@ const HCLK = `url('data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://w
 const CHEV = `url('data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 15"><path d="M1.5 1.5 7.5 7.5 1.5 13.5" fill="none" stroke="black" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>')}')`;
 const PLUS = `url('data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 18"><path d="M9 3v12M3 9h12" fill="none" stroke="black" stroke-width="2.2" stroke-linecap="round"/></svg>')}')`;
 const TOGGLE = ["light", "switch", "fan", "input_boolean", "humidifier", "cover", "lock"];
-const PANELS = { light: "light", cover: "cover", fan: "fan", climate: "thermostat", humidifier: "humidifier", lock: "lock", plant: "plant", media_player: "media", vacuum: "vacuum" };
+const PANELS = { light: "light", cover: "cover", fan: "fan", climate: "thermostat", humidifier: "humidifier", lock: "lock", plant: "plant", media_player: "media", vacuum: "vacuum", timer: "timer" };
 const TEAL = "var(--hemma-color-teal, #00C3D0)", YEL = "var(--hemma-color-yellow, #FFCC00)";
 const FALLBACK_C = "var(--hemma-icon-fallback-color, rgba(255,255,255,0.95))";
-const ON_COLOR = { light: YEL, fan: TEAL, humidifier: TEAL, climate: TEAL, vacuum: "var(--hemma-badge-vacuum-color, var(--hemma-color-orange, #FF9230))", cover: TEAL, media_player: TEAL, lock: TEAL, plant: YEL };
+const ON_COLOR = { light: YEL, fan: TEAL, humidifier: TEAL, climate: TEAL, vacuum: "var(--hemma-badge-vacuum-color, var(--hemma-color-orange, #FF9230))", cover: TEAL, media_player: TEAL, lock: TEAL, plant: YEL, timer: "var(--hemma-color-orange, #FF9230)" };
 const domainOf = (id) => String(id).split(".")[0];
 let NATIVE_NBK = false;
 let NATIVE_NPC = false;
@@ -1913,6 +1913,7 @@ class HemmaNativePanel extends HTMLElement {
     const first = !this._hass;
     this._hass = h;
     if (this._stale(h)) return;
+    if (window.hemmaTimerWatch) window.hemmaTimerWatch(h);
     if (first) { this._boot(); this._startLocal(); }
     else if (this._layout) {
       if (typeof this._pvDark !== "boolean" && this._hvDark !== undefined && this._darkNow() !== this._hvDark && !this._edit) this._darkFade();
@@ -2049,7 +2050,7 @@ class HemmaNativePanel extends HTMLElement {
       _native: true,
       open: (data) => { const c = data && data.content; if (c && c.entity) this._openPanel(c.entity, c); },
       close: () => this._closePanel(),
-      moreInfo: (entityId) => this._moreInfo(entityId),
+      moreInfo: (entityId) => { if (!this._sensorPop(entityId)) this._moreInfo(entityId); },
     };
   }
 
@@ -2400,6 +2401,14 @@ class HemmaNativePanel extends HTMLElement {
     this.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId: id }, bubbles: true, composed: true }));
   }
 
+  _sensorPop(id) {
+    const st = this._hass.states[id], dc = st && String(st.attributes.device_class || "");
+    if (!st || domainOf(id) !== "binary_sensor" || !customElements.get("hemma-binary-panel") || ["unavailable", "unknown"].includes(st.state)) return false;
+    if (!/^(door|window|opening|garage_door|motion|occupancy|presence|smoke|gas|moisture|carbon_monoxide|heat|cold|tamper|safety)$/.test(dc)) return false;
+    this._openPanel(id, { type: "custom:hemma-binary-panel" });
+    return true;
+  }
+
   _openPanel(id, content, opts) {
     const kind = content && content.type ? String(content.type).replace(/^custom:hemma-|-panel$/g, "") : PANELS[domainOf(id)];
     const tag = kind && "hemma-" + kind + "-panel";
@@ -2538,7 +2547,8 @@ class HemmaNativePanel extends HTMLElement {
     }
     if (text === st.state) text = String(text).charAt(0).toUpperCase() + String(text).slice(1).replace(/_/g, " ");
     if (d === "plant") text = st.state === "ok" ? "Healthy" : st.state === "problem" ? "Needs care" : text;
-    const on = ["on", "open", "playing", "heat", "cool", "heat_cool", "auto", "dry", "fan_only", "unlocked"].includes(st.state) || (d === "climate" && st.state !== "off") || (d === "person" && st.state === "home");
+    if (d === "timer" && window.hemmaTimerText) text = window.hemmaTimerText(st) || text;
+    const on = ["on", "open", "playing", "heat", "cool", "heat_cool", "auto", "dry", "fan_only", "unlocked"].includes(st.state) || (d === "climate" && st.state !== "off") || (d === "person" && st.state === "home") || (d === "timer" && (st.state === "active" || st.state === "paused"));
     return { on, text };
   }
 
@@ -2565,6 +2575,7 @@ class HemmaNativePanel extends HTMLElement {
     if (d === "humidifier") return "humidifier";
     if (d === "climate") return "thermostat";
     if (d === "plant") return "plant";
+    if (d === "timer") return "timer";
     if (d === "switch") return "plug";
     if (d === "lock") return st.state === "unlocked" ? "lock-open" : "lock";
     if (d === "cover") return dc === "curtain" ? (open ? "curtain-open" : "curtain-closed") : dc === "blind" ? (open ? "blinds-vertical-open" : "blinds-vertical-closed") : (open ? "window-shade-open" : "window-shade-closed");
@@ -3242,7 +3253,7 @@ class HemmaNativePanel extends HTMLElement {
   }
 
   _tileIconFor(id) {
-    const D = { light: "light", switch: "power_on", fan: "fan", climate: "thermostat", cover: "curtain-open", lock: "lock-fill", media_player: "media", humidifier: "humidifier", vacuum: "vacuum", camera: "doorbell", plant: "plant", sensor: "status", binary_sensor: "status", water_heater: "hot_water", alarm_control_panel: "lock-fill", script: "play", button: "play", scene: "scenes" };
+    const D = { light: "light", switch: "power_on", fan: "fan", climate: "thermostat", cover: "curtain-open", lock: "lock-fill", media_player: "media", humidifier: "humidifier", vacuum: "vacuum", camera: "doorbell", plant: "plant", timer: "timer", sensor: "status", binary_sensor: "status", water_heater: "hot_water", alarm_control_panel: "lock-fill", script: "play", button: "play", scene: "scenes" };
     return this._icon(D[domainOf(id)] || "default");
   }
 
@@ -5251,9 +5262,10 @@ class HemmaNativePanel extends HTMLElement {
       cover_group: T("covers.title", "Covers"),
       media: T("media.title", "Media"),
       air_purifier: T("sensors.purifier", "Purifier"),
+      timer: T("native.kind_timer", "Timer"),
     };
-    const PICK = { light: "light", thermostat: "climate", media: "media_player", fan: "fan", air_purifier: "fan", humidifier: "humidifier", cover: "cover", lock: "lock", vacuum: "vacuum", plant: "plant" };
-    const special = ["light", "thermostat", "media", "fan", "air_purifier", "humidifier", "cover", "lock", "vacuum", "plant", "cameras", "energy_tile", "battery", "network", "server", "updates", "plex", "game", "lock_group", "cover_group"].map((id) => types.find((t) => t.id === id)).filter(Boolean)
+    const PICK = { light: "light", thermostat: "climate", media: "media_player", fan: "fan", air_purifier: "fan", humidifier: "humidifier", cover: "cover", lock: "lock", vacuum: "vacuum", plant: "plant", timer: "timer" };
+    const special = ["light", "thermostat", "media", "fan", "air_purifier", "humidifier", "cover", "lock", "vacuum", "plant", "timer", "cameras", "energy_tile", "battery", "network", "server", "updates", "plex", "game", "lock_group", "cover_group"].map((id) => types.find((t) => t.id === id)).filter(Boolean)
       .filter((t) => !PICK[t.id] || all.some((e) => domainOf(e.id) === PICK[t.id]))
       .map((t) => Object.assign({}, t, { short: SHORT[t.id] || t.label }));
     if (s._embedCustomCard) special.push({ id: "custom", label: "Custom card", icon: "default", short: T("native.tile_custom", "Custom card") });
@@ -5272,10 +5284,11 @@ class HemmaNativePanel extends HTMLElement {
       ["water_heater", T("native.cat_water_heater", "Water Heaters"), "hot_water"],
       ["camera", T("cameras.title", "Cameras"), "doorbell"],
       ["alarm_control_panel", T("native.cat_alarm_control_panel", "Alarms"), "lock-fill"],
+      ["timer", T("native.cat_timer", "Timers"), "timer"],
     ].map(([d, l, i]) => ({ d, l, i, n: all.filter((e) => domainOf(e.id) === d).length })).filter((c) => c.n);
     const icon = (n) => (window.hemmaIconUrl ? `url('${window.hemmaIconUrl(n)}')` : "none");
-    const dIcon = { light: "light", switch: "power_on", fan: "fan", climate: "thermostat", cover: "curtain-open", lock: "lock-fill", media_player: "media", humidifier: "humidifier", vacuum: "vacuum", camera: "doorbell", plant: "plant", sensor: "status", binary_sensor: "status", water_heater: "hot_water", alarm_control_panel: "lock-fill", script: "play", button: "play", scene: "scenes" };
-    const KIND = { light: "Light", switch: "Switch", fan: "Fan", climate: "Thermostat", cover: "Cover", lock: "Lock", media_player: "Media", humidifier: "Humidifier", vacuum: "Vacuum", camera: "Camera", plant: "Plant", water_heater: "Water heater", alarm_control_panel: "Alarm", sensor: "Sensor", binary_sensor: "Sensor", script: "Script", button: "Button", scene: "Scene" };
+    const dIcon = { light: "light", switch: "power_on", fan: "fan", climate: "thermostat", cover: "curtain-open", lock: "lock-fill", media_player: "media", humidifier: "humidifier", vacuum: "vacuum", camera: "doorbell", plant: "plant", timer: "timer", sensor: "status", binary_sensor: "status", water_heater: "hot_water", alarm_control_panel: "lock-fill", script: "play", button: "play", scene: "scenes" };
+    const KIND = { light: "Light", switch: "Switch", fan: "Fan", climate: "Thermostat", cover: "Cover", lock: "Lock", media_player: "Media", humidifier: "Humidifier", vacuum: "Vacuum", camera: "Camera", plant: "Plant", timer: "Timer", water_heater: "Water heater", alarm_control_panel: "Alarm", sensor: "Sensor", binary_sensor: "Sensor", script: "Script", button: "Button", scene: "Scene" };
     const kind = (id) => T("native.kind_" + domainOf(id), KIND[domainOf(id)] || domainOf(id));
     const stateOf = (id) => { let t = S[id].state; try { if (H.formatEntityState) t = H.formatEntityState(S[id]); } catch (e) {} return String(t).charAt(0).toUpperCase() + String(t).slice(1); };
     const row = (e, noArea) => `<button type="button" class="ent" data-id="${esc(e.id)}"><span class="ei" style="--i:${icon(dIcon[domainOf(e.id)] || "default")}"></span><span class="tx"><b>${esc(e.name)}</b><span>${esc([noArea ? "" : areaName(e.area), stateOf(e.id)].filter(Boolean).join(" · "))}</span></span><span class="ad-pl"></span></button>`;
@@ -6516,7 +6529,7 @@ class HemmaNativePanel extends HTMLElement {
       r.text = !cams.length ? T("cameras.none", "No Cameras") : dead === cams.length ? (cams.length === 1 ? T("cameras.offline", "Offline") : T("cameras.all_offline", "All Offline")) : dead ? T("cameras.n_offline", "{n} Offline", { n: dead }) : T("cameras.no_alerts", "No Alerts");
       r.on = false; r.icon = "doorbell"; r.color = "#00c3d0";
     } else if (k === "entity_actions") {
-      r.text = fmt(st); r.icon = { light: "light", switch: "plug", input_boolean: "plug", fan: "fan", climate: "thermostat", humidifier: "humidifier", media_player: "speaker", lock: "lock-fill", cover: "curtain-open", vacuum: "vacuum" }[domainOf(c.entity)] || "";
+      r.text = (domainOf(c.entity) === "timer" && st && window.hemmaTimerText && window.hemmaTimerText(st)) || fmt(st); r.icon = { light: "light", switch: "plug", input_boolean: "plug", fan: "fan", climate: "thermostat", humidifier: "humidifier", media_player: "speaker", lock: "lock-fill", cover: "curtain-open", vacuum: "vacuum", timer: "timer" }[domainOf(c.entity)] || "";
       r.color = ON_COLOR[domainOf(c.entity)] || "#00C3D0";
     } else if (k === "plant") {
       const sens = (V.sensors || []).filter(Boolean), a = (st && st.attributes) || {};
@@ -6646,6 +6659,7 @@ class HemmaNativePanel extends HTMLElement {
       entity_actions: Object.assign({ type: "custom:hemma-actions-panel", name: nm }, V),
     };
     if (k === "cameras") { const cams = V.cameras || [e]; this._openPanel(cams[0], { type: customElements.get("hemma-cam-popup-panel") ? "custom:hemma-cam-popup-panel" : "custom:hemma-camera-panel", cameras: cams }); return; }
+    if (k === "entity_actions" && domainOf(e) === "timer") { this._openPanel(e, { type: "custom:hemma-timer-panel", name: nm }); return; }
     this._openPanel(e, map[k] || (nm ? { name: nm } : undefined));
   }
 
@@ -7828,8 +7842,8 @@ class HemmaNativePanel extends HTMLElement {
       b.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } };
     });
     this._root.querySelectorAll(".main:not(.prev) .bd[data-mi]").forEach((b) => {
-      b.onclick = () => { if (!this._edit) this._moreInfo(b.dataset.mi); };
-      b.onkeydown = (e) => { if ((e.key === "Enter" || e.key === " ") && !this._edit) { e.preventDefault(); this._moreInfo(b.dataset.mi); } };
+      b.onclick = () => { if (!this._edit && !this._sensorPop(b.dataset.mi)) this._moreInfo(b.dataset.mi); };
+      b.onkeydown = (e) => { if ((e.key === "Enter" || e.key === " ") && !this._edit) { e.preventDefault(); if (!this._sensorPop(b.dataset.mi)) this._moreInfo(b.dataset.mi); } };
     });
     this._root.querySelectorAll(".main:not(.prev) .bd[data-lt]").forEach((b) => {
       const id = b.dataset.lt;
@@ -7999,6 +8013,15 @@ class HemmaNativePanel extends HTMLElement {
       this._ccReady = true;
       if (this.isConnected) this._refresh();
     })();
+  }
+
+  _timerTick() {
+    const live = !!this._root && !!this._root.querySelector('.t[data-e^="timer."]') && Object.keys(this._hass.states).some((id) => id.indexOf("timer.") === 0 && this._hass.states[id].state === "active");
+    if (live && !this._tmT) this._tmT = setInterval(() => {
+      if (!this.isConnected) return;
+      this._root.querySelectorAll('.t[data-e^="timer."]').forEach((b) => { const sp = b.querySelector(".tx > span"), t = this._state(b.dataset.e).text; if (sp && sp.textContent !== t) sp.textContent = t; });
+    }, 1000);
+    if (!live && this._tmT) { clearInterval(this._tmT); this._tmT = null; }
   }
 
   _fanSpin() {
@@ -8478,6 +8501,7 @@ class HemmaNativePanel extends HTMLElement {
       this._iconOf(b.querySelector(".ic"));
     });
     this._fanSpin();
+    this._timerTick();
     const home = this._chipV;
     R.querySelectorAll(".frooms .chip[data-fg]").forEach((c) => { const el = c.querySelector("b + span"), sub = this._froomSub(c); if (el && el.textContent !== sub) el.textContent = sub; });
     R.querySelectorAll(".chip[data-cat]").forEach((c) => {
@@ -8492,6 +8516,7 @@ class HemmaNativePanel extends HTMLElement {
     });
     this._chipV = home;
     this._fanSpin();
+    this._timerTick();
     if (this._resortLater) { this._resortLater = false; this._resortArm(this._calm() ? 0 : 2000); }
     if (this._resortDue && !this._pop && !this._edit) {
       this._resortDue = false;

@@ -3268,6 +3268,7 @@ const TILE_ICON = {
   lock: "lock-fill", lock_group: "lock-fill", cover_group: "curtain-open",
   cameras: "doorbell",
   entity_actions: "plug",
+  timer: "timer",
 };
 
 const MEMBER_ID = /^[a-z_]+\.[a-z0-9_]+$/i;
@@ -3383,7 +3384,7 @@ const ACTION_DOMAINS = [
   "automation", "binary_sensor", "button", "climate", "cover", "fan",
   "humidifier", "input_boolean", "input_button", "light", "lock",
   "media_player", "number", "remote", "scene", "script", "select", "sensor",
-  "siren", "switch", "vacuum", "valve", "water_heater",
+  "siren", "switch", "timer", "vacuum", "valve", "water_heater",
 ];
 
 const actionFields = (n) => {
@@ -3789,6 +3790,8 @@ const TILE_TYPES = [
         when: (vars) => Array.isArray(vars.active_entities)
           && vars.active_entities.length > 1 },
     ] },
+  { id: "timer", label: "Timer", template: "hemma_entity_actions", hidden: true,
+    domains: ["timer"], fields: [ICON_FIELD] },
 ];
 
 const CUSTOM_TILE = { id: "__custom", label: "Custom card\u2026" };
@@ -17171,6 +17174,7 @@ class HemmaPanel extends HTMLElement {
     const tile = newTile(type);
     if (entity) tile.entity = entity;
     if (name) tile.name = name;
+    if (dom === "timer") tile.variables = Object.assign({}, tile.variables, { size: "small" });
     return tile;
   }
 
