@@ -1487,11 +1487,11 @@ const CSS = `
   :host(.glass.ph:not(.night):not(.gd)) .mnav::after { -webkit-backdrop-filter: brightness(1.26) saturate(1.6); backdrop-filter: brightness(1.26) saturate(1.6); }
   :host(.glass.ph) .hdr .pill::before, :host(.glass.ph) .hdr .back.back::before, :host(.glass.ph) h3.nph .npm::before { background: rgba(255,255,255,.05); -webkit-backdrop-filter: blur(14px) saturate(calc(1.4 + var(--nbk, 0) * .002)) brightness(.94); backdrop-filter: blur(14px) saturate(calc(1.4 + var(--nbk, 0) * .002)) brightness(.94); }
   .hdr .pill > u { display: none; }
-  :host(.glass.ph:not(.night):not(.gd)) .hdr .pill::before { background: none; -webkit-backdrop-filter: blur(14px) saturate(1) brightness(1.1); backdrop-filter: blur(14px) saturate(1) brightness(1.1); box-shadow: inset .34px 0 0 rgba(0,0,0,.34), inset -.34px 0 0 rgba(0,0,0,.34); }
+  :host(.glass.ph:not(.night):not(.gd)) .hdr .pill::before { background: none; -webkit-backdrop-filter: blur(14px) saturate(1) brightness(1.1); backdrop-filter: blur(14px) saturate(1) brightness(1.1); box-shadow: none; }
+  :host(.glass.ph:not(.night):not(.gd)) .hdr .pill::after { content: none; }
   :host(.glass.ph:not(.night):not(.gd)) .hdr .pill > u { display: block; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; }
-  :host(.glass.ph:not(.night):not(.gd)) .hdr .pill > u.pgl { -webkit-backdrop-filter: brightness(1.5) saturate(.9); backdrop-filter: brightness(1.5) saturate(.9); -webkit-mask: linear-gradient(rgba(0,0,0,.12) 0, transparent .33px, transparent .6px, rgba(0,0,0,.58) .83px, rgba(0,0,0,.24) 1.17px, rgba(0,0,0,.2) 1.5px, rgba(0,0,0,.16) 2px, rgba(0,0,0,.12) 3px, rgba(0,0,0,.08) 4px, rgba(0,0,0,.04) 5.5px, transparent 7px, transparent calc(100% - 7px), rgba(0,0,0,.04) calc(100% - 5.5px), rgba(0,0,0,.08) calc(100% - 4px), rgba(0,0,0,.12) calc(100% - 3px), rgba(0,0,0,.16) calc(100% - 2px), rgba(0,0,0,.2) calc(100% - 1.5px), rgba(0,0,0,.24) calc(100% - 1.17px), rgba(0,0,0,.58) calc(100% - .83px), transparent calc(100% - .6px), transparent calc(100% - .33px), rgba(0,0,0,.12) 100%); mask: linear-gradient(rgba(0,0,0,.12) 0, transparent .33px, transparent .6px, rgba(0,0,0,.58) .83px, rgba(0,0,0,.24) 1.17px, rgba(0,0,0,.2) 1.5px, rgba(0,0,0,.16) 2px, rgba(0,0,0,.12) 3px, rgba(0,0,0,.08) 4px, rgba(0,0,0,.04) 5.5px, transparent 7px, transparent calc(100% - 7px), rgba(0,0,0,.04) calc(100% - 5.5px), rgba(0,0,0,.08) calc(100% - 4px), rgba(0,0,0,.12) calc(100% - 3px), rgba(0,0,0,.16) calc(100% - 2px), rgba(0,0,0,.2) calc(100% - 1.5px), rgba(0,0,0,.24) calc(100% - 1.17px), rgba(0,0,0,.58) calc(100% - .83px), transparent calc(100% - .6px), transparent calc(100% - .33px), rgba(0,0,0,.12) 100%); }
-  :host(.glass.ph:not(.night):not(.gd)) .hdr .pill > u.pdk { inset: 0 .34px;  box-shadow: inset .34px 0 0 rgba(0,0,0,.64), inset -.34px 0 0 rgba(0,0,0,.64); -webkit-mask: linear-gradient(transparent 0, transparent 15%, #000 35%, #000 65%, transparent 85%, transparent 100%); mask: linear-gradient(transparent 0, transparent 15%, #000 35%, #000 65%, transparent 85%, transparent 100%); }
-  :host(.glass.ph:not(.night):not(.gd)) .hdr .pill::after { padding: .67px; -webkit-backdrop-filter: brightness(1.42) saturate(.9); backdrop-filter: brightness(1.42) saturate(.9); -webkit-mask: linear-gradient(#000 0, rgba(0,0,0,.75) 8%, rgba(0,0,0,.35) 16%, transparent 30%, transparent 70%, rgba(0,0,0,.35) 84%, rgba(0,0,0,.75) 92%, #000 100%) intersect, linear-gradient(#000 0 0) subtract, linear-gradient(#000 0 0) content-box intersect; mask: linear-gradient(#000 0, rgba(0,0,0,.75) 8%, rgba(0,0,0,.35) 16%, transparent 30%, transparent 70%, rgba(0,0,0,.35) 84%, rgba(0,0,0,.75) 92%, #000 100%) intersect, linear-gradient(#000 0 0) subtract, linear-gradient(#000 0 0) content-box intersect; }
+  :host(.glass.ph:not(.night):not(.gd)) .hdr .pill > u.pgl { -webkit-backdrop-filter: brightness(1.45) saturate(.9); backdrop-filter: brightness(1.45) saturate(.9); -webkit-mask: var(--pm) 0 0 / 100% 100% no-repeat; mask: var(--pm) 0 0 / 100% 100% no-repeat; }
+  :host(.glass.ph:not(.night):not(.gd)) .hdr .pill > u.pdk { background: var(--pd) 0 0 / 100% 100% no-repeat; }
   :host(.glass) h3.nph .npm::before, :host(.glass.ph) h3.nph .npm::before { background: rgba(255,255,255,.22); }
   :host(.glass.fd) .nav::after, :host(.glass) .hdr .pill::after, :host(.glass) .mnav::after, :host(.glass.fd:not(.tab):not(.ph)) .page .side button.tg::after, :host(.glass.tab) .page.sideon .side button.tg::after, :host(.glass) .hdr .back.back::after, :host(.glass) h3.nph .npm::after { content: ""; position: absolute; inset: 0; z-index: -1; box-sizing: border-box; border-radius: inherit; padding: 1px; pointer-events: none; -webkit-backdrop-filter: brightness(calc(1.38 + var(--nbk, 0) * .002)); backdrop-filter: brightness(calc(1.38 + var(--nbk, 0) * .002)); mask: linear-gradient(#000 0, rgba(0,0,0,.45) 13%, transparent 31%, transparent 69%, rgba(0,0,0,.45) 87%, #000 100%) intersect, linear-gradient(#000 0 0) subtract, linear-gradient(#000 0 0) content-box intersect; }
   :host(.glass.fd) .nav button.on { background: rgba(0,0,0,.26); }
@@ -7462,6 +7462,7 @@ class HemmaNativePanel extends HTMLElement {
     hdr.insertAdjacentHTML("beforeend", (fd ? `<div class="fclk">${this._clkHtml()}</div>` : "") + (page === "home" || F || FC || ph ? "" : `<button type="button" class="back" aria-label="${esc(T("nav.home", "Home"))}"><svg viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.4 1.6 1.8 10l8.6 8.4"/></svg></button>`)
       + (!ph && (fd || (tab && focus) || (!tab && !F)) ? this._wxHtml() : "") + (this._edit ? `<button type="button" class="ok" aria-label="${esc(T("native.done", "Done"))}" title="${esc(T("native.done", "Done"))}"><i class="sfc" aria-hidden="true"></i><b class="okn"></b></button>` : "") + "" + `<div class="pill${ph && page !== "home" && !this._edit ? " gone" : ""}">${ph ? '<u class="pgl"></u><u class="pdk"></u>' : ""}${!tab && !ph && (this._dashV || {}).show_assist !== false && ((this._hass.config || {}).components || []).includes("conversation") ? `<button type="button" class="as" aria-label="${esc(T("menu.assist", "Assist"))}"><i style="--i:${this._icon("assist-fill")}"></i></button>` : ""}<button type="button" class="nb" aria-label="${esc(T("notify.title", "Notifications"))}"><i style="--i:${this._icon("bell")}"></i><b class="bc"></b></button><s></s><button type="button" class="more" aria-label="${esc(T("ui.more", "More"))}"><i style="--i:${dots}"></i></button></div>`);
     this._clkFit(hdr.querySelector(".fclk"));
+    if (ph) this._pillSvg(hdr.querySelector(".pill"));
     const lensFrom = this._lensFrom || this._navRect(hdr);
     this._lensFrom = null;
     const navEl = hdr.querySelector(".nav"), navSet = (h) => { [...navEl.childNodes].forEach((c) => { if (!(c.classList && c.classList.contains("nbub"))) c.remove(); }); navEl.insertAdjacentHTML("beforeend", h); };
@@ -7545,6 +7546,25 @@ class HemmaNativePanel extends HTMLElement {
     this._painted = {};
     main.querySelectorAll(".t[data-e]").forEach((b) => { const id = b.dataset.e; if (id !== "__cameras") this._painted[id] = this._hass.states[id]; });
     if (prev) this._transition(how, prev, main);
+  }
+
+  _pillSvg(pill) {
+    const u1 = pill && pill.querySelector("u.pgl"), u2 = pill && pill.querySelector("u.pdk");
+    if (!u1 || !u2) return;
+    const draw = () => {
+      const w = pill.offsetWidth, h = pill.offsetHeight;
+      if (!w || !h) return;
+      const k = w + "x" + h;
+      if (pill._svgK === k) return;
+      pill._svgK = k;
+      const rect = (i, sw, st) => `<rect x="${i}" y="${i}" width="${w - 2 * i}" height="${h - 2 * i}" rx="${h / 2 - i}" fill="none" stroke-width="${sw}" stroke="${st}"/>`;
+      const svg = (body) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${body}</svg>`)}")`;
+      const blur = (id, d) => `<filter id="${id}" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="${d}"/></filter>`;
+      u1.style.setProperty("--pm", svg(`<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient>${blur("a", 1)}${blur("b", 2.4)}</defs><g filter="url(#b)" opacity=".13">${rect(3.2, 5.5, "url(#g)")}</g><g filter="url(#a)" opacity=".36">${rect(1.7, 2.8, "url(#g)")}</g>${rect(.62, 1.25, "url(#g)")}`));
+      u2.style.setProperty("--pd", svg(`<defs><linearGradient id="d" x1="0" y1="0" x2="0" y2="1"><stop offset=".02" stop-opacity="0"/><stop offset=".22" stop-opacity=".72"/><stop offset=".78" stop-opacity=".72"/><stop offset=".98" stop-opacity="0"/></linearGradient></defs>${rect(.48, .68, "url(#d)")}`));
+    };
+    draw();
+    if (window.ResizeObserver && !pill._svgRO) { pill._svgRO = new ResizeObserver(draw); pill._svgRO.observe(pill); }
   }
 
   _clkFit(c) {
