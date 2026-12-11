@@ -2841,6 +2841,7 @@
     "updates.n": "{n} uppdateringar",
     "updates.n_checked": "{n} objekt kontrollerade",
     "updates.one": "1 uppdatering",
+    "updates.repairs": "Reparationer",
     "updates.restart": "Starta om",
     "updates.restart_confirm": "Starta om Home Assistant nu?",
     "updates.restart_now": "Starta om nu",

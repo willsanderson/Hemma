@@ -1615,6 +1615,7 @@
 	"updates.restart": "Starta om",
 	"updates.restart_confirm": "Starta om Home Assistant nu?",
 	"updates.restart_now": "Starta om nu",
+	"updates.repairs": "Reparationer",
 	"updates.restart_required": "Omstart krävs",
 	"updates.show_n_more": "Visa {n} till",
 	"updates.status": "Status",

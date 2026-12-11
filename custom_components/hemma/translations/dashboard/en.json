@@ -1615,6 +1615,7 @@
   "updates.restart": "Restart",
   "updates.restart_confirm": "Restart Home Assistant now?",
   "updates.restart_now": "Restart Now",
+  "updates.repairs": "Repairs",
   "updates.restart_required": "Restart required",
   "updates.show_n_more": "Show {n} More",
   "updates.status": "Status",

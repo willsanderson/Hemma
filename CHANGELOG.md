@@ -6,7 +6,8 @@
 
 - **Clean one room from its room page:** if your robot vacuum supports cleaning by area (Home Assistant 2026.3+, with its segments mapped to areas in the vacuum's settings), the room page shows a Vacuum badge. Tap it to clean that room; tap again while it cleans to send the robot home.
 
-- **Home Assistant repairs on the bell:** open repairs from Settings > Repairs show as one row in the notifications (for admins), and tapping it opens the Repairs page.
+- **Home Assistant repairs on the bell:** open repairs from Settings > Repairs show as one row in the notifications (for admins), and tapping it opens the Repairs page. The Software Updates popup lists them too, under its own Repairs heading.
+- **Lock popup on iPhone:** the lock control sits 29pt lower, where Apple Home places it.
 
 - **Phone landscape follows Apple Home:** a small centered title sits level with the ••• pill, which no longer touches the top of the screen. Content is inset from the screen's curves like Apple's, the header veil is taller when you scroll, and the tab bar is compact with each icon beside its label. The weather is hidden in landscape.
 - **Phone navigation follows Apple Home:** tapping a category chip on Home filters the page in place, with the old page blurring away and the new one rising in, and tapping the chip again returns Home. The ••• pill only shows on Home and evaporates as you leave. Rooms use the same quick depth transition and have a round back button; categories go back with the chip or the tab bar. On other pages the small title in the top veil is centered, and in Glass the veil is tinted from your background so white tiles no longer shine through it.

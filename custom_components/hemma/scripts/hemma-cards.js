@@ -1062,6 +1062,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       .wrap:has(> .ctl, > .stp) > .hd :is(b, span) { font-weight: 500; }
       .ctl { width: 122px; height: 342px; border-radius: 40px; }
       .knob { border-radius: 36px; }
+      .wrap:not(.cover):not(.multi) > .ctl { top: 29px; }
       .wrap.cover:has(> .ctl):not(.acts-wrap) { padding-bottom: calc(76px + max(20px, var(--hemma-sab, env(safe-area-inset-bottom, 0px)))); }
       .wrap.cover:not(.acts-wrap) > .ctl { height: min(342px, max(200px, calc(100svh - var(--hemma-sat, env(safe-area-inset-top, 0px)) - max(20px, var(--hemma-sab, env(safe-area-inset-bottom, 0px))) - 223px - var(--below, 0px)))); margin: auto 0; }
       .wrap.cover:has(> :is(.caps, .ptile, .fpow, .acts)) { --below: 110px; }
@@ -1964,6 +1965,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     restart: SVG_I('<path d="M12 4a8 8 0 1 0 7.75 10h-2.1A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35A7.96 7.96 0 0 0 12 4z"/>'),
     mesh: SVG_I('<circle cx="12" cy="5" r="2.6"/><circle cx="5" cy="18" r="2.6"/><circle cx="19" cy="18" r="2.6"/><path d="M11 7h2v5.4l4.6 3.9-1.3 1.5L12 14.2l-4.3 3.6-1.3-1.5 4.6-3.9z"/>'),
     bolt: SVG_I('<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>'),
+    wrench: SVG_I('<path d="M22.7 19 13.6 9.9c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4Z"/>'),
     dl: SVG_I('<path d="M11 3h2v10.2l3.6-3.6L18 11l-6 6-6-6 1.4-1.4 3.6 3.6zM5 19h14v2H5z"/>'),
   };
   const LIST_CSS = `
@@ -2217,6 +2219,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
           if (await confirmTap(T('updates.restart_confirm', 'Restart Home Assistant now?'), T('updates.restart_now', 'Restart Now'))) this._hass.callService('homeassistant', 'restart', {}).catch(() => {});
           return;
         }
+        if (t.dataset.nav) { history.pushState(null, '', t.dataset.nav); window.dispatchEvent(new CustomEvent('location-changed')); return; }
         if (t.dataset.id) moreInfo(this, t.dataset.id);
       };
       if (!this._rxH) { this._rxH = () => { if (this.isConnected) this._paint(); }; window.addEventListener('hemma-restart-owed', this._rxH); }
@@ -2313,10 +2316,18 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
         const core = S['update.home_assistant_core_update'], ver = core && (core.attributes.installed_version || '');
         html += `<span class="hero ok"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.2 12.4l3.9 3.9 7.7-8.3" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg></span><div class="note">${ver ? esc(T('updates.ha_version', 'Home Assistant {v}', { v: ver })) + '<br>' : ''}${esc(T('updates.n_checked', '{n} items checked', { n: ids.length }))}</div>`;
       }
+      const reps = window._hemmaRepairs ? window._hemmaRepairs() : [];
+      const repH = reps.length ? `<div class="rep" style="display:contents"><div class="lbl"><span>${esc(T('updates.repairs', 'Repairs'))}</span></div><div class="list">` + reps.map((r) => `<div class="li upd" role="button" tabindex="0" data-nav="/config/repairs"><span class="ic">${ICX(XI.wrench, r.severity === 'critical' || r.severity === 'error' ? '#FF453A' : '#FF9F0A')}</span><span class="tx"><b>${esc(r.title)}</b></span></div>`).join('') + `</div></div>` : '';
+      html += repH;
       const uf = root.querySelector('.ufoot');
       if (uf._html !== foot) { uf._html = foot; uf.innerHTML = foot; }
       const list = body.querySelector(':scope > .list');
-      if (body._html !== html && list && (rows.length || list.children.length)) { body._html = html; this._rows(body, list, lbl, rows); return; }
+      if (body._html !== html && list && (rows.length || list.children.length)) {
+        body._html = html; this._rows(body, list, lbl, rows);
+        const rp = body.querySelector(':scope > .rep');
+        if ((rp ? rp.outerHTML : '') !== repH) { if (rp) rp.remove(); if (repH) body.insertAdjacentHTML('beforeend', repH); }
+        return;
+      }
       if (body._html !== html) {
         body._html = html; body.innerHTML = html;
         body.classList.toggle('done', !pending.length && !restart.length);
