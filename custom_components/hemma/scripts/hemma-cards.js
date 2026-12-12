@@ -1261,7 +1261,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
   const TIMER_CSS = `
     .tview { flex: none; display: flex; flex-direction: column; align-items: center; margin: auto 0; transition: opacity .3s ease, transform .4s cubic-bezier(0.32, 0.72, 0, 1); }
     .tview[hidden] { display: none; }
-    .tidle { padding-bottom: 106px; }
+    .tidle { padding: 12px 0 0; }
     .tring { position: relative; width: 272px; height: 272px; }
     .tring svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
     .tring line { stroke: var(--hemma-color-orange, #FF9230); stroke-width: 4.6; stroke-linecap: round; transition: opacity .6s ease; }
@@ -1282,12 +1282,12 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     .tb.hold { background: rgba(255,146,48,0.22); color: var(--hemma-color-orange, #FF9230); }
     .tb.go { background: rgba(48,209,88,0.22); color: #30D158; }
     .tb:active { filter: brightness(1.3); }
-    .tpick { display: grid; grid-template-columns: repeat(4, 72px); gap: 16px 14px; }
-    .tp { position: relative; width: 72px; height: 72px; border: 0; padding: 0; border-radius: 50%; cursor: pointer; background: rgba(var(--hv-pk, 255,255,255),0.12); color: var(--hv-pi, #fff); font: inherit; display: grid; place-content: center; justify-items: center; -webkit-tap-highlight-color: transparent; transition: transform .2s ease, filter .15s ease; }
+    .tpick { display: grid; grid-template-columns: repeat(3, 84px); gap: 24px 20px; }
+    .tp { position: relative; width: 84px; height: 84px; border: 0; padding: 0; border-radius: 50%; cursor: pointer; background: rgba(var(--hv-pk, 255,255,255),0.12); color: var(--hv-pi, #fff); font: inherit; display: grid; place-content: center; justify-items: center; -webkit-tap-highlight-color: transparent; transition: transform .2s ease, filter .15s ease; }
     .tp::before { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: repeating-conic-gradient(from -0.7deg, var(--hemma-color-orange, #FF9230) 0 1.4deg, transparent 1.4deg 6deg);
       -webkit-mask: radial-gradient(circle closest-side, transparent calc(100% - 5px), #000 calc(100% - 4.5px) calc(100% - 0.5px), transparent 100%); mask: radial-gradient(circle closest-side, transparent calc(100% - 5px), #000 calc(100% - 4.5px) calc(100% - 0.5px), transparent 100%); opacity: 0.85; }
-    .tp b { font-size: 25px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
-    .tp small { margin-top: 2px; font-size: 10px; font-weight: 700; letter-spacing: 0.02em; color: var(--hemma-color-orange, #FF9230); text-transform: uppercase; }
+    .tp b { font-size: 29px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+    .tp small { margin-top: 2px; font-size: 11px; font-weight: 700; letter-spacing: 0.02em; color: var(--hemma-color-orange, #FF9230); text-transform: uppercase; }
     .tp:active { transform: scale(0.94); }
     .tp.go::before { opacity: 0; }
     .tbox { display: contents; }
@@ -1296,7 +1296,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       .tbox { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; align-self: stretch; box-sizing: border-box; flex: none;
         margin: 26px var(--slab-x, 11px) auto; padding: 22px 14px; min-height: 470px; border-radius: 36px; background: var(--hv-slab, rgba(var(--hv-pd, 0,0,0),0.3)); }
       .tbox .tview { margin: 0; }
-      .tbox .tidle { padding-bottom: 0; }
+      .tbox .tidle { padding: 0; }
     }
   `;
   const TM_X = '<svg viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M8.5 8.5l13 13M21.5 8.5l-13 13"/></svg>';
