@@ -677,11 +677,11 @@ window.hemmaMenuGlass = {
 // Studio's Appearance > Style. Flat color in place of the photo and of the glass: light with dark text by day, deep slate at night.
 (function () {
   var KEY = 'hemma_hv';
-  var TINT = { gray: '97a9ae', sand: 'c8b9a2', sage: 'a3b29a', blue: '93a7c2', rose: 'c6a9ad', lavender: 'afa9c9', sea: '90b7b6', clay: 'cea796', plum: 'c0a0b4', honey: 'cab992' };
+  var TINT = { gray: '97a9ae', sand: 'c8b9a2', sage: 'a3b29a', blue: '93a7c2', rose: 'c6a9ad', lavender: 'afa9c9', sea: '90b7b6', clay: 'cea796', plum: 'c0a0b4', honey: 'cab992' , sky: '4073b5' };
   var NIGHT = '49575c';
-  var NIGHTS = { gray: '49575c', sand: '5b564e', sage: '4c5944', blue: '44556d', rose: '654d51', lavender: '56506a', sea: '395c5b', clay: '684e42', plum: '664b5c', honey: '5c543f' };
+  var NIGHTS = { gray: '49575c', sand: '5b564e', sage: '4c5944', blue: '44556d', rose: '654d51', lavender: '56506a', sea: '395c5b', clay: '684e42', plum: '664b5c', honey: '5c543f' , sky: '4073b5' };
   // Light mode with white text: each color deep enough for white text to read at about 5.6:1.
-  var DEEP = { gray: '5d6a6e', sand: '6f6656', sage: '606b59', blue: '59697c', rose: '776366', lavender: '6a657c', sea: '506d6d', clay: '7e6255', plum: '78616f', honey: '72674a' };
+  var DEEP = { gray: '5d6a6e', sand: '6f6656', sage: '606b59', blue: '59697c', rose: '776366', lavender: '6a657c', sea: '506d6d', clay: '7e6255', plum: '78616f', honey: '72674a' , sky: '4073b5' };
   var FLAT = 'html.hemma-hv{'
     + '--hemma-perf-none:none!important;--hemma-perf-scrim:transparent!important;'
     + '--hemma-pill-highlight:none!important;'
@@ -1145,7 +1145,7 @@ window.hemmaMenuGlass = {
   function palGet(name, mode, when) {
     if (!name || (name !== 'dynamic' && !PAL[name])) return null;
     var cols = name === 'dynamic' ? palDynamic(when).cols : PAL[name].map(rgbHex), K = [12, 12, 16], cream = [251, 248, 243];
-    var w = mode === 'd' ? [[0.62, K], [0.48, K], [0.6, K], [0.34, [8, 8, 10]]] : mode === 'l' ? [[0.35, cream], [0.42, cream], [0.35, cream], [0.6, cream]] : null;
+    var w = mode === 'd' ? (name === 'dynamic' ? [[0.74, K], [0.62, K], [0.72, K], [0.46, [8, 8, 10]]] : [[0.62, K], [0.48, K], [0.6, K], [0.34, [8, 8, 10]]]) : mode === 'l' ? [[0.35, cream], [0.42, cream], [0.35, cream], [0.6, cream]] : null;
     if (w) cols = cols.map(function (c, j) { return okMix(c, w[j][1], w[j][0]); });
     if (mode === 'w') cols = palInk(cols);
     var css = function (c) { return 'rgb(' + c.map(function (v) { return Math.round(Math.max(0, Math.min(255, v))); }).join(',') + ')'; };
@@ -1155,6 +1155,7 @@ window.hemmaMenuGlass = {
   function palDerive(A, mode) {
     var W = [255, 255, 255], C = [251, 248, 243];
     var cols = mode === 'd' ? [okMix(A, W, 0.76), A, okMix(A, [233, 201, 168], 0.86), okMix(A, [0, 0, 0], 0.8)] : mode === 'l' ? [okMix(A, C, 0.4), A, okMix(A, C, 0.6), okMix(A, [58, 53, 48], 0.9)] : [okMix(A, W, 0.6), A, okMix(A, [242, 220, 203], 0.78), okMix(A, [0, 0, 0], 0.84)];
+    if (mode === 'd') cols = cols.map(function (c, j) { return okMix(c, [12, 12, 16], [0.74, 0.7, 0.74, 0.62][j]); });
     if (mode === 'w') cols = palInk(cols);
     var css = function (c) { return 'rgb(' + c.map(function (v) { return Math.round(Math.max(0, Math.min(255, v))); }).join(',') + ')'; };
     return { a: css(cols[0]), b: css(cols[1]), c: css(cols[2]), d: css(cols[3]), base: cols[1].map(Math.round), top: cols[0].map(Math.round) };
@@ -2461,6 +2462,8 @@ window.hemmaMenuGlass = {
 
   if (typeof window._hemmaNPView !== 'function') {
     window._hemmaNPView = function (states, V) {
+      const ha = typeof document !== 'undefined' && document.querySelector('home-assistant');
+      if (ha && ha.hass && ha.hass.states) states = ha.hass.states;
       const live = window._hemmaNP(states, V);
       const st = window._hemmaNPStore(V, 'hold');
       if (live.length) { st.last = live; st.emptyAt = 0; return live; }
@@ -2476,6 +2479,8 @@ window.hemmaMenuGlass = {
   // Memoized per render pass, so each consumer reuses one sweep.
   if (typeof window._hemmaNP !== 'function') {
     window._hemmaNP = function (states, V) {
+      const ha = typeof document !== 'undefined' && document.querySelector('home-assistant');
+      if (ha && ha.hass && ha.hass.states) states = ha.hass.states;
       if (V) window._hemmaLastNPV = V;
       const artSig = (u) => {
         const t = String(u || '');
@@ -2537,8 +2542,8 @@ window.hemmaMenuGlass = {
       parts.push('pin:' + String(V.pinned_key || ''));
       const sig = parts.join('|');
       const c = window._hemmaNPStore(V, 'memo');
-      if (c.sig === sig) return c.list;
-      c.sig = sig;
+      if (c.sig === sig && c.states === states) return c.list;
+      c.sig = sig; c.states = states;
       c.list = window._hemmaNPSources(states, V);
       return c.list;
     };
@@ -9405,10 +9410,24 @@ window.hemmaMenuGlass = {
       hv();
       this._hvMo = new MutationObserver(hv);
       this._hvMo.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-      this._energyDevices().then((devices) => { if (devices) this._drawEnergy(row, devices); else this.style.display = 'none'; });
+      this._enRow = row;
+      this._energyDevices().then((devices) => { if (devices) { this._enDevs = devices; this._enFresh(true); } else this.style.display = 'none'; });
+      this._onVis = () => { if (!document.hidden) this._enFresh(); };
+      document.addEventListener('visibilitychange', this._onVis);
+    }
+    _enFresh(force) {
+      if (!this._enDevs || !this._enRow || (!force && (!this.isConnected || Date.now() - (this._enAt || 0) < 60000))) return;
+      this._enAt = Date.now();
+      this._drawEnergy(this._enRow, this._enDevs);
     }
     disconnectedCallback() { if (this._hvMo) this._hvMo.disconnect(); clearTimeout(this._energyTick); this._cat = null; }
-    connectedCallback() { if (this._started) this._cat = 'energy'; }
+    connectedCallback() {
+      if (!this._started) return;
+      this._cat = 'energy';
+      if (this._hvMo) this._hvMo.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+      this.classList.toggle('hv', document.documentElement.classList.contains('hemma-hv'));
+      this._enFresh();
+    }
   }
   HemmaEnergyCard.prototype._energyDevices = HemmaNavBar.prototype._energyDevices;
   HemmaEnergyCard.prototype._drawEnergy = HemmaNavBar.prototype._drawEnergy;
@@ -10620,7 +10639,7 @@ window.hemmaMenuGlass = {
       var end = { bg: gcs.backgroundColor, filter: gcs.backdropFilter || gcs.webkitBackdropFilter || 'none',
         shadow: gcs.boxShadow, radius: parseFloat(getComputedStyle(s).borderTopLeftRadius) || 38 };
       var box = { x: x, y: y, w: S.width, h: S.height };
-      this._morph = { card: card, look: look, box: box, end: end };
+      this._morph = { card: card, look: look, box: box, end: end, root: card.getRootNode ? card.getRootNode() : null, key: this._morphKey(card) };
       s.style.overflow = 'visible';
       s.style.animation = 'none';
       var rim = root.querySelector('.rim');
@@ -10673,7 +10692,7 @@ window.hemmaMenuGlass = {
 
     _stageIn(card, look) {
       var M = window.hemmaMorph, root = this.shadowRoot, G = M.grow;
-      var mo = this._morph = { card: card, look: look, stage: true };
+      var mo = this._morph = { card: card, look: look, stage: true, root: card.getRootNode ? card.getRootNode() : null, key: this._morphKey(card) };
       var held = [], ends = [], animate = Element.prototype.animate;
       Element.prototype.animate = function () { var a = animate.apply(this, arguments); a.pause(); held.push(a); return a; };
       try {
@@ -10709,17 +10728,29 @@ window.hemmaMenuGlass = {
           });
           requestAnimationFrame(pin);
         };
-        var early = () => corners.forEach(function (c) { if (c.style.opacity !== '0') return; c.style.opacity = ''; c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: G.dur * 0.45, easing: 'ease-out' }); });
+        corners.forEach(function (c) { c.style.opacity = ''; c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: 'ease-out', fill: 'backwards' }); });
         ends.push(() => { landed = true; corners.forEach(function (c) { c.style.translate = ''; }); });
-        ends.push(early);
-        requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => { if (!landed) pin(); early(); }, G.dur * 0.55)));
+        requestAnimationFrame(() => requestAnimationFrame(() => { if (!landed) pin(); }));
         root.querySelector('.scrim').animate([this._stageVeil(false), this._stageVeil(true)], { duration: G.dur * 0.8, easing: 'ease-out', fill: 'both' });
         var zoom = hero ? null : this._stageZoom(t);
+        var fadeOpts = { duration: G.dur * 0.45, delay: G.dur * (hero ? (hero.card ? 0.45 : 0.35) : 0.15), easing: 'ease-out', fill: 'backwards' };
+        var holds = function (n) { return corners.some(function (c) { var x = c; while (x) { if (x === n) return true; x = x.parentNode || x.host; } return false; }); };
+        var fadeBut = function (n) {
+          if (corners.indexOf(n) >= 0 || n.tagName === 'STYLE') return;
+          if (!holds(n)) {
+            var cs = getComputedStyle(n), op = parseFloat(cs.opacity);
+            if (!(op > 0) || cs.visibility === 'hidden' || cs.display === 'none') return;
+            n.animate([{ opacity: 0 }, { opacity: op }], fadeOpts);
+            return;
+          }
+          Array.prototype.forEach.call(n.children || [], fadeBut);
+          if (n.shadowRoot) Array.prototype.forEach.call(n.shadowRoot.children, fadeBut);
+        };
         [this._header, this.content].forEach(function (e) {
           if (!e || e.hidden) return;
           if (zoom) e.animate([{ transform: zoom }, { transform: 'none' }], { duration: G.dur, easing: G.ease, fill: 'backwards' });
-          e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: G.dur * 0.45, delay: G.dur * (hero ? (hero.card ? 0.45 : 0.35) : 0.15), easing: 'ease-out', fill: 'backwards' });
-        });
+          if (e === this.content && corners.length) fadeBut(e); else e.animate([{ opacity: 0 }, { opacity: 1 }], fadeOpts);
+        }, this);
       } finally { Element.prototype.animate = animate; }
       requestAnimationFrame(() => requestAnimationFrame(() => {
         held.forEach(function (a) { if (a.playState === 'paused') a.play(); });
@@ -10809,11 +10840,36 @@ window.hemmaMenuGlass = {
         + (t.left - r.left) + 'px round ' + radius + 'px)';
     }
 
+    _morphKey(card) {
+      var a = ['data-e', 'data-np', 'data-c', 'data-id'];
+      for (var i = 0; i < a.length; i++) { var v = card.getAttribute && card.getAttribute(a[i]); if (v != null) return [a[i], v]; }
+      return null;
+    }
+
     _morphOut() {
       var mo = this._morph;
       if (!mo) return 0;
       var card = mo.card;
-      if (!card.isConnected) { card.style.visibility = ''; return 0; }
+      if (!card.isConnected) {
+        card.style.visibility = '';
+        var nu = null;
+        if (mo.key && mo.root && mo.root.querySelectorAll) {
+          var esc = window.CSS && CSS.escape ? CSS.escape(mo.key[1]) : mo.key[1];
+          nu = Array.prototype.find.call(mo.root.querySelectorAll('[' + mo.key[0] + '="' + esc + '"]'), function (n) {
+            if (n.closest && n.closest('.prev')) return false;
+            var r = n.getBoundingClientRect();
+            return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < window.innerHeight;
+          }) || null;
+        }
+        if (!nu) {
+          var sc = this.shadowRoot.querySelector('.scrim'), o = { duration: 260, easing: 'ease-out', fill: 'forwards' };
+          this.surface.animate([{ opacity: 1 }, { opacity: 0 }], o);
+          if (sc) sc.animate([{ opacity: 1 }, { opacity: 0 }], o);
+          return 260;
+        }
+        mo.card = card = nu;
+        if (card.style.visibility !== 'hidden' && mo.stage) card.style.visibility = 'hidden';
+      }
       var M = window.hemmaMorph;
       if (mo.stage) return this._stageOut();
       var back = M.look(card) || mo.look;
@@ -11021,6 +11077,7 @@ window.hemmaMenuGlass = {
         try { ha.provideHass(this._bridge); } catch (e) { this._bridge._provided = false; }
       }
       el.hass = (this._bridge.hass || (ha && ha.hass));
+      if (document.documentElement.classList.contains('hemma-gl')) el.classList.add('gl');
 
       el.addEventListener('ll-rebuild', () => {
         if (this.hasAttribute('open')) this._buildCard(config, target);
@@ -13211,6 +13268,32 @@ window.hemmaMenuGlass = {
     return rows.sort(function (a, b) { return b.when - a.when; }).slice(0, 12);
   }
 
+  // Home Assistant's open repairs (Settings > Repairs), admins only, like HA's own list.
+  var REPAIRS = [], repairsSig = '', REPAIRS_SEEN = {};
+  function fetchRepairs(hass) {
+    if (!hass.callWS || !(hass.user && hass.user.is_admin) || !on('repairs')) return Promise.resolve(false);
+    return hass.callWS({ type: 'repairs/list_issues' }).then(function (res) {
+      var rank = { critical: 0, error: 1, warning: 2 };
+      var list = ((res && res.issues) || []).filter(function (i) { return !i.ignored && i.active !== false && !i.dismissed_version; });
+      list.sort(function (a, b) { return (rank[a.severity] == null ? 3 : rank[a.severity]) - (rank[b.severity] == null ? 3 : rank[b.severity]) || String(b.created || '').localeCompare(String(a.created || '')); });
+      var doms = list.map(function (i) { return i.issue_domain || i.domain; }).filter(function (d, k, all) { return all.indexOf(d) === k; });
+      var load = doms.length && hass.loadBackendTranslation ? Promise.resolve(hass.loadBackendTranslation('issues', doms)).catch(function () {}) : Promise.resolve();
+      return load.then(function () {
+        var H = hassOf() || hass;
+        REPAIRS = list.map(function (i) {
+          var dom = i.issue_domain || i.domain, t = '';
+          try { t = H.localize('component.' + dom + '.issues.' + i.translation_key + '.title', i.translation_placeholders || {}); } catch (e) {}
+          return { id: i.domain + '/' + i.issue_id, severity: i.severity, title: t || String(i.translation_key || i.issue_id).replace(/_/g, ' '), when: Date.parse(i.created || '') || Date.now() };
+        });
+        var sig = REPAIRS.map(function (r) { return r.id; }).join('|');
+        var changed = sig !== repairsSig;
+        repairsSig = sig;
+        return changed;
+      });
+    }).catch(function () { return false; });
+  }
+  window._hemmaRepairs = function () { return REPAIRS.slice(); };
+
   function standing(hass) {
     var rows = [];
     var S = hass.states;
@@ -13252,6 +13335,32 @@ window.hemmaMenuGlass = {
         opens: ['hemma_updates', 'hemma_popup_updates'],
       });
     }
+
+    if (REPAIRS.length && on('repairs')) {
+      rows.push({
+        id: 'hemma:repairs:' + repairsSig,
+        when: (REPAIRS_SEEN[repairsSig] = REPAIRS_SEEN[repairsSig] || Math.max(Date.now() - 1000, REPAIRS.reduce(function (t, r) { return Math.max(t, r.when); }, 0))),
+        label: REPAIRS.length === 1 ? _hemmaT('notify.repair_one', 'Repair needed') : _hemmaT('notify.repairs_n', '{n} repairs needed', { n: REPAIRS.length }),
+        sub: REPAIRS[0].title,
+        icon: 'exclamation',
+        tone: 'warn',
+        nav: '/config/repairs',
+      });
+    }
+
+    var tdone = window._hemmaTimerDone || {};
+    Object.keys(tdone).forEach(function (id) {
+      if (Date.now() - tdone[id] > 3600000 || !S[id]) return;
+      rows.push({
+        id: 'hemma:timer:' + id + '@' + tdone[id],
+        when: tdone[id],
+        label: _hemmaT('notify.timer_done', 'Timer done'),
+        sub: nameOf(S[id]),
+        icon: 'timer',
+        tone: 'warn',
+        entity: id,
+      });
+    });
 
     if (restarts.length && on('restart')) {
       rows.push({
@@ -13324,9 +13433,10 @@ window.hemmaMenuGlass = {
         if (st.state !== 'on') return;
         var kind = SAFETY[dc(st)];
         if (!kind) return;
+        var ep = HAZ.open[id];
         rows.push({
           id: 'hemma:safety:' + id,
-          when: Date.parse(st.last_changed || '') || Date.now(),
+          when: (ep && ep.start) || Date.parse(st.last_changed || '') || Date.now(),
           label: kind.word,
           sub: roomOf(id) || nameOf(st),
           icon: kind.icon,
@@ -13337,6 +13447,22 @@ window.hemmaMenuGlass = {
         });
       });
     }
+
+    var clock = function (ms) { return new Date(ms).toLocaleTimeString((hass.locale && hass.locale.language) || undefined, { hour: 'numeric', minute: '2-digit' }); };
+    HAZ.ended.forEach(function (e) {
+      if (HAZ.open[e.entity] || !(e.kind === 'alarm' ? on('alarm') : on('safety'))) return;
+      var kind = e.kind === 'alarm' ? { word: _hemmaT('notify.safety.alarm', 'Alarm triggered'), icon: 'alarm-fill' } : SAFETY[e.kind];
+      if (!kind) return;
+      rows.push({
+        id: 'hemma:hazard:' + e.id,
+        when: e.end,
+        label: kind.word,
+        sub: (e.room || e.name || '') + ' · ' + _hemmaT('notify.hazard_span', '{a} to {b}', { a: clock(e.start), b: clock(e.end) }),
+        icon: kind.icon,
+        tone: 'accent',
+        entity: S[e.entity] ? e.entity : null,
+      });
+    });
 
     var openMins = Number(window.HEMMA_NOTIFY_OPEN_MINUTES);
     if (!isFinite(openMins)) openMins = 10;
@@ -13484,7 +13610,7 @@ window.hemmaMenuGlass = {
 
     var live = standing(hass);
     var ids = watched(hass);
-    var crossings = fetchSince(hass).then(function (asked) { if (asked) live = standing(hass); });
+    var crossings = Promise.all([fetchSince(hass), fetchRepairs(hass)]).then(function (r) { if (r[0] || r[1]) live = standing(hass); });
     var since = new Date(Date.now() - HOURS * 3600 * 1000).toISOString();
 
     var fetch = (ids.length && hass.callWS)
@@ -13797,6 +13923,7 @@ window.hemmaMenuGlass = {
 
   var CLEARED_KEY = 'hemma_notify_cleared_v1';
   var _cleared = { cleared_at: 0, ids: {} };
+  var HAZ = { open: {}, ended: [] };
   var _synced = false;
   var _subConn = null;
 
@@ -13841,6 +13968,10 @@ window.hemmaMenuGlass = {
       keepCleared();
       shown();
     }, { type: 'hemma/notify/subscribe' })).catch(function () {});
+    Promise.resolve(conn.subscribeMessage(function (msg) {
+      HAZ = { open: (msg && msg.open) || {}, ended: (msg && msg.ended) || [] };
+      collect();
+    }, { type: 'hemma/hazard/subscribe' })).catch(function () {});
   }
 
   function clearRows(list, all) {
@@ -14430,8 +14561,10 @@ window.hemmaMenuGlass = {
 
     var activate = function (row) {
       nc._close();
+      if (row.nav) { history.pushState(null, '', row.nav); window.dispatchEvent(new CustomEvent('location-changed', { detail: { replace: false } })); return; }
       if (row.opens) { openTarget(row.opens, row.entity); return; }
       if (!row.entity) return;
+      if (window.hemmaSensorPop && window.hemmaSensorPop(row.entity)) return;
       var h = ha();
       if (h) {
         h.dispatchEvent(new CustomEvent('hass-more-info', {
@@ -15116,6 +15249,9 @@ window.hemmaMenuGlass = {
       setTimeout(function () { cancelAnimationFrame(shadeRaf); }, 460);
       if (_center !== nc) return;
       _center = null;
+      scrim.style.pointerEvents = 'none';
+      nc.style.pointerEvents = 'none';
+      try {
       clearTimeout(idle);
       clearTimeout(x._t);
       window.removeEventListener('keydown', onKey, true);
@@ -15139,11 +15275,13 @@ window.hemmaMenuGlass = {
         el.animate([{ opacity: getComputedStyle(el).opacity, transform: 'none' }, { opacity: 0, transform: away }],
           { duration: 260, easing: 'ease-in', fill: 'forwards' });
       });
-      setTimeout(function () {
-        if (scrim._batt) scrim._batt.style.visibility = '';
-        if (scrim.parentNode) scrim.remove();
-        if (nc.parentNode) nc.remove();
-      }, 440);
+      } finally {
+        setTimeout(function () {
+          if (scrim._batt) scrim._batt.style.visibility = '';
+          if (scrim.parentNode) scrim.remove();
+          if (nc.parentNode) nc.remove();
+        }, 440);
+      }
     };
 
     window.addEventListener('keydown', onKey, true);
@@ -15208,6 +15346,7 @@ window.hemmaMenuGlass = {
     clearAll: function () { clearRows(_rows.slice(), true); },
     clear: function (list) { clearRows(list || [], false); },
     refresh: collect,
+    hazardPreview: function (snap) { HAZ = { open: (snap && snap.open) || {}, ended: (snap && snap.ended) || [] }; return collect(); },
     configure: configure,
     configureFrom: configureFrom,
     markAll: seal,
@@ -15217,8 +15356,10 @@ window.hemmaMenuGlass = {
     activate: function (row) {
       if (!row) return;
       if (_center) _center._close();
+      if (row.nav) { history.pushState(null, '', row.nav); window.dispatchEvent(new CustomEvent('location-changed', { detail: { replace: false } })); return; }
       if (row.opens) { openTarget(row.opens, row.entity); return; }
       if (!row.entity) return;
+      if (window.hemmaSensorPop && window.hemmaSensorPop(row.entity)) return;
       var h = document.querySelector('home-assistant');
       if (h) h.dispatchEvent(new CustomEvent('hass-more-info', { bubbles: true, composed: true, detail: { entityId: row.entity } }));
     },
@@ -16141,6 +16282,12 @@ window.hemmaMenuGlass = {
     }
     if (d === 'binary_sensor' && dc === 'motion') return { kind: 'motion', alert: false, icon: 'person-walking-motion', text: s === 'on' ? T('motion.title', 'Motion') : L('component.binary_sensor.entity_component.motion.state.off', 'Clear') };
     var on = !dead && s === 'on';
+    if (d === 'binary_sensor' && dc && !/^(door|window|garage_door|garage|opening)$/.test(dc)) {
+      var alarmDc = /^(smoke|gas|moisture|problem|safety|carbon_monoxide|heat|tamper)$/.test(dc), seen = /^(occupancy|presence)$/.test(dc);
+      var word = L('component.binary_sensor.entity_component.' + dc + '.state.' + (on ? 'on' : 'off'), '');
+      return { kind: seen ? 'motion' : alarmDc ? 'alarm' : 'sensor', alert: on && alarmDc, icon: seen ? 'person-walking-motion' : alarmDc ? 'exclamation' : (on ? 'door-open' : 'door-closed'),
+        text: dead ? T('cameras.offline', 'Offline') : word || (on ? T('security.on', 'On') : T('security.off', 'Off')) };
+    }
     return { kind: 'opening', alert: on, icon: dc === 'window' ? (on ? 'window-shade-open' : 'window-shade-closed') : garage ? (on ? 'garage-open' : 'garage-closed') : (on ? 'door-open' : 'door-closed'),
       text: on ? T('security.open', 'Open') : T('security.closed', 'Closed') };
   };

@@ -190,10 +190,10 @@ const HCLK = `url('data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://w
 const CHEV = `url('data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 15"><path d="M1.5 1.5 7.5 7.5 1.5 13.5" fill="none" stroke="black" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>')}')`;
 const PLUS = `url('data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 18"><path d="M9 3v12M3 9h12" fill="none" stroke="black" stroke-width="2.2" stroke-linecap="round"/></svg>')}')`;
 const TOGGLE = ["light", "switch", "fan", "input_boolean", "humidifier", "cover", "lock"];
-const PANELS = { light: "light", cover: "cover", fan: "fan", climate: "thermostat", humidifier: "humidifier", lock: "lock", plant: "plant", media_player: "media", vacuum: "vacuum" };
+const PANELS = { light: "light", cover: "cover", fan: "fan", climate: "thermostat", humidifier: "humidifier", lock: "lock", plant: "plant", media_player: "media", vacuum: "vacuum", timer: "timer" };
 const TEAL = "var(--hemma-color-teal, #00C3D0)", YEL = "var(--hemma-color-yellow, #FFCC00)";
 const FALLBACK_C = "var(--hemma-icon-fallback-color, rgba(255,255,255,0.95))";
-const ON_COLOR = { light: YEL, fan: TEAL, humidifier: TEAL, climate: TEAL, vacuum: "var(--hemma-badge-vacuum-color, var(--hemma-color-orange, #FF9230))", cover: TEAL, media_player: TEAL, lock: TEAL, plant: YEL };
+const ON_COLOR = { light: YEL, fan: TEAL, humidifier: TEAL, climate: TEAL, vacuum: "var(--hemma-badge-vacuum-color, var(--hemma-color-orange, #FF9230))", cover: TEAL, media_player: TEAL, lock: TEAL, plant: YEL, timer: "var(--hemma-color-orange, #FF9230)" };
 const domainOf = (id) => String(id).split(".")[0];
 let NATIVE_NBK = false;
 let NATIVE_NPC = false;
@@ -205,6 +205,8 @@ const escU = (t) => esc(String(t == null ? "" : t).replace(/['"()\\]/g, (c) => "
 const LOFF = `<svg width="20" height="20" viewBox="0 0 20.7836 24.0727" fill="currentColor" aria-hidden="true" style="display:block"><path d="M10.3918 23.0848C8.86755 23.0848 7.59522 22.3519 7.52257 21.2266L13.2528 21.2266C13.1698 22.3519 11.9057 23.0848 10.3918 23.0848ZM14.0476 19.6907C14.0476 20.006 13.8028 20.2612 13.4792 20.2612L7.29616 20.2612C6.98082 20.2612 6.72567 20.006 6.72567 19.6907C6.72567 19.3671 6.98082 19.1223 7.29616 19.1223L13.4792 19.1223C13.8028 19.1223 14.0476 19.3671 14.0476 19.6907ZM5.70096 8.39137C6.28337 10.0214 7.4353 11.7314 8.0803 16.6793L12.7054 16.6793C12.7568 16.2842 12.8114 15.9097 12.8694 15.5589L14.1443 16.8336C14.1107 17.0609 14.0834 17.3109 14.0587 17.5697C14.0235 17.9266 13.8243 18.1465 13.4443 18.1465L7.33927 18.1465C6.95931 18.1465 6.76225 17.9266 6.72698 17.5697C6.11551 11.1586 3.92417 10.1693 3.86341 6.55406ZM16.9263 6.39355C16.9263 8.84002 15.9685 10.0817 15.1317 12.4682L13.9286 11.2643C14.7016 9.08271 15.4487 8.16778 15.4487 6.39355C15.4487 3.75756 13.1384 1.85366 10.3918 1.85366C8.74411 1.85366 7.25345 2.53882 6.32874 3.65957L5.28194 2.61209C6.46903 1.24017 8.30465 0.37612 10.3918 0.37612C14.0463 0.37612 16.9263 3.02206 16.9263 6.39355Z"/><path d="M17.4666 18.5334C17.7712 18.838 18.2333 18.8277 18.5276 18.5334C18.8218 18.2495 18.8239 17.7667 18.5276 17.4703L2.42655 1.35893C2.12407 1.05645 1.63909 1.07293 1.35309 1.35893C1.0692 1.64282 1.07955 2.14639 1.35309 2.41993Z"/></svg>`;
 const LON = `<svg width="20" height="20" viewBox="0 0 13.0689 23.3205" fill="currentColor" aria-hidden="true" style="display:block"><path d="M0 6.01743C0 9.76446 2.2489 10.6853 2.86964 17.1936C2.90491 17.5505 3.10197 17.7704 3.48193 17.7704L9.58699 17.7704C9.96695 17.7704 10.1661 17.5505 10.2014 17.1936C10.8221 10.6853 13.0689 9.76446 13.0689 6.01743C13.0689 2.64594 10.1889 0 6.53446 0C2.8821 0 0 2.64594 0 6.01743ZM1.47754 6.01743C1.47754 3.38144 3.78783 1.47754 6.53446 1.47754C9.28109 1.47754 11.5914 3.38144 11.5914 6.01743C11.5914 8.8133 9.73601 9.47533 8.84807 16.3032L4.22296 16.3032C3.33291 9.47533 1.47754 8.8133 1.47754 6.01743ZM3.43882 19.8851L9.62186 19.8851C9.94544 19.8851 10.1902 19.6299 10.1902 19.3146C10.1902 18.991 9.94544 18.7462 9.62186 18.7462L3.43882 18.7462C3.12347 18.7462 2.86833 18.991 2.86833 19.3146C2.86833 19.6299 3.12347 19.8851 3.43882 19.8851ZM6.53446 22.7087C8.04836 22.7087 9.31245 21.9758 9.39545 20.8505L3.66523 20.8505C3.73788 21.9758 5.01021 22.7087 6.53446 22.7087Z"/></svg>`;
 const GRID4 = `<svg width="20" height="20" viewBox="0 0 17.972 17.9906" fill="currentColor" aria-hidden="true"><path d="M11.6645 17.9906L16.1028 17.9906C17.3474 17.9906 17.972 17.3705 17.972 16.0799L17.972 11.7141C17.972 10.4257 17.3474 9.80345 16.1028 9.80345L11.6645 9.80345C10.4198 9.80345 9.79521 10.4257 9.79521 11.7141L9.79521 16.0799C9.79521 17.3705 10.4198 17.9906 11.6645 17.9906ZM11.6894 16.6062C11.3418 16.6062 11.1692 16.4337 11.1692 16.0861L11.1692 11.7183C11.1692 11.3604 11.3418 11.1878 11.6894 11.1878L16.0882 11.1878C16.4358 11.1878 16.598 11.3604 16.598 11.7183L16.598 16.0861C16.598 16.4337 16.4358 16.6062 16.0882 16.6062Z"/><path d="M1.86925 17.9906L6.30754 17.9906C7.55224 17.9906 8.17679 17.3705 8.17679 16.0799L8.17679 11.7141C8.17679 10.4257 7.55224 9.80345 6.30754 9.80345L1.86925 9.80345C0.624556 9.80345 0 10.4257 0 11.7141L0 16.0799C0 17.3705 0.624556 17.9906 1.86925 17.9906ZM1.88382 16.6062C1.54657 16.6062 1.37403 16.4337 1.37403 16.0861L1.37403 11.7183C1.37403 11.3604 1.54657 11.1878 1.88382 11.1878L6.28262 11.1878C6.63022 11.1878 6.80276 11.3604 6.80276 11.7183L6.80276 16.0861C6.80276 16.4337 6.63022 16.6062 6.28262 16.6062Z"/><path d="M11.6645 8.18503L16.1028 8.18503C17.3474 8.18503 17.972 7.57314 17.972 6.28473L17.972 1.91889C17.972 0.628376 17.3474 0.00824052 16.1028 0.00824052L11.6645 0.00824052C10.4198 0.00824052 9.79521 0.628376 9.79521 1.91889L9.79521 6.28473C9.79521 7.57314 10.4198 8.18503 11.6645 8.18503ZM11.6894 6.811C11.3418 6.811 11.1692 6.63846 11.1692 6.28051L11.1692 1.91276C11.1692 1.56516 11.3418 1.39262 11.6894 1.39262L16.0882 1.39262C16.4358 1.39262 16.598 1.56516 16.598 1.91276L16.598 6.28051C16.598 6.63846 16.4358 6.811 16.0882 6.811Z"/><path d="M1.86925 8.18503L6.30754 8.18503C7.55224 8.18503 8.17679 7.57314 8.17679 6.28473L8.17679 1.91889C8.17679 0.628376 7.55224 0.00824052 6.30754 0.00824052L1.86925 0.00824052C0.624556 0.00824052 0 0.628376 0 1.91889L0 6.28473C0 7.57314 0.624556 8.18503 1.86925 8.18503ZM1.88382 6.811C1.54657 6.811 1.37403 6.63846 1.37403 6.28051L1.37403 1.91276C1.37403 1.56516 1.54657 1.39262 1.88382 1.39262L6.28262 1.39262C6.63022 1.39262 6.80276 1.56516 6.80276 1.91276L6.80276 6.28051C6.80276 6.63846 6.63022 6.811 6.28262 6.811Z"/></svg>`;
+const NAVU = '<u class="hl"></u><u class="k0"></u><u class="k1"></u>';
+const VBL = [[1, 72, 100], [2, 58, 88], [4, 44, 76], [8, 30, 64], [14, 16, 52], [22, 0, 40]].map(([b, a, z], i) => `<i class="vb v${i + 1}" style="--vb:blur(${b}px)${b > 8 ? " saturate(1.2)" : ""};--vm:linear-gradient(to bottom, #000 ${a}%, transparent ${z}%)"></i>`).join("");
 const FEN_BASE = ".cat-cards.en-row > .cat-en { height: auto !important; min-height: 0 !important; } .cat-cards.en-row > .cat-en + .cat-en { contain: size; }";
 const DOTS = `url('data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 18"><circle cx="3.5" cy="9" r="1.7"/><circle cx="9" cy="9" r="1.7"/><circle cx="14.5" cy="9" r="1.7"/></svg>')}')`;
 const BNC = "linear(0, 0.023, 0.081, 0.162, 0.255, 0.355, 0.453, 0.548, 0.634, 0.712, 0.781, 0.839, 0.888, 0.927, 0.959, 0.983, 1.002, 1.015, 1.023, 1.028, 1.031, 1.032, 1.031, 1.028, 1.026, 1.023, 1.02, 1.017, 1.014, 1.011, 1.009, 1.006, 1.005, 1.003, 1.002, 1.001, 1, 1, 0.999, 0.999, 1)";
@@ -376,16 +378,25 @@ const CSS = `
   .mnu .ck { width: 14px; height: 12px; margin-left: auto; padding-left: 14px; flex: none; }
   .sblr { position: absolute; inset: 0; z-index: 1; pointer-events: none; -webkit-backdrop-filter: var(--hv-ov-bf, blur(40px)); backdrop-filter: var(--hv-ov-bf, blur(40px)); background: var(--hv-ov-bg, rgba(0,0,0,.22)); }
   .mnav { display: none; }
+  :host(.glass.ph) .hdr .back.back.back.back.prs::before { background: none; -webkit-backdrop-filter: blur(14px) brightness(1.55) saturate(2.4); backdrop-filter: blur(14px) brightness(1.55) saturate(2.4); }
   .ntop { display: none; }
-  :host(.phl) .main, :host(.phl) .main.main { padding-left: max(16px, var(--sal, env(safe-area-inset-left, 0px))); padding-right: max(16px, var(--sar, env(safe-area-inset-right, 0px))); }
+  :host(.ph.phl) { --sat: 22px; --phx: calc(var(--sal, env(safe-area-inset-left, 0px)) + 16px); --phxr: calc(var(--sar, env(safe-area-inset-right, 0px)) + 16px); }
+  :host(.phl) .main, :host(.phl) .main.main { padding-left: var(--phx); padding-right: var(--phxr); }
+  :host(.ph.phl) .main.main { padding-top: 69px; }
   :host(.ph.phl) .main .grid.grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  :host(.ph.phl) .hdr .pill.pill { right: max(16px, var(--sar, env(safe-area-inset-right, 0px))); }
-  :host(.ph.phl) .hdr .back.back, :host(.ph.phl) .hdr .mini.mini, :host(.ph.phl) .hdr .edplus.edplus { left: max(16px, var(--sal, env(safe-area-inset-left, 0px))); }
-  :host(.ph.tbar.phl) .mnav { left: 50%; right: auto; width: min(400px, calc(100% - 32px)); transform: translateX(-50%); }
+  :host(.ph.phl) .top.top { display: none; }
+  :host(.ph.phl) .hdr { height: calc(var(--sat, env(safe-area-inset-top, 0px)) + 56px); }
+  :host(.ph.phl) .hdr .pill.pill { right: calc(var(--sar, env(safe-area-inset-right, 0px)) * .6); }
+  :host(.ph.phl) .hdr .back.back, :host(.ph.phl) .hdr .edplus.edplus { left: calc(var(--sal, env(safe-area-inset-left, 0px)) * .6); }
+  :host(.ph.phl) .hdr .mini.mini { display: block; left: 0; right: 0; padding: 0 140px; box-sizing: border-box; text-align: center; font-size: 19px; font-weight: 600; letter-spacing: -.3px; opacity: 1 !important; transform: none !important; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  :host(.ph.phl) .main > .sveil i { height: calc(var(--svb) + 24px); }
+  :host(.ph.tbar.phl) .mnav { left: 50%; right: auto; width: 307px; height: 44px; padding: 3px; border-radius: 22px; bottom: 20px; transform: translateX(-50%); }
+  :host(.ph.tbar.phl) .mnav button { flex-direction: row; gap: 7px; font-size: 13px; font-weight: 600; letter-spacing: -.1px; border-radius: 19px; }
+  :host(.ph.tbar.phl) .mnav button i { width: 20px; height: 18px; }
   :host(.ph.tbar) .mnav { display: flex; position: fixed; left: 50px; right: 50px; bottom: max(21px, calc(var(--sab, env(safe-area-inset-bottom, 0px)) - 13px)); height: 62px; z-index: 9; border-radius: 31px; align-items: stretch; padding: 4px; box-sizing: border-box; isolation: isolate; color: #fff; }
   :host(.ph.tbar:not(.glass)) .mnav { background: color-mix(in oklab, var(--hvbg) 45%, rgb(14 14 16)); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 4px 14px rgba(0,0,0,.12), inset 0 0 0 .5px rgba(255,255,255,.1); color: #fff; }
 
-  .mnav > button > .tglow { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
+  .mnav > button > .tglow { position: absolute; inset: -14px -10px; border-radius: 0; pointer-events: none; }
   .mnav.lensing button.on { background: transparent !important; }
   :host(.glass) .mnu.mnavm { background: rgba(246,244,240,.72); -webkit-backdrop-filter: blur(30px) saturate(1.8); backdrop-filter: blur(30px) saturate(1.8); color: #1c1c1e; box-shadow: 0 18px 50px rgba(0,0,0,.28), inset 0 .5px 0 rgba(255,255,255,.7); }
   :host(.glass) .mnu.mnavm button { color: #1c1c1e; }
@@ -856,6 +867,9 @@ const CSS = `
   :host(.glass.ph) .bdl.bdl::before { clip-path: none; inset: -40px; transform: none; background-image: var(--gph, none); background-size: cover; background-position: 50% 50%; filter: blur(9px) saturate(1.05) brightness(var(--pmb)); z-index: 0; }
   :host(.glass.ph) .bdl.bdl::after { inset: 0; filter: none; z-index: 1; background-image: linear-gradient(to bottom, var(--pw0) 0%, var(--pw1) 28%, var(--pw2) 62%, var(--pw3) 100%); background-size: 100% 100%; }
   :host(.glass.ph.night) { --pw0: rgba(0,0,0,.30); --pw1: rgba(0,0,0,.14); --pw2: color-mix(in oklab, var(--hemma-sampled-night-mid, #42444a) 30%, transparent); --pw3: color-mix(in oklab, var(--hemma-sampled-night-base, #2b2c2e) 52%, transparent); --pmb: .9; --pmf: var(--hemma-sampled-night-base, #2b2c2e); }
+  :host(.glass.ph.gflat) .bdl.bdl::after { background-image: none; }
+  :host(.glass.gflat) .bdl.bdl { filter: none; }
+  :host(.glass.ph.night.gdyn) { --pw0: rgba(0,0,0,.1); --pw1: rgba(0,0,0,.03); --pw2: color-mix(in oklab, var(--hemma-sampled-night-mid, #42444a) 12%, transparent); --pw3: color-mix(in oklab, var(--hemma-sampled-night-base, #2b2c2e) 26%, transparent); }
   :host(.glass.ph:not(.night)) { --pw0: rgba(18,16,14,.20); --pw1: rgba(18,16,14,.06); --pw2: color-mix(in oklab, var(--hemma-sampled-day-mid, #706a64) 20%, transparent); --pw3: color-mix(in oklab, var(--hemma-sampled-day-base, #524f4d) 42%, transparent); --pmb: .96; --pmf: var(--hemma-sampled-day-base, #524f4d); }
   :host(.glass) .chip.on b { color: #1c1c1e; }
   :host(.glass) .chip.on span, :host(.glass) .chip.on > div > span { color: rgba(60,60,67,.6); opacity: 1; }
@@ -1009,8 +1023,23 @@ const CSS = `
     :host(.ph) .main > .sveil i { position: absolute; left: 0; right: 0; top: 0; height: calc(var(--svb) + 12px); opacity: 0; transition: opacity .22s ease-in-out; -webkit-backdrop-filter: blur(22px) saturate(1.2) brightness(.97); backdrop-filter: blur(22px) saturate(1.2) brightness(.97); }
     :host(.mini.ph) .main > .sveil i { height: calc(var(--svb) + 44px); -webkit-backdrop-filter: none; backdrop-filter: none; background: linear-gradient(var(--hvbg) calc(var(--svb) + 6px), transparent); }
     :host(.ph) .main > .sveil.on i { opacity: 1; }
+    :host(.glass.ph) .hdr .veil.veil, :host(.glass.ph) .main > .sveil i:not(.vb) { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+    :host(.glass.ph:not(.bdc)) .hdr .vb { display: block; position: absolute; left: 0; right: 0; top: 0; bottom: 0; pointer-events: none; opacity: 0; transition: opacity .22s ease-in-out; -webkit-backdrop-filter: var(--vb); backdrop-filter: var(--vb); -webkit-mask-image: var(--vm); mask-image: var(--vm); }
+    :host(.glass.ph) .col.scrolled .hdr .vb { opacity: 1; }
+    .vwp { display: none; }
+    :host(.ph) .hdr { --vh: calc(var(--sat, env(safe-area-inset-top, 0px)) + 52px); }
+    :host(.ph) .main > .sveil { --vh: calc(var(--svb) + 12px); }
+    :host(.glass.ph) .vwp.bdl { display: block; position: fixed; inset: 0; z-index: auto; pointer-events: none; opacity: 0; transition: opacity .22s ease-in-out; -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,.93) 0, rgba(0,0,0,.72) calc(var(--vh) * .6), rgba(0,0,0,.48) var(--vh), transparent var(--vh)); mask-image: linear-gradient(to bottom, rgba(0,0,0,.93) 0, rgba(0,0,0,.72) calc(var(--vh) * .6), rgba(0,0,0,.48) var(--vh), transparent var(--vh)); }
+    :host(.glass.ph) .col.scrolled .hdr .vwp, :host(.glass.ph) .main > .sveil.on .vwp { opacity: 1; }
+    :host(.glass.ph) .hdr .veil.veil { border-bottom: 0; }
+    :host(.glass.ph) .vb.v1 { box-shadow: inset 0 -.5px 0 rgba(255,255,255,.11); }
+    :host(.ph.phl) .hdr { --vh: calc(var(--sat, env(safe-area-inset-top, 0px)) + 56px); }
+    :host(.ph.phl) .main > .sveil { --vh: calc(var(--svb) + 24px); }
+    :host(.glass.ph) .vb.v1 { --vb: blur(2.5px) !important; --vm: linear-gradient(to bottom, #000 100%, transparent 100%) !important; } :host(.glass.ph) .vb.v2 { --vb: blur(6.5px) !important; --vm: linear-gradient(to bottom, #000 30%, transparent 75%) !important; } :host(.glass.ph) .vb.v3 { --vb: blur(14px) !important; --vm: linear-gradient(to bottom, #000 0%, transparent 50%) !important; } :host(.glass.ph) .vb.v4 { --vb: blur(22px) !important; --vm: linear-gradient(to bottom, #000 0%, transparent 28%) !important; } :host(.glass.ph) .vb.v5 { display: none !important; } :host(.glass.ph) .vb.v6 { display: none !important; }
+    :host(.ph) .main > .sveil i.vb { -webkit-backdrop-filter: var(--vb); backdrop-filter: var(--vb); -webkit-mask-image: var(--vm); mask-image: var(--vm); }
+    :host(.ph:not(.glass)) .main > .sveil i.vb { display: none; }
     :host(.ph) .main > .chips.pin { position: sticky; z-index: 3; }
-    :host(.ph) .hdr .back { left: 16px; top: calc(var(--sat, env(safe-area-inset-top, 0px)) + 4px); width: 40px; height: 40px; background: var(--hv-tab-fill, rgba(255,255,255,.2)); }
+    :host(.ph) .hdr .back { left: 16px; top: calc(var(--sat, env(safe-area-inset-top, 0px)) + 2px); width: 44px; height: 44px; background: var(--hv-tab-fill, rgba(255,255,255,.2)); }
     :host(.ph) .hdr .back svg { width: 12px; height: 20px; }
     :host(.ph) .main.sub { padding-top: calc(var(--sat, env(safe-area-inset-top, 0px)) + 55px); }
     :host(.ph) .main.sub .chips { margin-top: 19px; }
@@ -1029,6 +1058,10 @@ const CSS = `
   :host(.ph) .bd > div > span { color: rgba(235,235,245,0.74); }
     :host(.ph) .main { padding: calc(var(--sat, env(safe-area-inset-top, 0px)) + 55px) 16px calc(var(--sab, env(safe-area-inset-bottom, 0px)) + 40px); }
     :host(.ph) .hdr { height: calc(var(--sat, env(safe-area-inset-top, 0px)) + 52px); }
+    :host(.ph) .hdr .pill.pill.gone { opacity: 0; visibility: hidden; pointer-events: none; }
+    :host(.glass) .hdr .pill.morph.morph > u { display: none !important; }
+    :host(.glass) .hdr .pill.morph.morph::before { -webkit-clip-path: none !important; clip-path: none !important; box-shadow: inset .34px 0 0 rgba(255,255,255,.18), inset .67px 0 0 rgba(0,0,0,.62), inset -.34px 0 0 rgba(255,255,255,.18), inset -.67px 0 0 rgba(0,0,0,.62) !important; }
+    :host(.glass) .hdr .pill.morph.morph::after { content: "" !important; }
     :host(.ph) .hdr .pill { top: calc(var(--sat, env(safe-area-inset-top, 0px)) + 4px); right: 16px; height: 40px; padding: 0 8px; background: var(--hv-tab-fill, rgba(40,40,44,.78)); }
     :host(.ph) .hdr .pill button { width: 40px; height: 40px; }
     :host(.ph) .hdr .pill s { height: 18px; margin: 0 2px; background: rgba(255,255,255,0.22); }
@@ -1067,10 +1100,10 @@ const CSS = `
     :host(.ph) .np { width: 100%; max-width: 398px; border-radius: 26px; }
     :host(.ph) .np .meta { padding-top: 8.5px; }
     :host(.ph) .scs { margin: 0 -16px; padding: 0 16px; }
-    :host(.ph.phl) .scs.scs, :host(.ph.phl) .chips.chips, :host(.ph.phl) .bds.bds, :host(.ph.phl) .main > .sveil.sveil { margin-left: calc(-1 * max(16px, var(--sal, env(safe-area-inset-left, 0px)))); margin-right: calc(-1 * max(16px, var(--sar, env(safe-area-inset-right, 0px)))); }
-    :host(.ph.phl) .scs.scs { padding-left: max(16px, var(--sal, env(safe-area-inset-left, 0px))); padding-right: max(16px, var(--sar, env(safe-area-inset-right, 0px))); scroll-padding: 0 max(16px, var(--sar, env(safe-area-inset-right, 0px))) 0 max(16px, var(--sal, env(safe-area-inset-left, 0px))); }
-    :host(.ph.phl) .chips.chips { padding-left: calc(max(16px, var(--sal, env(safe-area-inset-left, 0px))) - 3px); padding-right: max(16px, var(--sar, env(safe-area-inset-right, 0px))); scroll-padding: 0 max(16px, var(--sar, env(safe-area-inset-right, 0px))) 0 calc(max(16px, var(--sal, env(safe-area-inset-left, 0px))) - 3px); }
-    :host(.ph.phl) .bds.bds { padding-left: calc(max(16px, var(--sal, env(safe-area-inset-left, 0px))) + 7px); padding-right: max(16px, var(--sar, env(safe-area-inset-right, 0px))); }
+    :host(.ph.phl) .scs.scs, :host(.ph.phl) .chips.chips, :host(.ph.phl) .bds.bds, :host(.ph.phl) .main > .sveil.sveil { margin-left: calc(-1 * var(--phx)); margin-right: calc(-1 * var(--phxr)); }
+    :host(.ph.phl) .scs.scs { padding-left: var(--phx); padding-right: var(--phxr); scroll-padding: 0 var(--phxr) 0 var(--phx); }
+    :host(.ph.phl) .chips.chips { padding-left: calc(var(--phx) - 3px); padding-right: var(--phxr); scroll-padding: 0 var(--phxr) 0 calc(var(--phx) - 3px); }
+    :host(.ph.phl) .bds.bds { padding-left: calc(var(--phx) + 7px); padding-right: var(--phxr); }
     :host(.ph) .sc { width: min(41vw, 176px); border-radius: 26px; background: var(--hv-off, rgba(255,255,255,.09)); }
     :host(.ph) .sc.on { background: rgba(255,255,255,0.94); }
     :host(.ph) .scg { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px 10.5px; margin-top: 18px; }
@@ -1116,6 +1149,10 @@ const CSS = `
   :host(.glass.night) .mnu.hold .msep { background: rgba(255,255,255,.16); }
   :host(.glass.night) .mnu.hold button:hover, :host(.glass.night) .mnu.hold button:focus-visible { background: rgba(255,255,255,.14); }
   :host(.glass.night) .mnu.hold button.pr { background: rgba(255,255,255,.1); }
+  :host(.glass.night) .mnu.mnavm { background: rgba(28,28,30,.66); -webkit-backdrop-filter: blur(30px) saturate(1.8); backdrop-filter: blur(30px) saturate(1.8); color: #fff; box-shadow: 0 18px 50px rgba(0,0,0,.3), inset 0 0 0 .5px rgba(255,255,255,.14); }
+  :host(.glass.night) .mnu.mnavm button { color: #fff; }
+  :host(.glass.night) .mnu.mnavm button:hover, :host(.glass.night) .mnu.mnavm button:focus-visible { background: rgba(255,255,255,.14); }
+  :host(.glass.night) .mnu.mnavm .msep { background: rgba(255,255,255,.16); }
   .t.hlift, .chip.hlift { position: fixed; z-index: 70; margin: 0; box-sizing: border-box; pointer-events: none; box-shadow: 0 14px 34px rgba(0,0,0,.3); }
   .nbub { position: absolute; left: 0; z-index: 0; pointer-events: none; }
   .nbub .bw { position: absolute; inset: 0; transform-origin: 50% 50%; will-change: transform; }
@@ -1128,15 +1165,6 @@ const CSS = `
   .nav > button { position: relative; z-index: 1; }
   .nav.lensing > button, .nav.nbq > button { transition: color .22s ease !important; }
   :host(.glass) .nav.lensing:not(.nbland) > button.on:not(.tg) { color: inherit; }
-  .nlens { position: absolute; z-index: 3; pointer-events: none; border-radius: 9999px; overflow: hidden; box-shadow: 0 8px 22px -8px rgba(0,0,0,.3); }
-  .nlens.drag { transition: left .14s cubic-bezier(.32,.72,0,1), width .14s cubic-bezier(.32,.72,0,1); }
-  .nlens.drag .lm { transition: left .14s cubic-bezier(.32,.72,0,1), transform-origin .14s cubic-bezier(.32,.72,0,1); }
-  .nlens .lb { position: absolute; inset: 0; z-index: 0; border-radius: inherit; background: rgba(255,255,255,.12); -webkit-backdrop-filter: blur(5px) saturate(1.4) brightness(1.08); backdrop-filter: blur(5px) saturate(1.4) brightness(1.08); }
-  .hdr .nlens .nav.lm.lm { position: absolute; z-index: 1; left: 0; top: 0; display: flex; align-items: center; box-sizing: border-box; max-width: none; overflow: visible; transform: none; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; opacity: 1; pointer-events: none; isolation: auto; transition: none; }
-  .hdr .nlens .nav.lm::before, .hdr .nlens .nav.lm::after { display: none; }
-  .hdr .nlens .nav.lm button { background: none !important; flex: none; }
-  .nlens .lr { position: absolute; inset: 0; z-index: 2; box-shadow: inset 0 0 7px rgba(0,0,0,.12); border-radius: inherit; padding: 1.2px; background: linear-gradient(rgba(255,255,255,.95), rgba(255,255,255,.22) 28%, transparent 42%, transparent 60%, rgba(255,255,255,.16) 74%, rgba(255,255,255,.6)); -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
-  :host(.lt) .nlens .lb, :host(.glass.gd) .nlens .lb { background: rgba(255,255,255,.4); }
   .nav .tg, .side .tg { display: grid; place-items: center; padding: 0 12px; opacity: .9; }
   .tg svg { display: block; width: 16.7px; height: 13.2px; }
   .side .tg { all: unset; position: fixed; z-index: 31; left: 16px; top: 40.5px; height: 36px; padding: 0 12px; display: none; place-items: center; cursor: pointer; }
@@ -1454,8 +1482,52 @@ const CSS = `
   :host(.fd) .fnp.fsec:not(.min) { transition: opacity .32s cubic-bezier(.22,1,.36,1), filter .32s cubic-bezier(.22,1,.36,1), transform .42s cubic-bezier(.32,.72,0,1), left .52s cubic-bezier(.32,.72,0,1); }
   :host(.glass.fd) .nav, :host(.glass) .hdr .pill, :host(.glass) .mnav, :host(.glass.fd:not(.tab):not(.ph)) .page .side button.tg, :host(.glass.tab) .page.sideon .side button.tg, :host(.glass) .hdr .back.back, :host(.glass) h3.nph .npm { background: none; box-shadow: none; isolation: isolate; -webkit-backdrop-filter: none; backdrop-filter: none; }
   :host(.glass.fd) .nav::before, :host(.glass) .hdr .pill::before, :host(.glass) .mnav::before, :host(.glass.fd:not(.tab):not(.ph)) .page .side button.tg::before, :host(.glass.tab) .page.sideon .side button.tg::before, :host(.glass) .hdr .back.back::before, :host(.glass) h3.nph .npm::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; background: rgba(255,255,255,.1); -webkit-backdrop-filter: blur(12px) saturate(calc(1.4 + var(--nbk, 0) * .002)); backdrop-filter: blur(12px) saturate(calc(1.4 + var(--nbk, 0) * .002)); box-shadow: inset 0 .5px 0 rgba(255,255,255,.1), inset 0 -.5px 0 rgba(255,255,255,.1), inset 0 3px 4px -3px rgba(255,255,255,.14), inset 0 -3px 4px -3px rgba(255,255,255,.1), inset 1px 0 0 rgba(0,0,0,.5), inset -1px 0 0 rgba(0,0,0,.5); }
-  :host(.glass.ph) .mnav::before { background: rgba(0,0,0,.08); -webkit-backdrop-filter: blur(14px) saturate(calc(1.4 + var(--nbk, 0) * .002)) brightness(.82); backdrop-filter: blur(14px) saturate(calc(1.4 + var(--nbk, 0) * .002)) brightness(.82); }
   :host(.glass.ph) .hdr .pill::before, :host(.glass.ph) .hdr .back.back::before, :host(.glass.ph) h3.nph .npm::before { background: rgba(255,255,255,.05); -webkit-backdrop-filter: blur(14px) saturate(calc(1.4 + var(--nbk, 0) * .002)) brightness(.94); backdrop-filter: blur(14px) saturate(calc(1.4 + var(--nbk, 0) * .002)) brightness(.94); }
+  .hdr .pill > u, .hdr .nav > u, .hdr .back > u, .mnav > u, h3.nph .npm > u { display: none; }
+  :host(.glass.ph:not(.gd)) .hdr .pill::before { background: none; -webkit-backdrop-filter: blur(14px) saturate(1) brightness(1.12); backdrop-filter: blur(14px) saturate(1) brightness(1.12); box-shadow: none; -webkit-clip-path: var(--po); clip-path: var(--po); }
+  :host(.glass.ph:not(.gd)) .hdr .pill::after { content: none; }
+  :host(.glass.ph:not(.gd)) .hdr .pill.shp > u { display: block; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+  :host(.glass.ph:not(.gd)) .hdr .pill > u.hl { -webkit-backdrop-filter: brightness(1.5); backdrop-filter: brightness(1.5); -webkit-mask: var(--pm) 0 0 / 100% 100% no-repeat; mask: var(--pm) 0 0 / 100% 100% no-repeat; }
+  :host(.glass.ph:not(.gd)) .hdr .pill > u.k0 { background: rgba(0,0,0,0.37); -webkit-clip-path: var(--pk0); clip-path: var(--pk0); -webkit-mask: linear-gradient(transparent 0, rgba(0,0,0,.12) 1.6%, rgba(0,0,0,.32) 6.6%, rgba(0,0,0,.65) 14.6%, rgba(0,0,0,.9) 25%, #000 35%, #000 65%, rgba(0,0,0,.9) 75%, rgba(0,0,0,.65) 85.4%, rgba(0,0,0,.32) 93.4%, rgba(0,0,0,.12) 98.4%, transparent 100%); mask: linear-gradient(transparent 0, rgba(0,0,0,.12) 1.6%, rgba(0,0,0,.32) 6.6%, rgba(0,0,0,.65) 14.6%, rgba(0,0,0,.9) 25%, #000 35%, #000 65%, rgba(0,0,0,.9) 75%, rgba(0,0,0,.65) 85.4%, rgba(0,0,0,.32) 93.4%, rgba(0,0,0,.12) 98.4%, transparent 100%); }
+  :host(.glass.ph:not(.gd)) .hdr .pill > u.k1 { background: rgba(0,0,0,0.62); -webkit-clip-path: var(--pk1); clip-path: var(--pk1); -webkit-mask: linear-gradient(transparent 0, rgba(0,0,0,.12) 1.6%, rgba(0,0,0,.32) 6.6%, rgba(0,0,0,.65) 14.6%, rgba(0,0,0,.9) 25%, #000 35%, #000 65%, rgba(0,0,0,.9) 75%, rgba(0,0,0,.65) 85.4%, rgba(0,0,0,.32) 93.4%, rgba(0,0,0,.12) 98.4%, transparent 100%); mask: linear-gradient(transparent 0, rgba(0,0,0,.12) 1.6%, rgba(0,0,0,.32) 6.6%, rgba(0,0,0,.65) 14.6%, rgba(0,0,0,.9) 25%, #000 35%, #000 65%, rgba(0,0,0,.9) 75%, rgba(0,0,0,.65) 85.4%, rgba(0,0,0,.32) 93.4%, rgba(0,0,0,.12) 98.4%, transparent 100%); }
+  :host(.ph) .hdr .pill.pill { height: 44px; top: calc(var(--sat, env(safe-area-inset-top, 0px)) + 2px); }
+  :host(.ph) .hdr .pill.pill button { width: 44px; height: 44px; }
+  :host(.ph) .hdr .pill.pill .bc { left: 23px; top: 10px; }
+  :host(.glass.ph.tbar:not(.gd)) .mnav::before { background: none; -webkit-backdrop-filter: blur(14px) saturate(1.65) contrast(.6) brightness(1); backdrop-filter: blur(14px) saturate(1.65) contrast(.6) brightness(1); box-shadow: none; -webkit-clip-path: var(--po); clip-path: var(--po); }
+  :host(.glass.ph.tbar:not(.gd)) .mnav::after { content: none; }
+  :host(.glass.ph.tbar:not(.gd)) .mnav.shp > u { display: block; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+  :host(.glass.ph.tbar:not(.gd)) .mnav > u.hl { -webkit-backdrop-filter: brightness(1.5); backdrop-filter: brightness(1.5); -webkit-mask: var(--pm) 0 0 / 100% 100% no-repeat; mask: var(--pm) 0 0 / 100% 100% no-repeat; }
+  :host(.glass.ph.tbar:not(.gd)) .mnav > u.k0 { background: rgba(0,0,0,0.37); -webkit-clip-path: var(--pk0); clip-path: var(--pk0); -webkit-mask: linear-gradient(transparent 0, rgba(0,0,0,.12) 1.6%, rgba(0,0,0,.32) 6.6%, rgba(0,0,0,.65) 14.6%, rgba(0,0,0,.9) 25%, #000 35%, #000 65%, rgba(0,0,0,.9) 75%, rgba(0,0,0,.65) 85.4%, rgba(0,0,0,.32) 93.4%, rgba(0,0,0,.12) 98.4%, transparent 100%); mask: linear-gradient(transparent 0, rgba(0,0,0,.12) 1.6%, rgba(0,0,0,.32) 6.6%, rgba(0,0,0,.65) 14.6%, rgba(0,0,0,.9) 25%, #000 35%, #000 65%, rgba(0,0,0,.9) 75%, rgba(0,0,0,.65) 85.4%, rgba(0,0,0,.32) 93.4%, rgba(0,0,0,.12) 98.4%, transparent 100%); }
+  :host(.glass.ph.tbar:not(.gd)) .mnav > u.k1 { background: rgba(0,0,0,0.62); -webkit-clip-path: var(--pk1); clip-path: var(--pk1); -webkit-mask: linear-gradient(transparent 0, rgba(0,0,0,.12) 1.6%, rgba(0,0,0,.32) 6.6%, rgba(0,0,0,.65) 14.6%, rgba(0,0,0,.9) 25%, #000 35%, #000 65%, rgba(0,0,0,.9) 75%, rgba(0,0,0,.65) 85.4%, rgba(0,0,0,.32) 93.4%, rgba(0,0,0,.12) 98.4%, transparent 100%); mask: linear-gradient(transparent 0, rgba(0,0,0,.12) 1.6%, rgba(0,0,0,.32) 6.6%, rgba(0,0,0,.65) 14.6%, rgba(0,0,0,.9) 25%, #000 35%, #000 65%, rgba(0,0,0,.9) 75%, rgba(0,0,0,.65) 85.4%, rgba(0,0,0,.32) 93.4%, rgba(0,0,0,.12) 98.4%, transparent 100%); }
+  :host(.ph.tbar:not(.phl)) .mnav.mnav { left: 55px; right: 55px; }
+  :host(.glass:not(.gd)) h3.nph .npm.npm { position: relative; height: 28px; min-width: 38px; padding: 0 10.5px 0 11.5px; margin: -3px 0 -3px 4px; }
+  :host(.glass:not(.gd)) h3.nph .npm.npm::before { background: none; -webkit-backdrop-filter: blur(14px) saturate(1) brightness(1.12); backdrop-filter: blur(14px) saturate(1) brightness(1.12); box-shadow: none; -webkit-clip-path: var(--po); clip-path: var(--po); }
+  :host(.glass:not(.gd)) h3.nph .npm.npm::after { content: none; }
+  :host(.glass:not(.gd)) h3.nph .npm.npm.shp > u { display: block; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+  :host(.glass:not(.gd)) h3.nph .npm.npm > u.hl { -webkit-backdrop-filter: brightness(1.5); backdrop-filter: brightness(1.5); -webkit-mask: var(--pm) 0 0 / 100% 100% no-repeat; mask: var(--pm) 0 0 / 100% 100% no-repeat; }
+  :host(.glass:not(.gd)) h3.nph .npm.npm > u.k0 { background: rgba(0,0,0,0.37); -webkit-clip-path: var(--pk0); clip-path: var(--pk0); -webkit-mask: linear-gradient(transparent 0, rgba(0,0,0,.12) 1.6%, rgba(0,0,0,.32) 6.6%, rgba(0,0,0,.65) 14.6%, rgba(0,0,0,.9) 25%, #000 35%, #000 65%, rgba(0,0,0,.9) 75%, rgba(0,0,0,.65) 85.4%, rgba(0,0,0,.32) 93.4%, rgba(0,0,0,.12) 98.4%, transparent 100%); mask: linear-gradient(transparent 0, rgba(0,0,0,.12) 1.6%, rgba(0,0,0,.32) 6.6%, rgba(0,0,0,.65) 14.6%, rgba(0,0,0,.9) 25%, #000 35%, #000 65%, rgba(0,0,0,.9) 75%, rgba(0,0,0,.65) 85.4%, rgba(0,0,0,.32) 93.4%, rgba(0,0,0,.12) 98.4%, transparent 100%); }
+  :host(.glass:not(.gd)) h3.nph .npm.npm > u.k1 { background: rgba(0,0,0,0.62); -webkit-clip-path: var(--pk1); clip-path: var(--pk1); -webkit-mask: linear-gradient(transparent 0, rgba(0,0,0,.12) 1.6%, rgba(0,0,0,.32) 6.6%, rgba(0,0,0,.65) 14.6%, rgba(0,0,0,.9) 25%, #000 35%, #000 65%, rgba(0,0,0,.9) 75%, rgba(0,0,0,.65) 85.4%, rgba(0,0,0,.32) 93.4%, rgba(0,0,0,.12) 98.4%, transparent 100%); mask: linear-gradient(transparent 0, rgba(0,0,0,.12) 1.6%, rgba(0,0,0,.32) 6.6%, rgba(0,0,0,.65) 14.6%, rgba(0,0,0,.9) 25%, #000 35%, #000 65%, rgba(0,0,0,.9) 75%, rgba(0,0,0,.65) 85.4%, rgba(0,0,0,.32) 93.4%, rgba(0,0,0,.12) 98.4%, transparent 100%); }
+  :host(.glass:not(.ph):not(.gd)) .hdr .pill.pill.pill::before { background: none; -webkit-backdrop-filter: blur(14px) saturate(1) brightness(1.12); backdrop-filter: blur(14px) saturate(1) brightness(1.12); box-shadow: none; -webkit-mask: none; mask: none; padding: 0; inset: 0; -webkit-clip-path: var(--po); clip-path: var(--po); }
+  :host(.glass:not(.ph):not(.gd)) .hdr .pill.pill.pill::after { content: none; }
+  :host(.glass:not(.ph):not(.gd)) .hdr .pill.pill.pill.shp > u { display: block; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+  :host(.glass:not(.ph):not(.gd)) .hdr .pill.pill.pill > u.hl { -webkit-backdrop-filter: brightness(1.5); backdrop-filter: brightness(1.5); -webkit-mask: var(--pm) 0 0 / 100% 100% no-repeat; mask: var(--pm) 0 0 / 100% 100% no-repeat; }
+  :host(.glass:not(.ph):not(.gd)) .hdr .pill.pill.pill > u.k0 { background: rgba(0,0,0,0.37); -webkit-clip-path: var(--pk0); clip-path: var(--pk0); -webkit-mask: linear-gradient(transparent 0, rgba(0,0,0,.12) 1.6%, rgba(0,0,0,.32) 6.6%, rgba(0,0,0,.65) 14.6%, rgba(0,0,0,.9) 25%, #000 35%, #000 65%, rgba(0,0,0,.9) 75%, rgba(0,0,0,.65) 85.4%, rgba(0,0,0,.32) 93.4%, rgba(0,0,0,.12) 98.4%, transparent 100%); mask: linear-gradient(transparent 0, rgba(0,0,0,.12) 1.6%, rgba(0,0,0,.32) 6.6%, rgba(0,0,0,.65) 14.6%, rgba(0,0,0,.9) 25%, #000 35%, #000 65%, rgba(0,0,0,.9) 75%, rgba(0,0,0,.65) 85.4%, rgba(0,0,0,.32) 93.4%, rgba(0,0,0,.12) 98.4%, transparent 100%); }
+  :host(.glass:not(.ph):not(.gd)) .hdr .pill.pill.pill > u.k1 { background: rgba(0,0,0,0.62); -webkit-clip-path: var(--pk1); clip-path: var(--pk1); -webkit-mask: linear-gradient(transparent 0, rgba(0,0,0,.12) 1.6%, rgba(0,0,0,.32) 6.6%, rgba(0,0,0,.65) 14.6%, rgba(0,0,0,.9) 25%, #000 35%, #000 65%, rgba(0,0,0,.9) 75%, rgba(0,0,0,.65) 85.4%, rgba(0,0,0,.32) 93.4%, rgba(0,0,0,.12) 98.4%, transparent 100%); mask: linear-gradient(transparent 0, rgba(0,0,0,.12) 1.6%, rgba(0,0,0,.32) 6.6%, rgba(0,0,0,.65) 14.6%, rgba(0,0,0,.9) 25%, #000 35%, #000 65%, rgba(0,0,0,.9) 75%, rgba(0,0,0,.65) 85.4%, rgba(0,0,0,.32) 93.4%, rgba(0,0,0,.12) 98.4%, transparent 100%); }
+  :host(.glass:not(.ph):not(.gd)) .hdr .nav.nav.nav::before { background: none; -webkit-backdrop-filter: blur(14px) saturate(1) brightness(1.12); backdrop-filter: blur(14px) saturate(1) brightness(1.12); box-shadow: none; -webkit-mask: none; mask: none; padding: 0; inset: 0; -webkit-clip-path: var(--po); clip-path: var(--po); }
+  :host(.glass:not(.ph):not(.gd)) .hdr .nav.nav.nav::after { content: none; }
+  :host(.glass:not(.ph):not(.gd)) .hdr .nav.nav.nav.shp > u { display: block; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+  :host(.glass:not(.ph):not(.gd)) .hdr .nav.nav.nav > u.hl { -webkit-backdrop-filter: brightness(1.5); backdrop-filter: brightness(1.5); -webkit-mask: var(--pm) 0 0 / 100% 100% no-repeat; mask: var(--pm) 0 0 / 100% 100% no-repeat; }
+  :host(.glass:not(.ph):not(.gd)) .hdr .nav.nav.nav > u.k0 { background: rgba(0,0,0,0.37); -webkit-clip-path: var(--pk0); clip-path: var(--pk0); -webkit-mask: linear-gradient(transparent 0, rgba(0,0,0,.12) 1.6%, rgba(0,0,0,.32) 6.6%, rgba(0,0,0,.65) 14.6%, rgba(0,0,0,.9) 25%, #000 35%, #000 65%, rgba(0,0,0,.9) 75%, rgba(0,0,0,.65) 85.4%, rgba(0,0,0,.32) 93.4%, rgba(0,0,0,.12) 98.4%, transparent 100%); mask: linear-gradient(transparent 0, rgba(0,0,0,.12) 1.6%, rgba(0,0,0,.32) 6.6%, rgba(0,0,0,.65) 14.6%, rgba(0,0,0,.9) 25%, #000 35%, #000 65%, rgba(0,0,0,.9) 75%, rgba(0,0,0,.65) 85.4%, rgba(0,0,0,.32) 93.4%, rgba(0,0,0,.12) 98.4%, transparent 100%); }
+  :host(.glass:not(.ph):not(.gd)) .hdr .nav.nav.nav > u.k1 { background: rgba(0,0,0,0.62); -webkit-clip-path: var(--pk1); clip-path: var(--pk1); -webkit-mask: linear-gradient(transparent 0, rgba(0,0,0,.12) 1.6%, rgba(0,0,0,.32) 6.6%, rgba(0,0,0,.65) 14.6%, rgba(0,0,0,.9) 25%, #000 35%, #000 65%, rgba(0,0,0,.9) 75%, rgba(0,0,0,.65) 85.4%, rgba(0,0,0,.32) 93.4%, rgba(0,0,0,.12) 98.4%, transparent 100%); mask: linear-gradient(transparent 0, rgba(0,0,0,.12) 1.6%, rgba(0,0,0,.32) 6.6%, rgba(0,0,0,.65) 14.6%, rgba(0,0,0,.9) 25%, #000 35%, #000 65%, rgba(0,0,0,.9) 75%, rgba(0,0,0,.65) 85.4%, rgba(0,0,0,.32) 93.4%, rgba(0,0,0,.12) 98.4%, transparent 100%); }
+  :host(.glass:not(.gd)) .hdr .back.back.back::before { background: none; -webkit-backdrop-filter: blur(14px) saturate(1) brightness(1.12); backdrop-filter: blur(14px) saturate(1) brightness(1.12); box-shadow: none; -webkit-mask: none; mask: none; padding: 0; inset: 0; -webkit-clip-path: var(--po); clip-path: var(--po); }
+  :host(.glass:not(.gd)) .hdr .back.back.back::after { content: none; }
+  :host(.glass:not(.gd)) .hdr .back.back.back.shp > u { display: block; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+  :host(.glass:not(.gd)) .hdr .back.back.back > u.hl { -webkit-backdrop-filter: brightness(1.5); backdrop-filter: brightness(1.5); -webkit-mask: var(--pm) 0 0 / 100% 100% no-repeat; mask: var(--pm) 0 0 / 100% 100% no-repeat; }
+  :host(.glass:not(.gd)) .hdr .back.back.back > u.k0 { background: rgba(0,0,0,0.37); -webkit-clip-path: var(--pk0); clip-path: var(--pk0); -webkit-mask: linear-gradient(transparent 0, rgba(0,0,0,.12) 1.6%, rgba(0,0,0,.32) 6.6%, rgba(0,0,0,.65) 14.6%, rgba(0,0,0,.9) 25%, #000 35%, #000 65%, rgba(0,0,0,.9) 75%, rgba(0,0,0,.65) 85.4%, rgba(0,0,0,.32) 93.4%, rgba(0,0,0,.12) 98.4%, transparent 100%); mask: linear-gradient(transparent 0, rgba(0,0,0,.12) 1.6%, rgba(0,0,0,.32) 6.6%, rgba(0,0,0,.65) 14.6%, rgba(0,0,0,.9) 25%, #000 35%, #000 65%, rgba(0,0,0,.9) 75%, rgba(0,0,0,.65) 85.4%, rgba(0,0,0,.32) 93.4%, rgba(0,0,0,.12) 98.4%, transparent 100%); }
+  :host(.glass:not(.gd)) .hdr .back.back.back > u.k1 { background: rgba(0,0,0,0.62); -webkit-clip-path: var(--pk1); clip-path: var(--pk1); -webkit-mask: linear-gradient(transparent 0, rgba(0,0,0,.12) 1.6%, rgba(0,0,0,.32) 6.6%, rgba(0,0,0,.65) 14.6%, rgba(0,0,0,.9) 25%, #000 35%, #000 65%, rgba(0,0,0,.9) 75%, rgba(0,0,0,.65) 85.4%, rgba(0,0,0,.32) 93.4%, rgba(0,0,0,.12) 98.4%, transparent 100%); mask: linear-gradient(transparent 0, rgba(0,0,0,.12) 1.6%, rgba(0,0,0,.32) 6.6%, rgba(0,0,0,.65) 14.6%, rgba(0,0,0,.9) 25%, #000 35%, #000 65%, rgba(0,0,0,.9) 75%, rgba(0,0,0,.65) 85.4%, rgba(0,0,0,.32) 93.4%, rgba(0,0,0,.12) 98.4%, transparent 100%); }
+  :host(.glass:not(.gd)) .hdr .back.back.back.back { --po: path("M44.00 22.00L43.99 22.77L43.95 23.53L43.88 24.30L43.79 25.06L43.67 25.82L43.52 26.57L43.35 27.32L43.15 28.06L42.92 28.80L42.67 29.52L42.40 30.24L42.10 30.95L41.77 31.64L41.42 32.33L41.05 33.00L40.66 33.66L40.24 34.30L39.80 34.93L39.34 35.54L38.85 36.14L38.35 36.72L37.83 37.28L37.28 37.83L36.72 38.35L36.14 38.85L35.54 39.34L34.93 39.80L34.30 40.24L33.66 40.66L33.00 41.05L32.33 41.42L31.64 41.77L30.95 42.10L30.24 42.40L29.52 42.67L28.80 42.92L28.06 43.15L27.32 43.35L26.57 43.52L25.82 43.67L25.06 43.79L24.30 43.88L23.53 43.95L22.77 43.99L22.00 44.00L21.23 43.99L20.47 43.95L19.70 43.88L18.94 43.79L18.18 43.67L17.43 43.52L16.68 43.35L15.94 43.15L15.20 42.92L14.48 42.67L13.76 42.40L13.05 42.10L12.36 41.77L11.67 41.42L11.00 41.05L10.34 40.66L9.70 40.24L9.07 39.80L8.46 39.34L7.86 38.85L7.28 38.35L6.72 37.83L6.17 37.28L5.65 36.72L5.15 36.14L4.66 35.54L4.20 34.93L3.76 34.30L3.34 33.66L2.95 33.00L2.58 32.33L2.23 31.64L1.90 30.95L1.60 30.24L1.33 29.52L1.08 28.80L0.85 28.06L0.65 27.32L0.48 26.57L0.33 25.82L0.21 25.06L0.12 24.30L0.05 23.53L0.01 22.77L0.00 22.00L0.01 21.23L0.05 20.47L0.12 19.70L0.21 18.94L0.33 18.18L0.48 17.43L0.65 16.68L0.85 15.94L1.08 15.20L1.33 14.48L1.60 13.76L1.90 13.05L2.23 12.36L2.58 11.67L2.95 11.00L3.34 10.34L3.76 9.70L4.20 9.07L4.66 8.46L5.15 7.86L5.65 7.28L6.17 6.72L6.72 6.17L7.28 5.65L7.86 5.15L8.46 4.66L9.07 4.20L9.70 3.76L10.34 3.34L11.00 2.95L11.67 2.58L12.36 2.23L13.05 1.90L13.76 1.60L14.48 1.33L15.20 1.08L15.94 0.85L16.68 0.65L17.43 0.48L18.18 0.33L18.94 0.21L19.70 0.12L20.47 0.05L21.23 0.01L22.00 0.00L22.77 0.01L23.53 0.05L24.30 0.12L25.06 0.21L25.82 0.33L26.57 0.48L27.32 0.65L28.06 0.85L28.80 1.08L29.52 1.33L30.24 1.60L30.95 1.90L31.64 2.23L32.33 2.58L33.00 2.95L33.66 3.34L34.30 3.76L34.93 4.20L35.54 4.66L36.14 5.15L36.72 5.65L37.28 6.17L37.83 6.72L38.35 7.28L38.85 7.86L39.34 8.46L39.80 9.07L40.24 9.70L40.66 10.34L41.05 11.00L41.42 11.67L41.77 12.36L42.10 13.05L42.40 13.76L42.67 14.48L42.92 15.20L43.15 15.94L43.35 16.68L43.52 17.43L43.67 18.18L43.79 18.94L43.88 19.70L43.95 20.47L43.99 21.23Z"); --pk0: path(evenodd, "M44.00 22.00L43.99 22.77L43.95 23.53L43.88 24.30L43.79 25.06L43.67 25.82L43.52 26.57L43.35 27.32L43.15 28.06L42.92 28.80L42.67 29.52L42.40 30.24L42.10 30.95L41.77 31.64L41.42 32.33L41.05 33.00L40.66 33.66L40.24 34.30L39.80 34.93L39.34 35.54L38.85 36.14L38.35 36.72L37.83 37.28L37.28 37.83L36.72 38.35L36.14 38.85L35.54 39.34L34.93 39.80L34.30 40.24L33.66 40.66L33.00 41.05L32.33 41.42L31.64 41.77L30.95 42.10L30.24 42.40L29.52 42.67L28.80 42.92L28.06 43.15L27.32 43.35L26.57 43.52L25.82 43.67L25.06 43.79L24.30 43.88L23.53 43.95L22.77 43.99L22.00 44.00L21.23 43.99L20.47 43.95L19.70 43.88L18.94 43.79L18.18 43.67L17.43 43.52L16.68 43.35L15.94 43.15L15.20 42.92L14.48 42.67L13.76 42.40L13.05 42.10L12.36 41.77L11.67 41.42L11.00 41.05L10.34 40.66L9.70 40.24L9.07 39.80L8.46 39.34L7.86 38.85L7.28 38.35L6.72 37.83L6.17 37.28L5.65 36.72L5.15 36.14L4.66 35.54L4.20 34.93L3.76 34.30L3.34 33.66L2.95 33.00L2.58 32.33L2.23 31.64L1.90 30.95L1.60 30.24L1.33 29.52L1.08 28.80L0.85 28.06L0.65 27.32L0.48 26.57L0.33 25.82L0.21 25.06L0.12 24.30L0.05 23.53L0.01 22.77L0.00 22.00L0.01 21.23L0.05 20.47L0.12 19.70L0.21 18.94L0.33 18.18L0.48 17.43L0.65 16.68L0.85 15.94L1.08 15.20L1.33 14.48L1.60 13.76L1.90 13.05L2.23 12.36L2.58 11.67L2.95 11.00L3.34 10.34L3.76 9.70L4.20 9.07L4.66 8.46L5.15 7.86L5.65 7.28L6.17 6.72L6.72 6.17L7.28 5.65L7.86 5.15L8.46 4.66L9.07 4.20L9.70 3.76L10.34 3.34L11.00 2.95L11.67 2.58L12.36 2.23L13.05 1.90L13.76 1.60L14.48 1.33L15.20 1.08L15.94 0.85L16.68 0.65L17.43 0.48L18.18 0.33L18.94 0.21L19.70 0.12L20.47 0.05L21.23 0.01L22.00 0.00L22.77 0.01L23.53 0.05L24.30 0.12L25.06 0.21L25.82 0.33L26.57 0.48L27.32 0.65L28.06 0.85L28.80 1.08L29.52 1.33L30.24 1.60L30.95 1.90L31.64 2.23L32.33 2.58L33.00 2.95L33.66 3.34L34.30 3.76L34.93 4.20L35.54 4.66L36.14 5.15L36.72 5.65L37.28 6.17L37.83 6.72L38.35 7.28L38.85 7.86L39.34 8.46L39.80 9.07L40.24 9.70L40.66 10.34L41.05 11.00L41.42 11.67L41.77 12.36L42.10 13.05L42.40 13.76L42.67 14.48L42.92 15.20L43.15 15.94L43.35 16.68L43.52 17.43L43.67 18.18L43.79 18.94L43.88 19.70L43.95 20.47L43.99 21.23Z M43.67 22.00L43.65 22.76L43.61 23.51L43.55 24.26L43.46 25.02L43.34 25.76L43.19 26.50L43.02 27.24L42.83 27.97L42.61 28.70L42.36 29.41L42.09 30.12L41.79 30.81L41.47 31.50L41.13 32.17L40.76 32.83L40.37 33.48L39.96 34.12L39.53 34.74L39.07 35.34L38.60 35.93L38.10 36.50L37.59 37.05L37.05 37.59L36.50 38.10L35.93 38.60L35.34 39.07L34.74 39.53L34.12 39.96L33.48 40.37L32.83 40.76L32.17 41.13L31.50 41.47L30.81 41.79L30.12 42.09L29.41 42.36L28.70 42.61L27.97 42.83L27.24 43.02L26.50 43.19L25.76 43.34L25.02 43.46L24.26 43.55L23.51 43.61L22.76 43.65L22.00 43.67L21.24 43.65L20.49 43.61L19.74 43.55L18.98 43.46L18.24 43.34L17.50 43.19L16.76 43.02L16.03 42.83L15.30 42.61L14.59 42.36L13.88 42.09L13.19 41.79L12.50 41.47L11.83 41.13L11.17 40.76L10.52 40.37L9.88 39.96L9.26 39.53L8.66 39.07L8.07 38.60L7.50 38.10L6.95 37.59L6.41 37.05L5.90 36.50L5.40 35.93L4.93 35.34L4.47 34.74L4.04 34.12L3.63 33.48L3.24 32.83L2.87 32.17L2.53 31.50L2.21 30.81L1.91 30.12L1.64 29.41L1.39 28.70L1.17 27.97L0.98 27.24L0.81 26.50L0.66 25.76L0.54 25.02L0.45 24.26L0.39 23.51L0.35 22.76L0.33 22.00L0.35 21.24L0.39 20.49L0.45 19.74L0.54 18.98L0.66 18.24L0.81 17.50L0.98 16.76L1.17 16.03L1.39 15.30L1.64 14.59L1.91 13.88L2.21 13.19L2.53 12.50L2.87 11.83L3.24 11.17L3.63 10.52L4.04 9.88L4.47 9.26L4.93 8.66L5.40 8.07L5.90 7.50L6.41 6.95L6.95 6.41L7.50 5.90L8.07 5.40L8.66 4.93L9.26 4.47L9.88 4.04L10.52 3.63L11.17 3.24L11.83 2.87L12.50 2.53L13.19 2.21L13.88 1.91L14.59 1.64L15.30 1.39L16.03 1.17L16.76 0.98L17.50 0.81L18.24 0.66L18.98 0.54L19.74 0.45L20.49 0.39L21.24 0.35L22.00 0.33L22.76 0.35L23.51 0.39L24.26 0.45L25.02 0.54L25.76 0.66L26.50 0.81L27.24 0.98L27.97 1.17L28.70 1.39L29.41 1.64L30.12 1.91L30.81 2.21L31.50 2.53L32.17 2.87L32.83 3.24L33.48 3.63L34.12 4.04L34.74 4.47L35.34 4.93L35.93 5.40L36.50 5.90L37.05 6.41L37.59 6.95L38.10 7.50L38.60 8.07L39.07 8.66L39.53 9.26L39.96 9.88L40.37 10.52L40.76 11.17L41.13 11.83L41.47 12.50L41.79 13.19L42.09 13.88L42.36 14.59L42.61 15.30L42.83 16.03L43.02 16.76L43.19 17.50L43.34 18.24L43.46 18.98L43.55 19.74L43.61 20.49L43.65 21.24Z"); --pk1: path(evenodd, "M43.67 22.00L43.65 22.76L43.61 23.51L43.55 24.26L43.46 25.02L43.34 25.76L43.19 26.50L43.02 27.24L42.83 27.97L42.61 28.70L42.36 29.41L42.09 30.12L41.79 30.81L41.47 31.50L41.13 32.17L40.76 32.83L40.37 33.48L39.96 34.12L39.53 34.74L39.07 35.34L38.60 35.93L38.10 36.50L37.59 37.05L37.05 37.59L36.50 38.10L35.93 38.60L35.34 39.07L34.74 39.53L34.12 39.96L33.48 40.37L32.83 40.76L32.17 41.13L31.50 41.47L30.81 41.79L30.12 42.09L29.41 42.36L28.70 42.61L27.97 42.83L27.24 43.02L26.50 43.19L25.76 43.34L25.02 43.46L24.26 43.55L23.51 43.61L22.76 43.65L22.00 43.67L21.24 43.65L20.49 43.61L19.74 43.55L18.98 43.46L18.24 43.34L17.50 43.19L16.76 43.02L16.03 42.83L15.30 42.61L14.59 42.36L13.88 42.09L13.19 41.79L12.50 41.47L11.83 41.13L11.17 40.76L10.52 40.37L9.88 39.96L9.26 39.53L8.66 39.07L8.07 38.60L7.50 38.10L6.95 37.59L6.41 37.05L5.90 36.50L5.40 35.93L4.93 35.34L4.47 34.74L4.04 34.12L3.63 33.48L3.24 32.83L2.87 32.17L2.53 31.50L2.21 30.81L1.91 30.12L1.64 29.41L1.39 28.70L1.17 27.97L0.98 27.24L0.81 26.50L0.66 25.76L0.54 25.02L0.45 24.26L0.39 23.51L0.35 22.76L0.33 22.00L0.35 21.24L0.39 20.49L0.45 19.74L0.54 18.98L0.66 18.24L0.81 17.50L0.98 16.76L1.17 16.03L1.39 15.30L1.64 14.59L1.91 13.88L2.21 13.19L2.53 12.50L2.87 11.83L3.24 11.17L3.63 10.52L4.04 9.88L4.47 9.26L4.93 8.66L5.40 8.07L5.90 7.50L6.41 6.95L6.95 6.41L7.50 5.90L8.07 5.40L8.66 4.93L9.26 4.47L9.88 4.04L10.52 3.63L11.17 3.24L11.83 2.87L12.50 2.53L13.19 2.21L13.88 1.91L14.59 1.64L15.30 1.39L16.03 1.17L16.76 0.98L17.50 0.81L18.24 0.66L18.98 0.54L19.74 0.45L20.49 0.39L21.24 0.35L22.00 0.33L22.76 0.35L23.51 0.39L24.26 0.45L25.02 0.54L25.76 0.66L26.50 0.81L27.24 0.98L27.97 1.17L28.70 1.39L29.41 1.64L30.12 1.91L30.81 2.21L31.50 2.53L32.17 2.87L32.83 3.24L33.48 3.63L34.12 4.04L34.74 4.47L35.34 4.93L35.93 5.40L36.50 5.90L37.05 6.41L37.59 6.95L38.10 7.50L38.60 8.07L39.07 8.66L39.53 9.26L39.96 9.88L40.37 10.52L40.76 11.17L41.13 11.83L41.47 12.50L41.79 13.19L42.09 13.88L42.36 14.59L42.61 15.30L42.83 16.03L43.02 16.76L43.19 17.50L43.34 18.24L43.46 18.98L43.55 19.74L43.61 20.49L43.65 21.24Z M43.33 22.00L43.32 22.74L43.28 23.49L43.22 24.23L43.13 24.97L43.01 25.70L42.87 26.44L42.70 27.16L42.51 27.88L42.29 28.59L42.05 29.30L41.78 29.99L41.49 30.68L41.17 31.35L40.84 32.02L40.47 32.67L40.09 33.30L39.69 33.93L39.26 34.54L38.81 35.13L38.34 35.71L37.85 36.27L37.35 36.82L36.82 37.35L36.27 37.85L35.71 38.34L35.13 38.81L34.54 39.26L33.93 39.69L33.30 40.09L32.67 40.47L32.02 40.84L31.35 41.17L30.68 41.49L29.99 41.78L29.30 42.05L28.59 42.29L27.88 42.51L27.16 42.70L26.44 42.87L25.70 43.01L24.97 43.13L24.23 43.22L23.49 43.28L22.74 43.32L22.00 43.33L21.26 43.32L20.51 43.28L19.77 43.22L19.03 43.13L18.30 43.01L17.56 42.87L16.84 42.70L16.12 42.51L15.41 42.29L14.70 42.05L14.01 41.78L13.32 41.49L12.65 41.17L11.98 40.84L11.33 40.47L10.70 40.09L10.07 39.69L9.46 39.26L8.87 38.81L8.29 38.34L7.73 37.85L7.18 37.35L6.65 36.82L6.15 36.27L5.66 35.71L5.19 35.13L4.74 34.54L4.31 33.93L3.91 33.30L3.53 32.67L3.16 32.02L2.83 31.35L2.51 30.68L2.22 29.99L1.95 29.30L1.71 28.59L1.49 27.88L1.30 27.16L1.13 26.44L0.99 25.70L0.87 24.97L0.78 24.23L0.72 23.49L0.68 22.74L0.67 22.00L0.68 21.26L0.72 20.51L0.78 19.77L0.87 19.03L0.99 18.30L1.13 17.56L1.30 16.84L1.49 16.12L1.71 15.41L1.95 14.70L2.22 14.01L2.51 13.32L2.83 12.65L3.16 11.98L3.53 11.33L3.91 10.70L4.31 10.07L4.74 9.46L5.19 8.87L5.66 8.29L6.15 7.73L6.65 7.18L7.18 6.65L7.73 6.15L8.29 5.66L8.87 5.19L9.46 4.74L10.07 4.31L10.70 3.91L11.33 3.53L11.98 3.16L12.65 2.83L13.32 2.51L14.01 2.22L14.70 1.95L15.41 1.71L16.12 1.49L16.84 1.30L17.56 1.13L18.30 0.99L19.03 0.87L19.77 0.78L20.51 0.72L21.26 0.68L22.00 0.67L22.74 0.68L23.49 0.72L24.23 0.78L24.97 0.87L25.70 0.99L26.44 1.13L27.16 1.30L27.88 1.49L28.59 1.71L29.30 1.95L29.99 2.22L30.68 2.51L31.35 2.83L32.02 3.16L32.67 3.53L33.30 3.91L33.93 4.31L34.54 4.74L35.13 5.19L35.71 5.66L36.27 6.15L36.82 6.65L37.35 7.18L37.85 7.73L38.34 8.29L38.81 8.87L39.26 9.46L39.69 10.07L40.09 10.70L40.47 11.33L40.84 11.98L41.17 12.65L41.49 13.32L41.78 14.01L42.05 14.70L42.29 15.41L42.51 16.12L42.70 16.84L42.87 17.56L43.01 18.30L43.13 19.03L43.22 19.77L43.28 20.51L43.32 21.26Z"); --pm: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2244%22%20height%3D%2244%22%20viewBox%3D%220%200%2044%2044%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22f%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220.0000%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%221%22%2F%3E%3Cstop%20offset%3D%220.0227%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%221%22%2F%3E%3Cstop%20offset%3D%220.0682%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.62%22%2F%3E%3Cstop%20offset%3D%220.1455%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.38%22%2F%3E%3Cstop%20offset%3D%220.2500%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.3%22%2F%3E%3Cstop%20offset%3D%220.3409%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.15%22%2F%3E%3Cstop%20offset%3D%220.4318%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.05%22%2F%3E%3Cstop%20offset%3D%220.5000%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220%22%2F%3E%3Cstop%20offset%3D%220.5000%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220%22%2F%3E%3Cstop%20offset%3D%220.5682%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.05%22%2F%3E%3Cstop%20offset%3D%220.6591%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.15%22%2F%3E%3Cstop%20offset%3D%220.7500%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.3%22%2F%3E%3Cstop%20offset%3D%220.8545%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.38%22%2F%3E%3Cstop%20offset%3D%220.9318%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.62%22%2F%3E%3Cstop%20offset%3D%220.9773%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%221%22%2F%3E%3Cstop%20offset%3D%221.0000%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%221%22%2F%3E%3C%2FlinearGradient%3E%3Cmask%20id%3D%22m%22%20maskUnits%3D%22userSpaceOnUse%22%20x%3D%220%22%20y%3D%220%22%20width%3D%2244%22%20height%3D%2244%22%3E%3Crect%20width%3D%2244%22%20height%3D%2244%22%20fill%3D%22url%28%23f%29%22%2F%3E%3C%2Fmask%3E%3C%2Fdefs%3E%3Cg%20mask%3D%22url%28%23m%29%22%3E%3Cpath%20fill-rule%3D%22evenodd%22%20fill%3D%22%23fff%22%20fill-opacity%3D%221.0%22%20d%3D%22M43.50%2022.00L43.49%2022.75L43.45%2023.50L43.38%2024.25L43.29%2024.99L43.17%2025.73L43.03%2026.47L42.86%2027.20L42.67%2027.93L42.45%2028.64L42.20%2029.35L41.93%2030.05L41.64%2030.74L41.32%2031.42L40.98%2032.09L40.62%2032.75L40.23%2033.39L39.82%2034.02L39.39%2034.64L38.94%2035.24L38.47%2035.82L37.98%2036.39L37.47%2036.94L36.94%2037.47L36.39%2037.98L35.82%2038.47L35.24%2038.94L34.64%2039.39L34.02%2039.82L33.39%2040.23L32.75%2040.62L32.09%2040.98L31.42%2041.32L30.74%2041.64L30.05%2041.93L29.35%2042.20L28.64%2042.45L27.93%2042.67L27.20%2042.86L26.47%2043.03L25.73%2043.17L24.99%2043.29L24.25%2043.38L23.50%2043.45L22.75%2043.49L22.00%2043.50L21.25%2043.49L20.50%2043.45L19.75%2043.38L19.01%2043.29L18.27%2043.17L17.53%2043.03L16.80%2042.86L16.07%2042.67L15.36%2042.45L14.65%2042.20L13.95%2041.93L13.26%2041.64L12.58%2041.32L11.91%2040.98L11.25%2040.62L10.61%2040.23L9.98%2039.82L9.36%2039.39L8.76%2038.94L8.18%2038.47L7.61%2037.98L7.06%2037.47L6.53%2036.94L6.02%2036.39L5.53%2035.82L5.06%2035.24L4.61%2034.64L4.18%2034.02L3.77%2033.39L3.38%2032.75L3.02%2032.09L2.68%2031.42L2.36%2030.74L2.07%2030.05L1.80%2029.35L1.55%2028.64L1.33%2027.93L1.14%2027.20L0.97%2026.47L0.83%2025.73L0.71%2024.99L0.62%2024.25L0.55%2023.50L0.51%2022.75L0.50%2022.00L0.51%2021.25L0.55%2020.50L0.62%2019.75L0.71%2019.01L0.83%2018.27L0.97%2017.53L1.14%2016.80L1.33%2016.07L1.55%2015.36L1.80%2014.65L2.07%2013.95L2.36%2013.26L2.68%2012.58L3.02%2011.91L3.38%2011.25L3.77%2010.61L4.18%209.98L4.61%209.36L5.06%208.76L5.53%208.18L6.02%207.61L6.53%207.06L7.06%206.53L7.61%206.02L8.18%205.53L8.76%205.06L9.36%204.61L9.98%204.18L10.61%203.77L11.25%203.38L11.91%203.02L12.58%202.68L13.26%202.36L13.95%202.07L14.65%201.80L15.36%201.55L16.07%201.33L16.80%201.14L17.53%200.97L18.27%200.83L19.01%200.71L19.75%200.62L20.50%200.55L21.25%200.51L22.00%200.50L22.75%200.51L23.50%200.55L24.25%200.62L24.99%200.71L25.73%200.83L26.47%200.97L27.20%201.14L27.93%201.33L28.64%201.55L29.35%201.80L30.05%202.07L30.74%202.36L31.42%202.68L32.09%203.02L32.75%203.38L33.39%203.77L34.02%204.18L34.64%204.61L35.24%205.06L35.82%205.53L36.39%206.02L36.94%206.53L37.47%207.06L37.98%207.61L38.47%208.18L38.94%208.76L39.39%209.36L39.82%209.98L40.23%2010.61L40.62%2011.25L40.98%2011.91L41.32%2012.58L41.64%2013.26L41.93%2013.95L42.20%2014.65L42.45%2015.36L42.67%2016.07L42.86%2016.80L43.03%2017.53L43.17%2018.27L43.29%2019.01L43.38%2019.75L43.45%2020.50L43.49%2021.25Z%20M43.17%2022.00L43.15%2022.74L43.12%2023.48L43.05%2024.21L42.96%2024.95L42.85%2025.68L42.70%2026.40L42.54%2027.12L42.35%2027.83L42.13%2028.54L41.89%2029.24L41.63%2029.93L41.34%2030.61L41.02%2031.28L40.69%2031.94L40.33%2032.58L39.95%2033.22L39.55%2033.84L39.12%2034.44L38.68%2035.03L38.21%2035.61L37.73%2036.16L37.23%2036.70L36.70%2037.23L36.16%2037.73L35.61%2038.21L35.03%2038.68L34.44%2039.12L33.84%2039.55L33.22%2039.95L32.58%2040.33L31.94%2040.69L31.28%2041.02L30.61%2041.34L29.93%2041.63L29.24%2041.89L28.54%2042.13L27.83%2042.35L27.12%2042.54L26.40%2042.70L25.68%2042.85L24.95%2042.96L24.21%2043.05L23.48%2043.12L22.74%2043.15L22.00%2043.17L21.26%2043.15L20.52%2043.12L19.79%2043.05L19.05%2042.96L18.32%2042.85L17.60%2042.70L16.88%2042.54L16.17%2042.35L15.46%2042.13L14.76%2041.89L14.07%2041.63L13.39%2041.34L12.72%2041.02L12.06%2040.69L11.42%2040.33L10.78%2039.95L10.16%2039.55L9.56%2039.12L8.97%2038.68L8.39%2038.21L7.84%2037.73L7.30%2037.23L6.77%2036.70L6.27%2036.16L5.79%2035.61L5.32%2035.03L4.88%2034.44L4.45%2033.84L4.05%2033.22L3.67%2032.58L3.31%2031.94L2.98%2031.28L2.66%2030.61L2.37%2029.93L2.11%2029.24L1.87%2028.54L1.65%2027.83L1.46%2027.12L1.30%2026.40L1.15%2025.68L1.04%2024.95L0.95%2024.21L0.88%2023.48L0.85%2022.74L0.83%2022.00L0.85%2021.26L0.88%2020.52L0.95%2019.79L1.04%2019.05L1.15%2018.32L1.30%2017.60L1.46%2016.88L1.65%2016.17L1.87%2015.46L2.11%2014.76L2.37%2014.07L2.66%2013.39L2.98%2012.72L3.31%2012.06L3.67%2011.42L4.05%2010.78L4.45%2010.16L4.88%209.56L5.32%208.97L5.79%208.39L6.27%207.84L6.77%207.30L7.30%206.77L7.84%206.27L8.39%205.79L8.97%205.32L9.56%204.88L10.16%204.45L10.78%204.05L11.42%203.67L12.06%203.31L12.72%202.98L13.39%202.66L14.07%202.37L14.76%202.11L15.46%201.87L16.17%201.65L16.88%201.46L17.60%201.30L18.32%201.15L19.05%201.04L19.79%200.95L20.52%200.88L21.26%200.85L22.00%200.83L22.74%200.85L23.48%200.88L24.21%200.95L24.95%201.04L25.68%201.15L26.40%201.30L27.12%201.46L27.83%201.65L28.54%201.87L29.24%202.11L29.93%202.37L30.61%202.66L31.28%202.98L31.94%203.31L32.58%203.67L33.22%204.05L33.84%204.45L34.44%204.88L35.03%205.32L35.61%205.79L36.16%206.27L36.70%206.77L37.23%207.30L37.73%207.84L38.21%208.39L38.68%208.97L39.12%209.56L39.55%2010.16L39.95%2010.78L40.33%2011.42L40.69%2012.06L41.02%2012.72L41.34%2013.39L41.63%2014.07L41.89%2014.76L42.13%2015.46L42.35%2016.17L42.54%2016.88L42.70%2017.60L42.85%2018.32L42.96%2019.05L43.05%2019.79L43.12%2020.52L43.15%2021.26Z%22%2F%3E%3Cpath%20fill-rule%3D%22evenodd%22%20fill%3D%22%23fff%22%20fill-opacity%3D%220.92%22%20d%3D%22M43.17%2022.00L43.15%2022.74L43.12%2023.48L43.05%2024.21L42.96%2024.95L42.85%2025.68L42.70%2026.40L42.54%2027.12L42.35%2027.83L42.13%2028.54L41.89%2029.24L41.63%2029.93L41.34%2030.61L41.02%2031.28L40.69%2031.94L40.33%2032.58L39.95%2033.22L39.55%2033.84L39.12%2034.44L38.68%2035.03L38.21%2035.61L37.73%2036.16L37.23%2036.70L36.70%2037.23L36.16%2037.73L35.61%2038.21L35.03%2038.68L34.44%2039.12L33.84%2039.55L33.22%2039.95L32.58%2040.33L31.94%2040.69L31.28%2041.02L30.61%2041.34L29.93%2041.63L29.24%2041.89L28.54%2042.13L27.83%2042.35L27.12%2042.54L26.40%2042.70L25.68%2042.85L24.95%2042.96L24.21%2043.05L23.48%2043.12L22.74%2043.15L22.00%2043.17L21.26%2043.15L20.52%2043.12L19.79%2043.05L19.05%2042.96L18.32%2042.85L17.60%2042.70L16.88%2042.54L16.17%2042.35L15.46%2042.13L14.76%2041.89L14.07%2041.63L13.39%2041.34L12.72%2041.02L12.06%2040.69L11.42%2040.33L10.78%2039.95L10.16%2039.55L9.56%2039.12L8.97%2038.68L8.39%2038.21L7.84%2037.73L7.30%2037.23L6.77%2036.70L6.27%2036.16L5.79%2035.61L5.32%2035.03L4.88%2034.44L4.45%2033.84L4.05%2033.22L3.67%2032.58L3.31%2031.94L2.98%2031.28L2.66%2030.61L2.37%2029.93L2.11%2029.24L1.87%2028.54L1.65%2027.83L1.46%2027.12L1.30%2026.40L1.15%2025.68L1.04%2024.95L0.95%2024.21L0.88%2023.48L0.85%2022.74L0.83%2022.00L0.85%2021.26L0.88%2020.52L0.95%2019.79L1.04%2019.05L1.15%2018.32L1.30%2017.60L1.46%2016.88L1.65%2016.17L1.87%2015.46L2.11%2014.76L2.37%2014.07L2.66%2013.39L2.98%2012.72L3.31%2012.06L3.67%2011.42L4.05%2010.78L4.45%2010.16L4.88%209.56L5.32%208.97L5.79%208.39L6.27%207.84L6.77%207.30L7.30%206.77L7.84%206.27L8.39%205.79L8.97%205.32L9.56%204.88L10.16%204.45L10.78%204.05L11.42%203.67L12.06%203.31L12.72%202.98L13.39%202.66L14.07%202.37L14.76%202.11L15.46%201.87L16.17%201.65L16.88%201.46L17.60%201.30L18.32%201.15L19.05%201.04L19.79%200.95L20.52%200.88L21.26%200.85L22.00%200.83L22.74%200.85L23.48%200.88L24.21%200.95L24.95%201.04L25.68%201.15L26.40%201.30L27.12%201.46L27.83%201.65L28.54%201.87L29.24%202.11L29.93%202.37L30.61%202.66L31.28%202.98L31.94%203.31L32.58%203.67L33.22%204.05L33.84%204.45L34.44%204.88L35.03%205.32L35.61%205.79L36.16%206.27L36.70%206.77L37.23%207.30L37.73%207.84L38.21%208.39L38.68%208.97L39.12%209.56L39.55%2010.16L39.95%2010.78L40.33%2011.42L40.69%2012.06L41.02%2012.72L41.34%2013.39L41.63%2014.07L41.89%2014.76L42.13%2015.46L42.35%2016.17L42.54%2016.88L42.70%2017.60L42.85%2018.32L42.96%2019.05L43.05%2019.79L43.12%2020.52L43.15%2021.26Z%20M42.83%2022.00L42.82%2022.73L42.78%2023.45L42.72%2024.18L42.63%2024.90L42.52%2025.62L42.38%2026.33L42.21%2027.04L42.03%2027.74L41.81%2028.44L41.58%2029.13L41.32%2029.80L41.03%2030.47L40.72%2031.13L40.39%2031.78L40.04%2032.42L39.67%2033.04L39.27%2033.65L38.85%2034.25L38.42%2034.83L37.96%2035.39L37.48%2035.94L36.99%2036.47L36.47%2036.99L35.94%2037.48L35.39%2037.96L34.83%2038.42L34.25%2038.85L33.65%2039.27L33.04%2039.67L32.42%2040.04L31.78%2040.39L31.13%2040.72L30.47%2041.03L29.80%2041.32L29.13%2041.58L28.44%2041.81L27.74%2042.03L27.04%2042.21L26.33%2042.38L25.62%2042.52L24.90%2042.63L24.18%2042.72L23.45%2042.78L22.73%2042.82L22.00%2042.83L21.27%2042.82L20.55%2042.78L19.82%2042.72L19.10%2042.63L18.38%2042.52L17.67%2042.38L16.96%2042.21L16.26%2042.03L15.56%2041.81L14.87%2041.58L14.20%2041.32L13.53%2041.03L12.87%2040.72L12.22%2040.39L11.58%2040.04L10.96%2039.67L10.35%2039.27L9.75%2038.85L9.17%2038.42L8.61%2037.96L8.06%2037.48L7.53%2036.99L7.01%2036.47L6.52%2035.94L6.04%2035.39L5.58%2034.83L5.15%2034.25L4.73%2033.65L4.33%2033.04L3.96%2032.42L3.61%2031.78L3.28%2031.13L2.97%2030.47L2.68%2029.80L2.42%2029.13L2.19%2028.44L1.97%2027.74L1.79%2027.04L1.62%2026.33L1.48%2025.62L1.37%2024.90L1.28%2024.18L1.22%2023.45L1.18%2022.73L1.17%2022.00L1.18%2021.27L1.22%2020.55L1.28%2019.82L1.37%2019.10L1.48%2018.38L1.62%2017.67L1.79%2016.96L1.97%2016.26L2.19%2015.56L2.42%2014.87L2.68%2014.20L2.97%2013.53L3.28%2012.87L3.61%2012.22L3.96%2011.58L4.33%2010.96L4.73%2010.35L5.15%209.75L5.58%209.17L6.04%208.61L6.52%208.06L7.01%207.53L7.53%207.01L8.06%206.52L8.61%206.04L9.17%205.58L9.75%205.15L10.35%204.73L10.96%204.33L11.58%203.96L12.22%203.61L12.87%203.28L13.53%202.97L14.20%202.68L14.87%202.42L15.56%202.19L16.26%201.97L16.96%201.79L17.67%201.62L18.38%201.48L19.10%201.37L19.82%201.28L20.55%201.22L21.27%201.18L22.00%201.17L22.73%201.18L23.45%201.22L24.18%201.28L24.90%201.37L25.62%201.48L26.33%201.62L27.04%201.79L27.74%201.97L28.44%202.19L29.13%202.42L29.80%202.68L30.47%202.97L31.13%203.28L31.78%203.61L32.42%203.96L33.04%204.33L33.65%204.73L34.25%205.15L34.83%205.58L35.39%206.04L35.94%206.52L36.47%207.01L36.99%207.53L37.48%208.06L37.96%208.61L38.42%209.17L38.85%209.75L39.27%2010.35L39.67%2010.96L40.04%2011.58L40.39%2012.22L40.72%2012.87L41.03%2013.53L41.32%2014.20L41.58%2014.87L41.81%2015.56L42.03%2016.26L42.21%2016.96L42.38%2017.67L42.52%2018.38L42.63%2019.10L42.72%2019.82L42.78%2020.55L42.82%2021.27Z%22%2F%3E%3Cpath%20fill-rule%3D%22evenodd%22%20fill%3D%22%23fff%22%20fill-opacity%3D%220.54%22%20d%3D%22M42.83%2022.00L42.82%2022.73L42.78%2023.45L42.72%2024.18L42.63%2024.90L42.52%2025.62L42.38%2026.33L42.21%2027.04L42.03%2027.74L41.81%2028.44L41.58%2029.13L41.32%2029.80L41.03%2030.47L40.72%2031.13L40.39%2031.78L40.04%2032.42L39.67%2033.04L39.27%2033.65L38.85%2034.25L38.42%2034.83L37.96%2035.39L37.48%2035.94L36.99%2036.47L36.47%2036.99L35.94%2037.48L35.39%2037.96L34.83%2038.42L34.25%2038.85L33.65%2039.27L33.04%2039.67L32.42%2040.04L31.78%2040.39L31.13%2040.72L30.47%2041.03L29.80%2041.32L29.13%2041.58L28.44%2041.81L27.74%2042.03L27.04%2042.21L26.33%2042.38L25.62%2042.52L24.90%2042.63L24.18%2042.72L23.45%2042.78L22.73%2042.82L22.00%2042.83L21.27%2042.82L20.55%2042.78L19.82%2042.72L19.10%2042.63L18.38%2042.52L17.67%2042.38L16.96%2042.21L16.26%2042.03L15.56%2041.81L14.87%2041.58L14.20%2041.32L13.53%2041.03L12.87%2040.72L12.22%2040.39L11.58%2040.04L10.96%2039.67L10.35%2039.27L9.75%2038.85L9.17%2038.42L8.61%2037.96L8.06%2037.48L7.53%2036.99L7.01%2036.47L6.52%2035.94L6.04%2035.39L5.58%2034.83L5.15%2034.25L4.73%2033.65L4.33%2033.04L3.96%2032.42L3.61%2031.78L3.28%2031.13L2.97%2030.47L2.68%2029.80L2.42%2029.13L2.19%2028.44L1.97%2027.74L1.79%2027.04L1.62%2026.33L1.48%2025.62L1.37%2024.90L1.28%2024.18L1.22%2023.45L1.18%2022.73L1.17%2022.00L1.18%2021.27L1.22%2020.55L1.28%2019.82L1.37%2019.10L1.48%2018.38L1.62%2017.67L1.79%2016.96L1.97%2016.26L2.19%2015.56L2.42%2014.87L2.68%2014.20L2.97%2013.53L3.28%2012.87L3.61%2012.22L3.96%2011.58L4.33%2010.96L4.73%2010.35L5.15%209.75L5.58%209.17L6.04%208.61L6.52%208.06L7.01%207.53L7.53%207.01L8.06%206.52L8.61%206.04L9.17%205.58L9.75%205.15L10.35%204.73L10.96%204.33L11.58%203.96L12.22%203.61L12.87%203.28L13.53%202.97L14.20%202.68L14.87%202.42L15.56%202.19L16.26%201.97L16.96%201.79L17.67%201.62L18.38%201.48L19.10%201.37L19.82%201.28L20.55%201.22L21.27%201.18L22.00%201.17L22.73%201.18L23.45%201.22L24.18%201.28L24.90%201.37L25.62%201.48L26.33%201.62L27.04%201.79L27.74%201.97L28.44%202.19L29.13%202.42L29.80%202.68L30.47%202.97L31.13%203.28L31.78%203.61L32.42%203.96L33.04%204.33L33.65%204.73L34.25%205.15L34.83%205.58L35.39%206.04L35.94%206.52L36.47%207.01L36.99%207.53L37.48%208.06L37.96%208.61L38.42%209.17L38.85%209.75L39.27%2010.35L39.67%2010.96L40.04%2011.58L40.39%2012.22L40.72%2012.87L41.03%2013.53L41.32%2014.20L41.58%2014.87L41.81%2015.56L42.03%2016.26L42.21%2016.96L42.38%2017.67L42.52%2018.38L42.63%2019.10L42.72%2019.82L42.78%2020.55L42.82%2021.27Z%20M42.50%2022.00L42.49%2022.72L42.45%2023.43L42.39%2024.14L42.30%2024.85L42.19%2025.56L42.05%2026.26L41.89%2026.96L41.71%2027.65L41.50%2028.33L41.26%2029.01L41.01%2029.68L40.73%2030.34L40.43%2030.99L40.10%2031.62L39.75%2032.25L39.38%2032.86L39.00%2033.46L38.58%2034.05L38.15%2034.62L37.70%2035.18L37.23%2035.72L36.75%2036.24L36.24%2036.75L35.72%2037.23L35.18%2037.70L34.62%2038.15L34.05%2038.58L33.46%2039.00L32.86%2039.38L32.25%2039.75L31.62%2040.10L30.99%2040.43L30.34%2040.73L29.68%2041.01L29.01%2041.26L28.33%2041.50L27.65%2041.71L26.96%2041.89L26.26%2042.05L25.56%2042.19L24.85%2042.30L24.14%2042.39L23.43%2042.45L22.72%2042.49L22.00%2042.50L21.28%2042.49L20.57%2042.45L19.86%2042.39L19.15%2042.30L18.44%2042.19L17.74%2042.05L17.04%2041.89L16.35%2041.71L15.67%2041.50L14.99%2041.26L14.32%2041.01L13.66%2040.73L13.01%2040.43L12.38%2040.10L11.75%2039.75L11.14%2039.38L10.54%2039.00L9.95%2038.58L9.38%2038.15L8.82%2037.70L8.28%2037.23L7.76%2036.75L7.25%2036.24L6.77%2035.72L6.30%2035.18L5.85%2034.62L5.42%2034.05L5.00%2033.46L4.62%2032.86L4.25%2032.25L3.90%2031.62L3.57%2030.99L3.27%2030.34L2.99%2029.68L2.74%2029.01L2.50%2028.33L2.29%2027.65L2.11%2026.96L1.95%2026.26L1.81%2025.56L1.70%2024.85L1.61%2024.14L1.55%2023.43L1.51%2022.72L1.50%2022.00L1.51%2021.28L1.55%2020.57L1.61%2019.86L1.70%2019.15L1.81%2018.44L1.95%2017.74L2.11%2017.04L2.29%2016.35L2.50%2015.67L2.74%2014.99L2.99%2014.32L3.27%2013.66L3.57%2013.01L3.90%2012.38L4.25%2011.75L4.62%2011.14L5.00%2010.54L5.42%209.95L5.85%209.38L6.30%208.82L6.77%208.28L7.25%207.76L7.76%207.25L8.28%206.77L8.82%206.30L9.38%205.85L9.95%205.42L10.54%205.00L11.14%204.62L11.75%204.25L12.38%203.90L13.01%203.57L13.66%203.27L14.32%202.99L14.99%202.74L15.67%202.50L16.35%202.29L17.04%202.11L17.74%201.95L18.44%201.81L19.15%201.70L19.86%201.61L20.57%201.55L21.28%201.51L22.00%201.50L22.72%201.51L23.43%201.55L24.14%201.61L24.85%201.70L25.56%201.81L26.26%201.95L26.96%202.11L27.65%202.29L28.33%202.50L29.01%202.74L29.68%202.99L30.34%203.27L30.99%203.57L31.62%203.90L32.25%204.25L32.86%204.62L33.46%205.00L34.05%205.42L34.62%205.85L35.18%206.30L35.72%206.77L36.24%207.25L36.75%207.76L37.23%208.28L37.70%208.82L38.15%209.38L38.58%209.95L39.00%2010.54L39.38%2011.14L39.75%2011.75L40.10%2012.38L40.43%2013.01L40.73%2013.66L41.01%2014.32L41.26%2014.99L41.50%2015.67L41.71%2016.35L41.89%2017.04L42.05%2017.74L42.19%2018.44L42.30%2019.15L42.39%2019.86L42.45%2020.57L42.49%2021.28Z%22%2F%3E%3Cpath%20fill-rule%3D%22evenodd%22%20fill%3D%22%23fff%22%20fill-opacity%3D%220.22%22%20d%3D%22M42.50%2022.00L42.49%2022.72L42.45%2023.43L42.39%2024.14L42.30%2024.85L42.19%2025.56L42.05%2026.26L41.89%2026.96L41.71%2027.65L41.50%2028.33L41.26%2029.01L41.01%2029.68L40.73%2030.34L40.43%2030.99L40.10%2031.62L39.75%2032.25L39.38%2032.86L39.00%2033.46L38.58%2034.05L38.15%2034.62L37.70%2035.18L37.23%2035.72L36.75%2036.24L36.24%2036.75L35.72%2037.23L35.18%2037.70L34.62%2038.15L34.05%2038.58L33.46%2039.00L32.86%2039.38L32.25%2039.75L31.62%2040.10L30.99%2040.43L30.34%2040.73L29.68%2041.01L29.01%2041.26L28.33%2041.50L27.65%2041.71L26.96%2041.89L26.26%2042.05L25.56%2042.19L24.85%2042.30L24.14%2042.39L23.43%2042.45L22.72%2042.49L22.00%2042.50L21.28%2042.49L20.57%2042.45L19.86%2042.39L19.15%2042.30L18.44%2042.19L17.74%2042.05L17.04%2041.89L16.35%2041.71L15.67%2041.50L14.99%2041.26L14.32%2041.01L13.66%2040.73L13.01%2040.43L12.38%2040.10L11.75%2039.75L11.14%2039.38L10.54%2039.00L9.95%2038.58L9.38%2038.15L8.82%2037.70L8.28%2037.23L7.76%2036.75L7.25%2036.24L6.77%2035.72L6.30%2035.18L5.85%2034.62L5.42%2034.05L5.00%2033.46L4.62%2032.86L4.25%2032.25L3.90%2031.62L3.57%2030.99L3.27%2030.34L2.99%2029.68L2.74%2029.01L2.50%2028.33L2.29%2027.65L2.11%2026.96L1.95%2026.26L1.81%2025.56L1.70%2024.85L1.61%2024.14L1.55%2023.43L1.51%2022.72L1.50%2022.00L1.51%2021.28L1.55%2020.57L1.61%2019.86L1.70%2019.15L1.81%2018.44L1.95%2017.74L2.11%2017.04L2.29%2016.35L2.50%2015.67L2.74%2014.99L2.99%2014.32L3.27%2013.66L3.57%2013.01L3.90%2012.38L4.25%2011.75L4.62%2011.14L5.00%2010.54L5.42%209.95L5.85%209.38L6.30%208.82L6.77%208.28L7.25%207.76L7.76%207.25L8.28%206.77L8.82%206.30L9.38%205.85L9.95%205.42L10.54%205.00L11.14%204.62L11.75%204.25L12.38%203.90L13.01%203.57L13.66%203.27L14.32%202.99L14.99%202.74L15.67%202.50L16.35%202.29L17.04%202.11L17.74%201.95L18.44%201.81L19.15%201.70L19.86%201.61L20.57%201.55L21.28%201.51L22.00%201.50L22.72%201.51L23.43%201.55L24.14%201.61L24.85%201.70L25.56%201.81L26.26%201.95L26.96%202.11L27.65%202.29L28.33%202.50L29.01%202.74L29.68%202.99L30.34%203.27L30.99%203.57L31.62%203.90L32.25%204.25L32.86%204.62L33.46%205.00L34.05%205.42L34.62%205.85L35.18%206.30L35.72%206.77L36.24%207.25L36.75%207.76L37.23%208.28L37.70%208.82L38.15%209.38L38.58%209.95L39.00%2010.54L39.38%2011.14L39.75%2011.75L40.10%2012.38L40.43%2013.01L40.73%2013.66L41.01%2014.32L41.26%2014.99L41.50%2015.67L41.71%2016.35L41.89%2017.04L42.05%2017.74L42.19%2018.44L42.30%2019.15L42.39%2019.86L42.45%2020.57L42.49%2021.28Z%20M42.17%2022.00L42.15%2022.70L42.12%2023.41L42.06%2024.11L41.97%2024.81L41.86%2025.50L41.73%2026.19L41.57%2026.88L41.39%2027.56L41.18%2028.23L40.95%2028.90L40.70%2029.55L40.42%2030.20L40.13%2030.84L39.81%2031.47L39.47%2032.08L39.10%2032.69L38.72%2033.28L38.32%2033.85L37.89%2034.42L37.45%2034.96L36.99%2035.49L36.51%2036.01L36.01%2036.51L35.49%2036.99L34.96%2037.45L34.42%2037.89L33.85%2038.32L33.28%2038.72L32.69%2039.10L32.08%2039.47L31.47%2039.81L30.84%2040.13L30.20%2040.42L29.55%2040.70L28.90%2040.95L28.23%2041.18L27.56%2041.39L26.88%2041.57L26.19%2041.73L25.50%2041.86L24.81%2041.97L24.11%2042.06L23.41%2042.12L22.70%2042.15L22.00%2042.17L21.30%2042.15L20.59%2042.12L19.89%2042.06L19.19%2041.97L18.50%2041.86L17.81%2041.73L17.12%2041.57L16.44%2041.39L15.77%2041.18L15.10%2040.95L14.45%2040.70L13.80%2040.42L13.16%2040.13L12.53%2039.81L11.92%2039.47L11.31%2039.10L10.72%2038.72L10.15%2038.32L9.58%2037.89L9.04%2037.45L8.51%2036.99L7.99%2036.51L7.49%2036.01L7.01%2035.49L6.55%2034.96L6.11%2034.42L5.68%2033.85L5.28%2033.28L4.90%2032.69L4.53%2032.08L4.19%2031.47L3.87%2030.84L3.58%2030.20L3.30%2029.55L3.05%2028.90L2.82%2028.23L2.61%2027.56L2.43%2026.88L2.27%2026.19L2.14%2025.50L2.03%2024.81L1.94%2024.11L1.88%2023.41L1.85%2022.70L1.83%2022.00L1.85%2021.30L1.88%2020.59L1.94%2019.89L2.03%2019.19L2.14%2018.50L2.27%2017.81L2.43%2017.12L2.61%2016.44L2.82%2015.77L3.05%2015.10L3.30%2014.45L3.58%2013.80L3.87%2013.16L4.19%2012.53L4.53%2011.92L4.90%2011.31L5.28%2010.72L5.68%2010.15L6.11%209.58L6.55%209.04L7.01%208.51L7.49%207.99L7.99%207.49L8.51%207.01L9.04%206.55L9.58%206.11L10.15%205.68L10.72%205.28L11.31%204.90L11.92%204.53L12.53%204.19L13.16%203.87L13.80%203.58L14.45%203.30L15.10%203.05L15.77%202.82L16.44%202.61L17.12%202.43L17.81%202.27L18.50%202.14L19.19%202.03L19.89%201.94L20.59%201.88L21.30%201.85L22.00%201.83L22.70%201.85L23.41%201.88L24.11%201.94L24.81%202.03L25.50%202.14L26.19%202.27L26.88%202.43L27.56%202.61L28.23%202.82L28.90%203.05L29.55%203.30L30.20%203.58L30.84%203.87L31.47%204.19L32.08%204.53L32.69%204.90L33.28%205.28L33.85%205.68L34.42%206.11L34.96%206.55L35.49%207.01L36.01%207.49L36.51%207.99L36.99%208.51L37.45%209.04L37.89%209.58L38.32%2010.15L38.72%2010.72L39.10%2011.31L39.47%2011.92L39.81%2012.53L40.13%2013.16L40.42%2013.80L40.70%2014.45L40.95%2015.10L41.18%2015.77L41.39%2016.44L41.57%2017.12L41.73%2017.81L41.86%2018.50L41.97%2019.19L42.06%2019.89L42.12%2020.59L42.15%2021.30Z%22%2F%3E%3Cpath%20fill-rule%3D%22evenodd%22%20fill%3D%22%23fff%22%20fill-opacity%3D%220.16%22%20d%3D%22M42.17%2022.00L42.15%2022.70L42.12%2023.41L42.06%2024.11L41.97%2024.81L41.86%2025.50L41.73%2026.19L41.57%2026.88L41.39%2027.56L41.18%2028.23L40.95%2028.90L40.70%2029.55L40.42%2030.20L40.13%2030.84L39.81%2031.47L39.47%2032.08L39.10%2032.69L38.72%2033.28L38.32%2033.85L37.89%2034.42L37.45%2034.96L36.99%2035.49L36.51%2036.01L36.01%2036.51L35.49%2036.99L34.96%2037.45L34.42%2037.89L33.85%2038.32L33.28%2038.72L32.69%2039.10L32.08%2039.47L31.47%2039.81L30.84%2040.13L30.20%2040.42L29.55%2040.70L28.90%2040.95L28.23%2041.18L27.56%2041.39L26.88%2041.57L26.19%2041.73L25.50%2041.86L24.81%2041.97L24.11%2042.06L23.41%2042.12L22.70%2042.15L22.00%2042.17L21.30%2042.15L20.59%2042.12L19.89%2042.06L19.19%2041.97L18.50%2041.86L17.81%2041.73L17.12%2041.57L16.44%2041.39L15.77%2041.18L15.10%2040.95L14.45%2040.70L13.80%2040.42L13.16%2040.13L12.53%2039.81L11.92%2039.47L11.31%2039.10L10.72%2038.72L10.15%2038.32L9.58%2037.89L9.04%2037.45L8.51%2036.99L7.99%2036.51L7.49%2036.01L7.01%2035.49L6.55%2034.96L6.11%2034.42L5.68%2033.85L5.28%2033.28L4.90%2032.69L4.53%2032.08L4.19%2031.47L3.87%2030.84L3.58%2030.20L3.30%2029.55L3.05%2028.90L2.82%2028.23L2.61%2027.56L2.43%2026.88L2.27%2026.19L2.14%2025.50L2.03%2024.81L1.94%2024.11L1.88%2023.41L1.85%2022.70L1.83%2022.00L1.85%2021.30L1.88%2020.59L1.94%2019.89L2.03%2019.19L2.14%2018.50L2.27%2017.81L2.43%2017.12L2.61%2016.44L2.82%2015.77L3.05%2015.10L3.30%2014.45L3.58%2013.80L3.87%2013.16L4.19%2012.53L4.53%2011.92L4.90%2011.31L5.28%2010.72L5.68%2010.15L6.11%209.58L6.55%209.04L7.01%208.51L7.49%207.99L7.99%207.49L8.51%207.01L9.04%206.55L9.58%206.11L10.15%205.68L10.72%205.28L11.31%204.90L11.92%204.53L12.53%204.19L13.16%203.87L13.80%203.58L14.45%203.30L15.10%203.05L15.77%202.82L16.44%202.61L17.12%202.43L17.81%202.27L18.50%202.14L19.19%202.03L19.89%201.94L20.59%201.88L21.30%201.85L22.00%201.83L22.70%201.85L23.41%201.88L24.11%201.94L24.81%202.03L25.50%202.14L26.19%202.27L26.88%202.43L27.56%202.61L28.23%202.82L28.90%203.05L29.55%203.30L30.20%203.58L30.84%203.87L31.47%204.19L32.08%204.53L32.69%204.90L33.28%205.28L33.85%205.68L34.42%206.11L34.96%206.55L35.49%207.01L36.01%207.49L36.51%207.99L36.99%208.51L37.45%209.04L37.89%209.58L38.32%2010.15L38.72%2010.72L39.10%2011.31L39.47%2011.92L39.81%2012.53L40.13%2013.16L40.42%2013.80L40.70%2014.45L40.95%2015.10L41.18%2015.77L41.39%2016.44L41.57%2017.12L41.73%2017.81L41.86%2018.50L41.97%2019.19L42.06%2019.89L42.12%2020.59L42.15%2021.30Z%20M41.83%2022.00L41.82%2022.69L41.78%2023.38L41.72%2024.07L41.64%2024.76L41.53%2025.44L41.40%2026.12L41.24%2026.80L41.06%2027.47L40.86%2028.13L40.64%2028.78L40.39%2029.43L40.12%2030.07L39.83%2030.69L39.51%2031.31L39.18%2031.92L38.82%2032.51L38.44%2033.09L38.05%2033.66L37.63%2034.21L37.19%2034.75L36.74%2035.27L36.27%2035.78L35.78%2036.27L35.27%2036.74L34.75%2037.19L34.21%2037.63L33.66%2038.05L33.09%2038.44L32.51%2038.82L31.92%2039.18L31.31%2039.51L30.69%2039.83L30.07%2040.12L29.43%2040.39L28.78%2040.64L28.13%2040.86L27.47%2041.06L26.80%2041.24L26.12%2041.40L25.44%2041.53L24.76%2041.64L24.07%2041.72L23.38%2041.78L22.69%2041.82L22.00%2041.83L21.31%2041.82L20.62%2041.78L19.93%2041.72L19.24%2041.64L18.56%2041.53L17.88%2041.40L17.20%2041.24L16.53%2041.06L15.87%2040.86L15.22%2040.64L14.57%2040.39L13.93%2040.12L13.31%2039.83L12.69%2039.51L12.08%2039.18L11.49%2038.82L10.91%2038.44L10.34%2038.05L9.79%2037.63L9.25%2037.19L8.73%2036.74L8.22%2036.27L7.73%2035.78L7.26%2035.27L6.81%2034.75L6.37%2034.21L5.95%2033.66L5.56%2033.09L5.18%2032.51L4.82%2031.92L4.49%2031.31L4.17%2030.69L3.88%2030.07L3.61%2029.43L3.36%2028.78L3.14%2028.13L2.94%2027.47L2.76%2026.80L2.60%2026.12L2.47%2025.44L2.36%2024.76L2.28%2024.07L2.22%2023.38L2.18%2022.69L2.17%2022.00L2.18%2021.31L2.22%2020.62L2.28%2019.93L2.36%2019.24L2.47%2018.56L2.60%2017.88L2.76%2017.20L2.94%2016.53L3.14%2015.87L3.36%2015.22L3.61%2014.57L3.88%2013.93L4.17%2013.31L4.49%2012.69L4.82%2012.08L5.18%2011.49L5.56%2010.91L5.95%2010.34L6.37%209.79L6.81%209.25L7.26%208.73L7.73%208.22L8.22%207.73L8.73%207.26L9.25%206.81L9.79%206.37L10.34%205.95L10.91%205.56L11.49%205.18L12.08%204.82L12.69%204.49L13.31%204.17L13.93%203.88L14.57%203.61L15.22%203.36L15.87%203.14L16.53%202.94L17.20%202.76L17.88%202.60L18.56%202.47L19.24%202.36L19.93%202.28L20.62%202.22L21.31%202.18L22.00%202.17L22.69%202.18L23.38%202.22L24.07%202.28L24.76%202.36L25.44%202.47L26.12%202.60L26.80%202.76L27.47%202.94L28.13%203.14L28.78%203.36L29.43%203.61L30.07%203.88L30.69%204.17L31.31%204.49L31.92%204.82L32.51%205.18L33.09%205.56L33.66%205.95L34.21%206.37L34.75%206.81L35.27%207.26L35.78%207.73L36.27%208.22L36.74%208.73L37.19%209.25L37.63%209.79L38.05%2010.34L38.44%2010.91L38.82%2011.49L39.18%2012.08L39.51%2012.69L39.83%2013.31L40.12%2013.93L40.39%2014.57L40.64%2015.22L40.86%2015.87L41.06%2016.53L41.24%2017.20L41.40%2017.88L41.53%2018.56L41.64%2019.24L41.72%2019.93L41.78%2020.62L41.82%2021.31Z%22%2F%3E%3Cpath%20fill-rule%3D%22evenodd%22%20fill%3D%22%23fff%22%20fill-opacity%3D%220.12%22%20d%3D%22M41.83%2022.00L41.82%2022.69L41.78%2023.38L41.72%2024.07L41.64%2024.76L41.53%2025.44L41.40%2026.12L41.24%2026.80L41.06%2027.47L40.86%2028.13L40.64%2028.78L40.39%2029.43L40.12%2030.07L39.83%2030.69L39.51%2031.31L39.18%2031.92L38.82%2032.51L38.44%2033.09L38.05%2033.66L37.63%2034.21L37.19%2034.75L36.74%2035.27L36.27%2035.78L35.78%2036.27L35.27%2036.74L34.75%2037.19L34.21%2037.63L33.66%2038.05L33.09%2038.44L32.51%2038.82L31.92%2039.18L31.31%2039.51L30.69%2039.83L30.07%2040.12L29.43%2040.39L28.78%2040.64L28.13%2040.86L27.47%2041.06L26.80%2041.24L26.12%2041.40L25.44%2041.53L24.76%2041.64L24.07%2041.72L23.38%2041.78L22.69%2041.82L22.00%2041.83L21.31%2041.82L20.62%2041.78L19.93%2041.72L19.24%2041.64L18.56%2041.53L17.88%2041.40L17.20%2041.24L16.53%2041.06L15.87%2040.86L15.22%2040.64L14.57%2040.39L13.93%2040.12L13.31%2039.83L12.69%2039.51L12.08%2039.18L11.49%2038.82L10.91%2038.44L10.34%2038.05L9.79%2037.63L9.25%2037.19L8.73%2036.74L8.22%2036.27L7.73%2035.78L7.26%2035.27L6.81%2034.75L6.37%2034.21L5.95%2033.66L5.56%2033.09L5.18%2032.51L4.82%2031.92L4.49%2031.31L4.17%2030.69L3.88%2030.07L3.61%2029.43L3.36%2028.78L3.14%2028.13L2.94%2027.47L2.76%2026.80L2.60%2026.12L2.47%2025.44L2.36%2024.76L2.28%2024.07L2.22%2023.38L2.18%2022.69L2.17%2022.00L2.18%2021.31L2.22%2020.62L2.28%2019.93L2.36%2019.24L2.47%2018.56L2.60%2017.88L2.76%2017.20L2.94%2016.53L3.14%2015.87L3.36%2015.22L3.61%2014.57L3.88%2013.93L4.17%2013.31L4.49%2012.69L4.82%2012.08L5.18%2011.49L5.56%2010.91L5.95%2010.34L6.37%209.79L6.81%209.25L7.26%208.73L7.73%208.22L8.22%207.73L8.73%207.26L9.25%206.81L9.79%206.37L10.34%205.95L10.91%205.56L11.49%205.18L12.08%204.82L12.69%204.49L13.31%204.17L13.93%203.88L14.57%203.61L15.22%203.36L15.87%203.14L16.53%202.94L17.20%202.76L17.88%202.60L18.56%202.47L19.24%202.36L19.93%202.28L20.62%202.22L21.31%202.18L22.00%202.17L22.69%202.18L23.38%202.22L24.07%202.28L24.76%202.36L25.44%202.47L26.12%202.60L26.80%202.76L27.47%202.94L28.13%203.14L28.78%203.36L29.43%203.61L30.07%203.88L30.69%204.17L31.31%204.49L31.92%204.82L32.51%205.18L33.09%205.56L33.66%205.95L34.21%206.37L34.75%206.81L35.27%207.26L35.78%207.73L36.27%208.22L36.74%208.73L37.19%209.25L37.63%209.79L38.05%2010.34L38.44%2010.91L38.82%2011.49L39.18%2012.08L39.51%2012.69L39.83%2013.31L40.12%2013.93L40.39%2014.57L40.64%2015.22L40.86%2015.87L41.06%2016.53L41.24%2017.20L41.40%2017.88L41.53%2018.56L41.64%2019.24L41.72%2019.93L41.78%2020.62L41.82%2021.31Z%20M41.50%2022.00L41.49%2022.68L41.45%2023.36L41.39%2024.04L41.31%2024.71L41.20%2025.39L41.07%2026.05L40.92%2026.72L40.74%2027.37L40.55%2028.03L40.32%2028.67L40.08%2029.30L39.81%2029.93L39.53%2030.55L39.22%2031.15L38.89%2031.75L38.54%2032.33L38.17%2032.90L37.78%2033.46L37.37%2034.01L36.94%2034.53L36.49%2035.05L36.03%2035.55L35.55%2036.03L35.05%2036.49L34.53%2036.94L34.01%2037.37L33.46%2037.78L32.90%2038.17L32.33%2038.54L31.75%2038.89L31.15%2039.22L30.55%2039.53L29.93%2039.81L29.30%2040.08L28.67%2040.32L28.03%2040.55L27.37%2040.74L26.72%2040.92L26.05%2041.07L25.39%2041.20L24.71%2041.31L24.04%2041.39L23.36%2041.45L22.68%2041.49L22.00%2041.50L21.32%2041.49L20.64%2041.45L19.96%2041.39L19.29%2041.31L18.61%2041.20L17.95%2041.07L17.28%2040.92L16.63%2040.74L15.97%2040.55L15.33%2040.32L14.70%2040.08L14.07%2039.81L13.45%2039.53L12.85%2039.22L12.25%2038.89L11.67%2038.54L11.10%2038.17L10.54%2037.78L9.99%2037.37L9.47%2036.94L8.95%2036.49L8.45%2036.03L7.97%2035.55L7.51%2035.05L7.06%2034.53L6.63%2034.01L6.22%2033.46L5.83%2032.90L5.46%2032.33L5.11%2031.75L4.78%2031.15L4.47%2030.55L4.19%2029.93L3.92%2029.30L3.68%2028.67L3.45%2028.03L3.26%2027.37L3.08%2026.72L2.93%2026.05L2.80%2025.39L2.69%2024.71L2.61%2024.04L2.55%2023.36L2.51%2022.68L2.50%2022.00L2.51%2021.32L2.55%2020.64L2.61%2019.96L2.69%2019.29L2.80%2018.61L2.93%2017.95L3.08%2017.28L3.26%2016.63L3.45%2015.97L3.68%2015.33L3.92%2014.70L4.19%2014.07L4.47%2013.45L4.78%2012.85L5.11%2012.25L5.46%2011.67L5.83%2011.10L6.22%2010.54L6.63%209.99L7.06%209.47L7.51%208.95L7.97%208.45L8.45%207.97L8.95%207.51L9.47%207.06L9.99%206.63L10.54%206.22L11.10%205.83L11.67%205.46L12.25%205.11L12.85%204.78L13.45%204.47L14.07%204.19L14.70%203.92L15.33%203.68L15.97%203.45L16.63%203.26L17.28%203.08L17.95%202.93L18.61%202.80L19.29%202.69L19.96%202.61L20.64%202.55L21.32%202.51L22.00%202.50L22.68%202.51L23.36%202.55L24.04%202.61L24.71%202.69L25.39%202.80L26.05%202.93L26.72%203.08L27.37%203.26L28.03%203.45L28.67%203.68L29.30%203.92L29.93%204.19L30.55%204.47L31.15%204.78L31.75%205.11L32.33%205.46L32.90%205.83L33.46%206.22L34.01%206.63L34.53%207.06L35.05%207.51L35.55%207.97L36.03%208.45L36.49%208.95L36.94%209.47L37.37%209.99L37.78%2010.54L38.17%2011.10L38.54%2011.67L38.89%2012.25L39.22%2012.85L39.53%2013.45L39.81%2014.07L40.08%2014.70L40.32%2015.33L40.55%2015.97L40.74%2016.63L40.92%2017.28L41.07%2017.95L41.20%2018.61L41.31%2019.29L41.39%2019.96L41.45%2020.64L41.49%2021.32Z%22%2F%3E%3Cpath%20fill-rule%3D%22evenodd%22%20fill%3D%22%23fff%22%20fill-opacity%3D%220.09%22%20d%3D%22M41.50%2022.00L41.49%2022.68L41.45%2023.36L41.39%2024.04L41.31%2024.71L41.20%2025.39L41.07%2026.05L40.92%2026.72L40.74%2027.37L40.55%2028.03L40.32%2028.67L40.08%2029.30L39.81%2029.93L39.53%2030.55L39.22%2031.15L38.89%2031.75L38.54%2032.33L38.17%2032.90L37.78%2033.46L37.37%2034.01L36.94%2034.53L36.49%2035.05L36.03%2035.55L35.55%2036.03L35.05%2036.49L34.53%2036.94L34.01%2037.37L33.46%2037.78L32.90%2038.17L32.33%2038.54L31.75%2038.89L31.15%2039.22L30.55%2039.53L29.93%2039.81L29.30%2040.08L28.67%2040.32L28.03%2040.55L27.37%2040.74L26.72%2040.92L26.05%2041.07L25.39%2041.20L24.71%2041.31L24.04%2041.39L23.36%2041.45L22.68%2041.49L22.00%2041.50L21.32%2041.49L20.64%2041.45L19.96%2041.39L19.29%2041.31L18.61%2041.20L17.95%2041.07L17.28%2040.92L16.63%2040.74L15.97%2040.55L15.33%2040.32L14.70%2040.08L14.07%2039.81L13.45%2039.53L12.85%2039.22L12.25%2038.89L11.67%2038.54L11.10%2038.17L10.54%2037.78L9.99%2037.37L9.47%2036.94L8.95%2036.49L8.45%2036.03L7.97%2035.55L7.51%2035.05L7.06%2034.53L6.63%2034.01L6.22%2033.46L5.83%2032.90L5.46%2032.33L5.11%2031.75L4.78%2031.15L4.47%2030.55L4.19%2029.93L3.92%2029.30L3.68%2028.67L3.45%2028.03L3.26%2027.37L3.08%2026.72L2.93%2026.05L2.80%2025.39L2.69%2024.71L2.61%2024.04L2.55%2023.36L2.51%2022.68L2.50%2022.00L2.51%2021.32L2.55%2020.64L2.61%2019.96L2.69%2019.29L2.80%2018.61L2.93%2017.95L3.08%2017.28L3.26%2016.63L3.45%2015.97L3.68%2015.33L3.92%2014.70L4.19%2014.07L4.47%2013.45L4.78%2012.85L5.11%2012.25L5.46%2011.67L5.83%2011.10L6.22%2010.54L6.63%209.99L7.06%209.47L7.51%208.95L7.97%208.45L8.45%207.97L8.95%207.51L9.47%207.06L9.99%206.63L10.54%206.22L11.10%205.83L11.67%205.46L12.25%205.11L12.85%204.78L13.45%204.47L14.07%204.19L14.70%203.92L15.33%203.68L15.97%203.45L16.63%203.26L17.28%203.08L17.95%202.93L18.61%202.80L19.29%202.69L19.96%202.61L20.64%202.55L21.32%202.51L22.00%202.50L22.68%202.51L23.36%202.55L24.04%202.61L24.71%202.69L25.39%202.80L26.05%202.93L26.72%203.08L27.37%203.26L28.03%203.45L28.67%203.68L29.30%203.92L29.93%204.19L30.55%204.47L31.15%204.78L31.75%205.11L32.33%205.46L32.90%205.83L33.46%206.22L34.01%206.63L34.53%207.06L35.05%207.51L35.55%207.97L36.03%208.45L36.49%208.95L36.94%209.47L37.37%209.99L37.78%2010.54L38.17%2011.10L38.54%2011.67L38.89%2012.25L39.22%2012.85L39.53%2013.45L39.81%2014.07L40.08%2014.70L40.32%2015.33L40.55%2015.97L40.74%2016.63L40.92%2017.28L41.07%2017.95L41.20%2018.61L41.31%2019.29L41.39%2019.96L41.45%2020.64L41.49%2021.32Z%20M40.83%2022.00L40.82%2022.66L40.79%2023.31L40.73%2023.97L40.65%2024.62L40.55%2025.27L40.42%2025.92L40.27%2026.56L40.10%2027.19L39.91%2027.82L39.70%2028.44L39.46%2029.05L39.20%2029.66L38.93%2030.26L38.63%2030.84L38.31%2031.42L37.97%2031.98L37.61%2032.53L37.24%2033.07L36.84%2033.59L36.43%2034.11L36.00%2034.60L35.55%2035.08L35.08%2035.55L34.60%2036.00L34.11%2036.43L33.59%2036.84L33.07%2037.24L32.53%2037.61L31.98%2037.97L31.42%2038.31L30.84%2038.63L30.26%2038.93L29.66%2039.20L29.05%2039.46L28.44%2039.70L27.82%2039.91L27.19%2040.10L26.56%2040.27L25.92%2040.42L25.27%2040.55L24.62%2040.65L23.97%2040.73L23.31%2040.79L22.66%2040.82L22.00%2040.83L21.34%2040.82L20.69%2040.79L20.03%2040.73L19.38%2040.65L18.73%2040.55L18.08%2040.42L17.44%2040.27L16.81%2040.10L16.18%2039.91L15.56%2039.70L14.95%2039.46L14.34%2039.20L13.74%2038.93L13.16%2038.63L12.58%2038.31L12.02%2037.97L11.47%2037.61L10.93%2037.24L10.41%2036.84L9.89%2036.43L9.40%2036.00L8.92%2035.55L8.45%2035.08L8.00%2034.60L7.57%2034.11L7.16%2033.59L6.76%2033.07L6.39%2032.53L6.03%2031.98L5.69%2031.42L5.37%2030.84L5.07%2030.26L4.80%2029.66L4.54%2029.05L4.30%2028.44L4.09%2027.82L3.90%2027.19L3.73%2026.56L3.58%2025.92L3.45%2025.27L3.35%2024.62L3.27%2023.97L3.21%2023.31L3.18%2022.66L3.17%2022.00L3.18%2021.34L3.21%2020.69L3.27%2020.03L3.35%2019.38L3.45%2018.73L3.58%2018.08L3.73%2017.44L3.90%2016.81L4.09%2016.18L4.30%2015.56L4.54%2014.95L4.80%2014.34L5.07%2013.74L5.37%2013.16L5.69%2012.58L6.03%2012.02L6.39%2011.47L6.76%2010.93L7.16%2010.41L7.57%209.89L8.00%209.40L8.45%208.92L8.92%208.45L9.40%208.00L9.89%207.57L10.41%207.16L10.93%206.76L11.47%206.39L12.02%206.03L12.58%205.69L13.16%205.37L13.74%205.07L14.34%204.80L14.95%204.54L15.56%204.30L16.18%204.09L16.81%203.90L17.44%203.73L18.08%203.58L18.73%203.45L19.38%203.35L20.03%203.27L20.69%203.21L21.34%203.18L22.00%203.17L22.66%203.18L23.31%203.21L23.97%203.27L24.62%203.35L25.27%203.45L25.92%203.58L26.56%203.73L27.19%203.90L27.82%204.09L28.44%204.30L29.05%204.54L29.66%204.80L30.26%205.07L30.84%205.37L31.42%205.69L31.98%206.03L32.53%206.39L33.07%206.76L33.59%207.16L34.11%207.57L34.60%208.00L35.08%208.45L35.55%208.92L36.00%209.40L36.43%209.89L36.84%2010.41L37.24%2010.93L37.61%2011.47L37.97%2012.02L38.31%2012.58L38.63%2013.16L38.93%2013.74L39.20%2014.34L39.46%2014.95L39.70%2015.56L39.91%2016.18L40.10%2016.81L40.27%2017.44L40.42%2018.08L40.55%2018.73L40.65%2019.38L40.73%2020.03L40.79%2020.69L40.82%2021.34Z%22%2F%3E%3Cpath%20fill-rule%3D%22evenodd%22%20fill%3D%22%23fff%22%20fill-opacity%3D%220.07%22%20d%3D%22M40.83%2022.00L40.82%2022.66L40.79%2023.31L40.73%2023.97L40.65%2024.62L40.55%2025.27L40.42%2025.92L40.27%2026.56L40.10%2027.19L39.91%2027.82L39.70%2028.44L39.46%2029.05L39.20%2029.66L38.93%2030.26L38.63%2030.84L38.31%2031.42L37.97%2031.98L37.61%2032.53L37.24%2033.07L36.84%2033.59L36.43%2034.11L36.00%2034.60L35.55%2035.08L35.08%2035.55L34.60%2036.00L34.11%2036.43L33.59%2036.84L33.07%2037.24L32.53%2037.61L31.98%2037.97L31.42%2038.31L30.84%2038.63L30.26%2038.93L29.66%2039.20L29.05%2039.46L28.44%2039.70L27.82%2039.91L27.19%2040.10L26.56%2040.27L25.92%2040.42L25.27%2040.55L24.62%2040.65L23.97%2040.73L23.31%2040.79L22.66%2040.82L22.00%2040.83L21.34%2040.82L20.69%2040.79L20.03%2040.73L19.38%2040.65L18.73%2040.55L18.08%2040.42L17.44%2040.27L16.81%2040.10L16.18%2039.91L15.56%2039.70L14.95%2039.46L14.34%2039.20L13.74%2038.93L13.16%2038.63L12.58%2038.31L12.02%2037.97L11.47%2037.61L10.93%2037.24L10.41%2036.84L9.89%2036.43L9.40%2036.00L8.92%2035.55L8.45%2035.08L8.00%2034.60L7.57%2034.11L7.16%2033.59L6.76%2033.07L6.39%2032.53L6.03%2031.98L5.69%2031.42L5.37%2030.84L5.07%2030.26L4.80%2029.66L4.54%2029.05L4.30%2028.44L4.09%2027.82L3.90%2027.19L3.73%2026.56L3.58%2025.92L3.45%2025.27L3.35%2024.62L3.27%2023.97L3.21%2023.31L3.18%2022.66L3.17%2022.00L3.18%2021.34L3.21%2020.69L3.27%2020.03L3.35%2019.38L3.45%2018.73L3.58%2018.08L3.73%2017.44L3.90%2016.81L4.09%2016.18L4.30%2015.56L4.54%2014.95L4.80%2014.34L5.07%2013.74L5.37%2013.16L5.69%2012.58L6.03%2012.02L6.39%2011.47L6.76%2010.93L7.16%2010.41L7.57%209.89L8.00%209.40L8.45%208.92L8.92%208.45L9.40%208.00L9.89%207.57L10.41%207.16L10.93%206.76L11.47%206.39L12.02%206.03L12.58%205.69L13.16%205.37L13.74%205.07L14.34%204.80L14.95%204.54L15.56%204.30L16.18%204.09L16.81%203.90L17.44%203.73L18.08%203.58L18.73%203.45L19.38%203.35L20.03%203.27L20.69%203.21L21.34%203.18L22.00%203.17L22.66%203.18L23.31%203.21L23.97%203.27L24.62%203.35L25.27%203.45L25.92%203.58L26.56%203.73L27.19%203.90L27.82%204.09L28.44%204.30L29.05%204.54L29.66%204.80L30.26%205.07L30.84%205.37L31.42%205.69L31.98%206.03L32.53%206.39L33.07%206.76L33.59%207.16L34.11%207.57L34.60%208.00L35.08%208.45L35.55%208.92L36.00%209.40L36.43%209.89L36.84%2010.41L37.24%2010.93L37.61%2011.47L37.97%2012.02L38.31%2012.58L38.63%2013.16L38.93%2013.74L39.20%2014.34L39.46%2014.95L39.70%2015.56L39.91%2016.18L40.10%2016.81L40.27%2017.44L40.42%2018.08L40.55%2018.73L40.65%2019.38L40.73%2020.03L40.79%2020.69L40.82%2021.34Z%20M40.17%2022.00L40.16%2022.63L40.12%2023.27L40.07%2023.90L39.99%2024.53L39.89%2025.15L39.77%2025.78L39.63%2026.39L39.46%2027.01L39.28%2027.61L39.07%2028.21L38.84%2028.81L38.60%2029.39L38.33%2029.96L38.04%2030.53L37.73%2031.08L37.41%2031.63L37.06%2032.16L36.70%2032.68L36.32%2033.18L35.92%2033.68L35.50%2034.16L35.07%2034.62L34.62%2035.07L34.16%2035.50L33.68%2035.92L33.18%2036.32L32.68%2036.70L32.16%2037.06L31.63%2037.41L31.08%2037.73L30.53%2038.04L29.96%2038.33L29.39%2038.60L28.81%2038.84L28.21%2039.07L27.61%2039.28L27.01%2039.46L26.39%2039.63L25.78%2039.77L25.15%2039.89L24.53%2039.99L23.90%2040.07L23.27%2040.12L22.63%2040.16L22.00%2040.17L21.37%2040.16L20.73%2040.12L20.10%2040.07L19.47%2039.99L18.85%2039.89L18.22%2039.77L17.61%2039.63L16.99%2039.46L16.39%2039.28L15.79%2039.07L15.19%2038.84L14.61%2038.60L14.04%2038.33L13.47%2038.04L12.92%2037.73L12.37%2037.41L11.84%2037.06L11.32%2036.70L10.82%2036.32L10.32%2035.92L9.84%2035.50L9.38%2035.07L8.93%2034.62L8.50%2034.16L8.08%2033.68L7.68%2033.18L7.30%2032.68L6.94%2032.16L6.59%2031.63L6.27%2031.08L5.96%2030.53L5.67%2029.96L5.40%2029.39L5.16%2028.81L4.93%2028.21L4.72%2027.61L4.54%2027.01L4.37%2026.39L4.23%2025.78L4.11%2025.15L4.01%2024.53L3.93%2023.90L3.88%2023.27L3.84%2022.63L3.83%2022.00L3.84%2021.37L3.88%2020.73L3.93%2020.10L4.01%2019.47L4.11%2018.85L4.23%2018.22L4.37%2017.61L4.54%2016.99L4.72%2016.39L4.93%2015.79L5.16%2015.19L5.40%2014.61L5.67%2014.04L5.96%2013.47L6.27%2012.92L6.59%2012.37L6.94%2011.84L7.30%2011.32L7.68%2010.82L8.08%2010.32L8.50%209.84L8.93%209.38L9.38%208.93L9.84%208.50L10.32%208.08L10.82%207.68L11.32%207.30L11.84%206.94L12.37%206.59L12.92%206.27L13.47%205.96L14.04%205.67L14.61%205.40L15.19%205.16L15.79%204.93L16.39%204.72L16.99%204.54L17.61%204.37L18.22%204.23L18.85%204.11L19.47%204.01L20.10%203.93L20.73%203.88L21.37%203.84L22.00%203.83L22.63%203.84L23.27%203.88L23.90%203.93L24.53%204.01L25.15%204.11L25.78%204.23L26.39%204.37L27.01%204.54L27.61%204.72L28.21%204.93L28.81%205.16L29.39%205.40L29.96%205.67L30.53%205.96L31.08%206.27L31.63%206.59L32.16%206.94L32.68%207.30L33.18%207.68L33.68%208.08L34.16%208.50L34.62%208.93L35.07%209.38L35.50%209.84L35.92%2010.32L36.32%2010.82L36.70%2011.32L37.06%2011.84L37.41%2012.37L37.73%2012.92L38.04%2013.47L38.33%2014.04L38.60%2014.61L38.84%2015.19L39.07%2015.79L39.28%2016.39L39.46%2016.99L39.63%2017.61L39.77%2018.22L39.89%2018.85L39.99%2019.47L40.07%2020.10L40.12%2020.73L40.16%2021.37Z%22%2F%3E%3Cpath%20fill-rule%3D%22evenodd%22%20fill%3D%22%23fff%22%20fill-opacity%3D%220.04%22%20d%3D%22M40.17%2022.00L40.16%2022.63L40.12%2023.27L40.07%2023.90L39.99%2024.53L39.89%2025.15L39.77%2025.78L39.63%2026.39L39.46%2027.01L39.28%2027.61L39.07%2028.21L38.84%2028.81L38.60%2029.39L38.33%2029.96L38.04%2030.53L37.73%2031.08L37.41%2031.63L37.06%2032.16L36.70%2032.68L36.32%2033.18L35.92%2033.68L35.50%2034.16L35.07%2034.62L34.62%2035.07L34.16%2035.50L33.68%2035.92L33.18%2036.32L32.68%2036.70L32.16%2037.06L31.63%2037.41L31.08%2037.73L30.53%2038.04L29.96%2038.33L29.39%2038.60L28.81%2038.84L28.21%2039.07L27.61%2039.28L27.01%2039.46L26.39%2039.63L25.78%2039.77L25.15%2039.89L24.53%2039.99L23.90%2040.07L23.27%2040.12L22.63%2040.16L22.00%2040.17L21.37%2040.16L20.73%2040.12L20.10%2040.07L19.47%2039.99L18.85%2039.89L18.22%2039.77L17.61%2039.63L16.99%2039.46L16.39%2039.28L15.79%2039.07L15.19%2038.84L14.61%2038.60L14.04%2038.33L13.47%2038.04L12.92%2037.73L12.37%2037.41L11.84%2037.06L11.32%2036.70L10.82%2036.32L10.32%2035.92L9.84%2035.50L9.38%2035.07L8.93%2034.62L8.50%2034.16L8.08%2033.68L7.68%2033.18L7.30%2032.68L6.94%2032.16L6.59%2031.63L6.27%2031.08L5.96%2030.53L5.67%2029.96L5.40%2029.39L5.16%2028.81L4.93%2028.21L4.72%2027.61L4.54%2027.01L4.37%2026.39L4.23%2025.78L4.11%2025.15L4.01%2024.53L3.93%2023.90L3.88%2023.27L3.84%2022.63L3.83%2022.00L3.84%2021.37L3.88%2020.73L3.93%2020.10L4.01%2019.47L4.11%2018.85L4.23%2018.22L4.37%2017.61L4.54%2016.99L4.72%2016.39L4.93%2015.79L5.16%2015.19L5.40%2014.61L5.67%2014.04L5.96%2013.47L6.27%2012.92L6.59%2012.37L6.94%2011.84L7.30%2011.32L7.68%2010.82L8.08%2010.32L8.50%209.84L8.93%209.38L9.38%208.93L9.84%208.50L10.32%208.08L10.82%207.68L11.32%207.30L11.84%206.94L12.37%206.59L12.92%206.27L13.47%205.96L14.04%205.67L14.61%205.40L15.19%205.16L15.79%204.93L16.39%204.72L16.99%204.54L17.61%204.37L18.22%204.23L18.85%204.11L19.47%204.01L20.10%203.93L20.73%203.88L21.37%203.84L22.00%203.83L22.63%203.84L23.27%203.88L23.90%203.93L24.53%204.01L25.15%204.11L25.78%204.23L26.39%204.37L27.01%204.54L27.61%204.72L28.21%204.93L28.81%205.16L29.39%205.40L29.96%205.67L30.53%205.96L31.08%206.27L31.63%206.59L32.16%206.94L32.68%207.30L33.18%207.68L33.68%208.08L34.16%208.50L34.62%208.93L35.07%209.38L35.50%209.84L35.92%2010.32L36.32%2010.82L36.70%2011.32L37.06%2011.84L37.41%2012.37L37.73%2012.92L38.04%2013.47L38.33%2014.04L38.60%2014.61L38.84%2015.19L39.07%2015.79L39.28%2016.39L39.46%2016.99L39.63%2017.61L39.77%2018.22L39.89%2018.85L39.99%2019.47L40.07%2020.10L40.12%2020.73L40.16%2021.37Z%20M39.00%2022.00L38.99%2022.59L38.96%2023.19L38.91%2023.78L38.83%2024.37L38.74%2024.95L38.63%2025.53L38.50%2026.11L38.34%2026.69L38.17%2027.25L37.97%2027.81L37.76%2028.37L37.53%2028.91L37.28%2029.45L37.01%2029.98L36.72%2030.50L36.42%2031.01L36.09%2031.51L35.75%2031.99L35.40%2032.47L35.02%2032.93L34.63%2033.38L34.23%2033.81L33.81%2034.23L33.38%2034.63L32.93%2035.02L32.47%2035.40L31.99%2035.75L31.51%2036.09L31.01%2036.42L30.50%2036.72L29.98%2037.01L29.45%2037.28L28.91%2037.53L28.37%2037.76L27.81%2037.97L27.25%2038.17L26.69%2038.34L26.11%2038.50L25.53%2038.63L24.95%2038.74L24.37%2038.83L23.78%2038.91L23.19%2038.96L22.59%2038.99L22.00%2039.00L21.41%2038.99L20.81%2038.96L20.22%2038.91L19.63%2038.83L19.05%2038.74L18.47%2038.63L17.89%2038.50L17.31%2038.34L16.75%2038.17L16.19%2037.97L15.63%2037.76L15.09%2037.53L14.55%2037.28L14.02%2037.01L13.50%2036.72L12.99%2036.42L12.49%2036.09L12.01%2035.75L11.53%2035.40L11.07%2035.02L10.62%2034.63L10.19%2034.23L9.77%2033.81L9.37%2033.38L8.98%2032.93L8.60%2032.47L8.25%2031.99L7.91%2031.51L7.58%2031.01L7.28%2030.50L6.99%2029.98L6.72%2029.45L6.47%2028.91L6.24%2028.37L6.03%2027.81L5.83%2027.25L5.66%2026.69L5.50%2026.11L5.37%2025.53L5.26%2024.95L5.17%2024.37L5.09%2023.78L5.04%2023.19L5.01%2022.59L5.00%2022.00L5.01%2021.41L5.04%2020.81L5.09%2020.22L5.17%2019.63L5.26%2019.05L5.37%2018.47L5.50%2017.89L5.66%2017.31L5.83%2016.75L6.03%2016.19L6.24%2015.63L6.47%2015.09L6.72%2014.55L6.99%2014.02L7.28%2013.50L7.58%2012.99L7.91%2012.49L8.25%2012.01L8.60%2011.53L8.98%2011.07L9.37%2010.62L9.77%2010.19L10.19%209.77L10.62%209.37L11.07%208.98L11.53%208.60L12.01%208.25L12.49%207.91L12.99%207.58L13.50%207.28L14.02%206.99L14.55%206.72L15.09%206.47L15.63%206.24L16.19%206.03L16.75%205.83L17.31%205.66L17.89%205.50L18.47%205.37L19.05%205.26L19.63%205.17L20.22%205.09L20.81%205.04L21.41%205.01L22.00%205.00L22.59%205.01L23.19%205.04L23.78%205.09L24.37%205.17L24.95%205.26L25.53%205.37L26.11%205.50L26.69%205.66L27.25%205.83L27.81%206.03L28.37%206.24L28.91%206.47L29.45%206.72L29.98%206.99L30.50%207.28L31.01%207.58L31.51%207.91L31.99%208.25L32.47%208.60L32.93%208.98L33.38%209.37L33.81%209.77L34.23%2010.19L34.63%2010.62L35.02%2011.07L35.40%2011.53L35.75%2012.01L36.09%2012.49L36.42%2012.99L36.72%2013.50L37.01%2014.02L37.28%2014.55L37.53%2015.09L37.76%2015.63L37.97%2016.19L38.17%2016.75L38.34%2017.31L38.50%2017.89L38.63%2018.47L38.74%2019.05L38.83%2019.63L38.91%2020.22L38.96%2020.81L38.99%2021.41Z%22%2F%3E%3Cpath%20fill-rule%3D%22evenodd%22%20fill%3D%22%23fff%22%20fill-opacity%3D%220.02%22%20d%3D%22M39.00%2022.00L38.99%2022.59L38.96%2023.19L38.91%2023.78L38.83%2024.37L38.74%2024.95L38.63%2025.53L38.50%2026.11L38.34%2026.69L38.17%2027.25L37.97%2027.81L37.76%2028.37L37.53%2028.91L37.28%2029.45L37.01%2029.98L36.72%2030.50L36.42%2031.01L36.09%2031.51L35.75%2031.99L35.40%2032.47L35.02%2032.93L34.63%2033.38L34.23%2033.81L33.81%2034.23L33.38%2034.63L32.93%2035.02L32.47%2035.40L31.99%2035.75L31.51%2036.09L31.01%2036.42L30.50%2036.72L29.98%2037.01L29.45%2037.28L28.91%2037.53L28.37%2037.76L27.81%2037.97L27.25%2038.17L26.69%2038.34L26.11%2038.50L25.53%2038.63L24.95%2038.74L24.37%2038.83L23.78%2038.91L23.19%2038.96L22.59%2038.99L22.00%2039.00L21.41%2038.99L20.81%2038.96L20.22%2038.91L19.63%2038.83L19.05%2038.74L18.47%2038.63L17.89%2038.50L17.31%2038.34L16.75%2038.17L16.19%2037.97L15.63%2037.76L15.09%2037.53L14.55%2037.28L14.02%2037.01L13.50%2036.72L12.99%2036.42L12.49%2036.09L12.01%2035.75L11.53%2035.40L11.07%2035.02L10.62%2034.63L10.19%2034.23L9.77%2033.81L9.37%2033.38L8.98%2032.93L8.60%2032.47L8.25%2031.99L7.91%2031.51L7.58%2031.01L7.28%2030.50L6.99%2029.98L6.72%2029.45L6.47%2028.91L6.24%2028.37L6.03%2027.81L5.83%2027.25L5.66%2026.69L5.50%2026.11L5.37%2025.53L5.26%2024.95L5.17%2024.37L5.09%2023.78L5.04%2023.19L5.01%2022.59L5.00%2022.00L5.01%2021.41L5.04%2020.81L5.09%2020.22L5.17%2019.63L5.26%2019.05L5.37%2018.47L5.50%2017.89L5.66%2017.31L5.83%2016.75L6.03%2016.19L6.24%2015.63L6.47%2015.09L6.72%2014.55L6.99%2014.02L7.28%2013.50L7.58%2012.99L7.91%2012.49L8.25%2012.01L8.60%2011.53L8.98%2011.07L9.37%2010.62L9.77%2010.19L10.19%209.77L10.62%209.37L11.07%208.98L11.53%208.60L12.01%208.25L12.49%207.91L12.99%207.58L13.50%207.28L14.02%206.99L14.55%206.72L15.09%206.47L15.63%206.24L16.19%206.03L16.75%205.83L17.31%205.66L17.89%205.50L18.47%205.37L19.05%205.26L19.63%205.17L20.22%205.09L20.81%205.04L21.41%205.01L22.00%205.00L22.59%205.01L23.19%205.04L23.78%205.09L24.37%205.17L24.95%205.26L25.53%205.37L26.11%205.50L26.69%205.66L27.25%205.83L27.81%206.03L28.37%206.24L28.91%206.47L29.45%206.72L29.98%206.99L30.50%207.28L31.01%207.58L31.51%207.91L31.99%208.25L32.47%208.60L32.93%208.98L33.38%209.37L33.81%209.77L34.23%2010.19L34.63%2010.62L35.02%2011.07L35.40%2011.53L35.75%2012.01L36.09%2012.49L36.42%2012.99L36.72%2013.50L37.01%2014.02L37.28%2014.55L37.53%2015.09L37.76%2015.63L37.97%2016.19L38.17%2016.75L38.34%2017.31L38.50%2017.89L38.63%2018.47L38.74%2019.05L38.83%2019.63L38.91%2020.22L38.96%2020.81L38.99%2021.41Z%20M37.50%2022.00L37.49%2022.54L37.46%2023.08L37.42%2023.62L37.35%2024.16L37.26%2024.69L37.16%2025.22L37.04%2025.75L36.90%2026.27L36.74%2026.79L36.57%2027.30L36.37%2027.81L36.16%2028.30L35.93%2028.79L35.69%2029.28L35.42%2029.75L35.14%2030.21L34.85%2030.67L34.54%2031.11L34.21%2031.54L33.87%2031.96L33.52%2032.37L33.15%2032.77L32.77%2033.15L32.37%2033.52L31.96%2033.87L31.54%2034.21L31.11%2034.54L30.67%2034.85L30.21%2035.14L29.75%2035.42L29.28%2035.69L28.79%2035.93L28.30%2036.16L27.81%2036.37L27.30%2036.57L26.79%2036.74L26.27%2036.90L25.75%2037.04L25.22%2037.16L24.69%2037.26L24.16%2037.35L23.62%2037.42L23.08%2037.46L22.54%2037.49L22.00%2037.50L21.46%2037.49L20.92%2037.46L20.38%2037.42L19.84%2037.35L19.31%2037.26L18.78%2037.16L18.25%2037.04L17.73%2036.90L17.21%2036.74L16.70%2036.57L16.19%2036.37L15.70%2036.16L15.21%2035.93L14.72%2035.69L14.25%2035.42L13.79%2035.14L13.33%2034.85L12.89%2034.54L12.46%2034.21L12.04%2033.87L11.63%2033.52L11.23%2033.15L10.85%2032.77L10.48%2032.37L10.13%2031.96L9.79%2031.54L9.46%2031.11L9.15%2030.67L8.86%2030.21L8.58%2029.75L8.31%2029.28L8.07%2028.79L7.84%2028.30L7.63%2027.81L7.43%2027.30L7.26%2026.79L7.10%2026.27L6.96%2025.75L6.84%2025.22L6.74%2024.69L6.65%2024.16L6.58%2023.62L6.54%2023.08L6.51%2022.54L6.50%2022.00L6.51%2021.46L6.54%2020.92L6.58%2020.38L6.65%2019.84L6.74%2019.31L6.84%2018.78L6.96%2018.25L7.10%2017.73L7.26%2017.21L7.43%2016.70L7.63%2016.19L7.84%2015.70L8.07%2015.21L8.31%2014.72L8.58%2014.25L8.86%2013.79L9.15%2013.33L9.46%2012.89L9.79%2012.46L10.13%2012.04L10.48%2011.63L10.85%2011.23L11.23%2010.85L11.63%2010.48L12.04%2010.13L12.46%209.79L12.89%209.46L13.33%209.15L13.79%208.86L14.25%208.58L14.72%208.31L15.21%208.07L15.70%207.84L16.19%207.63L16.70%207.43L17.21%207.26L17.73%207.10L18.25%206.96L18.78%206.84L19.31%206.74L19.84%206.65L20.38%206.58L20.92%206.54L21.46%206.51L22.00%206.50L22.54%206.51L23.08%206.54L23.62%206.58L24.16%206.65L24.69%206.74L25.22%206.84L25.75%206.96L26.27%207.10L26.79%207.26L27.30%207.43L27.81%207.63L28.30%207.84L28.79%208.07L29.28%208.31L29.75%208.58L30.21%208.86L30.67%209.15L31.11%209.46L31.54%209.79L31.96%2010.13L32.37%2010.48L32.77%2010.85L33.15%2011.23L33.52%2011.63L33.87%2012.04L34.21%2012.46L34.54%2012.89L34.85%2013.33L35.14%2013.79L35.42%2014.25L35.69%2014.72L35.93%2015.21L36.16%2015.70L36.37%2016.19L36.57%2016.70L36.74%2017.21L36.90%2017.73L37.04%2018.25L37.16%2018.78L37.26%2019.31L37.35%2019.84L37.42%2020.38L37.46%2020.92L37.49%2021.46Z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"); }
+  :host(.glass:not(.gd)) .hdr .back.back.back.back > u:is(.k0, .k1) { -webkit-mask: linear-gradient(rgba(0,0,0,.1) 0, rgba(0,0,0,.4) 6.7%, rgba(0,0,0,.6) 14.5%, rgba(0,0,0,.65) 25%, rgba(0,0,0,.9) 40%, #000 50%, rgba(0,0,0,.9) 60%, rgba(0,0,0,.65) 75%, rgba(0,0,0,.6) 85.5%, rgba(0,0,0,.4) 93.3%, rgba(0,0,0,.1) 100%); mask: linear-gradient(rgba(0,0,0,.1) 0, rgba(0,0,0,.4) 6.7%, rgba(0,0,0,.6) 14.5%, rgba(0,0,0,.65) 25%, rgba(0,0,0,.9) 40%, #000 50%, rgba(0,0,0,.9) 60%, rgba(0,0,0,.65) 75%, rgba(0,0,0,.6) 85.5%, rgba(0,0,0,.4) 93.3%, rgba(0,0,0,.1) 100%); }
+  :host(.glass:not(.gd)) .hdr .back.back.back > u { display: block; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
   :host(.glass) h3.nph .npm::before, :host(.glass.ph) h3.nph .npm::before { background: rgba(255,255,255,.22); }
   :host(.glass.fd) .nav::after, :host(.glass) .hdr .pill::after, :host(.glass) .mnav::after, :host(.glass.fd:not(.tab):not(.ph)) .page .side button.tg::after, :host(.glass.tab) .page.sideon .side button.tg::after, :host(.glass) .hdr .back.back::after, :host(.glass) h3.nph .npm::after { content: ""; position: absolute; inset: 0; z-index: -1; box-sizing: border-box; border-radius: inherit; padding: 1px; pointer-events: none; -webkit-backdrop-filter: brightness(calc(1.38 + var(--nbk, 0) * .002)); backdrop-filter: brightness(calc(1.38 + var(--nbk, 0) * .002)); mask: linear-gradient(#000 0, rgba(0,0,0,.45) 13%, transparent 31%, transparent 69%, rgba(0,0,0,.45) 87%, #000 100%) intersect, linear-gradient(#000 0 0) subtract, linear-gradient(#000 0 0) content-box intersect; }
   :host(.glass.fd) .nav button.on { background: rgba(0,0,0,.26); }
@@ -1841,6 +1913,7 @@ class HemmaNativePanel extends HTMLElement {
     const first = !this._hass;
     this._hass = h;
     if (this._stale(h)) return;
+    if (window.hemmaTimerWatch) window.hemmaTimerWatch(h);
     if (first) { this._boot(); this._startLocal(); }
     else if (this._layout) {
       if (typeof this._pvDark !== "boolean" && this._hvDark !== undefined && this._darkNow() !== this._hvDark && !this._edit) this._darkFade();
@@ -1878,6 +1951,7 @@ class HemmaNativePanel extends HTMLElement {
       this._host.classList.toggle("lt", lt);
       this._host.classList.toggle("inkw", c.contains("hemma-hv") && c.contains("hv-ink-w"));
       this._host.classList.toggle("gd", c.contains("hg-ink-d") && !c.contains("hemma-hv"));
+      this._glFlag();
       this._host.classList.toggle("nco", c.contains("hemma-nc-open"));
       this._host.classList.toggle("bdc", c.contains("hv-bd-color"));
       this._edLight();
@@ -1923,9 +1997,18 @@ class HemmaNativePanel extends HTMLElement {
     };
     window.addEventListener("keydown", this._onKeyCap, true);
     window.addEventListener("keydown", this._onKey);
+    window.hemmaSensorPop = (id) => this.isConnected && !this._miBusy && this._sensorPop(id);
+    window.hemmaPushPeer = () => {
+      const m = this.isConnected && this._host.classList.contains("ph") && !this._xing && this._root.querySelector(".main:not(.prev):not(.under)");
+      return m ? { els: [...m.children], V: window.innerWidth } : null;
+    };
+    if (!this._swH) this._swH = (e) => this._swipeTouch(e);
+    ["touchstart", "touchmove", "touchend", "touchcancel"].forEach((t) => window.addEventListener(t, this._swH, { capture: true, passive: false }));
   }
 
   disconnectedCallback() {
+    document.documentElement.classList.remove("hemma-gl");
+    if (this._swH) ["touchstart", "touchmove", "touchend", "touchcancel"].forEach((t) => window.removeEventListener(t, this._swH, { capture: true }));
     if (this._onVis) { document.removeEventListener("visibilitychange", this._onVis); this._onVis = null; }
     this._topSync("");
     this._accArtStop();
@@ -1977,7 +2060,7 @@ class HemmaNativePanel extends HTMLElement {
       _native: true,
       open: (data) => { const c = data && data.content; if (c && c.entity) this._openPanel(c.entity, c); },
       close: () => this._closePanel(),
-      moreInfo: (entityId) => this._moreInfo(entityId),
+      moreInfo: (entityId) => { if (!this._sensorPop(entityId)) this._moreInfo(entityId); },
     };
   }
 
@@ -2149,7 +2232,7 @@ class HemmaNativePanel extends HTMLElement {
       if (has("wx")) { const id = this._wxId(); if (id) this._moreInfo(id); }
     });
     this._root.addEventListener("click", (e) => { const t = e.composedPath().find((n) => n.classList && (n.classList.contains("t") || n.classList.contains("np"))); if (t) { this._tapEl = t; this._tapAt = Date.now(); } }, true);
-    this._root.innerHTML = `<style>${CSS}</style><div class="bdl"></div><div class="ntop"></div><div class="page"><nav class="side"></nav><div class="col"><main class="main"></main><div class="hdr"><div class="veil"></div>${[[1, 72, 100], [2, 58, 88], [4, 44, 76], [8, 30, 64], [14, 16, 52], [22, 0, 40]].map(([b, a, z]) => `<i class="vb" style="--vb:blur(${b}px)${b > 8 ? " saturate(1.2)" : ""};--vm:linear-gradient(to bottom, #000 ${a}%, transparent ${z}%)"></i>`).join("")}<div class="mini"></div><div class="nav"></div></div></div><div class="tbar"><div class="status"></div><div class="batt"></div></div></div>`;
+    this._root.innerHTML = `<style>${CSS}</style><div class="bdl"></div><div class="ntop"></div><div class="page"><nav class="side"></nav><div class="col"><main class="main"></main><div class="hdr"><div class="bdl vwp"></div><div class="veil"></div>${VBL}<div class="mini"></div><div class="nav"></div></div></div><div class="tbar"><div class="status"></div><div class="batt"></div></div></div>`;
     if (!customElements.get("hemma-icon") && !window.hemmaIconUrl) {
       try {
         let res = [];
@@ -2325,7 +2408,16 @@ class HemmaNativePanel extends HTMLElement {
   }
 
   _moreInfo(id) {
+    if (!this._miBusy) { this._miBusy = true; try { if (this._sensorPop(id)) return; } finally { this._miBusy = false; } }
     this.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId: id }, bubbles: true, composed: true }));
+  }
+
+  _sensorPop(id) {
+    const st = this._hass.states[id], dc = st && String(st.attributes.device_class || "");
+    if (!st || domainOf(id) !== "binary_sensor" || !customElements.get("hemma-binary-panel") || ["unavailable", "unknown"].includes(st.state)) return false;
+    if (!/^(door|window|opening|garage_door|motion|occupancy|presence|smoke|gas|moisture|carbon_monoxide|heat|cold|tamper|safety)$/.test(dc)) return false;
+    this._openPanel(id, { type: "custom:hemma-binary-panel" });
+    return true;
   }
 
   _openPanel(id, content, opts) {
@@ -2365,8 +2457,15 @@ class HemmaNativePanel extends HTMLElement {
 
   _origin(el) {
     if (!el || !el.isConnected || !el.classList.contains("t")) return null;
-    const q = { "ha-card": el, "#img-cell": el.querySelector(".ic"), "#name": el.querySelector(".tx b"), "#state": el.querySelector(".tx > span") };
-    return { shadowRoot: { querySelector: (sel) => q[sel] || null }, style: el.style, get isConnected() { return el.isConnected; }, getBoundingClientRect: () => el.getBoundingClientRect() };
+    const key = el.dataset.e, ci = el.dataset.c, R = this._root;
+    const live = () => {
+      if (el.isConnected || !key) return el;
+      const hit = [...R.querySelectorAll(`.main:not(.prev) .t[data-e="${window.CSS.escape(key)}"]`)].find((n) => ci == null || n.dataset.c === ci) || R.querySelector(`.main:not(.prev) .t[data-e="${window.CSS.escape(key)}"]`);
+      if (hit) el = hit;
+      return el;
+    };
+    const pick = { "ha-card": (t) => t, "#img-cell": (t) => t.querySelector(".ic"), "#name": (t) => t.querySelector(".tx b"), "#state": (t) => t.querySelector(".tx > span") };
+    return { shadowRoot: { querySelector: (sel) => (pick[sel] ? pick[sel](live()) : null) }, get style() { return live().style; }, get isConnected() { return live().isConnected; }, getBoundingClientRect: () => live().getBoundingClientRect() };
   }
 
   _closePanel(now) {
@@ -2466,7 +2565,8 @@ class HemmaNativePanel extends HTMLElement {
     }
     if (text === st.state) text = String(text).charAt(0).toUpperCase() + String(text).slice(1).replace(/_/g, " ");
     if (d === "plant") text = st.state === "ok" ? "Healthy" : st.state === "problem" ? "Needs care" : text;
-    const on = ["on", "open", "playing", "heat", "cool", "heat_cool", "auto", "dry", "fan_only", "unlocked"].includes(st.state) || (d === "climate" && st.state !== "off") || (d === "person" && st.state === "home");
+    if (d === "timer" && window.hemmaTimerText) text = window.hemmaTimerText(st) || text;
+    const on = ["on", "open", "playing", "heat", "cool", "heat_cool", "auto", "dry", "fan_only", "unlocked"].includes(st.state) || (d === "climate" && st.state !== "off") || (d === "person" && st.state === "home") || (d === "timer" && (st.state === "active" || st.state === "paused"));
     return { on, text };
   }
 
@@ -2493,6 +2593,7 @@ class HemmaNativePanel extends HTMLElement {
     if (d === "humidifier") return "humidifier";
     if (d === "climate") return "thermostat";
     if (d === "plant") return "plant";
+    if (d === "timer") return "timer";
     if (d === "switch") return "plug";
     if (d === "lock") return st.state === "unlocked" ? "lock-open" : "lock";
     if (d === "cover") return dc === "curtain" ? (open ? "curtain-open" : "curtain-closed") : dc === "blind" ? (open ? "blinds-vertical-open" : "blinds-vertical-closed") : (open ? "window-shade-open" : "window-shade-closed");
@@ -2549,6 +2650,7 @@ class HemmaNativePanel extends HTMLElement {
   _go(page, room) {
     if (page === "home" || page === "room") this._catRoom = null;
     const from = this._page || "room", fromRoom = this._room;
+    this._from = from;
     this._page = page;
     if (room != null) this._room = room;
     history.replaceState(null, "", "/hemma/" + (page === "room" ? this._layout.rooms[this._room].id : page === "home" || page === "scenes" ? page : "c-" + page));
@@ -2569,7 +2671,13 @@ class HemmaNativePanel extends HTMLElement {
     }
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return null;
     const cat = (p) => p !== "home" && p !== "room" && p !== "scenes";
-    if (this._host.classList.contains("ph")) return from === "home" ? "sheetIn" : to === "home" ? "sheetOut" : null;
+    if (this._host.classList.contains("ph")) {
+      const solo = !this._root.querySelector(".main.under");
+      if (solo && from === "home" && to === "room") return "push";
+      if (solo && from === "room" && to === "home") return "pop";
+      if (solo && (from === "home" || from === "room" || cat(from)) && (to === "home" || to === "room" || cat(to))) return "filter";
+      return from === "home" ? "sheetIn" : to === "home" ? "sheetOut" : null;
+    }
     if (from === "home") return cat(to) ? "rise" : "push";
     if (to === "home") return cat(from) ? "return" : "pop";
     if (from === "room" && to === "room") return null;
@@ -2577,11 +2685,220 @@ class HemmaNativePanel extends HTMLElement {
     return "fade";
   }
 
+  _glassFx(el, into, ms, delay) {
+    const v = "visible", f = (a, b) => (into ? [b, a] : [a, b]), o = { duration: ms, delay: delay || 0, easing: into ? "cubic-bezier(0.25, 0.1, 0.25, 1)" : "cubic-bezier(0.3, 0, 0.8, 0.6)", fill: into ? "backwards" : "forwards" }, out = [];
+    el.style.transformOrigin = "50% 50%";
+    out.push(el.animate(f({ transform: "scale(1)", visibility: v }, { transform: `scale(${into ? 1.12 : 1.32})`, visibility: v }), o));
+    ["::before", "::after"].forEach((pe) => { try { out.push(el.animate(f({ opacity: 1 }, { opacity: 0 }), Object.assign({ pseudoElement: pe }, o))); } catch (e) {} });
+    [...el.children].forEach((c) => out.push(c.animate(c.tagName === "U" ? f({ opacity: 1 }, { opacity: 0 }) : f({ opacity: 1, filter: "blur(0px)" }, { opacity: 0, filter: "blur(5px)" }), o)));
+    return out;
+  }
+
+
+  _vacBadge(room) {
+    if (!room || !room.area) return "";
+    if (!this._vacAreas && !this._vacAsk) {
+      this._vacAsk = true;
+      this._hass.callWS({ type: "hemma/vacuum/areas" }).then((m) => { this._vacAreas = m || {}; if (Object.keys(this._vacAreas).length && this._page === "room") this._render(); }, () => { this._vacAreas = {}; });
+    }
+    const vid = Object.keys(this._vacAreas || {}).find((v) => (this._vacAreas[v] || []).includes(room.area));
+    const st = vid && this._hass.states[vid];
+    if (!st || st.state === "unavailable") return "";
+    const here = st.state === "cleaning";
+    let sub = st.state;
+    try { sub = this._hass.formatEntityState(st); } catch (e) {}
+    return `<div class="bd" data-vac="${esc(vid)}" data-area="${esc(room.area)}" role="button" tabindex="0"><i class="mo" style="--i:${this._icon(here ? "vacuum-clean" : "vacuum")}"></i><div><b>${esc(T("vacuum.title", "Vacuum"))}</b><span>${esc(sub)}</span></div></div>`;
+  }
+
+  _depthTop(top, out, o) {
+    const res = [];
+    if (!top) return res;
+    [...top.children].forEach((c) => {
+      const right = c.matches(".wx"), dx = right ? -10 : 10;
+      c.style.transformOrigin = right ? "100% 60%" : "0 60%";
+      const far = { transform: `translate(${dx}px, 14px) scale(0.95)`, opacity: 0 }, near = { transform: "translate(0px, 0px) scale(1)", opacity: 1 };
+      res.push([c, out ? [near, far] : [far, near], o]);
+    });
+    return res;
+  }
+
+  _popSwipe(e) {
+    const t = e.touches[0] || e.changedTouches[0], P = window.hemmaPopup, el = P && P.element, sur = P && P.surface;
+    if (e.type === "touchstart") {
+      this._psw = null;
+      if (!el || !sur || el.hasAttribute("closing") || e.touches.length !== 1 || !t || t.clientX > 24 || !this._host.classList.contains("ph")) return false;
+      this._psw = { el, sur, sc: el.shadowRoot && el.shadowRoot.querySelector(".scrim"), x0: t.clientX, y0: t.clientY, pts: [[t.clientX, e.timeStamp]], on: false };
+      e.stopImmediatePropagation();
+      return true;
+    }
+    const w = this._psw;
+    if (!w) return false;
+    e.stopImmediatePropagation();
+    if (e.type === "touchmove") {
+      const dx = t.clientX - w.x0, dy = t.clientY - w.y0;
+      if (!w.on) {
+        if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { this._psw = null; return true; }
+        if (dx < 8 || dx < Math.abs(dy)) return true;
+        w.on = true; w.x0 = t.clientX - 1; w.sur.style.transition = "none";
+        if (w.sc) w.sc.style.transition = "none";
+      }
+      e.preventDefault();
+      w.pts.push([t.clientX, e.timeStamp]); if (w.pts.length > 6) w.pts.shift();
+      const px = Math.max(0, t.clientX - w.x0);
+      w.sur.style.transform = `translateX(${px.toFixed(1)}px)`;
+      if (w.sc) w.sc.style.opacity = String(Math.max(0, 1 - px / window.innerWidth).toFixed(3));
+      return true;
+    }
+    this._psw = null;
+    if (!w.on) return true;
+    const a = w.pts[0], b = w.pts[w.pts.length - 1], v = b[1] > a[1] ? (b[0] - a[0]) / (b[1] - a[1]) : 0, x = b[0] - w.x0, W = window.innerWidth;
+    if ((x > W * 0.33 && v > -0.2) || v > 0.45) {
+      w.el.setAttribute("swipe-out", "");
+      w.sur.style.transition = `transform ${Math.round(160 + 200 * (1 - x / W))}ms cubic-bezier(0.2, 0.8, 0.2, 1)`;
+      w.sur.style.transform = `translateX(${W}px)`;
+      if (w.sc) { w.sc.style.transition = w.sur.style.transition.replace("transform", "opacity"); w.sc.style.opacity = "0"; }
+      setTimeout(() => { if (w.el._morphReset) w.el._morphReset(); w.el.close(); setTimeout(() => { if (w.sc) { w.sc.style.removeProperty("opacity"); w.sc.style.removeProperty("transition"); } }, 450); }, Math.round(140 + 200 * (1 - x / W)));
+    } else {
+      w.sur.style.transition = "transform 260ms cubic-bezier(0.32, 0.72, 0, 1)";
+      w.sur.style.transform = "translateX(0px)";
+      if (w.sc) { w.sc.style.transition = "opacity 260ms ease"; w.sc.style.opacity = "1"; }
+      setTimeout(() => { w.sur.style.removeProperty("transform"); w.sur.style.removeProperty("transition"); if (w.sc) { w.sc.style.removeProperty("opacity"); w.sc.style.removeProperty("transition"); } }, 280);
+    }
+    return true;
+  }
+
+  _camSwipe(e) {
+    const t = e.touches[0] || e.changedTouches[0];
+    if (e.type === "touchstart") {
+      this._csw = null;
+      const ha = document.querySelector("home-assistant"), host = (ha && ha.shadowRoot) || document.body;
+      const pg = host.querySelector("hemma-camera-page");
+      if (!pg || host.querySelector("hemma-camera-view") || !pg._peer || e.touches.length !== 1 || !t || t.clientX > 24) return false;
+      this._csw = { pg, x0: t.clientX, y0: t.clientY, pts: [[t.clientX, e.timeStamp]], on: false };
+      e.stopImmediatePropagation();
+      return true;
+    }
+    const w = this._csw;
+    if (!w) return false;
+    e.stopImmediatePropagation();
+    if (e.type === "touchmove") {
+      const dx = t.clientX - w.x0, dy = t.clientY - w.y0;
+      if (!w.on) {
+        if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { this._csw = null; return true; }
+        if (dx < 8 || dx < Math.abs(dy)) return true;
+        w.on = true; w.x0 = t.clientX - 1;
+      }
+      e.preventDefault();
+      w.pts.push([t.clientX, e.timeStamp]); if (w.pts.length > 6) w.pts.shift();
+      w.pg._dragTo(t.clientX - w.x0);
+      return true;
+    }
+    this._csw = null;
+    if (!w.on) return true;
+    const a = w.pts[0], b = w.pts[w.pts.length - 1], v = b[1] > a[1] ? (b[0] - a[0]) / (b[1] - a[1]) : 0, x = Math.max(0, b[0] - w.x0);
+    w.pg._dragEnd((x > window.innerWidth * 0.33 && v > -0.2) || v > 0.45, x);
+    return true;
+  }
+
+  _glFlag() {
+    const on = this.isConnected && this._host.classList.contains("glass") && !this._host.classList.contains("gd");
+    if (document.documentElement.classList.contains("hemma-gl") !== on) document.documentElement.classList.toggle("hemma-gl", on);
+  }
+
+  _swipeTouch(e) {
+    const t = e.touches[0] || e.changedTouches[0];
+    if (this._camSwipe(e)) return;
+    if (this._popSwipe(e)) return;
+    { const ha = document.querySelector("home-assistant"), host = (ha && ha.shadowRoot) || document.body; if (host.querySelector("hemma-camera-page, hemma-camera-view")) return; }
+    if (window.hemmaPopup && window.hemmaPopup.surface) return;
+    if (e.type === "touchstart") {
+      if (this._sw && this._sw.settling) { e.stopImmediatePropagation(); return; }
+      this._sw = null;
+      if (e.touches.length !== 1 || !t || t.clientX > 24 || this._page !== "room" || this._edit || this._pop || this._xing || !this._host.classList.contains("ph") || !this.isConnected) return;
+      if (document.querySelector("dialog[open], ha-more-info-dialog") || (this._core && this._core.isOpen && this._core.isOpen())) return;
+      this._sw = { x0: t.clientX, y0: t.clientY, pts: [[t.clientX, e.timeStamp]], on: false, p: 0 };
+      e.stopImmediatePropagation();
+      return;
+    }
+    const sw = this._sw;
+    if (!sw || sw.settling) return;
+    e.stopImmediatePropagation();
+    if (e.type === "touchmove") {
+      const dx = t.clientX - sw.x0, dy = t.clientY - sw.y0;
+      if (!sw.on) {
+        if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { this._sw = null; return; }
+        if (dx < 8 || dx < Math.abs(dy)) return;
+        sw.on = true; sw.x0 = t.clientX - 1;
+        this._go("home");
+        if (!sw.fin) { this._sw = null; return; }
+      }
+      e.preventDefault();
+      sw.pts.push([t.clientX, e.timeStamp]); if (sw.pts.length > 6) sw.pts.shift();
+      this._swipeSet(Math.max(0, Math.min(1, (t.clientX - sw.x0) / sw.V)));
+      return;
+    }
+    if (!sw.on) { this._sw = null; return; }
+    const a = sw.pts[0], b = sw.pts[sw.pts.length - 1], v = b[1] > a[1] ? (b[0] - a[0]) / (b[1] - a[1]) : 0;
+    this._swipeEnd(sw.p > 0.33 && v > -0.2 || v > 0.45);
+  }
+
+  _swipeSet(p) {
+    const sw = this._sw;
+    sw.p = p;
+    sw.a.forEach((c) => { c.style.transform = `translateX(${(p * sw.V).toFixed(1)}px)`; });
+    sw.b.forEach((c) => { c.style.transform = `translateX(${(-(1 - p) * sw.V).toFixed(1)}px)`; });
+  }
+
+  _swipeEnd(go) {
+    const sw = this._sw, to = go ? 1 : 0, ms = Math.round(180 + 260 * Math.abs(to - sw.p)), o = { duration: ms, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)", fill: "forwards" };
+    sw.settling = true;
+    const all = sw.a.map((c) => [c, sw.p * sw.V, to * sw.V]).concat(sw.b.map((c) => [c, -(1 - sw.p) * sw.V, -(1 - to) * sw.V]));
+    const an = all.map(([c, x0, x1]) => c.animate([{ transform: `translateX(${x0}px)` }, { transform: `translateX(${x1}px)` }], o));
+    const done = () => {
+      all.forEach(([c]) => { c.style.transform = ""; });
+      an.forEach((x) => { try { x.cancel(); } catch (e) {} });
+      (sw.held || []).forEach((x) => { try { x.cancel(); } catch (e) {} });
+      if (go) { sw.prev.remove(); this._sw = null; sw.fin(); return; }
+      sw.next.remove();
+      sw.prev.classList.remove("prev");
+      const y = sw.prev.scrollTop;
+      this._page = "room"; this._from = "home";
+      history.replaceState(null, "", "/hemma/" + this._layout.rooms[this._room].id);
+      this._sw = null;
+      sw.fin();
+      this._render(null);
+      const m = this._root.querySelector(".main:not(.prev):not(.under)");
+      if (m) m.scrollTop = y;
+    };
+    an[0] ? an[0].finished.then(done, done) : done();
+  }
+
+  _afterXing(f) {
+    if (!this._xing) { requestAnimationFrame(f); return; }
+    (this._xingQ = this._xingQ || []).push(f);
+  }
+
   _transition(how, prev, next) {
     const R = this._root, col = R.querySelector(".col"), held = [];
     const E = "cubic-bezier(0.32, 0.72, 0, 1)", FX = "cubic-bezier(0.25, 0.46, 0.45, 0.94)";
     const glassHost = this._host.classList.contains("glass") && !((how === "push" || how === "pop") && this._host.classList.contains("gbd")), moved = [];
-    const A0 = (el, kf, o) => { const a = el.animate(kf, Object.assign({ fill: "both" }, o)); a.pause(); held.push(a); return a; };
+    const A1 = (el, kf, o) => { const a = el.animate(kf, Object.assign({ fill: "both" }, o)); a.pause(); held.push(a); return a; };
+    const A0 = (el, kf, o) => {
+      const npm = kf.some((k) => "opacity" in k) && el.querySelector && !el.matches(".npm") && el.querySelector(".npm");
+      if (!npm) return A1(el, kf, o);
+      const ko = kf.map((k) => { const r = { opacity: "opacity" in k ? k.opacity : 1 }; if ("offset" in k) r.offset = k.offset; return r; });
+      const kt = kf.map((k) => { const r = Object.assign({}, k); delete r.opacity; return r; });
+      let first = kt.some((k) => Object.keys(k).some((x) => x !== "offset")) ? A1(el, kt, o) : null;
+      const walk = (n) => [...n.children].forEach((c) => {
+        if (c === npm) {
+          ["::before", "::after"].forEach((pe) => { const a = A1(c, ko, Object.assign({ pseudoElement: pe }, o)); first = first || a; });
+          [...c.children].forEach((k) => { const a = A1(k, ko, o); first = first || a; });
+        } else if (c.contains(npm)) walk(c);
+        else { const a = A1(c, ko, o); first = first || a; }
+      });
+      walk(el);
+      return first;
+    };
     const A = (el, kf, o) => {
       if (!el) return null;
       if (!glassHost || el.matches(".top")) return A0(el, kf, o);
@@ -2602,17 +2919,87 @@ class HemmaNativePanel extends HTMLElement {
       return A0(el, out, o);
     };
     const kids = (m, skip) => [...m.children].filter((c) => !c.matches(skip || ".top"));
-    const end = (ms, f, keep) => setTimeout(() => { if (!keep) prev.remove(); next.style.zIndex = ""; held.forEach((a) => { try { a.cancel(); } catch (e) {} }); moved.forEach(([el, k]) => el.style.removeProperty(k)); if (f) f(); }, ms);
+    const waits = [];
+    const end = (ms, f, keep) => waits.push([ms, () => { if (!keep) prev.remove(); next.style.zIndex = ""; held.forEach((a) => { try { a.cancel(); } catch (e) {} }); moved.forEach(([el, k]) => el.style.removeProperty(k)); if (f) f(); }]);
     prev.classList.add("prev");
     const back = R.querySelector(".hdr .back");
-    if (how === "push" || how === "pop") {
-      const dir = how === "pop" ? -1 : 1, V = Math.max(next.clientWidth, window.innerWidth), o = { duration: 480, easing: "cubic-bezier(0.3, 0, 0, 1)" };
-      const pt = prev.querySelector(".top");
-      if (pt) pt.style.visibility = "hidden";
+    const OUT = "cubic-bezier(0.2, 0.8, 0.2, 1)", pill = this._host.classList.contains("ph") && R.querySelector(".hdr .pill");
+    if (pill && this._pillFrom !== -1 && this._pillFrom !== +pill.classList.contains("gone")) {
+      const into = !!this._pillFrom, v = "visible", o = into ? { duration: 340, easing: "cubic-bezier(0.25, 0.1, 0.25, 1)" } : { duration: 440, easing: OUT };
+      const f = (a, b) => (into ? [b, a] : [a, b]);
+      pill.style.transformOrigin = "50% 50%";
+      A0(pill, into ? f({ transform: "scale(1)" }, { transform: "scale(1.18)" }) : f({ transform: "scale(1)", visibility: v, opacity: 1 }, { transform: "scale(1.18)", visibility: v, opacity: 1 }), o);
+      const glass = this._host.classList.contains("glass");
+      if (glass && !into) ["::before", "::after"].forEach((pe) => A0(pill, f({ opacity: 1 }, { opacity: 0 }), Object.assign({ pseudoElement: pe }, o)));
+      else if (!glass) A0(pill, f({ opacity: 1 }, { opacity: 0 }), o);
+      [...pill.children].forEach((c) => { if (c.tagName === "U") { if (!into) A0(c, f({ opacity: 1 }, { opacity: 0 }), o); } else A0(c, f({ opacity: 1, filter: "blur(0px)" }, { opacity: 0, filter: "blur(6px)" }), o); });
+    }
+    if (how === "filter") {
+      const home = this._page === "home", toRoom = this._page === "room", fromRoom = this._from === "room", roomy = toRoom || fromRoom;
+      const top0 = prev.scrollTop < 8, TL = ".t, .sc, .np, .cam, .encard, .chip";
+      const keep = roomy ? ".top" : ".top, .chips";
+      const leaves = (el) => (el.matches(TL) || !el.querySelector(TL) ? [el] : [...el.children].flatMap(leaves));
+      const H = window.innerHeight, seen = (el) => { const r = el.getBoundingClientRect(); return r.bottom > -40 && r.top < H + 40; };
+      const DEC = "cubic-bezier(0.16, 1, 0.3, 1)", rise = home ? 0 : toRoom ? 24 : 56, LAG = home ? 0 : roomy ? 70 : 120;
+      const OUTD = roomy ? 200 : home ? 300 : 300, IND = roomy ? 300 : 460;
+      const sink = { transform: "translateY(10px) scale(0.94)", opacity: 0 }, rest = { transform: "translateY(0px) scale(1)", opacity: 1 };
+      const orig = (el) => { const r = el.getBoundingClientRect(), cx = window.innerWidth / 2; el.style.transformOrigin = el.matches(".top") ? "0 50%" : `${(cx - r.left).toFixed(1)}px ${(H * 0.3 - r.top).toFixed(1)}px`; moved.push([el, "transform-origin"]); };
       next.scrollTop = 0;
-      kids(prev).forEach((c) => A(c, [{ transform: "translateX(0)" }, { transform: `translateX(${-dir * V}px)` }], o));
-      kids(next).forEach((c) => A(c, [{ transform: `translateX(${dir * V}px)` }, { transform: "translateX(0)" }], o));
-      end(520);
+      const pt = prev.querySelector(":scope > .top"), nt = next.querySelector(":scope > .top");
+      if (!home && !roomy) {
+        if (top0) prev.querySelectorAll(":scope > .chips").forEach((c) => { c.style.visibility = "hidden"; });
+        const done = (an, el) => { if (an) { const h = () => { el.style.visibility = "hidden"; }; an.finished.then(h, h); } };
+        if (pt && top0) { this._depthTop(pt, true, { duration: 460, delay: 60, easing: "cubic-bezier(0.25, 0.1, 0.25, 1)" }).forEach(([el, kf, o]) => { moved.push([el, "transform-origin"]); A0(el, kf, o); }); setTimeout(() => { pt.style.visibility = "hidden"; }, 560); }
+        else if (pt) pt.style.visibility = "hidden";
+        kids(prev, ".top, .chips").forEach((c) => {
+          if (!seen(c)) { c.style.visibility = "hidden"; return; }
+          done(A0(c, [{ opacity: 1 }, { opacity: 0 }], { duration: 380, delay: 90, easing: "cubic-bezier(0.25, 0.1, 0.25, 1)" }), c);
+        });
+        if (nt) A0(nt, [{ opacity: 0 }, { opacity: 1 }], { duration: 220, delay: 120, easing: "ease-out" });
+        let k = 0;
+        kids(next, ".top, .chips").forEach((c) => {
+          if (c.matches(".bds")) { A0(c, [{ opacity: 0 }, { opacity: 1 }], { duration: 260, delay: 100, easing: "ease-out" }); return; }
+          const d = 220 + Math.min(6, k++) * 35;
+          A0(c, [{ transform: "translateY(110px)" }, { transform: "translateY(0px)" }], { duration: 520, delay: d, easing: "cubic-bezier(0.2, 0.9, 0.25, 1)" });
+          leaves(c).forEach((l) => A0(l, [{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay: d, easing: "ease-out" }));
+        });
+        end(1050);
+      } else {
+      if (top0 && !roomy) prev.querySelectorAll(":scope > .chips").forEach((c) => { c.style.visibility = "hidden"; });
+      if (!top0 && pt) pt.style.visibility = "hidden";
+      kids(prev, top0 && !roomy ? ".chips" : top0 ? ".sveil" : ".top, .chips").forEach((c) => {
+        if (!seen(c)) { c.style.visibility = "hidden"; return; }
+        orig(c);
+        const ao = A0(c, home && !fromRoom ? [{ transform: "translateY(0px)", opacity: 1 }, { transform: "translateY(10px)", opacity: 0 }] : home ? [{ opacity: 1 }, { opacity: 0 }] : roomy ? [rest, sink] : [rest, { transform: "translateY(16px) scale(0.97)", opacity: 0 }], { duration: OUTD, easing: "cubic-bezier(0.25, 0.1, 0.25, 1)" });
+        if (ao) { const hide = () => { c.style.visibility = "hidden"; }; ao.finished.then(hide, hide); }
+      });
+      if (nt && home && !roomy) this._depthTop(nt, false, { duration: 480, delay: 100, easing: "cubic-bezier(0.25, 0.1, 0.25, 1)" }).forEach(([el, kf, o]) => { moved.push([el, "transform-origin"]); A0(el, kf, o); });
+      else if (nt) { orig(nt); A0(nt, home ? [sink, rest] : [{ opacity: 0 }, { opacity: 1 }], { duration: home ? (roomy ? 340 : 480) : 260, delay: home ? (roomy ? 90 : 100) : LAG, easing: home ? (roomy ? DEC : "cubic-bezier(0.25, 0.1, 0.25, 1)") : "ease-out" }); }
+      let nth = 0;
+      kids(next, keep).forEach((c) => {
+        const st = !home && !roomy && !c.matches(".chips, .bds") ? Math.min(4, nth++) * 40 : 0;
+        if (home) { orig(c); A0(c, roomy ? [sink, rest] : [{ transform: "translateY(12px) scale(0.97)", opacity: 0 }, rest], { duration: roomy ? 360 : 480, delay: roomy ? 90 : 100, easing: roomy ? DEC : "cubic-bezier(0.25, 0.1, 0.25, 1)" }); return; }
+        if (c.matches(".chips, .bds")) { A0(c, [{ opacity: 0 }, { opacity: 1 }], { duration: 240, delay: LAG, easing: "ease-out" }); return; }
+        A0(c, [{ transform: `translateY(${rise}px)` }, { transform: "translateY(0px)" }], { duration: toRoom ? 360 : 560, delay: LAG + st, easing: roomy ? DEC : "cubic-bezier(0.2, 0.9, 0.3, 1)" });
+        leaves(c).forEach((l) => { A0(l, [{ opacity: 0 }, { opacity: 1 }], { duration: roomy ? 240 : 320, delay: LAG + st, easing: "ease-out" }); });
+      });
+      end(roomy ? 560 : 860);
+      }
+    } else if (how === "push" || how === "pop") {
+      const dir = how === "pop" ? -1 : 1, V = Math.max(next.clientWidth, window.innerWidth), o = { duration: 480, easing: "cubic-bezier(0.3, 0, 0, 1)" };
+      const ph = this._host.classList.contains("ph"), AX = ph ? A0 : A, skip = ph ? ":not(*)" : ".top";
+      const pt = prev.querySelector(".top");
+      if (pt && !ph) pt.style.visibility = "hidden";
+      next.scrollTop = 0;
+      const sw = this._sw && this._sw.on && how === "pop" ? this._sw : null;
+      if (sw) {
+        sw.prev = prev; sw.next = next; sw.V = V; sw.a = kids(prev, skip); sw.b = kids(next, skip);
+        this._swipeSet(sw.p || 0);
+      } else {
+        kids(prev, skip).forEach((c) => AX(c, [{ transform: "translateX(0px)" }, { transform: `translateX(${-dir * V}px)` }], o));
+        kids(next, skip).forEach((c) => AX(c, [{ transform: `translateX(${dir * V}px)` }, { transform: "translateX(0px)" }], o));
+        end(520);
+      }
     } else if (how === "rise") {
       prev.style.opacity = "0";
       const head = kids(next, ".top, h3, .grid, .scg, .nps, .scs, .encard, .empty").filter((c) => c.matches(".chips"));
@@ -2688,10 +3075,26 @@ class HemmaNativePanel extends HTMLElement {
       end(660, () => { bl.el.remove(); staged.forEach((c) => { c.style.transformOrigin = ""; }); lift.forEach(([c, p, z]) => { c.style.position = p; c.style.zIndex = z; }); });
     }
     if (back && this._backNew) {
-      if (this._host.classList.contains("ph")) A(back, [{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: "ease" });
+      if (this._host.classList.contains("ph")) this._glassFx(back, true, 280, 110).forEach((x) => { x.pause(); held.push(x); });
       else { A(back, [{ opacity: 0 }, { opacity: 1 }], { duration: 280, easing: "ease" }); A(back, [{ transform: "scale(0.8)" }, { transform: "none" }], { duration: 400, easing: "cubic-bezier(.34, 1.56, .64, 1)" }); }
     }
-    requestAnimationFrame(() => requestAnimationFrame(() => held.forEach((a) => { if (a.playState === "paused") a.play(); })));
+    if (!waits.length) waits.push([700, () => held.forEach((x) => { try { x.cancel(); } catch (e) {} })]);
+    this._xing = true;
+    const fin = () => { this._host.classList.remove("xing"); this._xing = false; if (this._renderLater) { this._renderLater = false; requestAnimationFrame(() => { if (!this._xing) { const m = this._root.querySelector(".main:not(.prev):not(.under)"), y = m ? m.scrollTop : 0; this._render(); const m2 = this._root.querySelector(".main:not(.prev):not(.under)"); if (m2) m2.scrollTop = y; } }); } const q = this._xingQ || []; this._xingQ = []; q.forEach((f) => requestAnimationFrame(f)); };
+    if (this._sw && this._sw.prev === prev && !this._sw.fin) {
+      this._sw.fin = fin;
+      held.forEach((a) => { try { a.play(); } catch (e) {} });
+      this._sw.held = held;
+      return;
+    }
+    clearTimeout(this._xingT); this._xingT = setTimeout(() => { if (this._xing) fin(); }, 1600);
+    waits.push([Math.max(...waits.map((w) => w[0])) + 20, fin]);
+    requestAnimationFrame(() => requestAnimationFrame((t0) => {
+      const now = document.timeline.currentTime;
+      held.forEach((a) => { try { if (a.playState !== "idle") { a.play(); a.startTime = now; } } catch (e) {} });
+      waits.forEach((w) => setTimeout(w[1], w[0]));
+      waits.length = 0;
+    }));
   }
 
   async _chipCfg() {
@@ -2919,7 +3322,12 @@ class HemmaNativePanel extends HTMLElement {
     if (snap) this._edFlip(snap, null, this._edit ? 600 : 480, SPR);
     const okNow = this._okInstant;
     this._okInstant = false;
-    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) this._root.querySelectorAll(okNow ? ".hdr .pill" : ".hdr .ok, .hdr .pill").forEach((n) => n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: this._edit ? 120 : 200, easing: "ease-out", fill: "backwards" }));
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) this._root.querySelectorAll(okNow ? ".hdr .pill" : ".hdr .ok, .hdr .pill").forEach((n) => {
+      const kf = [{ opacity: 0 }, { opacity: 1 }], o = { duration: 300, delay: this._edit ? 120 : 200, easing: "ease-out", fill: "backwards" };
+      if (!this._host.classList.contains("glass")) { n.animate(kf, o); return; }
+      n.animate([{ transform: "scale(0.9)" }, { transform: "scale(1)" }], Object.assign({}, o, { easing: "cubic-bezier(0.32, 0.72, 0, 1)" }));
+      [...n.children].forEach((c) => { if (c.tagName !== "U") c.animate(kf, o); });
+    });
   }
 
   _renderKeep() {
@@ -2946,7 +3354,7 @@ class HemmaNativePanel extends HTMLElement {
     ed.querySelector(".edhi").onclick = () => this._edHist();
     ed.querySelector(".edr").onclick = () => this._edUndo(true);
     this._edSearchWire(ed);
-    if (!this._host.classList.contains("pe")) this._edSheet(ed);
+    this._edSheet(ed);
     const cur = this._page === "home" ? T("nav.home", "Home") : this._page === "room" ? (this._layout.rooms[this._room] || {}).name || "" : "";
     if (cur) { ed.querySelector(".edroom span").textContent = cur; ed.querySelector(".edroom i").style.setProperty("--i", this._roomIconFor(cur)); }
     ed.querySelector(".edq").disabled = true;
@@ -3052,7 +3460,7 @@ class HemmaNativePanel extends HTMLElement {
   }
 
   _tileIconFor(id) {
-    const D = { light: "light", switch: "power_on", fan: "fan", climate: "thermostat", cover: "curtain-open", lock: "lock-fill", media_player: "media", humidifier: "humidifier", vacuum: "vacuum", camera: "doorbell", plant: "plant", sensor: "status", binary_sensor: "status", water_heater: "hot_water", alarm_control_panel: "lock-fill", script: "play", button: "play", scene: "scenes" };
+    const D = { light: "light", switch: "power_on", fan: "fan", climate: "thermostat", cover: "curtain-open", lock: "lock-fill", media_player: "media", humidifier: "humidifier", vacuum: "vacuum", camera: "doorbell", plant: "plant", timer: "timer", sensor: "status", binary_sensor: "status", water_heater: "hot_water", alarm_control_panel: "lock-fill", script: "play", button: "play", scene: "scenes" };
     return this._icon(D[domainOf(id)] || "default");
   }
 
@@ -3517,6 +3925,40 @@ class HemmaNativePanel extends HTMLElement {
       this._host.style.setProperty("--edh", to + "px");
     };
     [g, h].forEach((el) => { el.addEventListener("pointerdown", down); el.addEventListener("pointermove", move); el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up); });
+    [g, h].forEach((el) => { if (el) el.style.touchAction = "none"; });
+    let ty0 = null, tx0 = 0, tt0 = 0, pull = false, last = 0;
+    const sheet = () => ed.classList.contains("full") && !ed.classList.contains("adv");
+    ed.addEventListener("touchstart", (e) => {
+      ty0 = null; pull = false;
+      if (!sheet() || e.touches.length !== 1 || e.composedPath().some((n) => n === g || n === h)) return;
+      const t = e.touches[0]; ty0 = t.clientY; tx0 = t.clientX; tt0 = e.timeStamp;
+    }, { capture: true, passive: true });
+    ed.addEventListener("touchmove", (e) => {
+      if (ty0 == null) return;
+      const t = e.touches[0], dy = t.clientY - ty0, dx = t.clientX - tx0;
+      if (!pull) {
+        if (dy < -8 || Math.abs(dx) > 8 && Math.abs(dx) > dy) { ty0 = null; return; }
+        if (dy < 8) return;
+        for (const n of e.composedPath()) {
+          if (!(n instanceof Element) || n === ed) break;
+          const cs = getComputedStyle(n);
+          if (/(auto|scroll)/.test(cs.overflowY) && n.scrollHeight > n.clientHeight + 1 && n.scrollTop > 0) { ty0 = null; return; }
+        }
+        pull = true; ty0 = t.clientY; tt0 = e.timeStamp; ed.classList.add("drag");
+      }
+      if (e.cancelable) e.preventDefault();
+      last = Math.max(0, t.clientY - ty0);
+      ed.style.transform = `translateY(${last}px)`;
+    }, { capture: true, passive: false });
+    const end = (e, ok) => {
+      if (!pull) { ty0 = null; return; }
+      pull = false; ty0 = null; ed.classList.remove("drag");
+      const v = last / Math.max(1, e.timeStamp - tt0);
+      ed.style.transform = "";
+      if (ok && (last > 120 || (last > 30 && v > 0.6))) { const x = ed.querySelector(".edx"); if (x) x.click(); }
+    };
+    ed.addEventListener("touchend", (e) => end(e, true), { capture: true, passive: true });
+    ed.addEventListener("touchcancel", (e) => end(e, false), { capture: true, passive: true });
   }
 
   _edFav() {
@@ -4192,7 +4634,7 @@ class HemmaNativePanel extends HTMLElement {
 
   _navPress(hdr) {
     const nav = hdr.querySelector(".nav");
-    if (nav) requestAnimationFrame(() => { nav.style.touchAction = nav.scrollWidth > nav.clientWidth + 1 ? "" : "pan-y"; });
+    if (nav) this._afterXing(() => { nav.style.touchAction = nav.scrollWidth > nav.clientWidth + 1 ? "" : "pan-y"; });
     hdr.querySelectorAll(".nav button[data-home], .nav button[data-room]").forEach((b) => {
       b.onpointerdown = (e) => {
         if (e.button || this._edit) return;
@@ -4776,7 +5218,7 @@ class HemmaNativePanel extends HTMLElement {
       f.className = "tglow";
       if (btn) f.style.cssText = `position:absolute;top:0;right:0;width:${r.width}px;height:${r.height}px;border-radius:999px;pointer-events:none;z-index:0`;
       const bx = btn ? ((btn.getBoundingClientRect().left + btn.getBoundingClientRect().width / 2 - r.left) / r.width * 100) : x;
-      f.style.background = btn ? `radial-gradient(circle 72px at ${bx.toFixed(1)}% 50%, rgba(255,255,255,0.25) 0%, rgba(255,255,255,0.13) 40%, rgba(255,255,255,0.05) 75%, rgba(255,255,255,0) 100%)` : `radial-gradient(circle at ${x.toFixed(1)}% ${y.toFixed(1)}%, rgba(255,255,255,0.34) 0%, rgba(255,255,255,0.15) 55%, rgba(255,255,255,0) 100%)`;
+      f.style.background = btn ? `radial-gradient(circle 72px at ${bx.toFixed(1)}% 50%, rgba(255,255,255,0.25) 0%, rgba(255,255,255,0.13) 40%, rgba(255,255,255,0.05) 75%, rgba(255,255,255,0) 100%)` : `radial-gradient(circle ${Math.round(Math.min(r.width, r.height) * 0.95)}px at ${(e.clientX - r.left + 10).toFixed(1)}px ${(e.clientY - r.top + 14).toFixed(1)}px, rgba(255,255,255,0.3) 0%, rgba(255,255,255,0.14) 40%, rgba(255,255,255,0.05) 70%, rgba(255,255,255,0) 100%)`;
       el.prepend(f);
       const a = f.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 140, easing: "ease-out", fill: "forwards" });
       setTimeout(() => { if (f.dataset.gone) return; a.cancel(); f.style.opacity = "1"; const b = f.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420, easing: "cubic-bezier(0.4, 0, 0.6, 1)", fill: "forwards" }); b.finished.then(() => f.remove(), () => f.remove()); }, 140);
@@ -4932,7 +5374,7 @@ class HemmaNativePanel extends HTMLElement {
     if (own) { const cv = this._cards && this._cards[+b.dataset.c], hid = b.classList.contains("hid") || !!(cv && cv.V && (cv.V.enabled === false || cv.V.enabled === "false")), ic = hid ? 'url(&quot;data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 26.6806 16.7499\'%3E%3Cpath d=\'M13.3414 16.7499C21.2313 16.7499 26.6806 10.3684 26.6806 8.38119C26.6806 6.38362 21.2208 0.0124609 13.3414 0.0124609C5.56331 0.0124609-2.22045e-16 6.38362-2.22045e-16 8.38119C-2.22045e-16 10.3684 5.55276 16.7499 13.3414 16.7499ZM13.3414 15.2037C6.91563 15.2037 1.70776 9.75862 1.70776 8.38119C1.70776 7.21901 6.91563 1.55441 13.3414 1.55441C19.7546 1.55441 24.9625 7.21901 24.9625 8.38119C24.9625 9.75862 19.7546 15.2037 13.3414 15.2037ZM13.3414 13.8391C16.3672 13.8391 18.8221 11.3843 18.8221 8.35838C18.8221 5.33248 16.3672 2.87768 13.3414 2.87768C10.3155 2.87768 7.86065 5.33248 7.86065 8.35838C7.86065 11.3843 10.3155 13.8391 13.3414 13.8391ZM13.3414 10.1853C12.3407 10.1853 11.5248 9.36942 11.5248 8.36873C11.5248 7.36803 12.3407 6.55214 13.3414 6.55214C14.3503 6.55214 15.1558 7.36803 15.1558 8.36873C15.1558 9.36942 14.3503 10.1853 13.3414 10.1853Z\'/%3E%3C/svg%3E&quot;)' : 'url(&quot;data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 26.6806 20.9494\'%3E%3Cpath d=\'M6.09338 5.96229C3.41845 7.66979 1.70776 9.81483 1.70776 10.4809C1.70776 11.8583 6.91563 17.3035 13.3414 17.3035C14.5835 17.3035 15.7805 17.0992 16.901 16.7562L18.1676 18.0212C16.7053 18.5388 15.0828 18.8496 13.3414 18.8496C5.55276 18.8496-2.22045e-16 12.4681-2.22045e-16 10.4809C-2.22045e-16 9.33347 1.83567 6.74292 4.87883 4.74927ZM26.6806 10.4809C26.6806 11.5911 24.98 14.0726 22.1007 16.0458L20.9072 14.8531C23.3917 13.2207 24.9625 11.2374 24.9625 10.4809C24.9625 9.31874 19.7546 3.65414 13.3414 3.65414C12.237 3.65414 11.1686 3.82145 10.1606 4.11332L8.87737 2.83094C10.2487 2.37934 11.7486 2.11219 13.3414 2.11219C21.2208 2.11219 26.6806 8.48335 26.6806 10.4809ZM15.5936 15.4505C14.9082 15.7657 14.1449 15.9388 13.3414 15.9388C10.3155 15.9388 7.86065 13.484 7.86065 10.4581C7.86065 9.65697 8.03272 8.89587 8.34601 8.21206ZM18.8221 10.4581C18.8221 11.1452 18.6955 11.8029 18.4588 12.4063L11.3898 5.34182C11.9942 5.10443 12.653 4.9774 13.3414 4.9774C16.3672 4.9774 18.8221 7.43221 18.8221 10.4581Z\'/%3E%3Cpath d=\'M20.9758 18.9358C21.27 19.2321 21.7322 19.2528 22.0368 18.9358C22.3559 18.6084 22.3331 18.169 22.0368 17.8748L5.71516 1.56139C5.42303 1.26926 4.94017 1.26504 4.64382 1.56139C4.35782 1.8474 4.35782 2.3385 4.64382 2.6245Z\'/%3E%3C/svg%3E&quot;)', nm = () => (b.querySelector(".tx b") || {}).textContent || ""; items.push({ label: hid ? T("native.add_home_view", "Add to Home View") : T("native.remove_home_view", "Remove from Home View"), icon: `<i style="display:block;width:20px;height:20px;background:currentColor;-webkit-mask:${ic} center/contain no-repeat;mask:${ic} center/contain no-repeat"></i>`, run: () => later(() => { if (this._edit && b.isConnected) { const m2 = this._edTileFor(b), n = nm(); if (m2) this._edHideTile(b, m2.tile, n).then((ok) => { if (ok) this._toast(hid ? T("native.added_home_x", "Added {name} to Home View", { name: n }) : T("native.removed_home_x", "Removed {name} from Home View", { name: n }), T("native.undo", "Undo"), () => this._edUndo(false, true)); }); } else this._quickTile(b, async (s2, el) => { const m2 = this._edTileFor(el); if (m2) return await this._edHideTile(el, m2.tile, (el.querySelector(".tx b") || {}).textContent || ""); }); }) }); }
     if (own) items.push({ label: T("native.remove", "Remove"), icon: `<ha-icon icon="mdi:minus-circle-outline" style="--mdc-icon-size:20px;display:flex"></ha-icon>`, run: () => later(() => { if (this._edit && b.isConnected) this._edRemove(b); else this._quickRemove(b); }) });
     if (opt.items) items.splice(0, items.length, ...opt.items);
-    if (!this._edit && !opt.items) items.push({ label: T("native.edit_dashboard", "Edit View"), icon: GRID4, sep: true, run: () => this._setEdit(true) });
+    if (!this._edit && !opt.items) { items.unshift({ label: this._editLabel(), icon: GRID4, run: () => this._setEdit(true) }); if (items[1]) items[1].sep = true; }
     items.left = r.left + r.width / 2 < innerWidth / 2;
     items.cls = "mm hold";
     items.onClose = () => {
@@ -5061,9 +5503,10 @@ class HemmaNativePanel extends HTMLElement {
       cover_group: T("covers.title", "Covers"),
       media: T("media.title", "Media"),
       air_purifier: T("sensors.purifier", "Purifier"),
+      timer: T("native.kind_timer", "Timer"),
     };
-    const PICK = { light: "light", thermostat: "climate", media: "media_player", fan: "fan", air_purifier: "fan", humidifier: "humidifier", cover: "cover", lock: "lock", vacuum: "vacuum", plant: "plant" };
-    const special = ["light", "thermostat", "media", "fan", "air_purifier", "humidifier", "cover", "lock", "vacuum", "plant", "cameras", "energy_tile", "battery", "network", "server", "updates", "plex", "game", "lock_group", "cover_group"].map((id) => types.find((t) => t.id === id)).filter(Boolean)
+    const PICK = { light: "light", thermostat: "climate", media: "media_player", fan: "fan", air_purifier: "fan", humidifier: "humidifier", cover: "cover", lock: "lock", vacuum: "vacuum", plant: "plant", timer: "timer" };
+    const special = ["light", "thermostat", "media", "fan", "air_purifier", "humidifier", "cover", "lock", "vacuum", "plant", "timer", "cameras", "energy_tile", "battery", "network", "server", "updates", "plex", "game", "lock_group", "cover_group"].map((id) => types.find((t) => t.id === id)).filter(Boolean)
       .filter((t) => !PICK[t.id] || all.some((e) => domainOf(e.id) === PICK[t.id]))
       .map((t) => Object.assign({}, t, { short: SHORT[t.id] || t.label }));
     if (s._embedCustomCard) special.push({ id: "custom", label: "Custom card", icon: "default", short: T("native.tile_custom", "Custom card") });
@@ -5082,10 +5525,11 @@ class HemmaNativePanel extends HTMLElement {
       ["water_heater", T("native.cat_water_heater", "Water Heaters"), "hot_water"],
       ["camera", T("cameras.title", "Cameras"), "doorbell"],
       ["alarm_control_panel", T("native.cat_alarm_control_panel", "Alarms"), "lock-fill"],
+      ["timer", T("native.cat_timer", "Timers"), "timer"],
     ].map(([d, l, i]) => ({ d, l, i, n: all.filter((e) => domainOf(e.id) === d).length })).filter((c) => c.n);
     const icon = (n) => (window.hemmaIconUrl ? `url('${window.hemmaIconUrl(n)}')` : "none");
-    const dIcon = { light: "light", switch: "power_on", fan: "fan", climate: "thermostat", cover: "curtain-open", lock: "lock-fill", media_player: "media", humidifier: "humidifier", vacuum: "vacuum", camera: "doorbell", plant: "plant", sensor: "status", binary_sensor: "status", water_heater: "hot_water", alarm_control_panel: "lock-fill", script: "play", button: "play", scene: "scenes" };
-    const KIND = { light: "Light", switch: "Switch", fan: "Fan", climate: "Thermostat", cover: "Cover", lock: "Lock", media_player: "Media", humidifier: "Humidifier", vacuum: "Vacuum", camera: "Camera", plant: "Plant", water_heater: "Water heater", alarm_control_panel: "Alarm", sensor: "Sensor", binary_sensor: "Sensor", script: "Script", button: "Button", scene: "Scene" };
+    const dIcon = { light: "light", switch: "power_on", fan: "fan", climate: "thermostat", cover: "curtain-open", lock: "lock-fill", media_player: "media", humidifier: "humidifier", vacuum: "vacuum", camera: "doorbell", plant: "plant", timer: "timer", sensor: "status", binary_sensor: "status", water_heater: "hot_water", alarm_control_panel: "lock-fill", script: "play", button: "play", scene: "scenes" };
+    const KIND = { light: "Light", switch: "Switch", fan: "Fan", climate: "Thermostat", cover: "Cover", lock: "Lock", media_player: "Media", humidifier: "Humidifier", vacuum: "Vacuum", camera: "Camera", plant: "Plant", timer: "Timer", water_heater: "Water heater", alarm_control_panel: "Alarm", sensor: "Sensor", binary_sensor: "Sensor", script: "Script", button: "Button", scene: "Scene" };
     const kind = (id) => T("native.kind_" + domainOf(id), KIND[domainOf(id)] || domainOf(id));
     const stateOf = (id) => { let t = S[id].state; try { if (H.formatEntityState) t = H.formatEntityState(S[id]); } catch (e) {} return String(t).charAt(0).toUpperCase() + String(t).slice(1); };
     const row = (e, noArea) => `<button type="button" class="ent" data-id="${esc(e.id)}"><span class="ei" style="--i:${icon(dIcon[domainOf(e.id)] || "default")}"></span><span class="tx"><b>${esc(e.name)}</b><span>${esc([noArea ? "" : areaName(e.area), stateOf(e.id)].filter(Boolean).join(" · "))}</span></span><span class="ad-pl"></span></button>`;
@@ -5835,7 +6279,7 @@ class HemmaNativePanel extends HTMLElement {
     if (!u) return "";
     const S = this._hass.states, m = /\/api\/(image_proxy|media_player_proxy)\/([a-z_]+\.[^?/]+)/.exec(u);
     if (m) { const a = (S[m[2]] || {}).attributes || {}, cur = m[1] === "image_proxy" ? a.entity_picture : a.entity_picture_local; if (cur && cur.indexOf("/api/" + m[1] + "/") >= 0) u = cur; }
-    if (!/^\//.test(u) && u.indexOf(location.origin + "/") !== 0) return u;
+    if (!/^\//.test(u) && u.indexOf(location.origin + "/") !== 0) { const loc = ((S[r.entity] || {}).attributes || {}).entity_picture_local; if (loc && loc.charAt(0) === "/") u = loc; else return u; }
     const k = this._npArtKey(r), M = (this._npBlob = this._npBlob || new Map());
     if (M.has(k)) return M.get(k) || u;
     M.set(k, "");
@@ -5859,7 +6303,7 @@ class HemmaNativePanel extends HTMLElement {
     const more = cap > 0 && list.length > cap, extra = list.length - cap;
     if (cap) list = list.slice(0, cap);
     const title = esc(T("now_playing.title", "Now Playing"));
-    const head = more && tag ? `<h3 class="nph lk" data-npcat>${title}<span class="npm"><b>+${extra}</b></span></h3>` : more ? `<h3 class="nph lk" data-npcat>${title}<i style="--i:${CHEV}"></i></h3>` : `<h3 class="nph">${title}</h3>`;
+    const head = more && tag ? `<h3 class="nph lk" data-npcat>${title}<span class="npm">${NAVU}<b>+${extra}</b></span></h3>` : more ? `<h3 class="nph lk" data-npcat>${title}<i style="--i:${CHEV}"></i></h3>` : `<h3 class="nph">${title}</h3>`;
     const card = (r) => {
       const sub = (r.kind === "player" ? [r.subtitle] : [r.source, r.subtitle]).map((x) => String(x || "").trim()).filter(Boolean).join(" · ");
       const c = r.controls || {}, ctl = (!r.kind || r.kind === "player") && (c.toggle || c.next || c.prev);
@@ -6326,7 +6770,7 @@ class HemmaNativePanel extends HTMLElement {
       r.text = !cams.length ? T("cameras.none", "No Cameras") : dead === cams.length ? (cams.length === 1 ? T("cameras.offline", "Offline") : T("cameras.all_offline", "All Offline")) : dead ? T("cameras.n_offline", "{n} Offline", { n: dead }) : T("cameras.no_alerts", "No Alerts");
       r.on = false; r.icon = "doorbell"; r.color = "#00c3d0";
     } else if (k === "entity_actions") {
-      r.text = fmt(st); r.icon = { light: "light", switch: "plug", input_boolean: "plug", fan: "fan", climate: "thermostat", humidifier: "humidifier", media_player: "speaker", lock: "lock-fill", cover: "curtain-open", vacuum: "vacuum" }[domainOf(c.entity)] || "";
+      r.text = (domainOf(c.entity) === "timer" && st && window.hemmaTimerText && window.hemmaTimerText(st)) || fmt(st); r.icon = { light: "light", switch: "plug", input_boolean: "plug", fan: "fan", climate: "thermostat", humidifier: "humidifier", media_player: "speaker", lock: "lock-fill", cover: "curtain-open", vacuum: "vacuum", timer: "timer" }[domainOf(c.entity)] || "";
       r.color = ON_COLOR[domainOf(c.entity)] || "#00C3D0";
     } else if (k === "plant") {
       const sens = (V.sensors || []).filter(Boolean), a = (st && st.attributes) || {};
@@ -6390,16 +6834,16 @@ class HemmaNativePanel extends HTMLElement {
   }
 
   _subHdr(main, col, hdr) {
-    const top = main.querySelector(":scope > .top"), h1 = top && top.querySelector("h1"), ch = main.querySelector(":scope > .chips"), mini = hdr.querySelector(".mini"), back = hdr.querySelector(".back");
-    if (!h1 || !mini || !back) return null;
+    const top = main.querySelector(":scope > .top"), h1 = top && top.querySelector("h1"), ch = main.querySelector(":scope > .chips"), mini = hdr.querySelector(".mini");
+    if (!h1 || !mini) return null;
     const sv = document.createElement("div");
     sv.className = "sveil";
-    sv.innerHTML = "<i></i>";
+    sv.innerHTML = '<b class="bdl vwp"></b><i></i>' + VBL;
     main.insertBefore(sv, main.firstChild);
     mini.classList.add("ctr");
     let st = null, on = false;
     const measure = () => {
-      const br = back.getBoundingClientRect(), mr = main.getBoundingClientRect();
+      const br = mini.getBoundingClientRect(), mr = main.getBoundingClientRect();
       if (!br.height) return null;
       const bar = br.top - mr.top - 4, lock = bar + 50, y = main.scrollTop;
       const tb = h1.getBoundingClientRect().bottom - mr.top + y;
@@ -6430,6 +6874,7 @@ class HemmaNativePanel extends HTMLElement {
     if (k === "lock" && domainOf(t) === "lock") { H.callService("lock", ["unlocked", "unlocking", "open", "opening"].includes(s) ? "lock" : "unlock", { entity_id: t }); return true; }
     if (k === "cover" && domainOf(t) === "cover") { H.callService("cover", ["open", "opening"].includes(s) ? "close_cover" : "open_cover", { entity_id: t }); return true; }
     if (["lock", "cover"].includes(k)) return false;
+    if (domainOf(t) === "timer") { if (s !== "active") return false; H.callService("timer", "pause", { entity_id: t }); return true; }
     if (V.toggle_service) { const [dm, sv] = String(V.toggle_service).split("."); H.callService(dm, sv, V.toggle_service_data || { entity_id: t }); return true; }
     const td = domainOf(t);
     if (td === "climate") { H.callService("climate", s === "off" ? "turn_on" : "turn_off", { entity_id: t }); return true; }
@@ -6456,6 +6901,7 @@ class HemmaNativePanel extends HTMLElement {
       entity_actions: Object.assign({ type: "custom:hemma-actions-panel", name: nm }, V),
     };
     if (k === "cameras") { const cams = V.cameras || [e]; this._openPanel(cams[0], { type: customElements.get("hemma-cam-popup-panel") ? "custom:hemma-cam-popup-panel" : "custom:hemma-camera-panel", cameras: cams }); return; }
+    if (k === "entity_actions" && domainOf(e) === "timer") { this._openPanel(e, { type: "custom:hemma-timer-panel", name: nm }); return; }
     this._openPanel(e, map[k] || (nm ? { name: nm } : undefined));
   }
 
@@ -6619,6 +7065,7 @@ class HemmaNativePanel extends HTMLElement {
   _glassBg(page, room) {
     const V = this._dashV || {}, glass = this._isGlass();
     this._host.classList.toggle("glass", glass);
+    this._glFlag();
     if (glass) this._host.classList.remove("mini", "grain", "mph");
     if (!glass) this._topSync("");
     if (!glass) {
@@ -6657,7 +7104,7 @@ class HemmaNativePanel extends HTMLElement {
     const phn = this._host.classList.contains("ph"), bp = V.hemma_hv_backdrop_phone, bk = phn && bp ? (bp === "photo" ? "" : bp) : V.hemma_hv_backdrop;
     const gb = bk === "gradient" || bk === "color" ? bk : "";
     if (this._host.classList.contains("gbd") !== !!gb) { this._host.classList.toggle("gbd", !!gb); this._accSync(); }
-    if (!gb) { this._host.classList.remove("gba"); document.documentElement.classList.remove("hemma-gpal"); document.documentElement.style.removeProperty("--hemma-gbi"); delete document.documentElement.dataset.hemmaPal; delete document.documentElement.dataset.hemmaPm; clearTimeout(this._palT); }
+    if (!gb) { this._host.classList.remove("gba", "gflat", "gdyn"); document.documentElement.classList.remove("hemma-gpal"); document.documentElement.style.removeProperty("--hemma-gbi"); delete document.documentElement.dataset.hemmaPal; delete document.documentElement.dataset.hemmaPm; clearTimeout(this._palT); }
     if (gb) {
       const HV = window._hemmaHV, album = V.hemma_hv_color === "album", key = album ? (V.hemma_hv_rest || "gray") : (V.hemma_hv_color || "gray");
       const raw = HV && HV.color ? String(HV.color(key, dark) || "") : "";
@@ -6667,9 +7114,11 @@ class HemmaNativePanel extends HTMLElement {
       clearTimeout(this._palT);
       if (PL && V.hemma_hv_palette === "dynamic") this._palT = setTimeout(() => { if (this.isConnected && this._gbArgs) this._glassBg(...this._gbArgs); }, 60000);
       document.documentElement.classList.toggle("hemma-gpal", !!PL);
+      this._host.classList.toggle("gdyn", !!PL && V.hemma_hv_palette === "dynamic");
+      this._host.classList.toggle("gflat", gb === "color" && key === "sky");
       if (PL) solid = PL.b;
       this._host.classList.toggle("gba", album);
-      if (album) { this._gbdArtOn(); const v = this._gbdCover && HV && HV.albumBg ? HV.albumBg(this._gbdCover, key, dark) : null; if (v) { solid = `rgb(${v.join(",")})`; if (PL) PL = window._hemmaPal.derive(v, pm); } } else this._gbdArtOff();
+      if (album) { this._gbdArtOn(); const v = this._gbdCover && HV && HV.albumBg ? HV.albumBg(this._gbdCover, PL ? "gray" : key, dark) : null; if (v) { solid = `rgb(${v.join(",")})`; if (PL) PL = window._hemmaPal.derive(v, pm); } } else this._gbdArtOff();
       this._regColors();
       const gsig = solid + (PL ? "|" + PL.a + PL.c + PL.d : "");
       if (gsig !== this._gbcLast) {
@@ -6996,7 +7445,7 @@ class HemmaNativePanel extends HTMLElement {
   _accArt() {
     if (this._accTick) return;
     const step = () => {
-      const a = window.hemmaNowArt ? window.hemmaNowArt() : "";
+      const a = this._tileArt() || (window.hemmaNowArt ? window.hemmaNowArt() : "");
       if (a) this._accAt = Date.now();
       if (!a && this._accRGB && Date.now() - (this._accAt || 0) < 30000) return;
       if (a === this._accSrc) return;
@@ -7009,12 +7458,20 @@ class HemmaNativePanel extends HTMLElement {
     step();
   }
 
+  _tileArt() {
+    let r = null;
+    try { r = (this._npList() || []).find((x) => x && x.playing && x.art); } catch (e) {}
+    if (!r) return "";
+    const at = (this._hass.states[r.entity] || {}).attributes || {}, far = /^https?:/i.test(String(r.art)) && !String(r.art).startsWith(location.origin);
+    return (far && (at.entity_picture_local || at.entity_picture)) || r.art;
+  }
+
   _gbdArtOn() {
     if (this._gbdTick) return;
     const key = (u) => (window._hemmaArtKey ? window._hemmaArtKey(u) : String(u || ""));
     if (!this._gbdCover) { try { const last = JSON.parse(localStorage.getItem("hemma_hv_album") || "null"); if (last && last.a && Array.isArray(last.c)) { this._gbdCover = last.c; this._gbdSrc = last.a; } } catch (e) {} }
     const step = () => {
-      const a = window.hemmaNowArt ? window.hemmaNowArt() : "";
+      const a = this._tileArt() || (window.hemmaNowArt ? window.hemmaNowArt() : "");
       if (a) this._gbdAt = Date.now();
       if (!a && this._gbdCover && Date.now() - (this._gbdAt || 0) < 30000) return;
       if (key(a) === key(this._gbdSrc)) return;
@@ -7054,6 +7511,7 @@ class HemmaNativePanel extends HTMLElement {
       nav.querySelector('[data-k="home"]').onclick = () => { const m = this._root.querySelector(".main:not(.under)"); if (this._page === "home" && m && m.scrollTop > 0) m.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); else this._go("home"); };
       nav.querySelector('[data-k="rooms"]').onclick = (e) => this._tabMenu(e.currentTarget, "rooms");
       nav.querySelector('[data-k="devices"]').onclick = (e) => this._tabMenu(e.currentTarget, "devices");
+      nav.insertAdjacentHTML("afterbegin", NAVU);
       R.appendChild(nav);
     }
     const sel = page === "home" ? "home" : page === "room" ? "rooms" : page === "scenes" ? "" : "devices";
@@ -7062,6 +7520,7 @@ class HemmaNativePanel extends HTMLElement {
     const now = nav.querySelector("button.on");
     if (was && now && was !== now && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) this._tabLens(nav, was, now, fill);
     nav.style.background = "";
+    this._pillShape(nav);
   }
 
   _fontSet(f) {
@@ -7249,6 +7708,17 @@ class HemmaNativePanel extends HTMLElement {
     items.center = true;
     items.up = true;
     this._macMenu(btn, items);
+    const h = this._host.classList, ic = h.contains("glass") && !h.contains("night") && this._root.querySelector(".mnu.mnavm button.cur .mi i");
+    const px = ic && document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+    if (px) { px.canvas.width = px.canvas.height = 1; px.fillStyle = getComputedStyle(ic).backgroundColor; px.fillRect(0, 0, 1, 1); }
+    const rgb = px && [...px.getImageData(0, 0, 1, 1).data.slice(0, 3)];
+    if (rgb) {
+      const lum = (c) => c.map((v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
+      const menu = lum([244, 242, 238]);
+      let k = 1;
+      while (k > 0.3 && (menu + 0.05) / (lum(rgb.map((v) => v * k)) + 0.05) < 3) k -= 0.05;
+      if (k < 1) ic.style.setProperty("background", `rgb(${rgb.map((v) => Math.round(v * k)).join(",")})`, "important");
+    }
   }
 
   _chipMenu(chip, H) {
@@ -7322,6 +7792,7 @@ class HemmaNativePanel extends HTMLElement {
   }
 
   _render(how) {
+    if (!how && this._xing) { this._renderLater = true; return; }
     if (!this._unboot && this._host.classList.contains("nboot")) { this._unboot = true; this._npReady(1200).then(() => requestAnimationFrame(() => { this._host.classList.remove("nboot"); this._root.querySelectorAll(".snapv").forEach((v) => v.remove()); })); }
 
     this._host.classList.toggle("mini", document.documentElement.classList.contains("hemma-hv") && !this._isGlass());
@@ -7364,7 +7835,7 @@ class HemmaNativePanel extends HTMLElement {
       main.innerHTML = this._focusBody(page, room, title);
     } else if (page === "room") {
       title = room.name;
-      main.innerHTML = `<div class="top"><h1>${esc(title)}</h1>${tab ? this._wxHtml() : ""}</div><div class="bds">${this._badges(room)}</div>${this._roomBody(room) || (this._edit ? this._grid("room|" + room.name + "|", [], true) : `<div class="empty">${esc(T("native.room_no_tiles", "No tiles in this room."))}</div>`)}`;
+      main.innerHTML = `<div class="top"><h1>${esc(title)}</h1>${tab ? this._wxHtml() : ""}</div><div class="bds">${this._badges(room)}${this._vacBadge(room)}</div>${this._roomBody(room) || (this._edit ? this._grid("room|" + room.name + "|", [], true) : `<div class="empty">${esc(T("native.room_no_tiles", "No tiles in this room."))}</div>`)}`;
     } else if (page === "home") {
       title = (this._dashV || {}).hero_title === "home" ? T("nav.home", "Home") : window.hemmaGreeting ? window.hemmaGreeting(this._hass, this._hass.states, {}).replace(/&amp;/g, "&").replace(/&lt;/g, "<") : T("nav.home", "Home");
       if (ph) title = T("nav.home", "Home");
@@ -7381,13 +7852,20 @@ class HemmaNativePanel extends HTMLElement {
       else main.innerHTML = `<div class="top"><h1>${esc(title)}</h1>${tab ? this._wxHtml() : ""}</div>${this._chips(page)}${gauges ? `<div class="bds cbds">${gauges}</div>` : ""}${this._catBody(page) || `<div class="empty">${esc(T("native.nothing", "Nothing here yet."))}</div>`}`;
     }
     const hdr = R.querySelector(".hdr");
-    hdr.querySelectorAll(".back, .pill, .wx, .ok, .edplus, .fclk").forEach((n) => n.remove());
-    hdr.insertAdjacentHTML("beforeend", (fd ? `<div class="fclk">${this._clkHtml()}</div>` : "") + (page === "home" || F || FC ? "" : `<button type="button" class="back" aria-label="${esc(T("nav.home", "Home"))}"><svg viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.4 1.6 1.8 10l8.6 8.4"/></svg></button>`)
-      + (!ph && (fd || (tab && focus) || (!tab && !F)) ? this._wxHtml() : "") + (this._edit ? `<button type="button" class="ok" aria-label="${esc(T("native.done", "Done"))}" title="${esc(T("native.done", "Done"))}"><i class="sfc" aria-hidden="true"></i><b class="okn"></b></button>` : "") + "" + `<div class="pill">${!tab && !ph && (this._dashV || {}).show_assist !== false && ((this._hass.config || {}).components || []).includes("conversation") ? `<button type="button" class="as" aria-label="${esc(T("menu.assist", "Assist"))}"><i style="--i:${this._icon("assist-fill")}"></i></button>` : ""}<button type="button" class="nb" aria-label="${esc(T("notify.title", "Notifications"))}"><i style="--i:${this._icon("bell")}"></i><b class="bc"></b></button><s></s><button type="button" class="more" aria-label="${esc(T("ui.more", "More"))}"><i style="--i:${dots}"></i></button></div>`);
+    const pl0 = hdr.querySelector(".pill");
+    this._pillFrom = pl0 ? +pl0.classList.contains("gone") : -1;
+    const oldBack = ph && page !== "room" && hdr.querySelector(".back:not(.bghost)");
+    if (oldBack && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) { oldBack.classList.add("bghost"); oldBack.onclick = null; oldBack.style.pointerEvents = "none"; const an = this._glassFx(oldBack, false, 145); Promise.all(an.map((x) => x.finished)).then(() => oldBack.remove(), () => oldBack.remove()); }
+    hdr.querySelectorAll(".bghost").forEach((n) => { if (n !== oldBack && !n.getAnimations().length) n.remove(); });
+    hdr.querySelectorAll(".back:not(.bghost), .pill, .wx, .ok, .edplus, .fclk").forEach((n) => n.remove());
+    hdr.insertAdjacentHTML("beforeend", (fd ? `<div class="fclk">${this._clkHtml()}</div>` : "") + (page === "home" || F || FC || (ph && page !== "room") ? "" : `<button type="button" class="back" aria-label="${esc(T("nav.home", "Home"))}">${NAVU}<svg viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.4 1.6 1.8 10l8.6 8.4"/></svg></button>`)
+      + (!ph && (fd || (tab && focus) || (!tab && !F)) ? this._wxHtml() : "") + (this._edit ? `<button type="button" class="ok" aria-label="${esc(T("native.done", "Done"))}" title="${esc(T("native.done", "Done"))}"><i class="sfc" aria-hidden="true"></i><b class="okn"></b></button>` : "") + "" + `<div class="pill${ph && page !== "home" && page !== "room" && !this._edit ? " gone" : ""}">${NAVU}${!tab && !ph && (this._dashV || {}).show_assist !== false && ((this._hass.config || {}).components || []).includes("conversation") ? `<button type="button" class="as" aria-label="${esc(T("menu.assist", "Assist"))}"><i style="--i:${this._icon("assist-fill")}"></i></button>` : ""}<button type="button" class="nb" aria-label="${esc(T("notify.title", "Notifications"))}"><i style="--i:${this._icon("bell")}"></i><b class="bc"></b></button><s></s><button type="button" class="more" aria-label="${esc(T("ui.more", "More"))}"><i style="--i:${dots}"></i></button></div>`);
     this._clkFit(hdr.querySelector(".fclk"));
+    this._pillShape(hdr.querySelector(".pill"));
+    this._root.querySelectorAll("h3.nph .npm").forEach((n) => this._pillShape(n));
     const lensFrom = this._lensFrom || this._navRect(hdr);
     this._lensFrom = null;
-    const navEl = hdr.querySelector(".nav"), navSet = (h) => { [...navEl.childNodes].forEach((c) => { if (!(c.classList && c.classList.contains("nbub"))) c.remove(); }); navEl.insertAdjacentHTML("beforeend", h); };
+    const navEl = hdr.querySelector(".nav"), navSet = (h) => { [...navEl.childNodes].forEach((c) => { if (!(c.classList && c.classList.contains("nbub"))) c.remove(); }); navEl.insertAdjacentHTML("beforeend", NAVU + h); this._pillShape(navEl); };
     navSet(`<button type="button" class="tg" aria-label="${esc(T("nav.sidebar", "Sidebar"))}">${TAB_SVG}</button><button type="button" data-home class="${page !== "room" && !(focus && page === "scenes") ? "on" : ""}">${esc(T("nav.home", "Home"))}</button>`
       + rooms.map((r, i) => `<button type="button" data-room="${i}" class="${page === "room" && i === this._room ? "on" : ""}">${esc(r.name)}</button>`).join("")
       + (scOn ? `<button type="button" data-scenes class="scn${page === "scenes" ? " on" : ""}">${esc(T("nav.scenes", "Scenes"))}<i style="--i:${CHEV}"></i></button>` : ""));
@@ -7441,7 +7919,11 @@ class HemmaNativePanel extends HTMLElement {
       this._go(b.dataset.cat);
     }; });
     R.querySelector(".homeb").onclick = () => this._sideGo("home");
-    R.querySelectorAll(".back").forEach((b) => { b.onclick = () => this._go("home"); });
+    R.querySelectorAll(".back:not(.bghost)").forEach((b) => {
+      b.onclick = () => { if (this._host.classList.contains("ph")) { b.classList.add("prs"); setTimeout(() => this._go("home"), 70); } else this._go("home"); };
+      b.onpointerdown = () => b.classList.add("prs");
+      b.onpointerup = b.onpointercancel = b.onpointerleave = () => setTimeout(() => b.classList.remove("prs"), 80);
+    });
     R.querySelector(".more").onclick = (e) => this._moreMenu(e.currentTarget);
     if (!this._mdiWarm && window.hemmaMdi && window.hemmaMdi.load) { this._mdiWarm = true; ["clock-outline"].forEach((n) => window.hemmaMdi.load(n)); }
     if (this._edit) { const ok = R.querySelector(".hdr .ok"); if (ok) ok.onclick = () => this._edDone(); this._wireEdit(); this._edSyncSoon(how); }
@@ -7464,10 +7946,41 @@ class HemmaNativePanel extends HTMLElement {
       if (FC && sr) { if (!ff) sr.appendChild(Object.assign(document.createElement("style"), { className: "fenfit", textContent: FEN_BASE })); requestAnimationFrame(() => this._fenFit()); }
       else if (ff) ff.remove(); } catch (e) {} }
     else if (!this._enKeep && customElements.get("hemma-energy-card") && (this._rows || []).some((r) => r.cards.some((c) => this._rowCat(c) === "energy"))) setTimeout(() => { try { const en = this._enWarm(), box = this._enPark(); if (!en.isConnected) { en.hass = this._hass; box.appendChild(en); } } catch (e) {} }, 400);
-    requestAnimationFrame(() => this._capsules());
+    this._afterXing(() => this._capsules());
     this._painted = {};
     main.querySelectorAll(".t[data-e]").forEach((b) => { const id = b.dataset.e; if (id !== "__cameras") this._painted[id] = this._hass.states[id]; });
     if (prev) this._transition(how, prev, main);
+  }
+
+  _pillShape(pill) {
+    if (!pill || !pill.querySelector("u.hl")) return;
+    const draw = () => {
+      if (pill.classList.contains("grown") || pill.classList.contains("held")) return;
+      const w = pill.offsetWidth, h = pill.offsetHeight;
+      if (!w || !h || pill._shK === w + "x" + h) return;
+      pill._shK = w + "x" + h;
+      pill.classList.add("shp");
+      const br = parseFloat(getComputedStyle(pill).borderTopLeftRadius) || h / 2, circ = pill.classList.contains("back"), D = Math.min(w, h), R = circ ? D / 2 : Math.min(h / 2, br), A = circ ? R : Math.min(1.265 * R, w / 2), PE = circ ? 2 : 2.95, QE = circ ? 2 : 1.9, ox = circ ? (w - D) / 2 : 0, oy = circ ? (h - D) / 2 : 0, ww = circ ? D : w, hh = circ ? D : h, N = circ ? 120 : 40, q = [];
+      for (let i = 0; i <= N; i++) { const f = (i / N) * Math.PI / 2, u = Math.pow(Math.cos(f), 2 / PE), v = Math.pow(Math.sin(f), 2 / QE); q.push([A * (1 - u), R * (1 - v)]); }
+      const pts = [];
+      q.forEach(([x, y]) => pts.push([ox + x, oy + y]));
+      q.slice().reverse().forEach(([x, y]) => pts.push([ox + ww - x, oy + y]));
+      q.forEach(([x, y]) => pts.push([ox + ww - x, oy + hh - y]));
+      q.slice().reverse().forEach(([x, y]) => pts.push([ox + x, oy + hh - y]));
+      const n = pts.length, nrm = pts.map((p, i) => { const a = pts[(i + n - 1) % n], b = pts[(i + 1) % n], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; return [-dy / l, dx / l]; });
+      const sh = circ ? pts.map(() => 0) : pts.map((p) => { const yd = Math.min(p[1], h - p[1]); return 0.67 * Math.max(0, Math.min(1, (yd - 0.4) / 2.2)); });
+      const ring = (d, s) => "M" + pts.map((p, i) => { const e = d + (s ? sh[i] : 0); return (p[0] + nrm[i][0] * e).toFixed(2) + " " + (p[1] + nrm[i][1] * e).toFixed(2); }).join("L") + "Z";
+      const set = (k, d0, d1, s) => pill.style.setProperty(k, d1 == null ? `path("${ring(d0, s)}")` : `path(evenodd, "${ring(d0, s)} ${ring(d1, s)}")`);
+      set("--po", 0);
+      const B = [[0, 0.333, 1.0], [0.333, 0.667, 0.92], [0.667, 1, 0.54], [1, 1.333, 0.22], [1.333, 1.667, 0.16], [1.667, 2, 0.12], [2, 2.667, 0.09], [2.667, 3.333, 0.07], [3.333, 4.5, 0.04], [4.5, 6, 0.02]], F = [[0, 1], [1, 1], [2, 0.75], [3.4, 0.6], [7, 0.33], [11.5, 0.2], [17.5, 0.05], [40, 0]];
+      const st = F.map(([y, a]) => `<stop offset="${Math.min(.5, y / h).toFixed(4)}" stop-color="#fff" stop-opacity="${a}"/>`).join("") + F.slice().reverse().map(([y, a]) => `<stop offset="${Math.max(.5, 1 - y / h).toFixed(4)}" stop-color="#fff" stop-opacity="${a}"/>`).join("");
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><defs><linearGradient id="f" x1="0" y1="0" x2="0" y2="1">${st}</linearGradient><mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}"><rect width="${w}" height="${h}" fill="url(#f)"/></mask></defs><g mask="url(#m)">${B.map(([a, b, o]) => `<path fill-rule="evenodd" fill="#fff" fill-opacity="${o}" d="${ring(a, 1)} ${ring(b, 1)}"/>`).join("")}</g></svg>`;
+      pill.style.setProperty("--pm", `url("data:image/svg+xml,${encodeURIComponent(svg)}")`);
+      set("--pk0", 0, 0.333);
+      set("--pk1", 0.333, 0.667);
+    };
+    draw();
+    if (window.ResizeObserver && !pill._shRO) { pill._shRO = new ResizeObserver(draw); pill._shRO.observe(pill); }
   }
 
   _clkFit(c) {
@@ -7559,9 +8072,18 @@ class HemmaNativePanel extends HTMLElement {
       b.onclick = () => { if (!this._edit) open(); };
       b.onkeydown = (e) => { if ((e.key === "Enter" || e.key === " ") && !this._edit) { e.preventDefault(); open(); } };
     });
+    this._root.querySelectorAll(".main:not(.prev) .bd[data-vac]").forEach((b) => {
+      const go = () => {
+        if (this._edit) return;
+        this._tapEl = b; this._tapAt = Date.now();
+        this._openPanel(b.dataset.vac, { type: "custom:hemma-vacuum-panel", rooms: [b.dataset.area] });
+      };
+      b.onclick = go;
+      b.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } };
+    });
     this._root.querySelectorAll(".main:not(.prev) .bd[data-mi]").forEach((b) => {
-      b.onclick = () => { if (!this._edit) this._moreInfo(b.dataset.mi); };
-      b.onkeydown = (e) => { if ((e.key === "Enter" || e.key === " ") && !this._edit) { e.preventDefault(); this._moreInfo(b.dataset.mi); } };
+      b.onclick = () => { if (!this._edit && !this._sensorPop(b.dataset.mi)) this._moreInfo(b.dataset.mi); };
+      b.onkeydown = (e) => { if ((e.key === "Enter" || e.key === " ") && !this._edit) { e.preventDefault(); if (!this._sensorPop(b.dataset.mi)) this._moreInfo(b.dataset.mi); } };
     });
     this._root.querySelectorAll(".main:not(.prev) .bd[data-lt]").forEach((b) => {
       const id = b.dataset.lt;
@@ -7733,13 +8255,25 @@ class HemmaNativePanel extends HTMLElement {
     })();
   }
 
+  _timerTick() {
+    const live = !!this._root && !!this._root.querySelector('.t[data-e^="timer."]') && Object.keys(this._hass.states).some((id) => id.indexOf("timer.") === 0 && this._hass.states[id].state === "active");
+    if (live && !this._tmT) this._tmT = setInterval(() => {
+      if (!this.isConnected) return;
+      this._root.querySelectorAll('.t[data-e^="timer."]').forEach((b) => { const sp = b.querySelector(".tx > span"), t = this._state(b.dataset.e).text; if (sp && sp.textContent !== t) sp.textContent = t; });
+    }, 1000);
+    if (!live && this._tmT) { clearInterval(this._tmT); this._tmT = null; }
+  }
+
   _fanSpin() {
     const R = this._root, M = (this._fanM = this._fanM || {}), reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const chips = [...R.querySelectorAll('.chip[data-cat="climate"]')];
+    const chips = [...R.querySelectorAll('.chip[data-cat="climate"]')], fanU = window.hemmaIconUrl ? window.hemmaIconUrl("fan") : null;
     [...R.querySelectorAll('.main:not(.prev) .t[data-d="fan"]'), ...chips].forEach((b) => {
       const chip = b.classList.contains("chip"), i = b.querySelector(chip ? ":scope > i" : ".ic i"), id = chip ? "chip|" + chips.indexOf(b) : b.dataset.e;
       if (!i || !i.animate) return;
-      const on = (chip ? b.dataset.spin === "1" : b.classList.contains("on")) && !reduce, m = M[id] || (M[id] = { rate: on ? 1 : 0 });
+      const fan = !!fanU && (i.getAttribute("style") || "").includes(fanU);
+      const on = fan && (chip ? b.dataset.spin === "1" : b.classList.contains("on")) && !reduce, m = M[id] || (M[id] = { rate: on ? 1 : 0 });
+      if (!fan && m.a) { cancelAnimationFrame(m.f); m.a.cancel(); delete M[id]; return; }
+      if (!fan) return;
       if (m.i !== i) {
         if (m.a) m.a.cancel();
         m.i = i;
@@ -8003,6 +8537,7 @@ class HemmaNativePanel extends HTMLElement {
     box.dataset.sig = sig;
     box.innerHTML = cam ? (l.length ? `<div class="fng">${this._npHtml(l, one, true)}</div>` : "") + `<div class="fcg"><h3 class="nph lk" data-cams>${esc(T("cameras.title", "Cameras"))}<i style="--i:${CHEV}"></i></h3></div>` : this._npHtml(l, one, true);
     box.querySelectorAll("[data-npcat]").forEach((b) => { b.onclick = () => this._go("media"); });
+    box.querySelectorAll("h3.nph .npm").forEach((n) => this._pillShape(n));
     if (cam) {
       box.querySelector(".fcg").appendChild(this._camStrip(cam));
       box.querySelector("[data-cams]").onclick = () => { if (window.hemmaCameraView) window.hemmaCameraView.openAll(this._camAll(cam)); };
@@ -8158,8 +8693,21 @@ class HemmaNativePanel extends HTMLElement {
     });
   }
 
+  _npPlayIcons() {
+    const cards = this._root.querySelectorAll('.main:not(.prev) .np[data-np] .ctl [data-a="toggle"]');
+    if (!cards.length) return;
+    const by = new Map(this._npList().map((r) => [r.entity, r]));
+    cards.forEach((b) => {
+      const r = by.get(b.closest(".np").dataset.np);
+      if (!r) return;
+      const want = r.playing ? "pause" : "play";
+      if (b.dataset.pp === undefined) b.dataset.pp = b.querySelector("svg") && b.innerHTML === npg("pause") ? "pause" : "play";
+      if (b.dataset.pp !== want) { b.dataset.pp = want; b.innerHTML = npg(want); }
+    });
+  }
+
   _npSig() {
-    return this._page === "home" || this._page === "media" || (this._page === "room" && this._focusOn()) ? this._npList().map((r) => [r.entity, r.title, r.playing, this._npArtKey(r)].join("|")).join(";") : "";
+    return this._page === "home" || this._page === "media" || (this._page === "room" && this._focusOn()) ? this._npList().map((r) => [r.entity, r.title, this._npArtKey(r)].join("|")).join(";") : "";
   }
 
   _refresh() {
@@ -8179,6 +8727,7 @@ class HemmaNativePanel extends HTMLElement {
       this._flipPlay(snap);
       return;
     }
+    this._npPlayIcons();
     const R = this._root;
     Object.keys(this._painted).forEach((id) => {
       const st = this._hass.states[id];
@@ -8206,6 +8755,7 @@ class HemmaNativePanel extends HTMLElement {
       this._iconOf(b.querySelector(".ic"));
     });
     this._fanSpin();
+    this._timerTick();
     const home = this._chipV;
     R.querySelectorAll(".frooms .chip[data-fg]").forEach((c) => { const el = c.querySelector("b + span"), sub = this._froomSub(c); if (el && el.textContent !== sub) el.textContent = sub; });
     R.querySelectorAll(".chip[data-cat]").forEach((c) => {
@@ -8220,6 +8770,7 @@ class HemmaNativePanel extends HTMLElement {
     });
     this._chipV = home;
     this._fanSpin();
+    this._timerTick();
     if (this._resortLater) { this._resortLater = false; this._resortArm(this._calm() ? 0 : 2000); }
     if (this._resortDue && !this._pop && !this._edit) {
       this._resortDue = false;
@@ -8349,6 +8900,7 @@ class HemmaNativePanel extends HTMLElement {
     }
     b.addEventListener("click", (e) => {
       const d = domainOf(id);
+      if (d === "timer" && (this._hass.states[id] || {}).state === "active" && e.composedPath().some((n) => n.classList && n.classList.contains("ic"))) { this._hass.callService("timer", "pause", { entity_id: id }); return; }
       if (e.composedPath().some((n) => n.classList && n.classList.contains("ic")) && TOGGLE.includes(d)) {
         this._hass.callService("homeassistant", "toggle", { entity_id: id });
         return;
@@ -8489,8 +9041,8 @@ class HemmaNativePanel extends HTMLElement {
     m.style.setProperty("box-shadow", "none", "important");
     m.style.setProperty("-webkit-backdrop-filter", "none", "important");
     m.style.setProperty("backdrop-filter", "none", "important");
-    pill.classList.add("grown");
-    const S = pill.style, kids = [...pill.children].filter((k) => !k.classList.contains("tglow"));
+    pill.classList.add("grown", "morph");
+    const S = pill.style, kids = [...pill.children].filter((k) => !k.classList.contains("tglow") && k.tagName !== "U");
     S.boxSizing = "border-box";
     S.justifyContent = "flex-end";
     const zeta = 0.72, w0 = 15, wd = w0 * Math.sqrt(1 - zeta * zeta), sp = (t) => 1 - Math.exp(-zeta * w0 * t) * (Math.cos(wd * t) + (zeta * w0 / wd) * Math.sin(wd * t));
@@ -8509,7 +9061,7 @@ class HemmaNativePanel extends HTMLElement {
         grow = pill.animate([now, g0], { duration: 330, easing: "cubic-bezier(.32,.72,0,1)", fill: "forwards" });
         fades.forEach((f) => f.cancel());
         fades = kids.map((k) => k.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 175, delay: 130, easing: "ease-out", fill: "backwards" }));
-        const done = () => { grow.cancel(); S.removeProperty("box-sizing"); S.removeProperty("justify-content"); fin(); };
+        const done = () => { grow.cancel(); S.removeProperty("box-sizing"); S.removeProperty("justify-content"); pill.classList.remove("morph"); fin(); };
         grow.finished.then(done, done);
       },
       into: (fin) => {
@@ -8524,7 +9076,7 @@ class HemmaNativePanel extends HTMLElement {
         m.style.removeProperty("background");
         m.animate([{ left: mr.left + "px", width: mr.width + "px", height: mr.height + "px", borderRadius: rad, backgroundColor: "rgba(0,0,0,0)" }, { backgroundColor: "rgba(0,0,0,0)", offset: 0.5 },
           { left: pr.right - d + "px", width: d + "px", height: d + "px", borderRadius: d / 2 + "px", backgroundColor: orange }], { duration: 290, easing: E, fill: "forwards" });
-        const done = () => { S.removeProperty("box-sizing"); S.removeProperty("justify-content"); fin(); };
+        const done = () => { S.removeProperty("box-sizing"); S.removeProperty("justify-content"); pill.classList.remove("morph"); fin(); };
         grow.finished.then(done, done);
       },
     };
@@ -8606,6 +9158,10 @@ class HemmaNativePanel extends HTMLElement {
     if (!still) anim = ha.animate([{ clipPath: "inset(0 100% 0 0)" }, { clipPath: `inset(0 calc(100% - ${w}px) 0 0)` }], { duration: 380, easing: "cubic-bezier(.32,.72,0,1)" });
   }
 
+  _editLabel() {
+    return this._page === "home" ? T("native.edit_home_view", "Edit Home View") : this._page === "room" ? T("native.edit_room_view", "Edit Room View") : T("native.edit_dashboard", "Edit View");
+  }
+
   async _moreMenu(anchor) {
     const ph = this._host.classList.contains("ph");
     const mask = (name, z) => `<i style="display:block;width:20px;height:20px;background:currentColor;-webkit-mask:${this._icon(name)} center/${z || "contain"} no-repeat;mask:${this._icon(name)} center/${z || "contain"} no-repeat"></i>`;
@@ -8615,7 +9171,7 @@ class HemmaNativePanel extends HTMLElement {
     const admin = !!(this._hass.user && this._hass.user.is_admin);
     const items = [
       { key: "refresh", label: T("ui.common.refresh", "Refresh"), icon: mask("refresh"), run: () => window.location.reload() },
-    ].concat(admin ? [{ key: "edit", label: T("native.edit_dashboard", "Edit View"), icon: GRID4, away: true, run: () => { this._edPanel = false; this._setEdit(true); } }] : []);
+    ].concat(admin ? [{ key: "edit", label: this._editLabel(), icon: GRID4, away: true, run: () => { this._edPanel = false; this._setEdit(true); } }] : []);
     if (ph && admin) items.push({ key: "reorder", label: T("native.reorder_sections", "Reorder Sections"), icon: '<i style="display:block;width:20px;height:20px;background:currentColor;-webkit-mask:url(&quot;data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 12.5542 20.6878%27%3E%3Cpath d=%27M0 18.1341C0 19.6564 1.06029 20.6671 2.65509 20.6671L9.88878 20.6671C11.4815 20.6671 12.5542 19.6564 12.5542 18.1341L12.5542 2.53299C12.5542 1.01064 11.4815 0 9.88878 0L2.65509 0C1.06029 0 0 1.01064 0 2.53299ZM1.57069 17.8753L1.57069 2.79176C1.57069 2.00512 2.03828 1.57069 2.85597 1.57069L9.68789 1.57069C10.5159 1.57069 10.9732 2.00512 10.9732 2.79176L10.9732 17.8753C10.9732 18.662 10.5159 19.0985 9.68789 19.0985L2.85597 19.0985C2.03828 19.0985 1.57069 18.662 1.57069 17.8753Z%27/%3E%3Cpath d=%27M3.68292 8.28432L8.87129 8.28432C9.39063 8.28432 9.73743 7.93752 9.73743 7.39748L9.73743 5.57698C9.73743 5.03694 9.39063 4.69015 8.87129 4.69015L3.68292 4.69015C3.16358 4.69015 2.81679 5.03694 2.81679 5.57698L2.81679 7.39748C2.81679 7.93752 3.16358 8.28432 3.68292 8.28432ZM3.68292 15.9579L8.87129 15.9579C9.39063 15.9579 9.73743 15.6112 9.73743 15.0711L9.73743 13.2485C9.73743 12.7085 9.39063 12.3617 8.87129 12.3617L3.68292 12.3617C3.16358 12.3617 2.81679 12.7085 2.81679 13.2485L2.81679 15.0711C2.81679 15.6112 3.16358 15.9579 3.68292 15.9579Z%27/%3E%3C/svg%3E&quot;) center/contain no-repeat;mask:url(&quot;data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 12.5542 20.6878%27%3E%3Cpath d=%27M0 18.1341C0 19.6564 1.06029 20.6671 2.65509 20.6671L9.88878 20.6671C11.4815 20.6671 12.5542 19.6564 12.5542 18.1341L12.5542 2.53299C12.5542 1.01064 11.4815 0 9.88878 0L2.65509 0C1.06029 0 0 1.01064 0 2.53299ZM1.57069 17.8753L1.57069 2.79176C1.57069 2.00512 2.03828 1.57069 2.85597 1.57069L9.68789 1.57069C10.5159 1.57069 10.9732 2.00512 10.9732 2.79176L10.9732 17.8753C10.9732 18.662 10.5159 19.0985 9.68789 19.0985L2.85597 19.0985C2.03828 19.0985 1.57069 18.662 1.57069 17.8753Z%27/%3E%3Cpath d=%27M3.68292 8.28432L8.87129 8.28432C9.39063 8.28432 9.73743 7.93752 9.73743 7.39748L9.73743 5.57698C9.73743 5.03694 9.39063 4.69015 8.87129 4.69015L3.68292 4.69015C3.16358 4.69015 2.81679 5.03694 2.81679 5.57698L2.81679 7.39748C2.81679 7.93752 3.16358 8.28432 3.68292 8.28432ZM3.68292 15.9579L8.87129 15.9579C9.39063 15.9579 9.73743 15.6112 9.73743 15.0711L9.73743 13.2485C9.73743 12.7085 9.39063 12.3617 8.87129 12.3617L3.68292 12.3617C3.16358 12.3617 2.81679 12.7085 2.81679 13.2485L2.81679 15.0711C2.81679 15.6112 3.16358 15.9579 3.68292 15.9579Z%27/%3E%3C/svg%3E&quot;) center/contain no-repeat"></i>', run: () => this._reorderSheet() });
     if (admin) items.push({ key: "settings", label: T("native.dash_settings", "Dashboard Settings"), icon: mask("settings"), run: () => this._phSettings() });
     if (!ph && window._hemmaSaverSet && window._hemmaSaverSet()) items.push({ key: "saver", label: T("menu.screensaver", "Start Screensaver"), icon: mdi("mdi:clock-outline"), run: () => { if (window._hemmaSaverNow) window._hemmaSaverNow(); } });

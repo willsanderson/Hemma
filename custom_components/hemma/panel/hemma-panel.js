@@ -1,5 +1,5 @@
 
-const PANEL_VERSION = "2.6.4";
+const PANEL_VERSION = "2.6.5";
 const SETUP_KEY = "hemma_panel_setup";
 const TEMPLATES_URL = "/api/hemma/templates";
 const TEMPLATES_URL_STATIC = "/hemma_panel/hemma-templates.json";
@@ -90,10 +90,10 @@ function _studioDate(hass, style) {
   return out.replace(/\s+/g, " ").trim();
 }
 // hemma-core's HomeView TINT and NIGHT, value for value.
-const HV_TINT = { gray: "#97a9ae", sand: "#c8b9a2", sage: "#a3b29a", blue: "#93a7c2", rose: "#c6a9ad", lavender: "#afa9c9", sea: "#90b7b6", clay: "#cea796", plum: "#c0a0b4", honey: "#cab992" };
+const HV_TINT = { gray: "#97a9ae", sand: "#c8b9a2", sage: "#a3b29a", blue: "#93a7c2", rose: "#c6a9ad", lavender: "#afa9c9", sea: "#90b7b6", clay: "#cea796", plum: "#c0a0b4", honey: "#cab992" , sky: "#4073b5" };
 const HV_NIGHT = "#49575c";
-const HV_NIGHTS = { gray: "#49575c", sand: "#5b564e", sage: "#4c5944", blue: "#44556d", rose: "#654d51", lavender: "#56506a", sea: "#395c5b", clay: "#684e42", plum: "#664b5c", honey: "#5c543f" };
-const HV_DEEP = { gray: "#5d6a6e", sand: "#6f6656", sage: "#606b59", blue: "#59697c", rose: "#776366", lavender: "#6a657c", sea: "#506d6d", clay: "#7e6255", plum: "#78616f", honey: "#72674a" };
+const HV_NIGHTS = { gray: "#49575c", sand: "#5b564e", sage: "#4c5944", blue: "#44556d", rose: "#654d51", lavender: "#56506a", sea: "#395c5b", clay: "#684e42", plum: "#664b5c", honey: "#5c543f" , sky: "#4073b5" };
+const HV_DEEP = { gray: "#5d6a6e", sand: "#6f6656", sage: "#606b59", blue: "#59697c", rose: "#776366", lavender: "#6a657c", sea: "#506d6d", clay: "#7e6255", plum: "#78616f", honey: "#72674a" , sky: "#4073b5" };
 const GLASS_WASH = { day: "radial-gradient(70% 55% at 0% 58%, rgba(30,30,32,0.42) 0%, rgba(30,30,32,0.18) 50%, rgba(30,30,32,0) 80%), linear-gradient(to bottom, rgba(30,30,32,0.22) 0%, rgba(30,30,32,0) 15%), radial-gradient(70% 60% at 88% 6%, rgba(255,252,246,0.20) 0%, rgba(255,252,246,0) 65%), linear-gradient(to top, rgba(250,247,242,0.30) 0%, rgba(250,247,242,0.14) 22%, rgba(250,247,242,0) 45%)", night: "radial-gradient(70% 55% at 0% 58%, rgba(20,19,18,0.50) 0%, rgba(20,19,18,0.22) 50%, rgba(20,19,18,0) 80%), linear-gradient(to bottom, rgba(20,19,18,0.28) 0%, rgba(20,19,18,0) 15%), radial-gradient(70% 60% at 88% 6%, rgba(255,236,214,0.12) 0%, rgba(255,236,214,0) 65%), linear-gradient(to top, rgba(255,236,214,0.18) 0%, rgba(255,236,214,0.08) 22%, rgba(255,236,214,0) 45%), linear-gradient(rgba(20,19,18,0.08), rgba(20,19,18,0.08)), linear-gradient(rgba(255,255,255,0.06), rgba(255,255,255,0.06))" };
 const hvInkW = (V, dark) => !dark && (V || {}).hemma_hv_text === "white";
 const hvColor = (V, dark) => (V || {}).hemma_style !== "homeview" ? ""
@@ -1372,15 +1372,15 @@ const HV_PAL_SW = {"pal:lagoon": "linear-gradient(135deg, #6db3ad, #12919e 55%, 
 const HV_PAL_SW_D = {"pal:lagoon": "linear-gradient(135deg, #628483, #274a52 55%, #111e29)", "pal:sunset": "linear-gradient(135deg, #927d5b, #65443d 55%, #261823)", "pal:orchard": "linear-gradient(135deg, #7f8865, #425241 55%, #19231e)", "pal:mist": "linear-gradient(135deg, #797f89, #424854 55%, #191c24)", "pal:ember": "linear-gradient(135deg, #8e745e, #5b3e33 55%, #1e1514)", "pal:slate": "linear-gradient(135deg, #76797f, #3d4048 55%, #15161a)", "pal:dune": "linear-gradient(135deg, #8d8072, #5a4a41 55%, #211a18)", "pal:harbor": "linear-gradient(135deg, #767f88, #364451 55%, #10181f)", "pal:dynamic": "conic-gradient(#65443d, #5b3e33, #425241, #274a52, #424854, #364451, #3d4048, #5a4a41, #65443d)"};
 const HV_PAL_LABELS = { "pal:dynamic": "Dynamic", "pal:lagoon": "Lagoon", "pal:sunset": "Sunset", "pal:orchard": "Orchard", "pal:mist": "Mist", "pal:ember": "Ember", "pal:slate": "Slate", "pal:dune": "Dune", "pal:harbor": "Harbor" };
 const hvGradient = (v) => v.hemma_hv_backdrop === "gradient" || v.hemma_hv_backdrop_phone === "gradient";
-const BG_COLORS = ["", "sand", "sage", "blue", "rose", "lavender", "sea", "clay", "plum", "honey"];
+const BG_COLORS = ["", "sand", "sage", "blue", "sky", "rose", "lavender", "sea", "clay", "plum", "honey"];
 const BG_FIELD = (key, label, pal, when) => ({ key, label, type: "select", auto: true, scope: "dashboard", when, _bg: pal ? "pal" : "color",
   options: (pal ? HV_PALS.map((p) => "pal:" + p) : []).concat(BG_COLORS),
-  swatches: { ...SW_LIGHT, ...HV_PAL_SW }, darkSwatch: { ...HV_PAL_SW_D, "": "#49575c", sand: "#5b564e", sage: "#4c5944", blue: "#44556d", rose: "#654d51", lavender: "#56506a", sea: "#395c5b", clay: "#684e42", plum: "#664b5c", honey: "#5c543f" },
-  optionLabels: { ...HV_PAL_LABELS, "": "Gray", sand: "Sand", sage: "Sage", blue: "Blue", rose: "Rose", lavender: "Lavender", sea: "Sea", clay: "Clay", plum: "Plum", honey: "Honey" } });
+  swatches: { ...SW_LIGHT, ...HV_PAL_SW }, darkSwatch: { ...HV_PAL_SW_D, "": "#49575c", sand: "#5b564e", sage: "#4c5944", blue: "#44556d", rose: "#654d51", lavender: "#56506a", sea: "#395c5b", clay: "#684e42", plum: "#664b5c", honey: "#5c543f", sky: "#4073b5" },
+  optionLabels: { ...HV_PAL_LABELS, "": "Gray", sand: "Sand", sage: "Sage", blue: "Blue", rose: "Rose", lavender: "Lavender", sea: "Sea", clay: "Clay", plum: "Plum", honey: "Honey", sky: "Sky" } });
 const hvColorValue = (v) => ((v.hemma_hv_color === "album" ? v.hemma_hv_rest : v.hemma_hv_color) || "");
 const bgFieldValue = (f, v) => (f._bg === "pal" && HV_PALS.includes(v.hemma_hv_palette) ? "pal:" + v.hemma_hv_palette : hvColorValue(v));
 const hvBgValue = (v) => (hvGradient(v) && HV_PALS.includes(v.hemma_hv_palette) ? "pal:" + v.hemma_hv_palette : ((v.hemma_hv_color === "album" ? v.hemma_hv_rest : v.hemma_hv_color) || ""));
-const SW_LIGHT = { "": "#97a9ae", sand: "#c8b9a2", sage: "#a3b29a", blue: "#93a7c2", rose: "#c6a9ad", lavender: "#afa9c9", sea: "#90b7b6", clay: "#cea796", plum: "#c0a0b4", honey: "#cab992" };
+const SW_LIGHT = { "": "#97a9ae", sand: "#c8b9a2", sage: "#a3b29a", blue: "#93a7c2", rose: "#c6a9ad", lavender: "#afa9c9", sea: "#90b7b6", clay: "#cea796", plum: "#c0a0b4", honey: "#cab992", sky: "#4073b5" };
 const SECTIONS = [
   {
     label: "Appearance", icon: "home", iconColor: "var(--hemma-color-blue, #0088FF)", group: "rooms",
@@ -1447,10 +1447,8 @@ const SECTIONS = [
     group: "rooms", scope: "dashboard",
     subs: [
       { id: "chrome", label: "Dashboard" },
-      { id: "top", label: "Weather and date" },
       { id: "status", label: "Status bar" },
       { id: "display", label: "Display" },
-      { id: "dialogs", label: "Dialogs" },
     ],
     fields: [
       { key: "show_assist", sub: "chrome", label: "Show Assist button", type: "bool",
@@ -1464,36 +1462,8 @@ const SECTIONS = [
         options: ["", "1", "2", "5", "10"],
         optionLabels: { "": "Off", "1": "After 1 minute", "2": "After 2 minutes",
           "5": "After 5 minutes", "10": "After 10 minutes" } },
-      { key: "hero_line", sub: "top", label: "Above room name", type: "select",
-        auto: true, scope: "dashboard", reveals: true,
-        options: ["", "date", "both"], optionLabels: { "": "Weather", date: "Date", both: "Date and weather" } },
-      { key: "conditions", sub: "top", label: "Conditions", type: "select",
-        auto: true, scope: "dashboard", when: (vars) => vars.hero_line !== "date",
-        options: ["none", "", "text"],
-        optionLabels: { none: "None", "": "Icon", text: "Description" } },
-      { key: "show_date", sub: "top", label: "Show date", type: "bool",
-        boolDefault: false, auto: true, scope: "dashboard", reveals: true,
-        when: (vars) => !vars.hero_line && vars.show_date === true },
-      { key: "date_on", sub: "top", label: "Show on", type: "select", auto: true, scope: "dashboard",
-        when: (vars) => !vars.hero_line && vars.show_date === true,
-        options: ["", "desktop", "tablet"],
-        optionLabels: { "": "Desktop and tablet", desktop: "Desktop only", tablet: "Tablet only" } },
-      { key: "date_style", sub: "top", label: "Date style", type: "select", auto: true, scope: "dashboard",
-        when: (vars) => vars.hero_line === "date" || vars.hero_line === "both" || vars.show_date === true || vars.hemma_style === "homeview",
-        options: ["", "short", "long"],
-        optionLabels: { "": "Automatic", short: "Compact", long: "Full" } },
       { ...E("status_battery", "Tablet battery", ["sensor"]), sub: "status", classes: ["battery"], auto: true,
         hint: "The Home Assistant app's battery sensor, shown at the top right." },
-      { key: "hemma_hide_dialog_logbook", sub: "dialogs", label: "Hide dialog logbook", type: "bool",
-        boolDefault: true, auto: true, scope: "dashboard", needsMod: "kiosk-mode" },
-      { key: "hemma_hide_dialog_light_actions", sub: "dialogs", label: "Hide light dialog actions", type: "bool",
-        boolDefault: true, auto: true, scope: "dashboard", needsMod: "kiosk-mode" },
-      { key: "hemma_hide_dialog_history", sub: "dialogs", label: "Hide dialog history button", type: "bool",
-        boolDefault: false, auto: true, scope: "dashboard", needsMod: "kiosk-mode" },
-      { key: "hemma_hide_dialog_breadcrumb", sub: "dialogs", label: "Hide dialog breadcrumbs", type: "bool",
-        boolDefault: false, auto: true, scope: "dashboard", needsMod: "kiosk-mode" },
-      { key: "hemma_hide_dialog_attributes", sub: "dialogs", label: "Hide dialog attributes", type: "bool",
-        boolDefault: false, auto: true, scope: "dashboard", needsMod: "kiosk-mode" },
       { key: "font", sub: "display", label: "Font", type: "select", auto: true, scope: "dashboard",
         options: ["", "inter", "hanken", "system"],
         optionLabels: { "": "Default (theme)", inter: "Inter",
@@ -1676,6 +1646,8 @@ const SECTIONS = [
         always: true, ord: 0, abc: true },
       { key: "notify_plex", glyph: "plex", tone: "var(--hemma-popup-ui-warn, #FF9F0A)", label: "Recently Added", type: "bool", boolDefault: true,
         always: true, ord: 0, abc: true },
+
+      { key: "_hemma_hazard_phones", label: "Alarm on Phones", type: "hazardphones", always: true, ord: 10 },
 
       { key: "notify_people_mine", glyph: "person-walking-motion", tone: "var(--hemma-popup-ui-good, #30D158)", label: "My arrivals and departures", type: "bool", boolDefault: true,
         always: true, advanced: true, ord: 11 },
@@ -2136,6 +2108,7 @@ const EMBED_SUBS = {
   Notifications: [
     { id: "safe", label: "Safety and Security", keys: ["notify_safety", "notify_air", "notify_locks", "notify_alarm", "notify_doorbell", "notify_doors"] },
     { id: "home", label: "Around the Home", keys: ["notify_people", "notify_vacuum", "notify_appliances", "notify_plex", "notify_plants", "notify_battery", "notify_updates", "notify_restart", "notify_people_mine"] },
+    { id: "push", label: "Alarm on Phones", keys: ["_hemma_hazard_phones"] },
     { id: "watch", label: "Appliances", keys: ["notification_appliances", "notification_appliance_timers"] },
     { id: "timing", label: "Alert Timing", keys: ["notification_co2_ppm", "notification_open_minutes", "notification_battery_threshold", "notification_battery_hold_minutes"] },
   ],
@@ -2956,7 +2929,7 @@ const SAVER_BG = { "": "#97a9ae", sand: "#c8b9a2", sage: "#a3b29a", blue: "#93a7
 const saverIsClock = (k) => !k || k === "clock" || k === "clock_photo";
 const SAVER_STYLES = [["", "Today"], ["face", "Clock"], ["np", "Now Playing"], ["recent", "Recently Added"], ["week", "Week"], ["calendar", "Calendar"], ["cameras", "Cameras"]];
 const mockDate = (date, options) => {
-  const root = document.querySelector("home-assistant");
+  const root = document.querySelector ? document.querySelector("home-assistant") : null;
   const lang = (root && root.hass && root.hass.language) || "en";
   return new Intl.DateTimeFormat(lang, { ...options, timeZone: "UTC" }).format(new Date(date));
 };
@@ -3230,6 +3203,7 @@ const ICON_DATA = {
   "updates": "data:image/svg+xml,%3C%3Fxml%20version%3D%221.0%22%20encoding%3D%22UTF-8%22%3F%3E%0A%3C%21--Generator%3A%20Apple%20Native%20CoreSVG%20341--%3E%0A%3C%21DOCTYPE%20svg%0APUBLIC%20%22-//W3C//DTD%20SVG%201.1//EN%22%0A%20%20%20%20%20%20%20%22http%3A//www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd%22%3E%0A%3Csvg%20version%3D%221.1%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20xmlns%3Axlink%3D%22http%3A//www.w3.org/1999/xlink%22%20viewBox%3D%220%200%2021.1523%2026.0039%22%3E%0A%20%3Cg%3E%0A%20%20%3Crect%20height%3D%2226.0039%22%20opacity%3D%220%22%20width%3D%2221.1523%22%20x%3D%220%22%20y%3D%220%22/%3E%0A%20%20%3Cpath%20d%3D%22M20.8008%2011.1328L20.8008%2020.1562C20.8008%2023.3086%2019.043%2025.0547%2015.8906%2025.0547L4.89844%2025.0547C1.74609%2025.0547%200%2023.3086%200%2020.1562L0%2011.1328C0%207.99219%201.74609%206.23438%204.89844%206.23438L9.46875%206.23438L9.46875%2012.832L9.53906%2014.5781L8.88281%2013.8867L7.06641%2011.9531C6.90234%2011.7656%206.65625%2011.6719%206.42188%2011.6719C5.92969%2011.6719%205.57812%2012.0234%205.57812%2012.4922C5.57812%2012.75%205.68359%2012.9375%205.85938%2013.1133L9.72656%2016.8398C9.96094%2017.0742%2010.1602%2017.1562%2010.4062%2017.1562C10.6406%2017.1562%2010.8398%2017.0742%2011.0742%2016.8398L14.9414%2013.1133C15.1172%2012.9375%2015.2227%2012.75%2015.2227%2012.4922C15.2227%2012.0234%2014.8477%2011.6719%2014.3672%2011.6719C14.1328%2011.6719%2013.8984%2011.7656%2013.7344%2011.9531L11.918%2013.8867L11.2617%2014.5781L11.332%2012.832L11.332%206.23438L15.8906%206.23438C19.043%206.23438%2020.8008%207.99219%2020.8008%2011.1328Z%22%20fill%3D%22white%22%20fill-opacity%3D%220.2125%22/%3E%0A%20%20%3Cpath%20d%3D%22M10.4062%200C10.9102%200%2011.332%200.410156%2011.332%200.902344L11.332%2012.832L11.2617%2014.5781L11.918%2013.8867L13.7344%2011.9531C13.8984%2011.7656%2014.1328%2011.6719%2014.3672%2011.6719C14.8477%2011.6719%2015.2227%2012.0234%2015.2227%2012.4922C15.2227%2012.75%2015.1172%2012.9375%2014.9414%2013.1133L11.0742%2016.8398C10.8398%2017.0742%2010.6406%2017.1562%2010.4062%2017.1562C10.1602%2017.1562%209.96094%2017.0742%209.72656%2016.8398L5.85938%2013.1133C5.68359%2012.9375%205.57812%2012.75%205.57812%2012.4922C5.57812%2012.0234%205.92969%2011.6719%206.42188%2011.6719C6.65625%2011.6719%206.90234%2011.7656%207.06641%2011.9531L8.88281%2013.8867L9.53906%2014.5781L9.46875%2012.832L9.46875%200.902344C9.46875%200.410156%209.90234%200%2010.4062%200Z%22%20fill%3D%22white%22%20fill-opacity%3D%220.85%22/%3E%0A%20%3C/g%3E%0A%3C/svg%3E%0A",
   "vacuum-charge": "data:image/svg+xml,%3C%3Fxml%20version%3D%221.0%22%20encoding%3D%22UTF-8%22%3F%3E%0A%3C%21--Generator%3A%20Apple%20Native%20CoreSVG%20341--%3E%0A%3C%21DOCTYPE%20svg%0APUBLIC%20%22-//W3C//DTD%20SVG%201.1//EN%22%0A%20%20%20%20%20%20%20%22http%3A//www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd%22%3E%0A%3Csvg%20version%3D%221.1%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20xmlns%3Axlink%3D%22http%3A//www.w3.org/1999/xlink%22%20viewBox%3D%220%200%2026.7422%2024.293%22%3E%0A%20%3Cg%3E%0A%20%20%3Crect%20height%3D%2224.293%22%20opacity%3D%220%22%20width%3D%2226.7422%22%20x%3D%220%22%20y%3D%220%22/%3E%0A%20%20%3Cpath%20d%3D%22M21.0469%2024.293C22.1484%2024.293%2023.0391%2023.4023%2023.0391%2022.2891C23.0391%2021.1875%2022.1484%2020.2969%2021.0469%2020.2969C19.9336%2020.2969%2019.043%2021.1875%2019.043%2022.2891C19.043%2023.4023%2019.9336%2024.293%2021.0469%2024.293Z%22%20fill%3D%22white%22%20fill-opacity%3D%220.425%22/%3E%0A%20%20%3Cpath%20d%3D%22M13.1953%2024.293C14.3086%2024.293%2015.1992%2023.4023%2015.1992%2022.2891C15.1992%2021.1875%2014.3086%2020.2969%2013.1953%2020.2969C12.0938%2020.2969%2011.2031%2021.1875%2011.2031%2022.2891C11.2031%2023.4023%2012.0938%2024.293%2013.1953%2024.293Z%22%20fill%3D%22white%22%20fill-opacity%3D%220.425%22/%3E%0A%20%20%3Cpath%20d%3D%22M5.35547%2024.293C6.48047%2024.293%207.37109%2023.4023%207.37109%2022.2891C7.37109%2021.1875%206.48047%2020.2969%205.35547%2020.2969C4.25391%2020.2969%203.36328%2021.1875%203.36328%2022.2891C3.36328%2023.4023%204.25391%2024.293%205.35547%2024.293Z%22%20fill%3D%22white%22%20fill-opacity%3D%220.425%22/%3E%0A%20%20%3Cpath%20d%3D%22M13.1953%2010.5703C19.3594%2010.5703%2026.2148%208.35547%2026.2148%205.74219C26.2148%203.16406%2020.3906%201.06641%2013.1953%201.06641C6%201.06641%200.175781%203.16406%200.175781%205.74219C0.175781%208.35547%207.04297%2010.5703%2013.1953%2010.5703ZM4.76953%2016.418C5.0625%2016.5117%205.25%2016.3594%205.25%2016.0664L5.25%2014.9648C5.25%2014.4727%205.64844%2014.2148%206.10547%2014.3438C8.50781%2015.0234%2011.2969%2015.2227%2013.2773%2015.2227C15.2812%2015.2227%2018.0586%2015.0234%2020.4609%2014.3438C20.918%2014.2148%2021.3164%2014.4727%2021.3164%2014.9648L21.3164%2016.0078C21.3164%2016.3125%2021.5039%2016.4531%2021.7969%2016.3594C24.5977%2015.3867%2026.3906%2013.8633%2026.3906%2011.9648L26.3906%208.12109C24.5859%2010.207%2019.1719%2011.9414%2013.1953%2011.9414C7.33594%2011.9414%201.80469%2010.207%200%208.12109L0%2011.9648C0%2013.9102%201.86328%2015.4453%204.76953%2016.418ZM13.1953%205.91797C10.8281%205.91797%209.50391%205.29688%209.50391%204.37109C9.50391%203.46875%2010.793%202.82422%2013.1953%202.82422C15.6094%202.82422%2016.8984%203.46875%2016.8984%204.37109C16.8984%205.29688%2015.5742%205.91797%2013.1953%205.91797ZM13.1953%204.99219C14.6953%204.99219%2015.4688%204.71094%2015.4688%204.37109C15.4688%204.03125%2014.7422%203.73828%2013.1953%203.73828C11.6484%203.73828%2010.9102%204.03125%2010.9102%204.37109C10.9102%204.71094%2011.6953%204.99219%2013.1953%204.99219ZM9.07031%208.42578C8.39062%208.42578%207.82812%208.15625%207.82812%207.81641C7.82812%207.48828%208.39062%207.21875%209.07031%207.21875C9.75%207.21875%2010.3125%207.48828%2010.3125%207.81641C10.3125%208.15625%209.75%208.42578%209.07031%208.42578ZM13.1953%208.90625C12.5273%208.90625%2011.9648%208.625%2011.9648%208.29688C11.9648%207.95703%2012.5273%207.67578%2013.1953%207.67578C13.875%207.67578%2014.4375%207.95703%2014.4375%208.29688C14.4375%208.625%2013.875%208.90625%2013.1953%208.90625ZM17.332%208.42578C16.6523%208.42578%2016.0898%208.15625%2016.0898%207.81641C16.0898%207.48828%2016.6523%207.21875%2017.332%207.21875C18.0117%207.21875%2018.5742%207.48828%2018.5742%207.81641C18.5742%208.15625%2018.0117%208.42578%2017.332%208.42578Z%22%20fill%3D%22white%22%20fill-opacity%3D%220.85%22/%3E%0A%20%3C/g%3E%0A%3C/svg%3E%0A",
   "vacuum-clean": "data:image/svg+xml,%3C%3Fxml%20version%3D%221.0%22%20encoding%3D%22UTF-8%22%3F%3E%0A%3C%21--Generator%3A%20Apple%20Native%20CoreSVG%20341--%3E%0A%3C%21DOCTYPE%20svg%0APUBLIC%20%22-//W3C//DTD%20SVG%201.1//EN%22%0A%20%20%20%20%20%20%20%22http%3A//www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd%22%3E%0A%3Csvg%20version%3D%221.1%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20xmlns%3Axlink%3D%22http%3A//www.w3.org/1999/xlink%22%20viewBox%3D%220%200%2026.7422%2032.5431%22%3E%0A%20%3Cg%3E%0A%20%20%3Crect%20height%3D%2232.5431%22%20opacity%3D%220%22%20width%3D%2226.7422%22%20x%3D%220%22%20y%3D%220%22/%3E%0A%20%20%3Cpath%20d%3D%22M13.1953%2021.4922C19.3594%2021.4922%2026.2148%2019.2774%2026.2148%2016.6641C26.2148%2014.086%2020.3906%2011.9883%2013.1953%2011.9883C6%2011.9883%200.175781%2014.086%200.175781%2016.6641C0.175781%2019.2774%207.04297%2021.4922%2013.1953%2021.4922ZM4.76953%2027.3399C5.0625%2027.4336%205.25%2027.2813%205.25%2026.9883L5.25%2025.8868C5.25%2025.3946%205.64844%2025.1368%206.10547%2025.2657C8.50781%2025.9336%2011.2969%2026.1446%2013.2773%2026.1446C15.2812%2026.1446%2018.0586%2025.9336%2020.4609%2025.2657C20.918%2025.1368%2021.3164%2025.3946%2021.3164%2025.8868L21.3164%2026.9297C21.3164%2027.2344%2021.5039%2027.3751%2021.7969%2027.2813C24.5977%2026.3086%2026.3906%2024.7852%2026.3906%2022.8868L26.3906%2019.043C24.5859%2021.129%2019.1719%2022.8633%2013.1953%2022.8633C7.33594%2022.8633%201.80469%2021.129%200%2019.043L0%2022.8868C0%2024.8321%201.86328%2026.3672%204.76953%2027.3399ZM13.1953%2016.8399C10.8281%2016.8399%209.50391%2016.2188%209.50391%2015.293C9.50391%2014.3907%2010.793%2013.7344%2013.1953%2013.7344C15.6094%2013.7344%2016.8984%2014.3907%2016.8984%2015.293C16.8984%2016.2188%2015.5742%2016.8399%2013.1953%2016.8399ZM13.1953%2015.9141C14.6953%2015.9141%2015.4688%2015.6329%2015.4688%2015.293C15.4688%2014.9532%2014.7422%2014.6602%2013.1953%2014.6602C11.6484%2014.6602%2010.9102%2014.9532%2010.9102%2015.293C10.9102%2015.6329%2011.6953%2015.9141%2013.1953%2015.9141ZM9.07031%2019.3477C8.39062%2019.3477%207.82812%2019.0782%207.82812%2018.7383C7.82812%2018.4102%208.39062%2018.129%209.07031%2018.129C9.75%2018.129%2010.3125%2018.4102%2010.3125%2018.7383C10.3125%2019.0782%209.75%2019.3477%209.07031%2019.3477ZM13.1953%2019.8282C12.5273%2019.8282%2011.9648%2019.5469%2011.9648%2019.2188C11.9648%2018.879%2012.5273%2018.5977%2013.1953%2018.5977C13.875%2018.5977%2014.4375%2018.879%2014.4375%2019.2188C14.4375%2019.5469%2013.875%2019.8282%2013.1953%2019.8282ZM17.332%2019.3477C16.6523%2019.3477%2016.0898%2019.0782%2016.0898%2018.7383C16.0898%2018.4102%2016.6523%2018.129%2017.332%2018.129C18.0117%2018.129%2018.5742%2018.4102%2018.5742%2018.7383C18.5742%2019.0782%2018.0117%2019.3477%2017.332%2019.3477Z%22%20fill%3D%22white%22%20fill-opacity%3D%220.425%22/%3E%0A%20%20%3Cpath%20d%3D%22M9.38672%207.86334L17.1914%207.86334C17.7305%207.86334%2017.9766%207.26568%2017.6602%206.73834L13.8984%200.351617C13.6172-0.128851%2012.9609-0.105414%2012.6914%200.351617L8.90625%206.73834C8.625%207.2188%208.84766%207.86334%209.38672%207.86334Z%22%20fill%3D%22white%22%20fill-opacity%3D%220.85%22/%3E%0A%20%3C/g%3E%0A%3C/svg%3E%0A",
+  "timer": "data:image/svg+xml,%3C%3Fxml%20version%3D%221.0%22%20encoding%3D%22UTF-8%22%3F%3E%0A%3C%21--Generator%3A%20Apple%20Native%20CoreSVG%20362--%3E%0A%3C%21DOCTYPE%20svg%0APUBLIC%20%22-%2F%2FW3C%2F%2FDTD%20SVG%201.1%2F%2FEN%22%0A%20%20%20%20%20%20%20%22http%3A%2F%2Fwww.w3.org%2FGraphics%2FSVG%2F1.1%2FDTD%2Fsvg11.dtd%22%3E%0A%3Csvg%20version%3D%221.1%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20xmlns%3Axlink%3D%22http%3A%2F%2Fwww.w3.org%2F1999%2Fxlink%22%20viewBox%3D%220%200%2019.9197%2019.9218%22%3E%0A%20%3Cg%3E%0A%20%20%3Crect%20height%3D%2219.9218%22%20opacity%3D%220%22%20width%3D%2219.9197%22%20x%3D%220%22%20y%3D%220%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M9.95469%2019.9094C15.4553%2019.9094%2019.9197%2015.4553%2019.9197%209.95469C19.9197%204.45408%2015.4553%200%209.96504%200C9.45243%200%209.19959%200.313033%209.19959%200.812779L9.19959%203.91957C9.19959%204.34646%209.48961%204.68844%209.91248%204.68844C10.3436%204.68844%2010.6336%204.34646%2010.6336%203.91957L10.6336%201.69279C14.6657%202.00331%2018.2559%205.36575%2018.2559%209.95469C18.2559%2014.5436%2014.5436%2018.2559%209.95469%2018.2559C5.36575%2018.2559%201.66174%2014.5436%201.66174%209.96504C1.66174%207.88075%202.42266%206.0083%203.64714%204.5768C3.94138%204.19975%203.9456%203.70653%203.62031%203.37089C3.29291%203.02279%202.74583%203.05595%202.39983%203.48686C0.912159%205.22928%204.44089e-16%207.48682%204.44089e-16%209.95469C4.44089e-16%2015.4553%204.46443%2019.9094%209.95469%2019.9094Z%22%20fill%3D%22black%22%20fill-opacity%3D%220.425%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M9.95469%2011.5318C10.8304%2011.5318%2011.5318%2010.8325%2011.5318%209.95469C11.5318%209.42751%2011.2786%208.95861%2010.8614%208.6701L5.98076%205.20958C5.49749%204.8653%204.99563%205.36504%205.32344%205.86077L8.57483%2010.7269C8.8944%2011.204%209.37575%2011.5318%209.95469%2011.5318Z%22%20fill%3D%22black%22%20fill-opacity%3D%220.85%22%2F%3E%0A%20%3C%2Fg%3E%0A%3C%2Fsvg%3E%0A",
   "vacuum": "data:image/svg+xml,%3C%3Fxml%20version%3D%221.0%22%20encoding%3D%22UTF-8%22%3F%3E%0A%3C%21--Generator%3A%20Apple%20Native%20CoreSVG%20341--%3E%0A%3C%21DOCTYPE%20svg%0APUBLIC%20%22-//W3C//DTD%20SVG%201.1//EN%22%0A%20%20%20%20%20%20%20%22http%3A//www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd%22%3E%0A%3Csvg%20version%3D%221.1%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20xmlns%3Axlink%3D%22http%3A//www.w3.org/1999/xlink%22%20viewBox%3D%220%200%2026.7422%2015.7148%22%3E%0A%20%3Cg%3E%0A%20%20%3Crect%20height%3D%2215.7148%22%20opacity%3D%220%22%20width%3D%2226.7422%22%20x%3D%220%22%20y%3D%220%22/%3E%0A%20%20%3Cpath%20d%3D%22M13.1953%209.51562C19.3594%209.51562%2026.2148%207.30078%2026.2148%204.6875C26.2148%202.09766%2020.3906%200%2013.1953%200C6%200%200.175781%202.09766%200.175781%204.6875C0.175781%207.30078%207.04297%209.51562%2013.1953%209.51562ZM4.76953%2015.3516C5.0625%2015.457%205.25%2015.3047%205.25%2015.0117L5.25%2013.8984C5.25%2013.418%205.64844%2013.1484%206.10547%2013.2773C8.50781%2013.957%2011.2969%2014.168%2013.2773%2014.168C15.2812%2014.168%2018.0586%2013.957%2020.4609%2013.2773C20.918%2013.1484%2021.3164%2013.418%2021.3164%2013.8984L21.3164%2014.9531C21.3164%2015.2578%2021.5039%2015.3984%2021.7969%2015.293C24.5977%2014.3203%2026.3906%2012.8086%2026.3906%2010.9102L26.3906%207.06641C24.5859%209.14062%2019.1719%2010.875%2013.1953%2010.875C7.33594%2010.875%201.80469%209.14062%200%207.06641L0%2010.9102C0%2012.8555%201.86328%2014.3789%204.76953%2015.3516ZM13.1953%204.86328C10.8281%204.86328%209.50391%204.24219%209.50391%203.31641C9.50391%202.41406%2010.793%201.75781%2013.1953%201.75781C15.6094%201.75781%2016.8984%202.41406%2016.8984%203.31641C16.8984%204.24219%2015.5742%204.86328%2013.1953%204.86328ZM13.1953%203.92578C14.6953%203.92578%2015.4688%203.65625%2015.4688%203.31641C15.4688%202.97656%2014.7422%202.67188%2013.1953%202.67188C11.6484%202.67188%2010.9102%202.97656%2010.9102%203.31641C10.9102%203.65625%2011.6953%203.92578%2013.1953%203.92578ZM9.07031%207.35938C8.39062%207.35938%207.82812%207.08984%207.82812%206.76172C7.82812%206.42188%208.39062%206.15234%209.07031%206.15234C9.75%206.15234%2010.3125%206.42188%2010.3125%206.76172C10.3125%207.08984%209.75%207.35938%209.07031%207.35938ZM13.1953%207.83984C12.5273%207.83984%2011.9648%207.57031%2011.9648%207.23047C11.9648%206.90234%2012.5273%206.60938%2013.1953%206.60938C13.875%206.60938%2014.4375%206.90234%2014.4375%207.23047C14.4375%207.57031%2013.875%207.83984%2013.1953%207.83984ZM17.332%207.35938C16.6523%207.35938%2016.0898%207.08984%2016.0898%206.76172C16.0898%206.42188%2016.6523%206.15234%2017.332%206.15234C18.0117%206.15234%2018.5742%206.42188%2018.5742%206.76172C18.5742%207.08984%2018.0117%207.35938%2017.332%207.35938Z%22%20fill%3D%22white%22%20fill-opacity%3D%220.85%22/%3E%0A%20%3C/g%3E%0A%3C/svg%3E%0A",
   "weather": "data:image/svg+xml,%3C%3Fxml%20version%3D%221.0%22%20encoding%3D%22UTF-8%22%3F%3E%0A%3C%21--Generator%3A%20Apple%20Native%20CoreSVG%20362--%3E%0A%3C%21DOCTYPE%20svg%0APUBLIC%20%22-%2F%2FW3C%2F%2FDTD%20SVG%201.1%2F%2FEN%22%0A%20%20%20%20%20%20%20%22http%3A%2F%2Fwww.w3.org%2FGraphics%2FSVG%2F1.1%2FDTD%2Fsvg11.dtd%22%3E%0A%3Csvg%20version%3D%221.1%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20xmlns%3Axlink%3D%22http%3A%2F%2Fwww.w3.org%2F1999%2Fxlink%22%20viewBox%3D%220%200%2030.2189%2021.0966%22%3E%0A%20%3Cg%3E%0A%20%20%3Crect%20height%3D%2221.0966%22%20opacity%3D%220%22%20width%3D%2230.2189%22%20x%3D%220%22%20y%3D%220%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M25.7751%2014.9444L27.2825%2016.4519C27.5996%2016.7668%2027.5975%2017.2868%2027.2825%2017.5893C26.9697%2017.8939%2026.4496%2017.9064%2026.145%2017.5997L24.6272%2016.0922C24.3226%2015.7773%2024.3226%2015.2572%2024.6272%2014.9444C24.9401%2014.6398%2025.4601%2014.6398%2025.7751%2014.9444ZM24.9481%2010.4253C24.9481%2012.1619%2024.0074%2013.7046%2022.6097%2014.5558C22.3354%2011.7107%2020.0552%209.5696%2017.0565%209.27405C16.7469%208.78252%2016.3913%208.33405%2015.9938%207.93705C16.8403%206.53402%2018.3795%205.58934%2020.1143%205.58934C22.7617%205.58934%2024.9481%207.77573%2024.9481%2010.4253ZM30.2189%2010.4274C30.2189%2010.8811%2029.8625%2011.2375%2029.4149%2011.2375L27.3043%2011.2375C26.8713%2011.2375%2026.4943%2010.8811%2026.4943%2010.4274C26.4943%209.99227%2026.8713%209.61522%2027.3043%209.61522L29.4149%209.61522C29.8625%209.61522%2030.2189%209.99227%2030.2189%2010.4274ZM27.2825%203.26949C27.5975%203.58444%2027.5996%204.10237%2027.2825%204.41943L25.7854%205.91654C25.4601%206.23972%2024.9401%206.22937%2024.6272%205.91654C24.3226%205.6016%2024.3226%205.08155%2024.6272%204.78731L26.145%203.26949C26.4496%202.95455%2026.9697%202.95666%2027.2825%203.26949ZM14.098%203.26949L15.6055%204.78731C15.908%205.08155%2015.908%205.61195%2015.5952%205.91654C15.2906%206.22937%2014.7705%206.22937%2014.4577%205.91654L12.9585%204.40908C12.6539%204.10237%2012.656%203.58444%2012.9688%203.26949C13.2838%202.95666%2013.8017%202.9649%2014.098%203.26949ZM20.9307%201.10391L20.9307%203.22276C20.9307%203.66402%2020.5597%204.02459%2020.1164%204.02459C19.6812%204.02459%2019.3021%203.66402%2019.3021%203.22276L19.3021%201.10391C19.3021%200.670888%2019.6812%200.293841%2020.1164%200.293841C20.5597%200.293841%2020.9307%200.670888%2020.9307%201.10391Z%22%20fill%3D%22%23ffd600%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M6.00386%2019.9577L16.5713%2019.9577C19.3516%2019.9577%2021.4987%2017.8543%2021.4987%2015.1365C21.4987%2012.4394%2019.3121%2010.4026%2016.3823%2010.3798C15.2608%208.24261%2013.2428%206.92959%2010.8414%206.92959C7.64569%206.92959%204.95684%209.40319%204.66199%2012.6118C3.03383%2013.1058%201.93245%2014.4926%201.93245%2016.2456C1.93245%2018.4168%203.55368%2019.9577%206.00386%2019.9577Z%22%20fill%3D%22white%22%2F%3E%0A%20%3C%2Fg%3E%0A%3C%2Fsvg%3E%0A",
   "wifi": "data:image/svg+xml,%3C%3Fxml%20version%3D%221.0%22%20encoding%3D%22UTF-8%22%3F%3E%0A%3C%21--Generator%3A%20Apple%20Native%20CoreSVG%20341--%3E%0A%3C%21DOCTYPE%20svg%0APUBLIC%20%22-//W3C//DTD%20SVG%201.1//EN%22%0A%20%20%20%20%20%20%20%22http%3A//www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd%22%3E%0A%3Csvg%20version%3D%221.1%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20xmlns%3Axlink%3D%22http%3A//www.w3.org/1999/xlink%22%20viewBox%3D%22-1.0933%20-0.7795%2029.5182%2021.0474%22%3E%0A%20%3Cg%3E%0A%20%20%3Crect%20height%3D%2221.0474%22%20opacity%3D%220%22%20width%3D%2229.5182%22%20x%3D%22-1.0933%22%20y%3D%22-0.7795%22/%3E%0A%20%20%3Cpath%20d%3D%22M1.77132%208.21484C2.00569%208.4375%202.33382%208.4375%202.55647%208.20312C5.43928%205.14453%209.23616%203.52734%2013.4901%203.52734C17.7674%203.52734%2021.5877%205.15625%2024.4471%208.21484C24.658%208.42578%2024.9744%208.41406%2025.2088%208.19141L26.826%206.57422C27.0369%206.36328%2027.0252%206.10547%2026.8612%205.90625C24.1073%202.50781%2018.9276%200.0117188%2013.4901%200.0117188C8.06428%200.0117188%202.86116%202.50781%200.118972%205.90625C-0.0450907%206.10547-0.0450907%206.36328%200.154128%206.57422Z%22%20fill%3D%22white%22%20fill-opacity%3D%220.85%22/%3E%0A%20%20%3Cpath%20d%3D%22M6.6346%2013.1133C6.89241%2013.3594%207.20882%2013.3242%207.44319%2013.0664C8.84944%2011.5078%2011.1463%2010.3711%2013.4901%2010.3828C15.8573%2010.3711%2018.1541%2011.543%2019.5838%2013.1016C19.7948%2013.3477%2020.0877%2013.3359%2020.3455%2013.1016L22.1619%2011.2969C22.3494%2011.1094%2022.3729%2010.8516%2022.1971%2010.6406C20.4276%208.47266%2017.1463%206.84375%2013.4901%206.84375C9.83382%206.84375%206.55257%208.47266%204.78303%2010.6406C4.60725%2010.8516%204.61897%2011.0859%204.81819%2011.2969Z%22%20fill%3D%22white%22%20fill-opacity%3D%220.85%22/%3E%0A%20%20%3Cpath%20d%3D%22M13.4901%2019.4883C13.7479%2019.4883%2013.9705%2019.3711%2014.4276%2018.9258L17.2869%2016.1836C17.4627%2016.0078%2017.5096%2015.75%2017.3455%2015.5391C16.5838%2014.5547%2015.1424%2013.6992%2013.4901%2013.6992C11.7908%2013.6992%2010.3494%2014.5898%209.58772%2015.6094C9.47053%2015.7969%209.51741%2016.0078%209.70491%2016.1836L12.5526%2018.9258C13.0096%2019.3594%2013.2323%2019.4883%2013.4901%2019.4883Z%22%20fill%3D%22white%22%20fill-opacity%3D%220.85%22/%3E%0A%20%3C/g%3E%0A%3C/svg%3E%0A",
@@ -3293,6 +3267,7 @@ const TILE_ICON = {
   lock: "lock-fill", lock_group: "lock-fill", cover_group: "curtain-open",
   cameras: "doorbell",
   entity_actions: "plug",
+  timer: "timer",
 };
 
 const MEMBER_ID = /^[a-z_]+\.[a-z0-9_]+$/i;
@@ -3408,7 +3383,7 @@ const ACTION_DOMAINS = [
   "automation", "binary_sensor", "button", "climate", "cover", "fan",
   "humidifier", "input_boolean", "input_button", "light", "lock",
   "media_player", "number", "remote", "scene", "script", "select", "sensor",
-  "siren", "switch", "vacuum", "valve", "water_heater",
+  "siren", "switch", "timer", "vacuum", "valve", "water_heater",
 ];
 
 const actionFields = (n) => {
@@ -3814,6 +3789,8 @@ const TILE_TYPES = [
         when: (vars) => Array.isArray(vars.active_entities)
           && vars.active_entities.length > 1 },
     ] },
+  { id: "timer", label: "Timer", template: "hemma_entity_actions", hidden: true,
+    domains: ["timer"], fields: [ICON_FIELD] },
 ];
 
 const CUSTOM_TILE = { id: "__custom", label: "Custom card\u2026" };
@@ -12754,6 +12731,7 @@ class HemmaPanel extends HTMLElement {
       this._renderReconcile();
       this._tapEdits = {};
       this._themeEdit = undefined;
+      this._hazEdit = undefined;
       this._startEdit = undefined;
       this._clean = this._print();
       this._resetUndo(false);
@@ -13243,6 +13221,10 @@ class HemmaPanel extends HTMLElement {
         try { await this._hass.callWS({ type: "hemma/home/set_entity", entity_id: eid, options: { tap } }); }
         catch (e) { tapLeft[eid] = tap; tapErr = e; }
       }
+      if (this._hazEdit) {
+        try { const r = await this._hass.callWS({ type: "hemma/hazard/set", phones: [...this._hazEdit] }); this._haz = Object.assign({}, this._haz, { selected: (r && r.selected) || [...this._hazEdit] }); this._hazEdit = undefined; }
+        catch (e) { tapErr = tapErr || e; }
+      }
       let themeMissing = false;
       if (this._themeEdit != null) {
         try { const r = await this._hass.callWS({ type: "hemma/theme/set", all: this._themeEdit }); this._haThemeAll = !!(r && r.all); themeMissing = !!(r && r.missing); this._themeEdit = undefined; }
@@ -13252,14 +13234,16 @@ class HemmaPanel extends HTMLElement {
         try { await this._startSet(this._startEdit); this._haStart = this._startEdit; this._startEdit = undefined; }
         catch (e) { tapErr = tapErr || e; }
       }
-      const themeLeft = this._themeEdit, startLeft = this._startEdit;
+      const themeLeft = this._themeEdit, startLeft = this._startEdit, hazLeft = this._hazEdit;
       this._tapEdits = {};
       this._themeEdit = undefined;
+      this._hazEdit = undefined;
       this._startEdit = undefined;
       this._clean = this._print();
       this._tapEdits = tapLeft;
       this._themeEdit = themeLeft;
       this._startEdit = startLeft;
+      this._hazEdit = hazLeft;
       this._resetUndo(true);
       this._markDirty();
       this._status(tapErr ? this._plainError(tapErr, _sx("Couldn't save the Tap setting.")) : "", tapErr ? "err" : undefined);
@@ -13429,7 +13413,7 @@ class HemmaPanel extends HTMLElement {
     const p = this._pair;
     return stable([s.compact, s.scaffold, s.extras, s.chrome,
       p && p.safe !== false
-        ? [p.mobile.compact, p.mobile.chrome, p.mobile.scaffold] : null, this._tapEdits || {}, this._themeEdit == null ? null : this._themeEdit, this._startEdit == null ? null : this._startEdit]);
+        ? [p.mobile.compact, p.mobile.chrome, p.mobile.scaffold] : null, this._tapEdits || {}, this._themeEdit == null ? null : this._themeEdit, this._startEdit == null ? null : this._startEdit, this._hazEdit ? [...this._hazEdit].sort() : null]);
   }
 
   _replacementFor(old, name, room) {
@@ -13484,6 +13468,7 @@ class HemmaPanel extends HTMLElement {
       t: clone(this._tapEdits || {}),
       h: this._themeEdit,
       st: this._startEdit,
+      hz: this._hazEdit ? [...this._hazEdit] : undefined,
     };
   }
 
@@ -13590,6 +13575,7 @@ class HemmaPanel extends HTMLElement {
     this._tapEdits = snap.t || {};
     this._themeEdit = snap.h;
     this._startEdit = snap.st;
+    this._hazEdit = snap.hz ? new Set(snap.hz) : undefined;
     this._room = Math.max(0, Math.min(this._room, s.compact.rooms.length - 1));
     const now = s.compact.rooms[this._room];
     if (tileIdx >= 0 && now && (now.tiles || [])[tileIdx]) this._sel.key = this._tileKey(now.tiles[tileIdx]);
@@ -15174,6 +15160,53 @@ class HemmaPanel extends HTMLElement {
           row.appendChild(sw);
           fs.appendChild(row);
           addHint();
+          return;
+        }
+
+        if (f.type === "hazardphones") {
+          row.remove();
+          const box = document.createElement("div");
+          const sel = () => (this._hazEdit ? this._hazEdit : new Set((this._haz && this._haz.selected) || []));
+          const paint = () => {
+            box.replaceChildren();
+            const list = (this._haz && this._haz.phones) || [];
+            if (this._haz && !list.length) { const r = document.createElement("div"); r.className = "row"; const l = document.createElement("label"); l.textContent = _sx("No phones with the Home Assistant app"); r.appendChild(l); box.appendChild(r); return; }
+            list.forEach((ph) => {
+              const r = document.createElement("div"); r.className = "row";
+              const l = document.createElement("label"); l.textContent = ph.name;
+              const gi = document.createElement("span"); gi.className = "sicon rowicon"; gi.style.setProperty("--i", "url('" + iconUrl("iphone") + "')"); gi.style.setProperty("--sc", "var(--hemma-popup-ui-bad, #FF453A)");
+              l.insertBefore(gi, l.firstChild); l.classList.add("haslead");
+              const sw = document.createElement("button"); sw.className = "sw"; sw.type = "button"; sw.setAttribute("role", "switch"); sw.setAttribute("aria-label", ph.name);
+              sw.setAttribute("aria-checked", sel().has(ph.service) ? "true" : "false");
+              sw.onclick = () => {
+                const next = new Set(sel());
+                if (next.has(ph.service)) next.delete(ph.service); else next.add(ph.service);
+                const was = new Set((this._haz && this._haz.selected) || []);
+                this._hazEdit = next.size === was.size && [...next].every((x) => was.has(x)) ? undefined : next;
+                paint();
+                this._markDirty();
+              };
+              r.append(l, sw); box.appendChild(r);
+            });
+            if (!list.length) return;
+            const r = document.createElement("div"); r.className = "row";
+            const b = document.createElement("button"); b.type = "button"; b.textContent = _sx("Send Test Alert");
+            b.style.cssText = "all:unset;cursor:pointer;color:var(--hemma-color-teal, #00C3D0);font-weight:600";
+            const pick = [...sel()];
+            if (!pick.length) { b.style.opacity = ".4"; b.style.cursor = "default"; }
+            b.onclick = async () => {
+              if (!pick.length) return;
+              try { await this._hass.callWS({ type: "hemma/hazard/test", phones: pick }); b.textContent = _sx("Test sent"); } catch (e) { b.textContent = String((e && e.message) || e); }
+            };
+            r.appendChild(b); box.appendChild(r);
+          };
+          const head0 = fs.lastElementChild;
+          if (fs.querySelector(".row") && !(head0 && head0.classList.contains("subtitle") && head0.textContent.trim() === _sx(f.label))) {
+            const hd = document.createElement("div"); hd.className = "subtitle"; hd.textContent = _sx(f.label); fs.appendChild(hd);
+          }
+          paint();
+          if (!this._haz && this._hass && this._hass.callWS) this._hass.callWS({ type: "hemma/hazard/get" }).then((r) => { this._haz = r || { phones: [], selected: [] }; paint(); }).catch(() => { this._haz = { phones: [], selected: [] }; paint(); });
+          fs.appendChild(box);
           return;
         }
 
@@ -17196,6 +17229,7 @@ class HemmaPanel extends HTMLElement {
     const tile = newTile(type);
     if (entity) tile.entity = entity;
     if (name) tile.name = name;
+    if (dom === "timer") tile.variables = Object.assign({}, tile.variables, { size: "small" });
     return tile;
   }
 
@@ -20870,10 +20904,9 @@ class HemmaPanel extends HTMLElement {
           const derived = type && type.glyphFromEntity
             ? type.glyphFromEntity[String(tile.entity || "").split(".")[0]]
             : null;
-          g.style.setProperty("--i",
-            "url('" + iconUrl(picked || derived || TILE_ICON[kind] || "tile") + "')");
-          // hemma_fan spins its glyph while the fan runs.
-          g.classList.toggle("spin", kind === "fan" && active);
+          const gname = picked || derived || TILE_ICON[kind] || "tile";
+          g.style.setProperty("--i", "url('" + iconUrl(gname) + "')");
+          g.classList.toggle("spin", kind === "fan" && active && String(gname).replace(/^mdi[:-]/, "") === "fan");
           circle.style.setProperty("--sc", kind === "plant" && active
             ? "var(--hemma-color-yellow, #FFCC00)"
             : (TILE_COLOR[kind] || TILE_TINT));

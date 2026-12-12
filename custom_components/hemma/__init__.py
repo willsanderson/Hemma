@@ -21,6 +21,7 @@ from .scripts_view import panel_view, scripts_view
 from .i18n import rebuild_if_stale as rebuild_translations_if_stale
 from .home import async_setup_home
 from .notify import async_setup_notify
+from .hazard import async_setup_hazard
 from .plant_ai import async_setup_plant_ai
 from .renames import async_setup_renames
 from .theme import async_setup_theme
@@ -193,6 +194,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     await async_setup_helpers(hass, entry)
     await async_setup_template_refresh(hass, entry)
     await async_setup_notify(hass)
+    await async_setup_hazard(hass)
     await async_setup_home(hass)
     await async_setup_plant_ai(hass)
     await async_setup_renames(hass, entry)

@@ -1,5 +1,46 @@
 # Changelog
 
+## 2.6.5
+
+### New
+
+- **Phone navigation follows Apple Home:** tapping a category chip on Home filters the page in place, with the old page blurring away and the new one rising in, and tapping the chip again returns Home. The ••• pill shows on Home and room pages and evaporates as you leave them. Rooms slide in (see the next entry) and have a round glass back button; categories go back with the chip or the tab bar. On other pages the small title in the top veil is centered, and in Glass the veil fades the page into your wallpaper under a soft blur, never tinting it.
+- **Phone rooms slide like the tablet:** Home to a room pushes the room in from the right, and the back button slides it away, with the tablet Overview's timing. On a room page, a swipe from the left edge drags the room back to Home and lets go to finish or spring back; on Home the edge still opens the Home Assistant sidebar. The Cameras page (Cameras › on Home) pushes in the same way and goes back with its back button or the same edge swipe, which also closes the camera popup and other full-screen popups.
+- **Glass navbars, ••• pill and back button** take their color from what's behind them like Apple Home's, on the phone, tablet and desktop: the fill lifts the background instead of darkening it, the edges glow in its color, and over light tiles the phone navbar dims so its labels stay readable.
+- **Timers:** add a Home Assistant Timer helper from the new Timer tile in the Add sheet. The tile counts down live, and tapping its icon while it runs pauses the timer. Its popup offers HomeView's presets; a tap starts the timer at once and grows the preset into an iOS Clock style ring of 60 ticks that dim as time runs out, with the end time, pause and cancel. On the phone the presets (1 minute to 3 hours) fill a card that the tile grows into and shrinks back into. When a timer finishes, a chime plays, a running screensaver closes and the bell shows "Timer done".
+- **Sensor history popup:** door, window, garage, motion, presence and alarm sensors open their own popup from room badges, the bell, and Hemma's other popups: how long the current state has lasted, the last 24 hours or 7 days as a band, and every change with its duration. Colors follow the kind of sensor (orange for openings, red for alarms, teal for motion), never the badge's current state.
+- **Safety alarms on your phones:** pick phones under Studio › Notifications › Alarm on Phones, and a smoke, gas, carbon monoxide, water or safety sensor going off, or an alarm system triggering, sends a critical alert that sounds even in Do Not Disturb and names the room ("Smoke detected: Kitchen"). A minute after it calms down, an all-clear with the times replaces it on the lock screen. One alert per alarm, none again after a restart, and Send Test Alert checks it. On iPhone, allow Critical Alerts for the Home Assistant app.
+- **Ended alarms stay in the bell:** once a detector calms down, the bell keeps a calm row with its start and end, such as "Smoke detected · Kitchen · 1:47 PM to 1:51 PM", on every device until you clear it.
+- **Clean one room from its room page:** if your robot vacuum supports cleaning by area (Home Assistant 2026.3+, with its segments mapped to areas in the vacuum's settings), the room page shows a Vacuum badge with the robot's state. Tapping it opens the vacuum popup with that room already picked, so Start cleans just that room.
+- **Home Assistant repairs on the bell:** open repairs from Settings > Repairs show as one row in the notifications (for admins), and tapping it opens the Repairs page. The Software Updates popup lists them too, under its own Repairs heading.
+- **Phone landscape follows Apple Home:** a small centered title sits level with the ••• pill, which no longer touches the top of the screen. Content is inset from the screen's curves like Apple's, the header veil is taller when you scroll, and the tab bar is compact with each icon beside its label. The weather is hidden in landscape.
+- **Edit Home View and Edit Room View** now lead the press-and-hold tile menu, above a divider, and name the view you're on.
+- **Sky backdrop color:** the blue of Apple Home's own wallpaper, the same in light and dark mode.
+- **A HomeView icon** for tiles, drawn to match Apple Home's: pick `homeview` in the icon picker.
+- **Simplified Chinese** ([#112](https://github.com/willsanderson/Hemma/pull/112)): the dashboard, Studio and the integration's setup are now available in Simplified Chinese, following Home Assistant's own terms. The room badges, time-ago text, tile picker and Studio previews are translated in every language too. Thanks @fgprodigal, Hemma's first Chinese contributor.
+
+### Fixes
+
+- **Lock popup on iPhone:** the lock control sits 29pt lower, where Apple Home places it.
+- **Security slots use the right words:** sensors that aren't doors or windows (smoke, leak, occupancy, vibration and others) read in Home Assistant's own words, such as "Detected", "Wet" or "Clear", instead of "Open" and "Closed". Smoke, gas, leak and similar alarms count as alerts.
+- **The PS5 popup** shows who is playing, the playtime and when the session started again, now that the PS5 reports as a media player with no controls.
+- **Now Playing tiles from players with outside artwork** (like the PS5) load with their tint and blur again. The tile now uses Home Assistant's local copy of the artwork, so it no longer appears blank and then flat.
+- **Dynamic Gradient in dark mode** is lighter: the palette already darkens itself at night, so dark mode no longer darkens it as much on top.
+- **The phone's Rooms and Devices menus** turn dark in dark mode, matching the press-and-hold tile menu, and in light mode a pale accent color on the current room's icon is deepened just enough to stay readable.
+- **Dashboard Settings are simpler:** the Dialogs section and the Weather and date settings in General, which only the classic dashboard read, are gone; the weather always shows its temperature and description beside the icon.
+- **The Energy page always shows today's data:** the charts could show the numbers from when the dashboard was first opened (0.00 after a night in the background) until a reload. They now refresh whenever the page is shown or the app comes back to the front.
+- **A repeated alarm counts as new:** an alarm that goes off again lights the bell's dot again, while one that lasts through a restart stays read.
+- **Popup buttons in Glass** match Apple Home's: a hairline edge, a thin bright rim and the same lift, and they appear at once and keep their look while the popup opens.
+- **Swipe down to close Dashboard Settings** on the phone and tablet: drag the sheet down from its title or from content that is already at the top, and let go to close it, as with the X.
+- **Scrolling after the notifications on the phone:** dismissing the bell could hand the next swipe to the Home Assistant app's pull to refresh, and the dashboard would not scroll. The bell's blur now stops catching touches the moment it closes.
+- **Closing a popup after tiles moved** shrinks it into the tile's new place instead of leaving its last frame on screen, when Smart Sort or a state change rebuilt the tiles while it was open.
+- **Now Playing no longer shows a player that stopped:** a PS5 or Spotify that had ended could keep coming and going on a dashboard left open, until a reload. Pausing or resuming no longer makes the artwork flicker either.
+- **The +N badge next to Now Playing** keeps its glass during page transitions.
+- **The phone navbar dims bright tiles behind it** a little more, like Apple Home's, so its icons stay readable over lit tiles.
+- **Open dashboards pick up every update:** a change to any of Hemma's scripts now reloads an open dashboard once, instead of only a change to the panel itself.
+- **Only the fan icon spins:** air purifiers and other fan devices with their own icon no longer spin on the Home page, the classic dashboard or in Studio's preview.
+- **The Standby Digital clock** fits its digits once it's on screen, so they no longer run under the Dynamic Island in landscape.
+
 ## 2.6.4
 
 ### New

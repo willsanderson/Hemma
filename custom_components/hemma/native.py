@@ -191,15 +191,36 @@ async def _ws_restore(hass: HomeAssistant, connection, msg: dict) -> None:
     connection.send_result(msg["id"], {"layout": data["layout"]})
 
 
+@websocket_api.websocket_command({vol.Required("type"): "hemma/vacuum/areas"})
+@callback
+def _ws_vac_areas(hass: HomeAssistant, connection, msg: dict) -> None:
+    from homeassistant.helpers import entity_registry as er
+
+    out: dict[str, list[str]] = {}
+    for ent in list(er.async_get(hass).entities.values()):
+        if ent.domain != "vacuum" or ent.disabled_by is not None:
+            continue
+        st = hass.states.get(ent.entity_id)
+        if not st or not int(st.attributes.get("supported_features") or 0) & 16384:
+            continue
+        m = ((ent.options or {}).get("vacuum") or {}).get("area_mapping")
+        if isinstance(m, dict):
+            areas = [str(a) for a, segs in m.items() if a and isinstance(segs, list) and segs]
+            if areas:
+                out[ent.entity_id] = areas
+    connection.send_result(msg["id"], out)
+
+
 async def async_setup_native(hass: HomeAssistant, panel_dir: str) -> None:
     if not hass.data.get(f"{DOMAIN}_native_ws"):
-        for cmd in (_ws_get, _ws_save, _ws_dash, _ws_versions, _ws_restore, _ws_hlist, _ws_hget, _ws_hadd, _ws_hupdate):
+        for cmd in (_ws_get, _ws_save, _ws_dash, _ws_versions, _ws_restore, _ws_hlist, _ws_hget, _ws_hadd, _ws_hupdate, _ws_vac_areas):
             websocket_api.async_register_command(hass, cmd)
         hass.data[f"{DOMAIN}_native_ws"] = True
 
     def _stamp() -> int:
         try:
-            return int(os.path.getmtime(os.path.join(panel_dir, "hemma-native.js")))
+            names = [os.path.join(panel_dir, "hemma-native.js")] + [os.path.join(panel_dir, "..", "scripts", n) for n in ("hemma-cards.js", "hemma-core.js", "hemma-i18n.js", "hemma-icons.js")]
+            return int(max(os.path.getmtime(n) for n in names if os.path.exists(n)))
         except OSError:
             return 0
 
