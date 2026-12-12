@@ -15249,6 +15249,9 @@ window.hemmaMenuGlass = {
       setTimeout(function () { cancelAnimationFrame(shadeRaf); }, 460);
       if (_center !== nc) return;
       _center = null;
+      scrim.style.pointerEvents = 'none';
+      nc.style.pointerEvents = 'none';
+      try {
       clearTimeout(idle);
       clearTimeout(x._t);
       window.removeEventListener('keydown', onKey, true);
@@ -15272,11 +15275,13 @@ window.hemmaMenuGlass = {
         el.animate([{ opacity: getComputedStyle(el).opacity, transform: 'none' }, { opacity: 0, transform: away }],
           { duration: 260, easing: 'ease-in', fill: 'forwards' });
       });
-      setTimeout(function () {
-        if (scrim._batt) scrim._batt.style.visibility = '';
-        if (scrim.parentNode) scrim.remove();
-        if (nc.parentNode) nc.remove();
-      }, 440);
+      } finally {
+        setTimeout(function () {
+          if (scrim._batt) scrim._batt.style.visibility = '';
+          if (scrim.parentNode) scrim.remove();
+          if (nc.parentNode) nc.remove();
+        }, 440);
+      }
     };
 
     window.addEventListener('keydown', onKey, true);
