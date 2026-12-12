@@ -1493,7 +1493,7 @@ const CSS = `
   :host(.ph) .hdr .pill.pill { height: 44px; top: calc(var(--sat, env(safe-area-inset-top, 0px)) + 2px); }
   :host(.ph) .hdr .pill.pill button { width: 44px; height: 44px; }
   :host(.ph) .hdr .pill.pill .bc { left: 23px; top: 10px; }
-  :host(.glass.ph.tbar:not(.gd)) .mnav::before { background: none; -webkit-backdrop-filter: blur(14px) saturate(1.65) contrast(.66) brightness(1.09); backdrop-filter: blur(14px) saturate(1.65) contrast(.66) brightness(1.09); box-shadow: none; -webkit-clip-path: var(--po); clip-path: var(--po); }
+  :host(.glass.ph.tbar:not(.gd)) .mnav::before { background: none; -webkit-backdrop-filter: blur(14px) saturate(1.65) contrast(.6) brightness(1); backdrop-filter: blur(14px) saturate(1.65) contrast(.6) brightness(1); box-shadow: none; -webkit-clip-path: var(--po); clip-path: var(--po); }
   :host(.glass.ph.tbar:not(.gd)) .mnav::after { content: none; }
   :host(.glass.ph.tbar:not(.gd)) .mnav.shp > u { display: block; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
   :host(.glass.ph.tbar:not(.gd)) .mnav > u.hl { -webkit-backdrop-filter: brightness(1.5); backdrop-filter: brightness(1.5); -webkit-mask: var(--pm) 0 0 / 100% 100% no-repeat; mask: var(--pm) 0 0 / 100% 100% no-repeat; }
@@ -1951,6 +1951,7 @@ class HemmaNativePanel extends HTMLElement {
       this._host.classList.toggle("lt", lt);
       this._host.classList.toggle("inkw", c.contains("hemma-hv") && c.contains("hv-ink-w"));
       this._host.classList.toggle("gd", c.contains("hg-ink-d") && !c.contains("hemma-hv"));
+      this._glFlag();
       this._host.classList.toggle("nco", c.contains("hemma-nc-open"));
       this._host.classList.toggle("bdc", c.contains("hv-bd-color"));
       this._edLight();
@@ -2006,6 +2007,7 @@ class HemmaNativePanel extends HTMLElement {
   }
 
   disconnectedCallback() {
+    document.documentElement.classList.remove("hemma-gl");
     if (this._swH) ["touchstart", "touchmove", "touchend", "touchcancel"].forEach((t) => window.removeEventListener(t, this._swH, { capture: true }));
     if (this._onVis) { document.removeEventListener("visibilitychange", this._onVis); this._onVis = null; }
     this._topSync("");
@@ -2455,8 +2457,15 @@ class HemmaNativePanel extends HTMLElement {
 
   _origin(el) {
     if (!el || !el.isConnected || !el.classList.contains("t")) return null;
-    const q = { "ha-card": el, "#img-cell": el.querySelector(".ic"), "#name": el.querySelector(".tx b"), "#state": el.querySelector(".tx > span") };
-    return { shadowRoot: { querySelector: (sel) => q[sel] || null }, style: el.style, get isConnected() { return el.isConnected; }, getBoundingClientRect: () => el.getBoundingClientRect() };
+    const key = el.dataset.e, ci = el.dataset.c, R = this._root;
+    const live = () => {
+      if (el.isConnected || !key) return el;
+      const hit = [...R.querySelectorAll(`.main:not(.prev) .t[data-e="${window.CSS.escape(key)}"]`)].find((n) => ci == null || n.dataset.c === ci) || R.querySelector(`.main:not(.prev) .t[data-e="${window.CSS.escape(key)}"]`);
+      if (hit) el = hit;
+      return el;
+    };
+    const pick = { "ha-card": (t) => t, "#img-cell": (t) => t.querySelector(".ic"), "#name": (t) => t.querySelector(".tx b"), "#state": (t) => t.querySelector(".tx > span") };
+    return { shadowRoot: { querySelector: (sel) => (pick[sel] ? pick[sel](live()) : null) }, get style() { return live().style; }, get isConnected() { return live().isConnected; }, getBoundingClientRect: () => live().getBoundingClientRect() };
   }
 
   _closePanel(now) {
@@ -2791,6 +2800,11 @@ class HemmaNativePanel extends HTMLElement {
     return true;
   }
 
+  _glFlag() {
+    const on = this.isConnected && this._host.classList.contains("glass") && !this._host.classList.contains("gd");
+    if (document.documentElement.classList.contains("hemma-gl") !== on) document.documentElement.classList.toggle("hemma-gl", on);
+  }
+
   _swipeTouch(e) {
     const t = e.touches[0] || e.changedTouches[0];
     if (this._camSwipe(e)) return;
@@ -2868,7 +2882,23 @@ class HemmaNativePanel extends HTMLElement {
     const R = this._root, col = R.querySelector(".col"), held = [];
     const E = "cubic-bezier(0.32, 0.72, 0, 1)", FX = "cubic-bezier(0.25, 0.46, 0.45, 0.94)";
     const glassHost = this._host.classList.contains("glass") && !((how === "push" || how === "pop") && this._host.classList.contains("gbd")), moved = [];
-    const A0 = (el, kf, o) => { const a = el.animate(kf, Object.assign({ fill: "both" }, o)); a.pause(); held.push(a); return a; };
+    const A1 = (el, kf, o) => { const a = el.animate(kf, Object.assign({ fill: "both" }, o)); a.pause(); held.push(a); return a; };
+    const A0 = (el, kf, o) => {
+      const npm = kf.some((k) => "opacity" in k) && el.querySelector && !el.matches(".npm") && el.querySelector(".npm");
+      if (!npm) return A1(el, kf, o);
+      const ko = kf.map((k) => { const r = { opacity: "opacity" in k ? k.opacity : 1 }; if ("offset" in k) r.offset = k.offset; return r; });
+      const kt = kf.map((k) => { const r = Object.assign({}, k); delete r.opacity; return r; });
+      let first = kt.some((k) => Object.keys(k).some((x) => x !== "offset")) ? A1(el, kt, o) : null;
+      const walk = (n) => [...n.children].forEach((c) => {
+        if (c === npm) {
+          ["::before", "::after"].forEach((pe) => { const a = A1(c, ko, Object.assign({ pseudoElement: pe }, o)); first = first || a; });
+          [...c.children].forEach((k) => { const a = A1(k, ko, o); first = first || a; });
+        } else if (c.contains(npm)) walk(c);
+        else { const a = A1(c, ko, o); first = first || a; }
+      });
+      walk(el);
+      return first;
+    };
     const A = (el, kf, o) => {
       if (!el) return null;
       if (!glassHost || el.matches(".top")) return A0(el, kf, o);
@@ -6622,7 +6652,7 @@ class HemmaNativePanel extends HTMLElement {
       const S = this._hass.states, ts = S[V.weather_temp_sensor], we = S[wid];
       unit = String((ts && ts.attributes.unit_of_measurement) || (we && we.attributes.temperature_unit) || (this._hass.config && this._hass.config.unit_system && this._hass.config.unit_system.temperature) || "").replace("°", "").trim();
     }
-    return `<div class="wx"><span><b>${w.t}°${esc(unit)}</b>${V.conditions === "icon" ? "" : `<em>${esc(w.cond)}</em>`}</span>${w.file ? `<img alt="" src="/hemma_assets/weather/${w.file}-fill.svg?v=3"${WXVB[w.file] ? ` style="--ww:${WXVB[w.file][0]};--wh:${WXVB[w.file][1]}"` : ""}>` : ""}</div>`;
+    return `<div class="wx"><span><b>${w.t}°${esc(unit)}</b><em>${esc(w.cond)}</em></span>${w.file ? `<img alt="" src="/hemma_assets/weather/${w.file}-fill.svg?v=3"${WXVB[w.file] ? ` style="--ww:${WXVB[w.file][0]};--wh:${WXVB[w.file][1]}"` : ""}>` : ""}</div>`;
   }
 
   _kind(c) {
@@ -6996,6 +7026,7 @@ class HemmaNativePanel extends HTMLElement {
   _glassBg(page, room) {
     const V = this._dashV || {}, glass = this._isGlass();
     this._host.classList.toggle("glass", glass);
+    this._glFlag();
     if (glass) this._host.classList.remove("mini", "grain", "mph");
     if (!glass) this._topSync("");
     if (!glass) {
@@ -8623,8 +8654,21 @@ class HemmaNativePanel extends HTMLElement {
     });
   }
 
+  _npPlayIcons() {
+    const cards = this._root.querySelectorAll('.main:not(.prev) .np[data-np] .ctl [data-a="toggle"]');
+    if (!cards.length) return;
+    const by = new Map(this._npList().map((r) => [r.entity, r]));
+    cards.forEach((b) => {
+      const r = by.get(b.closest(".np").dataset.np);
+      if (!r) return;
+      const want = r.playing ? "pause" : "play";
+      if (b.dataset.pp === undefined) b.dataset.pp = b.querySelector("svg") && b.innerHTML === npg("pause") ? "pause" : "play";
+      if (b.dataset.pp !== want) { b.dataset.pp = want; b.innerHTML = npg(want); }
+    });
+  }
+
   _npSig() {
-    return this._page === "home" || this._page === "media" || (this._page === "room" && this._focusOn()) ? this._npList().map((r) => [r.entity, r.title, r.playing, this._npArtKey(r)].join("|")).join(";") : "";
+    return this._page === "home" || this._page === "media" || (this._page === "room" && this._focusOn()) ? this._npList().map((r) => [r.entity, r.title, this._npArtKey(r)].join("|")).join(";") : "";
   }
 
   _refresh() {
@@ -8644,6 +8688,7 @@ class HemmaNativePanel extends HTMLElement {
       this._flipPlay(snap);
       return;
     }
+    this._npPlayIcons();
     const R = this._root;
     Object.keys(this._painted).forEach((id) => {
       const st = this._hass.states[id];

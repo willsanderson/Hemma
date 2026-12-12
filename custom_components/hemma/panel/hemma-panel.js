@@ -1447,7 +1447,6 @@ const SECTIONS = [
     group: "rooms", scope: "dashboard",
     subs: [
       { id: "chrome", label: "Dashboard" },
-      { id: "top", label: "Weather and date" },
       { id: "status", label: "Status bar" },
       { id: "display", label: "Display" },
     ],
@@ -1463,10 +1462,6 @@ const SECTIONS = [
         options: ["", "1", "2", "5", "10"],
         optionLabels: { "": "Off", "1": "After 1 minute", "2": "After 2 minutes",
           "5": "After 5 minutes", "10": "After 10 minutes" } },
-      { key: "conditions", sub: "top", label: "Conditions", type: "select",
-        auto: true, scope: "dashboard",
-        options: ["", "icon"],
-        optionLabels: { "": "Icon and description", icon: "Icon only" } },
       { ...E("status_battery", "Tablet battery", ["sensor"]), sub: "status", classes: ["battery"], auto: true,
         hint: "The Home Assistant app's battery sensor, shown at the top right." },
       { key: "font", sub: "display", label: "Font", type: "select", auto: true, scope: "dashboard",
@@ -1651,6 +1646,8 @@ const SECTIONS = [
         always: true, ord: 0, abc: true },
       { key: "notify_plex", glyph: "plex", tone: "var(--hemma-popup-ui-warn, #FF9F0A)", label: "Recently Added", type: "bool", boolDefault: true,
         always: true, ord: 0, abc: true },
+
+      { key: "_hemma_hazard_phones", label: "Alarm on Phones", type: "hazardphones", always: true, ord: 10 },
 
       { key: "notify_people_mine", glyph: "person-walking-motion", tone: "var(--hemma-popup-ui-good, #30D158)", label: "My arrivals and departures", type: "bool", boolDefault: true,
         always: true, advanced: true, ord: 11 },
@@ -2111,6 +2108,7 @@ const EMBED_SUBS = {
   Notifications: [
     { id: "safe", label: "Safety and Security", keys: ["notify_safety", "notify_air", "notify_locks", "notify_alarm", "notify_doorbell", "notify_doors"] },
     { id: "home", label: "Around the Home", keys: ["notify_people", "notify_vacuum", "notify_appliances", "notify_plex", "notify_plants", "notify_battery", "notify_updates", "notify_restart", "notify_people_mine"] },
+    { id: "push", label: "Alarm on Phones", keys: ["_hemma_hazard_phones"] },
     { id: "watch", label: "Appliances", keys: ["notification_appliances", "notification_appliance_timers"] },
     { id: "timing", label: "Alert Timing", keys: ["notification_co2_ppm", "notification_open_minutes", "notification_battery_threshold", "notification_battery_hold_minutes"] },
   ],
@@ -12733,6 +12731,7 @@ class HemmaPanel extends HTMLElement {
       this._renderReconcile();
       this._tapEdits = {};
       this._themeEdit = undefined;
+      this._hazEdit = undefined;
       this._startEdit = undefined;
       this._clean = this._print();
       this._resetUndo(false);
@@ -13222,6 +13221,10 @@ class HemmaPanel extends HTMLElement {
         try { await this._hass.callWS({ type: "hemma/home/set_entity", entity_id: eid, options: { tap } }); }
         catch (e) { tapLeft[eid] = tap; tapErr = e; }
       }
+      if (this._hazEdit) {
+        try { const r = await this._hass.callWS({ type: "hemma/hazard/set", phones: [...this._hazEdit] }); this._haz = Object.assign({}, this._haz, { selected: (r && r.selected) || [...this._hazEdit] }); this._hazEdit = undefined; }
+        catch (e) { tapErr = tapErr || e; }
+      }
       let themeMissing = false;
       if (this._themeEdit != null) {
         try { const r = await this._hass.callWS({ type: "hemma/theme/set", all: this._themeEdit }); this._haThemeAll = !!(r && r.all); themeMissing = !!(r && r.missing); this._themeEdit = undefined; }
@@ -13231,14 +13234,16 @@ class HemmaPanel extends HTMLElement {
         try { await this._startSet(this._startEdit); this._haStart = this._startEdit; this._startEdit = undefined; }
         catch (e) { tapErr = tapErr || e; }
       }
-      const themeLeft = this._themeEdit, startLeft = this._startEdit;
+      const themeLeft = this._themeEdit, startLeft = this._startEdit, hazLeft = this._hazEdit;
       this._tapEdits = {};
       this._themeEdit = undefined;
+      this._hazEdit = undefined;
       this._startEdit = undefined;
       this._clean = this._print();
       this._tapEdits = tapLeft;
       this._themeEdit = themeLeft;
       this._startEdit = startLeft;
+      this._hazEdit = hazLeft;
       this._resetUndo(true);
       this._markDirty();
       this._status(tapErr ? this._plainError(tapErr, _sx("Couldn't save the Tap setting.")) : "", tapErr ? "err" : undefined);
@@ -13408,7 +13413,7 @@ class HemmaPanel extends HTMLElement {
     const p = this._pair;
     return stable([s.compact, s.scaffold, s.extras, s.chrome,
       p && p.safe !== false
-        ? [p.mobile.compact, p.mobile.chrome, p.mobile.scaffold] : null, this._tapEdits || {}, this._themeEdit == null ? null : this._themeEdit, this._startEdit == null ? null : this._startEdit]);
+        ? [p.mobile.compact, p.mobile.chrome, p.mobile.scaffold] : null, this._tapEdits || {}, this._themeEdit == null ? null : this._themeEdit, this._startEdit == null ? null : this._startEdit, this._hazEdit ? [...this._hazEdit].sort() : null]);
   }
 
   _replacementFor(old, name, room) {
@@ -13463,6 +13468,7 @@ class HemmaPanel extends HTMLElement {
       t: clone(this._tapEdits || {}),
       h: this._themeEdit,
       st: this._startEdit,
+      hz: this._hazEdit ? [...this._hazEdit] : undefined,
     };
   }
 
@@ -13569,6 +13575,7 @@ class HemmaPanel extends HTMLElement {
     this._tapEdits = snap.t || {};
     this._themeEdit = snap.h;
     this._startEdit = snap.st;
+    this._hazEdit = snap.hz ? new Set(snap.hz) : undefined;
     this._room = Math.max(0, Math.min(this._room, s.compact.rooms.length - 1));
     const now = s.compact.rooms[this._room];
     if (tileIdx >= 0 && now && (now.tiles || [])[tileIdx]) this._sel.key = this._tileKey(now.tiles[tileIdx]);
@@ -15153,6 +15160,53 @@ class HemmaPanel extends HTMLElement {
           row.appendChild(sw);
           fs.appendChild(row);
           addHint();
+          return;
+        }
+
+        if (f.type === "hazardphones") {
+          row.remove();
+          const box = document.createElement("div");
+          const sel = () => (this._hazEdit ? this._hazEdit : new Set((this._haz && this._haz.selected) || []));
+          const paint = () => {
+            box.replaceChildren();
+            const list = (this._haz && this._haz.phones) || [];
+            if (this._haz && !list.length) { const r = document.createElement("div"); r.className = "row"; const l = document.createElement("label"); l.textContent = _sx("No phones with the Home Assistant app"); r.appendChild(l); box.appendChild(r); return; }
+            list.forEach((ph) => {
+              const r = document.createElement("div"); r.className = "row";
+              const l = document.createElement("label"); l.textContent = ph.name;
+              const gi = document.createElement("span"); gi.className = "sicon rowicon"; gi.style.setProperty("--i", "url('" + iconUrl("iphone") + "')"); gi.style.setProperty("--sc", "var(--hemma-popup-ui-bad, #FF453A)");
+              l.insertBefore(gi, l.firstChild); l.classList.add("haslead");
+              const sw = document.createElement("button"); sw.className = "sw"; sw.type = "button"; sw.setAttribute("role", "switch"); sw.setAttribute("aria-label", ph.name);
+              sw.setAttribute("aria-checked", sel().has(ph.service) ? "true" : "false");
+              sw.onclick = () => {
+                const next = new Set(sel());
+                if (next.has(ph.service)) next.delete(ph.service); else next.add(ph.service);
+                const was = new Set((this._haz && this._haz.selected) || []);
+                this._hazEdit = next.size === was.size && [...next].every((x) => was.has(x)) ? undefined : next;
+                paint();
+                this._markDirty();
+              };
+              r.append(l, sw); box.appendChild(r);
+            });
+            if (!list.length) return;
+            const r = document.createElement("div"); r.className = "row";
+            const b = document.createElement("button"); b.type = "button"; b.textContent = _sx("Send Test Alert");
+            b.style.cssText = "all:unset;cursor:pointer;color:var(--hemma-color-teal, #00C3D0);font-weight:600";
+            const pick = [...sel()];
+            if (!pick.length) { b.style.opacity = ".4"; b.style.cursor = "default"; }
+            b.onclick = async () => {
+              if (!pick.length) return;
+              try { await this._hass.callWS({ type: "hemma/hazard/test", phones: pick }); b.textContent = _sx("Test sent"); } catch (e) { b.textContent = String((e && e.message) || e); }
+            };
+            r.appendChild(b); box.appendChild(r);
+          };
+          const head0 = fs.lastElementChild;
+          if (!(head0 && head0.classList.contains("subtitle") && head0.textContent.trim() === _sx(f.label))) {
+            const hd = document.createElement("div"); hd.className = "subtitle"; hd.textContent = _sx(f.label); fs.appendChild(hd);
+          }
+          paint();
+          if (!this._haz && this._hass && this._hass.callWS) this._hass.callWS({ type: "hemma/hazard/get" }).then((r) => { this._haz = r || { phones: [], selected: [] }; paint(); }).catch(() => { this._haz = { phones: [], selected: [] }; paint(); });
+          fs.appendChild(box);
           return;
         }
 

@@ -2462,6 +2462,8 @@ window.hemmaMenuGlass = {
 
   if (typeof window._hemmaNPView !== 'function') {
     window._hemmaNPView = function (states, V) {
+      const ha = typeof document !== 'undefined' && document.querySelector('home-assistant');
+      if (ha && ha.hass && ha.hass.states) states = ha.hass.states;
       const live = window._hemmaNP(states, V);
       const st = window._hemmaNPStore(V, 'hold');
       if (live.length) { st.last = live; st.emptyAt = 0; return live; }
@@ -2477,6 +2479,8 @@ window.hemmaMenuGlass = {
   // Memoized per render pass, so each consumer reuses one sweep.
   if (typeof window._hemmaNP !== 'function') {
     window._hemmaNP = function (states, V) {
+      const ha = typeof document !== 'undefined' && document.querySelector('home-assistant');
+      if (ha && ha.hass && ha.hass.states) states = ha.hass.states;
       if (V) window._hemmaLastNPV = V;
       const artSig = (u) => {
         const t = String(u || '');
@@ -2538,8 +2542,8 @@ window.hemmaMenuGlass = {
       parts.push('pin:' + String(V.pinned_key || ''));
       const sig = parts.join('|');
       const c = window._hemmaNPStore(V, 'memo');
-      if (c.sig === sig) return c.list;
-      c.sig = sig;
+      if (c.sig === sig && c.states === states) return c.list;
+      c.sig = sig; c.states = states;
       c.list = window._hemmaNPSources(states, V);
       return c.list;
     };
@@ -10635,7 +10639,7 @@ window.hemmaMenuGlass = {
       var end = { bg: gcs.backgroundColor, filter: gcs.backdropFilter || gcs.webkitBackdropFilter || 'none',
         shadow: gcs.boxShadow, radius: parseFloat(getComputedStyle(s).borderTopLeftRadius) || 38 };
       var box = { x: x, y: y, w: S.width, h: S.height };
-      this._morph = { card: card, look: look, box: box, end: end };
+      this._morph = { card: card, look: look, box: box, end: end, root: card.getRootNode ? card.getRootNode() : null, key: this._morphKey(card) };
       s.style.overflow = 'visible';
       s.style.animation = 'none';
       var rim = root.querySelector('.rim');
@@ -10688,7 +10692,7 @@ window.hemmaMenuGlass = {
 
     _stageIn(card, look) {
       var M = window.hemmaMorph, root = this.shadowRoot, G = M.grow;
-      var mo = this._morph = { card: card, look: look, stage: true };
+      var mo = this._morph = { card: card, look: look, stage: true, root: card.getRootNode ? card.getRootNode() : null, key: this._morphKey(card) };
       var held = [], ends = [], animate = Element.prototype.animate;
       Element.prototype.animate = function () { var a = animate.apply(this, arguments); a.pause(); held.push(a); return a; };
       try {
@@ -10724,17 +10728,29 @@ window.hemmaMenuGlass = {
           });
           requestAnimationFrame(pin);
         };
-        var early = () => corners.forEach(function (c) { if (c.style.opacity !== '0') return; c.style.opacity = ''; c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: G.dur * 0.45, easing: 'ease-out' }); });
+        corners.forEach(function (c) { c.style.opacity = ''; c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: 'ease-out', fill: 'backwards' }); });
         ends.push(() => { landed = true; corners.forEach(function (c) { c.style.translate = ''; }); });
-        ends.push(early);
-        requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => { if (!landed) pin(); early(); }, G.dur * 0.55)));
+        requestAnimationFrame(() => requestAnimationFrame(() => { if (!landed) pin(); }));
         root.querySelector('.scrim').animate([this._stageVeil(false), this._stageVeil(true)], { duration: G.dur * 0.8, easing: 'ease-out', fill: 'both' });
         var zoom = hero ? null : this._stageZoom(t);
+        var fadeOpts = { duration: G.dur * 0.45, delay: G.dur * (hero ? (hero.card ? 0.45 : 0.35) : 0.15), easing: 'ease-out', fill: 'backwards' };
+        var holds = function (n) { return corners.some(function (c) { var x = c; while (x) { if (x === n) return true; x = x.parentNode || x.host; } return false; }); };
+        var fadeBut = function (n) {
+          if (corners.indexOf(n) >= 0 || n.tagName === 'STYLE') return;
+          if (!holds(n)) {
+            var cs = getComputedStyle(n), op = parseFloat(cs.opacity);
+            if (!(op > 0) || cs.visibility === 'hidden' || cs.display === 'none') return;
+            n.animate([{ opacity: 0 }, { opacity: op }], fadeOpts);
+            return;
+          }
+          Array.prototype.forEach.call(n.children || [], fadeBut);
+          if (n.shadowRoot) Array.prototype.forEach.call(n.shadowRoot.children, fadeBut);
+        };
         [this._header, this.content].forEach(function (e) {
           if (!e || e.hidden) return;
           if (zoom) e.animate([{ transform: zoom }, { transform: 'none' }], { duration: G.dur, easing: G.ease, fill: 'backwards' });
-          e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: G.dur * 0.45, delay: G.dur * (hero ? (hero.card ? 0.45 : 0.35) : 0.15), easing: 'ease-out', fill: 'backwards' });
-        });
+          if (e === this.content && corners.length) fadeBut(e); else e.animate([{ opacity: 0 }, { opacity: 1 }], fadeOpts);
+        }, this);
       } finally { Element.prototype.animate = animate; }
       requestAnimationFrame(() => requestAnimationFrame(() => {
         held.forEach(function (a) { if (a.playState === 'paused') a.play(); });
@@ -10824,11 +10840,36 @@ window.hemmaMenuGlass = {
         + (t.left - r.left) + 'px round ' + radius + 'px)';
     }
 
+    _morphKey(card) {
+      var a = ['data-e', 'data-np', 'data-c', 'data-id'];
+      for (var i = 0; i < a.length; i++) { var v = card.getAttribute && card.getAttribute(a[i]); if (v != null) return [a[i], v]; }
+      return null;
+    }
+
     _morphOut() {
       var mo = this._morph;
       if (!mo) return 0;
       var card = mo.card;
-      if (!card.isConnected) { card.style.visibility = ''; return 0; }
+      if (!card.isConnected) {
+        card.style.visibility = '';
+        var nu = null;
+        if (mo.key && mo.root && mo.root.querySelectorAll) {
+          var esc = window.CSS && CSS.escape ? CSS.escape(mo.key[1]) : mo.key[1];
+          nu = Array.prototype.find.call(mo.root.querySelectorAll('[' + mo.key[0] + '="' + esc + '"]'), function (n) {
+            if (n.closest && n.closest('.prev')) return false;
+            var r = n.getBoundingClientRect();
+            return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < window.innerHeight;
+          }) || null;
+        }
+        if (!nu) {
+          var sc = this.shadowRoot.querySelector('.scrim'), o = { duration: 260, easing: 'ease-out', fill: 'forwards' };
+          this.surface.animate([{ opacity: 1 }, { opacity: 0 }], o);
+          if (sc) sc.animate([{ opacity: 1 }, { opacity: 0 }], o);
+          return 260;
+        }
+        mo.card = card = nu;
+        if (card.style.visibility !== 'hidden' && mo.stage) card.style.visibility = 'hidden';
+      }
       var M = window.hemmaMorph;
       if (mo.stage) return this._stageOut();
       var back = M.look(card) || mo.look;
@@ -11036,6 +11077,7 @@ window.hemmaMenuGlass = {
         try { ha.provideHass(this._bridge); } catch (e) { this._bridge._provided = false; }
       }
       el.hass = (this._bridge.hass || (ha && ha.hass));
+      if (document.documentElement.classList.contains('hemma-gl')) el.classList.add('gl');
 
       el.addEventListener('ll-rebuild', () => {
         if (this.hasAttribute('open')) this._buildCard(config, target);
@@ -13391,9 +13433,10 @@ window.hemmaMenuGlass = {
         if (st.state !== 'on') return;
         var kind = SAFETY[dc(st)];
         if (!kind) return;
+        var ep = HAZ.open[id];
         rows.push({
           id: 'hemma:safety:' + id,
-          when: Date.parse(st.last_changed || '') || Date.now(),
+          when: (ep && ep.start) || Date.parse(st.last_changed || '') || Date.now(),
           label: kind.word,
           sub: roomOf(id) || nameOf(st),
           icon: kind.icon,
@@ -13404,6 +13447,22 @@ window.hemmaMenuGlass = {
         });
       });
     }
+
+    var clock = function (ms) { return new Date(ms).toLocaleTimeString((hass.locale && hass.locale.language) || undefined, { hour: 'numeric', minute: '2-digit' }); };
+    HAZ.ended.forEach(function (e) {
+      if (HAZ.open[e.entity] || !(e.kind === 'alarm' ? on('alarm') : on('safety'))) return;
+      var kind = e.kind === 'alarm' ? { word: _hemmaT('notify.safety.alarm', 'Alarm triggered'), icon: 'alarm-fill' } : SAFETY[e.kind];
+      if (!kind) return;
+      rows.push({
+        id: 'hemma:hazard:' + e.id,
+        when: e.end,
+        label: kind.word,
+        sub: (e.room || e.name || '') + ' · ' + _hemmaT('notify.hazard_span', '{a} to {b}', { a: clock(e.start), b: clock(e.end) }),
+        icon: kind.icon,
+        tone: 'accent',
+        entity: S[e.entity] ? e.entity : null,
+      });
+    });
 
     var openMins = Number(window.HEMMA_NOTIFY_OPEN_MINUTES);
     if (!isFinite(openMins)) openMins = 10;
@@ -13864,6 +13923,7 @@ window.hemmaMenuGlass = {
 
   var CLEARED_KEY = 'hemma_notify_cleared_v1';
   var _cleared = { cleared_at: 0, ids: {} };
+  var HAZ = { open: {}, ended: [] };
   var _synced = false;
   var _subConn = null;
 
@@ -13908,6 +13968,10 @@ window.hemmaMenuGlass = {
       keepCleared();
       shown();
     }, { type: 'hemma/notify/subscribe' })).catch(function () {});
+    Promise.resolve(conn.subscribeMessage(function (msg) {
+      HAZ = { open: (msg && msg.open) || {}, ended: (msg && msg.ended) || [] };
+      collect();
+    }, { type: 'hemma/hazard/subscribe' })).catch(function () {});
   }
 
   function clearRows(list, all) {
@@ -15277,6 +15341,7 @@ window.hemmaMenuGlass = {
     clearAll: function () { clearRows(_rows.slice(), true); },
     clear: function (list) { clearRows(list || [], false); },
     refresh: collect,
+    hazardPreview: function (snap) { HAZ = { open: (snap && snap.open) || {}, ended: (snap && snap.ended) || [] }; return collect(); },
     configure: configure,
     configureFrom: configureFrom,
     markAll: seal,
