@@ -31,6 +31,7 @@
 - **The Energy page always shows today's data:** the charts could show the numbers from when the dashboard was first opened (0.00 after a night in the background) until a reload. They now refresh whenever the page is shown or the app comes back to the front.
 - **A repeated alarm counts as new:** an alarm that goes off again lights the bell's dot again, while one that lasts through a restart stays read.
 - **Popup buttons in Glass** match Apple Home's: a hairline edge, a thin bright rim and the same lift, and they appear at once and keep their look while the popup opens.
+- **Swipe down to close Dashboard Settings** on the phone and tablet: drag the sheet down from its title or from content that is already at the top, and let go to close it, as with the X.
 - **Scrolling after the notifications on the phone:** dismissing the bell could hand the next swipe to the Home Assistant app's pull to refresh, and the dashboard would not scroll. The bell's blur now stops catching touches the moment it closes.
 - **Closing a popup after tiles moved** shrinks it into the tile's new place instead of leaving its last frame on screen, when Smart Sort or a state change rebuilt the tiles while it was open.
 - **Now Playing no longer shows a player that stopped:** a PS5 or Spotify that had ended could keep coming and going on a dashboard left open, until a reload. Pausing or resuming no longer makes the artwork flicker either.

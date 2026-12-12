@@ -3354,7 +3354,7 @@ class HemmaNativePanel extends HTMLElement {
     ed.querySelector(".edhi").onclick = () => this._edHist();
     ed.querySelector(".edr").onclick = () => this._edUndo(true);
     this._edSearchWire(ed);
-    if (!this._host.classList.contains("pe")) this._edSheet(ed);
+    this._edSheet(ed);
     const cur = this._page === "home" ? T("nav.home", "Home") : this._page === "room" ? (this._layout.rooms[this._room] || {}).name || "" : "";
     if (cur) { ed.querySelector(".edroom span").textContent = cur; ed.querySelector(".edroom i").style.setProperty("--i", this._roomIconFor(cur)); }
     ed.querySelector(".edq").disabled = true;
@@ -3925,6 +3925,40 @@ class HemmaNativePanel extends HTMLElement {
       this._host.style.setProperty("--edh", to + "px");
     };
     [g, h].forEach((el) => { el.addEventListener("pointerdown", down); el.addEventListener("pointermove", move); el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up); });
+    [g, h].forEach((el) => { if (el) el.style.touchAction = "none"; });
+    let ty0 = null, tx0 = 0, tt0 = 0, pull = false, last = 0;
+    const sheet = () => ed.classList.contains("full") && !ed.classList.contains("adv");
+    ed.addEventListener("touchstart", (e) => {
+      ty0 = null; pull = false;
+      if (!sheet() || e.touches.length !== 1 || e.composedPath().some((n) => n === g || n === h)) return;
+      const t = e.touches[0]; ty0 = t.clientY; tx0 = t.clientX; tt0 = e.timeStamp;
+    }, { capture: true, passive: true });
+    ed.addEventListener("touchmove", (e) => {
+      if (ty0 == null) return;
+      const t = e.touches[0], dy = t.clientY - ty0, dx = t.clientX - tx0;
+      if (!pull) {
+        if (dy < -8 || Math.abs(dx) > 8 && Math.abs(dx) > dy) { ty0 = null; return; }
+        if (dy < 8) return;
+        for (const n of e.composedPath()) {
+          if (!(n instanceof Element) || n === ed) break;
+          const cs = getComputedStyle(n);
+          if (/(auto|scroll)/.test(cs.overflowY) && n.scrollHeight > n.clientHeight + 1 && n.scrollTop > 0) { ty0 = null; return; }
+        }
+        pull = true; ty0 = t.clientY; tt0 = e.timeStamp; ed.classList.add("drag");
+      }
+      if (e.cancelable) e.preventDefault();
+      last = Math.max(0, t.clientY - ty0);
+      ed.style.transform = `translateY(${last}px)`;
+    }, { capture: true, passive: false });
+    const end = (e, ok) => {
+      if (!pull) { ty0 = null; return; }
+      pull = false; ty0 = null; ed.classList.remove("drag");
+      const v = last / Math.max(1, e.timeStamp - tt0);
+      ed.style.transform = "";
+      if (ok && (last > 120 || (last > 30 && v > 0.6))) { const x = ed.querySelector(".edx"); if (x) x.click(); }
+    };
+    ed.addEventListener("touchend", (e) => end(e, true), { capture: true, passive: true });
+    ed.addEventListener("touchcancel", (e) => end(e, false), { capture: true, passive: true });
   }
 
   _edFav() {
