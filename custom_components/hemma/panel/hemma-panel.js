@@ -15201,7 +15201,7 @@ class HemmaPanel extends HTMLElement {
             r.appendChild(b); box.appendChild(r);
           };
           const head0 = fs.lastElementChild;
-          if (!(head0 && head0.classList.contains("subtitle") && head0.textContent.trim() === _sx(f.label))) {
+          if (fs.querySelector(".row") && !(head0 && head0.classList.contains("subtitle") && head0.textContent.trim() === _sx(f.label))) {
             const hd = document.createElement("div"); hd.className = "subtitle"; hd.textContent = _sx(f.label); fs.appendChild(hd);
           }
           paint();
