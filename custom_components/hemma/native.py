@@ -219,7 +219,8 @@ async def async_setup_native(hass: HomeAssistant, panel_dir: str) -> None:
 
     def _stamp() -> int:
         try:
-            return int(os.path.getmtime(os.path.join(panel_dir, "hemma-native.js")))
+            names = [os.path.join(panel_dir, "hemma-native.js")] + [os.path.join(panel_dir, "..", "scripts", n) for n in ("hemma-cards.js", "hemma-core.js", "hemma-i18n.js", "hemma-icons.js")]
+            return int(max(os.path.getmtime(n) for n in names if os.path.exists(n)))
         except OSError:
             return 0
 
