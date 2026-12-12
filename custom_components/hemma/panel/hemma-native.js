@@ -3325,8 +3325,8 @@ class HemmaNativePanel extends HTMLElement {
     if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) this._root.querySelectorAll(okNow ? ".hdr .pill" : ".hdr .ok, .hdr .pill").forEach((n) => {
       const kf = [{ opacity: 0 }, { opacity: 1 }], o = { duration: 300, delay: this._edit ? 120 : 200, easing: "ease-out", fill: "backwards" };
       if (!this._host.classList.contains("glass")) { n.animate(kf, o); return; }
-      ["::before", "::after"].forEach((pe) => n.animate(kf, Object.assign({ pseudoElement: pe }, o)));
-      [...n.children].forEach((c) => c.animate(kf, o));
+      n.animate([{ transform: "scale(0.9)" }, { transform: "scale(1)" }], Object.assign({}, o, { easing: "cubic-bezier(0.32, 0.72, 0, 1)" }));
+      [...n.children].forEach((c) => { if (c.tagName !== "U") c.animate(kf, o); });
     });
   }
 
