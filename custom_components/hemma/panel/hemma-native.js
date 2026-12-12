@@ -3322,7 +3322,12 @@ class HemmaNativePanel extends HTMLElement {
     if (snap) this._edFlip(snap, null, this._edit ? 600 : 480, SPR);
     const okNow = this._okInstant;
     this._okInstant = false;
-    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) this._root.querySelectorAll(okNow ? ".hdr .pill" : ".hdr .ok, .hdr .pill").forEach((n) => n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: this._edit ? 120 : 200, easing: "ease-out", fill: "backwards" }));
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) this._root.querySelectorAll(okNow ? ".hdr .pill" : ".hdr .ok, .hdr .pill").forEach((n) => {
+      const kf = [{ opacity: 0 }, { opacity: 1 }], o = { duration: 300, delay: this._edit ? 120 : 200, easing: "ease-out", fill: "backwards" };
+      if (!this._host.classList.contains("glass")) { n.animate(kf, o); return; }
+      ["::before", "::after"].forEach((pe) => n.animate(kf, Object.assign({ pseudoElement: pe }, o)));
+      [...n.children].forEach((c) => c.animate(kf, o));
+    });
   }
 
   _renderKeep() {
