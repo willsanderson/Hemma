@@ -342,6 +342,8 @@
     @media (hover: hover) { .lpill:hover { filter: brightness(1.12); } }
   `;
   const CORNER_GLASS = `:host(.gl) .corner.corner { background: var(--hv-tab-fill, rgba(255,255,255,.15)); -webkit-backdrop-filter: none; backdrop-filter: none; isolation: isolate; filter: none; box-shadow: inset 0 3px 4px -3px rgba(255,255,255,.14), inset 0 -3px 4px -3px rgba(255,255,255,.1), .5px 0 0 rgba(0,0,0,.36), -.5px 0 0 rgba(0,0,0,.36); } :host(.gl) .corner.corner::after { content: ""; position: absolute; inset: 0; border-radius: 50%; z-index: -1; pointer-events: none; } :host(.gl) .corner.corner:active { background: rgba(255,255,255,.34); } @media (hover: hover) { :host(.gl) .corner.corner:hover { filter: none; background: rgba(255,255,255,.26); } } :host(.gl) .corner.corner::after { background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2252%22%20height%3D%2252%22%20viewBox%3D%220%200%2052%2052%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22f%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220.0000%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%221%22%2F%3E%3Cstop%20offset%3D%220.0192%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%221%22%2F%3E%3Cstop%20offset%3D%220.0577%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.62%22%2F%3E%3Cstop%20offset%3D%220.1231%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.38%22%2F%3E%3Cstop%20offset%3D%220.2115%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.3%22%2F%3E%3Cstop%20offset%3D%220.2885%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.15%22%2F%3E%3Cstop%20offset%3D%220.3654%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.05%22%2F%3E%3Cstop%20offset%3D%220.4231%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220%22%2F%3E%3Cstop%20offset%3D%220.5769%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220%22%2F%3E%3Cstop%20offset%3D%220.6346%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.05%22%2F%3E%3Cstop%20offset%3D%220.7115%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.15%22%2F%3E%3Cstop%20offset%3D%220.7885%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.3%22%2F%3E%3Cstop%20offset%3D%220.8769%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.38%22%2F%3E%3Cstop%20offset%3D%220.9423%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.62%22%2F%3E%3Cstop%20offset%3D%220.9808%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%221%22%2F%3E%3Cstop%20offset%3D%221.0000%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%221%22%2F%3E%3C%2FlinearGradient%3E%3Cmask%20id%3D%22m%22%20maskUnits%3D%22userSpaceOnUse%22%20x%3D%220%22%20y%3D%220%22%20width%3D%2252%22%20height%3D%2252%22%3E%3Crect%20width%3D%2252%22%20height%3D%2252%22%20fill%3D%22url%28%23f%29%22%2F%3E%3C%2Fmask%3E%3C%2Fdefs%3E%3Cg%20mask%3D%22url%28%23m%29%22%3E%3Ccircle%20cx%3D%2226%22%20cy%3D%2226%22%20r%3D%2225.730%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%221.0%22%20stroke-width%3D%220.340%22%2F%3E%3Ccircle%20cx%3D%2226%22%20cy%3D%2226%22%20r%3D%2225.395%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.32%22%20stroke-width%3D%220.330%22%2F%3E%3Ccircle%20cx%3D%2226%22%20cy%3D%2226%22%20r%3D%2225.065%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.18%22%20stroke-width%3D%220.330%22%2F%3E%3Ccircle%20cx%3D%2226%22%20cy%3D%2226%22%20r%3D%2224.650%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.12%22%20stroke-width%3D%220.500%22%2F%3E%3Ccircle%20cx%3D%2226%22%20cy%3D%2226%22%20r%3D%2223.900%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.08%22%20stroke-width%3D%221.000%22%2F%3E%3Ccircle%20cx%3D%2226%22%20cy%3D%2226%22%20r%3D%2222.650%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.05%22%20stroke-width%3D%221.500%22%2F%3E%3Ccircle%20cx%3D%2226%22%20cy%3D%2226%22%20r%3D%2220.900%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.024%22%20stroke-width%3D%222.000%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") 0 0 / 100% 100% no-repeat; opacity: var(--hg-rim, .75); } @media (min-width: 769px) and (pointer: fine) { :host(.gl) .corner.corner::after { background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2240%22%20height%3D%2240%22%20viewBox%3D%220%200%2040%2040%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22f%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220.0000%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%221%22%2F%3E%3Cstop%20offset%3D%220.0250%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%221%22%2F%3E%3Cstop%20offset%3D%220.0750%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.62%22%2F%3E%3Cstop%20offset%3D%220.1600%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.38%22%2F%3E%3Cstop%20offset%3D%220.2750%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.3%22%2F%3E%3Cstop%20offset%3D%220.3750%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.15%22%2F%3E%3Cstop%20offset%3D%220.4750%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.05%22%2F%3E%3Cstop%20offset%3D%220.5000%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220%22%2F%3E%3Cstop%20offset%3D%220.5000%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220%22%2F%3E%3Cstop%20offset%3D%220.5250%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.05%22%2F%3E%3Cstop%20offset%3D%220.6250%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.15%22%2F%3E%3Cstop%20offset%3D%220.7250%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.3%22%2F%3E%3Cstop%20offset%3D%220.8400%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.38%22%2F%3E%3Cstop%20offset%3D%220.9250%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.62%22%2F%3E%3Cstop%20offset%3D%220.9750%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%221%22%2F%3E%3Cstop%20offset%3D%221.0000%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%221%22%2F%3E%3C%2FlinearGradient%3E%3Cmask%20id%3D%22m%22%20maskUnits%3D%22userSpaceOnUse%22%20x%3D%220%22%20y%3D%220%22%20width%3D%2240%22%20height%3D%2240%22%3E%3Crect%20width%3D%2240%22%20height%3D%2240%22%20fill%3D%22url%28%23f%29%22%2F%3E%3C%2Fmask%3E%3C%2Fdefs%3E%3Cg%20mask%3D%22url%28%23m%29%22%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2220%22%20r%3D%2219.730%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%221.0%22%20stroke-width%3D%220.340%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2220%22%20r%3D%2219.395%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.32%22%20stroke-width%3D%220.330%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2220%22%20r%3D%2219.065%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.18%22%20stroke-width%3D%220.330%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2220%22%20r%3D%2218.650%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.12%22%20stroke-width%3D%220.500%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2220%22%20r%3D%2217.900%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.08%22%20stroke-width%3D%221.000%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2220%22%20r%3D%2216.650%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.05%22%20stroke-width%3D%221.500%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2220%22%20r%3D%2214.900%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.024%22%20stroke-width%3D%222.000%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") 0 0 / 100% 100% no-repeat; opacity: var(--hg-rim, .75); } }`;
+  const RM_GLASS = `.rpage:not(.hv) .gl:not(.rok) { background: rgba(255,255,255,.15); background-image: none; box-shadow: inset 0 3px 4px -3px rgba(255,255,255,.14), inset 0 -3px 4px -3px rgba(255,255,255,.1), .5px 0 0 rgba(0,0,0,.36), -.5px 0 0 rgba(0,0,0,.36); } .rpage:not(.hv) .gl:not(.rok)::before { box-sizing: border-box; box-shadow: none; -webkit-mask-image: none; mask-image: none; opacity: .75; background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2256%22%20height%3D%2256%22%20viewBox%3D%220%200%2056%2056%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22f%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220.0000%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%221%22%2F%3E%3Cstop%20offset%3D%220.0179%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%221%22%2F%3E%3Cstop%20offset%3D%220.0536%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.62%22%2F%3E%3Cstop%20offset%3D%220.1143%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.38%22%2F%3E%3Cstop%20offset%3D%220.1964%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.3%22%2F%3E%3Cstop%20offset%3D%220.2679%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.15%22%2F%3E%3Cstop%20offset%3D%220.3393%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.05%22%2F%3E%3Cstop%20offset%3D%220.3929%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220%22%2F%3E%3Cstop%20offset%3D%220.6071%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220%22%2F%3E%3Cstop%20offset%3D%220.6607%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.05%22%2F%3E%3Cstop%20offset%3D%220.7321%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.15%22%2F%3E%3Cstop%20offset%3D%220.8036%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.3%22%2F%3E%3Cstop%20offset%3D%220.8857%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.38%22%2F%3E%3Cstop%20offset%3D%220.9464%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.62%22%2F%3E%3Cstop%20offset%3D%220.9821%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%221%22%2F%3E%3Cstop%20offset%3D%221.0000%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%221%22%2F%3E%3C%2FlinearGradient%3E%3Cmask%20id%3D%22m%22%20maskUnits%3D%22userSpaceOnUse%22%20x%3D%220%22%20y%3D%220%22%20width%3D%2256%22%20height%3D%2256%22%3E%3Crect%20width%3D%2256%22%20height%3D%2256%22%20fill%3D%22url%28%23f%29%22%2F%3E%3C%2Fmask%3E%3C%2Fdefs%3E%3Cg%20mask%3D%22url%28%23m%29%22%3E%3Ccircle%20cx%3D%2228%22%20cy%3D%2228%22%20r%3D%2227.730%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%221.0%22%20stroke-width%3D%220.340%22%2F%3E%3Ccircle%20cx%3D%2228%22%20cy%3D%2228%22%20r%3D%2227.395%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.32%22%20stroke-width%3D%220.330%22%2F%3E%3Ccircle%20cx%3D%2228%22%20cy%3D%2228%22%20r%3D%2227.065%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.18%22%20stroke-width%3D%220.330%22%2F%3E%3Ccircle%20cx%3D%2228%22%20cy%3D%2228%22%20r%3D%2226.650%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.12%22%20stroke-width%3D%220.500%22%2F%3E%3Ccircle%20cx%3D%2228%22%20cy%3D%2228%22%20r%3D%2225.900%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.08%22%20stroke-width%3D%221.000%22%2F%3E%3Ccircle%20cx%3D%2228%22%20cy%3D%2228%22%20r%3D%2224.650%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.05%22%20stroke-width%3D%221.500%22%2F%3E%3Ccircle%20cx%3D%2228%22%20cy%3D%2228%22%20r%3D%2222.900%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.024%22%20stroke-width%3D%222.000%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") 0 0 / 100% 100% no-repeat; } .rpage:not(.hv) .gl:not(.rok):active, .rpage:not(.hv) .gl:not(.rok).held { background: rgba(255,255,255,.28); } .rpage:not(.hv) .rcb.gl::before { border: 0; background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2256%22%20height%3D%2256%22%20viewBox%3D%220%200%2056%2056%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22f%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220.0000%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%221%22%2F%3E%3Cstop%20offset%3D%220.0179%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%221%22%2F%3E%3Cstop%20offset%3D%220.0536%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.62%22%2F%3E%3Cstop%20offset%3D%220.1143%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.38%22%2F%3E%3Cstop%20offset%3D%220.1964%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.3%22%2F%3E%3Cstop%20offset%3D%220.2679%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.15%22%2F%3E%3Cstop%20offset%3D%220.3393%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.05%22%2F%3E%3Cstop%20offset%3D%220.3929%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220%22%2F%3E%3Cstop%20offset%3D%220.6071%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220%22%2F%3E%3Cstop%20offset%3D%220.6607%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.05%22%2F%3E%3Cstop%20offset%3D%220.7321%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.15%22%2F%3E%3Cstop%20offset%3D%220.8036%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.3%22%2F%3E%3Cstop%20offset%3D%220.8857%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.38%22%2F%3E%3Cstop%20offset%3D%220.9464%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.62%22%2F%3E%3Cstop%20offset%3D%220.9821%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%221%22%2F%3E%3Cstop%20offset%3D%221.0000%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%221%22%2F%3E%3C%2FlinearGradient%3E%3Cmask%20id%3D%22m%22%20maskUnits%3D%22userSpaceOnUse%22%20x%3D%220%22%20y%3D%220%22%20width%3D%2256%22%20height%3D%2256%22%3E%3Crect%20width%3D%2256%22%20height%3D%2256%22%20fill%3D%22url%28%23f%29%22%2F%3E%3C%2Fmask%3E%3C%2Fdefs%3E%3Cg%20mask%3D%22url%28%23m%29%22%3E%3Ccircle%20cx%3D%2228%22%20cy%3D%2228%22%20r%3D%2227.730%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%221.0%22%20stroke-width%3D%220.340%22%2F%3E%3Ccircle%20cx%3D%2228%22%20cy%3D%2228%22%20r%3D%2227.395%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.32%22%20stroke-width%3D%220.330%22%2F%3E%3Ccircle%20cx%3D%2228%22%20cy%3D%2228%22%20r%3D%2227.065%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.18%22%20stroke-width%3D%220.330%22%2F%3E%3Ccircle%20cx%3D%2228%22%20cy%3D%2228%22%20r%3D%2226.650%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.12%22%20stroke-width%3D%220.500%22%2F%3E%3Ccircle%20cx%3D%2228%22%20cy%3D%2228%22%20r%3D%2225.900%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.08%22%20stroke-width%3D%221.000%22%2F%3E%3Ccircle%20cx%3D%2228%22%20cy%3D%2228%22%20r%3D%2224.650%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.05%22%20stroke-width%3D%221.500%22%2F%3E%3Ccircle%20cx%3D%2228%22%20cy%3D%2228%22%20r%3D%2222.900%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.024%22%20stroke-width%3D%222.000%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") 0 0 / 100% 100% no-repeat; } .rpage:not(.hv) .rsb.gl::before { border: 0; background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2284%22%20height%3D%2284%22%20viewBox%3D%220%200%2084%2084%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22f%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220.0000%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%221%22%2F%3E%3Cstop%20offset%3D%220.0119%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%221%22%2F%3E%3Cstop%20offset%3D%220.0357%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.62%22%2F%3E%3Cstop%20offset%3D%220.0762%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.38%22%2F%3E%3Cstop%20offset%3D%220.1310%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.3%22%2F%3E%3Cstop%20offset%3D%220.1786%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.15%22%2F%3E%3Cstop%20offset%3D%220.2262%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.05%22%2F%3E%3Cstop%20offset%3D%220.2619%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220%22%2F%3E%3Cstop%20offset%3D%220.7381%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220%22%2F%3E%3Cstop%20offset%3D%220.7738%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.05%22%2F%3E%3Cstop%20offset%3D%220.8214%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.15%22%2F%3E%3Cstop%20offset%3D%220.8690%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.3%22%2F%3E%3Cstop%20offset%3D%220.9238%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.38%22%2F%3E%3Cstop%20offset%3D%220.9643%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.62%22%2F%3E%3Cstop%20offset%3D%220.9881%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%221%22%2F%3E%3Cstop%20offset%3D%221.0000%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%221%22%2F%3E%3C%2FlinearGradient%3E%3Cmask%20id%3D%22m%22%20maskUnits%3D%22userSpaceOnUse%22%20x%3D%220%22%20y%3D%220%22%20width%3D%2284%22%20height%3D%2284%22%3E%3Crect%20width%3D%2284%22%20height%3D%2284%22%20fill%3D%22url%28%23f%29%22%2F%3E%3C%2Fmask%3E%3C%2Fdefs%3E%3Cg%20mask%3D%22url%28%23m%29%22%3E%3Ccircle%20cx%3D%2242%22%20cy%3D%2242%22%20r%3D%2241.730%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%221.0%22%20stroke-width%3D%220.340%22%2F%3E%3Ccircle%20cx%3D%2242%22%20cy%3D%2242%22%20r%3D%2241.395%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.32%22%20stroke-width%3D%220.330%22%2F%3E%3Ccircle%20cx%3D%2242%22%20cy%3D%2242%22%20r%3D%2241.065%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.18%22%20stroke-width%3D%220.330%22%2F%3E%3Ccircle%20cx%3D%2242%22%20cy%3D%2242%22%20r%3D%2240.650%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.12%22%20stroke-width%3D%220.500%22%2F%3E%3Ccircle%20cx%3D%2242%22%20cy%3D%2242%22%20r%3D%2239.900%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.08%22%20stroke-width%3D%221.000%22%2F%3E%3Ccircle%20cx%3D%2242%22%20cy%3D%2242%22%20r%3D%2238.650%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.05%22%20stroke-width%3D%221.500%22%2F%3E%3Ccircle%20cx%3D%2242%22%20cy%3D%2242%22%20r%3D%2236.900%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.024%22%20stroke-width%3D%222.000%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") 0 0 / 100% 100% no-repeat; } .rpage:not(.hv) .rlb.gl::before { border: 0; background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22110%22%20height%3D%22110%22%20viewBox%3D%220%200%20110%20110%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22f%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220.0000%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%221%22%2F%3E%3Cstop%20offset%3D%220.0091%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%221%22%2F%3E%3Cstop%20offset%3D%220.0273%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.62%22%2F%3E%3Cstop%20offset%3D%220.0582%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.38%22%2F%3E%3Cstop%20offset%3D%220.1000%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.3%22%2F%3E%3Cstop%20offset%3D%220.1364%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.15%22%2F%3E%3Cstop%20offset%3D%220.1727%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.05%22%2F%3E%3Cstop%20offset%3D%220.2000%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220%22%2F%3E%3Cstop%20offset%3D%220.8000%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220%22%2F%3E%3Cstop%20offset%3D%220.8273%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.05%22%2F%3E%3Cstop%20offset%3D%220.8636%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.15%22%2F%3E%3Cstop%20offset%3D%220.9000%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.3%22%2F%3E%3Cstop%20offset%3D%220.9418%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.38%22%2F%3E%3Cstop%20offset%3D%220.9727%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.62%22%2F%3E%3Cstop%20offset%3D%220.9909%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%221%22%2F%3E%3Cstop%20offset%3D%221.0000%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%221%22%2F%3E%3C%2FlinearGradient%3E%3Cmask%20id%3D%22m%22%20maskUnits%3D%22userSpaceOnUse%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22110%22%20height%3D%22110%22%3E%3Crect%20width%3D%22110%22%20height%3D%22110%22%20fill%3D%22url%28%23f%29%22%2F%3E%3C%2Fmask%3E%3C%2Fdefs%3E%3Cg%20mask%3D%22url%28%23m%29%22%3E%3Ccircle%20cx%3D%2255%22%20cy%3D%2255%22%20r%3D%2254.730%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%221.0%22%20stroke-width%3D%220.340%22%2F%3E%3Ccircle%20cx%3D%2255%22%20cy%3D%2255%22%20r%3D%2254.395%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.32%22%20stroke-width%3D%220.330%22%2F%3E%3Ccircle%20cx%3D%2255%22%20cy%3D%2255%22%20r%3D%2254.065%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.18%22%20stroke-width%3D%220.330%22%2F%3E%3Ccircle%20cx%3D%2255%22%20cy%3D%2255%22%20r%3D%2253.650%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.12%22%20stroke-width%3D%220.500%22%2F%3E%3Ccircle%20cx%3D%2255%22%20cy%3D%2255%22%20r%3D%2252.900%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.08%22%20stroke-width%3D%221.000%22%2F%3E%3Ccircle%20cx%3D%2255%22%20cy%3D%2255%22%20r%3D%2251.650%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.05%22%20stroke-width%3D%221.500%22%2F%3E%3Ccircle%20cx%3D%2255%22%20cy%3D%2255%22%20r%3D%2249.900%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.024%22%20stroke-width%3D%222.000%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") 0 0 / 100% 100% no-repeat; } .rpage:not(.hv) .rdev.gl::before { border: 28px solid transparent; border-radius: 0; background: none; border-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2260%22%20height%3D%2256%22%20viewBox%3D%220%200%2060%2056%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22f%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220.0000%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%221%22%2F%3E%3Cstop%20offset%3D%220.0179%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%221%22%2F%3E%3Cstop%20offset%3D%220.0536%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.62%22%2F%3E%3Cstop%20offset%3D%220.1143%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.38%22%2F%3E%3Cstop%20offset%3D%220.1964%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.3%22%2F%3E%3Cstop%20offset%3D%220.2679%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.15%22%2F%3E%3Cstop%20offset%3D%220.3393%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.05%22%2F%3E%3Cstop%20offset%3D%220.3929%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220%22%2F%3E%3Cstop%20offset%3D%220.6071%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220%22%2F%3E%3Cstop%20offset%3D%220.6607%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.05%22%2F%3E%3Cstop%20offset%3D%220.7321%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.15%22%2F%3E%3Cstop%20offset%3D%220.8036%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.3%22%2F%3E%3Cstop%20offset%3D%220.8857%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.38%22%2F%3E%3Cstop%20offset%3D%220.9464%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.62%22%2F%3E%3Cstop%20offset%3D%220.9821%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%221%22%2F%3E%3Cstop%20offset%3D%221.0000%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%221%22%2F%3E%3C%2FlinearGradient%3E%3Cmask%20id%3D%22m%22%20maskUnits%3D%22userSpaceOnUse%22%20x%3D%220%22%20y%3D%220%22%20width%3D%2260%22%20height%3D%2256%22%3E%3Crect%20width%3D%2260%22%20height%3D%2256%22%20fill%3D%22url%28%23f%29%22%2F%3E%3C%2Fmask%3E%3C%2Fdefs%3E%3Cg%20mask%3D%22url%28%23m%29%22%3E%3Crect%20x%3D%220.270%22%20y%3D%220.270%22%20width%3D%2259.460%22%20height%3D%2255.460%22%20rx%3D%2227.730%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%221.0%22%20stroke-width%3D%220.340%22%2F%3E%3Crect%20x%3D%220.605%22%20y%3D%220.605%22%20width%3D%2258.790%22%20height%3D%2254.790%22%20rx%3D%2227.395%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.32%22%20stroke-width%3D%220.330%22%2F%3E%3Crect%20x%3D%220.935%22%20y%3D%220.935%22%20width%3D%2258.130%22%20height%3D%2254.130%22%20rx%3D%2227.065%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.18%22%20stroke-width%3D%220.330%22%2F%3E%3Crect%20x%3D%221.350%22%20y%3D%221.350%22%20width%3D%2257.300%22%20height%3D%2253.300%22%20rx%3D%2226.650%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.12%22%20stroke-width%3D%220.500%22%2F%3E%3Crect%20x%3D%222.100%22%20y%3D%222.100%22%20width%3D%2255.800%22%20height%3D%2251.800%22%20rx%3D%2225.900%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.08%22%20stroke-width%3D%221.000%22%2F%3E%3Crect%20x%3D%223.350%22%20y%3D%223.350%22%20width%3D%2253.300%22%20height%3D%2249.300%22%20rx%3D%2224.650%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.05%22%20stroke-width%3D%221.500%22%2F%3E%3Crect%20x%3D%225.100%22%20y%3D%225.100%22%20width%3D%2249.800%22%20height%3D%2245.800%22%20rx%3D%2222.900%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.024%22%20stroke-width%3D%222.000%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") 28 fill / 28px stretch; } .rpage:not(.hv) :is(.rvdn, .rvup).gl::before { border: 22px solid transparent; border-radius: 0; background: none; border-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2248%22%20height%3D%2244%22%20viewBox%3D%220%200%2048%2044%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22f%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220.0000%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%221%22%2F%3E%3Cstop%20offset%3D%220.0227%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%221%22%2F%3E%3Cstop%20offset%3D%220.0682%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.62%22%2F%3E%3Cstop%20offset%3D%220.1455%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.38%22%2F%3E%3Cstop%20offset%3D%220.2500%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.3%22%2F%3E%3Cstop%20offset%3D%220.3409%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.15%22%2F%3E%3Cstop%20offset%3D%220.4318%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.05%22%2F%3E%3Cstop%20offset%3D%220.5000%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220%22%2F%3E%3Cstop%20offset%3D%220.5000%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220%22%2F%3E%3Cstop%20offset%3D%220.5682%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.05%22%2F%3E%3Cstop%20offset%3D%220.6591%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.15%22%2F%3E%3Cstop%20offset%3D%220.7500%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.3%22%2F%3E%3Cstop%20offset%3D%220.8545%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.38%22%2F%3E%3Cstop%20offset%3D%220.9318%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.62%22%2F%3E%3Cstop%20offset%3D%220.9773%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%221%22%2F%3E%3Cstop%20offset%3D%221.0000%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%221%22%2F%3E%3C%2FlinearGradient%3E%3Cmask%20id%3D%22m%22%20maskUnits%3D%22userSpaceOnUse%22%20x%3D%220%22%20y%3D%220%22%20width%3D%2248%22%20height%3D%2244%22%3E%3Crect%20width%3D%2248%22%20height%3D%2244%22%20fill%3D%22url%28%23f%29%22%2F%3E%3C%2Fmask%3E%3C%2Fdefs%3E%3Cg%20mask%3D%22url%28%23m%29%22%3E%3Crect%20x%3D%220.270%22%20y%3D%220.270%22%20width%3D%2247.460%22%20height%3D%2243.460%22%20rx%3D%2221.730%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%221.0%22%20stroke-width%3D%220.340%22%2F%3E%3Crect%20x%3D%220.605%22%20y%3D%220.605%22%20width%3D%2246.790%22%20height%3D%2242.790%22%20rx%3D%2221.395%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.32%22%20stroke-width%3D%220.330%22%2F%3E%3Crect%20x%3D%220.935%22%20y%3D%220.935%22%20width%3D%2246.130%22%20height%3D%2242.130%22%20rx%3D%2221.065%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.18%22%20stroke-width%3D%220.330%22%2F%3E%3Crect%20x%3D%221.350%22%20y%3D%221.350%22%20width%3D%2245.300%22%20height%3D%2241.300%22%20rx%3D%2220.650%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.12%22%20stroke-width%3D%220.500%22%2F%3E%3Crect%20x%3D%222.100%22%20y%3D%222.100%22%20width%3D%2243.800%22%20height%3D%2239.800%22%20rx%3D%2219.900%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.08%22%20stroke-width%3D%221.000%22%2F%3E%3Crect%20x%3D%223.350%22%20y%3D%223.350%22%20width%3D%2241.300%22%20height%3D%2237.300%22%20rx%3D%2218.650%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.05%22%20stroke-width%3D%221.500%22%2F%3E%3Crect%20x%3D%225.100%22%20y%3D%225.100%22%20width%3D%2237.800%22%20height%3D%2233.800%22%20rx%3D%2216.900%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.024%22%20stroke-width%3D%222.000%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") 22 fill / 22px stretch; } @media (min-width: 769px) and (pointer: fine) { .rpage:not(.hv) .rcb.gl::before { border: 0; background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2246%22%20height%3D%2246%22%20viewBox%3D%220%200%2046%2046%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22f%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220.0000%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%221%22%2F%3E%3Cstop%20offset%3D%220.0217%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%221%22%2F%3E%3Cstop%20offset%3D%220.0652%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.62%22%2F%3E%3Cstop%20offset%3D%220.1391%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.38%22%2F%3E%3Cstop%20offset%3D%220.2391%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.3%22%2F%3E%3Cstop%20offset%3D%220.3261%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.15%22%2F%3E%3Cstop%20offset%3D%220.4130%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.05%22%2F%3E%3Cstop%20offset%3D%220.4783%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220%22%2F%3E%3Cstop%20offset%3D%220.5217%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220%22%2F%3E%3Cstop%20offset%3D%220.5870%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.05%22%2F%3E%3Cstop%20offset%3D%220.6739%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.15%22%2F%3E%3Cstop%20offset%3D%220.7609%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.3%22%2F%3E%3Cstop%20offset%3D%220.8609%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.38%22%2F%3E%3Cstop%20offset%3D%220.9348%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.62%22%2F%3E%3Cstop%20offset%3D%220.9783%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%221%22%2F%3E%3Cstop%20offset%3D%221.0000%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%221%22%2F%3E%3C%2FlinearGradient%3E%3Cmask%20id%3D%22m%22%20maskUnits%3D%22userSpaceOnUse%22%20x%3D%220%22%20y%3D%220%22%20width%3D%2246%22%20height%3D%2246%22%3E%3Crect%20width%3D%2246%22%20height%3D%2246%22%20fill%3D%22url%28%23f%29%22%2F%3E%3C%2Fmask%3E%3C%2Fdefs%3E%3Cg%20mask%3D%22url%28%23m%29%22%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%2223%22%20r%3D%2222.730%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%221.0%22%20stroke-width%3D%220.340%22%2F%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%2223%22%20r%3D%2222.395%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.32%22%20stroke-width%3D%220.330%22%2F%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%2223%22%20r%3D%2222.065%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.18%22%20stroke-width%3D%220.330%22%2F%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%2223%22%20r%3D%2221.650%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.12%22%20stroke-width%3D%220.500%22%2F%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%2223%22%20r%3D%2220.900%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.08%22%20stroke-width%3D%221.000%22%2F%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%2223%22%20r%3D%2219.650%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.05%22%20stroke-width%3D%221.500%22%2F%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%2223%22%20r%3D%2217.900%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.024%22%20stroke-width%3D%222.000%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") 0 0 / 100% 100% no-repeat; } .rpage:not(.hv) .rsb.gl::before { border: 0; background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2268%22%20height%3D%2268%22%20viewBox%3D%220%200%2068%2068%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22f%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220.0000%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%221%22%2F%3E%3Cstop%20offset%3D%220.0147%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%221%22%2F%3E%3Cstop%20offset%3D%220.0441%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.62%22%2F%3E%3Cstop%20offset%3D%220.0941%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.38%22%2F%3E%3Cstop%20offset%3D%220.1618%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.3%22%2F%3E%3Cstop%20offset%3D%220.2206%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.15%22%2F%3E%3Cstop%20offset%3D%220.2794%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.05%22%2F%3E%3Cstop%20offset%3D%220.3235%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220%22%2F%3E%3Cstop%20offset%3D%220.6765%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220%22%2F%3E%3Cstop%20offset%3D%220.7206%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.05%22%2F%3E%3Cstop%20offset%3D%220.7794%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.15%22%2F%3E%3Cstop%20offset%3D%220.8382%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.3%22%2F%3E%3Cstop%20offset%3D%220.9059%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.38%22%2F%3E%3Cstop%20offset%3D%220.9559%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.62%22%2F%3E%3Cstop%20offset%3D%220.9853%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%221%22%2F%3E%3Cstop%20offset%3D%221.0000%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%221%22%2F%3E%3C%2FlinearGradient%3E%3Cmask%20id%3D%22m%22%20maskUnits%3D%22userSpaceOnUse%22%20x%3D%220%22%20y%3D%220%22%20width%3D%2268%22%20height%3D%2268%22%3E%3Crect%20width%3D%2268%22%20height%3D%2268%22%20fill%3D%22url%28%23f%29%22%2F%3E%3C%2Fmask%3E%3C%2Fdefs%3E%3Cg%20mask%3D%22url%28%23m%29%22%3E%3Ccircle%20cx%3D%2234%22%20cy%3D%2234%22%20r%3D%2233.730%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%221.0%22%20stroke-width%3D%220.340%22%2F%3E%3Ccircle%20cx%3D%2234%22%20cy%3D%2234%22%20r%3D%2233.395%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.32%22%20stroke-width%3D%220.330%22%2F%3E%3Ccircle%20cx%3D%2234%22%20cy%3D%2234%22%20r%3D%2233.065%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.18%22%20stroke-width%3D%220.330%22%2F%3E%3Ccircle%20cx%3D%2234%22%20cy%3D%2234%22%20r%3D%2232.650%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.12%22%20stroke-width%3D%220.500%22%2F%3E%3Ccircle%20cx%3D%2234%22%20cy%3D%2234%22%20r%3D%2231.900%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.08%22%20stroke-width%3D%221.000%22%2F%3E%3Ccircle%20cx%3D%2234%22%20cy%3D%2234%22%20r%3D%2230.650%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.05%22%20stroke-width%3D%221.500%22%2F%3E%3Ccircle%20cx%3D%2234%22%20cy%3D%2234%22%20r%3D%2228.900%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.024%22%20stroke-width%3D%222.000%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") 0 0 / 100% 100% no-repeat; } .rpage:not(.hv) .rlb.gl::before { border: 0; background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2288%22%20height%3D%2288%22%20viewBox%3D%220%200%2088%2088%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22f%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220.0000%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%221%22%2F%3E%3Cstop%20offset%3D%220.0114%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%221%22%2F%3E%3Cstop%20offset%3D%220.0341%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.62%22%2F%3E%3Cstop%20offset%3D%220.0727%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.38%22%2F%3E%3Cstop%20offset%3D%220.1250%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.3%22%2F%3E%3Cstop%20offset%3D%220.1705%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.15%22%2F%3E%3Cstop%20offset%3D%220.2159%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.05%22%2F%3E%3Cstop%20offset%3D%220.2500%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220%22%2F%3E%3Cstop%20offset%3D%220.7500%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220%22%2F%3E%3Cstop%20offset%3D%220.7841%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.05%22%2F%3E%3Cstop%20offset%3D%220.8295%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.15%22%2F%3E%3Cstop%20offset%3D%220.8750%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.3%22%2F%3E%3Cstop%20offset%3D%220.9273%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.38%22%2F%3E%3Cstop%20offset%3D%220.9659%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.62%22%2F%3E%3Cstop%20offset%3D%220.9886%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%221%22%2F%3E%3Cstop%20offset%3D%221.0000%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%221%22%2F%3E%3C%2FlinearGradient%3E%3Cmask%20id%3D%22m%22%20maskUnits%3D%22userSpaceOnUse%22%20x%3D%220%22%20y%3D%220%22%20width%3D%2288%22%20height%3D%2288%22%3E%3Crect%20width%3D%2288%22%20height%3D%2288%22%20fill%3D%22url%28%23f%29%22%2F%3E%3C%2Fmask%3E%3C%2Fdefs%3E%3Cg%20mask%3D%22url%28%23m%29%22%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%2244%22%20r%3D%2243.730%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%221.0%22%20stroke-width%3D%220.340%22%2F%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%2244%22%20r%3D%2243.395%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.32%22%20stroke-width%3D%220.330%22%2F%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%2244%22%20r%3D%2243.065%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.18%22%20stroke-width%3D%220.330%22%2F%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%2244%22%20r%3D%2242.650%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.12%22%20stroke-width%3D%220.500%22%2F%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%2244%22%20r%3D%2241.900%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.08%22%20stroke-width%3D%221.000%22%2F%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%2244%22%20r%3D%2240.650%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.05%22%20stroke-width%3D%221.500%22%2F%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%2244%22%20r%3D%2238.900%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.024%22%20stroke-width%3D%222.000%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") 0 0 / 100% 100% no-repeat; } .rpage:not(.hv) .rdev.gl::before { border: 23px solid transparent; border-radius: 0; background: none; border-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2250%22%20height%3D%2246%22%20viewBox%3D%220%200%2050%2046%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22f%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220.0000%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%221%22%2F%3E%3Cstop%20offset%3D%220.0217%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%221%22%2F%3E%3Cstop%20offset%3D%220.0652%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.62%22%2F%3E%3Cstop%20offset%3D%220.1391%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.38%22%2F%3E%3Cstop%20offset%3D%220.2391%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.3%22%2F%3E%3Cstop%20offset%3D%220.3261%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.15%22%2F%3E%3Cstop%20offset%3D%220.4130%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.05%22%2F%3E%3Cstop%20offset%3D%220.4783%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220%22%2F%3E%3Cstop%20offset%3D%220.5217%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220%22%2F%3E%3Cstop%20offset%3D%220.5870%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.05%22%2F%3E%3Cstop%20offset%3D%220.6739%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.15%22%2F%3E%3Cstop%20offset%3D%220.7609%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.3%22%2F%3E%3Cstop%20offset%3D%220.8609%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.38%22%2F%3E%3Cstop%20offset%3D%220.9348%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.62%22%2F%3E%3Cstop%20offset%3D%220.9783%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%221%22%2F%3E%3Cstop%20offset%3D%221.0000%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%221%22%2F%3E%3C%2FlinearGradient%3E%3Cmask%20id%3D%22m%22%20maskUnits%3D%22userSpaceOnUse%22%20x%3D%220%22%20y%3D%220%22%20width%3D%2250%22%20height%3D%2246%22%3E%3Crect%20width%3D%2250%22%20height%3D%2246%22%20fill%3D%22url%28%23f%29%22%2F%3E%3C%2Fmask%3E%3C%2Fdefs%3E%3Cg%20mask%3D%22url%28%23m%29%22%3E%3Crect%20x%3D%220.270%22%20y%3D%220.270%22%20width%3D%2249.460%22%20height%3D%2245.460%22%20rx%3D%2222.730%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%221.0%22%20stroke-width%3D%220.340%22%2F%3E%3Crect%20x%3D%220.605%22%20y%3D%220.605%22%20width%3D%2248.790%22%20height%3D%2244.790%22%20rx%3D%2222.395%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.32%22%20stroke-width%3D%220.330%22%2F%3E%3Crect%20x%3D%220.935%22%20y%3D%220.935%22%20width%3D%2248.130%22%20height%3D%2244.130%22%20rx%3D%2222.065%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.18%22%20stroke-width%3D%220.330%22%2F%3E%3Crect%20x%3D%221.350%22%20y%3D%221.350%22%20width%3D%2247.300%22%20height%3D%2243.300%22%20rx%3D%2221.650%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.12%22%20stroke-width%3D%220.500%22%2F%3E%3Crect%20x%3D%222.100%22%20y%3D%222.100%22%20width%3D%2245.800%22%20height%3D%2241.800%22%20rx%3D%2220.900%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.08%22%20stroke-width%3D%221.000%22%2F%3E%3Crect%20x%3D%223.350%22%20y%3D%223.350%22%20width%3D%2243.300%22%20height%3D%2239.300%22%20rx%3D%2219.650%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.05%22%20stroke-width%3D%221.500%22%2F%3E%3Crect%20x%3D%225.100%22%20y%3D%225.100%22%20width%3D%2239.800%22%20height%3D%2235.800%22%20rx%3D%2217.900%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.024%22%20stroke-width%3D%222.000%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") 23 fill / 23px stretch; } .rpage:not(.hv) :is(.rvdn, .rvup).gl::before { border: 20px solid transparent; border-radius: 0; background: none; border-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2244%22%20height%3D%2240%22%20viewBox%3D%220%200%2044%2040%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22f%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220.0000%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%221%22%2F%3E%3Cstop%20offset%3D%220.0250%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%221%22%2F%3E%3Cstop%20offset%3D%220.0750%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.62%22%2F%3E%3Cstop%20offset%3D%220.1600%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.38%22%2F%3E%3Cstop%20offset%3D%220.2750%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.3%22%2F%3E%3Cstop%20offset%3D%220.3750%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.15%22%2F%3E%3Cstop%20offset%3D%220.4750%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.05%22%2F%3E%3Cstop%20offset%3D%220.5000%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220%22%2F%3E%3Cstop%20offset%3D%220.5000%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220%22%2F%3E%3Cstop%20offset%3D%220.5250%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.05%22%2F%3E%3Cstop%20offset%3D%220.6250%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.15%22%2F%3E%3Cstop%20offset%3D%220.7250%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.3%22%2F%3E%3Cstop%20offset%3D%220.8400%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.38%22%2F%3E%3Cstop%20offset%3D%220.9250%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.62%22%2F%3E%3Cstop%20offset%3D%220.9750%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%221%22%2F%3E%3Cstop%20offset%3D%221.0000%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%221%22%2F%3E%3C%2FlinearGradient%3E%3Cmask%20id%3D%22m%22%20maskUnits%3D%22userSpaceOnUse%22%20x%3D%220%22%20y%3D%220%22%20width%3D%2244%22%20height%3D%2240%22%3E%3Crect%20width%3D%2244%22%20height%3D%2240%22%20fill%3D%22url%28%23f%29%22%2F%3E%3C%2Fmask%3E%3C%2Fdefs%3E%3Cg%20mask%3D%22url%28%23m%29%22%3E%3Crect%20x%3D%220.270%22%20y%3D%220.270%22%20width%3D%2243.460%22%20height%3D%2239.460%22%20rx%3D%2219.730%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%221.0%22%20stroke-width%3D%220.340%22%2F%3E%3Crect%20x%3D%220.605%22%20y%3D%220.605%22%20width%3D%2242.790%22%20height%3D%2238.790%22%20rx%3D%2219.395%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.32%22%20stroke-width%3D%220.330%22%2F%3E%3Crect%20x%3D%220.935%22%20y%3D%220.935%22%20width%3D%2242.130%22%20height%3D%2238.130%22%20rx%3D%2219.065%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.18%22%20stroke-width%3D%220.330%22%2F%3E%3Crect%20x%3D%221.350%22%20y%3D%221.350%22%20width%3D%2241.300%22%20height%3D%2237.300%22%20rx%3D%2218.650%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.12%22%20stroke-width%3D%220.500%22%2F%3E%3Crect%20x%3D%222.100%22%20y%3D%222.100%22%20width%3D%2239.800%22%20height%3D%2235.800%22%20rx%3D%2217.900%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.08%22%20stroke-width%3D%221.000%22%2F%3E%3Crect%20x%3D%223.350%22%20y%3D%223.350%22%20width%3D%2237.300%22%20height%3D%2233.300%22%20rx%3D%2216.650%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.05%22%20stroke-width%3D%221.500%22%2F%3E%3Crect%20x%3D%225.100%22%20y%3D%225.100%22%20width%3D%2233.800%22%20height%3D%2229.800%22%20rx%3D%2214.900%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.024%22%20stroke-width%3D%222.000%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") 20 fill / 20px stretch; } } `;
+  const CAM_CORNER_GLASS = `:host(.gl) .gb.gb { position: relative; isolation: isolate; background: rgba(255,255,255,.15); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: inset 0 3px 4px -3px rgba(255,255,255,.14), inset 0 -3px 4px -3px rgba(255,255,255,.1), .5px 0 0 rgba(0,0,0,.36), -.5px 0 0 rgba(0,0,0,.36); } :host(.gl) .gb.gb::after { content: ""; position: absolute; inset: 0; border-radius: 50%; z-index: -1; pointer-events: none; background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2244%22%20height%3D%2244%22%20viewBox%3D%220%200%2044%2044%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22f%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220.0000%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%221%22%2F%3E%3Cstop%20offset%3D%220.0227%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%221%22%2F%3E%3Cstop%20offset%3D%220.0682%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.62%22%2F%3E%3Cstop%20offset%3D%220.1455%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.38%22%2F%3E%3Cstop%20offset%3D%220.2500%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.3%22%2F%3E%3Cstop%20offset%3D%220.3409%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.15%22%2F%3E%3Cstop%20offset%3D%220.4318%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.05%22%2F%3E%3Cstop%20offset%3D%220.5000%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220%22%2F%3E%3Cstop%20offset%3D%220.5000%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220%22%2F%3E%3Cstop%20offset%3D%220.5682%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.05%22%2F%3E%3Cstop%20offset%3D%220.6591%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.15%22%2F%3E%3Cstop%20offset%3D%220.7500%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.3%22%2F%3E%3Cstop%20offset%3D%220.8545%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.38%22%2F%3E%3Cstop%20offset%3D%220.9318%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.62%22%2F%3E%3Cstop%20offset%3D%220.9773%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%221%22%2F%3E%3Cstop%20offset%3D%221.0000%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%221%22%2F%3E%3C%2FlinearGradient%3E%3Cmask%20id%3D%22m%22%20maskUnits%3D%22userSpaceOnUse%22%20x%3D%220%22%20y%3D%220%22%20width%3D%2244%22%20height%3D%2244%22%3E%3Crect%20width%3D%2244%22%20height%3D%2244%22%20fill%3D%22url%28%23f%29%22%2F%3E%3C%2Fmask%3E%3C%2Fdefs%3E%3Cg%20mask%3D%22url%28%23m%29%22%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%2222%22%20r%3D%2221.730%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%221.0%22%20stroke-width%3D%220.340%22%2F%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%2222%22%20r%3D%2221.395%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.32%22%20stroke-width%3D%220.330%22%2F%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%2222%22%20r%3D%2221.065%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.18%22%20stroke-width%3D%220.330%22%2F%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%2222%22%20r%3D%2220.650%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.12%22%20stroke-width%3D%220.500%22%2F%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%2222%22%20r%3D%2219.900%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.08%22%20stroke-width%3D%221.000%22%2F%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%2222%22%20r%3D%2218.650%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.05%22%20stroke-width%3D%221.500%22%2F%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%2222%22%20r%3D%2216.900%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.024%22%20stroke-width%3D%222.000%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") 0 0 / 100% 100% no-repeat; opacity: .75; } :host(.gl) .grp.grp { background-image: none; background: rgba(255,255,255,.15); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: inset 0 3px 4px -3px rgba(255,255,255,.14), inset 0 -3px 4px -3px rgba(255,255,255,.1), .5px 0 0 rgba(0,0,0,.36), -.5px 0 0 rgba(0,0,0,.36); } :host(.gl) .grp.grp::before { content: ""; display: block; position: absolute; inset: 0; padding: 0; box-sizing: border-box; border: 22px solid transparent; border-radius: 0; background: none; -webkit-mask: none; mask: none; border-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2248%22%20height%3D%2244%22%20viewBox%3D%220%200%2048%2044%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22f%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220.0000%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%221%22%2F%3E%3Cstop%20offset%3D%220.0227%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%221%22%2F%3E%3Cstop%20offset%3D%220.0682%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.62%22%2F%3E%3Cstop%20offset%3D%220.1455%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.38%22%2F%3E%3Cstop%20offset%3D%220.2500%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.3%22%2F%3E%3Cstop%20offset%3D%220.3409%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.15%22%2F%3E%3Cstop%20offset%3D%220.4318%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.05%22%2F%3E%3Cstop%20offset%3D%220.5000%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220%22%2F%3E%3Cstop%20offset%3D%220.5000%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220%22%2F%3E%3Cstop%20offset%3D%220.5682%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.05%22%2F%3E%3Cstop%20offset%3D%220.6591%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.15%22%2F%3E%3Cstop%20offset%3D%220.7500%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.3%22%2F%3E%3Cstop%20offset%3D%220.8545%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.38%22%2F%3E%3Cstop%20offset%3D%220.9318%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.62%22%2F%3E%3Cstop%20offset%3D%220.9773%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%221%22%2F%3E%3Cstop%20offset%3D%221.0000%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%221%22%2F%3E%3C%2FlinearGradient%3E%3Cmask%20id%3D%22m%22%20maskUnits%3D%22userSpaceOnUse%22%20x%3D%220%22%20y%3D%220%22%20width%3D%2248%22%20height%3D%2244%22%3E%3Crect%20width%3D%2248%22%20height%3D%2244%22%20fill%3D%22url%28%23f%29%22%2F%3E%3C%2Fmask%3E%3C%2Fdefs%3E%3Cg%20mask%3D%22url%28%23m%29%22%3E%3Crect%20x%3D%220.270%22%20y%3D%220.270%22%20width%3D%2247.460%22%20height%3D%2243.460%22%20rx%3D%2221.730%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%221.0%22%20stroke-width%3D%220.340%22%2F%3E%3Crect%20x%3D%220.605%22%20y%3D%220.605%22%20width%3D%2246.790%22%20height%3D%2242.790%22%20rx%3D%2221.395%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.32%22%20stroke-width%3D%220.330%22%2F%3E%3Crect%20x%3D%220.935%22%20y%3D%220.935%22%20width%3D%2246.130%22%20height%3D%2242.130%22%20rx%3D%2221.065%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.18%22%20stroke-width%3D%220.330%22%2F%3E%3Crect%20x%3D%221.350%22%20y%3D%221.350%22%20width%3D%2245.300%22%20height%3D%2241.300%22%20rx%3D%2220.650%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.12%22%20stroke-width%3D%220.500%22%2F%3E%3Crect%20x%3D%222.100%22%20y%3D%222.100%22%20width%3D%2243.800%22%20height%3D%2239.800%22%20rx%3D%2219.900%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.08%22%20stroke-width%3D%221.000%22%2F%3E%3Crect%20x%3D%223.350%22%20y%3D%223.350%22%20width%3D%2241.300%22%20height%3D%2237.300%22%20rx%3D%2218.650%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.05%22%20stroke-width%3D%221.500%22%2F%3E%3Crect%20x%3D%225.100%22%20y%3D%225.100%22%20width%3D%2237.800%22%20height%3D%2233.800%22%20rx%3D%2216.900%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.024%22%20stroke-width%3D%222.000%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") 22 fill / 22px stretch; opacity: .75; pointer-events: none; } :host(.gl) .gb.gb:active, :host(.gl) .grp button:active { background: rgba(255,255,255,.34); } :host(.gl) .grp button { border-radius: 22px; } @media (hover: hover) { :host(.gl) .gb.gb:hover, :host(.gl) .grp button:hover { filter: none; background: rgba(255,255,255,.26); } :host(.gl) .grp button:hover { background: rgba(255,255,255,.12); } }`;
   const PANEL_CSS = `
     ${HV_CSS}
     :host { display: block; --lc: var(--hemma-color-yellow, #FFCC00); color: var(--hv-pi, #fff); font-family: var(--hemma-font, -apple-system, system-ui, sans-serif); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
@@ -875,6 +877,8 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       .slab .ftiles { gap: 0; }
       .slab .list.list { background: var(--hv-slab-group, rgba(var(--hv-pk, 255,255,255),0.07)); border-radius: 20px; padding: 2px 14px; }
       .slab > .list.list:only-child { background: none; border-radius: 0; padding: 0; }
+      .slab:not(:has(> :not(:empty):not([hidden]) ~ :not(:empty):not([hidden]))) > .list.list { background: none; border-radius: 0; padding: 0; }
+      .page.two .slab > .list.list { background: none; border-radius: 0; padding: 0; }
       .two .slab { overflow: visible; }
       .slab .w.fcard { background: var(--hv-slab-group, rgba(var(--hv-pk, 255,255,255),0.07)); border-radius: 20px; padding: 12px 14px 10px; }
       .slab .ftiles > .w + .w { border-left: 0.5px solid rgba(var(--hv-pk, 255,255,255),0.14); padding-left: 14px; }
@@ -885,6 +889,8 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       .slab .cams { margin-bottom: 0; }
       .slab > .list:first-child { margin-top: -8px; }
       .slab > .list:last-child { margin-bottom: -8px; }
+      .slab > .list:has(+ .list[hidden]:last-child) { margin-bottom: -8px; }
+      .slab > .list[hidden]:first-child + .list { margin-top: -8px; }
       .slab .lbl { padding: 0; }
       .slab .pt { background: rgba(var(--hv-pk, 255,255,255),0.08); }
       .slab .wpill { margin: 0; align-self: center; background: rgba(var(--hv-pk, 255,255,255),0.12); }
@@ -1560,7 +1566,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       o.connect(g).connect(c.destination); o.start(t); o.stop(t + 0.75);
     }));
   };
-  window.hemmaTimerWatch = (hass) => {
+  window.hemmaTimerWatch = (hass, mine) => {
     const S = hass && hass.states;
     if (!S) return;
     let hit = false;
@@ -1568,6 +1574,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       if (id.indexOf('timer.') !== 0) return;
       const st = S[id], was = TMW.prev[id];
       TMW.prev[id] = st;
+      if (!mine || !mine.has(id)) return;
       if (st.state !== 'idle') { if (window._hemmaTimerDone[id]) { delete window._hemmaTimerDone[id]; hit = true; } return; }
       if (!was || was === st || was.state !== 'active') return;
       const end = Date.parse((was.attributes || {}).finishes_at || '');
@@ -3981,9 +3988,9 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
       + `</svg><span class="enddot" style="left:${((W - inset) / W * 100).toFixed(2)}%;top:${(y(pts[pts.length - 1]) / H * 100).toFixed(2)}%;background:${color}"></span>`;
   };
   // A device's icon from its name when none is chosen in Studio, the same guess the Energy page makes.
-  const energyGlyph = (nm) => /\btv\b|television/i.test(nm) ? 'tv' : /ps\d|xbox|switch|console|game/i.test(nm) ? 'console' : /laptop|macbook/i.test(nm) ? 'laptop'
+  const energyGlyph = (nm) => /\btv\b|television/i.test(nm) ? 'tv' : /ps\d|playstation/i.test(nm) ? 'playstation' : /xbox/i.test(nm) ? 'xbox' : /nintendo/i.test(nm) ? 'nintendo' : /switch|console|game/i.test(nm) ? 'console' : /laptop|macbook/i.test(nm) ? 'laptop'
     : /office|desk|computer|\bpc\b|mac|imac/i.test(nm) ? 'desktop' : /lab|server|nas|rack|router|network/i.test(nm) ? 'network'
-    : /fridge|freezer/i.test(nm) ? 'fridge' : /lamp|light/i.test(nm) ? 'lamp' : /speaker|sonos|homepod/i.test(nm) ? 'speaker' : /fan/i.test(nm) ? 'fan' : 'plug';
+    : /fridge|freezer/i.test(nm) ? 'fridge' : /lamp|light/i.test(nm) ? 'lamp-table' : /speaker|sonos|homepod/i.test(nm) ? 'speaker' : /fan/i.test(nm) ? 'fan' : 'plug';
   class HemmaEnergyPanel extends HTMLElement {
     hemmaAnchor() { const el = this.shadowRoot && this.shadowRoot.querySelector('.slab'); return el ? { el, card: true } : null; }
     constructor() { super(); this.attachShadow({ mode: 'open' }); this._range = 'day'; this._series = {}; }
@@ -4590,8 +4597,8 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
       if (this._pg && !pg) { this._pg = null; root.querySelector('.wrap').classList.remove('deep'); }
       root.querySelector('.two .h b').textContent = pg === 'router' ? T('network.system_settings', 'System Settings') : T('network.speeds', 'Speeds');
       root.querySelector('.two .tier').textContent = pg === 'router' ? '' : T('network.wired_and_wifi', 'Wired and Wi-Fi');
-      root.querySelector('.two .sp').style.display = pg === 'speeds' ? '' : 'none';
-      if (routerPg) acts.style.display = pg === 'router' ? '' : 'none';
+      { const sp = root.querySelector('.two .sp'); sp.style.display = pg === 'speeds' ? '' : 'none'; sp.hidden = pg !== 'speeds'; }
+      if (routerPg) { acts.style.display = pg === 'router' ? '' : 'none'; acts.hidden = pg !== 'router'; }
     }
     // A restart asks once: Cancel or the red action, and a confirm nobody answers cancels itself.
     _off(id) { if (id && this._hass.states[id] && this._hass.states[id].state === 'on') Promise.resolve(this._hass.callService('input_boolean', 'turn_off', { entity_id: id })).catch(() => {}); }
@@ -4604,7 +4611,7 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
       if (!acts) return;
       if (!this._cleared) { this._cleared = true; this._clearActs(); }
       const A = this._actions();
-      acts.style.display = A.length && (this._pg === 'router' || !acts.closest('.two')) ? '' : 'none';
+      acts.style.display = A.length && (this._pg === 'router' || !acts.closest('.two')) ? '' : 'none'; acts.hidden = acts.style.display === 'none';
       const nameOf = (a) => a.label || (S[a.id].attributes.friendly_name || a.id);
       const key = A.map(nameOf).join('|') + '|' + (this._busy || '');
       if (key === this._actKey) return;
@@ -9302,7 +9309,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     const set = (d) => { el.style.transform = d ? `translateY(${d}px)` : ''; el.style.borderRadius = d ? Math.min(38, d / 3) + 'px' : ''; el.style.overflow = d ? 'hidden' : ''; };
     el.addEventListener('touchstart', (e) => {
       const t = e.touches[0];
-      y0 = t && e.touches.length === 1 && !e.composedPath().some((n) => n.classList && skip.some((c) => n.classList.contains(c))) ? t.clientY : null;
+      y0 = t && e.touches.length === 1 && !e.composedPath().some((n) => n.classList && (skip.some((c) => n.classList.contains(c)) || (n.scrollTop > 0 && n.scrollHeight > n.clientHeight))) ? t.clientY : null;
       if (y0 == null) return;
       x0 = t.clientX; dy = 0; live = false; py = t.clientY; pt = performance.now(); v = 0;
     }, { passive: true });
@@ -9351,6 +9358,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       this._hass = CAMS.hassNow();
       let side = true;
       try { side = localStorage.getItem('hemma_cam_side') !== '0'; } catch (_) {}
+      this.classList.toggle('gl', ['hemma-gl', 'hg-ink-d'].some((c) => document.documentElement.classList.contains(c)));
       this._render(side);
       if (!this.isConnected) camHost().appendChild(this);
       document.addEventListener('keydown', this._onKey, true);
@@ -9458,6 +9466,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
         }
         .ptl { display: none; }
         ${CAPS_CSS}
+        ${CAM_CORNER_GLASS}
       </style>
       <div class="root${side ? ' wside' : ''}">
         <div class="side"><div class="tl"></div></div>
@@ -9907,7 +9916,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
   };
 
   // The media popup shows only the controls a player declares; everything else stays behind the gear in HA's own dialog.
-  const MF = { PAUSE: 1, SEEK: 2, VOL: 4, MUTE: 8, PREV: 16, NEXT: 32, ON: 128, OFF: 256, SOURCE: 2048, PLAY: 16384 };
+  const MF = { PAUSE: 1, SEEK: 2, VOL: 4, MUTE: 8, PREV: 16, NEXT: 32, ON: 128, OFF: 256, SOURCE: 2048, PLAY: 16384, BROWSE: 131072 };
   const MD_I = {
     prev: '<svg class="g2" viewBox="0 0 30.91 17.43"><path fill="currentColor" d="M27.653 2.324L27.653 15.105Q27.653 16.964 26.046 16.028L15.085 9.65Q13.478 8.714 15.085 7.779L26.046 1.4Q27.653 0.465 27.653 2.324ZM14.64 2.324L14.64 15.105Q14.64 16.964 13.033 16.028L2.072 9.65Q0.465 8.714 2.072 7.779L13.033 1.4Q14.64 0.465 14.64 2.324Z"/></svg>',
     next: '<svg class="g2" viewBox="0 0 30.91 17.43"><path fill="currentColor" d="M3.253 2.324L3.253 15.105Q3.253 16.964 4.86 16.028L15.822 9.65Q17.429 8.714 15.822 7.779L4.86 1.4Q3.253 0.465 3.253 2.324ZM16.267 2.324L16.267 15.105Q16.267 16.964 17.874 16.028L28.835 9.65Q30.442 8.714 28.835 7.779L17.874 1.4Q16.267 0.465 16.267 2.324Z"/></svg>',
@@ -9948,7 +9957,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     atv: '<svg viewBox="0 0 19.4976 19.4314"><path fill="currentColor" d="M18.3579 1.16882C19.3476 2.1668 19.4976 3.55067 19.4976 5.22355L19.4976 14.2246C19.4976 15.8974 19.3476 17.2792 18.3579 18.2793C17.3557 19.2815 15.949 19.4314 14.2907 19.4314L5.20687 19.4314C3.5361 19.4314 2.14188 19.2815 1.13968 18.2793C0.147822 17.2917 0 15.8974 0 14.2246L0 5.1921C0 3.55489 0.149932 2.17102 1.14179 1.17093C2.14188 0.179074 3.55067 0.0166814 5.18577 0.0166814L14.2907 0.0166814C15.949 0.0166814 17.3536 0.176964 18.3579 1.16882ZM5.73676 7.79683C5.45227 7.79683 5.0702 7.53515 4.61125 7.53515C3.75778 7.53515 2.88974 8.22875 2.88974 9.56609C2.88974 10.3967 3.19915 11.2751 3.59579 11.8338C3.95505 12.3176 4.252 12.7246 4.68602 12.7246C5.11793 12.7246 5.29239 12.4277 5.82399 12.4277C6.3577 12.4277 6.48231 12.7246 6.94125 12.7246C7.41055 12.7246 7.71996 12.2803 8.02937 11.8587C8.33878 11.3976 8.48832 10.9159 8.48832 10.891C8.47586 10.891 7.56008 10.5192 7.56008 9.49132C7.56008 8.61293 8.26613 8.21629 8.31386 8.1789C7.85703 7.53515 7.13851 7.49988 6.94125 7.49988C6.42 7.49988 5.99844 7.79683 5.73676 7.79683ZM9.67613 6.59445L9.67613 7.74699L8.97007 7.74699L8.97007 8.60046L9.67613 8.60046L9.67613 11.3852C9.67613 12.3052 10.0728 12.6997 11.0384 12.6997C11.2606 12.6997 11.4849 12.6873 11.6074 12.6623L11.6323 12.6395L11.6323 11.8089L11.5949 11.8089C11.5326 11.8213 11.3727 11.8338 11.273 11.8338C10.8889 11.8338 10.7165 11.6593 10.7165 11.2627L10.7165 8.60046L11.6448 8.60046L11.6448 7.74699L10.7165 7.74699L10.7165 6.59445ZM12.0539 7.74699L13.8003 12.6623L14.876 12.6623L16.5975 7.74699L15.5197 7.74699L14.3444 11.5846L13.169 7.74699ZM5.67656 7.28805C5.67656 7.32543 5.67656 7.38773 5.68903 7.40019C5.70149 7.41266 5.73676 7.41266 5.77414 7.41266C6.40754 7.41266 7.07621 6.71906 7.06375 5.96317C7.07621 5.92578 7.06375 5.86559 7.05129 5.82821C6.37016 5.85313 5.67656 6.53426 5.67656 7.28805Z"/></svg>',
     tv: '<svg viewBox="0 0 22 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="1.5" y="1.5" width="19" height="12" rx="2" fill="currentColor" fill-opacity="0.22"/><path d="M7 16.5h8" stroke-linecap="round"/></svg>',
     mute: '<svg viewBox="0 0 20.9264 22.002"><path fill="currentColor" d="M15.0942 18.8493C14.9643 19.3088 14.5645 19.6159 14.0406 19.6159C13.5822 19.6159 13.2048 19.4271 12.7509 19.0043L8.59826 15.0595C8.53997 15.0012 8.44642 14.972 8.35266 14.972L5.55619 14.972C4.23291 14.972 3.51249 14.2413 3.51249 12.8373L3.51249 9.20443C3.51249 8.56167 3.66083 8.06224 3.94805 7.71001ZM15.1396 3.54736L15.1396 13.534L8.5851 6.9836C8.5899 6.97998 8.59417 6.97599 8.59826 6.9719L12.7509 3.06601C13.2565 2.59349 13.5636 2.39432 14.0199 2.39432C14.6835 2.39432 15.1396 2.91899 15.1396 3.54736Z"/><path fill="currentColor" d="M18.5106 20.6399C18.8049 20.9341 19.2878 20.9341 19.5716 20.6399C19.8598 20.3414 19.868 19.8731 19.5716 19.5767L2.84543 2.86089C2.5533 2.57911 2.07044 2.56454 1.77408 2.86089C1.48808 3.14689 1.48808 3.64834 1.77408 3.93434Z"/></svg>',
-    air: '<svg viewBox="0 0 14.9696 20.2243"><path fill="currentColor" d="M0 2.77277L0 17.4412C0 19.2861 0.915378 20.214 2.7396 20.214L12.23 20.214C14.0564 20.214 14.9696 19.2861 14.9696 17.4412L14.9696 2.77277C14.9696 0.925729 14.0585 0 12.23 0L2.7396 0C0.913268 0 0 0.925729 0 2.77277ZM1.57069 2.79558C1.57069 1.98864 1.98864 1.57069 2.80382 1.57069L12.1679 1.57069C12.981 1.57069 13.401 1.98864 13.401 2.79558L13.401 17.4184C13.401 18.219 12.9768 18.6433 12.1679 18.6433L2.80382 18.6433C1.99286 18.6433 1.57069 18.219 1.57069 17.4184ZM7.49104 17.0741C9.69472 17.0741 11.4705 15.3087 11.4705 13.0822C11.4705 10.866 9.69472 9.11307 7.49104 9.10272C5.27701 9.09026 3.49912 10.866 3.49912 13.0822C3.49912 15.3087 5.27701 17.0741 7.49104 17.0741ZM7.49104 14.7719C6.55165 14.7719 5.79093 14.0154 5.79093 13.0822C5.79093 12.1158 6.52673 11.3821 7.49104 11.3821C8.44289 11.3821 9.17869 12.1158 9.17869 13.0822C9.17869 14.0154 8.44289 14.7719 7.49104 14.7719ZM7.49104 7.56671C8.70779 7.56671 9.72517 6.5825 9.70447 5.35329C9.69412 4.11795 8.7099 3.15654 7.49104 3.14408C6.26183 3.13162 5.26515 4.11584 5.26515 5.35329C5.26515 6.58461 6.25972 7.56671 7.49104 7.56671ZM7.49104 6.48251C6.85473 6.48251 6.35147 5.9689 6.35147 5.35329C6.35147 4.69628 6.85262 4.21794 7.49104 4.21794C8.10243 4.21794 8.62026 4.7212 8.62026 5.35329C8.62026 5.9689 8.11489 6.48251 7.49104 6.48251Z"/></svg>',
+    air: '<svg viewBox="-0.35 0 15.6696 20.2243"><path fill="currentColor" d="M0 2.77277L0 17.4412C0 19.2861 0.915378 20.214 2.7396 20.214L12.23 20.214C14.0564 20.214 14.9696 19.2861 14.9696 17.4412L14.9696 2.77277C14.9696 0.925729 14.0585 0 12.23 0L2.7396 0C0.913268 0 0 0.925729 0 2.77277ZM1.57069 2.79558C1.57069 1.98864 1.98864 1.57069 2.80382 1.57069L12.1679 1.57069C12.981 1.57069 13.401 1.98864 13.401 2.79558L13.401 17.4184C13.401 18.219 12.9768 18.6433 12.1679 18.6433L2.80382 18.6433C1.99286 18.6433 1.57069 18.219 1.57069 17.4184ZM7.49104 17.0741C9.69472 17.0741 11.4705 15.3087 11.4705 13.0822C11.4705 10.866 9.69472 9.11307 7.49104 9.10272C5.27701 9.09026 3.49912 10.866 3.49912 13.0822C3.49912 15.3087 5.27701 17.0741 7.49104 17.0741ZM7.49104 14.7719C6.55165 14.7719 5.79093 14.0154 5.79093 13.0822C5.79093 12.1158 6.52673 11.3821 7.49104 11.3821C8.44289 11.3821 9.17869 12.1158 9.17869 13.0822C9.17869 14.0154 8.44289 14.7719 7.49104 14.7719ZM7.49104 7.56671C8.70779 7.56671 9.72517 6.5825 9.70447 5.35329C9.69412 4.11795 8.7099 3.15654 7.49104 3.14408C6.26183 3.13162 5.26515 4.11584 5.26515 5.35329C5.26515 6.58461 6.25972 7.56671 7.49104 7.56671ZM7.49104 6.48251C6.85473 6.48251 6.35147 5.9689 6.35147 5.35329C6.35147 4.69628 6.85262 4.21794 7.49104 4.21794C8.10243 4.21794 8.62026 4.7212 8.62026 5.35329C8.62026 5.9689 8.11489 6.48251 7.49104 6.48251Z"/></svg>',
     apps: '<svg viewBox="0 0 20 20" fill="currentColor"><rect x="1" y="1" width="7.5" height="7.5" rx="2"/><rect x="11.5" y="1" width="7.5" height="7.5" rx="2"/><rect x="1" y="11.5" width="7.5" height="7.5" rx="2"/><rect x="11.5" y="11.5" width="7.5" height="7.5" rx="2"/></svg>',
     vdn: '<svg viewBox="0 0 24.1528 17.2299"><path fill="currentColor" d="M15.5725 9.42932L23.2226 9.42932C23.7716 9.42932 24.1528 9.1391 24.1528 8.62328C24.1528 8.09288 23.7944 7.79231 23.2226 7.79231L15.5725 7.79231C15.0007 7.79231 14.6319 8.09288 14.6319 8.62328C14.6319 9.1391 15.0235 9.42932 15.5725 9.42932Z"/><path fill="currentColor" d="M10.5281 17.2299C11.1628 17.2299 11.6271 16.7673 11.6271 16.1286L11.6271 1.16128C11.6271 0.532909 11.1628 0.00824052 10.5074 0.00824052C10.0512 0.00824052 9.7337 0.207415 9.23838 0.679929L5.07542 4.58583C5.01714 4.64411 4.93393 4.68149 4.84017 4.68149L2.0437 4.68149C0.720424 4.68149 0 5.40192 0 6.81835L0 10.4512C0 11.8552 0.720424 12.586 2.0437 12.586L4.84017 12.586C4.93393 12.586 5.01714 12.6151 5.07542 12.6734L9.23838 16.6182C9.6923 17.041 10.0719 17.2299 10.5281 17.2299Z"/></svg>',
     vup: '<svg viewBox="0 0 23.7927 17.2299"><path fill="currentColor" d="M20.0825 12.2981L20.0825 4.90469C20.0825 4.40535 19.7406 4.06759 19.2516 4.06759C18.7771 4.06759 18.4455 4.40746 18.4455 4.90469L18.4455 12.2981C18.4455 12.785 18.7771 13.1249 19.2516 13.1249C19.7406 13.1249 20.0825 12.7871 20.0825 12.2981ZM15.5828 9.41475L22.9659 9.41475C23.4528 9.41475 23.7927 9.08313 23.7927 8.60871C23.7927 8.11971 23.4549 7.77774 22.9659 7.77774L15.5828 7.77774C15.0731 7.77774 14.7436 8.11971 14.7436 8.60871C14.7436 9.08313 15.0856 9.41475 15.5828 9.41475Z"/><path fill="currentColor" d="M10.5281 17.2299C11.1628 17.2299 11.6271 16.7673 11.6271 16.1286L11.6271 1.16128C11.6271 0.532909 11.1628 0.00824052 10.5074 0.00824052C10.0512 0.00824052 9.7337 0.207415 9.23838 0.679929L5.07542 4.58583C5.01714 4.64411 4.93393 4.68149 4.84017 4.68149L2.0437 4.68149C0.720424 4.68149 0 5.40192 0 6.81835L0 10.4512C0 11.8552 0.720424 12.586 2.0437 12.586L4.84017 12.586C4.93393 12.586 5.01714 12.6151 5.07542 12.6734L9.23838 16.6182C9.6923 17.041 10.0719 17.2299 10.5281 17.2299Z"/></svg>',
@@ -10122,6 +10131,13 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     .full .rpad .rmute.on { background: rgba(255,255,255,0.9); color: #1c1c1e; }
   `;
   const MD_NOTE = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 3v11.6A3.5 3.5 0 1 0 11 18V8h6V3z'/%3E%3C/svg%3E";
+  const consoleKind = (id, a, hass) => {
+    const pf = String((((hass || {}).entities || {})[id] || {}).platform || '');
+    const t = [pf, id, (a || {}).friendly_name, (a || {}).app_name, (a || {}).source].filter((x) => typeof x === 'string' && x).join(' ').toLowerCase().replace(/_/g, ' ');
+    if (!/^(playstation_network|ps4|ps5|ps5_mqtt|xbox|nintendo\w*)$/.test(pf) && !/playstation|(^|[^a-z0-9])ps[345]([^a-z0-9]|$)|xbox|nintendo/.test(t)) return null;
+    return /playstation|ps[345]/.test(t) ? 'playstation' : /xbox/.test(t) ? 'xbox' : /nintendo/.test(t) ? 'nintendo' : 'console';
+  };
+  window.hemmaConsoleKind = consoleKind;
   const MD_GAME = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 6h10a5 5 0 0 1 4.9 6l-.9 4.2A2.9 2.9 0 0 1 16 17.3L14.6 16H9.4L8 17.3a2.9 2.9 0 0 1-5-1.1L2.1 12A5 5 0 0 1 7 6m0 3v1.5H5.5V12H7v1.5h1.5V12H10v-1.5H8.5V9zm9.5 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2m-2 2.5a1 1 0 1 0 0 2 1 1 0 0 0 0-2'/%3E%3C/svg%3E";
   // The full-screen player: the same popup, artwork left and the controls right over its blurred colors.
   const MF_EXPAND = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18.6005 18.6398'%3E%3Cpath d='M1.78806 6.17914L1.50628 1.5103L6.18125 1.79841L6.99079 1.79841C7.50872 1.79841 7.91491 1.4296 7.91491 0.907445C7.91491 0.385288 7.51294 0.00824052 6.99079 0.00824052L1.57471 0.00824052C0.578132 0.00824052 0 0.586372 0 1.58084L0 6.99903C0 7.50872 0.374937 7.90034 0.899205 7.90034C1.42136 7.90034 1.78806 7.52118 1.78806 6.99903ZM2.07426 0.961509C1.22259 0.161592 0.167922 1.25364 0.953269 2.08863L4.16597 5.4773L7.1582 8.49445C7.33225 8.67885 7.54771 8.75553 7.78598 8.75553C8.33919 8.75553 8.74728 8.39918 8.74728 7.84386C8.74728 7.587 8.66237 7.34873 8.47797 7.17468L5.46695 4.16366ZM16.8124 12.4689L17.0942 17.1274L12.4296 16.8496L11.6097 16.8496C11.0917 16.8496 10.6856 17.2184 10.6856 17.7406C10.6856 18.2627 11.0875 18.6398 11.6097 18.6398L17.0258 18.6398C18.0223 18.6398 18.6005 18.0616 18.6005 17.0672L18.6005 11.649C18.6005 11.1393 18.2255 10.7477 17.7013 10.7477C17.1895 10.7477 16.8124 11.1268 16.8124 11.649ZM16.5262 17.6865C17.3882 18.4864 18.4325 17.3944 17.6575 16.5573L14.4448 13.1707L11.4423 10.1432C11.2786 9.96915 11.0528 9.88212 10.8145 9.88212C10.2613 9.88212 9.85107 10.2488 9.85107 10.8041C9.85107 11.061 9.94845 11.2993 10.1225 11.4712L13.1335 14.4843Z'/%3E%3C/svg%3E";
@@ -10185,7 +10201,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       :host(.fullp) .fcol > :is(.vb, .vs) { position: static; width: 100%; height: auto; padding: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
       :host(.fullp) .fcol > .vb { gap: 10px; }
       :host(.fullp) .fcol > .vb button { height: 44px !important; border-radius: 22px !important; background: rgba(255,255,255,0.14) !important; }
-      :host(.fullp) .fcol > .tp :is(.rmb, .apb, .rsp) { display: none !important; }
+      :host(.fullp) .fcol > .tp :is(.rmb, .apb, .rsp, .lbb) { display: none !important; }
       :host(.fullp) .fcol > .tp { grid-template-columns: repeat(3, auto); justify-content: center; column-gap: 48px; }
       :host(.fullp) .fpills { display: flex; justify-content: center; gap: 10px; margin-top: 6px; }
       :host(.fullp) .fpills button { height: 44px; border: 0; padding: 0 18px; border-radius: 22px; display: inline-flex; align-items: center; gap: 9px; color: #fff; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer;
@@ -10247,6 +10263,223 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       :host(.fullp) .fcol > .sc > .bar { grid-column: 1 / -1; grid-row: 1; } :host(.fullp) .fcol > .sc > span { grid-row: 2; } :host(.fullp) .fcol > .sc > span:last-child { text-align: right; }
     }
   `;
+  const LIB_CSS = `
+  :is(.tp, .trow) button.lbb { position: relative; color: rgba(var(--hv-pk, 255,255,255),0.4); }
+  :is(.tp, .trow) button.lbb svg { width: 22px; height: 22px; position: relative; }
+  :is(.tp, .trow) button.lbb::before { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: rgba(var(--hv-pk, 255,255,255),0.14); opacity: 0; transition: opacity .3s ease; }
+  :is(.tp, .trow) button.lbb:active::before { opacity: 1; transition: none; }
+  @media (hover: hover) { :is(.tp, .trow) button.lbb:hover { opacity: 1; } }
+  .wrap.libnow > *, .wrap.libnow > .lbp { transition: none !important; }
+  .wrap > .lbp { position: absolute; inset: calc(-1 * var(--rx-t, 0px)) 0 calc(-1 * var(--rx-b, 0px)); z-index: 6; display: flex; flex-direction: column; transform: translateX(100%); opacity: 0; pointer-events: none;
+    transition: transform .38s cubic-bezier(0.2, 0.9, 0.25, 1), opacity .26s ease; }
+  .wrap.libon > .lbp { transform: none; opacity: 1; pointer-events: auto; }
+  .wrap.libon > :not(.lbp, .gmenu) { transform: translateX(-30%); opacity: 0 !important; pointer-events: none; transition: transform .38s cubic-bezier(0.2, 0.9, 0.25, 1), opacity .26s ease; }
+  .lbp .lh { flex: none; display: flex; align-items: center; gap: 12px; padding: 16px 16px 12px; }
+  .lbp .lb, .lbp .lvw { flex: none; width: 40px; height: 40px; border: 0; border-radius: 50%; display: grid; place-items: center; color: inherit; cursor: pointer;
+    background: rgba(255,255,255,.15); box-shadow: inset 0 3px 4px -3px rgba(255,255,255,.14), inset 0 -3px 4px -3px rgba(255,255,255,.1), .5px 0 0 rgba(0,0,0,.36), -.5px 0 0 rgba(0,0,0,.36); }
+  .lbp .lb svg { width: 11px; height: 18px; margin-left: -2px; }
+  .lbp .lr .li.r.r { border-radius: 50%; flex: none; width: 44px; height: 44px; }
+  .lbp .lvw { margin-left: auto; }
+  .lbp .lvw svg { width: 19px; height: 19px; }
+  .lbp .lvw[hidden] { display: none; }
+  .lbp.hro .lvw { display: none; }
+  .lbp .lt { min-width: 0; display: grid; line-height: 1.2; }
+  .lbp .lt b { font-size: 19px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lbp .lt small { font-size: 14px; color: rgba(var(--hv-pk2, 235,235,245),0.6); }
+  .lbp .ls { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; padding: 2px 14px 24px; }
+  .lbp .ls::-webkit-scrollbar { display: none; }
+  .lbp .lg { border-radius: 16px; background: rgba(var(--hv-pk, 255,255,255),0.08); overflow: hidden; }
+  .lbp .lr { all: unset; box-sizing: border-box; position: relative; width: 100%; display: flex; align-items: center; gap: 12px; min-height: 54px; padding: 8px 12px 8px 12px; cursor: pointer; }
+  .lbp .lr.l1::before { display: none; }
+  .lbp .lr + .lr::before { content: ""; position: absolute; top: 0; left: 60px; right: 14px; height: .5px; background: rgba(var(--hv-pk, 255,255,255),0.14); transition: opacity .12s ease; }
+  .lbp .lr:active::before, .lbp .lr:active + .lr::before { opacity: 0; }
+  @media (hover: hover) { .lbp .lr:hover::before, .lbp .lr:hover + .lr::before { opacity: 0; } }
+  .lbp .lr:active { background: rgba(var(--hv-pk, 255,255,255),0.08); }
+  .lbp .lr .li { flex: none; width: 36px; height: 36px; min-height: 0; min-width: 0; padding: 0; margin: 0; border-radius: 9px; display: grid; place-items: center; background: center / cover no-repeat rgba(var(--hv-pk, 255,255,255),0.1); }
+  .lbp .lr .li.g { background: none; color: var(--hemma-color-pink, #FF4D70); }
+  .lbp .lr .li.g svg { width: 24px; height: 24px; }
+  .lbp .lr .li.lo { background-color: #fff; background-size: 70%; }
+  .lbp .lr .li.r { border-radius: 50%; }
+  .lbp .lr .tx { flex: 1; min-width: 0; display: grid; line-height: 1.25; }
+  .lbp .lr .tx b { font-size: 16px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lbp .lr .tx small { font-size: 13px; color: rgba(var(--hv-pk2, 235,235,245),0.6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lbp .lr .ch { flex: none; width: 8px; height: 13px; color: rgba(var(--hv-pk2, 235,235,245),0.35); }
+  .lbp .lr .pl { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: rgba(var(--hv-pk, 255,255,255),0.12); }
+  .lbp .lr .pl svg { width: 11px; height: 12px; margin-left: 2px; }
+  .lbp .lr.tk { min-height: 58px; }
+  .lbp .lr.tk .li { width: 42px; height: 42px; border-radius: 7px; }
+  .lbp .lr.tk + .lr.tk::before { left: 66px; }
+  .lbp h4 { margin: 22px 4px 10px; font-size: 19px; font-weight: 600; }
+  .lbp .sh { display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; margin: 0 -14px; padding: 0 14px; scroll-snap-type: x mandatory; scroll-padding: 0 14px; }
+  .lbp .sh::-webkit-scrollbar { display: none; }
+  .lbp .sh .gi { flex: none; width: 128px; scroll-snap-align: start; }
+  .lbp .gd { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 14px; padding-top: 4px; }
+  .lbp .gi { all: unset; box-sizing: border-box; display: grid; gap: 7px; cursor: pointer; min-width: 0; }
+  .lbp .gi .la { aspect-ratio: 1; border-radius: 10px; background: center / cover no-repeat rgba(var(--hv-pk, 255,255,255),0.1); box-shadow: 0 10px 22px -14px rgba(0,0,0,.7); }
+  .lbp .gi.r .la { border-radius: 50%; }
+  .lbp .gi b { font-size: 14px; font-weight: 500; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .lbp .gi.r b { text-align: center; }
+  .lbp .gi:active .la { filter: brightness(.85); }
+  .lbp .la, .lbp .lr .li:not(.g) { position: relative; overflow: hidden; background-color: rgba(var(--hv-pk, 255,255,255),0.1); background-position: center; background-size: cover; background-repeat: no-repeat; }
+  .lbp .la::after, .lbp .lr .li:not(.g):not(.lo)::after { content: ""; position: absolute; inset: 0; margin: auto; width: 34%; height: 34%; background: rgba(var(--hv-pk2, 235,235,245),0.35);
+    -webkit-mask: var(--lnote) center / contain no-repeat; mask: var(--lnote) center / contain no-repeat; transition: opacity .25s ease; }
+  .lbp .gi.r .la::after { width: 30%; height: 30%; }
+  .lbp .ok::after { opacity: 0; }
+  .lbp .lbg { position: absolute; inset: 0; background: center / cover no-repeat; opacity: 0; transition: opacity .3s ease; }
+  .lbp .ok > .lbg { opacity: 1; }
+  .lbp { --lnote: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 18.5V6.2c0-.5.3-.9.8-1l8.6-1.9c.6-.1 1.1.3 1.1.9v11.6' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='6.4' cy='18.6' r='2.8'/%3E%3Ccircle cx='16.9' cy='16' r='2.8'/%3E%3C/svg%3E"); }
+  .lbp .lr .li.lo > .lbg { background-size: 70%; }
+  .lbp .lf { flex: none; display: none; align-items: center; gap: 8px; margin: 0 14px 12px; height: 38px; padding: 0 12px; border-radius: 12px; background: rgba(var(--hv-pk, 255,255,255),0.1); color: rgba(var(--hv-pk2, 235,235,245),0.6); }
+  .lbp.flt .lf { display: flex; }
+  .lbp .lf svg { flex: none; width: 16px; height: 16px; }
+  .lbp .lf input { all: unset; flex: 1; min-width: 0; height: 100%; font-size: 16px; color: var(--hv-pi, #fff); -webkit-user-select: text; user-select: text; }
+  .lbp .lf input::placeholder { color: rgba(var(--hv-pk2, 235,235,245),0.6); }
+  .lbp .lf input::-webkit-search-cancel-button { display: none; }
+  .lbp .lf .lx { all: unset; display: none; width: 18px; height: 18px; border-radius: 50%; background: rgba(var(--hv-pk2, 235,235,245),0.35); cursor: pointer; position: relative; }
+  .lbp .lf.has .lx { display: block; }
+  .lbp .lf .lx::before, .lbp .lf .lx::after { content: ""; position: absolute; left: 4px; right: 4px; top: 8.25px; height: 1.5px; border-radius: 1px; background: rgba(0,0,0,0.6); transform: rotate(45deg); }
+  .lbp .lf .lx::after { transform: rotate(-45deg); }
+  .lbp [data-i][hidden], .lbp .lr[hidden] { display: none; }
+  .lbp .lnone { padding: 28px 0; text-align: center; color: rgba(var(--hv-pk2, 235,235,245),0.6); font-size: 15px; }
+  @media (max-width: 768px) { .lbp .lf { margin: 0 18px 14px; height: 40px; } }
+  .lbp .la .lp { position: absolute; right: 8px; bottom: 8px; z-index: 1; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: rgba(0,0,0,0.55); box-shadow: 0 4px 12px -4px rgba(0,0,0,0.5); opacity: 0; transform: scale(.85); transition: opacity .18s ease, transform .18s ease; }
+  .lbp .la .lp svg { width: 12px; height: 13px; margin-left: 2px; }
+  .lbp .la > .lbg { transition: opacity .3s ease, filter .18s ease; }
+  @media (hover: hover) {
+    .lbp .gi:hover .la > .lbg { filter: brightness(.68); }
+    .lbp .gi:hover .la .lp { opacity: 1; transform: none; }
+    .lbp .la .lp:hover { background: rgba(0,0,0,0.62); }
+    .lbp .lr:hover { background: rgba(var(--hv-pk, 255,255,255),0.05); }
+  }
+  .lbp .lpa { all: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 44px; margin: 0 0 16px; border-radius: 12px; cursor: pointer;
+    background: rgba(var(--hv-pk, 255,255,255),0.12); color: var(--hemma-color-pink, #FF4D70); font-size: 16px; font-weight: 600; }
+  .lbp .lpa svg { width: 12px; height: 13px; }
+  .lbp .lpa:active { background: rgba(var(--hv-pk, 255,255,255),0.2); }
+  .lbp .lspin { position: relative; width: 28px; height: 28px; margin: 72px auto 0; animation: lbspin .9s steps(8) infinite; }
+  .lbp .lspin i { position: absolute; left: 12.5px; top: 0; width: 3px; height: 8px; border-radius: 1.5px; background: rgba(var(--hv-pk2, 235,235,245),0.9); transform-origin: 1.5px 14px; }
+  @keyframes lbspin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .lbp .lspin { animation-duration: 2.4s; } }
+  .lbp.hro { background: var(--hb, #1c1c1e); }
+  .lbp.hro .lh { position: absolute; left: 0; right: 0; top: 0; z-index: 3; transition: background-color .2s ease; }
+  .lbp.hro .lh .lt { opacity: 0; transition: opacity .2s ease; }
+  .lbp.hro.hsc .lh { background: linear-gradient(to bottom, var(--hb, #1c1c1e) 0%, var(--hb, #1c1c1e) 70%, var(--hbz, rgba(28,28,30,0)) 100%); padding-bottom: 26px; }
+  .lbp.hro.hsc .lh .lt { opacity: 1; }
+  .lbp.hro .lh .lt b { color: var(--ht, #fff); }
+  .lbp.hro .lh .lt small { display: none; }
+  .lbp.hro .lh .lb.lb { background: rgba(255,255,255,.26); -webkit-backdrop-filter: blur(16px) saturate(1.8) brightness(1.12); backdrop-filter: blur(16px) saturate(1.8) brightness(1.12);
+    box-shadow: inset 0 .5px 0 rgba(255,255,255,.55), inset 0 -.5px 0 rgba(255,255,255,.22), 0 2px 10px -4px rgba(0,0,0,.25); color: var(--htb, #fff); }
+  .lbp.hro.hsc .lh .lb.lb { color: var(--ht, #fff); }
+  .lbp.hro .lf { display: none !important; }
+  .lbp.hro .ls { padding: 0 0 28px; }
+  .lbp .lhx { position: relative; }
+  .lbp .lhx .lha { position: relative; width: 100%; aspect-ratio: 1 / .92; background: var(--hb) center top / cover no-repeat; }
+  .lbp .lhx .lha::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 42%, var(--hb0) 72%, var(--hb) 100%); }
+  .lbp .lhx .lhh { position: relative; margin-top: -112px; padding: 0 22px; text-align: center; z-index: 1; }
+  .lbp .lhx .lhh b { display: block; font-size: 28px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; color: var(--ht, #fff); }
+  .lbp .lhx .lhh small { display: block; margin-top: 6px; font-size: 14px; color: var(--ht2, rgba(255,255,255,.65)); }
+  .lbp .lhx .hbt { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 16px; margin: 18px 0 10px; }
+  .lbp .lhx .hbt button { all: unset; display: grid; place-items: center; cursor: pointer; border-radius: 50%; -webkit-tap-highlight-color: transparent; }
+  .lbp .lhx .hbt .hpl { width: 150px; height: 48px; border-radius: 24px; display: flex; gap: 8px; justify-content: center; align-items: center; font-size: 17px; font-weight: 600; background: var(--hpb, #fff); color: var(--hpc, #000); }
+  .lbp .lhx .hbt .hpl svg { width: 15px; height: 16px; }
+  .lbp .lhx .hbt .hsh { width: 48px; height: 48px; background: var(--hs, rgba(255,255,255,.14)); color: var(--ht, #fff); }
+  .lbp .lhx .hbt .hsh svg { width: 22px; height: 22px; }
+  .lbp .lhx .hbt button:active { filter: brightness(.88); }
+  .lbp .lhx .hbt .hsh[hidden] { display: grid; visibility: hidden; }
+  .lbp.hro .tl2 { padding: 8px 14px 0; }
+  .lbp.hro .tl2 .lr { min-height: 60px; }
+  .lbp.hro .tl2 .lr + .lr::before { left: 68px; right: 10px; background: var(--hs, rgba(255,255,255,.12)); }
+  .lbp.hro .tl2 .lr { border-radius: 10px; }
+  .lbp.hro .tl2.alb .lr + .lr::before { left: 52px; }
+  .lbp.hro .tl2 .li { width: 44px; height: 44px; border-radius: 6px; }
+  .lbp.hro .tl2 .tx b { font-size: 16px; font-weight: 500; color: var(--ht, #fff); }
+  .lbp.hro .tl2 .tx small { font-size: 13px; color: var(--ht2, rgba(255,255,255,.55)); }
+  .lbp.hro .tl2 .lno { flex: none; width: 28px; text-align: center; font-size: 15px; color: var(--ht2, rgba(255,255,255,.55)); font-variant-numeric: tabular-nums; }
+  .lbp.hro .tl2 .lmo { all: unset; flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; color: var(--ht2, rgba(255,255,255,.55)); cursor: pointer; }
+  .lbp.hro .tl2 .lmo svg { width: 18px; height: 4px; }
+  .lbp.hro .h4b { margin: 26px 18px 12px; font-size: 21px; font-weight: 700; color: var(--ht, #fff); }
+  .lbp.hro .sh { margin: 0; padding: 0 18px; scroll-padding: 0 18px; }
+  .lbp.hro .gi b { color: var(--ht, #fff); }
+  @media (hover: hover) { .lbp.hro .tl2 .lr:hover { background: var(--hs, rgba(255,255,255,.08)); } }
+  @media (max-width: 768px) { .lbp .lhx .lhh b { font-size: 34px; } .lbp .lhx .hbt .hpl { width: 168px; height: 52px; border-radius: 26px; } .lbp .lhx .hbt .hsh { width: 52px; height: 52px; } .lbp.hro .tl2 { padding: 8px 18px 0; } }
+  .lbp.scd:not(.hro) .ls { -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0.000) 0px, rgba(0,0,0,0.003) 8px, rgba(0,0,0,0.017) 16px, rgba(0,0,0,0.050) 24px, rgba(0,0,0,0.105) 31px, rgba(0,0,0,0.182) 39px, rgba(0,0,0,0.279) 47px, rgba(0,0,0,0.392) 55px, rgba(0,0,0,0.515) 63px, rgba(0,0,0,0.638) 71px, rgba(0,0,0,0.755) 79px, rgba(0,0,0,0.856) 86px, rgba(0,0,0,0.934) 94px, rgba(0,0,0,0.983) 102px, rgba(0,0,0,1.000) 110px, #000 110px); mask-image: linear-gradient(to bottom, rgba(0,0,0,0.000) 0px, rgba(0,0,0,0.003) 8px, rgba(0,0,0,0.017) 16px, rgba(0,0,0,0.050) 24px, rgba(0,0,0,0.105) 31px, rgba(0,0,0,0.182) 39px, rgba(0,0,0,0.279) 47px, rgba(0,0,0,0.392) 55px, rgba(0,0,0,0.515) 63px, rgba(0,0,0,0.638) 71px, rgba(0,0,0,0.755) 79px, rgba(0,0,0,0.856) 86px, rgba(0,0,0,0.934) 94px, rgba(0,0,0,0.983) 102px, rgba(0,0,0,1.000) 110px, #000 110px); }
+  .lbp { --lfh: 50px; }
+  .lbp.flt .lh, .lbp.flt .lf { position: relative; z-index: 3; }
+  .lbp.flt:not(.hro) .ls { margin-top: calc(-1 * var(--lfh)); padding-top: calc(var(--lfh) + 2px); }
+  @media (max-width: 768px) { .lbp { --lfh: 54px; } }
+  .lbp .lsv { position: absolute; left: 0; right: 0; height: 100px; pointer-events: none; z-index: 2; opacity: 0; transition: opacity .2s ease; }
+  .lbp.scd:not(.hro) .lsv { opacity: 1; }
+  .lbp .lsv i { position: absolute; inset: 0; }
+  .lbp .lsv i:nth-child(1) { -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); -webkit-mask-image: linear-gradient(transparent, #000 14px, #000 40%, transparent); mask-image: linear-gradient(transparent, #000 14px, #000 40%, transparent); }
+  .lbp .lsv i:nth-child(2) { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); -webkit-mask-image: linear-gradient(transparent, #000 14px, #000 22%, transparent 70%); mask-image: linear-gradient(transparent, #000 14px, #000 22%, transparent 70%); }
+  .lbp .lsv i:nth-child(3) { -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); -webkit-mask-image: linear-gradient(transparent, #000 14px, transparent 45%); mask-image: linear-gradient(transparent, #000 14px, transparent 45%); }
+  .lbp .lo2 { display: grid; place-items: center; height: 160px; color: rgba(var(--hv-pk2, 235,235,245),0.6); font-size: 15px; }
+  @media (max-width: 768px) {
+    .lbp .lh { padding: calc(var(--hemma-sat, env(safe-area-inset-top, 0px)) + 10px) 18px 14px; }
+    .lbp .lb, .lbp .lvw { width: 44px; height: 44px; }
+    .lbp .lt b { font-size: 22px; }
+    .lbp .ls { padding: 2px 18px calc(var(--hemma-sab, env(safe-area-inset-bottom, 0px)) + 28px); }
+    .lbp .sh { margin: 0 -18px; padding: 0 18px; scroll-padding: 0 18px; }
+    .lbp .sh .gi { width: 150px; }
+    .lbp .gd { gap: 20px 16px; }
+    .lbp .lr { min-height: 58px; }
+    .lbp .lr .tx b { font-size: 17px; }
+  }
+`;
+  const LIB_I = {
+  vauto: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8.6 16.5 12 7.5l3.4 9M9.8 13.4h4.4" stroke-linecap="round"/></svg>',
+  vgrid: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="3.5" y="3.5" width="7.5" height="7.5" rx="2"/><rect x="13" y="3.5" width="7.5" height="7.5" rx="2"/><rect x="3.5" y="13" width="7.5" height="7.5" rx="2"/><rect x="13" y="13" width="7.5" height="7.5" rx="2"/></svg>',
+  vlist: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M9 6h11.5M9 12h11.5M9 18h11.5"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor" stroke="none"/></svg>',
+  shuffle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h3.5c2 0 3.2 1 4.3 2.7l2.4 4.6c1.1 1.7 2.3 2.7 4.3 2.7H21M3 17h3.5c1.4 0 2.4-.5 3.2-1.4M13.3 8.4c.8-.9 1.8-1.4 3.2-1.4H21M18.5 4.5 21 7l-2.5 2.5M18.5 14.5 21 17l-2.5 2.5"/></svg>',
+  more: '<svg viewBox="0 0 18 4" fill="currentColor"><circle cx="2" cy="2" r="2"/><circle cx="9" cy="2" r="2"/><circle cx="16" cy="2" r="2"/></svg>',
+  next: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M4 11h10M4 16h6"/><path d="M16.5 13.5v6l4.5-3z" fill="currentColor"/></svg>',
+  queue: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 6h12M4 11h12M4 16h7M18 14v6M15 17h6"/></svg>',
+  lib: '<svg viewBox="0 0 20.2696 25.8175" fill="currentColor"><path d="M14.6284 2.83336L5.6391 2.83336C5.67916 2.03569 6.17824 1.58354 7.00566 1.58354L13.264 1.58354C14.0914 1.58354 14.5885 2.03569 14.6284 2.83336Z"/><path d="M16.6281 5.62469C16.3152 5.57473 15.9835 5.54995 15.635 5.54995L4.64291 5.54995C4.29117 5.54995 3.95671 5.57481 3.64143 5.62486C3.74638 4.69037 4.37486 4.16557 5.41006 4.16557L14.8596 4.16557C15.8928 4.16557 16.5228 4.69031 16.6281 5.62469Z"/><path d="M4.64291 24.2464L15.635 24.2464C17.671 24.2464 18.6986 23.2271 18.6986 21.216L18.6986 10.1515C18.6986 8.14032 17.671 7.12927 15.635 7.12927L4.64291 7.12927C2.5965 7.12927 1.58143 8.1361 1.58143 10.1515L1.58143 21.216C1.58143 23.2313 2.5965 24.2464 4.64291 24.2464ZM4.66783 22.6778C3.69467 22.6778 3.15001 22.1539 3.15001 21.1393L3.15001 10.2385C3.15001 9.22182 3.69467 8.69997 4.66783 8.69997L15.61 8.69997C16.5665 8.69997 17.1279 9.22182 17.1279 10.2385L17.1279 21.1393C17.1279 22.1539 16.5665 22.6778 15.61 22.6778Z"/></svg>',
+  back: '<svg viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2 2 10l8 8"/></svg>',
+  ch: '<svg class="ch" viewBox="0 0 8 13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m1.5 1.5 5 5-5 5"/></svg>',
+  play: '<svg viewBox="0 0 11 12" fill="currentColor"><path d="M1 1.1v9.8c0 .8.9 1.3 1.6.9l7.6-4.9c.6-.4.6-1.3 0-1.7L2.6.3C1.9-.2 1 .3 1 1.1Z"/></svg>',
+  playlist: '<svg viewBox="0 0 19.9003 20.0748" fill="currentColor"><path d="M0.663248 12.3015L9.39193 12.3015C9.76917 12.3015 10.0552 12.0134 10.0552 11.6403C10.0552 11.2859 9.75882 10.9895 9.39193 10.9895L0.663248 10.9895C0.298462 10.9895 0 11.2859 0 11.6403C0 12.0134 0.288111 12.3015 0.663248 12.3015Z"/><path d="M0.663248 8.82356L9.39193 8.82356C9.76917 8.82356 10.0552 8.52721 10.0552 8.16242C10.0552 7.79975 9.75882 7.51163 9.39193 7.51163L0.663248 7.51163C0.298462 7.51163 0 7.79975 0 8.16242C0 8.52721 0.288111 8.82356 0.663248 8.82356Z"/><path d="M0.663248 5.35811L9.39193 5.35811C9.75882 5.35811 10.0552 5.05965 10.0552 4.69697C10.0552 4.33219 9.75882 4.03583 9.39193 4.03583L0.663248 4.03583C0.298462 4.03583 0 4.33219 0 4.69697C0 5.05965 0.298462 5.35811 0.663248 5.35811Z"/><path d="M19.9003 4.89193L19.9003 1.22308C19.9003 0.712584 19.4895 0.374429 18.9915 0.480247L13.9717 1.57008C13.3474 1.70906 13.0113 2.03897 13.0113 2.58876L13.0219 13.4552C13.0736 13.9312 12.8428 14.241 12.427 14.3221L10.8736 14.6461C8.91379 15.0593 7.99399 16.0494 7.99399 17.538C7.99399 19.0327 9.14402 20.0748 10.7633 20.0748C12.2023 20.0748 14.3551 19.0181 14.3551 16.1736L14.3551 7.24262C14.3551 6.72097 14.4468 6.62089 14.9124 6.52522L19.3734 5.53507C19.7012 5.46453 19.9003 5.21973 19.9003 4.89193Z"/></svg>',
+  artist: '<svg viewBox="0 0 19.3864 20.5915" fill="currentColor"><path d="M9.95426 19.8406C10.4542 19.8406 10.8441 19.4485 10.8441 18.9528L10.8441 11.7145L13.7521 9.02466C14.8717 9.16826 16.0477 8.71524 17.0724 7.69054L11.6922 2.30208C10.6674 3.3289 10.2334 4.48375 10.3916 5.60332L1.30546 15.3729C0.946205 15.7799 0.878171 16.3276 1.34154 16.7867L0.0864002 18.4028C-0.0316782 18.5541-0.0399187 18.786 0.132024 18.9683L0.418625 19.2549C0.592678 19.4186 0.812153 19.4289 0.986206 19.288L2.60231 18.0287C3.04055 18.4942 3.60702 18.4282 4.00155 18.0586L9.05405 13.3781L9.05405 18.9528C9.05405 19.4485 9.45642 19.8406 9.95426 19.8406ZM2.31199 16.1776L10.9262 7.03966C11.0924 7.32264 11.2859 7.58703 11.5355 7.8472C11.7748 8.09702 12.0307 8.31961 12.293 8.47758L3.20716 17.0749ZM12.6731 1.31505L18.0512 6.70139C19.7733 4.99173 19.8356 2.818 18.1846 1.18984C16.5564-0.436212 14.3931-0.396719 12.6731 1.31505Z"/></svg>',
+  album: '<svg viewBox="0 0 20.2696 25.8175" fill="currentColor"><path d="M14.6284 2.83336L5.6391 2.83336C5.67916 2.03569 6.17824 1.58354 7.00566 1.58354L13.264 1.58354C14.0914 1.58354 14.5885 2.03569 14.6284 2.83336Z"/><path d="M16.6281 5.62469C16.3152 5.57473 15.9835 5.54995 15.635 5.54995L4.64291 5.54995C4.29117 5.54995 3.95671 5.57481 3.64143 5.62486C3.74638 4.69037 4.37486 4.16557 5.41006 4.16557L14.8596 4.16557C15.8928 4.16557 16.5228 4.69031 16.6281 5.62469Z"/><path d="M4.64291 24.2464L15.635 24.2464C17.671 24.2464 18.6986 23.2271 18.6986 21.216L18.6986 10.1515C18.6986 8.14032 17.671 7.12927 15.635 7.12927L4.64291 7.12927C2.5965 7.12927 1.58143 8.1361 1.58143 10.1515L1.58143 21.216C1.58143 23.2313 2.5965 24.2464 4.64291 24.2464ZM4.66783 22.6778C3.69467 22.6778 3.15001 22.1539 3.15001 21.1393L3.15001 10.2385C3.15001 9.22182 3.69467 8.69997 4.66783 8.69997L15.61 8.69997C16.5665 8.69997 17.1279 9.22182 17.1279 10.2385L17.1279 21.1393C17.1279 22.1539 16.5665 22.6778 15.61 22.6778Z"/></svg>',
+  heart: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20.6c-.3 0-.6-.1-.8-.3C6.4 16.4 3 13.3 3 9.4 3 6.6 5.1 4.5 7.8 4.5c1.7 0 3.2.9 4.2 2.3 1-1.4 2.5-2.3 4.2-2.3 2.7 0 4.8 2.1 4.8 4.9 0 3.9-3.4 7-8.2 10.9-.2.2-.5.3-.8.3Z"/></svg>',
+  podcast: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M9.5 15.5c0 -1.2 1 -2 2.5 -2s2.5 0.8 2.5 2C14.5 18 14 23 12 23s-2.5 -5 -2.5 -7.5Z"/><path fill-rule="evenodd" clip-rule="evenodd" d="M3.25 11a8.75 8.75 0 1 1 12.513 7.902 17.468 17.468 0 0 1 -0.335 1.76c3.975 -1.41 6.822 -5.203 6.822 -9.662C22.25 5.34 17.66 0.75 12 0.75S1.75 5.34 1.75 11c0 4.459 2.847 8.253 6.822 9.663l-0.03 -0.125a17.481 17.481 0 0 1 -0.305 -1.636A8.75 8.75 0 0 1 3.25 11Z"/><path fill-rule="evenodd" clip-rule="evenodd" d="M6.75 11a5.25 5.25 0 1 1 9.119 3.549c0.086 0.301 0.131 0.62 0.131 0.951 0 0.288 -0.006 0.609 -0.02 0.953a6.75 6.75 0 1 0 -7.96 0c-0.014 -0.344 -0.02 -0.665 -0.02 -0.953 0 -0.331 0.045 -0.65 0.131 -0.951A5.231 5.231 0 0 1 6.75 11Z"/><path d="M9.75 10.25a2.25 2.25 0 1 0 4.5 0 2.25 2.25 0 1 0 -4.5 0"/></svg>',
+  songs: '<svg viewBox="0 0 11.9063 20.0748" fill="currentColor"><path d="M11.9063 4.89193L11.9063 1.22308C11.9063 0.712584 11.4934 0.374429 10.9871 0.480247L5.97774 1.57008C5.35338 1.70906 5.01734 2.03897 5.01734 2.58876L5.02789 13.4552C5.07964 13.9312 4.84881 14.241 4.42263 14.3221L2.86923 14.6461C0.919799 15.0593 0 16.0494 0 17.538C0 19.0327 1.15003 20.0748 2.76935 20.0748C4.20828 20.0748 6.35076 19.0181 6.35076 16.1736L6.35076 7.24262C6.35076 6.72097 6.45276 6.62089 6.91844 6.52522L11.3794 5.53507C11.6968 5.46453 11.9063 5.21973 11.9063 4.89193Z"/></svg>',
+  recent: '<svg viewBox="0 0 23.704 19.9218" fill="currentColor"><path d="M0.692793 8.06776C-0.00994798 8.06776-0.186311 8.54871 0.201487 9.09408L2.38577 12.2024C2.70302 12.6483 3.17574 12.6483 3.48264 12.2024L5.66692 9.08584C6.04437 8.54871 5.86801 8.06776 5.17562 8.06776ZM21.8119 9.95469C21.8119 4.45408 17.3474 0 11.8468 0C6.35659 0 1.90251 4.44373 1.89215 9.96715C1.90251 10.4168 2.27342 10.7835 2.7189 10.7835C3.17263 10.7835 3.55389 10.4065 3.55389 9.9568C3.55389 5.36575 7.2579 1.6535 11.8468 1.6535C16.4358 1.6535 20.148 5.36575 20.148 9.95469C20.148 14.5436 16.4358 18.2559 11.8468 18.2559C9.06625 18.2559 6.62441 16.8838 5.14136 14.8152C4.83888 14.4132 4.37059 14.293 3.96651 14.5395C3.577 14.7778 3.45681 15.3413 3.79034 15.7682C5.60693 18.2802 8.51093 19.9094 11.8468 19.9094C17.3474 19.9094 21.8119 15.4553 21.8119 9.95469Z"/><path d="M11.8468 4.23863C11.4073 4.23863 11.0507 4.59728 11.0507 5.04508L11.0507 10.563C11.0507 10.7997 11.1213 10.9926 11.2831 11.2186L13.6507 14.3338C13.9907 14.7776 14.4698 14.8479 14.876 14.5659C15.249 14.3089 15.2885 13.8197 14.9712 13.4008L11.7689 9.05286L12.6533 11.7849L12.6533 5.04508C12.6533 4.59728 12.2946 4.23863 11.8468 4.23863Z"/></svg>',
+  genre: '<svg viewBox="0 0 26.142 21.911" fill="currentColor"><path d="M22.3345 0.964821L22.484 3.36978C22.4965 3.5379 22.4384 3.64774 22.2433 3.77024C22.0126 3.93434 21.9482 4.04247 21.9482 4.45388L21.9482 10.2446C23.5859 10.4376 24.5307 11.2846 24.5307 12.5962C24.5307 13.41 24.2419 13.9956 24.2419 14.6626C24.2419 15.5289 25.5525 16.0236 25.5525 18.0146C25.5525 20.0116 23.8647 21.2695 21.2134 21.2695C19.6554 21.2695 18.4281 20.831 17.6882 20.0579C18.211 19.3475 18.5024 18.459 18.5024 17.4435C18.5024 16.4662 18.2748 15.7501 18.0169 15.2249C18.1258 15.0419 18.1953 14.8621 18.1953 14.6626C18.1953 13.9956 17.9066 13.41 17.9066 12.5962C17.9066 11.2846 18.8409 10.4376 20.4807 10.2446L20.4807 4.45388C20.4807 4.04247 20.4246 3.93434 20.1939 3.77024C19.9988 3.64774 19.9325 3.5379 19.9449 3.36978L20.0945 0.964821C20.1069 0.767757 20.2438 0.628777 20.4159 0.628777L22.0109 0.628777C22.1934 0.628777 22.3221 0.767757 22.3345 0.964821ZM19.9259 17.3176C19.6896 17.3176 19.4843 17.529 19.4843 17.7696C19.4843 18.0205 19.6792 18.2134 19.9259 18.2134L22.4885 18.2134C22.7269 18.2134 22.9322 18.0205 22.9322 17.7696C22.9322 17.5187 22.7269 17.3176 22.4885 17.3176ZM20.1215 14.376C20.1215 14.9822 20.6073 15.4597 21.2134 15.4597C21.8196 15.4597 22.295 14.9822 22.295 14.376C22.295 13.7698 21.8196 13.2841 21.2134 13.2841C20.6176 13.2841 20.1215 13.7698 20.1215 14.376Z"/><path d="M13.9515 0.782328L14.7885 1.50717C14.9296 1.6358 15.0022 1.7997 14.9898 1.97205L14.7925 3.9658C14.7676 4.23974 14.7074 4.35591 14.4854 4.42645C14.3211 4.48263 14.3065 4.52232 14.3065 4.81525L14.2962 10.8183C14.2962 11.1488 14.3234 11.6176 14.5671 11.6176C14.7023 11.6176 14.8476 11.41 15.051 11.1318C15.3002 10.7891 15.6571 10.4169 16.2466 10.4169C16.9042 10.4169 17.3625 10.9148 17.3625 11.6221C17.3625 12.6019 16.7021 13.2125 16.7021 13.9794C16.7021 14.6237 17.9108 15.5072 17.9108 17.4435C17.9108 19.779 16.1793 21.3194 13.5593 21.3194C12.7678 21.3194 12.0568 21.1774 11.4519 20.9125C11.6501 20.4257 11.6271 19.8331 11.4024 19.3219L9.69531 15.4688C10.0331 14.7929 10.4269 14.3472 10.4269 13.9794C10.4269 13.2125 9.76644 12.6019 9.76644 11.6221C9.76644 10.9148 10.2269 10.4169 10.8719 10.4169C11.4718 10.4169 11.8205 10.7891 12.0697 11.1318C12.2731 11.41 12.4184 11.6176 12.5536 11.6176C12.7952 11.6176 12.8348 11.1488 12.8348 10.8183L12.8245 4.81525C12.8245 4.52232 12.8099 4.48263 12.6332 4.42645C12.4236 4.35591 12.3634 4.23974 12.3385 3.9658L12.1413 1.97205C12.1288 1.7997 12.2014 1.6358 12.3404 1.50717L13.1774 0.782328C13.2936 0.66827 13.4368 0.628777 13.5593 0.628777C13.6818 0.628777 13.825 0.66827 13.9515 0.782328ZM12.001 14.4531L11.1659 16.7568C11.0953 16.9622 11.2115 17.2048 11.4189 17.2754C11.6284 17.3542 11.8669 17.2401 11.9375 17.0327L12.785 14.7414C12.8638 14.5236 12.7394 14.2809 12.532 14.2125C12.3224 14.1316 12.0819 14.2457 12.001 14.4531ZM14.5908 14.2125C14.3938 14.2809 14.2673 14.5236 14.3481 14.7414L15.1832 17.0327C15.2641 17.2401 15.4944 17.3542 15.7142 17.2754C15.9113 17.2048 16.0275 16.9622 15.9569 16.7568L15.1197 14.4531C15.0388 14.2457 14.8107 14.1316 14.5908 14.2125Z"/><path d="M0.738882 19.5523C0.377916 20.3469 0.666427 21.2966 1.70119 21.2966C2.09301 21.2966 2.41448 21.1225 2.88107 20.7368L5.5466 18.5076C5.66126 18.4139 5.72588 18.3784 5.78838 18.3784C5.86124 18.3784 5.92585 18.4139 6.04051 18.5076L8.70604 20.7368C9.17263 21.1225 9.4941 21.2966 9.87557 21.2966C10.9207 21.2966 11.2092 20.3469 10.8482 19.5523L6.53564 9.80314L6.53564 5.26384C6.53564 3.04369 6.90946 1.38427 6.90946 1.06451C6.90946 0.803029 6.73521 0.628777 6.48619 0.628777C6.30983 0.628777 6.15628 0.734594 5.92163 0.994164L3.768 3.46143C3.59164 3.67307 3.63515 3.91153 3.86749 4.02559C4.7294 4.39942 5.04323 4.54704 5.04323 5.26384L5.04323 9.7947ZM7.18892 15.7294C6.93166 15.7294 6.70756 15.5157 6.70756 15.2584C6.70756 14.999 6.93377 14.7542 7.18892 14.7542C7.46075 14.7542 7.6745 14.9866 7.6745 15.2584C7.6745 15.526 7.46075 15.7294 7.18892 15.7294ZM7.51854 16.5123C7.25093 16.5123 7.02683 16.2903 7.02683 16.0309C7.02683 15.7612 7.25093 15.5267 7.51854 15.5267C7.78002 15.5267 8.01447 15.7487 8.01447 16.0309C8.01447 16.2882 7.78002 16.5123 7.51854 16.5123ZM7.83781 17.2848C7.5702 17.2848 7.35857 17.0628 7.35857 16.8034C7.35857 16.5337 7.58266 16.2992 7.83781 16.2992C8.10964 16.2992 8.33163 16.5316 8.33163 16.8034C8.33163 17.0503 8.09718 17.2848 7.83781 17.2848Z"/></svg>',
+  clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.2V12l3.2 2"/></svg>',
+  star: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.2 14.6 8.6l5.9.8-4.3 4.1 1 5.9L12 16.6l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8Z"/></svg>',
+  folder: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M3.5 7.2c0-1 .8-1.7 1.7-1.7h4.2l2 2.2h7.4c1 0 1.7.8 1.7 1.7v8.1c0 1-.8 1.7-1.7 1.7H5.2c-1 0-1.7-.8-1.7-1.7Z"/></svg>',
+};
+  const LIB_HIDE = /^(ai_task|camera|image|image_upload|tts)$/;
+  const LIB_ART = new Map(), LIB_W = new Map();
+  const LIB_HI = [['ab6765630000f68d', 'ab6765630000ba8a'], ['ab67656300005f1f', 'ab6765630000ba8a'], ['ab6766630000703b', 'ab676663000022a8'], ['ab6766630000db5b', 'ab676663000022a8'], ['ab67616d00004851', 'ab67616d0000b273'], ['ab67616d00001e02', 'ab67616d0000b273'], ['ab6761610000f178', 'ab6761610000e5eb'], ['ab67616100005174', 'ab6761610000e5eb']];
+  const libHi = (u) => { if (!/^https:\/\/i\.scdn\.co\/image\//.test(u)) return u; const h = LIB_HI.find(([a]) => u.indexOf('/image/' + a) > 0); return h ? u.replace('/image/' + h[0], '/image/' + h[1]) : u; };
+  const libDom = (n) => { const m = /\/brands\/integration\/([^/]+)\//.exec((n && n.thumbnail) || ''); return m ? m[1] : ''; };
+  const libSample = (url) => new Promise((res) => {
+    const i = new Image();
+    if (/^https?:/.test(url)) i.crossOrigin = 'anonymous';
+    i.onload = () => {
+      try {
+        const c = document.createElement('canvas'); c.width = 24; c.height = 24;
+        const x = c.getContext('2d'); x.drawImage(i, 0, 0, 24, 24);
+        const d = x.getImageData(0, 0, 24, 24).data, avg = (y0, y1, x0, x1) => { let r = 0, g = 0, b = 0, n = 0; for (let y = y0; y < y1; y++) for (let xx = x0; xx < x1; xx++) { const k = (y * 24 + xx) * 4; r += d[k]; g += d[k + 1]; b += d[k + 2]; n++; } return [r / n, g / n, b / n].map(Math.round); };
+        res({ base: avg(18, 24, 0, 24), top: avg(0, 5, 0, 6) });
+      } catch (e) { res(null); }
+    };
+    i.onerror = () => res(null);
+    i.src = url;
+  });
+  const libLum = (c) => (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255;
+  const libGlyph = (n) => {
+    const k = String(n.children_media_class || n.media_class || '').toLowerCase(), t = String(n.title || '').toLowerCase();
+    if (/recent/.test(t)) return LIB_I.recent;
+    if (/liked|favorite|songs|tracks/.test(t) || k === 'track') return LIB_I.songs;
+    if (/artist/.test(t) || k === 'artist') return LIB_I.artist;
+    if (/album/.test(t) || k === 'album') return LIB_I.album;
+    if (/playlist/.test(t) || k === 'playlist') return LIB_I.playlist;
+    if (/genre/.test(t) || k === 'genre') return LIB_I.genre;
+    if (/podcast/.test(t) || k === 'podcast') return LIB_I.podcast;
+    return LIB_I[k] || LIB_I.folder;
+  };
   const MEDIA_CSS = `
     .med .slab { display: flex; flex-direction: column; gap: 14px; align-self: stretch; box-sizing: border-box; margin: 22px 0 0; padding: 20px; border-radius: 30px; background: rgba(var(--hv-pd, 0,0,0),0.3); }
     @media (max-width: 768px) { .med .slab { margin: 26px var(--slab-x, 11px) 0; border-radius: 36px; } .wrap.med:has(.slab) { padding-bottom: calc(max(20px, var(--sab, 0px)) + 72px); } }
@@ -10362,10 +10595,20 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     hemmaHero() {
       const pop = window.hemmaPopup && window.hemmaPopup.element, art = this.shadowRoot && this.shadowRoot.querySelector('.art.cover');
       if (pop && pop.hasAttribute('stage') && art && !art.classList.contains('ph') && art.getBoundingClientRect().width) return { el: art, icon: art, clone: () => { const c = cloneShown(art).el; c.style.boxShadow = getComputedStyle(art).boxShadow; return c; } };
+      const st = this._st(), pic = st && /^(playing|paused)$/.test(st.state) && (st.attributes.entity_picture_local || st.attributes.entity_picture);
+      if (pop && pop.hasAttribute('stage') && art && pic && !art.getBoundingClientRect().width) {
+        // The cover is empty until its picture decodes; it takes the picture's square now, so the tile's art has somewhere to grow.
+        art.style.width = art.style.height = 'var(--med-art, min(296px, 36svh))';
+        const t0 = Date.now(), done = () => { const im = art.querySelector('img'); if ((im && im.complete && im.naturalWidth) || Date.now() - t0 > 6000 || !art.isConnected) { art.style.width = art.style.height = ''; return; } requestAnimationFrame(done); };
+        requestAnimationFrame(done);
+      }
+      if (pop && pop.hasAttribute('stage') && art && pic && art.getBoundingClientRect().width) return { el: art, icon: art, clone: () => { const c = cloneShown(art).el, im = document.createElement('img'); c.innerHTML = ''; c.style.boxShadow = getComputedStyle(art).boxShadow; const u = this._hass.hassUrl ? this._hass.hassUrl(pic) : pic; im.src = (window.hemmaArtCleanNow && window.hemmaArtCleanNow(u)) || u; im.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit;'; c.appendChild(im); return c; } };
+      const pw = this.shadowRoot && this.shadowRoot.querySelector('.slab.bare > .pw');
+      if (pw && pw.getBoundingClientRect().width) return { el: pw, icon: pw.querySelector('svg') || pw };
       const el = this.shadowRoot && this.shadowRoot.querySelector('.slab:not(.bare)'); return el && el.getBoundingClientRect().width ? { el, card: true } : null;
     }
     connectedCallback() { clearInterval(this._tick); this._tick = setInterval(() => this._progress(), 1000); }
-    disconnectedCallback() { clearInterval(this._tick); if (this._solidHost) { this._solidHost.removeAttribute('solid'); this._solidHost.style.removeProperty('--hemma-popup-solid'); this._solidHost = null; } if (this._rlayer) { this._rlayer.remove(); this._rlayer = null; } if (this._inked) { this._inked.style.removeProperty('background-color'); this._inked = null; } if (this._scroller) { this._scroller.style.overflowY = ''; this._scroller = null; } }
+    disconnectedCallback() { clearInterval(this._tick); if (this._libReclip) this._libReclip(); if (this._solidHost) { this._solidHost.removeAttribute('solid'); this._solidHost.style.removeProperty('--hemma-popup-solid'); this._solidHost = null; } if (this._rlayer) { this._rlayer.remove(); this._rlayer = null; } if (this._inked) { this._inked.style.removeProperty('background-color'); this._inked = null; } if (this._scroller) { this._scroller.style.overflowY = ''; this._scroller = null; } }
     // The player is one card that fits the screen: it never scrolls, the art gives way instead, and a drag up only stretches it.
     _fit() {
       if (!window.matchMedia('(max-width: 767px)').matches) return;
@@ -10389,7 +10632,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       let y0 = null, pull = 0, live = false;
       const parts = () => [wrap.querySelector('.slab'), wrap.querySelector('.hd')].filter(Boolean);
       const put = (v) => { const [slab, hd] = parts(); if (slab) slab.style.transform = v ? `translateY(${v}px)` : ''; if (hd) hd.style.transform = v ? `translateY(${v * 0.55}px)` : ''; };
-      wrap.addEventListener('touchstart', (e) => { if (e.composedPath().some((n) => n.classList && (n.classList.contains('gmenu') || n.classList.contains('wheel')))) { y0 = null; return; } y0 = e.touches[0].clientY; live = false; pull = 0; parts().forEach((el) => el.getAnimations().forEach((a) => a.cancel())); }, { passive: true });
+      wrap.addEventListener('touchstart', (e) => { if (e.composedPath().some((n) => n.classList && (n.classList.contains('gmenu') || n.classList.contains('wheel') || n.classList.contains('lbp') || n.classList.contains('rpage')))) { y0 = null; return; } y0 = e.touches[0].clientY; live = false; pull = 0; parts().forEach((el) => el.getAnimations().forEach((a) => a.cancel())); }, { passive: true });
       wrap.addEventListener('touchmove', (e) => {
         if (y0 == null) return;
         const dy = e.touches[0].clientY - y0;
@@ -10534,7 +10777,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       // Spotify's sources are its Connect devices, so choosing one moves the music there: a speaker, not an app.
       const conn = ((this._hass.entities || {})[this._config.entity] || {}).platform === 'spotify';
       const rm = this._remoteFor(this._config.entity), spk = this._groupable().length > 1, apps = !spk && f(MF.SOURCE) && (atv ? Array.isArray(live) && live.length > 1 : this._sources().length > 1);
-      const L = rm ? `<button type="button" class="rmb" data-notip>${RM_I.remote}</button>` : '',
+      const L = rm ? `<button type="button" class="rmb" data-notip>${RM_I.remote}</button>` : f(MF.BROWSE) ? `<button type="button" class="lbb" data-notip aria-label="${esc(T('media.library', 'Library'))}">${LIB_I.lib}</button>` : '',
         R = spk ? `<button type="button" class="apb spb" data-notip>${RM_I.air}</button>` : apps ? `<button type="button" class="apb${conn ? ' dev' : ''}" data-notip>${conn ? RM_I.air : RM_I.apps}</button>`
           : rm && atv && f(MF.SOURCE) ? `<button type="button" class="apb" data-notip disabled>${RM_I.apps}</button>` : '';
       const l = L || (R ? '<span class="rsp"></span>' : ''), r = R || (L ? '<span class="rsp"></span>' : '');
@@ -10570,7 +10813,8 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
           + (list.length ? `<div class="wheel"><div class="pad"></div>${list.map((x) => `<button type="button" data-src="${esc(x)}">${esc(x)}</button>`).join('')}<div class="pad"></div></div>` : '');
         if (!body) { bare = false; body = `<div class="none">${esc(T('media.nothing_playing', 'Nothing playing'))}</div>`; }
       } else if (mode === 'quiet') {
-        body = `<div class="art ph"><i style="--i:url(&quot;${MD_NOTE}&quot;)"></i></div><div class="trk quiet"><b>${esc(T('media.not_playing', 'Not Playing'))}</b></div>`
+        const gk = consoleKind(this._config.entity, a, this._hass);
+        body = `<div class="art ph"><i style="--i:url(&quot;${gk && gk !== 'console' ? escU(iconUrl(gk)) : gk ? MD_GAME : MD_NOTE}&quot;)"></i></div><div class="trk quiet"><b>${esc(T('media.not_playing', 'Not Playing'))}</b></div>`
           + this._transport()
           + (level ? `<div class="vs">${MD_I.vlo}<div class="bar level" role="slider" aria-label="${esc(T('media.volume', 'Volume'))}"><i></i></div>${MD_I.vhi}</div>` : '');
       } else if (a.media_content_type === 'game') {
@@ -10586,7 +10830,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       const rm = mode === 'plex' || mode === 'activity' || mode === 'gone' ? null : this._remoteFor(this._config.entity);
       this._rid = rm;
       this.classList.toggle('fullp', !!this._config.full);
-      root.innerHTML = `<style>${SHEET_CSS}${LIST_CSS}${SLAB_CSS}${MEDIA_CSS}${BIG_CSS}${RM_CSS}${CAPS_CSS}${FULLMED_CSS}</style><div class="wrap multi lst med${hero ? ' wash' : ''}">`
+      root.innerHTML = `<style>${SHEET_CSS}${LIST_CSS}${SLAB_CSS}${MEDIA_CSS}${BIG_CSS}${RM_CSS}${RM_GLASS}${CAPS_CSS}${FULLMED_CSS}${LIB_CSS}</style><div class="wrap multi lst med${hero ? ' wash' : ''}">`
         + `${hero ? '<div class="glow"><i></i></div>' : ''}<div class="hd"><b></b><span></span></div><div class="slab${bare ? ' bare' : ''}">${body}</div>`
         + (rm && mode === 'tv' ? `<button type="button" class="corner gear rmc" aria-label="${esc(T('media.remote', 'Remote'))}">${RM_I.remote}</button>` : '')
         + (!this._config.full && hero && mode !== 'activity' && window.hemmaMediaFull ? `<button type="button" class="corner open fexp" data-notip aria-label="${esc(T('media.full_screen', 'Full screen'))}"><i style="--i:url(&quot;${MF_EXPAND}&quot;)"></i></button>` : '')
@@ -10612,6 +10856,8 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
         const tp = col.querySelector('.tp'), pills = [];
         if (tp) {
           const spb = tp.querySelector('.spb'), apb = tp.querySelector('.apb:not(.spb)'), rmb = tp.querySelector('.rmb');
+          const lbb = tp.querySelector('.lbb');
+          if (lbb) pills.push([lbb, LIB_I.lib, T('media.library', 'Library')]);
           if (spb) pills.push([spb, RM_I.air, T('media.speakers', 'Speakers')]);
           if (rmb) pills.push([rmb, RM_I.remote, T('media.remote', 'Remote')]);
           if (apb) pills.push(apb.classList.contains('dev') ? [apb, RM_I.air, T('media.speakers', 'Speakers')] : [apb, RM_I.apps, T('media.apps', 'Apps')]);
@@ -10631,6 +10877,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
         root.querySelector('.wrap').addEventListener('load', (e) => { const im = e.target; if (im.tagName === 'IMG' && im.naturalHeight && im.closest('.art')) { const ar = (im.naturalWidth / im.naturalHeight).toFixed(4); im.closest('.art').style.setProperty('--ar', ar); const sl = im.closest('.slab'); if (sl) sl.style.setProperty('--ar', ar); } }, true);
       }
       this._bind(root);
+      this._libWire();
       root.querySelector('.wrap').addEventListener('load', () => requestAnimationFrame(() => this._fit()), true);
       requestAnimationFrame(() => this._fit());
     }
@@ -10802,7 +11049,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       const layer = document.createElement('div');
       layer.className = 'hemma-remote-layer';
       const sr = layer.attachShadow({ mode: 'open' });
-      sr.innerHTML = `<style>${RM_CSS}${CAPS_CSS}${RM_FULL_CSS}</style>`;
+      sr.innerHTML = `<style>${RM_CSS}${CAPS_CSS}${RM_FULL_CSS}${RM_GLASS}</style>`;
       page.classList.add('full');
       this._fullVol(page, true);
       sr.appendChild(page);
@@ -11053,6 +11300,292 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       };
       box._close = () => { clearInterval(tick); document.removeEventListener('pointerdown', away, true); box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' }).finished.then(() => box.remove(), () => box.remove()); };
       setTimeout(() => document.addEventListener('pointerdown', away, true), 0);
+    }
+    _libWho() { const st = this._st(); return String((st && st.attributes.friendly_name) || this._config.entity || ''); }
+    _libWire() {
+      const root = this.shadowRoot, b = root.querySelector('.lbb');
+      if (b) b.onclick = (e) => { e.stopPropagation(); this._libOpen(); };
+      if (!this._lstack) return;
+      const wrap = root.querySelector('.wrap');
+      this._libPage();
+      wrap.classList.add('libnow', 'libon');
+      if (!this._lstack.length) { this._libSpin(T('media.library', 'Library'), this._libWho()); requestAnimationFrame(() => requestAnimationFrame(() => wrap.classList.remove('libnow'))); return; }
+      this._libDraw(this._lstack[this._lstack.length - 1], 0);
+      requestAnimationFrame(() => requestAnimationFrame(() => wrap.classList.remove('libnow')));
+    }
+    _libPage() {
+      const wrap = this.shadowRoot.querySelector('.wrap');
+      let pg = wrap && wrap.querySelector(':scope > .lbp');
+      if (!wrap || pg) return pg;
+      pg = document.createElement('div');
+      pg.className = 'lbp';
+      pg.setAttribute('data-hemma-nodismiss', '');
+      pg.innerHTML = `<div class="lh"><button type="button" class="lb" aria-label="${esc(T('ui.back', 'Back'))}">${LIB_I.back}</button><span class="lt"><b></b><small></small></span><button type="button" class="lvw" hidden aria-label="${esc(T('media.library_view', 'View'))}"></button></div><label class="lf"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="6.8" cy="6.8" r="5"/><path d="m10.6 10.6 3.9 3.9"/></svg><input type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false"><button type="button" class="lx" aria-label="${esc(T('ui.clear', 'Clear'))}"></button></label><div class="ls"></div><div class="lsv" aria-hidden="true"><i></i><i></i><i></i></div>`;
+      wrap.appendChild(pg);
+      pg.querySelector('.lb').onclick = (e) => { e.stopPropagation(); this._libBack(); };
+      const vw = pg.querySelector('.lvw');
+      vw.onclick = (e) => {
+        e.stopPropagation();
+        if (!window.hemmaCapPick) return;
+        window.hemmaCapPick(vw, [['auto', T('media.view_auto', 'Auto'), LIB_I.vauto], ['grid', T('media.view_grid', 'Grid'), LIB_I.vgrid], ['list', T('media.view_list', 'List'), LIB_I.vlist]], this._libView(), (k) => {
+          try { localStorage.setItem('hemma_lib_view', k); } catch (_) {}
+          const top = this._lstack && this._lstack[this._lstack.length - 1];
+          if (top) this._libDraw(top, 0);
+        }, this.shadowRoot.querySelector('.wrap'));
+      };
+      const inp = pg.querySelector('.lf input'), lf = pg.querySelector('.lf');
+      inp.addEventListener('input', () => this._libFilter(inp.value));
+      inp.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') inp.blur(); });
+      pg.querySelector('.lx').onclick = (e) => { e.preventDefault(); e.stopPropagation(); inp.value = ''; this._libFilter(''); inp.focus(); };
+      lf.addEventListener('click', (e) => e.stopPropagation());
+      return pg;
+    }
+    _libTrack(c) {
+      const t = String((c && c.title) || ''), ma = ((this._hass.entities || {})[this._config.entity] || {}).platform === 'music_assistant';
+      const k = ma && (c.media_class === 'track' || c.media_class === 'episode') ? t.indexOf(' - ') : -1;
+      return k > 0 ? { t: t.slice(k + 3), a: t.slice(0, k) } : { t, a: '' };
+    }
+    _libFit(pg) {
+      const P = window.hemmaPopup, top = P && P.surface, clips = [];
+      let e = this;
+      for (let i = 0; i < 10 && e; i++) {
+        e = e.parentElement || (e.getRootNode && e.getRootNode().host);
+        if (!e || e.nodeType !== 1) break;
+        if (getComputedStyle(e).overflow !== 'visible') clips.push(e);
+        if (e === top || (e.classList && e.classList.contains('hemma-media-full'))) break;
+      }
+      const w = pg.parentElement || this, me = w.getBoundingClientRect(), outer = clips[clips.length - 1], r = outer ? outer.getBoundingClientRect() : me;
+      this._libUnclip = clips.slice(0, -1).filter((c) => { const q = c.getBoundingClientRect(); return q.top > r.top + 0.5 || q.bottom < r.bottom - 0.5; });
+      this._libUnclip.forEach((c) => c.style.setProperty('overflow', 'visible'));
+      pg.style.setProperty('--rx-t', Math.max(0, Math.round(me.top - r.top)) + 'px');
+      pg.style.setProperty('--rx-b', Math.max(0, Math.round(r.bottom - me.bottom)) + 'px');
+    }
+    _libReclip() { (this._libUnclip || []).forEach((c) => c.style.removeProperty('overflow')); this._libUnclip = null; }
+    _libView() { let v = 'auto'; try { v = localStorage.getItem('hemma_lib_view') || 'auto'; } catch (_) {} return /^(auto|grid|list)$/.test(v) ? v : 'auto'; }
+    _libDeep(on) { this.dispatchEvent(new CustomEvent('hemma-deep', { detail: on, bubbles: true, composed: true })); }
+    _libWS(n) {
+      const m = { type: 'media_player/browse_media', entity_id: this._config.entity };
+      if (n) { m.media_content_id = n.media_content_id; m.media_content_type = n.media_content_type; }
+      return this._hass.callWS(m);
+    }
+    _libSpin(title, sub) {
+      const pg = this._libPage();
+      if (!pg) return;
+      if (title != null) { pg.querySelector('.lt b').textContent = title; pg.querySelector('.lt small').textContent = sub || ''; }
+      pg.classList.remove('flt');
+      pg.querySelector('.lvw').hidden = true;
+      pg.querySelector('.ls').innerHTML = `<div class="lspin" role="progressbar" aria-label="${esc(T('media.library_loading', 'Loading'))}">${[0, 1, 2, 3, 4, 5, 6, 7].map((k) => `<i style="transform:rotate(${k * 45}deg);opacity:${(0.25 + 0.75 * (k + 1) / 8).toFixed(2)}"></i>`).join('')}</div>`;
+    }
+    _libUrl(url) {
+      if (!url) return Promise.resolve(null);
+      if (/^https?:/.test(url)) {
+        const hi = libHi(url);
+        if (hi === url) return Promise.resolve(url);
+        let p = LIB_ART.get(hi);
+        if (!p) { p = new Promise((res) => { const i = new Image(); i.onload = () => res(hi); i.onerror = () => res(url); i.src = hi; }); LIB_ART.set(hi, p); }
+        return p;
+      }
+      if (url.charAt(0) !== '/' || !this._hass.fetchWithAuth) return Promise.resolve(null);
+      let hit = LIB_ART.get(url);
+      if (!hit) {
+        hit = this._hass.fetchWithAuth(url).then((r) => (r.ok ? r.blob() : null)).then((b) => (b ? URL.createObjectURL(b) : null)).catch(() => null);
+        LIB_ART.set(url, hit);
+        if (LIB_ART.size > 300) LIB_ART.delete(LIB_ART.keys().next().value);
+      }
+      return hit;
+    }
+    _libPre(urls, ms) {
+      const one = (u) => this._libUrl(u).then((x) => x && new Promise((res) => { const i = new Image(); i.onload = () => { LIB_W.set(u, i.naturalWidth); res(); }; i.onerror = () => res(); i.src = x; }));
+      return Promise.race([Promise.all(urls.filter(Boolean).map(one)), new Promise((res) => setTimeout(res, ms))]);
+    }
+    async _libOpen() {
+      if (this._libBusy) return;
+      this._libBusy = true;
+      this._libFit(this._libPage());
+      this._lstack = [];
+      this._libSpin(T('media.library', 'Library'), this._libWho());
+      const wrap = this.shadowRoot.querySelector('.wrap');
+      wrap.classList.add('libon');
+      this._libDeep(true);
+      try { await this._libPush(null, 0, true); } finally { this._libBusy = false; }
+    }
+    _libKill() {
+      const wrap = this.shadowRoot && this.shadowRoot.querySelector('.wrap');
+      if (!wrap || !wrap.classList.contains('libon')) return;
+      wrap.classList.add('libnow');
+      const pg = wrap.querySelector(':scope > .lbp');
+      if (pg) pg.style.visibility = 'hidden';
+      this._libClose();
+    }
+    _libClose() {
+      this._lstack = null;
+      this._libReclip();
+      this._libTok = null;
+      const wrap = this.shadowRoot.querySelector('.wrap');
+      if (wrap && wrap.classList.contains('libon')) { wrap.classList.remove('libon'); this._libDeep(false); }
+    }
+    _libBack() {
+      if (!this._lstack) return;
+      this._libTok = null;
+      this._lstack.pop();
+      if (!this._lstack.length) { this._libClose(); return; }
+      this._libDraw(this._lstack[this._lstack.length - 1], -1);
+    }
+    async _libPush(n, dir, first) {
+      if (this._libTok && !first) return;
+      const tok = this._libTok = {};
+      if (n) { const s0 = this._lstack.length === 1 && libDom(n) ? this._libSrc(n) : null; this._libSpin(s0 ? s0.name : n.title, s0 ? s0.sub : ''); }
+      const res = await this._libWS(n).catch(() => null);
+      if (this._libTok !== tok || !this._lstack) return;
+      const node = { n, res };
+      const kids = (res && res.children) || [];
+      const shelf = n && kids.find((c) => c.can_expand && /recent/i.test(c.title || ''));
+      const sres = shelf ? await this._libWS(shelf).catch(() => null) : null;
+      if (this._libTok !== tok || !this._lstack) return;
+      if (shelf) node.shelf = { title: shelf.title, res: sres };
+      await this._libPre(kids.slice(0, 12).map((c) => c.thumbnail).concat(((sres && sres.children) || []).slice(0, 4).map((c) => c.thumbnail)), 1500);
+      if (this._libTok !== tok || !this._lstack) return;
+      this._libTok = null;
+      this._lstack.push(node);
+      this._libDraw(node, dir);
+    }
+    _libSrc(n) {
+      const d = libDom(n);
+      if (!d) return { name: n.title, sub: '', logo: '' };
+      return { name: d === 'spotify' ? 'Spotify' : d === 'plex' ? 'Plex' : d === 'radio_browser' ? 'Radio Browser' : n.title, sub: d === 'spotify' && n.title !== 'Spotify' ? n.title : '', logo: `https://brands.home-assistant.io/_/${d}/icon.png` };
+    }
+    _libArt(el, url) {
+      if (!url) return;
+      this._libUrl(url).then((u) => {
+        if (!u || !el.isConnected) return;
+        const i = new Image();
+        const put = (now) => { if (!el.isConnected) return; const d = document.createElement('i'); d.className = 'lbg'; d.style.backgroundImage = `url("${u.replace(/"/g, '%22')}")`; if (now) d.style.transition = 'none'; el.appendChild(d); if (now) el.classList.add('ok'); else requestAnimationFrame(() => el.classList.add('ok')); };
+        i.src = u;
+        if (i.complete && i.naturalWidth) put(true); else i.onload = () => put(false);
+      });
+    }
+    _libFilter(q) {
+      const pg = this.shadowRoot.querySelector('.lbp');
+      if (!pg) return;
+      const k = String(q || '').trim().toLowerCase(), ls = pg.querySelector('.ls');
+      pg.querySelector('.lf').classList.toggle('has', !!k);
+      let n = 0;
+      ls.querySelectorAll('[data-i]').forEach((el) => { const on = !k || (el._t || '').indexOf(k) >= 0; el.hidden = !on; if (on) n++; });
+      ls.querySelectorAll(':scope > h4, :scope > .sh').forEach((el) => { el.hidden = !!k; });
+      let none = ls.querySelector('.lnone');
+      if (k && !n) { if (!none) { none = document.createElement('div'); none.className = 'lnone'; ls.appendChild(none); } none.textContent = T('media.library_none', 'No matches'); }
+      else if (none) none.remove();
+      ls.querySelectorAll('.lr:not([hidden])').forEach((el, i) => el.classList.toggle('l1', i === 0));
+    }
+    _libHero(node, dir) {
+      const pg = this._libPage(), n = node.n, res = node.res, cls = (n && (n.media_class || '')) || (res && res.media_class) || '';
+      const url = n && (n.thumbnail || (res && res.thumbnail));
+      const on = !!(res && n && this._lstack && this._lstack.length > 1 && /^(playlist|album|artist)$/.test(cls) && url);
+      pg.classList.toggle('hro', on);
+      pg.classList.remove('hsc');
+      if (!on) { ['--hb', '--hb0', '--hbz', '--ht', '--ht2', '--hs', '--hpb', '--hpc', '--htb'].forEach((k) => pg.style.removeProperty(k)); return false; }
+      const kids = res.children || [], artist = cls === 'artist', alb = cls === 'album', title = res.title || n.title;
+      const tracks = kids.filter((c) => c.media_class === 'track' || c.media_class === 'episode' || (c.can_play && !c.can_expand)), groups = kids.filter((c) => c.can_expand);
+      const q = this._f(2097152), sh = this._f(32768);
+      pg.querySelector('.lt b').textContent = title;
+      pg.querySelector('.lt small').textContent = '';
+      pg.classList.remove('flt');
+      const sub = artist ? '' : (alb ? T('media.library_album_n', 'Album · {n} songs', { n: tracks.length }) : T('media.library_playlist_n', 'Playlist · {n} songs', { n: tracks.length }));
+      let html = `<div class="lhx"><div class="lha"></div><div class="lhh"><b>${esc(title)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div>`
+        + `<div class="hbt"><button type="button" class="hsh hshuf" aria-label="${esc(T('media.shuffle', 'Shuffle'))}"${sh && res.can_play ? '' : ' hidden'}>${LIB_I.shuffle}</button>`
+        + (res.can_play ? `<button type="button" class="hpl" aria-label="${esc(T('media.library_play', 'Play'))}">${LIB_I.play}<span>${esc(T('media.library_play', 'Play'))}</span></button>` : '')
+        + `<button type="button" class="hsh hmore" aria-label="${esc(T('media.more', 'More'))}"${q && res.can_play ? '' : ' hidden'}>${LIB_I.more}</button></div></div>`;
+      if (tracks.length) html += `${artist ? `<div class="h4b">${esc(T('media.library_top_songs', 'Top Songs'))}</div>` : ''}<div class="tl2${alb ? ' alb' : ''}">${tracks.map((c, i) => `<button type="button" class="lr tk" data-i="${kids.indexOf(c)}">${alb ? `<span class="lno">${i + 1}</span>` : `<span class="li" data-u="${esc(c.thumbnail || '')}"></span>`}<span class="tx"><b>${esc(this._libTrack(c).t)}</b>${this._libTrack(c).a ? `<small>${esc(this._libTrack(c).a)}</small>` : artist || alb ? '' : `<small>${esc(title)}</small>`}</span>${q ? `<span class="lmo" role="button" data-m="${kids.indexOf(c)}" aria-label="${esc(T('media.more', 'More'))}">${LIB_I.more}</span>` : ''}</button>`).join('')}</div>`;
+      if (groups.length) html += `<div class="h4b">${esc(artist ? T('media.library_albums', 'Albums') : T('media.library_more', 'More'))}</div><div class="sh">${groups.map((c) => `<button type="button" class="gi${c.media_class === 'artist' ? ' r' : ''}" data-i="${kids.indexOf(c)}"><span class="la" data-u="${esc(c.thumbnail || '')}"></span><b>${esc(c.title)}</b></button>`).join('')}</div>`;
+      const ls = pg.querySelector('.ls');
+      ls.innerHTML = html;
+      ls.scrollTop = 0;
+      const ha = ls.querySelector('.lha');
+      this._libUrl(url).then((u) => {
+        if (!u || !ha.isConnected) return;
+        ha.style.backgroundImage = `url("${u.replace(/"/g, '%22')}")`;
+        libSample(u).then((smp) => {
+          if (!smp || !ha.isConnected) return;
+          let bg = smp.base; const L = libLum(bg);
+          bg = L > .86 ? bg.map((v) => Math.round(v * .86 / L)) : L < .1 ? bg.map((v) => Math.round(v + (255 - v) * .08)) : bg;
+          const light = libLum(bg) > .55, set = (k, v) => pg.style.setProperty(k, v);
+          set('--hb', `rgb(${bg.join(',')})`); set('--hb0', `rgba(${bg.join(',')},.85)`); set('--hbz', `rgba(${bg.join(',')},0)`);
+          set('--ht', light ? '#1c1c1e' : '#fff'); set('--ht2', light ? 'rgba(28,28,30,.6)' : 'rgba(255,255,255,.62)');
+          set('--hs', light ? 'rgba(0,0,0,.08)' : 'rgba(255,255,255,.14)');
+          set('--hpb', light ? '#000' : '#fff'); set('--hpc', light ? '#fff' : '#000');
+          set('--htb', libLum(smp.top) > .62 ? '#1c1c1e' : '#fff');
+        });
+      });
+      ls.querySelectorAll('[data-u]').forEach((el) => this._libArt(el, el.dataset.u));
+      const target = Object.assign({}, n, { media_content_id: res.media_content_id || n.media_content_id, media_content_type: res.media_content_type || n.media_content_type });
+      const play = (c, extra) => { this._libClose(); this._call('play_media', Object.assign({ media_content_id: c.media_content_id, media_content_type: c.media_content_type }, extra || {})); };
+      const queue = (el, c) => {
+        if (!window.hemmaCapPick) return;
+        window.hemmaCapPick(el, [['next', T('media.play_next', 'Play Next'), LIB_I.next], ['add', T('media.add_queue', 'Add to Queue'), LIB_I.queue]], null, (k) => {
+          this._call('play_media', { media_content_id: c.media_content_id, media_content_type: c.media_content_type, enqueue: k });
+          el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.18)' }, { transform: 'scale(1)' }], { duration: 320, easing: 'ease-out' });
+        }, this.shadowRoot.querySelector('.wrap'));
+      };
+      const pb = ls.querySelector('.hpl'); if (pb) pb.onclick = (e) => { e.stopPropagation(); play(target); };
+      const sb = ls.querySelector('.hshuf'); if (sb) sb.onclick = (e) => { e.stopPropagation(); this._call('shuffle_set', { shuffle: true }).then(() => play(target)); };
+      const mb = ls.querySelector('.hmore'); if (mb) mb.onclick = (e) => { e.stopPropagation(); queue(mb, target); };
+      ls.querySelectorAll('[data-m]').forEach((el) => { el.onclick = (e) => { e.stopPropagation(); queue(el, kids[+el.dataset.m]); }; });
+      ls.querySelectorAll('[data-i]').forEach((el) => { el.onclick = (e) => { e.stopPropagation(); const c = kids[+el.dataset.i]; if (c.can_expand && !(c.can_play && (c.media_class === 'track' || c.media_class === 'episode'))) this._libPush(c, 1); else if (c.can_play) play(c); }; });
+      ls.onscroll = () => { const h = ha.offsetHeight - 70; pg.classList.toggle('hsc', ls.scrollTop > h); };
+      if (dir && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) ls.animate([{ transform: `translateX(${dir * 36}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: 'cubic-bezier(0.2, 0.9, 0.25, 1)' });
+      return true;
+    }
+    _libDraw(node, dir) {
+      if (this._libHero(node, dir)) return;
+      const pg = this._libPage();
+      if (!pg) return;
+      const res = node.res, depth = this._lstack.length;
+      const kids = ((res && res.children) || []).filter((c) => !(depth === 1 && LIB_HIDE.test(libDom(c))));
+      const src = depth === 2 && node.n ? this._libSrc(node.n) : null;
+      pg.querySelector('.lt b').textContent = depth === 1 ? T('media.library', 'Library') : src ? src.name : (res && res.title) || '';
+      pg.querySelector('.lt small').textContent = depth === 1 ? this._libWho() : src ? src.sub : '';
+      const ls = pg.querySelector('.ls'), inp = pg.querySelector('.lf input');
+      pg.querySelector('.lvw').hidden = true;
+      const name = depth === 1 ? T('media.library', 'Library') : src ? src.name : (res && res.title) || '';
+      inp.value = ''; pg.querySelector('.lf').classList.remove('has');
+      inp.placeholder = T('media.library_filter', 'Filter {name}', { name });
+      pg.classList.toggle('flt', kids.length > 6);
+      if (!res || !kids.length) { ls.innerHTML = `<div class="lo2">${esc(res ? T('media.library_empty', 'Nothing here') : T('media.library_na', 'Not available'))}</div>`; return; }
+      const leaf = (c) => (c.can_play && !c.can_expand) || c.media_class === 'track' || c.media_class === 'episode';
+      const row = (c, i) => {
+        if (depth === 1 && libDom(c)) { const s = this._libSrc(c); return `<button type="button" class="lr" data-i="${i}"><span class="li lo" data-u="${esc(s.logo)}"></span><span class="tx"><b>${esc(s.name)}</b>${s.sub ? `<small>${esc(s.sub)}</small>` : ''}</span>${LIB_I.ch}</button>`; }
+        if (leaf(c)) { const tt = this._libTrack(c); return `<button type="button" class="lr tk" data-i="${i}"><span class="li" data-u="${esc(c.thumbnail || '')}"></span><span class="tx"><b>${esc(tt.t)}</b>${tt.a ? `<small>${esc(tt.a)}</small>` : ''}</span><span class="pl">${LIB_I.play}</span></button>`; }
+        return `<button type="button" class="lr${depth > 1 && c.thumbnail ? ' tk' : ''}" data-i="${i}">${depth > 1 && c.thumbnail ? `<span class="li${c.media_class === 'artist' ? ' r' : ''}" data-u="${esc(c.thumbnail)}"></span>` : `<span class="li g">${libGlyph(c)}</span>`}<span class="tx"><b>${esc(c.title)}</b></span>${LIB_I.ch}</button>`;
+      };
+      const tile = (c, i) => `<button type="button" class="gi${c.media_class === 'artist' ? ' r' : ''}" data-i="${i}"><span class="la" data-u="${esc(c.thumbnail || '')}">${c.can_play ? `<span class="lp" data-p="${i}" role="button" aria-label="${esc(T('media.library_play', 'Play'))}">${LIB_I.play}</span>` : ''}</span><b>${esc(c.title)}</b></button>`;
+      const ws = kids.slice(0, 12).map((c) => LIB_W.get(c.thumbnail)).filter((w) => w > 0), small = ws.length && ws.filter((w) => w < 200).length > ws.length / 2;
+      const view = this._libView(), arts = kids.filter((c) => c.thumbnail).length;
+      const tiles = depth > 1 && (view === 'grid' ? arts > kids.length / 2 : view === 'list' ? false : !small && kids.filter((c) => !leaf(c) && c.thumbnail).length > kids.length / 2);
+      const vb = pg.querySelector('.lvw');
+      vb.hidden = !(depth > 1 && arts > kids.length / 2);
+      vb.innerHTML = view === 'grid' ? LIB_I.vgrid : view === 'list' ? LIB_I.vlist : LIB_I.vauto;
+      const top = depth > 1 && res.can_play && node.n ? `<button type="button" class="lpa">${LIB_I.play}${esc(T('media.library_play', 'Play'))}</button>` : '';
+      let html = top + (tiles ? `<div class="gd">${kids.map(tile).join('')}</div>` : `<div class="lg">${kids.map(row).join('')}</div>`);
+      const sk = node.shelf && node.shelf.res && (node.shelf.res.children || []).slice(0, 12);
+      if (sk && sk.length) html += `<h4>${esc(node.shelf.title)}</h4><div class="sh">${sk.map((c, i) => `<button type="button" class="gi" data-s="${i}"><span class="la" data-u="${esc(c.thumbnail || '')}"></span><b>${esc(c.title)}</b></button>`).join('')}</div>`;
+      ls.innerHTML = html;
+      ls.scrollTop = 0;
+      pg.classList.remove('scd');
+      ls.onscroll = () => { const on = ls.scrollTop > 2; if (on && !pg.classList.contains('scd')) pg.querySelector('.lsv').style.top = ls.offsetTop + 'px'; pg.classList.toggle('scd', on); };
+      kids.forEach((c, i) => { const el = ls.querySelector(`[data-i="${i}"]`); if (el) el._t = String(c.title || '').toLowerCase(); });
+      ls.querySelectorAll('[data-u]').forEach((el) => this._libArt(el, el.dataset.u));
+      const pick = (c) => {
+        if (!c) return;
+        if (c.can_expand && !(c.can_play && leaf(c))) { this._libPush(c, 1); return; }
+        if (c.can_play) { this._libClose(); this._call('play_media', { media_content_id: c.media_content_id, media_content_type: c.media_content_type }); }
+      };
+      ls.querySelectorAll('[data-i]').forEach((el) => { el.onclick = (e) => { e.stopPropagation(); pick(kids[+el.dataset.i]); }; });
+      ls.querySelectorAll('[data-s]').forEach((el) => { el.onclick = (e) => { e.stopPropagation(); pick(sk[+el.dataset.s]); }; });
+      const play = (c) => { if (!c) return; this._libClose(); this._call('play_media', { media_content_id: c.media_content_id, media_content_type: c.media_content_type }); };
+      ls.querySelectorAll('[data-p]').forEach((el) => { el.onclick = (e) => { e.stopPropagation(); play(kids[+el.dataset.p]); }; });
+      const pa = ls.querySelector('.lpa');
+      if (pa) pa.onclick = (e) => { e.stopPropagation(); play(Object.assign({}, node.n, { media_content_id: res.media_content_id || node.n.media_content_id, media_content_type: res.media_content_type || node.n.media_content_type })); };
+      if (dir && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) ls.animate([{ transform: `translateX(${dir * 36}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: 'cubic-bezier(0.2, 0.9, 0.25, 1)' });
     }
     _isOff() { const s = this._st(); return !s || s.state === 'off' || s.state === 'standby'; }
     _center(smooth) {
@@ -11356,6 +11889,11 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     // An image that failed stays failed until its address changes; retrying it on every update made the cover flicker.
     _setArt(art, pic) {
       if (!art) return;
+      // Another site's cover can't be read to trim its frame; Home Assistant's own copy of it can, so the player matches the tile.
+      if (pic && /^https?:/i.test(pic) && !pic.startsWith(location.origin)) {
+        const S = (this._hass && this._hass.states) || {};
+        for (const id in S) { const a = S[id].attributes || {}; if (a.entity_picture === pic && a.entity_picture_local) { pic = this._hass.hassUrl ? this._hass.hassUrl(a.entity_picture_local) : a.entity_picture_local; break; } }
+      }
       if (pic && pic !== this._artFailed && window.hemmaArtClean) {
         const now = window.hemmaArtCleanNow(pic);
         this._artWant = pic;
@@ -11410,15 +11948,20 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
         }
         fz.hidden = false; art.classList.remove('nofz');
         fz.style.cssText = css;
+        // WebKit can report a blob cover loaded before it decodes, and drawing it then bakes an empty frost.
+        let blank = false;
+        try { const c = fz.firstChild, d = c.getContext('2d').getImageData(c.width >> 1, (c.height * 0.4) | 0, 1, 1).data; blank = !d[3]; } catch (_) {}
+        if (blank && !from && (img._frostTry = (img._frostTry || 0) + 1) < 4) { fz._src = null; setTimeout(() => { if (fz.isConnected && !fz._src) paint(); }, 120 * img._frostTry); }
       };
-      if (!img._frostOn) { img._frostOn = true; img.addEventListener('load', () => { img._loads = (img._loads || 0) + 1; if (img._frostPaint) img._frostPaint(); }); }
-      img._frostPaint = paint;
-      if (img.complete) paint();
+      if (!img._frostOn) { img._frostOn = true; img.addEventListener('load', () => { img._loads = (img._loads || 0) + 1; img._frostTry = 0; if (img._frostPaint) img._frostPaint(); }); }
+      img._frostPaint = (f) => { if (f || !img.decode) return paint(f); img.decode().then(() => paint(), () => paint()); };
+      if (img.complete) img._frostPaint();
     }
     _placeholder(art) {
       if (art.querySelector('i')) return;
       art.classList.add('ph');
-      art.innerHTML = this._config.kind === 'activity' ? `<i style="--i:url(&quot;${MD_GAME}&quot;)"></i>` : this._tv() ? `<i style="--i:url('${escU(iconUrl('tv'))}')"></i>` : `<i style="--i:url(&quot;${MD_NOTE}&quot;)"></i>`;
+      const gk = consoleKind(this._config.entity, (this._st() || {}).attributes, this._hass);
+      art.innerHTML = gk && gk !== 'console' ? `<i style="--i:url('${escU(iconUrl(gk))}')"></i>` : this._config.kind === 'activity' || gk ? `<i style="--i:url(&quot;${MD_GAME}&quot;)"></i>` : this._tv() ? `<i style="--i:url('${escU(iconUrl('tv'))}')"></i>` : `<i style="--i:url(&quot;${MD_NOTE}&quot;)"></i>`;
     }
   }
   const frostBake = (draw, ar, rr, dst, opt) => {
@@ -11482,7 +12025,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     for (let n = el, i = 0; n && n.nodeType === 1 && i < 3; n = n.parentNode, i++) {
       const r = n.getBoundingClientRect();
       if (Math.abs(r.width - r0.width) > 4 || Math.abs(r.height - r0.height) > 4) break;
-      const v = parseFloat(getComputedStyle(n).borderTopLeftRadius);
+      const cr = getComputedStyle(n).borderTopLeftRadius, v = /%$/.test(cr) ? (parseFloat(cr) / 100) * (n.offsetWidth || r.width) : parseFloat(cr);
       if (v) return v * (n.offsetWidth ? r.width / n.offsetWidth : 1);
     }
     return 0;
@@ -11563,7 +12106,16 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     if (frost) a.push(frost.animate(fk, o));
     if (sh) a.push(sh.animate(sk, o));
     a.forEach((x) => x.pause());
-    return { el: g, anims: a, play: () => a.forEach((x) => x.play()), finished: a[0].finished };
+    g._dead = performance.now() + dur + 1500;
+    const finished = new Promise((res) => { a[0].finished.then(res, res); setTimeout(res, dur + 1500); });
+    return { el: g, anims: a, play: () => a.forEach((x) => x.play()), finished };
+  };
+  const flipSweep = (R) => {
+    if (!R) return;
+    const now = performance.now(), stale = [...R.querySelectorAll('.hflip')].filter((g) => !(g._dead > now));
+    if (!stale.length) return;
+    stale.forEach((g) => g.remove());
+    if (!R.querySelector('.hflip')) R.querySelectorAll('.slab > .art img').forEach((i) => { i.style.visibility = ''; });
   };
   const fullGround = (layer, R) => {
     const wrap = R.querySelector('.wrap'), bg = document.createElement('div');
@@ -11705,6 +12257,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       let dead = 0;
       FULL.tick = setInterval(() => {
         const h = CAMS.hassNow(); if (h && h !== panel._hass) panel.hass = h;
+        flipSweep(panel.shadowRoot);
         dead = mediaLive(panel) ? 0 : dead + 1;
         if (dead === 8 && FULL.layer === layer) window.hemmaMediaFull.close();
       }, 500);
@@ -11767,7 +12320,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
         layer.animate([{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: reduce ? 1 : 480, easing: E }).finished.then(() => { layer.style.willChange = ''; }, () => {});
       }));
       }
-      swipeAway(layer, ['bar', 'level', 'spk', 'gmenu', 'rpage'], () => window.hemmaMediaFull.close());
+      swipeAway(layer, ['bar', 'level', 'spk', 'gmenu', 'rpage', 'lbp'], () => window.hemmaMediaFull.close());
       showcase(layer, panel);
       // A tap on the empty backdrop closes it, as anywhere outside a popup does; the artwork and controls keep their taps.
       let busy = false;
@@ -11794,6 +12347,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       if (FULL.showOff) FULL.showOff(true);
       document.removeEventListener('keydown', FULL.key, true);
       const panel = layer.querySelector('hemma-media-panel');
+      if (panel && panel._libKill) panel._libKill();
       const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const E = 'cubic-bezier(0.32, 0.72, 0, 1)';
       let target = null;
@@ -11904,7 +12458,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       requestAnimationFrame(() => requestAnimationFrame(() => { fl.play(); more.forEach((x) => x.play()); }));
       const done0 = done;
       done = () => { gh.remove(); done0(); };
-      [...panel.shadowRoot.querySelectorAll('.fcol, .rmb')].forEach((n) => n.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' }));
+      [...panel.shadowRoot.querySelectorAll('.fcol, .rmb, .lbp')].forEach((n) => n.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' }));
       // Straight back to the dashboard: the blurred colors fade off it, never through black.
       layer.style.background = 'transparent';
       const w = panel.shadowRoot.querySelector('.wrap.med');
@@ -12429,6 +12983,8 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     const bcs = copyStyle(el, box);
     paintMask(bcs, box, r.width, r.height);
     if (/hidden|clip/.test(bcs.overflow) && parseFloat(bcs.borderTopLeftRadius)) box.style.overflow = 'hidden';
+    // An SVG glyph is drawn by its paths, which a styled box leaves out; the copy carries the drawing itself.
+    if (el instanceof SVGElement) { const sv = el.cloneNode(true); sv.style.cssText = `position:absolute;inset:0;width:100%;height:100%;color:${bcs.color};`; box.appendChild(sv); }
     Object.assign(box.style, { position: 'fixed', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px',
       margin: '0', boxSizing: 'border-box', pointerEvents: 'none', transform: 'none', opacity: '1' });
     ['::before', '::after'].forEach((ps) => {
@@ -12452,8 +13008,9 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
         try { d = canvasOf(lr.width, lr.height, (ctx) => ctx.drawImage(k, ...fitIn(k.naturalWidth, k.naturalHeight, lr.width, lr.height, getComputedStyle(k).objectFit))); } catch (_) { d = null; }
       }
       if (!d && k.tagName === 'IMG') { d = document.createElement('img'); d.src = k.src; }
+      if (!d && k instanceof SVGElement) { d = k.cloneNode(true); d.style.color = getComputedStyle(k).color; }
       if (!d) d = document.createElement('div');
-      const kcs = copyStyle(k, d);
+      const kcs = d instanceof SVGElement ? getComputedStyle(k) : copyStyle(k, d);
       if (d.tagName === 'DIV') paintMask(kcs, d, lr.width, lr.height);
       Object.assign(d.style, { position: 'absolute', left: (lr.left - r.left) + 'px', top: (lr.top - r.top) + 'px', width: lr.width + 'px', height: lr.height + 'px', margin: '0' });
       k.getAnimations().forEach((a) => { try { const m = d.animate(a.effect.getKeyframes(), a.effect.getTiming()); m.startTime = a.startTime; } catch (_) {} });
@@ -12724,21 +13281,37 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       });
       // The tile's icon disc stays behind; only the glyph travels into the control.
       if (!hero.cell) [mine, ...mine.children].forEach((e) => {
-        const c = e.tagName !== 'IMG' && e.style.backgroundColor;
+        const c = e.tagName !== 'IMG' && getComputedStyle(e).webkitMaskImage === 'none' && e.style.backgroundColor;
         if (!c || !alphaOf(c)) return;
         const clear = mix(c, 'rgba(0, 0, 0, 0)', 0, 1);
         // Closing, the copy's disc hands over to the real tile's as that fades in, so two translucent discs never stack.
         e.animate(grow ? [{ backgroundColor: c }, { backgroundColor: clear, offset: 0.3 }, { backgroundColor: clear }]
           : hero.land ? [{ backgroundColor: c }, { backgroundColor: c }] : [{ backgroundColor: c }, { backgroundColor: c, offset: 0.6 }, { backgroundColor: clear, offset: 0.85 }, { backgroundColor: clear }], { duration: dur, easing: 'linear', fill: 'forwards' });
       });
-      const away = shift(cr, ir) + ` scale(${(1 / k).toFixed(3)})`, home = shift(ir, cr) + ` scale(${k.toFixed(3)})`;
+      const pic = cell.querySelector('img'), glyph = hero.icon === hero.el && !hero.cell && !(pic && !/^data:image\/svg|\/hemma_assets\/icons\//.test(pic.currentSrc || pic.src || ''));
+      const kk = glyph ? cr.width / ir.width : k;
+      const away = glyph ? 'none' : shift(cr, ir) + ` scale(${(1 / k).toFixed(3)})`, home = shift(ir, cr) + ` scale(${kk.toFixed(3)})`;
       mine.animate(grow ? [{ transform: 'none' }, { transform: away }] : [{ transform: away }, { transform: 'none' }], { duration: dur, easing: ease, fill: 'forwards' });
       theirs.animate(grow ? [{ transform: home }, { transform: 'none' }] : [{ transform: 'none' }, { transform: home }], { duration: dur, easing: ease, fill: 'forwards' });
-      const out = grow ? fade(1, 0, 0.2, 0.4) : fade(0, 1, 0.2, 0.25), inn = grow ? fade(0, 1, 0.2, 0.4) : fade(1, 0, 0.2, 0.25);
+      const cover = hero.icon === hero.el && !hero.cell && !glyph;
+      if (cover) {
+        // One picture makes the whole trip, its corners easing between the tile's circle and the cover's rounded square.
+        const er = parseFloat(getComputedStyle(hero.el).borderTopLeftRadius) || parseFloat(getComputedStyle(hero.el.querySelector('img') || hero.el).borderTopLeftRadius) || 0;
+        const round = Math.min(ir.width, ir.height) / 2 + 'px', sq = er + 'px';
+        theirs.style.overflow = 'hidden';
+        [theirs, ...theirs.querySelectorAll('img')].forEach((e) => e.animate(grow ? [{ borderRadius: round }, { borderRadius: sq }] : [{ borderRadius: sq }, { borderRadius: round }], { duration: dur, easing: ease, fill: 'forwards' }));
+        mine.style.opacity = '0';
+        if (!grow) theirs.animate(hero.land ? [{ opacity: 1 }, { opacity: 1, offset: LAND }, { opacity: 0, offset: LAND }, { opacity: 0 }] : [{ opacity: 1 }, { opacity: 1, offset: 0.85 }, { opacity: 0 }], { duration: dur, easing: 'linear', fill: 'forwards' });
+        return;
+      }
+      // Opening, the tile's icon steps aside at once and the control's own icon arrives with its shape; closing still hands one into the other.
+      const out = glyph ? (grow ? fade(1, 0, 0, 0.16) : fade(0, 1, 0.72, 0.14)) : grow ? fade(1, 0, 0, 0.1) : fade(0, 1, 0.2, 0.25);
+      const inn = glyph ? (grow ? fade(0, 1, 0, 0.16) : fade(1, 0, 0.72, 0.14)) : grow ? fade(0, 1, 0.3, 0.45) : fade(1, 0, 0.2, 0.25);
       mine.animate(out.frames, out.opts);
       theirs.animate(inn.frames, inn.opts);
       // The copy is drawn at full strength; the tile's own icon may be dimmer, so it hands over with the card rather than vanishing at the end.
-      if (!grow) mine.animate([{ opacity: 0 }, { opacity: 0, offset: 0.2 }, { opacity: 1, offset: 0.45 }].concat(hero.land
+      if (!grow && glyph) mine.animate([{ opacity: 0 }, { opacity: 0, offset: 0.72 }, { opacity: 1, offset: 0.86 }].concat(hero.land ? [{ opacity: 1, offset: LAND }, { opacity: 0, offset: LAND }, { opacity: 0 }] : [{ opacity: 1 }]), { duration: dur, easing: 'linear', fill: 'forwards' });
+      else if (!grow) mine.animate([{ opacity: 0 }, { opacity: 0, offset: 0.2 }, { opacity: 1, offset: 0.45 }].concat(hero.land
         ? [{ opacity: 1, offset: hero.card ? LAND_CARD : LAND }, { opacity: 0, offset: hero.card ? LAND_CARD : LAND }, { opacity: 0 }]
         : [{ opacity: 1, offset: 0.6 }, { opacity: 0, offset: 0.8 }, { opacity: 0 }]), { duration: dur, easing: 'linear', fill: 'forwards' });
     }

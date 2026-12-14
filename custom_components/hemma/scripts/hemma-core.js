@@ -841,9 +841,9 @@ window.hemmaMenuGlass = {
   // Half the chosen color stays in the mix, so the dashboard still reads as Sand (or whichever) while the cover tints it.
   var KEEP = 0.5;
   function tint(cover, base, night) {
-    var o = oklch(cover), b = oklch(base), c0 = Math.min(o[1], night ? 0.045 : 0.065);
+    var o = oklch(cover), b = oklch(base), c0 = Math.min(o[1], night ? 0.11 : 0.065), k = night ? 0.15 : KEEP;
     if (o[1] < 0.02) return base;
-    var A = b[1] * Math.cos(b[2]) * KEEP + c0 * Math.cos(o[2]) * (1 - KEEP), B = b[1] * Math.sin(b[2]) * KEEP + c0 * Math.sin(o[2]) * (1 - KEEP);
+    var A = b[1] * Math.cos(b[2]) * k + c0 * Math.cos(o[2]) * (1 - k), B = b[1] * Math.sin(b[2]) * k + c0 * Math.sin(o[2]) * (1 - k);
     var C = Math.sqrt(A * A + B * B), H = Math.atan2(B, A);
     for (var i = 0; i < 12; i++, C *= 0.88) { var v = rgbOf(b[0], C, H); if (v.every(function (x) { return x >= 0 && x <= 1; })) return v.map(function (x) { return gam(x); }); }
     return base;
@@ -1148,19 +1148,24 @@ window.hemmaMenuGlass = {
     var w = mode === 'd' ? (name === 'dynamic' ? [[0.74, K], [0.62, K], [0.72, K], [0.46, [8, 8, 10]]] : [[0.62, K], [0.48, K], [0.6, K], [0.34, [8, 8, 10]]]) : mode === 'l' ? [[0.35, cream], [0.42, cream], [0.35, cream], [0.6, cream]] : null;
     if (w) cols = cols.map(function (c, j) { return okMix(c, w[j][1], w[j][0]); });
     if (mode === 'w') cols = palInk(cols);
+    if (mode === 'wd') cols = wdLift(cols);
     var css = function (c) { return 'rgb(' + c.map(function (v) { return Math.round(Math.max(0, Math.min(255, v))); }).join(',') + ')'; };
     return { a: css(cols[0]), b: css(cols[1]), c: css(cols[2]), d: css(cols[3]), base: cols[1].map(Math.round), top: cols[0].map(Math.round) };
   }
+  var WDF = [0.82, 0.74, 0.8, 0.66];
+  function okFloor(c, minL) { var L = oklch(c)[0]; return L >= minL ? c : okMix(c, [255, 255, 255], (1 - minL) / (1 - L)); }
+  function wdLift(cols) { var F = (window._hemmaPal && window._hemmaPal.wdFloor) || WDF; return cols.map(function (c, j) { return okFloor(c, F[j]); }); }
   function palInk(cols) { var L = [0.72, 0.6, 0.7, 1]; return cols.map(function (c, j) { return okCap(c, L[j], 1.15); }); }
   function palDerive(A, mode) {
     var W = [255, 255, 255], C = [251, 248, 243];
     var cols = mode === 'd' ? [okMix(A, W, 0.76), A, okMix(A, [233, 201, 168], 0.86), okMix(A, [0, 0, 0], 0.8)] : mode === 'l' ? [okMix(A, C, 0.4), A, okMix(A, C, 0.6), okMix(A, [58, 53, 48], 0.9)] : [okMix(A, W, 0.6), A, okMix(A, [242, 220, 203], 0.78), okMix(A, [0, 0, 0], 0.84)];
     if (mode === 'd') cols = cols.map(function (c, j) { return okMix(c, [12, 12, 16], [0.74, 0.7, 0.74, 0.62][j]); });
     if (mode === 'w') cols = palInk(cols);
+    if (mode === 'wd') cols = wdLift(cols);
     var css = function (c) { return 'rgb(' + c.map(function (v) { return Math.round(Math.max(0, Math.min(255, v))); }).join(',') + ')'; };
     return { a: css(cols[0]), b: css(cols[1]), c: css(cols[2]), d: css(cols[3]), base: cols[1].map(Math.round), top: cols[0].map(Math.round) };
   }
-  window._hemmaPal = { names: Object.keys(PAL), get: palGet, derive: palDerive, dynamic: palDynamic, colors: PAL };
+  window._hemmaPal = { names: Object.keys(PAL), get: palGet, derive: palDerive, dynamic: palDynamic, colors: PAL, floor: okFloor, wdFloor: WDF };
   setInterval(function () { if (cfg && cfg.on && cfg.pal === 'dynamic') { try { paint(); } catch (e) {} } window.dispatchEvent(new Event('hemma-dyn-tick')); }, 60000);
   window._hemmaHV = {
     // Called from hemma_room on every render, so a Studio change or a day/night flip lands at once.
@@ -1987,6 +1992,8 @@ window.hemmaMenuGlass = {
         used.add(id);
         const fn = String((st[id] && st[id].attributes && st[id].attributes.friendly_name) || '');
         const card = { type: 'custom:button-card', template: 'hemma_light', entity: id, variables: { as_light: true } };
+        const mi = c.variables && c.variables.member_icons && c.variables.member_icons[id];
+        if (mi) card.variables.icon = mi;
         if (fn.toLowerCase().indexOf(pre) === 0 && fn.length > pre.length) card.name = fn.slice(pre.length);
         cards.push(card);
       });
@@ -2068,7 +2075,7 @@ window.hemmaMenuGlass = {
           details: V.discord_details ? states[V.discord_details]?.state
             : (a.game_details || a.game_state),
           img: V.discord_image ? url(V.discord_image)
-            : pick(a.game_image_large, a.game_image_header, a.game_image_hero_capsule),
+            : pick(a.game_image_large, a.game_image_header, a.game_image_hero_capsule, a.game_image_small),
         };
       };
 
@@ -2349,7 +2356,7 @@ window.hemmaMenuGlass = {
             art: window._hemmaGameArt(game, dcImage
               ? abs(ia.entity_picture_local || ia.entity_picture || ia.image_url
                 || (function(){ const v = String(states[dcImage]?.state || ''); return /^(https?:)?\/\//.test(v) || v.charAt(0) === '/' ? v : ''; })())
-              : abs(dcHttp(dcA.game_image_large, dcA.game_image_header, dcA.game_image_hero_capsule))),
+              : abs(dcHttp(dcA.game_image_large, dcA.game_image_header, dcA.game_image_hero_capsule, dcA.game_image_small))),
             title: game,
             subtitle: norm(dcSub).replace(/^(unknown|unavailable)$/i, ''),
             source: norm(V.discord_label) || 'PC',
@@ -5882,9 +5889,9 @@ window.hemmaMenuGlass = {
         const m = new Date(d); m.setHours(0, 0, 0, 0);
         return Math.round((m - start) / 86400000);
       };
-      const ICON = (nm) => /\btv\b|television/i.test(nm) ? 'tv' : /ps\d|xbox|switch|console|game/i.test(nm) ? 'console' : /laptop|macbook/i.test(nm) ? 'laptop'
+      const ICON = (nm) => /\btv\b|television/i.test(nm) ? 'tv' : /ps\d|playstation/i.test(nm) ? 'playstation' : /xbox/i.test(nm) ? 'xbox' : /nintendo/i.test(nm) ? 'nintendo' : /switch|console|game/i.test(nm) ? 'console' : /laptop|macbook/i.test(nm) ? 'laptop'
         : /office|desk|computer|\bpc\b|mac|imac/i.test(nm) ? 'desktop' : /lab|server|nas|rack|router|network/i.test(nm) ? 'network'
-        : /fridge|freezer/i.test(nm) ? 'fridge' : /lamp|light/i.test(nm) ? 'lamp' : /speaker|sonos|homepod/i.test(nm) ? 'speaker' : /fan/i.test(nm) ? 'fan' : 'plug';
+        : /fridge|freezer/i.test(nm) ? 'fridge' : /lamp|light/i.test(nm) ? 'lamp-table' : /speaker|sonos|homepod/i.test(nm) ? 'speaker' : /fan/i.test(nm) ? 'fan' : 'plug';
       const devs = devices.map((d, i) => {
         const id = d.stat_consumption, e = st[id];
         const name = d.name || (e && e.attributes && e.attributes.friendly_name) || id;
@@ -11164,7 +11171,7 @@ window.hemmaMenuGlass = {
         var mine = path.indexOf(surface) >= 0 ? path.slice(0, path.indexOf(surface)) : [];
         var inner = mine.some((n) => n !== content && n.nodeType === 1 && n.scrollTop > 0 && n.scrollHeight > n.clientHeight);
         var onCtl = mine.some((n) => n.nodeType === 1 && getComputedStyle(n).touchAction === 'none');
-        var onMenu = mine.some((n) => n.classList && n.classList.contains('gmenu'));
+        var onMenu = mine.some((n) => n.classList && (n.classList.contains('gmenu') || n.classList.contains('lbp')));
         tracking = onGrab || (content.scrollTop <= 0 && !inner && !onCtl && !onMenu);
         // On the iPad nothing in a popup scrolls, so a vertical drag there would only bounce the page behind it.
         var scrolls = mine.some((n) => n.nodeType === 1 && n.scrollHeight > n.clientHeight + 1 && /(auto|scroll)/.test(getComputedStyle(n).overflowY));
@@ -13276,14 +13283,15 @@ window.hemmaMenuGlass = {
       var rank = { critical: 0, error: 1, warning: 2 };
       var list = ((res && res.issues) || []).filter(function (i) { return !i.ignored && i.active !== false && !i.dismissed_version; });
       list.sort(function (a, b) { return (rank[a.severity] == null ? 3 : rank[a.severity]) - (rank[b.severity] == null ? 3 : rank[b.severity]) || String(b.created || '').localeCompare(String(a.created || '')); });
-      var doms = list.map(function (i) { return i.issue_domain || i.domain; }).filter(function (d, k, all) { return all.indexOf(d) === k; });
+      var doms = [].concat.apply([], list.map(function (i) { return [i.domain, i.issue_domain]; })).filter(function (d) { return d; }).filter(function (d, k, all) { return all.indexOf(d) === k; });
       var load = doms.length && hass.loadBackendTranslation ? Promise.resolve(hass.loadBackendTranslation('issues', doms)).catch(function () {}) : Promise.resolve();
       return load.then(function () {
         var H = hassOf() || hass;
         REPAIRS = list.map(function (i) {
-          var dom = i.issue_domain || i.domain, t = '';
-          try { t = H.localize('component.' + dom + '.issues.' + i.translation_key + '.title', i.translation_placeholders || {}); } catch (e) {}
-          return { id: i.domain + '/' + i.issue_id, severity: i.severity, title: t || String(i.translation_key || i.issue_id).replace(/_/g, ' '), when: Date.parse(i.created || '') || Date.now() };
+          var t = '';
+          [i.domain, i.issue_domain].forEach(function (dom) { if (!t && dom) try { t = H.localize('component.' + dom + '.issues.' + i.translation_key + '.title', i.translation_placeholders || {}); } catch (e) {} });
+          if (!t) { t = String(i.translation_key || i.issue_id).replace(/_/g, ' '); t = t.charAt(0).toUpperCase() + t.slice(1); }
+          return { id: i.domain + '/' + i.issue_id, severity: i.severity, title: t, when: Date.parse(i.created || '') || Date.now() };
         });
         var sig = REPAIRS.map(function (r) { return r.id; }).join('|');
         var changed = sig !== repairsSig;
