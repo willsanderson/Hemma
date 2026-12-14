@@ -396,6 +396,8 @@ const CSS = `
   :host(.ph.tbar.phl) .mnav button i { width: 20px; height: 18px; }
   :host(.ph.tbar) .mnav { display: flex; position: fixed; left: 50px; right: 50px; bottom: max(21px, calc(var(--sab, env(safe-area-inset-bottom, 0px)) - 13px)); height: 62px; z-index: 9; border-radius: 31px; align-items: stretch; padding: 4px; box-sizing: border-box; isolation: isolate; color: #fff; }
   :host(.ph.tbar:not(.glass)) .mnav { background: color-mix(in oklab, var(--hvbg) 45%, rgb(14 14 16)); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 4px 14px rgba(0,0,0,.12), inset 0 0 0 .5px rgba(255,255,255,.1); color: #fff; }
+  :host(.ph.tbar.mini.lt:not(.glass)) .mnav { background: rgba(255,255,255,.88); -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6); color: #1c1c1e; box-shadow: 0 6px 20px rgba(0,0,0,.12), inset 0 0 0 .5px rgba(0,0,0,.06); }
+  :host(.ph.mini.lt:not(.glass)) .mnav button.on { background: rgba(0,0,0,.07); color: oklch(from var(--acc0, var(--hemma-color-orange, #FF9230)) .62 min(c, .17) h); }
 
   .mnav > button > .tglow { position: absolute; inset: -14px -10px; border-radius: 0; pointer-events: none; }
   .mnav.lensing button.on { background: transparent !important; }
@@ -1631,7 +1633,7 @@ const CSS = `
   :host(.glass) .t.hid.on .tx > span { color: rgba(255,255,255,.56); }
   :host(.glass) .t.hid.on .ic { background: rgba(0,0,0,.2); color: #fff; }
   :host(.mini) .t.hid.on.on { background: var(--hv-off, rgba(120,120,128,.3)); }
-  :host(.mini.lt.mgd) .t:not(.on):not(.hid), :host(.mini.lt.mgd) .sc:not(.on) { background: color-mix(in oklab, color-mix(in oklab, var(--hv-bg, #6e6a60) 22%, rgb(16 17 22)) 52%, transparent); -webkit-backdrop-filter: blur(22px) saturate(1.2); backdrop-filter: blur(22px) saturate(1.2); }
+  :host(.mini.lt.mgd) .t:not(.on):not(.hid), :host(.mini.lt.mgd) .sc:not(.on) { background: color-mix(in oklab, color-mix(in oklab, var(--hv-bg, #6e6a60) 22%, rgb(16 17 22)) 44%, transparent); -webkit-backdrop-filter: blur(22px) saturate(1.2); backdrop-filter: blur(22px) saturate(1.2); }
   :host(.mini.lt.mgd) .t:not(.on):not(.hid) b, :host(.mini.lt.mgd) .sc:not(.on) { color: rgba(255,255,255,.96); }
   :host(.mini.lt.mgd) .t:not(.on):not(.hid) .tx > span { color: rgba(255,255,255,.62); }
   :host(.mini.lt.mgd) .t:not(.on):not(.hid) .ic { color: #fff; background: rgba(0,0,0,.2); }

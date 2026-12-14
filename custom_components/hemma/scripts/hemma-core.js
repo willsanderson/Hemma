@@ -1164,7 +1164,7 @@ window.hemmaMenuGlass = {
   function palGet(name, mode, when) {
     if (!name || (name !== 'dynamic' && !PAL[name])) return null;
     var cols = name === 'dynamic' ? palDynamic(when).cols : PAL[name].map(rgbHex), K = [12, 12, 16], cream = [251, 248, 243];
-    var dk = name === 'dynamic' ? palGet.dyn : palGet.fix, w = mode === 'd' ? [[dk[0], K], [dk[1], K], [dk[2], K], [dk[3], [8, 8, 10]]] : mode === 'l' ? [[0.35, cream], [0.42, cream], [0.35, cream], [0.6, cream]] : null;
+    var dk = name === 'dynamic' ? palGet.dyn : palGet.fix, w = mode === 'd' ? [[dk[0], K], [dk[1], K], [dk[2], K], [dk[3], [8, 8, 10]]] : mode === 'l' ? [[palGet.lw[0], cream], [palGet.lw[1], cream], [palGet.lw[2], cream], [palGet.lw[3], cream]] : null;
     if (mode === 'd' && name === 'dynamic') cols = palInk(cols);
     if (w) cols = cols.map(function (c, j) { return okMix(c, w[j][1], w[j][0]); });
     if (mode === 'w') cols = palInk(cols);
@@ -1172,7 +1172,7 @@ window.hemmaMenuGlass = {
     var css = function (c) { return 'rgb(' + c.map(function (v) { return Math.round(Math.max(0, Math.min(255, v))); }).join(',') + ')'; };
     return { a: css(cols[0]), b: css(cols[1]), c: css(cols[2]), d: css(cols[3]), base: cols[1].map(Math.round), top: cols[0].map(Math.round) };
   }
-  palGet.dyn = [1, 1, 1, 1]; palGet.fix = [0.62, 0.48, 0.6, 0.34];
+  palGet.dyn = [1, 1, 1, 1]; palGet.lw = [0.45, 0.52, 0.45, 0.68]; palGet.fix = [0.62, 0.48, 0.6, 0.34];
   var WDF = [0.82, 0.74, 0.8, 0.66];
   function okFloor(c, minL) { var L = oklch(c)[0]; return L >= minL ? c : okMix(c, [255, 255, 255], (1 - minL) / (1 - L)); }
   function wdLift(cols) { var F = (window._hemmaPal && window._hemmaPal.wdFloor) || WDF; return cols.map(function (c, j) { return okFloor(c, F[j]); }); }
