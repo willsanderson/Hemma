@@ -396,9 +396,9 @@ const CSS = `
   :host(.ph.tbar.phl) .mnav button i { width: 20px; height: 18px; }
   :host(.ph.tbar) .mnav { display: flex; position: fixed; left: 50px; right: 50px; bottom: max(21px, calc(var(--sab, env(safe-area-inset-bottom, 0px)) - 13px)); height: 62px; z-index: 9; border-radius: 31px; align-items: stretch; padding: 4px; box-sizing: border-box; isolation: isolate; color: #fff; }
   :host(.ph.tbar:not(.glass)) .mnav { background: color-mix(in oklab, var(--hvbg) 45%, rgb(14 14 16)); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 4px 14px rgba(0,0,0,.12), inset 0 0 0 .5px rgba(255,255,255,.1); color: #fff; }
-  :host(.ph.tbar.mini.lt:not(.glass)) .mnav.mnav { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; isolation: isolate; color: #fff; box-shadow: 0 8px 24px rgba(0,0,0,.28); }
+  :host(.ph.tbar.mini.lt:not(.glass)) .mnav.mnav { background: color-mix(in oklab, color-mix(in oklab, var(--hvbg, var(--hv-bg, #6e6a60)) 30%, rgb(14 15 20)) 72%, transparent); -webkit-backdrop-filter: blur(10px) saturate(1.8); backdrop-filter: blur(10px) saturate(1.8); color: #fff; box-shadow: 0 8px 24px rgba(0,0,0,.28); }
   :host(.ph.tbar.mini.lt:not(.glass)) .mnav.mnav::after { display: none; }
-  :host(.ph.tbar.mini.lt:not(.glass)) .mnav.mnav::before { content: ""; display: block; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: color-mix(in oklab, color-mix(in oklab, var(--hvbg, var(--hv-bg, #6e6a60)) 30%, rgb(14 15 20)) 72%, transparent); -webkit-backdrop-filter: blur(10px) saturate(1.8); backdrop-filter: blur(10px) saturate(1.8); clip-path: inset(0 round 31px); box-shadow: none; -webkit-mask: none; mask: none; }
+  :host(.ph.tbar.mini.lt:not(.glass)) .mnav.mnav::before { display: none; }
   :host(.ph.mini.lt:not(.glass)) .mnav button.on { background: rgba(255,255,255,.14); color: oklch(from var(--acc0, var(--hemma-color-orange, #FF9230)) .84 min(c, .17) h); }
 
   .mnav > button > .tglow { position: absolute; inset: -14px -10px; border-radius: 0; pointer-events: none; }
