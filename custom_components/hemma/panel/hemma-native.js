@@ -234,6 +234,10 @@ const CSS = `
   .side .clock { padding: 0 12px; margin-bottom: 22px; font-size: 22px; font-weight: 600; letter-spacing: -0.01em; }
   .side .hd { display: flex; align-items: center; justify-content: space-between; height: 39px; padding: 0 12px; font-size: 14px; font-weight: 600; color: rgba(235,235,245,0.74); }
   .side .hd i { width: 12px; height: 12px; opacity: .8; background: currentColor; -webkit-mask: var(--chev) center/contain no-repeat; mask: var(--chev) center/contain no-repeat; }
+  .side .hd { cursor: pointer; -webkit-user-select: none; user-select: none; }
+  .side .hd i { transition: transform .28s cubic-bezier(.32,.72,0,1); }
+  .side .hd.shut i { transform: rotate(-90deg); }
+  :host(:not(.tab):not(.ph)) .page .side .sgrip { display: block; }
   .side button { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 12px; width: 100%; height: 44px; padding: 0 12px; border-radius: 22px; font-size: 16px; font-weight: 600; cursor: pointer; }
   .side button.on { background: rgba(255,255,255,0.14); }
   .side button + button { margin-top: 4px; }
@@ -1233,7 +1237,7 @@ const CSS = `
   :host(:not(.tab):not(.ph)) .side .clock { margin-bottom: 26px; }
   :host(:not(.tab):not(.ph)) .side button { gap: 13px; }
   :host(:not(.tab):not(.ph)) .side button i { width: 24px; height: 24px; }
-  :host(:not(.tab):not(.ph)) .side .hd { box-sizing: border-box; padding: 11px 12px 0; }
+  :host(:not(.tab):not(.ph)) .side .hd { box-sizing: border-box; padding: 11px 12px 0 2px; }
   :host(:not(.tab):not(.ph)) .t.on { box-shadow: 0 0.5px 1.5px rgba(0,0,0,0.08); }
   :host(:not(.ph)) .t b { letter-spacing: -0.01em; }
   :host(:not(.ph)) .t .tx > span { letter-spacing: -0.006em; }
@@ -1375,11 +1379,12 @@ const CSS = `
   :host(.mini.lt.tab) .nav, :host(.mini.lt.tab) .hdr .pill, :host(.mini.lt.tab) .hdr .back, :host(.mini.lt.ph) .hdr .pill, :host(.mini.lt.ph) .hdr .back, :host(.mini.lt.tab) h3.nph .npm, :host(.mini.lt.ph) h3.nph .npm { background: rgba(255,255,255,.8); }
   :host(.mini:not(.lt):not(.night)) { --mnc: color-mix(in oklab, color-mix(in oklab, var(--hv-bg) 40%, rgb(20 20 22)) 30%, transparent); }
   :host(.mini.ph:not(.lt):not(.night)), :host(.mini.ph.night:not(.lt)) { --mnc: color-mix(in oklab, color-mix(in oklab, var(--hv-bg) 40%, rgb(20 20 22)) 58%, transparent); }
-  :host(.mini.fd:not(.lt):not(.night)) .nav, :host(.mini.fd:not(.lt):not(.night)) .hdr .pill, :host(.mini.tab:not(.lt):not(.night)) .nav, :host(.mini.tab:not(.lt):not(.night)) .hdr .pill, :host(.mini.tab:not(.lt):not(.night)) .hdr .back, :host(.mini.fd:not(.lt):not(.night)) h3.nph .npm, :host(.mini.tab:not(.lt):not(.night)) h3.nph .npm { background: var(--mnc); -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5); box-shadow: 0 2px 8px -5px rgba(0,0,0,.14), inset 0 0 0 .5px rgba(255,255,255,.16); }
+  :host(.mini:not(.tab):not(.ph):not(.lt):not(.night)) .hdr .pill, :host(.mini:not(.tab):not(.ph):not(.lt):not(.night)) .hdr .back, :host(.mini.fd:not(.lt):not(.night)) .nav, :host(.mini.fd:not(.lt):not(.night)) .hdr .pill, :host(.mini.tab:not(.lt):not(.night)) .nav, :host(.mini.tab:not(.lt):not(.night)) .hdr .pill, :host(.mini.tab:not(.lt):not(.night)) .hdr .back, :host(.mini.fd:not(.lt):not(.night)) h3.nph .npm, :host(.mini.tab:not(.lt):not(.night)) h3.nph .npm { background: var(--mnc); -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5); box-shadow: 0 2px 8px -5px rgba(0,0,0,.14), inset 0 0 0 .5px rgba(255,255,255,.16); }
   :host(.mini.ph.night:not(.lt)) .mnav, :host(.mini.ph:not(.lt):not(.night)) .mnav, :host(.mini.ph:not(.lt):not(.night)) .hdr .pill, :host(.mini.ph:not(.lt):not(.night)) .hdr .back, :host(.mini.ph:not(.lt):not(.night)) h3.nph .npm { background: var(--mnc); -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5); box-shadow: 0 6px 18px -8px rgba(0,0,0,.25), inset 0 0 0 .5px rgba(255,255,255,.16); }
   :host(.mini.ph.night:not(.lt)) .mnav::before, :host(.mini.ph.night:not(.lt)) .mnav::after, :host(.mini.ph:not(.lt):not(.night)) .mnav::before, :host(.mini.ph:not(.lt):not(.night)) .mnav::after { display: none; }
   :host(.mini.fd:not(.lt):not(.night)) .nav button.on, :host(.mini.tab:not(.lt):not(.night)) .nav button.on { background: rgba(255,255,255,.2); }
-  :host(.mini:not(.lt).tab) .hdr .pill s, :host(.mini:not(.lt).ph) .hdr .pill s { background: rgba(255,255,255,.3); }
+  :host(.mini:not(.lt).tab) .hdr .pill s, :host(.mini:not(.lt).ph) .hdr .pill s, :host(.mini:not(.tab):not(.ph):not(.lt):not(.night)) .hdr .pill s { background: rgba(255,255,255,.3); }
+  :host(.mini:not(.tab):not(.ph):not(.lt):not(.night)) .hdr .pill::before, :host(.mini:not(.tab):not(.ph):not(.lt):not(.night)) .hdr .back::before { display: none; }
   :host(.mini.ph) .hdr .pill.pill, :host(.mini.ph) .hdr .back.back, :host(.mini.ph) h3.nph .npm.npm { background: rgba(255,255,255,.14); -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6); }
   :host(.mini.lt.ph) .hdr .pill.pill, :host(.mini.lt.ph) .hdr .back.back, :host(.mini.lt.ph) h3.nph .npm.npm { background: color-mix(in oklab, var(--hvbg) 12%, #fff); }
   :host(.mini.ph) .hdr .pill.pill, :host(.mini.ph) .hdr .back.back, :host(.mini.ph) .mnu.mm.flat.flat, :host(.mini.ph) h3.nph .npm.npm { box-shadow: 0 0 0 .5px rgba(0,0,0,.08), 0 0 14px rgba(0,0,0,.06); }
@@ -4576,6 +4581,40 @@ class HemmaNativePanel extends HTMLElement {
   _swLoad() {
     let n = 0; try { n = parseInt(localStorage.getItem("hemma_native_sw"), 10) || 0; } catch (e) {}
     if (n > 0) this._host.style.setProperty("--sw", `min(${n}px, 45vw)`);
+  }
+
+  // Rooms and Categories fold away from their header like a Finder sidebar section, and stay folded across visits.
+  _sideFoldWire(side) {
+    if (!side) return;
+    let fold = {};
+    try { fold = JSON.parse(localStorage.getItem("hemma_side_fold") || "{}") || {}; } catch (e) {}
+    const groups = [...side.querySelectorAll(":scope > .hd")].map((hd) => {
+      const items = [];
+      for (let n = hd.nextElementSibling; n && !n.classList.contains("hd"); n = n.nextElementSibling) if (n.tagName === "BUTTON") items.push(n);
+      return { hd, items, key: hd.classList.contains("cat") ? "cat" : "rooms" };
+    });
+    const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    groups.forEach((g) => {
+      const shut = !this._edit && !!fold[g.key];
+      g.hd.classList.toggle("shut", shut);
+      g.items.forEach((b) => { b.style.display = shut ? "none" : ""; });
+      g.hd.onclick = (e) => {
+        if (this._edit || e.target.closest(".hp")) return;
+        const now = !g.hd.classList.contains("shut");
+        g.hd.classList.toggle("shut", now);
+        fold[g.key] = now;
+        try { localStorage.setItem("hemma_side_fold", JSON.stringify(fold)); } catch (er) {}
+        g.items.forEach((b, i) => {
+          b.getAnimations().forEach((x) => x.cancel());
+          if (calm()) { b.style.display = now ? "none" : ""; return; }
+          b.style.display = "";
+          const h = b.offsetHeight + "px", open = { height: h, opacity: 1 }, closed = { height: "0px", opacity: 0 };
+          b.style.overflow = "hidden";
+          const a = b.animate(now ? [open, closed] : [closed, open], { duration: 280, delay: (now ? g.items.length - 1 - i : i) * 12, easing: "cubic-bezier(.32,.72,0,1)", fill: "backwards" });
+          a.finished.then(() => { b.style.overflow = ""; if (g.hd.classList.contains("shut")) b.style.display = "none"; }, () => {});
+        });
+      };
+    });
   }
 
   _gripWire(side) {
@@ -8100,6 +8139,7 @@ class HemmaNativePanel extends HTMLElement {
       + `<div class="hd">${esc(T("nav.rooms", "Rooms"))}<i></i>${this._edit ? `<button type="button" class="hp" aria-label="${esc(T("native.add_room", "Add a room"))}" title="${esc(T("native.add_room", "Add a room"))}"></button>` : ""}</div>` + rooms.map((r, i) => `<button type="button" data-room="${i}" class="${page === "room" && i === this._room ? "on" : ""}"><i style="--i:${roomIcon(r)}"></i><span class="rn">${esc(r.name)}</span><span class="sm"><img alt="" src="${window.hemmaIconUrl ? window.hemmaIconUrl("person-walking-motion") : ""}"></span>${this._edit ? `<span class="rd" role="button" tabindex="0" aria-label="${esc(T("native.room_options", "Options for {name}", { name: r.name }))}"></span>` : ""}</button>`).join("")
       + `<div class="hd cat">${esc(T("nav.categories", "Categories"))}<i></i></div>` + CATS.map(([k, l, ic]) => `<button type="button" class="cat${page === k ? " on" : ""}" data-cat="${k}"><i style="--i:${this._icon(ic)}"></i>${esc(categoryLabel(k, l))}</button>`).join("");
     this._gripWire(R.querySelector(".side"));
+    this._sideFoldWire(R.querySelector(".side"));
     this._tick();
     requestAnimationFrame(() => this._sideMotion());
     const dots = this._svg('<circle cx="3.5" cy="9" r="1.6"/><circle cx="9" cy="9" r="1.6"/><circle cx="14.5" cy="9" r="1.6"/>');

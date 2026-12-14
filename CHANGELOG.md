@@ -16,8 +16,12 @@
 - **Dynamic as a solid color:** the Color background has a Dynamic option that changes through the day exactly like the Dynamic gradient, as one flat color.
 - **Tighter spacing between Focus sections:** the gap between sections in the Focus tile row is now 18px, closer to Apple Home.
 
+- **Sidebar sections fold, and the sidebar resizes in Overview:** tapping the Rooms or Categories header folds that section away and remembers it; the sidebar can be dragged wider or narrower in the desktop Overview layout too, as it already could in Focus and on iPad.
+
 ### Fixes
 
+- **Sidebar section headers line up with the icons** on desktop.
+- **Minimal back button and top-right pill match on desktop Overview:** both now use the same tinted glass as the iPad and Focus layouts.
 - **Phone text setting works:** the phone's own light mode text was only shown in Studio's preview; the dashboard now uses it, in both Minimal and Glass.
 - **Category pages keep your photo in Minimal:** with a Photo background, category pages on desktop and iPad showed a flat color instead of the photo. They now sit on the photo like room pages, and tiles keep their blur while the page animates in.
 - **Match Artwork no longer recolors the dashboard when nothing plays:** a phone using a different background from the desktop could fall back to an old, hidden color, and a stale album color could linger on a device. Both are fixed.
