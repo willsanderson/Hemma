@@ -6,7 +6,7 @@
 
 - **A calmer Dynamic gradient that follows the sun:** Dynamic now runs from cold blues in the dark, warming through the morning to soft sand at midday and early afternoon, then cooling through golden hour and sunset back to blue by night. Its colors sit at the same gentle level as the other gradient themes, and light and dark mode show the same colors, since Dynamic already darkens itself at night.
 
-- **Blended uses the screensaver's colors:** the dashboard's Blended background now takes its colors from the same picker as the screensaver's Blended background, in the same gradient layout as every other mode. Starting music, changing tracks and stopping all fade smoothly, like Tinted.
+- **Blended uses the screensaver's colors:** the dashboard's Blended background now takes its colors from the same picker as the screensaver's Blended background, in the same gradient layout as every other mode. Starting music, changing tracks and stopping all fade smoothly, like Tinted. Its colors are kept as gentle as the other theme colors, so a bright cover tints the dashboard instead of flooding it.
 
 ### Fixes
 

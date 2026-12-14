@@ -904,6 +904,19 @@ window.hemmaMenuGlass = {
     var l = Math.pow(o[0] + 0.3963377774 * o[1] + 0.2158037573 * o[2], 3), m = Math.pow(o[0] - 0.1055613458 * o[1] - 0.0638541728 * o[2], 3), s = Math.pow(o[0] - 0.0894841775 * o[1] - 1.291485548 * o[2], 3);
     return [gam(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s), gam(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s), gam(-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s)];
   }
+  function okSoft(c, maxC) {
+    var lin = function (v) { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+    var gam = function (v) { v = v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055; return Math.max(0, Math.min(255, Math.round(v * 255))); };
+    var r = lin(c[0]), g = lin(c[1]), b2 = lin(c[2]);
+    var l0 = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b2), m0 = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b2), s0 = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b2);
+    var L = 0.2104542553 * l0 + 0.793617785 * m0 - 0.0040720468 * s0, A = 1.9779984951 * l0 - 2.428592205 * m0 + 0.4505937099 * s0, B = 0.0259040371 * l0 + 0.7827717662 * m0 - 0.808675766 * s0;
+    var C = Math.sqrt(A * A + B * B);
+    if (C <= maxC) return c;
+    A *= maxC / C; B *= maxC / C;
+    var l = Math.pow(L + 0.3963377774 * A + 0.2158037573 * B, 3), m = Math.pow(L - 0.1055613458 * A - 0.0638541728 * B, 3), s = Math.pow(L - 0.0894841775 * A - 1.291485548 * B, 3);
+    return [gam(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s), gam(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s), gam(-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s)];
+  }
+  window._hemmaSoft = okSoft;
   function meta(c) {
     metaC = c;
     var m = document.querySelector('meta[name="theme-color"]');
