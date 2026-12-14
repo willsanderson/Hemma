@@ -12632,7 +12632,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     .acts-wrap.bare .btn { width: 60px; padding: 0; justify-content: center; }
     .acts-wrap.bare .btn .tx { display: none; }
     .knob ha-icon { --mdc-icon-size: 26px; color: var(--hv-pi, #fff); }
-    @media (hover: hover) { .btn:hover, .orb:hover, .run:hover, .sb:not(:disabled):hover { filter: brightness(0.84); transition: filter .18s ease, background-color .3s ease; } }
+    @media (hover: hover) { .orb:hover, .run:hover, .sb:not(:disabled):hover { filter: brightness(0.84); transition: filter .18s ease, background-color .3s ease; } .btn:hover { background-image: linear-gradient(color-mix(in srgb, var(--hv-hov-bg, #000) calc(var(--hv-hov-op, 0.14) * 100%), transparent) 0 0); } }
     @media (max-width: 768px) {
       .btns { margin-bottom: 80px; }
       :host .wrap.acts-wrap > :is(.ctl, .run, .orb, .stp) { margin: auto 0 0; }
