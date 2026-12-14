@@ -1134,7 +1134,7 @@ window.hemmaMenuGlass = {
     var at = function (k, f) { var t = a[k] ? new Date(a[k]) : null; return t && !isNaN(t) ? t.getHours() + t.getMinutes() / 60 : f; };
     return { D: at('next_dawn', 6), R: at('next_rising', 6.5), N: at('next_noon', 12.5), S: at('next_setting', 18.5), K: at('next_dusk', 19) };
   }
-  var DYN = { predawn: ['8a90bd', '4d5688', 'a88bb2', '1c2240'], dawn: ['f1c6b5', 'b28d9f', 'efcfae', '3e3b5f'], sunrise: ['f6dcc2', 'c9a38e', 'f2c3a8', '58495b'], morning: ['d3e4e9', '84abc0', 'eadcc6', '30495f'], midday: ['c2e3e3', '5f9fb2', 'a3d3df', '214c64'], afternoon: ['e6e0c4', 'a0ae9c', 'efd5a2', '3f5049'], golden: ['f5cf9a', 'd6906c', 'f1b48c', '5b3a3d'], sunset: ['f2b291', 'bf6c70', 'e8959d', '4a2d48'], dusk: ['b48bab', '6f5b8f', 'd29293', '2a2344'], evening: ['707ba9', '404b79', '8b709f', '182039'], night: ['4a587c', '2b3657', '4e4a72', '10162a'] };
+  var DYN = { predawn: ['5b668b', '39446b', '646289', '181d30'], dawn: ['919dbe', '5d6b94', 'a8a0bd', '272f49'], sunrise: ['bfcbdc', '8294b0', 'd3c6c6', '34405a'], morning: ['ece4e2', 'bfaeb2', 'f2d6c6', '48404c'], midday: ['f4e3c6', 'd5b289', 'edcfa6', '634a37'], afternoon: ['eed8bd', 'd1a585', 'e3be9e', '5e4336'], golden: ['e9c4a6', 'bb8c75', 'deaa96', '4d373b'], sunset: ['d7a3a4', '976b86', 'c699a8', '3a2a45'], dusk: ['9894b4', '5e5e89', 'a08eac', '242540'], evening: ['6b789e', '3c476e', '78779d', '161e35'], night: ['414f74', '263156', '4a4b74', '0f1426'] };
   function palDynamic(when) {
     var s = palSun(), A = [['predawn', s.D - 0.75], ['dawn', s.D + 0.2], ['sunrise', s.R + 0.9], ['morning', (s.R + s.N) / 2], ['midday', s.N], ['afternoon', (s.N + s.S) / 2], ['golden', s.S - 1.1], ['sunset', s.S - 0.15], ['dusk', s.K + 0.3], ['evening', s.K + 1.6], ['night', Math.min(s.K + 3.2, 23.6)]], n = A.length;
     for (var i = 1; i < n; i++) A[i][1] = Math.max(A[i][1], A[i - 1][1] + 0.4);
@@ -1158,7 +1158,7 @@ window.hemmaMenuGlass = {
     var css = function (c) { return 'rgb(' + c.map(function (v) { return Math.round(Math.max(0, Math.min(255, v))); }).join(',') + ')'; };
     return { a: css(cols[0]), b: css(cols[1]), c: css(cols[2]), d: css(cols[3]), base: cols[1].map(Math.round), top: cols[0].map(Math.round) };
   }
-  palGet.dyn = [0.8, 0.74, 0.78, 0.62]; palGet.fix = [0.62, 0.48, 0.6, 0.34];
+  palGet.dyn = [1, 1, 1, 1]; palGet.fix = [0.62, 0.48, 0.6, 0.34];
   var WDF = [0.82, 0.74, 0.8, 0.66];
   function okFloor(c, minL) { var L = oklch(c)[0]; return L >= minL ? c : okMix(c, [255, 255, 255], (1 - minL) / (1 - L)); }
   function wdLift(cols) { var F = (window._hemmaPal && window._hemmaPal.wdFloor) || WDF; return cols.map(function (c, j) { return okFloor(c, F[j]); }); }
