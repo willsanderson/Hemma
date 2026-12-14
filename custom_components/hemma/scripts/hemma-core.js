@@ -1006,7 +1006,7 @@ window.hemmaMenuGlass = {
     if (!haBar) appTheme(light);
     if (twFrom) tween(h, HV_KEYS, twFrom, 12000);
     else if (mode !== 'slow') { clearInterval(TW.t); TW.t = 0; }
-    if (mode === 'slow') window._hemmaThemePing(13000); else { topApply(); ext(400); }
+    if (mode === 'slow') window._hemmaThemePing(13000); else { topApply(); ext(400); setTimeout(function () { ext(0); }, 1600); }
     // The icons take the background's own hue, so they shift with it frame for frame, darker by day and lighter at night to stay legible.
     var src = bgAlbum ? 'var(--hv-bg)' : album ? 'rgb(' + album.join(',') + ')' : '';
     if (album) h.style.setProperty('--hv-album-accent', dark || white ? 'oklch(from ' + src + ' 0.86 max(calc(c * 1.8), 0.05) h)' : 'oklch(from ' + src + ' 0.42 max(calc(c * 2.4), 0.06) h)');
