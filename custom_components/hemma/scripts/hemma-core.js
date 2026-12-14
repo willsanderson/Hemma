@@ -977,6 +977,7 @@ window.hemmaMenuGlass = {
     var base = dark ? (NIGHTS[ck] || NIGHT) : white ? (DEEP[ck] || DEEP.gray) : (TINT[ck] || TINT.gray);
     var pm = dark ? 'd' : white ? 'w' : 'l', P = cfg.pal ? palGet(cfg.pal, pm) : null;
     var A = bgAlbum ? tint(bgAlbum, rgbHex(base), dark) : P ? P.base : null;
+    if (!A && ck === 'dynamic') { var Dy = palGet('dynamic', pm); if (Dy) A = Dy.base; }
     if (A && white && (!P || bgAlbum)) {
       var lum = function (c) { var t = c.map(function (v) { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * t[0] + 0.7152 * t[1] + 0.0722 * t[2]; };
       for (var n = 0; n < 40 && 1.05 / (lum(A) + 0.05) < 5.6; n++) A = A.map(function (v) { return Math.round(v * 0.97); });
@@ -1189,7 +1190,7 @@ window.hemmaMenuGlass = {
     return { a: css(cols[0]), b: css(cols[1]), c: css(cols[2]), d: css(cols[3]), base: cols[1].map(Math.round), top: cols[0].map(Math.round) };
   }
   window._hemmaPal = { names: Object.keys(PAL), get: palGet, derive: palDerive, dynamic: palDynamic, phases: DYN, colors: PAL, floor: okFloor, wdFloor: WDF };
-  setInterval(function () { if (cfg && cfg.on && cfg.pal === 'dynamic') { try { paint(); } catch (e) {} } window.dispatchEvent(new Event('hemma-dyn-tick')); }, 60000);
+  setInterval(function () { if (cfg && cfg.on && (cfg.pal === 'dynamic' || (cfg.key === 'album' ? cfg.rest : cfg.key) === 'dynamic')) { try { paint(); } catch (e) {} } window.dispatchEvent(new Event('hemma-dyn-tick')); }, 60000);
   window._hemmaHV = {
     // Called from hemma_room on every render, so a Studio change or a day/night flip lands at once.
     set: function (style, dark, key, rest, text, backdrop, glassText, pal) {

@@ -1461,7 +1461,7 @@ const CSS = `
   :host(.fd) .main.fx .frow, :host(.fd) .main.fx.sub .frow { padding-left: calc(4.5vw - 2px); transition: padding-left .52s cubic-bezier(.32,.72,0,1); }
   :host(.fd) .page.sideon .main.fx .fhero { left: 27px; }
   :host(.fd) .page.sideon .main.fx .frow { padding-left: 27px; }
-  .main.fx .frow.fgs { display: flex; align-items: flex-end; gap: 28px; }
+  .main.fx .frow.fgs { display: flex; align-items: flex-end; gap: 18px; }
   .main.fx .frow.fgs > * { flex: none; }
   .main.fx .frow.fgs > :last-child { margin-right: 17px; }
   .main.fx .frow.fgs .grid { padding-right: 0; }
@@ -1693,7 +1693,7 @@ const CSS = `
   :host(.tab:not(.focus)) .main:not(.fx) .np .art { width: 76px; height: 76px; border-radius: 12px; }
   :host(.tab:not(.focus)) .main:not(.fx) .np .meta b { font-size: 15px; line-height: 18px; }
   :host(.tab:not(.focus)) .main:not(.fx) .np .meta > span { font-size: 14px; line-height: 17px; }
-  .main.fx .frow.fsl:not(.fgs) { display: flex; align-items: flex-end; gap: 28px; }
+  .main.fx .frow.fsl:not(.fgs) { display: flex; align-items: flex-end; gap: 18px; }
   .main.fx .frow.fsl:not(.fgs) > * { flex: none; }
   .main.fx .frow > .fslot { flex: none; align-self: flex-end; }
   :host .main.fx .frow > .fslot > .fnp.fsec.fsec.fsec.fsec { position: relative; top: auto; left: auto; right: auto; z-index: auto; }
@@ -2125,10 +2125,20 @@ class HemmaNativePanel extends HTMLElement {
     return typeof (H.themes || {}).darkMode === "boolean" ? H.themes.darkMode : window.matchMedia("(prefers-color-scheme: dark)").matches;
   }
 
+  // A phone with its own background reads its own type, palette and color; everything else falls back to the desktop's.
+  _bgV() {
+    const V = this._dashV;
+    if (!V || !this._host.classList.contains("ph") || !V.hemma_hv_backdrop_phone) return V;
+    const o = { ...V, hemma_hv_backdrop: V.hemma_hv_backdrop_phone === "photo" ? "" : V.hemma_hv_backdrop_phone, hemma_hv_backdrop_phone: "" };
+    if (V.hemma_hv_palette_phone) o.hemma_hv_palette = V.hemma_hv_palette_phone;
+    if (V.hemma_hv_color_phone) { if (V.hemma_hv_color === "album") o.hemma_hv_rest = V.hemma_hv_color_phone; else o.hemma_hv_color = V.hemma_hv_color_phone; }
+    return o;
+  }
+
   _hvSet() {
     this._host.style.setProperty("--twk", String({ wide: 1.15, xwide: 1.3 }[(this._dashV || {}).hemma_tile_width] || 1));
     this._edLight();
-    const V = this._dashV, H = this._hass;
+    const V = this._bgV(), H = this._hass;
     if (!V || !window._hemmaHV || !H) return;
     this._fontSet(V.font);
     const dark = this._darkNow();
@@ -7297,7 +7307,7 @@ class HemmaNativePanel extends HTMLElement {
   }
 
   _glassBg(page, room) {
-    const V = this._dashV || {}, glass = this._isGlass();
+    const V = this._bgV() || {}, glass = this._isGlass();
     this._host.classList.toggle("glass", glass);
     this._glFlag();
     if (glass) this._host.classList.remove("mini", "grain", "mph");
@@ -7349,7 +7359,8 @@ class HemmaNativePanel extends HTMLElement {
       if (pm === "wd" && window._hemmaPal && window._hemmaPal.floor && /^[0-9a-f]{6}$/i.test(raw)) solid = `rgb(${window._hemmaPal.floor([0, 2, 4].map((i) => parseInt(raw.substr(i, 2), 16)), window._hemmaPal.wdFloor[1]).join(",")})`;
       let PL = gb === "gradient" && window._hemmaPal ? window._hemmaPal.get(V.hemma_hv_palette, pm) : null;
       clearTimeout(this._palT);
-      if (PL && V.hemma_hv_palette === "dynamic") this._palT = setTimeout(() => { if (this.isConnected && this._gbArgs) this._glassBg(...this._gbArgs); }, 60000);
+      if (gb === "color" && key === "dynamic" && window._hemmaPal) { const D = window._hemmaPal.get("dynamic", pm); if (D) solid = D.b; }
+      if ((PL && V.hemma_hv_palette === "dynamic") || (gb === "color" && key === "dynamic")) this._palT = setTimeout(() => { if (this.isConnected && this._gbArgs) this._glassBg(...this._gbArgs); }, 60000);
       document.documentElement.classList.toggle("hemma-gpal", !!PL);
       this._host.classList.toggle("gdyn", !!PL && V.hemma_hv_palette === "dynamic");
       this._host.classList.toggle("gflat", gb === "color" && key === "sky");

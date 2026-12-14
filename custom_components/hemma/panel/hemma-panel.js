@@ -1395,18 +1395,19 @@ const fieldFault = (f, val, hass) => {
   return (f.check && f.check(st, hass)) || "";
 };
 
+let BG_DEV = "desk";
 const HV_PALS = ["dynamic", "lagoon", "sunset", "orchard", "mist", "ember", "slate", "dune", "harbor"];
 const HV_PAL_SW = {"pal:lagoon": "linear-gradient(135deg, #6db3ad, #12919e 55%, #1d4f6e)", "pal:sunset": "linear-gradient(135deg, #c79d51, #bb644c 55%, #6b3b5a)", "pal:orchard": "linear-gradient(135deg, #9dae63, #648d59 55%, #3e5f4a)", "pal:mist": "linear-gradient(135deg, #9aa6b5, #708299 55%, #3e4a5e)", "pal:ember": "linear-gradient(135deg, #cd9968, #b76945 55%, #4f3027)", "pal:slate": "linear-gradient(135deg, #a0a5ad, #79818d 55%, #30343c)", "pal:dune": "linear-gradient(135deg, #b9a080, #9f7657 55%, #5a4334)", "pal:harbor": "linear-gradient(135deg, #96a7b5, #5e86a0 55%, #1f3a4f)", "pal:dynamic": "conic-gradient(#bb644c, #a97500, #648d59, #12919e, #708299, #5e86a0, #79818d, #9f7657, #bb644c)", "": "linear-gradient(135deg, #c9d2d4, #5d6a6e)"};
 const HV_PAL_SW_D = {"pal:lagoon": "linear-gradient(135deg, #628483, #274a52 55%, #111e29)", "pal:sunset": "linear-gradient(135deg, #927d5b, #65443d 55%, #261823)", "pal:orchard": "linear-gradient(135deg, #7f8865, #425241 55%, #19231e)", "pal:mist": "linear-gradient(135deg, #797f89, #424854 55%, #191c24)", "pal:ember": "linear-gradient(135deg, #8e745e, #5b3e33 55%, #1e1514)", "pal:slate": "linear-gradient(135deg, #76797f, #3d4048 55%, #15161a)", "pal:dune": "linear-gradient(135deg, #8d8072, #5a4a41 55%, #211a18)", "pal:harbor": "linear-gradient(135deg, #767f88, #364451 55%, #10181f)", "pal:dynamic": "conic-gradient(#65443d, #5b3e33, #425241, #274a52, #424854, #364451, #3d4048, #5a4a41, #65443d)"};
 const HV_PAL_LABELS = { "pal:dynamic": "Dynamic", "pal:lagoon": "Lagoon", "pal:sunset": "Sunset", "pal:orchard": "Orchard", "pal:mist": "Mist", "pal:ember": "Ember", "pal:slate": "Slate", "pal:dune": "Dune", "pal:harbor": "Harbor" };
 const hvGradient = (v) => v.hemma_hv_backdrop === "gradient" || v.hemma_hv_backdrop_phone === "gradient";
-const BG_COLORS = ["", "sand", "sage", "blue", "rose", "lavender", "sea", "clay", "plum", "honey"];
-const BG_FIELD = (key, label, pal, when) => ({ key, label, type: "select", auto: true, scope: "dashboard", when, reveals: true, _bg: pal ? "pal" : "color",
-  options: (pal ? HV_PALS.map((p) => "pal:" + p) : []).concat(BG_COLORS),
-  swatches: { ...SW_LIGHT, ...HV_PAL_SW }, darkSwatch: { ...HV_PAL_SW_D, "": "#49575c", sand: "#5b564e", sage: "#4c5944", blue: "#44556d", rose: "#654d51", lavender: "#56506a", sea: "#395c5b", clay: "#684e42", plum: "#664b5c", honey: "#5c543f", sky: "#4073b5" },
-  optionLabels: { ...HV_PAL_LABELS, "": "Gray", sand: "Sand", sage: "Sage", blue: "Blue", rose: "Rose", lavender: "Lavender", sea: "Sea", clay: "Clay", plum: "Plum", honey: "Honey", sky: "Sky" } });
+const BG_COLORS = ["dynamic", "", "sand", "sage", "blue", "rose", "lavender", "sea", "clay", "plum", "honey"];
+const BG_FIELD = (key, label, pal, when, ph) => ({ key, label, type: "select", auto: true, scope: "dashboard", when, reveals: true, _bg: pal ? "pal" : "color", _ph: !!ph,
+  options: pal ? HV_PALS.map((p) => "pal:" + p).concat(BG_COLORS.filter((c) => c !== "dynamic")) : BG_COLORS,
+  swatches: { ...SW_LIGHT, ...HV_PAL_SW, dynamic: HV_PAL_SW["pal:dynamic"] }, darkSwatch: { ...HV_PAL_SW_D, dynamic: HV_PAL_SW_D["pal:dynamic"], "": "#49575c", sand: "#5b564e", sage: "#4c5944", blue: "#44556d", rose: "#654d51", lavender: "#56506a", sea: "#395c5b", clay: "#684e42", plum: "#664b5c", honey: "#5c543f", sky: "#4073b5" },
+  optionLabels: { ...HV_PAL_LABELS, dynamic: "Dynamic", "": "Gray", sand: "Sand", sage: "Sage", blue: "Blue", rose: "Rose", lavender: "Lavender", sea: "Sea", clay: "Clay", plum: "Plum", honey: "Honey", sky: "Sky" } });
 const hvColorValue = (v) => ((v.hemma_hv_color === "album" ? v.hemma_hv_rest : v.hemma_hv_color) || "");
-const bgFieldValue = (f, v) => (f._bg === "pal" && HV_PALS.includes(v.hemma_hv_palette) ? "pal:" + v.hemma_hv_palette : hvColorValue(v));
+const bgFieldValue = (f, v) => { const pal = f._ph ? v.hemma_hv_palette_phone || v.hemma_hv_palette : v.hemma_hv_palette; return f._bg === "pal" && HV_PALS.includes(pal) ? "pal:" + pal : (f._ph && v.hemma_hv_color_phone) || hvColorValue(v); };
 const hvBgValue = (v) => (hvGradient(v) && HV_PALS.includes(v.hemma_hv_palette) ? "pal:" + v.hemma_hv_palette : ((v.hemma_hv_color === "album" ? v.hemma_hv_rest : v.hemma_hv_color) || ""));
 const SW_LIGHT = { "": "#97a9ae", sand: "#c8b9a2", sage: "#a3b29a", blue: "#93a7c2", rose: "#c6a9ad", lavender: "#afa9c9", sea: "#90b7b6", clay: "#cea796", plum: "#c0a0b4", honey: "#cab992", sky: "#4073b5" };
 const SECTIONS = [
@@ -1429,18 +1430,24 @@ const SECTIONS = [
       { key: "hemma_glass_text", label: "Light mode text", type: "select", auto: true, scope: "dashboard",
         when: (vars) => vars.hemma_style !== "homeview",
         options: ["", "dark"], optionLabels: { "": "Light", dark: "Dark" } },
-      { key: "hemma_hv_backdrop", label: "Backdrop", type: "select", auto: true, scope: "dashboard", reveals: true,
+      { key: "__bg_dev", label: "Device", type: "select", auto: true, scope: "dashboard", reveals: true,
+        options: ["desk", "phone"], optionLabels: { desk: "Desktop & Tablet", phone: "Phone" } },
+      { key: "hemma_hv_backdrop", label: "Background", type: "select", auto: true, scope: "dashboard", reveals: true, when: () => BG_DEV !== "phone",
         options: ["", "gradient", "color"], optionLabels: { "": "Photo", gradient: "Gradient", color: "Color" } },
-      { key: "hemma_hv_backdrop_phone", label: "Phone backdrop", type: "select", auto: true, scope: "dashboard", reveals: true,
-        options: ["", "photo", "gradient", "color"], optionLabels: { "": "Same", photo: "Photo", gradient: "Gradient", color: "Color" } },
-      BG_FIELD("__bg_tint", "Tint", false, (v) => v.hemma_style === "homeview" && !/^(gradient|color)$/.test(v.hemma_hv_backdrop || "")),
-      BG_FIELD("__bg_grad", "Gradient", true, (v) => v.hemma_hv_backdrop === "gradient"),
-      BG_FIELD("__bg_color", "Color", false, (v) => v.hemma_hv_backdrop === "color"),
-      BG_FIELD("__bg_pgrad", "Phone gradient", true, (v) => v.hemma_hv_backdrop_phone === "gradient" && v.hemma_hv_backdrop !== "gradient"),
-      BG_FIELD("__bg_pcolor", "Phone color", false, (v) => v.hemma_hv_backdrop_phone === "color" && v.hemma_hv_backdrop !== "color" && !(v.hemma_style === "homeview" && v.hemma_hv_backdrop !== "gradient")),
+      { key: "image", label: "Wallpaper", type: "image", always: true,
+        when: (v) => BG_DEV !== "phone" ? !v.hemma_hv_backdrop : v.hemma_hv_backdrop_phone === "photo" },
+      BG_FIELD("__bg_tint", "Tint", false, (v) => BG_DEV !== "phone" && v.hemma_style === "homeview" && !/^(gradient|color)$/.test(v.hemma_hv_backdrop || "")),
+      BG_FIELD("__bg_grad", "Gradient", true, (v) => BG_DEV !== "phone" && v.hemma_hv_backdrop === "gradient"),
+      BG_FIELD("__bg_color", "Color", false, (v) => BG_DEV !== "phone" && v.hemma_hv_backdrop === "color"),
+      { key: "__bg_psame", label: "Same as Desktop & Tablet", type: "bool", boolDefault: true, auto: true, scope: "dashboard", reveals: true, when: () => BG_DEV === "phone" },
+      { key: "hemma_hv_backdrop_phone", label: "Background", type: "select", auto: true, scope: "dashboard", reveals: true,
+        when: (v) => BG_DEV === "phone" && !!v.hemma_hv_backdrop_phone,
+        options: ["photo", "gradient", "color"], optionLabels: { photo: "Photo", gradient: "Gradient", color: "Color" } },
+      BG_FIELD("__bg_pgrad", "Gradient", true, (v) => BG_DEV === "phone" && v.hemma_hv_backdrop_phone === "gradient", true),
+      BG_FIELD("__bg_pcolor", "Color", false, (v) => BG_DEV === "phone" && v.hemma_hv_backdrop_phone === "color", true),
       { key: "__hv_match", label: "Match Artwork", type: "bool", boolDefault: false, auto: true, scope: "dashboard", joined: true, reveals: true },
       { key: "hemma_hv_art", label: "Artwork Style", type: "select", auto: true, scope: "dashboard", joined: true,
-        when: (vars) => vars.hemma_hv_color === "album" && !!vars.hemma_hv_palette && (vars.hemma_hv_backdrop === "gradient" || vars.hemma_hv_backdrop_phone === "gradient"),
+        when: (v) => v.hemma_hv_color === "album" && (BG_DEV === "phone" && v.hemma_hv_backdrop_phone ? v.hemma_hv_backdrop_phone === "gradient" && !!(v.hemma_hv_palette_phone || v.hemma_hv_palette) : v.hemma_hv_backdrop === "gradient" && !!v.hemma_hv_palette),
         options: ["", "blend"], optionLabels: { "": "Tinted", blend: "Blended" } },
       { key: "hemma_hv_palette", label: "Gradient colors", type: "select", auto: true, scope: "dashboard", when: () => false,
         options: ["", "dynamic", "lagoon", "sunset", "orchard", "mist", "ember", "slate", "dune", "harbor"] },
@@ -1451,9 +1458,7 @@ const SECTIONS = [
         optionLabels: { "": "Photo", slate: "Slate", sand: "Sand", sage: "Sage", blue: "Blue", rose: "Rose" } },
       { key: "sidebar_icon_color", label: "Accent color", type: "accent", accentDefault: { label: "Orange", hex: "#FF9230" },
         auto: true, scope: "dashboard" },
-      { key: "__acc_match", label: "Match Artwork", type: "bool", boolDefault: false, auto: true, scope: "dashboard", joined: true },
-      { key: "image", label: "Wallpaper", type: "image", always: true,
-        when: (vars) => !vars.hemma_hv_backdrop || vars.hemma_hv_backdrop_phone === "photo" },
+      { key: "__acc_match", label: "Accent Follows Artwork", type: "bool", boolDefault: false, auto: true, scope: "dashboard", joined: true },
     ],
   },
   {
@@ -2119,7 +2124,7 @@ const EMBED_SUBS = {
   Appearance: [
     { id: "page", label: "Page", keys: ["__name", "hero_title", "__phone_name"] },
     { id: "look", label: "Look", keys: ["hemma_style", "hemma_hv_text", "hemma_hv_text_phone", "hemma_glass_text", "sidebar_icon_color", "__acc_match"] },
-    { id: "bg", label: "Background", keys: ["hemma_hv_backdrop", "__bg_tint", "__bg_grad", "__bg_color", "hemma_hv_backdrop_phone", "__bg_pgrad", "__bg_pcolor", "__hv_match", "hemma_hv_art", "hemma_hv_palette", "hemma_bg_color", "image"] },
+    { id: "bg", label: "Background", keys: ["__bg_dev", "__bg_psame", "hemma_hv_backdrop", "__bg_tint", "__bg_grad", "__bg_color", "hemma_hv_backdrop_phone", "__bg_pgrad", "__bg_pcolor", "__hv_match", "hemma_hv_art", "hemma_hv_palette", "hemma_bg_color", "image"] },
   ],
   Layout: [
     { id: "layout", label: "Layout", keys: ["home_layout", "home_layout_tablet", "hemma_tile_width"] },
@@ -2367,7 +2372,7 @@ function applyStyle(cfg, rooms) {
       if (!c || typeof c !== "object") return;
       if (c.template === MOBILE_SHELL) {
         const nv = { ...(c.variables || {}) };
-        ["hemma_style", "hemma_hv_color", "hemma_hv_rest", "hemma_hv_text", "hemma_hv_text_phone", "hemma_hv_backdrop", "hemma_hv_backdrop_phone", "hemma_hv_palette", "hemma_hv_art", "hemma_glass_text"].forEach((k) => { if (v[k]) nv[k] = v[k]; else delete nv[k]; });
+        ["hemma_style", "hemma_hv_color", "hemma_hv_rest", "hemma_hv_text", "hemma_hv_text_phone", "hemma_hv_backdrop", "hemma_hv_backdrop_phone", "hemma_hv_palette", "hemma_hv_palette_phone", "hemma_hv_color_phone", "hemma_hv_art", "hemma_glass_text"].forEach((k) => { if (v[k]) nv[k] = v[k]; else delete nv[k]; });
         c.variables = nv;
       }
       walk(c.cards);
@@ -14525,6 +14530,7 @@ class HemmaPanel extends HTMLElement {
     const isSet = (f) => {
       const v = f.key === "__name" ? room.name
         : f.key === "__phone_name" ? (this._favSection(room) || {}).name
+        : f.key === "__bg_dev" || f.key === "__bg_psame" ? true
         : f._bg ? (bgFieldValue(f, room.variables || {}) || undefined)
         : f.key === "__hv_match" ? ((room.variables || {}).hemma_hv_color === "album" || undefined)
         : f.key === "__acc_match" ? (accMatch(room.variables || {}) || undefined)
@@ -14959,9 +14965,22 @@ class HemmaPanel extends HTMLElement {
           put("hemma_accent_artwork", value ? true : undefined);
           return;
         }
+        if (key === "__bg_dev") { BG_DEV = value === "phone" ? "phone" : "desk"; return; }
+        if (key === "__bg_psame") {
+          const v0 = ((targets(f)[0] || {}).variables) || {};
+          const put = (k, val) => setVar(k, val, { ...f, key: k });
+          if (value === false) put("hemma_hv_backdrop_phone", v0.hemma_hv_backdrop || "photo");
+          else { put("hemma_hv_backdrop_phone", undefined); put("hemma_hv_palette_phone", undefined); put("hemma_hv_color_phone", undefined); }
+          return;
+        }
         if (f && f._bg) {
           const v0 = ((targets(f)[0] || {}).variables) || {}, match = v0.hemma_hv_color === "album";
           const put = (k, val) => setVar(k, val, { ...f, key: k, _bg: undefined });
+          if (f._ph) {
+            if (String(value || "").startsWith("pal:")) put("hemma_hv_palette_phone", String(value).slice(4));
+            else put("hemma_hv_color_phone", value || undefined);
+            return;
+          }
           if (String(value || "").startsWith("pal:")) put("hemma_hv_palette", String(value).slice(4));
           else { if (f._bg === "pal") put("hemma_hv_palette", undefined); put(match ? "hemma_hv_rest" : "hemma_hv_color", value || undefined); }
           return;
@@ -15052,6 +15071,8 @@ class HemmaPanel extends HTMLElement {
         const hvv = room.variables || {};
         const cur = f.key === "__name" ? (room.name ?? "")
           : f.key === "__phone_name" ? ((this._favSection(room) || {}).name ?? "")
+          : f.key === "__bg_dev" ? BG_DEV
+          : f.key === "__bg_psame" ? !hvv.hemma_hv_backdrop_phone
           : f._bg ? bgFieldValue(f, hvv)
           : f.key === "__hv_match" ? hvv.hemma_hv_color === "album"
           : f.key === "__acc_match" ? accMatch(hvv)
