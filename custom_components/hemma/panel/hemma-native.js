@@ -1480,7 +1480,7 @@ const CSS = `
   .fhero .fback:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 4px; }
   .fhero .fsum { display: flex; gap: 26px; margin-top: 30px; padding: 0; }
   :host(.focus) .main.fx .fhero .fsum { margin: 23px 0 0 -9px; gap: 6px 26px; }
-  :host(.focus.tab) .main.fx .fhero .fsum { margin-left: 0; }
+  :host(.focus.tab) .main.fx .fhero .fsum { margin-left: -13px; }
   :host(.focus) .main.fx .fhero .frooms { margin-top: 30px; }
   :host(.focus) .main.fx .fhero .fsum .bd b { font-size: 15px; font-weight: 600; line-height: 17px; }
   :host(.focus) .main.fx .fhero .fsum .bd span, :host(.focus) .main.fx .fhero .fsum .bd > div > span { font-size: 14px; font-weight: 500; line-height: 16px; margin-top: 0; }
@@ -8748,7 +8748,7 @@ class HemmaNativePanel extends HTMLElement {
 
   _fheroTab(main) {
     if (!main || this._host.classList.contains("ph")) return false;
-    const tab = this._host.classList.contains("tab"), hero = main.querySelector(".fhero"), h1 = hero && hero.querySelector("h1"), tile = main.querySelector(".frow .t");
+    const tab = this._host.classList.contains("tab"), hero = main.querySelector(".fhero"), h1 = hero && hero.querySelector("h1"), tile = [...main.querySelectorAll(".frow .t")].find((t) => t.getBoundingClientRect().height > 0);
     if (!h1) return false;
     if (!this._fhtWired) { this._fhtWired = true; addEventListener("resize", () => requestAnimationFrame(() => this._fheroTab(this._root.querySelector(".main.fx:not(.prev)")))); }
     const mr = main.getBoundingClientRect();
