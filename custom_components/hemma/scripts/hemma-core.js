@@ -968,6 +968,8 @@ window.hemmaMenuGlass = {
   function paint(mode) {
     var h = document.documentElement;
     if (!cfg.on) return;
+    var live = !!album && !!art && (Date.now() - artAt < 30000 || (window.hemmaNowArt && artKey(window.hemmaNowArt()) === artKey(art)));
+    if (album && !live) { album = null; art = ''; keep(); }
     var bgAlbum = cfg.key === 'album' ? album : null;
     var dark = cfg.dark;
     var ck = cfg.key === 'album' ? cfg.rest : cfg.key;
