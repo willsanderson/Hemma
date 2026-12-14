@@ -2125,11 +2125,14 @@ class HemmaNativePanel extends HTMLElement {
     return typeof (H.themes || {}).darkMode === "boolean" ? H.themes.darkMode : window.matchMedia("(prefers-color-scheme: dark)").matches;
   }
 
-  // A phone with its own background reads its own type, palette and color; everything else falls back to the desktop's.
+  // A phone reads its own text, background type, palette and color where it has them; everything else falls back to the desktop's.
   _bgV() {
     const V = this._dashV;
-    if (!V || !this._host.classList.contains("ph") || !V.hemma_hv_backdrop_phone) return V;
-    const o = { ...V, hemma_hv_backdrop: V.hemma_hv_backdrop_phone === "photo" ? "" : V.hemma_hv_backdrop_phone, hemma_hv_backdrop_phone: "" };
+    if (!V || !this._host.classList.contains("ph")) return V;
+    const tp = V.hemma_hv_text_phone, o = { ...V };
+    if (tp) { o.hemma_hv_text = tp === "white" ? "white" : ""; o.hemma_glass_text = tp === "dark" ? "dark" : ""; }
+    if (!V.hemma_hv_backdrop_phone) return o;
+    Object.assign(o, { hemma_hv_backdrop: V.hemma_hv_backdrop_phone === "photo" ? "" : V.hemma_hv_backdrop_phone, hemma_hv_backdrop_phone: "" });
     if (V.hemma_hv_palette_phone) o.hemma_hv_palette = V.hemma_hv_palette_phone;
     if (V.hemma_hv_color_phone) { if (V.hemma_hv_color === "album") o.hemma_hv_rest = V.hemma_hv_color_phone; else o.hemma_hv_color = V.hemma_hv_color_phone; }
     return o;
