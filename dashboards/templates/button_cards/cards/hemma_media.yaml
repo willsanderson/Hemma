@@ -154,23 +154,9 @@ hemma_media:
   hold_action:
     action: more-info
 
-  # 'none' binds no icon handler, so an un-toggleable player falls through to the card.
+  # 'none' binds no icon handler, so the icon opens the popup like the rest of the tile.
   icon_tap_action:
-    action: |
-      [[[
-        const s = String(entity?.state || '').toLowerCase();
-        if (s === 'unavailable' || s === 'unknown') return 'none';
-        const feats = Number(entity?.attributes?.supported_features || 0);
-        return (s === 'off' ? (feats & 128) : (feats & 256)) ? 'call-service' : 'none';
-      ]]]
-    service: |
-      [[[
-        return String(entity?.state || '').toLowerCase() === 'off'
-          ? 'media_player.turn_on'
-          : 'media_player.turn_off';
-      ]]]
-    service_data: |
-      [[[ return { entity_id: entity.entity_id }; ]]]
+    action: none
 
   styles:
     card:

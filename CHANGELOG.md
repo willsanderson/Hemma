@@ -1,5 +1,24 @@
 # Changelog
 
+## 2.6.7
+
+### New
+
+- **Playing music keeps you in the library:** tapping a song or podcast episode plays it and stays on the page, like Apple Music and Spotify, with animated bars on the playing row. Movies, shows and other video still start and return to the player.
+- **Blended artwork backgrounds:** with Match Artwork on and a Gradient background, a new Artwork Style setting offers Blended, which takes up to three colors from the cover and blends them across the background. Tinted keeps the one-color look.
+- **More SF Symbols for media tiles:** a TV with a speaker, a TV with a media box, a display, a full-size HomePod, a music note and a game controller. In the media library, My media, Radio stations and Audiobooks get their own icons too. Service logos like Plex and Spotify now sit on their own, without a tile behind them, to match the symbols.
+
+### Fixes
+
+- **Reordering rooms no longer swaps their contents** ([#118](https://github.com/willsanderson/Hemma/issues/118)): moving or deleting a room on desktop kept the phone dashboard's sections paired by position, so the next save copied tiles into the wrong rooms. If your rooms were swapped, a plain save in Dashboard Settings puts them back.
+- **Media tile icons open the popup:** on the dashboard, tapping a media tile's icon no longer turns the player on or off; like the rest of the tile, it opens the popup.
+- **Poster-shaped artwork lands in the tile's circle:** closing the full-screen player with a movie or show poster now shrinks it into the round tile icon instead of a tall rectangle.
+- **Media popups open from the artwork on desktop:** opening a playing media tile on a Mac or iPad now grows its artwork out of the tile's circle into the popup's cover, as on iPhone, instead of a blank box that turned dark before the player appeared.
+- **Brighter Dynamic gradient at night:** the Dynamic gradient no longer goes nearly black after dark; it keeps its night blue, so tiles, badges and Now Playing stand out.
+- **Screensaver artwork without frames:** covers with a built-in black border, like PlayStation game art, are now trimmed on the screensaver and its Now Playing pill, as they already were in the player.
+- **Artwork Style only shows when it applies:** the row slides away when Match Artwork is off or the background isn't a palette Gradient, and slides back when it is.
+- **Dashboard Settings shows each tile's own icons:** the icon list for a tile now matches the tile settings picker (fan icons for a fan, media icons for a media player), and includes HomeView.
+
 ## 2.6.6
 
 ### New

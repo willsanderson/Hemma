@@ -6191,6 +6191,16 @@ const saverXfade = (el, bg) => {
     if (!src && Date.now() - SAVER_BOOT < 15000) { try { const l = JSON.parse(localStorage.getItem('hemma_saver_np') || 'null'); if (l && l.a && Date.now() - l.t < 1800000) return l.a; } catch (_) {} }
     return '';
   };
+  const saverArtSet = (el, src) => {
+    let aw = (src && src.art) || '';
+    const far = /^https?:/i.test(String(aw)) && !String(aw).startsWith(location.origin), at = far && src.entity && hs0().states[src.entity] && hs0().states[src.entity].attributes;
+    if (at && at.entity_picture_local) aw = at.entity_picture_local;
+    const bgOf = (u) => (u ? `url("${String(u).replace(/"/g, '%22')}")` : '');
+    el._artWant = aw;
+    if (!aw || !window.hemmaArtClean) saverXfade(el, bgOf(aw));
+    else if (window.hemmaArtCleanNow(aw)) saverXfade(el, bgOf(window.hemmaArtCleanNow(aw)));
+    else window.hemmaArtClean(aw).then((u) => { if (el._artWant === aw) saverXfade(el, bgOf(u)); });
+  };
   const saverNP = () => { const hs = CAMS.hassNow(); try { if (!SAVER.npv || !SAVER.npvOk) SAVER.npv = saverNPVars(); const nv = window.hemmaNPVars && typeof window.hemmaNPVars === 'object' ? window.hemmaNPVars : SAVER.npv; const l = window._hemmaNPSources ? window._hemmaNPSources(hs.states, nv) : []; return l.find((r) => r && r.entity && r.kind !== 'activity' && r.playing) || l.find((r) => r && r.entity && r.kind === 'activity' && r.playing && r.title) || l.find((r) => r && r.entity && r.kind !== 'activity') || null; } catch (_) { return null; } };
   // Spotify's pick: the cover's colors ranked as Android's Palette ranks a Vibrant swatch (a vivid mid-tone, weighted by how much of the cover it fills), then Dark Vibrant, Muted, Dark Muted.
   const hslOf = (r, g, b) => { r /= 255; g /= 255; b /= 255; const M = Math.max(r, g, b), m = Math.min(r, g, b), l = (M + m) / 2; let h = 0, s = 0; if (M !== m) { const d = M - m; s = l > 0.5 ? d / (2 - M - m) : d / (M + m); h = M === r ? (g - b) / d + (g < b ? 6 : 0) : M === g ? (b - r) / d + 2 : (r - g) / d + 4; h /= 6; } return [h, s, l]; };
@@ -6303,6 +6313,31 @@ const saverXfade = (el, bg) => {
     if (!same) im.crossOrigin = 'anonymous';
     im.onload = () => { try { const src = window.hemmaShrink(im, 40, 40), c = document.createElement('canvas'); c.width = c.height = 40; const x = c.getContext('2d'); x.drawImage(src, 0, 0, 40, 40); const px = x.getImageData(0, 0, 40, 40).data, v = palSpot(px) || palVibrant(px) || palAny(px); done(v ? albumTop(v) : null); } catch (_) { done(null); } };
     im.onerror = () => done(null);
+    im.src = art;
+  });
+  // Up to three of the cover's colors, each at least 60 degrees apart in hue, for a background that blends them.
+  window.hemmaAlbumTriad = (art) => new Promise((ok) => {
+    if (!art) { ok(null); return; }
+    const im = new Image(), same = String(art).startsWith('/') || String(art).startsWith(location.origin);
+    if (!same) im.crossOrigin = 'anonymous';
+    im.onload = () => {
+      try {
+        const c = document.createElement('canvas'); c.width = c.height = 48;
+        const x = c.getContext('2d'); x.drawImage(window.hemmaShrink(im, 48, 48), 0, 0, 48, 48);
+        const d = x.getImageData(0, 0, 48, 48).data, B = 24, cnt = new Array(B).fill(0), sum = Array.from({ length: B }, () => [0, 0, 0]);
+        for (let i = 0; i < d.length; i += 4) {
+          if (d[i + 3] < 200) continue;
+          const [h, sa, l] = hslOf(d[i], d[i + 1], d[i + 2]);
+          if (sa < 0.22 || l < 0.12 || l > 0.85) continue;
+          const b = Math.floor(h * B) % B; cnt[b]++; sum[b][0] += d[i]; sum[b][1] += d[i + 1]; sum[b][2] += d[i + 2];
+        }
+        const sc = cnt.map((n, b) => n + 0.5 * (cnt[(b + 1) % B] + cnt[(b + B - 1) % B])), order = [...sc.keys()].sort((p, q) => sc[q] - sc[p]), picks = [];
+        const far = (b) => picks.every((p) => { const k = Math.abs(p - b) % B; return Math.min(k, B - k) >= 4; });
+        for (const b of order) { if (picks.length === 3) break; if (cnt[b] && far(b) && sc[b] >= sc[order[0]] * 0.06) picks.push(b); }
+        ok(picks.length ? picks.map((b) => sum[b].map((v) => Math.round(v / cnt[b]))) : null);
+      } catch (_) { ok(null); }
+    };
+    im.onerror = () => ok(null);
     im.src = art;
   });
   const ART_KEYS = /^(show_)?(media_player|plex_stream|psn)_\d+$|^(show_)?(discord|steam)$|^(discord_user|discord_label|steam_account|pause_timeout_minutes)$/;
@@ -6879,11 +6914,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       saverGlow(saverArtNow());
       if (keep) return;
       md._src = src;
-      const arEl = $('.md .ar'), aw = src.art || '', bgOf = (u) => (u ? `url("${String(u).replace(/"/g, '%22')}")` : '');
-      arEl._artWant = aw;
-      if (!aw || !window.hemmaArtClean) saverXfade(arEl, bgOf(aw));
-      else if (window.hemmaArtCleanNow(aw)) saverXfade(arEl, bgOf(window.hemmaArtCleanNow(aw)));
-      else window.hemmaArtClean(aw).then((u) => { if (arEl._artWant === aw) saverXfade(arEl, bgOf(u)); });
+      saverArtSet($('.md .ar'), src);
       $('.md .t').textContent = src.title || ''; $('.md .a').textContent = src.subtitle || '';
       const st = hs.states[src.entity], on = st && st.state === 'playing';
       const pl = $('.md .pl'), ctl = src.kind !== 'activity' && !!st && /^media_player\./.test(src.entity) && !!((st.attributes || {}).supported_features & 16385);
@@ -6982,7 +7013,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       show(!!src);
       if (!src) return;
       mini._src = src;
-      saverXfade(mini.querySelector('.ma'), src.art ? `url("${String(src.art).replace(/"/g, '%22')}")` : '');
+      saverArtSet(mini.querySelector('.ma'), src);
     };
     mini.onclick = (e) => {
       e.stopPropagation();
@@ -7061,7 +7092,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       const want = !cover && m.classList.contains('on') && !m._off && !!m._src;
       if (want) {
         const src = m._src;
-        saverXfade(g.querySelector('.ma'), src.art ? `url("${String(src.art).replace(/"/g, '%22')}")` : '');
+        saverArtSet(g.querySelector('.ma'), src);
         if (src.art !== PILL.art) { PILL.art = src.art; if (src.art) saverArtRgb(src.art, (rgb) => { if (PILL.art !== src.art) return; if (!rgb && (PILL.miss = (PILL.miss || 0) + 1) < 15) { PILL.art = null; return; } PILL.miss = 0; g.style.setProperty('--wvc', rgb ? `oklch(from ${rgb} 0.87 clamp(0.05, c, 0.12) h)` : '#fff'); }); else g.style.removeProperty('--wvc'); }
         const wv = g.querySelector('.wv'), live = !!src.playing;
         if (wv && wv.classList.contains('play') !== live) {
@@ -10298,7 +10329,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
   .lbp .lr .li { flex: none; width: 36px; height: 36px; min-height: 0; min-width: 0; padding: 0; margin: 0; border-radius: 9px; display: grid; place-items: center; background: center / cover no-repeat rgba(var(--hv-pk, 255,255,255),0.1); }
   .lbp .lr .li.g { background: none; color: var(--hemma-color-pink, #FF4D70); }
   .lbp .lr .li.g svg { width: 24px; height: 24px; }
-  .lbp .lr .li.lo { background-color: #fff; background-size: 70%; }
+  .lbp .lr .li.lo, .lbp .lr .li.lo.ok { background: none; box-shadow: none; }
   .lbp .lr .li.r { border-radius: 50%; }
   .lbp .lr .tx { flex: 1; min-width: 0; display: grid; line-height: 1.25; }
   .lbp .lr .tx b { font-size: 16px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -10306,6 +10337,17 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
   .lbp .lr .ch { flex: none; width: 8px; height: 13px; color: rgba(var(--hv-pk2, 235,235,245),0.35); }
   .lbp .lr .pl { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: rgba(var(--hv-pk, 255,255,255),0.12); }
   .lbp .lr .pl svg { width: 11px; height: 12px; margin-left: 2px; }
+  .lbp .lr .li, .lbp .lr .lno { position: relative; }
+  .lbp .lr .leq { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 2.5px; border-radius: inherit; background: rgba(0,0,0,0.42); pointer-events: none; }
+  .lbp .lr .lno .leq { background: none; }
+  .lbp .lr.now .lno { color: transparent !important; }
+  .lbp .lr .leq i { width: 3px; height: 14px; border-radius: 1.5px; background: #fff; animation: leqb 0.9s ease-in-out infinite; }
+  .lbp .lr .lno .leq i { background: currentColor; color: var(--ht, #fff); }
+  .lbp .lr .leq i:nth-child(2) { animation-delay: -0.3s; }
+  .lbp .lr .leq i:nth-child(3) { animation-delay: -0.6s; }
+  .lbp .lr.held .leq i { animation-play-state: paused; }
+  @keyframes leqb { 0%, 100% { height: 5px; } 50% { height: 14px; } }
+  @media (prefers-reduced-motion: reduce) { .lbp .lr .leq i { animation: none; height: 10px; } }
   .lbp .lr.tk { min-height: 58px; }
   .lbp .lr.tk .li { width: 42px; height: 42px; border-radius: 7px; }
   .lbp .lr.tk + .lr.tk::before { left: 66px; }
@@ -10328,7 +10370,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
   .lbp .lbg { position: absolute; inset: 0; background: center / cover no-repeat; opacity: 0; transition: opacity .3s ease; }
   .lbp .ok > .lbg { opacity: 1; }
   .lbp { --lnote: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 18.5V6.2c0-.5.3-.9.8-1l8.6-1.9c.6-.1 1.1.3 1.1.9v11.6' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='6.4' cy='18.6' r='2.8'/%3E%3Ccircle cx='16.9' cy='16' r='2.8'/%3E%3C/svg%3E"); }
-  .lbp .lr .li.lo > .lbg { background-size: 70%; }
+  .lbp .lr .li.lo > .lbg { background-size: 28px; background-color: transparent; }
   .lbp .lf { flex: none; display: none; align-items: center; gap: 8px; margin: 0 14px 12px; height: 38px; padding: 0 12px; border-radius: 12px; background: rgba(var(--hv-pk, 255,255,255),0.1); color: rgba(var(--hv-pk2, 235,235,245),0.6); }
   .lbp.flt .lf { display: flex; }
   .lbp .lf svg { flex: none; width: 16px; height: 16px; }
@@ -10447,6 +10489,9 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
   genre: '<svg viewBox="0 0 26.142 21.911" fill="currentColor"><path d="M22.3345 0.964821L22.484 3.36978C22.4965 3.5379 22.4384 3.64774 22.2433 3.77024C22.0126 3.93434 21.9482 4.04247 21.9482 4.45388L21.9482 10.2446C23.5859 10.4376 24.5307 11.2846 24.5307 12.5962C24.5307 13.41 24.2419 13.9956 24.2419 14.6626C24.2419 15.5289 25.5525 16.0236 25.5525 18.0146C25.5525 20.0116 23.8647 21.2695 21.2134 21.2695C19.6554 21.2695 18.4281 20.831 17.6882 20.0579C18.211 19.3475 18.5024 18.459 18.5024 17.4435C18.5024 16.4662 18.2748 15.7501 18.0169 15.2249C18.1258 15.0419 18.1953 14.8621 18.1953 14.6626C18.1953 13.9956 17.9066 13.41 17.9066 12.5962C17.9066 11.2846 18.8409 10.4376 20.4807 10.2446L20.4807 4.45388C20.4807 4.04247 20.4246 3.93434 20.1939 3.77024C19.9988 3.64774 19.9325 3.5379 19.9449 3.36978L20.0945 0.964821C20.1069 0.767757 20.2438 0.628777 20.4159 0.628777L22.0109 0.628777C22.1934 0.628777 22.3221 0.767757 22.3345 0.964821ZM19.9259 17.3176C19.6896 17.3176 19.4843 17.529 19.4843 17.7696C19.4843 18.0205 19.6792 18.2134 19.9259 18.2134L22.4885 18.2134C22.7269 18.2134 22.9322 18.0205 22.9322 17.7696C22.9322 17.5187 22.7269 17.3176 22.4885 17.3176ZM20.1215 14.376C20.1215 14.9822 20.6073 15.4597 21.2134 15.4597C21.8196 15.4597 22.295 14.9822 22.295 14.376C22.295 13.7698 21.8196 13.2841 21.2134 13.2841C20.6176 13.2841 20.1215 13.7698 20.1215 14.376Z"/><path d="M13.9515 0.782328L14.7885 1.50717C14.9296 1.6358 15.0022 1.7997 14.9898 1.97205L14.7925 3.9658C14.7676 4.23974 14.7074 4.35591 14.4854 4.42645C14.3211 4.48263 14.3065 4.52232 14.3065 4.81525L14.2962 10.8183C14.2962 11.1488 14.3234 11.6176 14.5671 11.6176C14.7023 11.6176 14.8476 11.41 15.051 11.1318C15.3002 10.7891 15.6571 10.4169 16.2466 10.4169C16.9042 10.4169 17.3625 10.9148 17.3625 11.6221C17.3625 12.6019 16.7021 13.2125 16.7021 13.9794C16.7021 14.6237 17.9108 15.5072 17.9108 17.4435C17.9108 19.779 16.1793 21.3194 13.5593 21.3194C12.7678 21.3194 12.0568 21.1774 11.4519 20.9125C11.6501 20.4257 11.6271 19.8331 11.4024 19.3219L9.69531 15.4688C10.0331 14.7929 10.4269 14.3472 10.4269 13.9794C10.4269 13.2125 9.76644 12.6019 9.76644 11.6221C9.76644 10.9148 10.2269 10.4169 10.8719 10.4169C11.4718 10.4169 11.8205 10.7891 12.0697 11.1318C12.2731 11.41 12.4184 11.6176 12.5536 11.6176C12.7952 11.6176 12.8348 11.1488 12.8348 10.8183L12.8245 4.81525C12.8245 4.52232 12.8099 4.48263 12.6332 4.42645C12.4236 4.35591 12.3634 4.23974 12.3385 3.9658L12.1413 1.97205C12.1288 1.7997 12.2014 1.6358 12.3404 1.50717L13.1774 0.782328C13.2936 0.66827 13.4368 0.628777 13.5593 0.628777C13.6818 0.628777 13.825 0.66827 13.9515 0.782328ZM12.001 14.4531L11.1659 16.7568C11.0953 16.9622 11.2115 17.2048 11.4189 17.2754C11.6284 17.3542 11.8669 17.2401 11.9375 17.0327L12.785 14.7414C12.8638 14.5236 12.7394 14.2809 12.532 14.2125C12.3224 14.1316 12.0819 14.2457 12.001 14.4531ZM14.5908 14.2125C14.3938 14.2809 14.2673 14.5236 14.3481 14.7414L15.1832 17.0327C15.2641 17.2401 15.4944 17.3542 15.7142 17.2754C15.9113 17.2048 16.0275 16.9622 15.9569 16.7568L15.1197 14.4531C15.0388 14.2457 14.8107 14.1316 14.5908 14.2125Z"/><path d="M0.738882 19.5523C0.377916 20.3469 0.666427 21.2966 1.70119 21.2966C2.09301 21.2966 2.41448 21.1225 2.88107 20.7368L5.5466 18.5076C5.66126 18.4139 5.72588 18.3784 5.78838 18.3784C5.86124 18.3784 5.92585 18.4139 6.04051 18.5076L8.70604 20.7368C9.17263 21.1225 9.4941 21.2966 9.87557 21.2966C10.9207 21.2966 11.2092 20.3469 10.8482 19.5523L6.53564 9.80314L6.53564 5.26384C6.53564 3.04369 6.90946 1.38427 6.90946 1.06451C6.90946 0.803029 6.73521 0.628777 6.48619 0.628777C6.30983 0.628777 6.15628 0.734594 5.92163 0.994164L3.768 3.46143C3.59164 3.67307 3.63515 3.91153 3.86749 4.02559C4.7294 4.39942 5.04323 4.54704 5.04323 5.26384L5.04323 9.7947ZM7.18892 15.7294C6.93166 15.7294 6.70756 15.5157 6.70756 15.2584C6.70756 14.999 6.93377 14.7542 7.18892 14.7542C7.46075 14.7542 7.6745 14.9866 7.6745 15.2584C7.6745 15.526 7.46075 15.7294 7.18892 15.7294ZM7.51854 16.5123C7.25093 16.5123 7.02683 16.2903 7.02683 16.0309C7.02683 15.7612 7.25093 15.5267 7.51854 15.5267C7.78002 15.5267 8.01447 15.7487 8.01447 16.0309C8.01447 16.2882 7.78002 16.5123 7.51854 16.5123ZM7.83781 17.2848C7.5702 17.2848 7.35857 17.0628 7.35857 16.8034C7.35857 16.5337 7.58266 16.2992 7.83781 16.2992C8.10964 16.2992 8.33163 16.5316 8.33163 16.8034C8.33163 17.0503 8.09718 17.2848 7.83781 17.2848Z"/></svg>',
   clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.2V12l3.2 2"/></svg>',
   star: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.2 14.6 8.6l5.9.8-4.3 4.1 1 5.9L12 16.6l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8Z"/></svg>',
+  media: '<svg viewBox="-0.35 0 24.983 19.7868" fill="currentColor"><path d="M19.4687 3.03254L19.4687 4.52072L17.8877 4.52072L17.8877 3.10921C17.8877 2.09254 17.3367 1.57893 16.3802 1.57893L3.08851 1.57893C2.11324 1.57893 1.57069 2.09254 1.57069 3.10921L1.57069 12.1507C1.57069 13.1674 2.11324 13.6892 3.08851 13.6892L4.8246 13.6892L4.8246 15.2599L3.06359 15.2599C1.01718 15.2599 0 14.2531 0 12.2377L0 3.03254C0 1.01507 1.01718-3.55271e-15 3.06359-3.55271e-15L16.4051-3.55271e-15C18.4308-3.55271e-15 19.4687 1.01929 19.4687 3.03254Z"/><path d="M7.88819 19.7807L21.2194 19.7807C23.2554 19.7807 24.283 18.7614 24.283 16.7585L24.283 7.5429C24.283 5.53176 23.2554 4.52072 21.2194 4.52072L7.88819 4.52072C5.83967 4.52072 4.8246 5.52754 4.8246 7.5429L4.8246 16.7585C4.8246 18.7759 5.83967 19.7807 7.88819 19.7807ZM7.91311 18.2121C6.93784 18.2121 6.39318 17.6881 6.39318 16.6735L6.39318 7.62993C6.39318 6.61326 6.93784 6.09141 7.91311 6.09141L21.1945 6.09141C22.1613 6.09141 22.7123 6.61326 22.7123 7.62993L22.7123 16.6735C22.7123 17.6881 22.1613 18.2121 21.1945 18.2121Z"/><path d="M11.8924 15.5755C11.8924 16.0133 12.353 16.1836 12.7142 15.9698L18.4626 12.5959C18.8134 12.3801 18.8031 11.911 18.4522 11.7055L12.7142 8.33578C12.353 8.11992 11.8924 8.27981 11.8924 8.72589Z"/></svg>',
+  radio: '<svg viewBox="-0.35 0 23.718 26.6431" fill="currentColor"><path d="M17.9266 11.1142C18.7735 11.1018 19.4523 10.4375 19.4523 9.60304C19.4523 8.76856 18.7735 8.09185 17.9266 8.07939C17.09 8.06693 16.4008 8.76856 16.4008 9.60304C16.4008 10.4375 17.09 11.1267 17.9266 11.1142ZM17.9266 15.5627C18.7735 15.5627 19.4523 14.8653 19.4523 14.0287C19.4523 13.1921 18.7735 12.505 17.9266 12.505C17.09 12.505 16.4008 13.1921 16.4008 14.0287C16.4008 14.8653 17.09 15.5627 17.9266 15.5627ZM9.21416 9.21314C9.60658 9.21314 9.92635 8.88091 9.92635 8.47392C9.92635 8.09185 9.60658 7.76998 9.21416 7.76998C8.82174 7.76998 8.50198 8.09185 8.50198 8.47392C8.50198 8.88091 8.82174 9.21314 9.21416 9.21314ZM11.6297 9.9004C12.0367 9.9004 12.344 9.56817 12.344 9.17575C12.344 8.76876 12.0367 8.449 11.6297 8.449C11.2373 8.449 10.93 8.76876 10.93 9.17575C10.93 9.56817 11.2373 9.9004 11.6297 9.9004ZM13.4534 11.6363C13.8376 11.6363 14.1698 11.3269 14.1698 10.9323C14.1698 10.5296 13.8376 10.1974 13.4534 10.1974C13.061 10.1974 12.7537 10.5296 12.7537 10.9323C12.7537 11.3269 13.061 11.6363 13.4534 11.6363ZM14.0598 13.9791C14.4522 13.9791 14.7719 13.6594 14.7719 13.2649C14.7719 12.8703 14.4522 12.5506 14.0598 12.5506C13.6756 12.5506 13.3558 12.8703 13.3558 13.2649C13.3558 13.6594 13.6756 13.9791 14.0598 13.9791ZM13.4534 16.3324C13.8376 16.3324 14.1698 16.0001 14.1698 15.5952C14.1698 15.2007 13.8376 14.8913 13.4534 14.8913C13.061 14.8913 12.7537 15.2007 12.7537 15.5952C12.7537 16.0001 13.061 16.3324 13.4534 16.3324ZM11.6297 18.1333C12.0367 18.1333 12.344 17.8135 12.344 17.4065C12.344 17.0141 12.0367 16.6819 11.6297 16.6819C11.2373 16.6819 10.93 17.0141 10.93 17.4065C10.93 17.8135 11.2373 18.1333 11.6297 18.1333ZM9.21416 18.8648C9.60658 18.8648 9.92635 18.543 9.92635 18.1609C9.92635 17.7539 9.60658 17.4217 9.21416 17.4217C8.82174 17.4217 8.50198 17.7539 8.50198 18.1609C8.50198 18.543 8.82174 18.8648 9.21416 18.8648ZM6.79654 18.1333C7.17861 18.1333 7.48591 17.8135 7.48591 17.4065C7.48591 17.0141 7.17861 16.6819 6.79654 16.6819C6.38955 16.6819 6.08436 17.0141 6.08436 17.4065C6.08436 17.8135 6.38955 18.1333 6.79654 18.1333ZM4.97282 16.3324C5.36524 16.3324 5.67254 16.0001 5.67254 15.5952C5.67254 15.2007 5.36524 14.8913 4.97282 14.8913C4.57829 14.8913 4.24607 15.2007 4.24607 15.5952C4.24607 16.0001 4.57829 16.3324 4.97282 16.3324ZM4.35611 13.9791C4.75064 13.9791 5.0704 13.6594 5.0704 13.2649C5.0704 12.8703 4.75064 12.5506 4.35611 12.5506C3.96369 12.5506 3.65427 12.8703 3.65427 13.2649C3.65427 13.6594 3.96369 13.9791 4.35611 13.9791ZM4.97282 11.6363C5.36524 11.6363 5.67254 11.3269 5.67254 10.9323C5.67254 10.5296 5.36524 10.1974 4.97282 10.1974C4.57829 10.1974 4.24607 10.5296 4.24607 10.9323C4.24607 11.3269 4.57829 11.6363 4.97282 11.6363ZM6.79654 9.9004C7.17861 9.9004 7.48591 9.56817 7.48591 9.17575C7.48591 8.76876 7.17861 8.449 6.79654 8.449C6.38955 8.449 6.08436 8.76876 6.08436 9.17575C6.08436 9.56817 6.38955 9.9004 6.79654 9.9004ZM9.21416 11.7013C9.60658 11.7013 9.92635 11.3815 9.92635 10.987C9.92635 10.5821 9.60658 10.2499 9.21416 10.2499C8.82174 10.2499 8.50198 10.5821 8.50198 10.987C8.50198 11.3815 8.82174 11.7013 9.21416 11.7013ZM11.4823 12.6796C11.8768 12.6796 12.1841 12.3474 12.1841 11.9653C12.1841 11.5729 11.8768 11.2406 11.4823 11.2406C11.0898 11.2406 10.7576 11.5729 10.7576 11.9653C10.7576 12.3474 11.0898 12.6796 11.4823 12.6796ZM11.4823 15.3921C11.8768 15.3921 12.1841 15.0702 12.1841 14.6778C12.1841 14.2708 11.8768 13.951 11.4823 13.951C11.0898 13.951 10.7576 14.2708 10.7576 14.6778C10.7576 15.0702 11.0898 15.3921 11.4823 15.3921ZM9.21416 16.3849C9.60658 16.3849 9.92635 16.0423 9.92635 15.6478C9.92635 15.2533 9.60658 14.9439 9.21416 14.9439C8.82174 14.9439 8.50198 15.2533 8.50198 15.6478C8.50198 16.0423 8.82174 16.3849 9.21416 16.3849ZM6.94396 15.3921C7.32603 15.3921 7.65825 15.0702 7.65825 14.6778C7.65825 14.2708 7.32603 13.951 6.94396 13.951C6.54943 13.951 6.24213 14.2708 6.24213 14.6778C6.24213 15.0702 6.54943 15.3921 6.94396 15.3921ZM6.94396 12.6796C7.32603 12.6796 7.65825 12.3474 7.65825 11.9653C7.65825 11.5729 7.32603 11.2406 6.94396 11.2406C6.54943 11.2406 6.24213 11.5729 6.24213 11.9653C6.24213 12.3474 6.54943 12.6796 6.94396 12.6796ZM9.21416 14.0317C9.60658 14.0317 9.92635 13.7119 9.92635 13.3174C9.92635 12.9229 9.60658 12.6031 9.21416 12.6031C8.82174 12.6031 8.50198 12.9229 8.50198 13.3174C8.50198 13.7119 8.82174 14.0317 9.21416 14.0317ZM18.6418 5.91974L19.1308 4.41537L5.65264 0.0375589C5.24646-0.0950907 4.79062 0.134936 4.66832 0.549366C4.52743 0.953445 4.75746 1.39893 5.16978 1.54193ZM3.06359 22.3168L19.9544 22.3168C22.0008 22.3168 23.018 21.2954 23.018 19.2843L23.018 7.36701C23.018 5.35587 22.0008 4.33447 19.9544 4.33447L3.06359 4.33447C1.02753 4.33447 0 5.35165 0 7.36701L0 19.2843C0 21.2996 1.02753 22.3168 3.06359 22.3168ZM3.08851 20.7358C2.11324 20.7358 1.57069 20.2139 1.57069 19.2076L1.57069 7.44368C1.57069 6.42702 2.11324 5.91552 3.08851 5.91552L19.9295 5.91552C20.8963 5.91552 21.4473 6.42702 21.4473 7.44368L21.4473 19.2076C21.4473 20.2139 20.8963 20.7358 19.9295 20.7358Z"/></svg>',
+  book: '<svg viewBox="-0.35 0 22.3826 18.1462" fill="currentColor"><path d="M0 16.5153C0 17.3065 0.526178 17.6154 1.1022 17.6154C1.43171 17.6154 1.7156 17.431 2.09476 17.1946C3.17233 16.4728 4.48846 16.0215 5.84047 16.0318C7.25589 16.0318 8.6506 16.5621 9.74525 17.6075C10.1741 17.9991 10.4808 18.1276 10.8413 18.1276C11.2019 18.1276 11.5211 17.997 11.9374 17.6075C13.0342 16.5663 14.4268 16.0318 15.8422 16.0318C17.1942 16.0215 18.5207 16.4728 19.5879 17.1946C19.9649 17.431 20.2509 17.6154 20.5887 17.6154C21.1565 17.6154 21.6826 17.3065 21.6826 16.5153L21.6826 3.26527C21.6826 3.09906 21.6681 2.96219 21.5684 2.79196C20.694 1.28248 18.4971-3.55271e-15 15.8008-3.55271e-15C13.6715-3.55271e-15 11.8298 0.841614 10.8413 2.04269C9.85289 0.841614 8.00907-3.55271e-15 5.88187-3.55271e-15C3.19593-3.55271e-15 0.988634 1.28248 0.114259 2.79196C0.0145711 2.96219 0 3.09906 0 3.26527ZM1.57069 15.6774L1.57069 3.47842C2.36628 2.33543 4.08458 1.56858 5.88187 1.56858C7.74146 1.56858 9.36369 2.34578 10.056 3.54514L10.056 15.848C9.06774 15.0503 7.50741 14.4529 5.88187 14.4529C4.18347 14.4529 2.60877 14.9354 1.57069 15.6774ZM11.6267 15.848L11.6267 3.54514C12.319 2.34578 13.9494 1.56858 15.8008 1.56858C17.596 1.56858 19.3267 2.33543 20.112 3.47842L20.112 15.6774C19.0842 14.9354 17.4992 14.4529 15.8008 14.4529C14.1752 14.4529 12.6231 15.0503 11.6267 15.848Z"/></svg>',
   folder: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M3.5 7.2c0-1 .8-1.7 1.7-1.7h4.2l2 2.2h7.4c1 0 1.7.8 1.7 1.7v8.1c0 1-.8 1.7-1.7 1.7H5.2c-1 0-1.7-.8-1.7-1.7Z"/></svg>',
 };
   const LIB_HIDE = /^(ai_task|camera|image|image_upload|tts)$/;
@@ -10471,6 +10516,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
   const libLum = (c) => (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255;
   const libGlyph = (n) => {
     const k = String(n.children_media_class || n.media_class || '').toLowerCase(), t = String(n.title || '').toLowerCase();
+    if (libDom(n) === 'media_source' || t === 'my media') return LIB_I.media || LIB_I.folder;
     if (/recent/.test(t)) return LIB_I.recent;
     if (/liked|favorite|songs|tracks/.test(t) || k === 'track') return LIB_I.songs;
     if (/artist/.test(t) || k === 'artist') return LIB_I.artist;
@@ -10478,6 +10524,8 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     if (/playlist/.test(t) || k === 'playlist') return LIB_I.playlist;
     if (/genre/.test(t) || k === 'genre') return LIB_I.genre;
     if (/podcast/.test(t) || k === 'podcast') return LIB_I.podcast;
+    if (/radio/.test(t) || k === 'radio') return LIB_I.radio;
+    if (/audiobook|book/.test(t) || k === 'audiobook') return LIB_I.book;
     return LIB_I[k] || LIB_I.folder;
   };
   const MEDIA_CSS = `
@@ -10589,20 +10637,30 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     constructor() { super(); this.attachShadow({ mode: 'open' }); }
     setConfig(c) { this._config = c || {}; this._sig = null; }
     getCardSize() { return 8; }
-    set hass(h) { this._hass = h; this._render(); }
+    set hass(h) { this._hass = h; this._render(); const s = this._libKids && this._st(); if (s && s !== this._libMarkSt) { this._libMarkSt = s; this._libMark(); } }
     hemmaAnchor() { const el = this.shadowRoot && this.shadowRoot.querySelector('.slab'); return el ? { el, card: true } : null; }
-    // The tile grows into the player card on every screen, not only on a phone.
+    // The tile's artwork grows into the cover on every screen; with no artwork the tile grows into the player card.
     hemmaHero() {
       const pop = window.hemmaPopup && window.hemmaPopup.element, art = this.shadowRoot && this.shadowRoot.querySelector('.art.cover');
-      if (pop && pop.hasAttribute('stage') && art && !art.classList.contains('ph') && art.getBoundingClientRect().width) return { el: art, icon: art, clone: () => { const c = cloneShown(art).el; c.style.boxShadow = getComputedStyle(art).boxShadow; return c; } };
       const st = this._st(), pic = st && /^(playing|paused)$/.test(st.state) && (st.attributes.entity_picture_local || st.attributes.entity_picture);
-      if (pop && pop.hasAttribute('stage') && art && pic && !art.getBoundingClientRect().width) {
+      // The cover box can be wider than its picture; the flight follows the picture itself, or it lands cropped and swaps at the end.
+      const im = pop && art && art.querySelector('img');
+      if (im && im.complete && im.naturalWidth && im.getBoundingClientRect().width) return { el: im, icon: im, clone: () => {
+        const r = layoutRect(im), ics = getComputedStyle(im), c = document.createElement('div'), k = document.createElement('img');
+        c.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;margin:0;overflow:hidden;pointer-events:none;border-radius:${ics.borderRadius};box-shadow:${ics.boxShadow !== 'none' ? ics.boxShadow : getComputedStyle(art).boxShadow};`;
+        k.src = im.currentSrc || im.src;
+        k.style.cssText = `width:100%;height:100%;object-fit:${ics.objectFit === 'fill' ? 'fill' : 'cover'};display:block;border-radius:inherit;`;
+        c.appendChild(k);
+        return c;
+      } };
+      if (pop && !pic && art && !art.classList.contains('ph') && art.getBoundingClientRect().width) return { el: art, icon: art, clone: () => { const c = cloneShown(art).el; c.style.boxShadow = getComputedStyle(art).boxShadow; return c; } };
+      if (pop && art && pic && !art.getBoundingClientRect().width) {
         // The cover is empty until its picture decodes; it takes the picture's square now, so the tile's art has somewhere to grow.
         art.style.width = art.style.height = 'var(--med-art, min(296px, 36svh))';
         const t0 = Date.now(), done = () => { const im = art.querySelector('img'); if ((im && im.complete && im.naturalWidth) || Date.now() - t0 > 6000 || !art.isConnected) { art.style.width = art.style.height = ''; return; } requestAnimationFrame(done); };
         requestAnimationFrame(done);
       }
-      if (pop && pop.hasAttribute('stage') && art && pic && art.getBoundingClientRect().width) return { el: art, icon: art, clone: () => { const c = cloneShown(art).el, im = document.createElement('img'); c.innerHTML = ''; c.style.boxShadow = getComputedStyle(art).boxShadow; const u = this._hass.hassUrl ? this._hass.hassUrl(pic) : pic; im.src = (window.hemmaArtCleanNow && window.hemmaArtCleanNow(u)) || u; im.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit;'; c.appendChild(im); return c; } };
+      if (pop && art && pic && art.getBoundingClientRect().width) return { el: art, icon: art, clone: () => { const c = cloneShown(art).el, im = document.createElement('img'); c.innerHTML = ''; c.style.boxShadow = getComputedStyle(art).boxShadow; const u = this._hass.hassUrl ? this._hass.hassUrl(pic) : pic; im.src = (window.hemmaArtCleanNow && window.hemmaArtCleanNow(u)) || u; im.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit;'; c.appendChild(im); return c; } };
       const pw = this.shadowRoot && this.shadowRoot.querySelector('.slab.bare > .pw');
       if (pw && pw.getBoundingClientRect().width) return { el: pw, icon: pw.querySelector('svg') || pw };
       const el = this.shadowRoot && this.shadowRoot.querySelector('.slab:not(.bare)'); return el && el.getBoundingClientRect().width ? { el, card: true } : null;
@@ -11419,6 +11477,8 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     }
     _libClose() {
       this._lstack = null;
+      this._libKids = null;
+      this._libMarkSt = null;
       this._libReclip();
       this._libTok = null;
       const wrap = this.shadowRoot.querySelector('.wrap');
@@ -11518,7 +11578,8 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       });
       ls.querySelectorAll('[data-u]').forEach((el) => this._libArt(el, el.dataset.u));
       const target = Object.assign({}, n, { media_content_id: res.media_content_id || n.media_content_id, media_content_type: res.media_content_type || n.media_content_type });
-      const play = (c, extra) => { this._libClose(); this._call('play_media', Object.assign({ media_content_id: c.media_content_id, media_content_type: c.media_content_type }, extra || {})); };
+      this._libKids = kids;
+      const play = (c, extra) => this._libPlay(c, extra);
       const queue = (el, c) => {
         if (!window.hemmaCapPick) return;
         window.hemmaCapPick(el, [['next', T('media.play_next', 'Play Next'), LIB_I.next], ['add', T('media.add_queue', 'Add to Queue'), LIB_I.queue]], null, (k) => {
@@ -11532,8 +11593,43 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       ls.querySelectorAll('[data-m]').forEach((el) => { el.onclick = (e) => { e.stopPropagation(); queue(el, kids[+el.dataset.m]); }; });
       ls.querySelectorAll('[data-i]').forEach((el) => { el.onclick = (e) => { e.stopPropagation(); const c = kids[+el.dataset.i]; if (c.can_expand && !(c.can_play && (c.media_class === 'track' || c.media_class === 'episode'))) this._libPush(c, 1); else if (c.can_play) play(c); }; });
       ls.onscroll = () => { const h = ha.offsetHeight - 70; pg.classList.toggle('hsc', ls.scrollTop > h); };
+      this._libMark();
       if (dir && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) ls.animate([{ transform: `translateX(${dir * 36}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: 'cubic-bezier(0.2, 0.9, 0.25, 1)' });
       return true;
+    }
+    // Music keeps you in the library like Apple Music; video starts and goes back to the player.
+    _libAudio(c) {
+      const cls = String(c.media_class || ''), kid = String(c.children_media_class || '');
+      if (/movie|video|episode|tv_show|season/.test(kid)) return false;
+      if (/^(track|music|album|artist|playlist|podcast|composer|genre)$/.test(cls)) return true;
+      if (cls !== 'episode') return false;
+      const ctx = (this._lstack || []).map((x) => ((x.n || {}).media_class || '') + ' ' + ((x.res || {}).media_class || '')).join(' ');
+      if (/podcast/.test(ctx)) return true;
+      if (/tv_show|season/.test(ctx)) return false;
+      return /podcast|audio/i.test(String(c.media_content_type || ''));
+    }
+    _libPlay(c, extra) {
+      if (!c) return;
+      this._call('play_media', Object.assign({ media_content_id: c.media_content_id, media_content_type: c.media_content_type }, extra || {}));
+      if (!this._libAudio(c)) { this._libClose(); return; }
+      this._libNowId = c.media_content_id;
+      this._libMark();
+    }
+    _libMark() {
+      const pg = this.shadowRoot && this.shadowRoot.querySelector('.lbp'), kids = this._libKids;
+      if (!pg || !kids) return;
+      const st = this._st(), a = (st && st.attributes) || {}, title = String(a.media_title || '').toLowerCase(), live = st && /^(playing|paused)$/.test(st.state);
+      pg.querySelectorAll('.lr.tk[data-i]').forEach((el) => {
+        const c = kids[+el.dataset.i];
+        const on = !!c && (c.media_content_id === this._libNowId || (live && !!title && (String(this._libTrack(c).t || '').toLowerCase() === title || String(c.title || '').toLowerCase() === title)));
+        el.classList.toggle('now', on);
+        el.classList.toggle('held', on && st && st.state === 'paused');
+        const lead = el.querySelector('.li, .lno');
+        let eq = lead && lead.querySelector('.leq');
+        if (on && lead && !eq) { eq = document.createElement('span'); eq.className = 'leq'; eq.innerHTML = '<i></i><i></i><i></i>'; lead.appendChild(eq); }
+        if (!on && eq) eq.remove();
+      });
+      if (title && live && this._libNowId && ![...pg.querySelectorAll('.lr.now')].length) this._libNowId = null;
     }
     _libDraw(node, dir) {
       if (this._libHero(node, dir)) return;
@@ -11553,7 +11649,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       if (!res || !kids.length) { ls.innerHTML = `<div class="lo2">${esc(res ? T('media.library_empty', 'Nothing here') : T('media.library_na', 'Not available'))}</div>`; return; }
       const leaf = (c) => (c.can_play && !c.can_expand) || c.media_class === 'track' || c.media_class === 'episode';
       const row = (c, i) => {
-        if (depth === 1 && libDom(c)) { const s = this._libSrc(c); return `<button type="button" class="lr" data-i="${i}"><span class="li lo" data-u="${esc(s.logo)}"></span><span class="tx"><b>${esc(s.name)}</b>${s.sub ? `<small>${esc(s.sub)}</small>` : ''}</span>${LIB_I.ch}</button>`; }
+        if (depth === 1 && libDom(c) && libDom(c) !== 'media_source') { const s = this._libSrc(c); return `<button type="button" class="lr" data-i="${i}"><span class="li lo" data-u="${esc(s.logo)}"></span><span class="tx"><b>${esc(s.name)}</b>${s.sub ? `<small>${esc(s.sub)}</small>` : ''}</span>${LIB_I.ch}</button>`; }
         if (leaf(c)) { const tt = this._libTrack(c); return `<button type="button" class="lr tk" data-i="${i}"><span class="li" data-u="${esc(c.thumbnail || '')}"></span><span class="tx"><b>${esc(tt.t)}</b>${tt.a ? `<small>${esc(tt.a)}</small>` : ''}</span><span class="pl">${LIB_I.play}</span></button>`; }
         return `<button type="button" class="lr${depth > 1 && c.thumbnail ? ' tk' : ''}" data-i="${i}">${depth > 1 && c.thumbnail ? `<span class="li${c.media_class === 'artist' ? ' r' : ''}" data-u="${esc(c.thumbnail)}"></span>` : `<span class="li g">${libGlyph(c)}</span>`}<span class="tx"><b>${esc(c.title)}</b></span>${LIB_I.ch}</button>`;
       };
@@ -11577,11 +11673,13 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       const pick = (c) => {
         if (!c) return;
         if (c.can_expand && !(c.can_play && leaf(c))) { this._libPush(c, 1); return; }
-        if (c.can_play) { this._libClose(); this._call('play_media', { media_content_id: c.media_content_id, media_content_type: c.media_content_type }); }
+        if (c.can_play) this._libPlay(c);
       };
       ls.querySelectorAll('[data-i]').forEach((el) => { el.onclick = (e) => { e.stopPropagation(); pick(kids[+el.dataset.i]); }; });
       ls.querySelectorAll('[data-s]').forEach((el) => { el.onclick = (e) => { e.stopPropagation(); pick(sk[+el.dataset.s]); }; });
-      const play = (c) => { if (!c) return; this._libClose(); this._call('play_media', { media_content_id: c.media_content_id, media_content_type: c.media_content_type }); };
+      const play = (c) => this._libPlay(c);
+      this._libKids = kids;
+      this._libMark();
       ls.querySelectorAll('[data-p]').forEach((el) => { el.onclick = (e) => { e.stopPropagation(); play(kids[+el.dataset.p]); }; });
       const pa = ls.querySelector('.lpa');
       if (pa) pa.onclick = (e) => { e.stopPropagation(); play(Object.assign({}, node.n, { media_content_id: res.media_content_id || node.n.media_content_id, media_content_type: res.media_content_type || node.n.media_content_type })); };
@@ -13301,6 +13399,11 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
         theirs.style.overflow = 'hidden';
         [theirs, ...theirs.querySelectorAll('img')].forEach((e) => e.animate(grow ? [{ borderRadius: round }, { borderRadius: sq }] : [{ borderRadius: sq }, { borderRadius: round }], { duration: dur, easing: ease, fill: 'forwards' }));
         mine.style.opacity = '0';
+        const sh = getComputedStyle(theirs).boxShadow;
+        if (sh && sh !== 'none') {
+          const flat = sh.replace(/rgba?\([^)]*\)/g, 'rgba(0, 0, 0, 0)');
+          theirs.animate(grow ? [{ boxShadow: flat }, { boxShadow: flat, offset: 0.4 }, { boxShadow: sh }] : [{ boxShadow: sh }, { boxShadow: flat, offset: 0.45 }, { boxShadow: flat }], { duration: dur, easing: 'ease-out', fill: 'forwards' });
+        }
         if (!grow) theirs.animate(hero.land ? [{ opacity: 1 }, { opacity: 1, offset: LAND }, { opacity: 0, offset: LAND }, { opacity: 0 }] : [{ opacity: 1 }, { opacity: 1, offset: 0.85 }, { opacity: 0 }], { duration: dur, easing: 'linear', fill: 'forwards' });
         return;
       }
