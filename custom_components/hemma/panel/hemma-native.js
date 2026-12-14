@@ -833,7 +833,8 @@ const CSS = `
   .t .ic { flex: none; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: rgba(0,0,0,0.22); color: #fff; font-size: 17px; font-weight: 800; --mdc-icon-size: 27px; }
   .t .ic.pic, .t.on .ic.pic { overflow: hidden; background: rgba(255,255,255,.14); }
   .t.on .ic.pic { background: rgba(118,118,128,.14); }
-  .t .ic.pic img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 50%; }
+  .t .ic.pic { position: relative; }
+  .t .ic.pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 50%; }
   .t .ic ha-icon { --mdc-icon-size: 24px; display: flex; }
   .t .ic i { width: 27px; height: 27px; background: currentColor; -webkit-mask: var(--i) center/contain no-repeat; mask: var(--i) center/contain no-repeat; }
   .t .ic.num { color: rgba(255,255,255,0.9); }
@@ -5306,8 +5307,7 @@ class HemmaNativePanel extends HTMLElement {
     const all = Object.keys(window.HEMMA_ICONS || {}).filter((n) => !skip.test(n));
     const G = { cover: /blind|curtain|shade|garage|awning|window/, light: /bulb|lamp|light|ceiling|chandelier|strip|sconce|lantern|led|candle|globe|mushroom/, switch: /outlet|plug|switch|power|fan|coffee|kettle|bulb|lamp/, fan: /fan|air|purifier|humid/, climate: /thermo|temp|fan|snow|flame|heat|air|humid/, media_player: /tv|speaker|homepod|music|console|game|sonos|radio|apple|playstation|xbox|nintendo|projector/, lock: /lock|door|key|garage/, vacuum: /vacuum|robot/, camera: /camera|doorbell/ };
     if (dom === "cover") cur = String(cur || "").replace(/-(open|closed)$/, "");
-    const KIND = { light: ["light", "lamp-ceiling", "lamp-table", "lamp-floor", "lamp-desk", "chandelier", "light-cylinder", "light-recessed", "light-recessed-3", "light-panel", "light-strip", "light-ribbon"], switch: ["plug", "power_on", "light", "lamp-table", "fan"], fan: ["fan", "fan-desk", "fan-floor", "fan-ceiling"], humidifier: ["humidifier", "purifier", "humidity"], vacuum: ["vacuum"], camera: ["doorbell"],
-      media_player: ["tv", "apple_tv", "homeview", "speaker", "homepod", "music", "playstation", "xbox", "nintendo", "console"] };
+    const KIND = window.HEMMA_ICON_KINDS || {};
     let top = all, rest = [];
     if (dom === "cover") { const b = new Set(); all.forEach((n) => { const m = /^(.*)-(open|closed)$/.exec(n); if (m && G.cover.test(m[1])) b.add(m[1]); }); top = [...b]; }
     else if (KIND[dom]) top = KIND[dom].filter((n) => all.indexOf(n) >= 0);
@@ -7290,6 +7290,17 @@ class HemmaNativePanel extends HTMLElement {
       if (PL) solid = PL.b;
       this._host.classList.toggle("gba", album);
       if (album) { this._gbdArtOn(); let v = this._gbdCover && HV && HV.albumBg ? HV.albumBg(this._gbdCover, PL ? "gray" : key, dark) : null; if (v && pm === "wd" && window._hemmaPal) v = window._hemmaPal.floor(v, window._hemmaPal.wdFloor[1]); if (v) { solid = `rgb(${v.join(",")})`; if (PL) PL = window._hemmaPal.derive(v, pm); } } else this._gbdArtOff();
+      if (album && V.hemma_hv_art === "blend" && !this._gbdTri && this._gbdSrc && window.hemmaAlbumTriad && this._gbdTriAsk !== this._gbdSrc) {
+        const src = (this._gbdTriAsk = this._gbdSrc);
+        window.hemmaAlbumTriad(src).then((t) => { if (t && this._gbdSrc === src) { this._gbdTri = t; this._gbSlow = true; if (this._gbArgs && this.isConnected) this._glassBg(...this._gbArgs); } }, () => {});
+      }
+      const blend = album && !!PL && V.hemma_hv_art === "blend" && Array.isArray(this._gbdTri) && this._gbdTri.length > 1 && window._hemmaPal;
+      if (blend) {
+        const P = window._hemmaPal, T = this._gbdTri.map((c) => (pm === "wd" ? P.floor(c, P.wdFloor[1]) : c)), one = (c) => P.derive(c, pm);
+        const A = one(T[0]), B = one(T[1]), C = one(T[2] || T[1]), M = one(T[0].map((x, i) => (x + T[1][i]) / 2));
+        PL = Object.assign({}, A, { a: A.a, b: M.b, c: B.b, d: C.c });
+        solid = M.b;
+      }
       this._regColors();
       const gsig = solid + (PL ? "|" + PL.a + PL.c + PL.d : "");
       if (gsig !== this._gbcLast) {
@@ -7314,7 +7325,9 @@ class HemmaNativePanel extends HTMLElement {
       const c = "var(--gbc)";
       const mx = (p, w) => `color-mix(in oklab, ${c} ${p}%, ${w})`;
       const rad = (at, end, col) => `radial-gradient(${at}, ${col} 0%, color-mix(in oklab, ${col} 0%, transparent) ${end})`;
-      const img = PL ? (phn ? [rad("80% 45% at 100% 42%", "72%", "color-mix(in oklab, var(--gpc) 70%, transparent)"), `linear-gradient(to bottom, var(--gpa) 0%, ${c} 48%, var(--gpd) 100%)`].join(", ")
+      const img = PL && blend ? (phn ? [rad("90% 55% at 100% 42%", "76%", "var(--gpc)"), `linear-gradient(to bottom, var(--gpa) 0%, ${c} 50%, var(--gpd) 100%)`].join(", ")
+          : [rad("95% 70% at 0% 0%", "75%", "var(--gpa)"), rad("85% 75% at 100% 45%", "78%", "var(--gpc)"), rad("120% 75% at 50% 100%", "80%", "var(--gpd)"), `linear-gradient(${c}, ${c})`].join(", "))
+        : PL ? (phn ? [rad("80% 45% at 100% 42%", "72%", "color-mix(in oklab, var(--gpc) 70%, transparent)"), `linear-gradient(to bottom, var(--gpa) 0%, ${c} 48%, var(--gpd) 100%)`].join(", ")
         : [rad("90% 60% at 8% 0%", "72%", "var(--gpa)"), rad("70% 55% at 100% 38%", "70%", "color-mix(in oklab, var(--gpc) 80%, transparent)"), rad("110% 70% at 50% 100%", "75%", "var(--gpd)"), `linear-gradient(${c}, ${c})`].join(", "))
         : gb === "color" ? `linear-gradient(${c}, ${c})`
         : phn ? `linear-gradient(to bottom, ${mx(dark ? 76 : 60, "#fff")} 0%, ${c} 45%, ${mx(dark ? 62 : 66, "#000")} 100%)`
@@ -7640,15 +7653,16 @@ class HemmaNativePanel extends HTMLElement {
   _gbdArtOn() {
     if (this._gbdTick) return;
     const key = (u) => (window._hemmaArtKey ? window._hemmaArtKey(u) : String(u || ""));
-    if (!this._gbdCover) { try { const last = JSON.parse(localStorage.getItem("hemma_hv_album") || "null"); if (last && last.a && Array.isArray(last.c)) { this._gbdCover = last.c; this._gbdSrc = last.a; } } catch (e) {} }
+    if (!this._gbdCover) { try { const last = JSON.parse(localStorage.getItem("hemma_hv_album") || "null"); if (last && last.a && Array.isArray(last.c)) { this._gbdCover = last.c; this._gbdSrc = last.a; this._gbdTri = Array.isArray(last.t) ? last.t : null; } } catch (e) {} }
     const step = () => {
       const a = this._tileArt() || (window.hemmaNowArt ? window.hemmaNowArt() : "");
       if (a) this._gbdAt = Date.now();
       if (!a && this._gbdCover && Date.now() - (this._gbdAt || 0) < 30000) return;
       if (key(a) === key(this._gbdSrc)) return;
       this._gbdSrc = a;
-      const set = (c) => { if (this._gbdSrc !== a) return; this._gbdCover = c || null; this._gbSlow = true; try { if (c && a) localStorage.setItem("hemma_hv_album", JSON.stringify({ a, c })); } catch (e) {} if (this._gbArgs && this.isConnected) this._glassBg(...this._gbArgs); };
-      if (!a) set(null); else (window.hemmaAlbumColor ? window.hemmaAlbumColor(a) : Promise.resolve(null)).then(set, () => set(null));
+      const set = (c, t) => { if (this._gbdSrc !== a) return; this._gbdCover = c || null; this._gbdTri = t || null; this._gbSlow = true; try { if (c && a) localStorage.setItem("hemma_hv_album", JSON.stringify({ a, c, t: t || null })); } catch (e) {} if (this._gbArgs && this.isConnected) this._glassBg(...this._gbArgs); };
+      const tri = (this._dashV || {}).hemma_hv_art === "blend" && window.hemmaAlbumTriad ? window.hemmaAlbumTriad(a).catch(() => null) : Promise.resolve(null);
+      if (!a) set(null); else Promise.all([window.hemmaAlbumColor ? window.hemmaAlbumColor(a) : Promise.resolve(null), tri]).then(([c, t]) => set(c, t), () => set(null));
     };
     this._gbdTick = setInterval(step, 4000);
     step();
@@ -7657,7 +7671,7 @@ class HemmaNativePanel extends HTMLElement {
   _gbdArtOff() {
     if (!this._gbdTick) return;
     clearInterval(this._gbdTick);
-    this._gbdTick = 0; this._gbdSrc = undefined; this._gbdCover = null;
+    this._gbdTick = 0; this._gbdSrc = undefined; this._gbdCover = null; this._gbdTri = null;
   }
 
   _accArtStop() {
