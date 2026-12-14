@@ -6276,6 +6276,7 @@ const saverXfade = (el, bg) => {
     return out.map((n) => (n + 1) / S);
   };
   const ART_CLEAN = new Map(), artKey = (u) => String(u || '').replace(location.origin, '');
+  window.hemmaArtBad = (u) => { const e = u && ART_CLEAN.get(artKey(u)); return !!(e && e.bad); };
   window.hemmaArtCleanNow = (u) => { const e = u && ART_CLEAN.get(artKey(u)); return e && e.done ? e.url : null; };
   window.hemmaArtClean = (u, alias) => {
     if (!u) return Promise.resolve(u);
@@ -6286,7 +6287,7 @@ const saverXfade = (el, bg) => {
         const fin = (v) => { e.done = true; e.url = v; ok(v); };
         const im = new Image();
         if (!/^(blob:|data:|\/)/.test(u) && !String(u).startsWith(location.origin)) im.crossOrigin = 'anonymous';
-        im.onerror = () => fin(u);
+        im.onerror = () => { e.bad = true; fin(u); };
         im.onload = () => {
           let f = null;
           try { f = window.hemmaArtFrame(im); } catch (_) {}
@@ -10644,7 +10645,9 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     // The tile's artwork grows into the cover on every screen; with no artwork the tile grows into the player card.
     hemmaHero() {
       const pop = window.hemmaPopup && window.hemmaPopup.element, art = this.shadowRoot && this.shadowRoot.querySelector('.art.cover');
-      const st = this._st(), pic = st && /^(playing|paused)$/.test(st.state) && (st.attributes.entity_picture_local || st.attributes.entity_picture);
+      const st = this._st(), raw = st && /^(playing|paused)$/.test(st.state) && (st.attributes.entity_picture_local || st.attributes.entity_picture);
+      const bad = (u) => !!u && (u === this._artFailed || (window.hemmaArtBad && window.hemmaArtBad(this._hass && this._hass.hassUrl ? this._hass.hassUrl(u) : u)));
+      const pic = raw && !bad(raw) ? raw : null;
       // The cover box can be wider than its picture; the flight follows the picture itself, or it lands cropped and swaps at the end.
       const im = pop && art && art.querySelector('img');
       if (im && im.complete && im.naturalWidth && im.getBoundingClientRect().width) return { el: im, icon: im, clone: () => {
@@ -10662,7 +10665,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
         const t0 = Date.now(), done = () => { const im = art.querySelector('img'); if ((im && im.complete && im.naturalWidth) || Date.now() - t0 > 6000 || !art.isConnected) { art.style.width = art.style.height = ''; return; } requestAnimationFrame(done); };
         requestAnimationFrame(done);
       }
-      if (pop && art && pic && art.getBoundingClientRect().width) return { el: art, icon: art, clone: () => { const c = cloneShown(art).el, im = document.createElement('img'); c.innerHTML = ''; c.style.boxShadow = getComputedStyle(art).boxShadow; const u = this._hass.hassUrl ? this._hass.hassUrl(pic) : pic; im.src = (window.hemmaArtCleanNow && window.hemmaArtCleanNow(u)) || u; im.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit;'; c.appendChild(im); return c; } };
+      if (pop && art && pic && art.getBoundingClientRect().width) return { el: art, icon: art, clone: () => { const c = cloneShown(art).el, im = document.createElement('img'); c.innerHTML = ''; c.style.boxShadow = getComputedStyle(art).boxShadow; const u = this._hass.hassUrl ? this._hass.hassUrl(pic) : pic; im.onerror = () => { im.style.visibility = 'hidden'; }; im.src = (window.hemmaArtCleanNow && window.hemmaArtCleanNow(u)) || u; im.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit;'; c.appendChild(im); return c; } };
       const pw = this.shadowRoot && this.shadowRoot.querySelector('.slab.bare > .pw');
       if (pw && pw.getBoundingClientRect().width) return { el: pw, icon: pw.querySelector('svg') || pw };
       const el = this.shadowRoot && this.shadowRoot.querySelector('.slab:not(.bare)'); return el && el.getBoundingClientRect().width ? { el, card: true } : null;
