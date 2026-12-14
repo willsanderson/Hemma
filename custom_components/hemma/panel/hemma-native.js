@@ -2622,13 +2622,16 @@ class HemmaNativePanel extends HTMLElement {
 
   _paintIcon(ic, st, ts) {
     const dm = domainOf(st.entity_id);
-    const pic = (dm === "person" || (dm === "media_player" && (st.state === "playing" || st.state === "paused"))) && (st.attributes.entity_picture_local || st.attributes.entity_picture);
+    const bad = this._artBad || (this._artBad = new Map()), A = st.attributes, said = st.entity_id + "|" + (A.media_content_id || A.media_title || "");
+    let pic = (dm === "person" || (dm === "media_player" && (st.state === "playing" || st.state === "paused"))) && (A.entity_picture_local || A.entity_picture);
+    if (pic && bad.get(st.entity_id) === said) pic = null;
     if (pic) {
       const src = this._hass.hassUrl ? this._hass.hassUrl(pic) : pic;
       if (ic.dataset.n !== src) {
         ic.dataset.n = src; ic.classList.remove("num"); ic.classList.add("pic");
         const clean = dm === "media_player" && window.hemmaArtCleanNow ? window.hemmaArtCleanNow(src) : null;
         ic.innerHTML = `<img alt="" src="${esc(clean || src)}">`;
+        ic.querySelector("img").onerror = () => { if (ic.dataset.n !== src) return; bad.set(st.entity_id, said); ic.dataset.n = ""; ic.innerHTML = ""; this._paintIcon(ic, this._hass.states[st.entity_id] || st, ts); };
         if (dm === "media_player" && !clean && window.hemmaArtClean) window.hemmaArtClean(src).then((u) => { const im = ic.dataset.n === src && ic.querySelector("img"); if (im && u && im.getAttribute("src") !== u) im.src = u; });
       }
       return;
@@ -7044,11 +7047,11 @@ class HemmaNativePanel extends HTMLElement {
     if (k === "lock" && domainOf(t) === "lock") { H.callService("lock", ["unlocked", "unlocking", "open", "opening"].includes(s) ? "lock" : "unlock", { entity_id: t }); return true; }
     if (k === "cover" && domainOf(t) === "cover") { H.callService("cover", ["open", "opening"].includes(s) ? "close_cover" : "open_cover", { entity_id: t }); return true; }
     if (["lock", "cover"].includes(k)) return false;
+    if (k === "media" || domainOf(t) === "media_player" || domainOf(c.entity) === "media_player") return false;
     if (domainOf(t) === "timer") { if (s !== "active") return false; H.callService("timer", "pause", { entity_id: t }); return true; }
     if (V.toggle_service) { const [dm, sv] = String(V.toggle_service).split("."); H.callService(dm, sv, V.toggle_service_data || { entity_id: t }); return true; }
     const td = domainOf(t);
     if (td === "climate") { H.callService("climate", s === "off" ? "turn_on" : "turn_off", { entity_id: t }); return true; }
-    if (td === "media_player") { const f = Number(st.attributes.supported_features || 0); if (s === "off" ? !(f & 128) : !(f & 256)) return false; H.callService("media_player", s === "off" ? "turn_on" : "turn_off", { entity_id: t }); return true; }
     if (!TOGGLE.includes(td) && td !== "water_heater") return false;
     H.callService("homeassistant", "toggle", { entity_id: t });
     return true;
