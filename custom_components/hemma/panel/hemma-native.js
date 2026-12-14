@@ -4203,6 +4203,18 @@ class HemmaNativePanel extends HTMLElement {
   }
 
   _edTileFor(b) {
+    const m = this._edTileDesk(b);
+    if (m) return m;
+    // Home draws Favorites from the phone layout, so a tile placed only there has no twin in the wide one: it is edited where it lives.
+    const s = this._studio, e = b && b.dataset.e, grid = b && b.closest(".grid"), p = String((grid && grid.dataset.k) || "").split("|");
+    if (!s || !s._state || !e || p[0] !== "home" || !s._favSection) return null;
+    const row = (this._rows || []).find((r) => r.name === p[1]);
+    if (row && !row.fav) return null;
+    const sec = s._favSection(this._edFav()), t = sec && (sec.tiles || []).find((x) => x && x.entity === e);
+    return t ? { room: sec, tile: t, own: true, phone: true } : null;
+  }
+
+  _edTileDesk(b) {
     const s = this._studio, e = b && b.dataset.e;
     if (!s || !s._state || !e) return null;
     const grid = b.closest(".grid"), room = this._edRoomFor(grid && grid.dataset.k);
@@ -4943,6 +4955,7 @@ class HemmaNativePanel extends HTMLElement {
   _edSelect(b) {
     const s = this._studio, m = this._edTileFor(b);
     if (!s || !m) return;
+    if (m.phone) { this._edSel = (b.closest(".grid").dataset.k || "") + "|" + b.dataset.e; this._root.querySelectorAll(".t.sel").forEach((n) => n.classList.remove("sel")); b.classList.add("sel"); if (!this._host.classList.contains("pe")) this._tileSheet(b); return; }
     const i = s._state.compact.rooms.indexOf(m.room);
     this._edSyncing = true;
     s._sel = null;
@@ -5018,7 +5031,7 @@ class HemmaNativePanel extends HTMLElement {
     let dl = "";
     try { dl = H.localize && H.localize(`component.${d}.title`); } catch (e) {}
     dl = dl || info.label || d;
-    const favR = this._edFav();
+    const favR = m.phone ? m.room : this._edFav();
     const roomName = m.room === favR ? T("nav.favorites", "Favorites") : m.room.name;
     const favIdx = () => favR ? (favR.tiles || []).findIndex((x) => x && x.entity === t.entity) : -1;
     const inRoom = () => s._state.compact.rooms.some((r) => r !== favR && (r.tiles || []).some((x) => x && x.entity === t.entity));
