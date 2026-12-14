@@ -6584,7 +6584,7 @@ class HemmaNativePanel extends HTMLElement {
     NATIVE_NPC = true;
     ["--np1", "--np2"].forEach((name) => { try { W.registerProperty({ name, syntax: "<color>", inherits: true, initialValue: "transparent" }); } catch (e) {} });
     try { W.registerProperty({ name: "--gbc", syntax: "<color>", inherits: true, initialValue: "rgb(93, 106, 110)" }); } catch (e) {}
-    ["--gpa", "--gpc", "--gpd"].forEach((name) => { try { W.registerProperty({ name, syntax: "<color>", inherits: true, initialValue: "transparent" }); } catch (e) {} });
+    ["--gpa", "--gpc", "--gpd", "--gcl1", "--gcl2", "--gcl3", "--gcl4"].forEach((name) => { try { W.registerProperty({ name, syntax: "<color>", inherits: true, initialValue: "transparent" }); } catch (e) {} });
   }
 
   _npXfade(c) {
@@ -7347,7 +7347,7 @@ class HemmaNativePanel extends HTMLElement {
         this._gbdClAsk = ck;
         window.hemmaCloudColors(src, cdark).then((cols) => { if (cols && this._gbdSrc === src) { this._gbdCl = { k: ck, cols }; this._gbSlow = true; if (this._gbArgs && this.isConnected) this._glassBg(...this._gbArgs); } }, () => {});
       }
-      const clouds = blend && this._gbdCl && this._gbdCl.k === ck && window.hemmaCloudImage ? window.hemmaCloudImage(this._gbdCl.cols) : "";
+      const ccols = album && !!PL && V.hemma_hv_art === "blend" && this._gbdCl && window.hemmaCloudImage ? this._gbdCl.cols : null, clouds = ccols ? window.hemmaCloudImage() : "";
       if (blend) {
         const P = window._hemmaPal, T = this._gbdTri.map((c) => (pm === "wd" ? P.floor(c, P.wdFloor[1]) : c)), one = (c) => P.derive(c, pm);
         const A = one(T[0]), B = one(T[1]), C = one(T[2] || T[1]), M = one(T[0].map((x, i) => (x + T[1][i]) / 2));
@@ -7355,18 +7355,19 @@ class HemmaNativePanel extends HTMLElement {
         solid = M.b;
       }
       this._regColors();
-      const gsig = solid + (PL ? "|" + PL.a + PL.c + PL.d : "");
+      const gsig = solid + (PL ? "|" + PL.a + PL.c + PL.d : "") + (ccols ? "|" + ccols.join(",") : "");
       if (gsig !== this._gbcLast) {
         const touch = this._host.classList.contains("ph") || this._host.classList.contains("tab");
         const UA = navigator.userAgent, macSaf = !touch && /Macintosh/.test(UA) && /AppleWebKit\//.test(UA) && !/Chrome|Chromium|CriOS|Edg|OPR/.test(UA) && !(navigator.maxTouchPoints > 1);
         const H = document.documentElement.style, slow = this._gbSlow && !!this._gbcLast, ease = !slow && !!this._gbcLast && !!this._edit, live = touch || macSaf;
         this._gbSlow = false;
         this._gbcLast = gsig;
-        const GK = ["--gbc", "--gpa", "--gpc", "--gpd"], tw = slow && touch && window._hemmaTween ? (() => { const cs = getComputedStyle(document.documentElement), o = {}; GK.forEach((k) => { o[k] = cs.getPropertyValue(k).trim(); }); return o; })() : null;
+        const GK = ["--gbc", "--gpa", "--gpc", "--gpd", "--gcl1", "--gcl2", "--gcl3", "--gcl4"], tw = slow && touch && window._hemmaTween ? (() => { const cs = getComputedStyle(document.documentElement), o = {}; GK.forEach((k) => { o[k] = cs.getPropertyValue(k).trim(); }); return o; })() : null;
         if (!tw && this._gbTw) { clearInterval(this._gbTw.t); this._gbTw.t = 0; }
-        H.setProperty("transition", tw ? "none" : slow || ease ? ["--gbc", "--gpa", "--gpc", "--gpd"].map((k) => k + (slow ? " 12s cubic-bezier(.45, 0, .55, 1)" : " .6s cubic-bezier(.4, 0, .2, 1)")).join(", ") : "none");
+        H.setProperty("transition", tw ? "none" : slow || ease ? GK.map((k) => k + (slow ? " 12s cubic-bezier(.45, 0, .55, 1)" : " .6s cubic-bezier(.4, 0, .2, 1)")).join(", ") : "none");
         H.setProperty("--gbc", solid);
         if (PL) { H.setProperty("--gpa", PL.a); H.setProperty("--gpc", PL.c); H.setProperty("--gpd", PL.d); H.setProperty("--hemma-pa", "var(--gpa)"); }
+        if (ccols) ccols.forEach((c, i) => H.setProperty("--gcl" + (i + 1), c));
         if (window._hemmaThemePing) window._hemmaThemePing(slow ? 13000 : ease ? 700 : 0);
         clearTimeout(this._gbET);
         if (tw) {
@@ -7391,6 +7392,7 @@ class HemmaNativePanel extends HTMLElement {
       document.documentElement.dataset.hemmaPm = PL ? pm : "";
       const gv = { "--gbc": solid };
       if (PL) Object.assign(gv, { "--gpa": PL.a, "--gpc": PL.c, "--gpd": PL.d });
+      if (ccols) ccols.forEach((c, i) => { gv["--gcl" + (i + 1)] = c; });
       const m = this._styleMem();
       if (!m || !m.glass || m.gph || m.gbi !== img || JSON.stringify(m.gv) !== JSON.stringify(gv)) this._styleMem({ glass: true, gbi: img, gv });
       this._topSync("g");

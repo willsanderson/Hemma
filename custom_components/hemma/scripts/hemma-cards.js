@@ -6481,10 +6481,10 @@ const saverXfade = (el, bg) => {
   });
   window.hemmaCloudColors = cloudCols;
   // The clouds' opening positions and sizes, as the saver's hg1-hg4 keyframes start them; first is drawn on top.
-  window.hemmaCloudImage = (cols) => cols && cols.length ? [[3, 35, -35, 1], [2, -25, 35, 0.9], [1, 35, 30, 1.1], [0, -40, -35, 1]].map(([i, x, y, k]) => {
-    const c = cols[i] || cols[0], r = (84.85 * k).toFixed(2) + 'vmax', a = (al) => c.replace('hsl(', 'hsla(').replace(')', ' / ' + al + ')');
-    return `radial-gradient(circle ${r} at calc(50vw + ${x}vw) calc(50vh + ${y}vh), ${c} 0%, ${a(0.55)} 38%, ${a(0)} 72%)`;
-  }).join(', ') : '';
+  window.hemmaCloudImage = () => [[4, 35, -35, 1], [3, -25, 35, 0.9], [2, 35, 30, 1.1], [1, -40, -35, 1]].map(([i, x, y, k]) => {
+    const c = `var(--gcl${i})`, r = (84.85 * k).toFixed(2) + 'vmax';
+    return `radial-gradient(circle ${r} at calc(50vw + ${x}vw) calc(50vh + ${y}vh), ${c} 0%, color-mix(in srgb, ${c} 55%, transparent) 38%, color-mix(in srgb, ${c} 0%, transparent) 72%)`;
+  }).join(', ');
   const saverClouds = (host, dark) => {
     let cur = null;
     const born = performance.now();
