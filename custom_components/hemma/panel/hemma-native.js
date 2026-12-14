@@ -1631,7 +1631,7 @@ const CSS = `
   :host(.glass) .t.hid.on .tx > span { color: rgba(255,255,255,.56); }
   :host(.glass) .t.hid.on .ic { background: rgba(0,0,0,.2); color: #fff; }
   :host(.mini) .t.hid.on.on { background: var(--hv-off, rgba(120,120,128,.3)); }
-  :host(.mini.lt.mgd) .t:not(.on):not(.hid), :host(.mini.lt.mgd) .sc:not(.on) { background: color-mix(in oklab, color-mix(in oklab, var(--hv-bg, #6e6a60) 38%, rgb(16 17 22)) 52%, transparent); -webkit-backdrop-filter: blur(22px) saturate(1.2); backdrop-filter: blur(22px) saturate(1.2); }
+  :host(.mini.lt.mgd) .t:not(.on):not(.hid), :host(.mini.lt.mgd) .sc:not(.on) { background: color-mix(in oklab, color-mix(in oklab, var(--hv-bg, #6e6a60) 22%, rgb(16 17 22)) 52%, transparent); -webkit-backdrop-filter: blur(22px) saturate(1.2); backdrop-filter: blur(22px) saturate(1.2); }
   :host(.mini.lt.mgd) .t:not(.on):not(.hid) b, :host(.mini.lt.mgd) .sc:not(.on) { color: rgba(255,255,255,.96); }
   :host(.mini.lt.mgd) .t:not(.on):not(.hid) .tx > span { color: rgba(255,255,255,.62); }
   :host(.mini.lt.mgd) .t:not(.on):not(.hid) .ic { color: #fff; background: rgba(0,0,0,.2); }
