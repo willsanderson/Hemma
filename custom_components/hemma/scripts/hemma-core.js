@@ -880,7 +880,7 @@ window.hemmaMenuGlass = {
   function topApply() {
     if (metaOver) return;
     var H = document.documentElement, ha = H.getAttribute('data-hemma-ha');
-    if (ha && !H.classList.contains('hemma-hv')) { var top = H.hasAttribute('data-hemma-cold') ? '' : String(H.style.getPropertyValue('--gbc') || '').trim(); primSet(/^rgb/.test(top) ? top : ha === 'dark' ? 'rgb(0,0,0)' : 'rgb(242,242,247)'); return; }
+    if (ha && !H.classList.contains('hemma-hv')) { primSet(ha === 'dark' ? 'rgb(0,0,0)' : 'rgb(242,242,247)'); return; }
     primSet(topRgb());
   }
   window._hemmaThemePing = function (ms) { clearInterval(pingT); topApply(); ext(0); if (!ms) return; var end = Date.now() + ms; pingT = setInterval(function () { topApply(); ext(0); if (Date.now() > end) clearInterval(pingT); }, 1000); };
