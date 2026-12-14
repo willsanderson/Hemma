@@ -1431,7 +1431,7 @@ const SECTIONS = [
         options: ["", "dark"], optionLabels: { "": "Light", dark: "Dark" } },
       { key: "hemma_hv_text_phone", label: "Text in Light Mode", type: "select", auto: true, scope: "dashboard",
         when: () => BG_DEV === "phone",
-        options: ["", "dark", "white"], optionLabels: { "": "Same as Desktop & Tablet", dark: "Dark", white: "Light" } },
+        options: ["dark", "white"], optionLabels: { dark: "Dark", white: "Light" } },
       { key: "hemma_hv_backdrop", label: "Background", type: "select", auto: true, scope: "dashboard", reveals: true, when: () => BG_DEV !== "phone",
         options: ["", "gradient", "color"], optionLabels: { "": "Photo", gradient: "Gradient", color: "Color" } },
       { key: "image", label: "Wallpaper", type: "image", always: true,
@@ -1439,7 +1439,7 @@ const SECTIONS = [
       BG_FIELD("__bg_tint", "Tint", false, (v) => BG_DEV !== "phone" && v.hemma_style === "homeview" && !/^(gradient|color)$/.test(v.hemma_hv_backdrop || "")),
       BG_FIELD("__bg_grad", "Gradient", true, (v) => BG_DEV !== "phone" && v.hemma_hv_backdrop === "gradient"),
       BG_FIELD("__bg_color", "Color", false, (v) => BG_DEV !== "phone" && v.hemma_hv_backdrop === "color"),
-      { key: "__bg_psame", label: "Background Same as Desktop & Tablet", type: "bool", boolDefault: true, auto: true, scope: "dashboard", reveals: true, when: () => BG_DEV === "phone" },
+      { key: "__bg_psame", label: "Same as Desktop & Tablet", type: "bool", boolDefault: true, auto: true, scope: "dashboard", reveals: true, when: () => BG_DEV === "phone" },
       { key: "hemma_hv_backdrop_phone", label: "Background", type: "select", auto: true, scope: "dashboard", reveals: true,
         when: (v) => BG_DEV === "phone" && !!v.hemma_hv_backdrop_phone,
         options: ["photo", "gradient", "color"], optionLabels: { photo: "Photo", gradient: "Gradient", color: "Color" } },
@@ -15072,6 +15072,7 @@ class HemmaPanel extends HTMLElement {
         const cur = f.key === "__name" ? (room.name ?? "")
           : f.key === "__phone_name" ? ((this._favSection(room) || {}).name ?? "")
           : f.key === "__bg_dev" ? BG_DEV
+          : f.key === "hemma_hv_text_phone" ? (hvv.hemma_hv_text_phone || (hvv.hemma_style === "homeview" ? (hvv.hemma_hv_text === "white" ? "white" : "dark") : (hvv.hemma_glass_text === "dark" ? "dark" : "white")))
           : f.key === "__bg_psame" ? !hvv.hemma_hv_backdrop_phone
           : f._bg ? bgFieldValue(f, hvv)
           : f.key === "__hv_match" ? hvv.hemma_hv_color === "album"
