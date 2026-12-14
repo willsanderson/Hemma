@@ -2744,13 +2744,14 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     .pdet li::before { content: ""; position: absolute; left: 2px; top: 0.55em; width: 5px; height: 5px; border-radius: 50%; background: rgba(var(--hv-pk2, 235,235,245),0.45); }
     .pdet .tips li::before { background: var(--hemma-color-green, #30D158); }
     .pdet .pillb { flex: none; min-width: 0; padding: 0 12px; font-size: 14px; }
+    .pdet .pillb.again { background: var(--hv-plant-btn, var(--hv-pill-bg, rgba(255,255,255,0.14))); color: var(--hv-plant-btn-ink, var(--hv-pill-ink, #5ac8fa)); }
     .pdet .mt .pv span, .pdet .mt small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
     .wrap.plant, .plant .slab { position: relative; }
     .plant.det .ptiles { opacity: 0; pointer-events: none; }
     .plant:is(.det, .det-closing) .pai { visibility: hidden; }
     .pdet.fly { position: absolute; z-index: 2; margin: 0 !important; overflow-y: auto !important; }
     @media (max-width: 768px) {
-      .slab .pai, .slab .pdet { background: rgba(var(--hv-pk, 255,255,255),0.08); }
+      .slab .pai, .slab .pdet { background: var(--hv-plant-list, rgba(var(--hv-pk, 255,255,255),0.08)); }
       .slab .pdet { flex: none; overflow: visible; }
       .slab .pdet li { display: block; -webkit-line-clamp: unset; }
     }
@@ -2800,7 +2801,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       :host .wrap.plant .pai.res .pillb { display: none; }
       :host .wrap.plant .pai.res::after { content: ""; flex: none; width: 7px; height: 12px; margin-right: 2px; background: rgba(var(--hv-pk2, 235,235,245),0.35); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 12'%3E%3Cpath d='M1 1l5 5-5 5' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 12'%3E%3Cpath d='M1 1l5 5-5 5' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; }
       :host .wrap.plant .pdet .mhd .pillb { display: none; }
-      :host .wrap.plant .pdet .again { display: block; flex: none; align-self: stretch; margin-top: 4px; }
+      :host .wrap.plant .pdet .again { display: block; flex: none; align-self: center; margin: 6px auto 0; height: 34px; padding: 0 22px; border-radius: 17px; }
     }
   `;
   class HemmaPlantPanel extends HTMLElement {
