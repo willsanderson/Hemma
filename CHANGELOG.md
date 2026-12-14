@@ -4,6 +4,7 @@
 
 ### Fixes
 
+- **All cameras show on the desktop dashboard's Home** ([#119](https://github.com/willsanderson/Hemma/issues/119)): with the HomeView style, Cameras was held to one narrow column beside Now Playing, so only the first camera fit. It now uses the rest of the row, and the full width when nothing is playing.
 - **Phone-only Favorites can be edited and removed** ([#121](https://github.com/willsanderson/Hemma/issues/121)): a tile that sits only in the phone layout's Favorites showed on the Hemma app view's Home but couldn't be edited or removed ("Couldn't remove…"). Edit Tile, Remove and Edit View now work on it, changing the phone layout where it lives.
 - **Home badge settings work in the Hemma app view** ([#120](https://github.com/willsanderson/Hemma/issues/120)): turning a Home badge off, reordering the badges and adding Status badges now shows on the Hemma app view's Home, not only on the dashboard and in Studio. Status badges sit where Status is in the badge order.
 - **Media tile icons never toggle the player:** tapping the icon of a media tile set up in the dashboard's YAML, like an Apple TV, opened the player in 2.6.7 for template tiles but still turned it on or off on the native dashboard. It now opens the popup everywhere.

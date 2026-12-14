@@ -9093,7 +9093,8 @@ window.hemmaMenuGlass = {
           :host(.hv) .cat-in > h1 > .hvd > span { opacity: 1; }
           .cat-pane.hv-home { display: grid; grid-template-columns: min(var(--cat-two-tiles, 466px), 400px) min(var(--cat-two-tiles, 466px), 400px) minmax(0, 1fr); column-gap: 10px; grid-auto-flow: row dense; --hv-np-w: min(var(--cat-two-tiles, 466px), 400px); --hv-cam-w: min(var(--cat-two-tiles, 466px), 400px); --hv-cam-h: 140px; }
           .cat-pane.hv-home > * { grid-column: 1 / -1; min-width: 0; }
-          .cat-pane.hv-home > .cat-sec.hv-np, .cat-pane.hv-home > .cat-sec.hv-cam { grid-column: auto; }
+          .cat-pane.hv-home > .cat-sec.hv-np { grid-column: auto; }
+          .cat-pane.hv-home > .cat-sec.hv-np + .cat-sec.hv-cam { grid-column: 2 / -1; }
           .cat-pane.hv-home > .cat-sec.hv-np:first-child + .cat-sec.hv-cam h2, .cat-pane.hv-home > .cat-sec:first-child h2 { margin-top: 7px; }
           .cat-pane.hv-home .cat-sec > .cat-cams { margin: 0; --hemma-cam-pad: 0px; --hemma-cam-pad-r: 0px; }
           .cat-bg.show.clear { opacity: 0; }
