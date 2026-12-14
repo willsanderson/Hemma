@@ -1434,8 +1434,7 @@ const SECTIONS = [
         options: ["dark", "white"], optionLabels: { dark: "Dark", white: "Light" } },
       { key: "hemma_hv_backdrop", label: "Background", type: "select", auto: true, scope: "dashboard", reveals: true, when: () => BG_DEV !== "phone",
         options: ["", "gradient", "color"], optionLabels: { "": "Photo", gradient: "Gradient", color: "Color" } },
-      { key: "image", label: "Wallpaper", type: "image", always: true,
-        when: (v) => BG_DEV !== "phone" ? !v.hemma_hv_backdrop : v.hemma_hv_backdrop_phone === "photo" },
+      { key: "image", label: "Wallpaper", type: "image", always: true, when: (v) => BG_DEV !== "phone" && !v.hemma_hv_backdrop },
       BG_FIELD("__bg_tint", "Tint", false, (v) => BG_DEV !== "phone" && v.hemma_style === "homeview" && !/^(gradient|color)$/.test(v.hemma_hv_backdrop || "")),
       BG_FIELD("__bg_grad", "Gradient", true, (v) => BG_DEV !== "phone" && v.hemma_hv_backdrop === "gradient"),
       BG_FIELD("__bg_color", "Color", false, (v) => BG_DEV !== "phone" && v.hemma_hv_backdrop === "color"),
@@ -1445,6 +1444,7 @@ const SECTIONS = [
         options: ["photo", "gradient", "color"], optionLabels: { photo: "Photo", gradient: "Gradient", color: "Color" } },
       BG_FIELD("__bg_pgrad", "Gradient", true, (v) => BG_DEV === "phone" && v.hemma_hv_backdrop_phone === "gradient", true),
       BG_FIELD("__bg_pcolor", "Color", false, (v) => BG_DEV === "phone" && v.hemma_hv_backdrop_phone === "color", true),
+      { key: "image", label: "Wallpaper", type: "image", always: true, when: (v) => BG_DEV === "phone" && v.hemma_hv_backdrop_phone === "photo" },
       { key: "__hv_match", label: "Match Artwork", type: "bool", boolDefault: false, auto: true, scope: "dashboard", joined: true, reveals: true },
       { key: "hemma_hv_art", label: "Artwork Style", type: "select", auto: true, scope: "dashboard", joined: true,
         when: (v) => v.hemma_hv_color === "album" && (BG_DEV === "phone" && v.hemma_hv_backdrop_phone ? v.hemma_hv_backdrop_phone === "gradient" && !!(v.hemma_hv_palette_phone || v.hemma_hv_palette) : v.hemma_hv_backdrop === "gradient" && !!v.hemma_hv_palette),
@@ -15357,7 +15357,8 @@ class HemmaPanel extends HTMLElement {
             setVar(f.key, v, f);
             this._syncPreview();
             this._setBackdrop();
-            if (f.reveals) syncWhen();
+            if (f.key === "__bg_psame") this._renderForm();
+            else if (f.reveals) syncWhen();
           }, f.label));
           addDrop(row, f);
           fs.appendChild(row);
