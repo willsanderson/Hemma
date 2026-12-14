@@ -7347,7 +7347,7 @@ class HemmaNativePanel extends HTMLElement {
         this._gbdClAsk = ck;
         window.hemmaCloudColors(src, cdark).then((cols) => { if (cols && this._gbdSrc === src) { this._gbdCl = { k: ck, cols }; this._gbSlow = true; if (this._gbArgs && this.isConnected) this._glassBg(...this._gbArgs); } }, () => {});
       }
-      const ccols = album && !!PL && V.hemma_hv_art === "blend" && this._gbdCl && window.hemmaCloudImage ? this._gbdCl.cols : null, clouds = ccols ? window.hemmaCloudImage() : "";
+      const cloudsOn = album && !!PL && V.hemma_hv_art === "blend" && !!window.hemmaCloudImage, ccols = !cloudsOn ? null : this._gbdSrc && this._gbdCl && this._gbdCl.k === ck ? this._gbdCl.cols : this._gbdSrc && this._gbdCl && this._gbdClAsk === ck ? this._gbdCl.cols : [PL.a, PL.d, PL.d, PL.c], clouds = ccols ? window.hemmaCloudImage() : "";
       if (blend) {
         const P = window._hemmaPal, T = this._gbdTri.map((c) => (pm === "wd" ? P.floor(c, P.wdFloor[1]) : c)), one = (c) => P.derive(c, pm);
         const A = one(T[0]), B = one(T[1]), C = one(T[2] || T[1]), M = one(T[0].map((x, i) => (x + T[1][i]) / 2));
