@@ -880,7 +880,8 @@ window.hemmaMenuGlass = {
   function topApply() {
     if (metaOver) return;
     var H = document.documentElement, ha = H.getAttribute('data-hemma-ha');
-    if (ha && !H.classList.contains('hemma-hv')) { primSet(ha === 'dark' ? 'rgb(0,0,0)' : 'rgb(242,242,247)'); return; }
+    if (ha && !H.classList.contains('hemma-hv')) { var bar = ha === 'dark' ? 'rgb(0,0,0)' : 'rgb(242,242,247)'; if (!haBar) { var mt = document.querySelector('meta[name="theme-color"]'); metaPrev = [metaC, mt ? mt.getAttribute('content') : '']; } haBar = true; primSet(bar); meta(bar); appTheme(bar); return; }
+    if (haBar) { haBar = false; var mt2 = document.querySelector('meta[name="theme-color"]'); metaC = metaPrev[0]; if (mt2 && metaPrev[1]) mt2.setAttribute('content', metaOver || metaPrev[0] || metaPrev[1]); appTheme(appMine); }
     primSet(topRgb());
   }
   window._hemmaThemePing = function (ms) { clearInterval(pingT); topApply(); ext(0); if (!ms) return; var end = Date.now() + ms; pingT = setInterval(function () { topApply(); ext(0); if (Date.now() > end) clearInterval(pingT); }, 1000); };
@@ -915,6 +916,7 @@ window.hemmaMenuGlass = {
   }
   // The HA app picks its status bar text from --app-theme-color; the theme's black means white text over a light page.
   var themeWas = null;
+  var haBar = false, appMine = '', metaPrev = ['', ''];
   function appTheme(c) {
     var st = document.documentElement.style;
     if (c) { if (themeWas === null) themeWas = st.getPropertyValue('--app-theme-color'); st.setProperty('--app-theme-color', c); }
@@ -985,8 +987,9 @@ window.hemmaMenuGlass = {
     if (P) { h.style.setProperty('--hp-a', P.a); h.style.setProperty('--hp-c', P.c); h.style.setProperty('--hp-d', P.d); }
     var top = P && window.matchMedia('(max-width: 767px)').matches ? P.top : h.classList.contains('hv-bd-gradient') && window.matchMedia('(max-width: 767px)').matches ? (dark ? okMix(rgb0, [255, 255, 255], 0.76) : white ? okMix(rgb0, [255, 255, 255], 0.6) : okMix(rgb0, [251, 249, 245], 0.42)) : null;
     metaBase = top ? 'rgb(' + top.join(',') + ')' : (light || c);
-    meta(metaOver || metaBase);
-    appTheme(light);
+    if (!haBar) meta(metaOver || metaBase);
+    appMine = light;
+    if (!haBar) appTheme(light);
     if (twFrom) tween(h, HV_KEYS, twFrom, 12000);
     else if (mode !== 'slow') { clearInterval(TW.t); TW.t = 0; }
     if (mode === 'slow') window._hemmaThemePing(13000); else { topApply(); ext(400); }
@@ -1148,13 +1151,14 @@ window.hemmaMenuGlass = {
     if (!name || (name !== 'dynamic' && !PAL[name])) return null;
     var cols = name === 'dynamic' ? palDynamic(when).cols : PAL[name].map(rgbHex), K = [12, 12, 16], cream = [251, 248, 243];
     var dk = name === 'dynamic' ? palGet.dyn : palGet.fix, w = mode === 'd' ? [[dk[0], K], [dk[1], K], [dk[2], K], [dk[3], [8, 8, 10]]] : mode === 'l' ? [[0.35, cream], [0.42, cream], [0.35, cream], [0.6, cream]] : null;
+    if (mode === 'd' && name === 'dynamic') cols = palInk(cols);
     if (w) cols = cols.map(function (c, j) { return okMix(c, w[j][1], w[j][0]); });
     if (mode === 'w') cols = palInk(cols);
     if (mode === 'wd') cols = wdLift(cols);
     var css = function (c) { return 'rgb(' + c.map(function (v) { return Math.round(Math.max(0, Math.min(255, v))); }).join(',') + ')'; };
     return { a: css(cols[0]), b: css(cols[1]), c: css(cols[2]), d: css(cols[3]), base: cols[1].map(Math.round), top: cols[0].map(Math.round) };
   }
-  palGet.dyn = [0.96, 0.88, 0.94, 0.68]; palGet.fix = [0.62, 0.48, 0.6, 0.34];
+  palGet.dyn = [0.8, 0.74, 0.78, 0.62]; palGet.fix = [0.62, 0.48, 0.6, 0.34];
   var WDF = [0.82, 0.74, 0.8, 0.66];
   function okFloor(c, minL) { var L = oklch(c)[0]; return L >= minL ? c : okMix(c, [255, 255, 255], (1 - minL) / (1 - L)); }
   function wdLift(cols) { var F = (window._hemmaPal && window._hemmaPal.wdFloor) || WDF; return cols.map(function (c, j) { return okFloor(c, F[j]); }); }
@@ -1168,7 +1172,7 @@ window.hemmaMenuGlass = {
     var css = function (c) { return 'rgb(' + c.map(function (v) { return Math.round(Math.max(0, Math.min(255, v))); }).join(',') + ')'; };
     return { a: css(cols[0]), b: css(cols[1]), c: css(cols[2]), d: css(cols[3]), base: cols[1].map(Math.round), top: cols[0].map(Math.round) };
   }
-  window._hemmaPal = { names: Object.keys(PAL), get: palGet, derive: palDerive, dynamic: palDynamic, colors: PAL, floor: okFloor, wdFloor: WDF };
+  window._hemmaPal = { names: Object.keys(PAL), get: palGet, derive: palDerive, dynamic: palDynamic, phases: DYN, colors: PAL, floor: okFloor, wdFloor: WDF };
   setInterval(function () { if (cfg && cfg.on && cfg.pal === 'dynamic') { try { paint(); } catch (e) {} } window.dispatchEvent(new Event('hemma-dyn-tick')); }, 60000);
   window._hemmaHV = {
     // Called from hemma_room on every render, so a Studio change or a day/night flip lands at once.
