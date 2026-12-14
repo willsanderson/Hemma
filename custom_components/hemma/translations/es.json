@@ -1,0 +1,46 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Hemma",
+        "description": "Añade Hemma a la barra lateral, donde configurarás tu panel de control."
+      }
+    },
+    "abort": {
+      "already_configured": "Hemma ya está configurado."
+    },
+    "create_entry": {
+      "default": "Hemma está listo. [Abre Hemma](/hemma-studio) para crear tu panel de control, o búscalo en la barra lateral cuando quieras."
+    }
+  },
+  "issues": {
+    "theme_not_loaded": {
+      "title": "El tema de Hemma no se está cargando",
+      "description": "Home Assistant carga los temas desde tu `configuration.yaml`. Añade estas líneas, o añade la línea `themes:` a la sección `frontend:` que ya tengas:\n\n```yaml\nfrontend:\n  themes: !include_dir_merge_named themes\n```\n\nDespués, reinicia Home Assistant. Hemma mantiene actualizado por ti su archivo de tema en `themes/hemma/`."
+    },
+    "theme_replaced": {
+      "title": "Se ha actualizado el tema de Hemma",
+      "description": "Ahora Hemma mantiene actualizado su tema por ti, así que ha sustituido la copia de `themes/hemma/`. Esa copia tenía cambios, así que se ha guardado en `{path}`.\n\nPara conservar tus propios cambios, copia el tema en un archivo nuevo y ponle un nombre nuevo."
+    },
+    "theme_duplicate": {
+      "title": "Hay una segunda copia del tema de Hemma",
+      "description": "Hemma guarda su tema en `themes/hemma/hemma.yaml` y lo actualiza por ti, pero este archivo también define un tema llamado Hemma: `{paths}`.\n\nElimina esa copia o cambia el nombre de su tema para que Hemma pueda mantener el tema actualizado."
+    },
+    "helpers_missing": {
+      "title": "No se han podido crear algunos ayudantes de Hemma",
+      "description": "Hemma crea por sí mismo sus ayudantes en Ajustes > Ayudantes, pero no se han podido añadir estos: {helpers}. Abre Hemma desde la barra lateral y pulsa Reparar, o elige Volver a ejecutar la configuración en el menú ⋯. Si ya existe una entidad con alguno de estos nombres y no es un ayudante, cámbiale el nombre o elimínala primero."
+    }
+  },
+  "services": {
+    "light_smart_toggle": {
+      "name": "Conmutación inteligente de luces",
+      "description": "Apaga una luz o un grupo de luces y recuerda qué luces estaban encendidas; después, vuelve a encender exactamente esas.",
+      "fields": {
+        "light_entity": {
+          "name": "Luz",
+          "description": "La luz o el grupo de luces."
+        }
+      }
+    }
+  }
+}

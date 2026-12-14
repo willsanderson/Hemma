@@ -1,0 +1,46 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Hemma",
+        "description": "Hemma alboko barrara gehitzen du; bertan konfiguratuko duzu zure aginte-panela."
+      }
+    },
+    "abort": {
+      "already_configured": "Hemma konfiguratuta dago jada."
+    },
+    "create_entry": {
+      "default": "Hemma prest dago. [Ireki Hemma](/hemma-studio) zure aginte-panela sortzeko, edo bilatu alboko barran nahi duzunean."
+    }
+  },
+  "issues": {
+    "theme_not_loaded": {
+      "title": "Hemmaren gaia ez da kargatzen ari",
+      "description": "Home Assistant-ek zure `configuration.yaml` fitxategitik kargatzen ditu gaiak. Gehitu lerro hauek, edo gehitu `themes:` lerroa lehendik duzun `frontend:` atalean:\n\n```yaml\nfrontend:\n  themes: !include_dir_merge_named themes\n```\n\nOndoren, berrabiarazi Home Assistant. Hemmak eguneratuta mantentzen du zuretzat bere gai-fitxategia `themes/hemma/` karpetan."
+    },
+    "theme_replaced": {
+      "title": "Hemmaren gaia eguneratu da",
+      "description": "Orain Hemmak bere gaia eguneratuta mantentzen du zuretzat; horregatik, `themes/hemma/` karpetako kopia ordeztu du. Kopia horrek aldaketak zituen; beraz, hemen gorde da: `{path}`.\n\nZure aldaketak gordetzeko, kopiatu gaia fitxategi berri batera eta eman izen berri bat gaiari."
+    },
+    "theme_duplicate": {
+      "title": "Hemmaren gaiaren bigarren kopia bat dago",
+      "description": "Hemmak `themes/hemma/hemma.yaml` fitxategian gordetzen du bere gaia eta zuretzat eguneratzen du, baina fitxategi honek ere Hemma izeneko gai bat definitzen du: `{paths}`.\n\nEzabatu kopia hori edo aldatu haren gaiaren izena, Hemmak gaia eguneratuta mantendu ahal izan dezan."
+    },
+    "helpers_missing": {
+      "title": "Ezin izan dira Hemmaren laguntzaile batzuk sortu",
+      "description": "Hemmak bere kabuz sortzen ditu bere laguntzaileak Ezarpenak > Laguntzaileak atalean, baina hauek ezin izan dira gehitu: {helpers}. Ireki Hemma alboko barratik eta sakatu Konpondu, edo aukeratu Exekutatu berriro konfigurazioa ⋯ menuan. Izen horietako bat duen entitate bat badago jada eta laguntzailea ez bada, aldatu haren izena edo kendu lehenik."
+    }
+  },
+  "services": {
+    "light_smart_toggle": {
+      "name": "Argien txandakatze adimenduna",
+      "description": "Argi bat edo argi-talde bat itzaltzen du eta piztuta zeuden argiak gogoratzen ditu; ondoren, horiexek pizten ditu berriro.",
+      "fields": {
+        "light_entity": {
+          "name": "Argia",
+          "description": "Argia edo argi-taldea."
+        }
+      }
+    }
+  }
+}
