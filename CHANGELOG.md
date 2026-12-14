@@ -6,6 +6,8 @@
 
 - **A calmer Dynamic gradient that follows the sun:** Dynamic now runs from cold blues in the dark, warming through the morning to soft sand at midday and early afternoon, then cooling through golden hour and sunset back to blue by night. Its colors sit at the same gentle level as the other gradient themes, and light and dark mode show the same colors, since Dynamic already darkens itself at night.
 
+- **Blended matches the screensaver:** the dashboard's Blended background now uses the same colors and soft cloud layout as the screensaver's Blended background, so starting the screensaver looks seamless. The dashboard stays still; only the screensaver drifts.
+
 ### Fixes
 
 - **Home Assistant's own pages match Hemma**: with the Hemma theme, HA's settings and tools pages were gray on gray with white text. They now use Apple's standard settings colors, like Apple Home's settings: white cards and black text on a light gray page, or dark cards on black in dark mode, with an orange accent and Apple's green toggles, including the sidebar and the iPhone status bar. HA's own controls keep HA's normal colors there, so buttons, icons and sliders stay readable. Cards lose their outlines and get larger rounded corners, search and text fields become filled rounded fields, and the pages use Apple's system font (SF Pro). Pressed cards stay solid instead of turning see-through.

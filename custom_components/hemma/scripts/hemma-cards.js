@@ -6450,6 +6450,41 @@ const saverXfade = (el, bg) => {
     el.classList.toggle('gd', on);
   };
   // Color Clouds: the cover's busiest hues as soft clouds drifting over the background, crossfading over 9 seconds when the music changes.
+  // The screensaver's Blended clouds and the dashboard's Blended background read one picker, so the dashboard shows the saver's opening frame exactly.
+  const cloudCols = (art, dark) => new Promise((ok) => {
+    if (!art) { ok(null); return; }
+    const key = 'cl|' + art + '|' + (dark ? 1 : 0);
+    if (SAVER_GLOWS.has(key)) { ok(SAVER_GLOWS.get(key)); return; }
+    const im = new Image();
+    if (!(String(art).startsWith('/') || String(art).startsWith(location.origin))) im.crossOrigin = 'anonymous';
+    im.onload = () => {
+      try {
+        const c = document.createElement('canvas'); c.width = c.height = 40;
+        const x = c.getContext('2d'); x.drawImage(window.hemmaShrink(im, 40, 40), 0, 0, 40, 40);
+        const d = x.getImageData(0, 0, 40, 40).data, bins = new Map();
+        for (let i = 0; i < d.length; i += 4) {
+          const q = hslOf(d[i], d[i + 1], d[i + 2]);
+          if (q[2] <= 0.1 || q[2] >= 0.92) continue;
+          const k = q[1] < 0.12 ? 'n' : String(Math.round(q[0] * 12) % 12), b = bins.get(k) || { n: 0, x: 0, y: 0, s: 0 };
+          b.n++; b.x += Math.cos(q[0] * 2 * Math.PI); b.y += Math.sin(q[0] * 2 * Math.PI); b.s += k === 'n' ? 0 : q[1]; bins.set(k, b);
+        }
+        if (!bins.size) { ok(null); return; }
+        const top = [...bins.values()].sort((a, b) => b.n - a.n).slice(0, 4).map((b) => [((Math.atan2(b.y, b.x) / (2 * Math.PI)) + 1) % 1, b.s / b.n]);
+        while (top.length < 4) top.push(top[top.length % Math.max(1, top.length)]);
+        const cols = top.map(([hh, ss]) => `hsl(${Math.round(hh * 360)} ${Math.round(Math.min(0.6, ss * 1.2) * 100)}% ${dark ? 34 : 66}%)`);
+        SAVER_GLOWS.set(key, cols);
+        ok(cols);
+      } catch (_) { ok(null); }
+    };
+    im.onerror = () => ok(null);
+    im.src = art;
+  });
+  window.hemmaCloudColors = cloudCols;
+  // The clouds' opening positions and sizes, as the saver's hg1-hg4 keyframes start them; first is drawn on top.
+  window.hemmaCloudImage = (cols) => cols && cols.length ? [[3, 35, -35, 1], [2, -25, 35, 0.9], [1, 35, 30, 1.1], [0, -40, -35, 1]].map(([i, x, y, k]) => {
+    const c = cols[i] || cols[0], r = (84.85 * k).toFixed(2) + 'vmax', a = (al) => c.replace('hsl(', 'hsla(').replace(')', ' / ' + al + ')');
+    return `radial-gradient(circle ${r} at calc(50vw + ${x}vw) calc(50vh + ${y}vh), ${c} 0%, ${a(0.55)} 38%, ${a(0)} 72%)`;
+  }).join(', ') : '';
   const saverClouds = (host, dark) => {
     let cur = null;
     const born = performance.now();
@@ -6468,30 +6503,7 @@ const saverXfade = (el, bg) => {
       const first = cur === null || (!cur && performance.now() - born < 2500), key = 'cl|' + art + '|' + (dark ? 1 : 0);
       cur = art;
       if (!art) { swap(art, null, first); return; }
-      if (SAVER_GLOWS.has(key)) { swap(art, SAVER_GLOWS.get(key), first); return; }
-      const im = new Image();
-      if (!(String(art).startsWith('/') || String(art).startsWith(location.origin))) im.crossOrigin = 'anonymous';
-      im.onload = () => {
-        try {
-          const c = document.createElement('canvas'); c.width = c.height = 40;
-          const x = c.getContext('2d'); x.drawImage(window.hemmaShrink(im, 40, 40), 0, 0, 40, 40);
-          const d = x.getImageData(0, 0, 40, 40).data, bins = new Map();
-          for (let i = 0; i < d.length; i += 4) {
-            const q = hslOf(d[i], d[i + 1], d[i + 2]);
-            if (q[2] <= 0.1 || q[2] >= 0.92) continue;
-            const k = q[1] < 0.12 ? 'n' : String(Math.round(q[0] * 12) % 12), b = bins.get(k) || { n: 0, x: 0, y: 0, s: 0 };
-            b.n++; b.x += Math.cos(q[0] * 2 * Math.PI); b.y += Math.sin(q[0] * 2 * Math.PI); b.s += k === 'n' ? 0 : q[1]; bins.set(k, b);
-          }
-          if (!bins.size) { swap(art, null, first); return; }
-          const top = [...bins.values()].sort((a, b) => b.n - a.n).slice(0, 4).map((b) => [((Math.atan2(b.y, b.x) / (2 * Math.PI)) + 1) % 1, b.s / b.n]);
-          while (top.length < 4) top.push(top[top.length % Math.max(1, top.length)]);
-          const cols = top.map(([hh, ss]) => `hsl(${Math.round(hh * 360)} ${Math.round(Math.min(0.6, ss * 1.2) * 100)}% ${dark ? 34 : 66}%)`);
-          SAVER_GLOWS.set(key, cols);
-          swap(art, cols, first);
-        } catch (_) { swap(art, null, first); }
-      };
-      im.onerror = () => swap(art, null, first);
-      im.src = art;
+      cloudCols(art, dark).then((cols) => swap(art, cols, first));
     };
   };
   const CLOCK_CSS = `
