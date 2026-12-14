@@ -8,7 +8,7 @@
 
 - **Blended uses the screensaver's colors:** the dashboard's Blended background now takes its colors from the same picker as the screensaver's Blended background, in the same gradient layout as every other mode. Starting music, changing tracks and stopping all fade smoothly, like Tinted. Its colors are kept as gentle as the other theme colors, so a bright cover tints the dashboard instead of flooding it.
 
-- **Minimal tiles stand out on gradients:** over Gradient and Color backgrounds, Minimal's off tiles are now clearer frosted panels with white text, and with dark text they become translucent dark tiles like Apple Home, so off and on tiles are never confused.
+- **Minimal tiles stand out on gradients:** over Gradient and Color backgrounds, Minimal's off tiles are now clearer frosted panels with white text, and with dark text they become translucent dark tiles like Apple Home, so off and on tiles are never confused. On the phone, the tab bar becomes dark frosted glass with a soft shadow, so it stays distinct over both light and dark tiles.
 
 - **Match Artwork works with every background:** the setting is now available with Photo and Color backgrounds too, in both styles, so the accent, sidebar and tile tints follow the artwork whatever the background.
 
