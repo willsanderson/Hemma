@@ -1589,6 +1589,16 @@ const CSS = `
   :host(.glass.gd) .ed, :host(.glass.gd) .er1 button, :host(.glass.gd) .eur button { color: #000; }
   :host .ed.ed { --edp: color-mix(in oklab, var(--hvbg) 45%, rgb(28 29 30)); --edc: color-mix(in oklab, var(--hvbg) 45%, rgb(60 61 62)); background: var(--edp); color: #fff; }
   :host(.glass) .ed.ed { --edp: #262628; --edc: #38383b; }
+  :host(.lt) .ed.ed { --edp: color-mix(in oklab, var(--hvbg) 16%, rgb(28 29 30)); --edc: color-mix(in oklab, var(--hvbg) 16%, rgb(58 59 60)); }
+  :host(.lt:not(.edl)) .ed .edsr { background: rgba(0,0,0,.18); color: rgba(255,255,255,.55); }
+  :host(.lt:not(.edl)) .ed .edsr input { color: #fff; }
+  :host(.lt:not(.edl)) .ed .edsr input::placeholder { color: rgba(255,255,255,.55); }
+  :host(.lt:not(.edl)) .ed .edsr kbd { background: rgba(255,255,255,.12); color: rgba(255,255,255,.7); }
+  :host(.lt:not(.edl)) .ed .er1 .edx, :host(.lt:not(.edl)) .ed .eur, :host(.lt:not(.edl)) .ed .adb { background: rgba(255,255,255,.1); }
+  :host(.lt:not(.edl)) .ed .edadd, :host(.lt:not(.edl)) .ed .edres { color: #fff; }
+  :host(.lt:not(.edl)) .ed .edadd .gt, :host(.lt:not(.edl)) .ed .ent .tx span, :host(.lt:not(.edl)) .ed .rr .tx small, :host(.lt:not(.edl)) .ed .ad-n, :host(.lt:not(.edl)) .ed .edadd .none, :host(.lt:not(.edl)) .ed .edres .none { color: rgba(235,235,245,.6); }
+  :host(.lt:not(.edl)) .ed .edadd .g, :host(.lt:not(.edl)) .ed .edres .g, :host(.lt:not(.edl)) .ed .ad-t { background: var(--edc); }
+  :host(.lt:not(.edl)) .ed .ad-t:hover, :host(.lt:not(.edl)) .ed .ad-t:focus-visible { background: color-mix(in oklab, var(--edc), #fff 8%); }
   :host(.glass) .ed.ed::before { display: none; }
   :host(.lt) .ed.ed, :host(.glass.gd) .ed.ed, :host(.lt) .ed .er1 button, :host(.lt) .ed .eur button, :host(.glass.gd) .ed .er1 button, :host(.glass.gd) .ed .eur button { color: #fff; }
   :host(.edl) .ed.ed.ed { --edp: #f2f2f7; --edc: #fff; background: var(--edp); color: #000; box-shadow: 0 -10px 40px rgba(0,0,0,.16); }

@@ -10,8 +10,12 @@
 
 - **Minimal tiles stand out on gradients:** over Gradient and Color backgrounds, Minimal's off tiles are now clearer frosted panels with white text, and with dark text they become translucent dark tiles like Apple Home, so off and on tiles are never confused.
 
+- **Match Artwork works with every background:** the setting is now available with Photo and Color backgrounds too, in both styles, so the accent, sidebar and tile tints follow the artwork whatever the background.
+
 ### Fixes
 
+- **Dashboard Settings readable with dark text:** with dark text in light mode, the settings panel, its search field and the Add Room link now keep their dark, readable look instead of turning mid-gray over the light page.
+- **Sky removed from the background colors:** it was a test color. Dashboards already using it keep working.
 - **Plant popup is readable in Minimal:** the sensor list, the watered pill and their icons sit on a darker panel, the Act now row and advice panel match it, readings that need attention use a lighter orange, and Check Again is a compact, readable button, so nothing washes out on Minimal's light popup.
 - **Home Assistant's own pages match Hemma**: with the Hemma theme, HA's settings and tools pages were gray on gray with white text. They now use Apple's standard settings colors, like Apple Home's settings: white cards and black text on a light gray page, or dark cards on black in dark mode, with an orange accent and Apple's green toggles, including the sidebar and the iPhone status bar. HA's own controls keep HA's normal colors there, so buttons, icons and sliders stay readable. Cards lose their outlines and get larger rounded corners, search and text fields become filled rounded fields, and the pages use Apple's system font (SF Pro). Pressed cards stay solid instead of turning see-through.
 - **All cameras show on the desktop dashboard's Home** ([#119](https://github.com/willsanderson/Hemma/issues/119)): with the HomeView style, Cameras was held to one narrow column beside Now Playing, so only the first camera fit. It now uses the rest of the row, and the full width when nothing is playing.
