@@ -19,6 +19,7 @@
 ### Fixes
 
 - **Phone text setting works:** the phone's own light mode text was only shown in Studio's preview; the dashboard now uses it, in both Minimal and Glass.
+- **Category pages keep your photo in Minimal:** with a Photo background, category pages on desktop and iPad showed a flat color instead of the photo. They now sit on the photo like room pages, and tiles keep their blur while the page animates in.
 - **Match Artwork no longer recolors the dashboard when nothing plays:** a phone using a different background from the desktop could fall back to an old, hidden color, and a stale album color could linger on a device. Both are fixed.
 - **Focus title stays centered after picking a room chip:** choosing a room on a category page (such as Lights › Bedroom) no longer jumps the title to the top on iPad, and Climate's sub-badges line up with the badges above on iPad.
 - **Dashboard Settings readable with dark text:** with dark text in light mode, the settings panel, its search field and the Add Room link now keep their dark, readable look instead of turning mid-gray over the light page.

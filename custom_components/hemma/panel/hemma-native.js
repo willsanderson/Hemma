@@ -868,7 +868,7 @@ const CSS = `
   :host(.ph) .pop { place-items: stretch; } :host(.ph) .pop .card { width: 100%; height: 100%; border-radius: 0; --hemma-panel-h: 100svh; --popup-min-width: 100vw; --popup-max-width: 100vw; }
   .empty { opacity: .6; margin-top: 40px; }
   .page.catp { background: var(--hvbg); }
-  :host(.glass) .page.catp, :host(.ph) .page.catp { background: transparent; }
+  :host(.glass) .page.catp, :host(.ph) .page.catp, :host(.mph) .page.catp { background: transparent; }
   :host(.glass.tab) .bdl.bdl::before { clip-path: none; filter: blur(5px); transform: scale(1.04); background-image: var(--gph, none); }
   :host(.glass.tab:not(.gd)) .bdl.bdl::before { filter: saturate(1.02) brightness(.985); transform: scale(1.08); background-size: cover; background-position: 50% 50%; background-repeat: no-repeat; background-image: radial-gradient(70% 55% at 0% 58%, rgba(30,30,32,.42) 0%, rgba(30,30,32,.18) 50%, rgba(30,30,32,0) 80%), linear-gradient(rgba(30,30,32,.22) 0%, rgba(30,30,32,0) 15%), radial-gradient(70% 60% at 88% 6%, rgba(255,252,246,.2) 0%, rgba(255,252,246,0) 65%), linear-gradient(to top, rgba(250,247,242,.3) 0%, rgba(250,247,242,.14) 22%, rgba(250,247,242,0) 45%), var(--gpg, none); }
   :host(.glass.tab.night:not(.gd)) .bdl.bdl::before { background-image: radial-gradient(70% 55% at 0% 58%, rgba(20,19,18,.5) 0%, rgba(20,19,18,.22) 50%, rgba(20,19,18,0) 80%), linear-gradient(rgba(20,19,18,.28) 0%, rgba(20,19,18,0) 15%), radial-gradient(70% 60% at 88% 6%, rgba(255,236,214,.12) 0%, rgba(255,236,214,0) 65%), linear-gradient(to top, rgba(255,236,214,.18) 0%, rgba(255,236,214,.08) 22%, rgba(255,236,214,0) 45%), linear-gradient(rgba(20,19,18,.08), rgba(20,19,18,.08)), linear-gradient(rgba(255,255,255,.06), rgba(255,255,255,.06)), var(--gpg, none); }
@@ -3218,7 +3218,11 @@ class HemmaNativePanel extends HTMLElement {
     } else if (how === "fade") {
       prev.style.opacity = "0";
       next.style.transformOrigin = "50% 30%";
-      A(next, [{ transform: "translateY(20px) scale(0.93)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 560, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
+      // Safari cuts the blur off for everything inside a fading element, so the page only moves and each glass piece fades itself.
+      A(next, [{ transform: "translateY(20px) scale(0.93)" }, { transform: "none" }], { duration: 560, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
+      const glassy = (el) => { const cs = getComputedStyle(el); return cs.backdropFilter !== "none" || cs.webkitBackdropFilter !== "none" && !!cs.webkitBackdropFilter; };
+      const fadeIn = (el) => { if (glassy(el) || !el.children.length || ![...el.querySelectorAll("*")].some(glassy)) { A(el, [{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }); return; } [...el.children].forEach(fadeIn); };
+      [...next.children].forEach(fadeIn);
       end(600, () => { next.style.transformOrigin = ""; });
     } else if (how === "sheetIn") {
       next.style.zIndex = "2";
