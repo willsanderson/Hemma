@@ -1,5 +1,46 @@
 # Changelog
 
+## 2.6.6
+
+### New
+
+- **Media library in the player** ([#113](https://github.com/willsanderson/Hemma/issues/113)): speakers that Home Assistant can browse (Sonos, Spotify, Plex, Music Assistant, SpotifyPlus and others) get a Library button in their popup and full-screen player, and a Library pill on the phone. It opens inside the popup: your sources, then their sections, then covers to tap. Everything plays on that speaker, a filter field narrows long lists as you type, and a view button switches between Auto, Grid and List like Home Assistant's browser (remembered on each device). A spinner shows while a page loads, and the page appears whole, covers included. Swipe from the left edge or tap back to go up a level.
+- **Playlist, album and artist pages like Apple Music:** the artwork fills the top and fades into its own color, with a large title, a Play button, Shuffle, and Play Next or Add to Queue on players that can queue. Albums list numbered tracks, artists show their albums, and a compact title bar fades in as you scroll. Lists fade and blur softly under the header as they scroll.
+- **Smoke or Leak badges** ([#114](https://github.com/willsanderson/Hemma/issues/114)): the Security badge offers a Smoke or Leak type for smoke, carbon monoxide, gas, leak, heat and safety sensors. It shows the sensor's state and turns into an alert when it goes off.
+- **Spanish and Basque** ([#115](https://github.com/willsanderson/Hemma/pull/115), [#116](https://github.com/willsanderson/Hemma/pull/116)): the dashboard, Studio and the integration's setup are now available in Spanish and Basque. Thanks @jokinzengotita.
+- **Home Assistant in the ••• menu on phones:** the phone's ••• menu opens Home Assistant's sidebar, in the Home Assistant app and in Safari or other browsers. The sidebar slides in from the left and back out without leaving an empty strip behind.
+- **PlayStation, Xbox and Nintendo consoles:** consoles are recognized by their integration or their name. Tiles, energy devices and the player use new PlayStation, Xbox and Nintendo symbols (the colored PS5 logo is gone), and when a console is off or has no game picture, the player shows its symbol in place of the music note. Games with a picture already fill the player, as music does.
+
+### Fixes
+
+- **Album backgrounds at night show the cover's color:** the night background takes far more of the artwork's hue instead of a near-gray wash.
+- **Light mode with dark text stays light:** gradient and album-art backgrounds no longer turn dark toward the bottom, so dark text stays readable over them.
+- **Menus with dark text:** the phone's ••• and Rooms menus in Minimal keep white text on their dark fill.
+- **The Glass navbar with dark text** dims bright tiles behind it like the white-text navbar, so its labels stay readable.
+- **The Media badge with dark text** shows its icon when nothing is playing.
+- **Edge swipes in the iPhone app go back:** on room and category pages, in popups and in the media library, a swipe from the left edge goes back instead of opening Home Assistant's sidebar. On Home it still opens the sidebar.
+- **Popup pages use one panel:** the Network Speeds and System Settings pages and the Proxmox Storage page no longer show a rounded list inside the rounded panel.
+- **Edge swipes in every popup page go back:** pages opened inside the Batteries and Vacuum popups now swipe back to the popup's first page instead of closing it, and a popup swiped away no longer leaves its page on screen. Swiping back is silent; only tapping the back button plays a haptic.
+- **The Now Playing heading fades** with the rest of Home when switching to another category.
+- **The light popup's light list:** a swipe from the left edge drags back to the main light controls instead of closing the popup.
+- **Opening a player from an icon tile:** the cover grows out of the tile's icon, and the icon fades where it is instead of swelling to full size.
+- **The full-screen player's lower blur** no longer comes out empty for some covers in Safari (game art from Now Playing showed a gray box under the cover).
+- **Media tiles show their artwork** in the icon circle while playing, and it grows into the player's cover when the tile opens. On a phone, a playing media tile opens the same full-screen player as Now Playing, with its color reaching the top and bottom of the screen.
+- **Choosing a tile's icon** shows only that kind's icons (fan icons for a fan), with the current one selected. Fans, humidifiers, vacuums and media players can now change their icon too. Fans add desk, floor and ceiling fan icons (only the standard fan icon spins). Lights get eleven new SF Symbols (ceiling, table, floor and desk lamps, chandelier, recessed, panel, strip and ribbon lights) in place of the old lamp and pendant icons, which now show their new versions.
+- **TV tiles grow into the power button** when they open, and shrink back into the tile on close, as in Apple Home.
+- **Media artwork morphs smoothly** between the tile's circle and the player's rounded cover, in both directions.
+- **Now Playing holds still between Home and Media:** like the badge row, it stays put while the rest of the page slides, and the "+1" pill no longer glows during the change.
+- **Light tiles keep their own icon,** including single lights from a group (such as one light on a room's Lights page).
+- **Framed covers match everywhere:** covers served from another site (such as PlayStation game art) now get the same frame trim in the player and on tiles as on the Now Playing card, so the cover no longer changes as it flies between them.
+- **The Speakers icon** no longer clips on its right edge.
+- **Full-screen artwork:** a copy of the artwork from the opening animation can no longer stay on screen after the player opens.
+- **Camera view and TV remote buttons** use the same glass as the other popup buttons.
+- **The Dashboard Settings X** is dark on the light settings sheet in Glass with dark text.
+- **Timers from automations stay quiet:** only timers placed on the dashboard play the chime, close the screensaver and show "Timer done".
+- **Repairs in the Updates popup** use the integration's own title, and are capitalized when it has none ("Restart required", not "restart required").
+- **Discord artwork** shows on the phone for games that only send Discord's small image.
+- **Clearer settings:** the weather's unit toggle reads "Unit after temperature", and "Light mode text" offers Light and Dark.
+
 ## 2.6.5
 
 ### New
