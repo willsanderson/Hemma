@@ -15409,7 +15409,7 @@ class HemmaPanel extends HTMLElement {
         if (f.type === "select") {
           const fv = room.variables || {};
           const c = this._combo(String(cur), typeof f.options === "function" ? f.options(fv) : f.options, "",
-            (v) => { const go = () => { setVar(f.key, v, f); if (f.key === "hemma_style" && v === "homeview" && !(room.variables || {}).sidebar_icon_color) setVar("sidebar_icon_color", ACC_BG, { ...f, key: "sidebar_icon_color" }); this._syncPreview(); }; if (/^(hemma_hv_text|hemma_hv_text_phone|hemma_glass_text|hemma_hv_backdrop|hemma_hv_backdrop_phone|__hv_bg|__hv_match|__bg_tint|__bg_grad|__bg_color|__bg_pgrad|__bg_pcolor)$/.test(f.key)) this._fadePreview(go); else go(); if (f.reveals) syncWhen(); this._setBackdrop(); if (/^(hemma_screensaver_bg|hemma_screensaver_face|__sv_bg|__sv_np)$/.test(f.key)) { const h = fs.querySelector(".svh"); if (h && h._paint) h._paint(); } },
+            (v) => { const go = () => { setVar(f.key, v, f); if (f.key === "hemma_style" && v === "homeview" && !(room.variables || {}).sidebar_icon_color) setVar("sidebar_icon_color", ACC_BG, { ...f, key: "sidebar_icon_color" }); this._syncPreview(); }; if (/^(hemma_hv_text|hemma_hv_text_phone|hemma_glass_text|hemma_hv_backdrop|hemma_hv_backdrop_phone|__hv_bg|__hv_match|__bg_tint|__bg_grad|__bg_color|__bg_pgrad|__bg_pcolor)$/.test(f.key)) this._fadePreview(go); else go(); if (f.reveals) syncWhen(f.key === "__bg_dev"); this._setBackdrop(); if (/^(hemma_screensaver_bg|hemma_screensaver_face|__sv_bg|__sv_np)$/.test(f.key)) { const h = fs.querySelector(".svh"); if (h && h._paint) h._paint(); } },
             { fixed: true, labels: { "": _sx("Default"), ...((typeof f.optionLabels === "function" ? f.optionLabels(fv) : f.optionLabels) || {}) }, swatches: (typeof f.swatches === "function" ? f.swatches(fv) : f.swatches) || null, darkSwatch: (typeof f.darkSwatch === "function" ? f.darkSwatch(fv) : f.darkSwatch) || null });
           row.appendChild(c.wrap);
           addDrop(row, f);
@@ -15483,8 +15483,34 @@ class HemmaPanel extends HTMLElement {
         whenRows.push({ f, row });
         if (!f.when(room.variables || {})) { row.style.display = "none"; (row._extra || []).forEach((e) => { e.style.display = "none"; }); }
       };
-      const syncWhen = () => {
+      const syncWhen = (swap) => {
         const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        // Switching device trades one whole set of rows for another: the card glides to its new height while the rows cross-fade, rather than stacking both sets first.
+        if (swap && !still) {
+          const boxes = new Map(), entering = [];
+          whenRows.forEach(({ f, row }) => {
+            const want = f.when(room.variables || {});
+            [row, ...(row._extra || [])].forEach((el) => {
+              const box = el.parentElement;
+              if (box && !boxes.has(box)) boxes.set(box, box.getBoundingClientRect().height);
+              el.getAnimations().forEach((x) => x.cancel());
+              el._leaving = false;
+              el.style.overflow = ""; el.style.boxSizing = "";
+              const shown = el.style.display !== "none";
+              if (want && !shown) entering.push(el);
+              el.style.display = want ? "" : "none";
+            });
+          });
+          boxes.forEach((h0, box) => {
+            const h1 = box.getBoundingClientRect().height;
+            if (Math.abs(h1 - h0) < 1) return;
+            box.getAnimations().forEach((x) => x.cancel());
+            box.style.overflow = "hidden";
+            box.animate([{ height: h0 + "px" }, { height: h1 + "px" }], { duration: 320, easing: EASE }).finished.then(() => { box.style.overflow = ""; }, () => {});
+          });
+          entering.forEach((el) => el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, delay: 60, easing: "ease-out", fill: "backwards" }));
+          return;
+        }
         const slide = (el, want) => {
           const shown = el.style.display !== "none" && !el._leaving;
           if (want === shown) return;
