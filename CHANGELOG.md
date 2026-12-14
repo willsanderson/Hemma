@@ -4,7 +4,7 @@
 
 ### Fixes
 
-- **Home Assistant's own pages match Hemma**: with the Hemma theme, HA's settings and tools pages were gray on gray with white text. They now use the dashboard's gradient as their background, with cards and text that follow Hemma's text color and dark mode, so they read as part of the dashboard.
+- **Home Assistant's own pages match Hemma**: with the Hemma theme, HA's settings and tools pages were gray on gray with white text. They now take the dashboard's own color as a solid background, with cards and text that follow Hemma's text color and dark mode, and pressed cards stay solid instead of turning see-through.
 - **All cameras show on the desktop dashboard's Home** ([#119](https://github.com/willsanderson/Hemma/issues/119)): with the HomeView style, Cameras was held to one narrow column beside Now Playing, so only the first camera fit. It now uses the rest of the row, and the full width when nothing is playing.
 - **Phone-only Favorites can be edited and removed** ([#121](https://github.com/willsanderson/Hemma/issues/121)): a tile that sits only in the phone layout's Favorites showed on the Hemma app view's Home but couldn't be edited or removed ("Couldn't remove…"). Every layout now shares one tile list: a tile found only on the phone layout joins its room on the desktop/tablet layout too (saved with your next Studio change), so it can be edited and removed like any other tile.
 - **Home badge settings work in the Hemma app view** ([#120](https://github.com/willsanderson/Hemma/issues/120)): turning a Home badge off, reordering the badges and adding Status badges now shows on the Hemma app view's Home, not only on the dashboard and in Studio. Status badges sit where Status is in the badge order.
