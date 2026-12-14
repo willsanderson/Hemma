@@ -12,8 +12,14 @@
 
 - **Match Artwork works with every background:** the setting is now available with Photo and Color backgrounds too, in both styles, so the accent, sidebar and tile tints follow the artwork whatever the background.
 
+- **Simpler Background settings, one device at a time:** Background now has a Desktop & Tablet / Phone switch. Each device picks one background (Photo, Gradient or Color) and only that type's options show. The phone follows Desktop & Tablet unless you turn off Same as Desktop & Tablet, and its gradient and color are stored separately, so changing one device never brings back a hidden color on the other. The accent's artwork toggle is now called Accent Follows Artwork.
+- **Dynamic as a solid color:** the Color background has a Dynamic option that changes through the day exactly like the Dynamic gradient, as one flat color.
+- **Tighter spacing between Focus sections:** the gap between sections in the Focus tile row is now 18px, closer to Apple Home.
+
 ### Fixes
 
+- **Match Artwork no longer recolors the dashboard when nothing plays:** a phone using a different background from the desktop could fall back to an old, hidden color, and a stale album color could linger on a device. Both are fixed.
+- **Focus title stays centered after picking a room chip:** choosing a room on a category page (such as Lights › Bedroom) no longer jumps the title to the top on iPad, and Climate's sub-badges line up with the badges above on iPad.
 - **Dashboard Settings readable with dark text:** with dark text in light mode, the settings panel, its search field and the Add Room link now keep their dark, readable look instead of turning mid-gray over the light page.
 - **Sky removed from the background colors:** it was a test color. Dashboards already using it keep working.
 - **Plant popup is readable in Minimal:** the sensor list, the watered pill and their icons sit on a darker panel, the Act now row and advice panel match it, readings that need attention use a lighter orange, and Check Again is a compact, readable button, so nothing washes out on Minimal's light popup.
