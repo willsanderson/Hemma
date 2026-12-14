@@ -72,7 +72,7 @@
   window.addEventListener('hass-notification', function () { toastInk(); requestAnimationFrame(toastInk); }, true);
   [0, 1000, 4000, 10000].forEach(function (ms) { setTimeout(toastInk, ms); });
   var LOOK = 'hemma_ha_look', looked = '', settle = 0, keptAt = 0, keepT = 0;
-  var sheets = function () { return [].slice.call(document.querySelectorAll('style[id^="hemma-"], link[rel="stylesheet"][href*="/hemma_assets/"]')).filter(function (s) { return s !== el; }); };
+  var sheets = function () { return [].slice.call(document.querySelectorAll('style[id^="hemma-"], link[rel="stylesheet"][href*="/hemma_assets/"]')).filter(function (s) { return s !== el && s.id !== 'hemma-ha-page'; }); };
   var still = function () {
     var H = document.documentElement, was = H.style.transition, off = document.createElement('style');
     off.textContent = '*,*::before,*::after{transition:none!important;animation-duration:0s!important}';
@@ -126,6 +126,16 @@
       if (real) c.remove();
     });
   };
+  // The Hemma theme is drawn for Hemma's photo backdrop; HA's own pages have none, so they read as gray on gray. There they get Apple's grouped colors.
+  var haEl = null;
+  var haPage = function (mode) {
+    var H = document.documentElement;
+    if (!mode) { if (H.hasAttribute('data-hemma-ha')) { H.removeAttribute('data-hemma-ha'); if (window._hemmaThemePing) window._hemmaThemePing(0); } return; }
+    if (!haEl || !haEl.isConnected) { haEl = document.getElementById('hemma-ha-page') || document.createElement('style'); haEl.id = 'hemma-ha-page'; haEl.textContent = 'html[data-hemma-ha]:not(.hemma-hv){--nx-tint:var(--gbc, #5d6a6e);--nx-page:var(--gbc, #f2f2f7);--nx-card:color-mix(in oklab, var(--nx-tint) 42%, rgb(24,24,27));--nx-bar:var(--gpa, var(--nx-page));--nx-side:color-mix(in oklab, var(--nx-tint) 70%, rgb(24,24,27));--nx-ink:#fff;--nx-sub:rgba(255,255,255,.62);--nx-line:rgba(255,255,255,.1);--nx-acc:#64d2ff}html[data-hemma-ha].hg-ink-d:not(.hemma-hv){--nx-card:color-mix(in oklab, var(--nx-tint) 6%, #fff);--nx-side:color-mix(in oklab, var(--nx-tint) 14%, #f8f6f2);--nx-ink:#1c1c1e;--nx-sub:rgba(60,60,67,.62);--nx-line:rgba(60,60,67,.12);--nx-acc:#007aff}html[data-hemma-ha][data-hemma-cold]:not(.hemma-hv){--nx-page:#f2f2f7;--nx-card:#fff;--nx-bar:#f2f2f7;--nx-side:#f7f7fa;--nx-ink:#1c1c1e;--nx-sub:rgba(60,60,67,.6);--nx-line:rgba(60,60,67,.12);--nx-acc:#007aff;--hemma-gbi:none}html[data-hemma-ha=dark][data-hemma-cold]:not(.hemma-hv){--nx-page:#000;--nx-card:#1c1c1e;--nx-bar:#000;--nx-side:#121214;--nx-ink:#f5f5f7;--nx-sub:rgba(235,235,245,.6);--nx-line:rgba(255,255,255,.1);--nx-acc:#0a84ff}html[data-hemma-ha]:not(.hemma-hv){--primary-background-color:var(--nx-page)!important;--secondary-background-color:var(--nx-page)!important;--lovelace-background:var(--nx-page)!important;--card-background-color:var(--nx-card)!important;--ha-card-background:var(--nx-card)!important;--wa-color-surface-default:var(--nx-card)!important;--mdc-theme-surface:var(--nx-card)!important;--ha-card-backdrop-filter:none!important;--ha-card-border-color:var(--nx-line)!important;--divider-color:var(--nx-line)!important;--app-header-background-color:var(--nx-bar)!important;--app-header-text-color:var(--nx-ink)!important;--sidebar-background-color:var(--nx-side)!important;--primary-text-color:var(--nx-ink)!important;--secondary-text-color:var(--nx-sub)!important;--sidebar-text-color:var(--nx-ink)!important;--sidebar-icon-color:var(--nx-sub)!important;--sidebar-selected-text-color:var(--nx-acc)!important;--sidebar-selected-icon-color:var(--nx-acc)!important;--input-fill-color:var(--nx-card)!important;--primary-color:var(--nx-acc)!important;--accent-color:var(--nx-acc)!important;--mdc-theme-primary:var(--nx-acc)!important;--text-primary-color:#fff!important;--wa-color-text-normal:var(--nx-ink)!important}html[data-hemma-ha]:not(.hemma-hv),html[data-hemma-ha]:not(.hemma-hv) body{background-color:var(--nx-page)!important;background-image:var(--hemma-gbi, none)!important;background-attachment:fixed!important;background-size:100% 100%!important;}'; document.head.appendChild(haEl); }
+    var cold = !H.style.getPropertyValue('--gbc');
+    if (cold !== H.hasAttribute('data-hemma-cold')) H.toggleAttribute('data-hemma-cold', cold);
+    if (H.getAttribute('data-hemma-ha') !== mode) { H.setAttribute('data-hemma-ha', mode); if (window._hemmaThemePing) window._hemmaThemePing(0); }
+  };
   var apply = function () {
     var h = ha() && ha().hass;
     if (!h || !h.themes) return;
@@ -134,6 +144,7 @@
     if (mine && seg() !== 'hemma-studio' && seg() !== 'hemma-native') { var now = Date.now(); clearTimeout(keepT); if (now - keptAt > 3000) { keptAt = now; remember(); } else keepT = setTimeout(function () { keptAt = Date.now(); if (isHemma()) remember(); }, 3000); }
     else if (own && seg() !== 'hemma-native') recall();
     quiet(!mine && !own);
+    haPage(own && !mine ? (dark ? 'dark' : 'light') : '');
     var want = t && mine && !own ? userTheme(h) + '|' + dark : '';
     if (want === applied) return;
     applied = want;
