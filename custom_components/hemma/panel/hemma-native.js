@@ -33,6 +33,7 @@ const SECTIONS = [
   ["security", "Security", ["camera", "lock", "alarm_control_panel"]],
   ["other", "Other", []],
 ];
+const CAT_ORDER = ["climate", "lights", "people", "media", "security", "energy", "status"];
 const CATS = [["climate", "Climate", "fan"], ["lights", "Lights", "light"], ["people", "People", "person"], ["media", "Media", "media"], ["security", "Security", "lock-fill"], ["energy", "Energy", "energy"]];
 const T = (k, en, v) => window._hemmaT ? window._hemmaT(k, en, v) : String(en).replace(/\{(\w+)\}/g, (m, p) => (v && p in v ? String(v[p]) : m));
 const categoryLabel = (key, label) => key === "people" ? T("filter.presence", "People") : T("filter." + key, label);
@@ -2017,6 +2018,8 @@ class HemmaNativePanel extends HTMLElement {
   }
 
   disconnectedCallback() {
+    if (this._statUnsub) { this._statUnsub(); this._statUnsub = null; }
+    clearTimeout(this._statT);
     document.documentElement.classList.remove("hemma-gl");
     if (this._swH) ["touchstart", "touchmove", "touchend", "touchcancel"].forEach((t) => window.removeEventListener(t, this._swH, { capture: true }));
     if (this._tglH) window.removeEventListener("hass-toggle-menu", this._tglH, true);
@@ -3404,7 +3407,34 @@ class HemmaNativePanel extends HTMLElement {
 
   _chips(active, keep) {
     const COL = { climate: "var(--hemma-badge-climate-color, #00C3D0)", lights: "var(--hemma-badge-light-color, #FFCC00)", people: "rgb(47, 150, 255)", media: "var(--hemma-color-pink, #FF4D70)", security: "var(--hemma-color-mint, #00C8B3)", energy: "var(--hemma-color-green, #30D158)" };
-    return `<div class="chips">${CATS.filter(([k]) => !keep || keep(k)).map(([k, label, ic]) => { const sub = this._chipText(k); return `<button type="button" class="chip${k === active ? " on" : ""}" data-cat="${k}"${k === "climate" && this._hvacRun() ? ' data-spin="1"' : ""} style="--c:${((cc) => k === active ? this._chipOn(k, cc) : cc || COL[k])(this._chipColor(k, sub))}"><i style="--i:${this._icon(this._chipIcon(k, ic))}"></i><span><b>${esc(categoryLabel(k, label))}</b>${sub ? `<span>${esc(sub)}</span>` : ""}</span></button>`; }).join("")}</div>`;
+    const V = this._chipV || {}, D = V.found ? this._dashV || {} : {}, ord = Array.isArray(V.badge_order) ? V.badge_order : Array.isArray(D.badge_order) ? D.badge_order : [];
+    const rank = (id) => { const i = ord.indexOf(id); return i < 0 ? ord.length + CAT_ORDER.indexOf(id) : i; };
+    const shown = CATS.filter(([k]) => (!keep || keep(k)) && (k === active || (V["show_" + k] !== false && D["show_" + k] !== false)));
+    const stat = V.found && !keep && window.hemmaStatusItems ? window.hemmaStatusItems(this._hass, "home", () => this._statusChips()) : [];
+    if (V.found && !keep && window.hemmaStatusSub && !this._statUnsub) this._statUnsub = window.hemmaStatusSub(() => this._statusChips());
+    const slots = shown.map((c) => [rank(c[0]), c]).concat(stat.length ? [[rank("status"), null]] : []).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
+    const stHtml = stat.map((it) => `<button type="button" class="chip stb" data-stb="${esc(it.entity)}" style="--c:${esc(it.color)}"><i style="--i:url('${String(it.url).replace(/'/g, "%27")}')"></i><span><b>${esc(it.name)}</b>${it.sub ? `<span>${esc(it.sub)}</span>` : ""}</span></button>`).join("");
+    return `<div class="chips">${slots.map((c) => c ? [c] : null).map((g) => !g ? stHtml : g.map(([k, label, ic]) => { const sub = this._chipText(k); return `<button type="button" class="chip${k === active ? " on" : ""}" data-cat="${k}"${k === "climate" && this._hvacRun() ? ' data-spin="1"' : ""} style="--c:${((cc) => k === active ? this._chipOn(k, cc) : cc || COL[k])(this._chipColor(k, sub))}"><i style="--i:${this._icon(this._chipIcon(k, ic))}"></i><span><b>${esc(categoryLabel(k, label))}</b>${sub ? `<span>${esc(sub)}</span>` : ""}</span></button>`; }).join("")).join("")}</div>`;
+  }
+
+  _statusChips() {
+    const R = this._root;
+    if (!R || !window.hemmaStatusItems || !this._hass) return;
+    clearTimeout(this._statT);
+    this._statT = setTimeout(() => {
+      const items = window.hemmaStatusItems(this._hass, "home", null), have = [...R.querySelectorAll(".main:not(.prev) .chip[data-stb]")];
+      if (!this._chipV || !this._chipV.found) return;
+      const box = R.querySelector(".main:not(.prev) .chips:not([data-room])");
+      if (!box) return;
+      if (items.map((it) => it.entity).join("|") !== have.filter((c) => c.parentElement === box).map((c) => c.dataset.stb).join("|")) { this._renderKeep(); return; }
+      items.forEach((it, i) => {
+        const c = have[i], b = c.querySelector("b"), sp = c.querySelector("b + span"), ic = c.querySelector("i"), u = `url('${String(it.url).replace(/'/g, "%27")}')`;
+        if (b.textContent !== it.name) b.textContent = it.name;
+        if (sp && sp.textContent !== it.sub) sp.textContent = it.sub;
+        if (c.style.getPropertyValue("--c") !== it.color) c.style.setProperty("--c", it.color);
+        if (ic._u !== u) { ic._u = u; ic.style.setProperty("--i", u); }
+      });
+    }, 0);
   }
 
   _catOf(id) {
@@ -8097,6 +8127,7 @@ class HemmaNativePanel extends HTMLElement {
     R.querySelectorAll("[data-room]:not(.chips)").forEach((b) => { b.onclick = () => { if (!this._sbDragged) this._sideGo("room", +b.dataset.room); }; });
     this._wireSide();
     R.querySelectorAll(".chip[data-cat]").forEach((b) => this._chipHold(b));
+    R.querySelectorAll(".chip[data-stb]").forEach((b) => { b.onclick = () => { if (!this._edit) this._openPanel(b.dataset.stb); }; });
     R.querySelectorAll("[data-cat]").forEach((b) => { b.onclick = () => {
       if (b._eatUntil && Date.now() < b._eatUntil) { b._eatUntil = 0; return; }
       if (b.closest(".side")) { this._catRoom = null; this._sideGo(b.dataset.cat); return; }
@@ -8957,6 +8988,7 @@ class HemmaNativePanel extends HTMLElement {
       if (c.dataset.cat === "security") { const i = c.querySelector("i"), ic = this._chipIcon("security", "lock-fill"); if (i && i._ic !== ic) { i._ic = ic; i.style.setProperty("--i", this._icon(ic)); } }
     });
     this._chipV = home;
+    if (R.querySelector(".chip[data-stb]")) this._statusChips();
     this._fanSpin();
     this._timerTick();
     if (this._resortLater) { this._resortLater = false; this._resortArm(this._calm() ? 0 : 2000); }

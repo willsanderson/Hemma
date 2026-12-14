@@ -4,6 +4,7 @@
 
 ### Fixes
 
+- **Home badge settings work in the Hemma app view** ([#120](https://github.com/willsanderson/Hemma/issues/120)): turning a Home badge off, reordering the badges and adding Status badges now shows on the Hemma app view's Home, not only on the dashboard and in Studio. Status badges sit where Status is in the badge order.
 - **Media tile icons never toggle the player:** tapping the icon of a media tile set up in the dashboard's YAML, like an Apple TV, opened the player in 2.6.7 for template tiles but still turned it on or off on the native dashboard. It now opens the popup everywhere.
 - **Missing artwork shows the device icon:** when a player lists artwork that won't load (paused Sonos speakers often do), the tile shows its usual icon instead of a broken image.
 

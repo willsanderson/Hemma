@@ -159,6 +159,32 @@
   };
   new MutationObserver(() => HV_LIVE.forEach(hvSync)).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 
+  function statusItems(h, room, redraw) {
+    if (!h) return [];
+    return (store.data.status_badges || []).filter((b) => (b.rooms || ['home']).indexOf(room) >= 0).map((b) => {
+      const st = h.states[b.entity];
+      if (!st || st.state === 'unavailable' || st.state === 'unknown') return null;
+      const conf = (b.states || {})[st.state];
+      if (conf && conf.show === false) return null;
+      const label = (conf && conf.label) || (h.formatEntityState ? h.formatEntityState(st) : st.state);
+      const left = b.time_entity ? leftText(minutesLeft(h.states[b.time_entity])) : '';
+      const anyIcon = Object.values(b.states || {}).map((s) => s.icon).filter(Boolean)[0];
+      return {
+        id: b.id, entity: b.entity,
+        name: b.name || (st.attributes && st.attributes.friendly_name) || b.entity,
+        sub: left ? `${label} · ${left}` : label,
+        icon: (conf && conf.icon) || anyIcon || 'status',
+        color: colorOf(conf && conf.color),
+      };
+    }).filter(Boolean).map((it) => {
+      it.url = iconUrl(it.icon);
+      if (/^mdi:/.test(it.icon) && !(it.icon.slice(4) in mdi.paths)) mdi.load(it.icon.slice(4)).then(() => redraw && redraw());
+      return it;
+    });
+  }
+  window.hemmaStatusItems = (h, room, redraw) => { store.ensure(h); return statusItems(h, room, redraw); };
+  window.hemmaStatusSub = (fn) => { store.subs.add(fn); return () => store.subs.delete(fn); };
+
   class HemmaStatusBadges extends HTMLElement {
     constructor() {
       super();
@@ -186,31 +212,7 @@
       const f = this._hass && this._hass.states['input_select.hemma_mobile_filter'];
       return f ? String(f.state) : 'home';
     }
-    _items() {
-      const h = this._hass;
-      if (!h) return [];
-      const room = this._room();
-      return (store.data.status_badges || []).filter((b) => (b.rooms || ['home']).indexOf(room) >= 0).map((b) => {
-        const st = h.states[b.entity];
-        if (!st || st.state === 'unavailable' || st.state === 'unknown') return null;
-        const conf = (b.states || {})[st.state];
-        if (conf && conf.show === false) return null;
-        const label = (conf && conf.label) || (h.formatEntityState ? h.formatEntityState(st) : st.state);
-        const left = b.time_entity ? leftText(minutesLeft(h.states[b.time_entity])) : '';
-        const anyIcon = Object.values(b.states || {}).map((s) => s.icon).filter(Boolean)[0];
-        return {
-          id: b.id, entity: b.entity,
-          name: b.name || (st.attributes && st.attributes.friendly_name) || b.entity,
-          sub: left ? `${label} · ${left}` : label,
-          icon: (conf && conf.icon) || anyIcon || 'status',
-          color: colorOf(conf && conf.color),
-        };
-      }).filter(Boolean).map((it) => {
-        it.url = iconUrl(it.icon);
-        if (/^mdi:/.test(it.icon) && !(it.icon.slice(4) in mdi.paths)) mdi.load(it.icon.slice(4)).then(() => this._render());
-        return it;
-      });
-    }
+    _items() { return statusItems(this._hass, this._room(), () => this._render()); }
     _render() {
       const items = this._items();
       const key = JSON.stringify(items);
