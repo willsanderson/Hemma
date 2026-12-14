@@ -7340,6 +7340,9 @@ class HemmaNativePanel extends HTMLElement {
         const src = (this._gbdTriAsk = this._gbdSrc);
         window.hemmaAlbumTriad(src).then((t) => { if (t && this._gbdSrc === src) { this._gbdTri = t; this._gbSlow = true; if (this._gbArgs && this.isConnected) this._glassBg(...this._gbArgs); } }, () => {});
       }
+      const hsl3 = (c) => { const m = /hsl\((\d+)\s+(\d+)%\s+(\d+)%/.exec(c || ""); if (!m) return null; const h = +m[1] / 360, sat = +m[2] / 100, l = 0.5, q = l < 0.5 ? l * (1 + sat) : l + sat - l * sat, p = 2 * l - q, f = (t) => { t = (t + 1) % 1; return Math.round(255 * (t < 1 / 6 ? p + (q - p) * 6 * t : t < 0.5 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p)); }; return [f(h + 1 / 3), f(h), f(h - 1 / 3)]; };
+      const cloudTri = album && this._gbdSrc && this._gbdCl && this._gbdCl.k.indexOf(this._gbdSrc + "|") === 0 ? this._gbdCl.cols.slice(0, 3).map(hsl3).filter(Boolean) : null;
+      if (cloudTri && cloudTri.length > 1) this._gbdTri = cloudTri;
       const blend = album && !!PL && V.hemma_hv_art === "blend" && Array.isArray(this._gbdTri) && this._gbdTri.length > 1 && window._hemmaPal;
       const cdark = pm === "d", ck = this._gbdSrc + "|" + cdark;
       if (album && V.hemma_hv_art === "blend" && this._gbdSrc && window.hemmaCloudColors && (!this._gbdCl || this._gbdCl.k !== ck) && this._gbdClAsk !== ck) {
@@ -7347,7 +7350,7 @@ class HemmaNativePanel extends HTMLElement {
         this._gbdClAsk = ck;
         window.hemmaCloudColors(src, cdark).then((cols) => { if (cols && this._gbdSrc === src) { this._gbdCl = { k: ck, cols }; this._gbSlow = true; if (this._gbArgs && this.isConnected) this._glassBg(...this._gbArgs); } }, () => {});
       }
-      const cloudsOn = album && !!PL && V.hemma_hv_art === "blend" && !!window.hemmaCloudImage, ccols = !cloudsOn ? null : this._gbdSrc && this._gbdCl && this._gbdCl.k === ck ? this._gbdCl.cols : this._gbdSrc && this._gbdCl && this._gbdClAsk === ck ? this._gbdCl.cols : [PL.a, PL.d, PL.d, PL.c], clouds = ccols ? window.hemmaCloudImage() : "";
+      const cloudsOn = false, ccols = !cloudsOn ? null : this._gbdSrc && this._gbdCl && this._gbdCl.k === ck ? this._gbdCl.cols : this._gbdSrc && this._gbdCl && this._gbdClAsk === ck ? this._gbdCl.cols : [PL.a, PL.d, PL.d, PL.c], clouds = ccols ? window.hemmaCloudImage() : "";
       if (blend) {
         const P = window._hemmaPal, T = this._gbdTri.map((c) => (pm === "wd" ? P.floor(c, P.wdFloor[1]) : c)), one = (c) => P.derive(c, pm);
         const A = one(T[0]), B = one(T[1]), C = one(T[2] || T[1]), M = one(T[0].map((x, i) => (x + T[1][i]) / 2));
@@ -7379,7 +7382,7 @@ class HemmaNativePanel extends HTMLElement {
       const c = "var(--gbc)";
       const mx = (p, w) => `color-mix(in oklab, ${c} ${p}%, ${w})`;
       const rad = (at, end, col) => `radial-gradient(${at}, ${col} 0%, color-mix(in oklab, ${col} 0%, transparent) ${end})`;
-      const img = clouds ? clouds + `, linear-gradient(${c}, ${c})` : PL && blend ? (phn ? [rad("90% 55% at 100% 42%", "76%", "var(--gpc)"), `linear-gradient(to bottom, var(--gpa) 0%, ${c} 50%, var(--gpd) 100%)`].join(", ")
+      const img = clouds ? clouds + `, linear-gradient(${c}, ${c})` : false ? (phn ? [rad("90% 55% at 100% 42%", "76%", "var(--gpc)"), `linear-gradient(to bottom, var(--gpa) 0%, ${c} 50%, var(--gpd) 100%)`].join(", ")
           : [rad("95% 70% at 0% 0%", "75%", "var(--gpa)"), rad("85% 75% at 100% 45%", "78%", "var(--gpc)"), rad("120% 75% at 50% 100%", "80%", "var(--gpd)"), `linear-gradient(${c}, ${c})`].join(", "))
         : PL ? (phn ? [rad("80% 45% at 100% 42%", "72%", "color-mix(in oklab, var(--gpc) 70%, transparent)"), `linear-gradient(to bottom, var(--gpa) 0%, ${c} 48%, var(--gpd) 100%)`].join(", ")
         : [rad("90% 60% at 8% 0%", "72%", "var(--gpa)"), rad("70% 55% at 100% 38%", "70%", "color-mix(in oklab, var(--gpc) 80%, transparent)"), rad("110% 70% at 50% 100%", "75%", "var(--gpd)"), `linear-gradient(${c}, ${c})`].join(", "))
