@@ -12,7 +12,7 @@
 
 - **Match Artwork works with every background:** the setting is now available with Photo and Color backgrounds too, in both styles, so the accent, sidebar and tile tints follow the artwork whatever the background.
 
-- **Simpler Text & Background settings, one device at a time:** Text & Background now has a Desktop & Tablet / Phone switch, and Text in Light Mode lives there too. Each device picks one background (Photo, Gradient or Color) and only that type's options show. The phone follows Desktop & Tablet unless you turn off Same as Desktop & Tablet, and its gradient and color are stored separately, so changing one device never brings back a hidden color on the other. The accent's artwork toggle is now called Accent Follows Artwork.
+- **Simpler Text & Background settings, one device at a time:** Text & Background now has a Desktop & Tablet / Phone switch, and Text in Light Mode lives there too. Each device picks one background (Photo, Gradient or Color) and only that type's options show. The phone shows and uses the Desktop & Tablet choice until you pick something different for it, and its gradient and color are stored separately, so changing one device never brings back a hidden color on the other. The accent's artwork toggle is now called Accent Follows Artwork.
 - **Dynamic as a solid color:** the Color background has a Dynamic option that changes through the day exactly like the Dynamic gradient, as one flat color.
 - **Tighter spacing between Focus sections:** the gap between sections in the Focus tile row is now 18px, closer to Apple Home.
 
