@@ -1130,6 +1130,34 @@ function syncRoomChips(pair) {
   return filled;
 }
 
+// A tile placed only on the phone (by hand, or by a Hemma that predates pairing) joins its room on the wide side, so every layout shares one list.
+function adoptPhoneTiles(pair) {
+  const rooms = (pair.desktop.compact || {}).rooms || [];
+  const sections = (pair.mobile.compact || {}).rooms || [];
+  let adopted = 0;
+  (pair.link.links || []).forEach((link) => {
+    if (link.section === null || link.section === undefined) return;
+    const room = rooms[link.room], sec = sections[link.section];
+    if (!room || !sec) return;
+    room.tiles = room.tiles || [];
+    let at = -1;
+    (sec.tiles || []).forEach((mt) => {
+      if (!mt) return;
+      const key = tileTwinKey(mt), have = room.tiles.findIndex((t) => t && tileTwinKey(t) === key);
+      if (have >= 0) { at = have; return; }
+      const V = mt.variables || {};
+      if (V.hemma_derived || (V.hemma_from_room === undefined ? !!tileTypeOf(mt) : V.hemma_from_room)) return;
+      const copy = clone(mt);
+      if (copy.variables) { MOBILE_ONLY_TILE_KEYS.forEach((k) => delete copy.variables[k]); if (!Object.keys(copy.variables).length) delete copy.variables; }
+      room.tiles.splice(at + 1, 0, copy);
+      at++;
+      mt.variables = { ...V, hemma_from_room: true };
+      adopted++;
+    });
+  });
+  return adopted;
+}
+
 function syncPairTiles(pair) {
   const rooms = (pair.desktop.compact || {}).rooms || [];
   const sections = (pair.mobile.compact || {}).rooms || [];
@@ -12825,6 +12853,8 @@ class HemmaPanel extends HTMLElement {
       pair.safe ? "ok" : "err");
     if (!pair.safe) return pair;
     pairFillGaps(pair);
+    const nAdopt = adoptPhoneTiles(pair);
+    if (nAdopt) this._log(`${nAdopt} tile(s) found only on the phone layout now belong to their room here too`, "ok");
 
     pair.link.orphanRooms.forEach((o) =>
       this._log(`room "${o.name}" has no section on the phone layout`, "warn"));
