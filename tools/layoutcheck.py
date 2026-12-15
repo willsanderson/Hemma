@@ -83,6 +83,48 @@ check("history keeps 30 plus pinned", len(vs) == 32 and "v2" in ids and "v5" in 
 check("new ids look right", L._ID.match(L.new_id("t")) is not None and L.new_id("t") != L.new_id("t"))
 
 
+def hero(name):
+    return {"type": "custom:button-card", "template": "hemma_room", "name": name, "variables": {"light_group_entity": "light.x"}}
+
+
+def desk_cfg(rooms, home_tiles):
+    views = [{"path": "home", "cards": [hero("[[[ x ]]]"), {"type": "vertical-stack", "cards": []}, {"type": "custom:hemma-smart-row", "cards": home_tiles}]}]
+    for path, nm, tiles in rooms:
+        views.append({"path": path, "title": path, "cards": [hero(nm), {"type": "vertical-stack", "cards": []}, {"type": "custom:hemma-smart-row", "cards": tiles}]})
+    return {"button_card_templates": {"hemma_room": {"a": 1}}, "hemma_template_fingerprint": {}, "views": views}
+
+
+def mob_cfg(sections):
+    kids = [{"type": "custom:button-card", "template": "hemma_mobile_weather"}]
+    for nm, tiles, fav in sections:
+        kids += [{"type": "custom:button-card", "template": "hemma_mobile_header", "name": nm, "variables": {"favorites": True} if fav else {}}, {"type": "custom:hemma-smart-row", "cards": tiles}]
+    return {"button_card_templates": {}, "views": [{"path": "home", "cards": [{"type": "custom:button-card", "template": "hemma_mobile_bg"}, {"type": "custom:hemma-smart-row", "cards": kids}]}]}
+
+
+tl = lambda e, **k: dict({"type": "custom:button-card", "template": "hemma_light", "entity": e}, **k)
+lamp, desk_only, plex = tl("light.lamp"), tl("light.desk", variables={"surfaces": "desktop"}), {"type": "custom:button-card", "template": "hemma_plex"}
+D = desk_cfg([("living-room", "Living Room", [lamp, desk_only])], [plex])
+M = mob_cfg([("Favorites", [plex, tl("light.lamp", name="Lamp fav")], True), ("Living Room", [tl("light.lamp", variables={"hemma_from_room": True}), tl("light.strip")], False), ("Garage", [tl("light.garage")], False)])
+lay, notes = L.from_dashboards(D, M)
+L.validate(lay)
+d2, m2 = L.to_dashboards(lay, D["button_card_templates"], M["button_card_templates"])
+lr = next(r for r in lay["rooms"] if r["id"] == "living-room")
+lamp_t = next(t for t in lr["tiles"] if t["card"]["entity"] == "light.lamp")
+check("messy case round-trips both dashboards", d2 == D and m2 == M)
+check("favorite copy of a room tile is the room tile's id", lamp_t["id"] in lay["favorites"] and lamp_t.get("fav_card", {}).get("name") == "Lamp fav")
+check("phone variant of a room tile kept on the tile", lamp_t.get("phone", {}).get("variables") == {"hemma_from_room": True})
+check("phone-only and desktop-only tiles marked", any(t.get("only") == "phone" and t["card"]["entity"] == "light.strip" for t in lr["tiles"]) and any(t.get("only") == "desktop" and t["card"]["entity"] == "light.desk" for t in lr["tiles"]))
+check("unmatched phone section kept as a phone-only room, with a note", any(r.get("phone_only") and r["name"] == "Garage" for r in lay["rooms"]) and any("Garage" in n for n in notes))
+check("room keeps its path as its id", lr["path"] == "living-room")
+D2 = desk_cfg([("living-room", "Living Room", [lamp])], [])
+from hemma.template_refresh import hash_str, stable  # noqa: E402
+D2["button_card_templates"] = {"hemma_room": {"a": 1}, "hemma_light": {"b": 2}}
+D2["hemma_template_fingerprint"] = {"hemma_room": hash_str(stable({"a": 1})), "hemma_light": "old-print"}
+lay2, _ = L.from_dashboards(D2, None)
+check("only customized templates are kept", sorted(lay2["desktop"]["templates"]) == ["hemma_light"])
+check("desktop-only install round-trips", L.to_dashboards(lay2, D2["button_card_templates"], None)[0] == D2)
+
+
 async def live():
     from homeassistant.core import HomeAssistant
 

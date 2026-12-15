@@ -277,3 +277,181 @@ def async_setup_layout(hass: HomeAssistant) -> None:
     for cmd in (_ws_get, _ws_save, _ws_versions, _ws_version_get, _ws_version_pin, _ws_restore, _ws_backup):
         websocket_api.async_register_command(hass, cmd)
     hass.data[f"{DOMAIN}_layout_ws"] = True
+
+
+def _tpl(card: Any) -> list:
+    t = card.get("template") if isinstance(card, dict) else None
+    return [t] if isinstance(t, str) else list(t or [])
+
+
+def twin_key(card: dict) -> str:
+    from .template_refresh import stable
+
+    if card.get("template") == "hemma_custom":
+        c = (card.get("custom_fields") or {}).get("card") or {}
+        return stable([card["template"], card.get("name") or "", c.get("type") or "", c.get("entity") or ""])
+    return stable([card.get("template") or card.get("type"), card.get("entity") or ""])
+
+
+def _norm(s: Any) -> str:
+    return str(s or "").strip().lower()
+
+
+def _row_of(view: dict) -> dict | None:
+    return next((c for c in view.get("cards") or [] if isinstance(c, dict) and c.get("type") == "custom:hemma-smart-row"), None)
+
+
+def _hero_of(view: dict) -> dict | None:
+    return next((c for c in view.get("cards") or [] if isinstance(c, dict) and "hemma_room" in _tpl(c)), None)
+
+
+def _strip_tiles(view: dict) -> tuple[dict, list]:
+    v = json.loads(json.dumps(view))
+    row = _row_of(v)
+    tiles = list(row.pop("cards", []) or []) if row is not None else []
+    return v, tiles
+
+
+def _custom_templates(cfg: dict) -> dict:
+    from .template_refresh import FINGERPRINT_KEY, hash_str, stable
+
+    prints = cfg.get(FINGERPRINT_KEY) or {}
+    return {k: v for k, v in (cfg.get("button_card_templates") or {}).items() if prints.get(k) != hash_str(stable(v))}
+
+
+def from_dashboards(desk: dict, mob: dict | None) -> tuple[dict, list[str]]:
+    notes: list[str] = []
+    used: set[str] = set()
+
+    def nid(prefix: str, want: str | None = None) -> str:
+        if want and _ID.match(want) and want not in used:
+            used.add(want)
+            return want
+        while True:
+            i = new_id(prefix)
+            if i not in used:
+                used.add(i)
+                return i
+
+    rooms: list[dict] = []
+    home: dict = {"tiles": []}
+    order: list[str] = []
+    for v in desk.get("views") or []:
+        view, cards = _strip_tiles(v)
+        hero = _hero_of(v) or {}
+        is_home = v.get("path") == "home"
+        tiles = [{"id": nid("t"), "card": c} for c in cards]
+        if is_home:
+            home = {"view": view, "tiles": tiles}
+            order.append("home")
+            continue
+        name = hero.get("name") if isinstance(hero.get("name"), str) and "[[[" not in hero.get("name") else (v.get("title") or v.get("path"))
+        rid = nid("r", str(v.get("path") or ""))
+        rooms.append({"id": rid, "path": v.get("path"), "name": name, "view": view, "tiles": tiles})
+        order.append(rid)
+        if not _row_of(v):
+            notes.append(f"View {v.get('path')} has no tile row")
+
+    phone: dict = {}
+    favorites: list[str] = []
+    if mob:
+        mviews = mob.get("views") or []
+        mview = json.loads(json.dumps(mviews[0])) if mviews else {}
+        box = _row_of(mview)
+        kids = list(box.pop("cards", []) or []) if box is not None else []
+        page: list = []
+        sections: list[dict] = []
+        head = None
+        for c in kids:
+            if "hemma_mobile_header" in _tpl(c):
+                head = c
+                continue
+            if head is not None and isinstance(c, dict) and c.get("type") == "custom:hemma-smart-row":
+                sections.append({"header": head, "row": {k: x for k, x in c.items() if k != "cards"}, "cards": list(c.get("cards") or [])})
+                head = None
+                continue
+            if sections or head is not None:
+                notes.append(f"Phone card after the sections kept in page order: {c.get('type')}")
+            page.append(c)
+        by_name = {_norm(r["name"]): r for r in rooms}
+        out_sections = []
+        for s in sections:
+            hv = s["header"].get("variables") or {}
+            fav = bool(hv.get("favorites")) or _norm(s["header"].get("name")) in ("favorites", "favourites")
+            owner = home if fav else by_name.get(_norm(s["header"].get("name")))
+            if owner is None:
+                notes.append(f"Phone section {s['header'].get('name')!r} matches no room; kept as its own phone-only room")
+                owner = {"id": nid("r"), "path": None, "name": s["header"].get("name"), "view": None, "tiles": [], "phone_only": True}
+                rooms.append(owner)
+            pool = list(owner["tiles"])
+            if fav:
+                pool += [t for r in rooms for t in r["tiles"]]
+            taken: set[str] = set()
+            ids = []
+            for c in s["cards"]:
+                k = twin_key(c)
+                hit = next((t for t in pool if t["id"] not in taken and twin_key(t["card"]) == k), None)
+                if hit is None:
+                    t = {"id": nid("t"), "card": c, "only": "phone"}
+                    owner["tiles"].append(t)
+                    ids.append(t["id"])
+                    taken.add(t["id"])
+                    continue
+                taken.add(hit["id"])
+                ids.append(hit["id"])
+                if c != hit["card"]:
+                    if fav and hit not in home["tiles"]:
+                        hit.setdefault("fav_card", c)
+                    else:
+                        hit["phone"] = c
+            if not fav:
+                for t in owner["tiles"]:
+                    if t["id"] not in taken and t.get("only") != "phone":
+                        t["only"] = "desktop"
+            sec = {"room": "favorites" if fav else owner["id"], "header": s["header"], "row": s["row"], "order": ids}
+            out_sections.append(sec)
+            if fav:
+                favorites = ids
+        phone = {"top": {k: x for k, x in mob.items() if k not in ("views", "button_card_templates")}, "views_extra": mviews[1:], "view": mview, "page": page, "sections": out_sections, "templates": _custom_templates(mob)}
+    layout = {
+        "schema": SCHEMA,
+        "rooms": rooms,
+        "home": home,
+        "favorites": favorites,
+        "desktop": {"top": {k: x for k, x in desk.items() if k not in ("views", "button_card_templates")}, "order": order, "templates": _custom_templates(desk)},
+        "phone": phone,
+    }
+    return layout, notes
+
+
+def to_dashboards(layout: dict, desk_templates: dict, mob_templates: dict | None) -> tuple[dict, dict | None]:
+    rooms = {r["id"]: r for r in layout["rooms"]}
+    views = []
+    for rid in layout["desktop"]["order"]:
+        owner = layout["home"] if rid == "home" else rooms[rid]
+        v = json.loads(json.dumps(owner["view"]))
+        row = _row_of(v)
+        if row is not None:
+            row["cards"] = [t["card"] for t in owner["tiles"] if t.get("only") != "phone"]
+        views.append(v)
+    desk = dict(layout["desktop"]["top"], button_card_templates=desk_templates, views=views)
+    ph = layout.get("phone") or {}
+    if not ph:
+        return desk, None
+    tiles = {t["id"]: (r, t) for r in [layout["home"], *layout["rooms"]] for t in r["tiles"]}
+    kids = list(ph["page"])
+    for s in ph["sections"]:
+        cards = []
+        for i in s["order"]:
+            owner, t = tiles[i]
+            if s["room"] == "favorites" and owner is not layout["home"]:
+                cards.append(t.get("fav_card") or t.get("phone") or t["card"])
+            else:
+                cards.append(t.get("phone") or t["card"])
+        kids += [s["header"], dict(s["row"], cards=cards)]
+    mview = json.loads(json.dumps(ph["view"]))
+    box = _row_of(mview)
+    if box is not None:
+        box["cards"] = kids
+    mob = dict(ph["top"], button_card_templates=mob_templates, views=[mview, *ph.get("views_extra", [])])
+    return desk, mob
