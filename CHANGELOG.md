@@ -21,13 +21,14 @@
 ### Fixes
 
 - **Glass navbar and top-right pill look right again on iPad and desktop:** a brighter lens style added in 2.6.5 made them pale over bright photos. They are back to the dimmed glass, and the navbar no longer changes look or jumps sideways when the sidebar folds back into it.
-- **Glass with dark text on iPad:** the background showed faint grid lines and the navbar looked flat like Minimal's. The background now uses the same soft photo as light text with a light wash over it, and the navbar, the top-right pill and its menu share one lighter frosted glass.
+- **Glass with dark text on iPad:** the background showed faint grid lines and the navbar looked flat like Minimal's. The background now uses the same soft photo as light text under the same light wash as Minimal, on iPad and desktop, and the navbar, the top-right pill and its menu share one lighter frosted glass.
 - **Sidebar section headers line up with the icons** on desktop.
 - **Minimal back button and top-right pill match on desktop Overview:** both now use the same tinted glass as the iPad and Focus layouts.
 - **Phone text setting works:** the phone's own light mode text was only shown in Studio's preview; the dashboard now uses it, in both Minimal and Glass.
 - **Category pages keep your photo in Minimal:** with a Photo background, category pages on desktop and iPad showed a flat color instead of the photo. They now sit on the photo like room pages, and tiles keep their blur while the page animates in.
 - **Match Artwork no longer recolors the dashboard when nothing plays:** a phone using a different background from the desktop could fall back to an old, hidden color, and a stale album color could linger on a device. Both are fixed.
 - **Focus title stays centered after picking a room chip:** choosing a room on a category page (such as Lights › Bedroom) no longer jumps the title to the top on iPad, and Climate's sub-badges line up with the badges above on iPad.
+- **Settings preview bar readable in Glass with dark text:** the Desktop, Tablet and Phone switcher at the top of Dashboard Settings showed black labels on a dark bar and a blank white selection. It now uses the same dark bar as every other mode.
 - **Dashboard Settings readable with dark text:** with dark text in light mode, the settings panel, its search field and the Add Room link now keep their dark, readable look instead of turning mid-gray over the light page.
 - **Sky removed from the background colors:** it was a test color. Dashboards already using it keep working.
 - **Plant popup is readable in Minimal:** the sensor list, the watered pill and their icons sit on a darker panel, the Act now row and advice panel match it, readings that need attention use a lighter orange, and Check Again is a compact, readable button, so nothing washes out on Minimal's light popup.

@@ -228,7 +228,7 @@ const CSS = `
   :host(.glass) .bdl::before { content: ""; position: absolute; inset: -4%; background-image: linear-gradient(rgba(55,55,55,.5), rgba(55,55,55,.5)), var(--gph, none); background-size: 100% 100%, cover; background-position: 0 0, 50% 50%; background-repeat: no-repeat; filter: saturate(1.02) brightness(.985); }
   :host(.glass) .bdl::after { display: block; content: ""; position: absolute; inset: 0; background-image: linear-gradient(rgba(55,55,55,.5), rgba(55,55,55,.5)), var(--gpg, none); background-size: 100% 100%, cover; background-position: 0 0, 50% 50%; background-repeat: no-repeat; filter: blur(7px) saturate(1.02) brightness(.985); z-index: 0; }
   :host(.glass) .bdl::before { z-index: 1; clip-path: inset(0 0 0 calc(var(--sw, 264px) + 3.7037%)); }
-  :host(.glass.gd) .bdl::after { background-image: linear-gradient(rgba(250,248,244,.34) 0%, rgba(250,248,244,.16) 45%, rgba(250,248,244,.26) 100%), var(--gpg, none); }
+  :host(.glass.gd) .bdl::after { background-image: linear-gradient(rgba(251,248,242,.48) 0%, rgba(251,248,242,.40) 40%, rgba(251,248,242,.51) 75%, rgba(251,248,242,.63) 100%), var(--gpg, none); }
   :host(.grain) .bdl::after { content: ""; position: absolute; inset: 0; background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22160%22 height=%22160%22%3E%3Cfilter id=%22n%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%220.85%22 numOctaves=%222%22 stitchTiles=%22stitch%22/%3E%3CfeColorMatrix values=%221 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 0.03%22/%3E%3C/filter%3E%3Crect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23n)%22/%3E%3C/svg%3E"); background-size: 160px 160px; }
   .side { padding: 46px 10px 24px; background: var(--solid); overflow-y: auto; }
   .side .clock { padding: 0 12px; margin-bottom: 22px; font-size: 22px; font-weight: 600; letter-spacing: -0.01em; }
@@ -544,13 +544,13 @@ const CSS = `
   :host(:not(.focus):not(.ph)) .main .top h1 { transition: opacity .28s ease; }
   :host(.edp:not(.focus):not(.ph):not(.pe)) .main .top h1 { opacity: 0; transition: opacity .2s ease; }
   .pvb.flat { background: color-mix(in oklab, var(--hvbg) 72%, #fff); -webkit-backdrop-filter: none; backdrop-filter: none; }
-  :host(.lt) .pvb, :host(.glass.gd) .pvb { color: #000; background: rgba(255,255,255,.82); box-shadow: 0 8px 24px rgba(0,0,0,.12), inset 0 0 0 .5px rgba(0,0,0,.08); }
+  :host(.lt) .pvb { color: #000; background: rgba(255,255,255,.82); box-shadow: 0 8px 24px rgba(0,0,0,.12), inset 0 0 0 .5px rgba(0,0,0,.08); }
   .pvb button { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 7px; height: 36px; padding: 0 14px 0 12px; border-radius: 18px; font-size: 15px; font-weight: 600; letter-spacing: -.2px; white-space: nowrap; opacity: .72; cursor: pointer; transition: background-color .2s ease, opacity .2s ease; }
   .pvb button.io { padding: 0; width: 36px; justify-content: center; }
   .pvb button svg { width: 19px; height: 19px; flex: none; }
   .pvb button:hover { opacity: 1; }
   .pvb button[aria-pressed="true"] { opacity: 1; background: rgba(255,255,255,.24); }
-  :host(.lt) .pvb button[aria-pressed="true"], :host(.glass.gd) .pvb button[aria-pressed="true"] { background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.12), 0 0 0 .5px rgba(0,0,0,.06); }
+  :host(.lt) .pvb button[aria-pressed="true"] { background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.12), 0 0 0 .5px rgba(0,0,0,.06); }
   .pvb button:focus-visible { box-shadow: 0 0 0 2px rgba(255,255,255,.6); }
   .pvb > button { position: relative; z-index: 1; transition: opacity .2s ease; }
   .pvb.lensing button.lz[aria-pressed="true"] { background: transparent !important; transition: none; }
@@ -876,7 +876,7 @@ const CSS = `
   :host(.glass.tab) .bdl.bdl::before { clip-path: none; filter: blur(5px); transform: scale(1.04); background-image: var(--gph, none); }
   :host(.glass.tab) .bdl.bdl::before { filter: saturate(1.02) brightness(.985); transform: scale(1.08); background-size: cover; background-position: 50% 50%; background-repeat: no-repeat; background-image: radial-gradient(70% 55% at 0% 58%, rgba(30,30,32,.42) 0%, rgba(30,30,32,.18) 50%, rgba(30,30,32,0) 80%), linear-gradient(rgba(30,30,32,.22) 0%, rgba(30,30,32,0) 15%), radial-gradient(70% 60% at 88% 6%, rgba(255,252,246,.2) 0%, rgba(255,252,246,0) 65%), linear-gradient(to top, rgba(250,247,242,.3) 0%, rgba(250,247,242,.14) 22%, rgba(250,247,242,0) 45%), var(--gpg, none); }
   :host(.glass.tab.night) .bdl.bdl::before { background-image: radial-gradient(70% 55% at 0% 58%, rgba(20,19,18,.5) 0%, rgba(20,19,18,.22) 50%, rgba(20,19,18,0) 80%), linear-gradient(rgba(20,19,18,.28) 0%, rgba(20,19,18,0) 15%), radial-gradient(70% 60% at 88% 6%, rgba(255,236,214,.12) 0%, rgba(255,236,214,0) 65%), linear-gradient(to top, rgba(255,236,214,.18) 0%, rgba(255,236,214,.08) 22%, rgba(255,236,214,0) 45%), linear-gradient(rgba(20,19,18,.08), rgba(20,19,18,.08)), linear-gradient(rgba(255,255,255,.06), rgba(255,255,255,.06)), var(--gpg, none); }
-  :host(.glass.tab.gd) .bdl.bdl::before { background-image: linear-gradient(rgba(250,248,244,.34) 0%, rgba(250,248,244,.16) 45%, rgba(250,248,244,.26) 100%), var(--gpg, none); }
+  :host(.glass.tab.gd) .bdl.bdl::before { background-image: linear-gradient(rgba(251,248,242,.48) 0%, rgba(251,248,242,.40) 40%, rgba(251,248,242,.51) 75%, rgba(251,248,242,.63) 100%), var(--gpg, none); }
   :host(.glass.tab) .bdl.bdl::after { display: none; }
   :host(.glass.ph) .bdl { background-color: var(--pmf); overflow: hidden; }
   :host(.glass.ph) .bdl.bdl::before { clip-path: none; inset: -40px; transform: none; background-image: var(--gph, none); background-size: cover; background-position: 50% 50%; filter: blur(9px) saturate(1.05) brightness(var(--pmb)); z-index: 0; }
@@ -1557,7 +1557,7 @@ const CSS = `
   :host(.glass.focus.fd) .bdl::before { clip-path: none; background-image: linear-gradient(rgba(90,90,90,.3), rgba(90,90,90,.3)), var(--gph, none); filter: blur(7px) saturate(1.15) brightness(.985); }
 
   :host(.glass.focus) .bdl::before { filter: saturate(1.02) brightness(.985); }
-  :host(.glass.gd) .bdl::before { background-image: linear-gradient(rgba(250,248,244,.34) 0%, rgba(250,248,244,.16) 45%, rgba(250,248,244,.26) 100%), var(--gph, none); }
+  :host(.glass.gd) .bdl::before { background-image: linear-gradient(rgba(251,248,242,.48) 0%, rgba(251,248,242,.40) 40%, rgba(251,248,242,.51) 75%, rgba(251,248,242,.63) 100%), var(--gph, none); }
   :host(.glass) .side { background: rgba(0,0,0,.42); -webkit-backdrop-filter: blur(30px) saturate(calc(1.2 + var(--nbk, 0) * .002)); backdrop-filter: blur(30px) saturate(calc(1.2 + var(--nbk, 0) * .002)); }
   :host(.glass) .hdr .back.back.back::before, :host(.glass.fd:not(.tab):not(.ph)) .page .side button.tg.tg::before, :host(.glass.tab) .page.sideon .side button.tg.tg::before { box-shadow: inset 0 .5px 0 rgba(255,255,255,.1), inset 0 -.5px 0 rgba(255,255,255,.1), inset 0 3px 4px -3px rgba(255,255,255,.14), inset 0 -3px 4px -3px rgba(255,255,255,.1), 1px 0 0 rgba(0,0,0,.5), -1px 0 0 rgba(0,0,0,.5); }
   :host(.glass.gd.fd:not(.tab):not(.ph)) .page .side button.tg.tg.tg::before, :host(.glass.gd.tab) .page.sideon .side button.tg.tg.tg::before { box-shadow: inset 0 .5px 0 rgba(255,255,255,.1), inset 0 -.5px 0 rgba(255,255,255,.1), inset 0 3px 4px -3px rgba(255,255,255,.14), inset 0 -3px 4px -3px rgba(255,255,255,.1), 1px 0 0 rgba(0,0,0,.5), -1px 0 0 rgba(0,0,0,.5), 0 0 0 .5px rgba(0,0,0,.3); }
@@ -1651,7 +1651,7 @@ const CSS = `
   :host(.glass.gd) .chip b { color: #111; }
   :host(.glass) .chip:not(.on) i { background: var(--c, #fff); }
   :host(.glass:not(.tab):not(.ph):not(.cat):not(.fd)) .bdl.bdl::before { background-image: linear-gradient(rgba(55,55,55,.5), rgba(55,55,55,.5)), var(--gpg, var(--gph, none)); filter: saturate(1.02) brightness(.985); }
-  :host(.glass.gd:not(.tab):not(.ph):not(.cat):not(.fd)) .bdl.bdl::before { background-image: linear-gradient(rgba(250,248,244,.34) 0%, rgba(250,248,244,.16) 45%, rgba(250,248,244,.26) 100%), var(--gpg, var(--gph, none)); }
+  :host(.glass.gd:not(.tab):not(.ph):not(.cat):not(.fd)) .bdl.bdl::before { background-image: linear-gradient(rgba(251,248,242,.48) 0%, rgba(251,248,242,.40) 40%, rgba(251,248,242,.51) 75%, rgba(251,248,242,.63) 100%), var(--gpg, var(--gph, none)); }
   :host(.glass.focus.fd:not(.cat)) .bdl.bdl::before { background-image: linear-gradient(rgba(90,90,90,.3), rgba(90,90,90,.3)), var(--gpg, var(--gph, none)); filter: saturate(1.15) brightness(.985); }
   :host(.glass) .np { background: rgba(0,0,0,.1); --np1: transparent; -webkit-backdrop-filter: blur(22px) saturate(calc(1.2 + var(--nbk, 0) * .002)); backdrop-filter: blur(22px) saturate(calc(1.2 + var(--nbk, 0) * .002)); }
   :host(.glass) .np { border-radius: 26px; overflow: hidden; isolation: isolate; box-shadow: inset 0 .5px 0 rgba(255,255,255,.34), inset 0 0 0 .5px rgba(255,255,255,.1), inset 0 -.5px 0 rgba(255,255,255,.1); }
