@@ -2522,6 +2522,7 @@ class HemmaNativePanel extends HTMLElement {
   }
 
   _roomsFromCfg(cfg) {
+    if (window.hemmaRooms) window.hemmaRooms.set(cfg);
     const S = this._hass.states, rooms = [];
     for (const v of cfg.views || []) {
       const cards = v.cards || [];
@@ -2537,7 +2538,7 @@ class HemmaNativePanel extends HTMLElement {
         if (c.entity && c.type === "custom:button-card") {
           if (!raw.some((x) => x.entity === c.entity)) raw.push({ tpl: [].concat(c.template || []), entity: c.entity, name: typeof c.name === "string" && c.name.indexOf("[[[") < 0 ? c.name : "", V: c.variables || {} });
           const st = S[c.entity];
-          const members = st && domainOf(c.entity) === "light" && Array.isArray(st.attributes.entity_id) ? st.attributes.entity_id : null;
+          const members = st && domainOf(c.entity) === "light" && c.entity === (room.variables || {}).light_group_entity && Array.isArray(st.attributes.entity_id) ? st.attributes.entity_id : null;
           (members || [c.entity]).forEach((e) => {
             if (tiles.some((t) => t.entity === e)) return;
             const nm = !members && typeof c.name === "string" && c.name.indexOf("[[[") < 0 ? c.name : undefined;
@@ -6353,7 +6354,8 @@ class HemmaNativePanel extends HTMLElement {
   }
 
   _roomBody(room) {
-    const row = (this._rows || []).find((r) => !r.fav && String(r.name).trim().toLowerCase() === String(room.name).trim().toLowerCase());
+    const RM = window.hemmaRooms, mine = RM && RM.ready() ? RM.room(room.id) || RM.room(room.name) : null;
+    const row = (this._rows || []).find((r) => !r.fav && (mine ? RM.room(r.name) === mine : String(r.name).trim().toLowerCase() === String(room.name).trim().toLowerCase()));
     if (row) {
       this._cards = [];
       const ORDER = [["climate", "Climate"], ["lights", "Lights"], ["media", "Media"], ["security", "Security"], ["energy", "Energy"], ["presence", "People"], ["other", "Other"]];

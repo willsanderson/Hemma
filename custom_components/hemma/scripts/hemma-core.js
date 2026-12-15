@@ -1999,16 +1999,58 @@ window.hemmaMenuGlass = {
       hemma_entity_actions: 'by_entity',
     };
   }
-  // A light group's tile becomes one tile per member, room name dropped; a member that is a group itself stays one tile.
+  window.hemmaRooms = (function () {
+    const norm = (x) => String(x || '').trim().toLowerCase();
+    const plain = (n) => (typeof n === 'string' && n.indexOf('[[[') < 0 ? n.trim() : '');
+    let model = null, desk = null, asked = '', busy = null, subbed = false;
+    const build = (cfg) => {
+      const rooms = [], byKey = new Map();
+      ((cfg && cfg.views) || []).forEach((v) => {
+        const hero = (v.cards || []).find((c) => c && [].concat(c.template || []).indexOf('hemma_room') >= 0);
+        if (!hero) return;
+        const V = hero.variables || {}, home = v.path === 'home';
+        rooms.push({ id: String(v.path || ''), home, name: home ? '' : plain(hero.name) || v.title || String(v.path || ''), lights: V.light_group_entity || null, V });
+      });
+      rooms.forEach((r) => { byKey.set(norm(r.id), r); if (r.name) byKey.set(norm(r.name), r); });
+      const home = rooms.find((r) => r.home) || null;
+      if (home) ['home', 'favorites', 'favourites'].forEach((k) => byKey.set(k, home));
+      return { rooms, byKey, home };
+    };
+    const api = {
+      set(cfg) { if (cfg && cfg.views) { desk = cfg; model = build(cfg); } return api; },
+      ready() { return !!model; },
+      rooms() { return model ? model.rooms : []; },
+      room(q) { return model ? model.byKey.get(norm(q)) || null : null; },
+      lightGroup(q) { const r = api.room(q); return r ? r.lights : undefined; },
+      load(hass) {
+        if (!hass || !hass.callWS) return Promise.resolve(api);
+        const seg = String(location.pathname.split('/')[1] || ''), url = seg.replace(/[-_]mobile$/i, '');
+        if (!url || url === 'hemma' || url === 'hemma-native' || url === 'hemma-studio') return Promise.resolve(api);
+        if (!subbed && hass.connection && hass.connection.subscribeEvents) {
+          subbed = true;
+          hass.connection.subscribeEvents((ev) => { const u = ev && ev.data && ev.data.url_path; if (!u || u === asked) { asked = ''; busy = null; api.load(hass); } }, 'lovelace_updated').catch(() => { subbed = false; });
+        }
+        if (asked === url && (model || busy)) return busy || Promise.resolve(api);
+        asked = url;
+        busy = hass.callWS({ type: 'lovelace/config', url_path: url }).then((cfg) => { busy = null; return api.set(cfg); }, () => { busy = null; asked = ''; return api; });
+        return busy;
+      },
+    };
+    return api;
+  })();
+
+  // Only a room's own light group becomes one tile per member (room name dropped); any other light group stays one tile, like in Home Assistant.
   window.hemmaExpandLights = function (st, room, list) {
     const members = (id) => {
       const kids = st[id] && st[id].attributes && st[id].attributes.entity_id;
       return Array.isArray(kids) && kids.length ? kids : [id];
     };
+    const R = window.hemmaRooms, main = R && R.ready() ? R.lightGroup(room) : undefined;
     const pre = String(room || '').toLowerCase() + ' ';
     const cards = [];
     const used = new Set();
     list.forEach((c) => {
+      if (main !== undefined && c.entity !== main) { cards.push(c); return; }
       const ids = c.entity ? members(c.entity).filter((x) => x.indexOf('light.') === 0) : [];
       if (ids.length <= 1 && !(ids[0] && ids[0] !== c.entity)) { cards.push(c); return; }
       ids.forEach((id) => {
@@ -3968,6 +4010,7 @@ window.hemmaMenuGlass = {
     set hass(hass) {
       this._hass = hass;
       this._keepSources(hass);
+      if (window.hemmaRooms && !window.hemmaRooms.ready()) window.hemmaRooms.load(hass);
       const dark = hass.themes && hass.themes.darkMode;
       if (dark !== this._bgDark) { this._bgDark = dark; if (this._bg) this._bgSync(true); }
       if (!this._built) return;

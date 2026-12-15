@@ -887,6 +887,7 @@
     set hass(v) {
       // Per device, like the row: rewrite before the overlay or its cards read it.
       this._rawHass = v;
+      if (window.hemmaRooms && !window.hemmaRooms.ready()) window.hemmaRooms.load(v);
       // A rebuild's old row still hands hass to this detached copy; it must not resubscribe or open.
       if (!this.isConnected) return;
       const F = window._hemmaFilter;
