@@ -5084,6 +5084,14 @@ class HemmaNativePanel extends HTMLElement {
     });
   }
 
+  _tileAt(key, id, late) {
+    const gk = (t) => ((t.closest(".grid") || {}).dataset || {}).k || "", all = [...this._root.querySelectorAll(`.main:not(.prev) .t[data-e="${CSS_ESC(id)}"]`)];
+    const hit = all.find((t) => gk(t) === (key || ""));
+    if (hit || !late) return hit || null;
+    const sec = String(key || "").split("|")[1];
+    return all.find((t) => gk(t).split("|")[1] === sec) || (all.length === 1 ? all[0] : null);
+  }
+
   _tileSheet(b) {
     const s = this._studio, m = this._edTileFor(b);
     if (!s || !s._state || !m) return;
@@ -5098,8 +5106,9 @@ class HemmaNativePanel extends HTMLElement {
     dl = dl || info.label || d;
     const favR = m.phone ? m.room : this._edFav();
     const roomName = m.room === favR ? T("nav.favorites", "Favorites") : m.room.name;
-    const favIdx = () => favR ? (favR.tiles || []).findIndex((x) => x && x.entity === t.entity) : -1;
-    const inRoom = () => s._state.compact.rooms.some((r) => r !== favR && (r.tiles || []).some((x) => x && x.entity === t.entity));
+    const twin = (x) => x && x.entity === t.entity && [].concat(x.template || []).join() === [].concat(t.template || []).join() && !(String(x.name || "").trim() && String(t.name || "").trim() && String(x.name).trim() !== String(t.name).trim());
+    const favIdx = () => favR ? (favR.tiles || []).findIndex(twin) : -1;
+    const inRoom = () => s._state.compact.rooms.some((r) => r !== favR && (r.tiles || []).some(twin));
     const favOn = () => m.room !== favR || inRoom() ? favIdx() >= 0 : V().enabled !== false && V().enabled !== "false";
     const CH = `<svg class="chv" viewBox="0 0 8 13" aria-hidden="true"><path d="M1.5 1.5 6.5 6.5 1.5 11.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
     const dim = document.createElement("div");
@@ -5119,7 +5128,7 @@ class HemmaNativePanel extends HTMLElement {
       + `</div>`;
     R.appendChild(dim);
     R.appendChild(sh);
-    const live = () => R.querySelector(`.main:not(.prev) .grid .t[data-e="${CSS_ESC(t.entity)}"]`) || b;
+    const key0 = ((b.closest(".grid") || {}).dataset || {}).k || "", live = () => this._tileAt(key0, t.entity, true) || b;
     const tw = b.getBoundingClientRect().width || 170;
     const inp = sh.querySelector(".tsn");
     inp.value = nm();
@@ -5175,12 +5184,12 @@ class HemmaNativePanel extends HTMLElement {
         commit(); const el = live(), key = ((el.closest(".grid") || {}).dataset || {}).k || "", id = el.dataset.e, title = inp.value.trim() || fn;
         this._tileSheetClose(true); this._quick = false; this._setm = true; this._host.classList.add("setm");
         this._edReady = false; this._setEdit(true); this._phSheet("adv", title);
-        const find = () => this._root.querySelector(`.main:not(.prev) .grid[data-k="${CSS_ESC(key)}"] .t[data-e="${CSS_ESC(id)}"]`) || this._root.querySelector(`.main:not(.prev) .t[data-e="${CSS_ESC(id)}"]`);
-        let n = 0; const go = () => { const e2 = find(); if (this._edReady && e2) { this._edSelect(e2); if (this._studio) this._studio._phTop = false; this._phSheet("adv", title); } else if (n++ < 80) setTimeout(go, 100); }; go();
+        let n = 0; const find = () => this._tileAt(key, id, n > 30);
+        const go = () => { const e2 = find(); if (this._edReady && e2) { this._edSelect(e2); if (this._studio) this._studio._phTop = false; this._phSheet("adv", title); } else if (n++ < 80) setTimeout(go, 100); }; go();
         this._advBack = () => { const e2 = find(); this._phSheet(null); setTimeout(() => { if (e2 && e2.isConnected) this._tileSheet(e2); }, 260); };
         return;
       }
-      if (this._quick) { commit(); const el = live(), key = (el.closest(".grid") || {}).dataset ? el.closest(".grid").dataset.k : "", id = el.dataset.e; this._tileSheetClose(true); this._quick = false; this._setEdit(true); let n = 0; const go = () => { const e2 = this._root.querySelector(`.main:not(.prev) .grid[data-k="${CSS_ESC(key || "")}"] .t[data-e="${CSS_ESC(id)}"]`) || this._root.querySelector(`.main:not(.prev) .t[data-e="${CSS_ESC(id)}"]`); if (this._edReady && e2) this._edSelect(e2); else if (n++ < 80) setTimeout(go, 100); }; go(); return; }
+      if (this._quick) { commit(); const el = live(), key = (el.closest(".grid") || {}).dataset ? el.closest(".grid").dataset.k : "", id = el.dataset.e; this._tileSheetClose(true); this._quick = false; this._setEdit(true); let n = 0; const go = () => { const e2 = this._tileAt(key, id, n > 30); if (this._edReady && e2) this._edSelect(e2); else if (n++ < 80) setTimeout(go, 100); }; go(); return; }
       commit(); this._tileSheetClose(); if (this._studio) this._studio._phTop = false;
       this._phSheet("adv", inp.value.trim() || fn);
       this._advBack = () => { const el = live(); this._phSheet(null); setTimeout(() => { const e2 = el.isConnected ? el : live(); if (e2 && e2.isConnected) this._tileSheet(e2); }, 260); };
@@ -5391,7 +5400,7 @@ class HemmaNativePanel extends HTMLElement {
     this._quick = true; this._quickAt = Date.now();
     const s = await this._quickStudio();
     if (!s || !this._quick) { this._quick = false; return; }
-    const el = this._root.querySelector(`.main:not(.prev) .grid[data-k="${CSS_ESC(key || "")}"] .t[data-e="${CSS_ESC(id)}"]`) || this._root.querySelector(`.main:not(.prev) .t[data-e="${CSS_ESC(id)}"]`) || b;
+    const el = this._tileAt(key, id, true) || b;
     if (then) { const r = await then(s, el); this._quickEnd(r && r.snap, r && r.skip); return; }
     this._tileSheet(el);
   }
@@ -5637,7 +5646,7 @@ class HemmaNativePanel extends HTMLElement {
     document.addEventListener("touchcancel", tup, true);
     const key = (b.closest(".grid") && b.closest(".grid").dataset.k) || "", id = b.dataset.e, ph = this._host.classList.contains("ph");
     const mask = (name, z) => `<i style="display:block;width:20px;height:20px;background:currentColor;-webkit-mask:${this._icon(name)} center/${z || "contain"} no-repeat;mask:${this._icon(name)} center/${z || "contain"} no-repeat"></i>`;
-    const ready = (fn) => { let n = 0; const t = () => { const el = this._root.querySelector(`.main:not(.prev) .grid[data-k="${CSS_ESC(key)}"] .t[data-e="${CSS_ESC(id)}"]`) || this._root.querySelector(`.main:not(.prev) .t[data-e="${CSS_ESC(id)}"]`); if (this._edReady && el) fn(el); else if (n++ < 80) setTimeout(t, 100); }; t(); };
+    const ready = (fn) => { let n = 0; const t = () => { const el = this._tileAt(key, id, n > 30); if (this._edReady && el) fn(el); else if (n++ < 80) setTimeout(t, 100); }; t(); };
     const editTile = (el) => { this._edSelect(el); if (this._host.classList.contains("pe")) this._tileSheet(el); };
     const items = [];
     let settled = false, after = null;

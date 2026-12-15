@@ -9259,7 +9259,7 @@ class HemmaPanel extends HTMLElement {
         }
         .psheet-cancel {
           flex:0 0 auto; height:36px; padding:0 8px; background:none; box-shadow:none;
-          color:var(--ink); font-size:17px; font-weight:400;
+          color:#fff; font-size:17px; font-weight:400;
         }
         .psheet-search {
           display:flex; align-items:center; gap:8px; margin:0 12px 8px; padding:0 12px;
@@ -9281,20 +9281,20 @@ class HemmaPanel extends HTMLElement {
         .psheet-row:active { background:rgba(255,255,255,0.12); }
         .psheet-icon {
           flex:0 0 24px; width:24px; height:24px; display:grid; place-items:center;
-          color:var(--ink-2); --mdc-icon-size:22px;
+          color:rgba(235,235,245,0.78); --mdc-icon-size:22px;
         }
         .psheet-icon > * { display:block; --mdc-icon-size:22px; }
-        .psheet-icon > .glyph { width:22px; height:22px; flex-basis:22px; color:var(--ink); }
+        .psheet-icon > .glyph { width:22px; height:22px; flex-basis:22px; color:rgba(235,235,245,0.78); }
         .psheet-row .lbl {
           flex:1 1 auto; min-width:0; font-size:17px;
           overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
         }
         .psheet-row .sub {
-          display:block; margin-top:1px; font-size:13px; color:var(--ink-3);
+          display:block; margin-top:1px; font-size:13px; color:rgba(235,235,245,0.72);
           overflow:hidden; text-overflow:ellipsis;
         }
         .psheet-row .tick { flex:0 0 18px; font-size:17px; font-weight:600; color:var(--accent); text-align:right; }
-        .psheet-empty { padding:14px 12px; color:var(--ink-3); font-size:15px; }
+        .psheet-empty { padding:14px 12px; color:rgba(235,235,245,0.72); font-size:15px; }
         .combo-menu {
           position:fixed; pointer-events:auto;
           max-height:min(560px, 72vh); overflow-y:auto; overscroll-behavior:contain;
