@@ -5329,7 +5329,7 @@ class HemmaPanel extends HTMLElement {
   }
 
   _status(msg, kind) {
-    if (kind === "err" && msg && this._hiddenEmbed() && this._embedHost._toast) this._embedHost._toast(msg);
+    if (kind === "err" && msg && this._embedHost && this._embedHost._toast && this._hiddenEmbed()) this._embedHost._toast(msg);
     const el = this.$("status");
     el.textContent = msg || "";
     el.className = "status " + (kind || "");
@@ -17531,7 +17531,7 @@ class HemmaPanel extends HTMLElement {
 
   // A styled stand-in for prompt() and confirm(), which cannot be themed.
   _ask(opts) {
-    if (this._hiddenEmbed() && this._embedHost._alert) return this._embedHost._alert({ title: opts.title, message: opts.message, ok: opts.confirmLabel, alt: opts.altLabel, cancel: opts.cancelLabel, destructive: !!opts.destructive });
+    if (this._embedHost && this._embedHost._alert && this._hiddenEmbed()) return this._embedHost._alert({ title: opts.title, message: opts.message, ok: opts.confirmLabel, alt: opts.altLabel, cancel: opts.cancelLabel, destructive: !!opts.destructive });
     return new Promise((resolve) => {
       const pane = document.createElement("div");
       pane.className = "askpane";
