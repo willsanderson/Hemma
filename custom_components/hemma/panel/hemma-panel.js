@@ -1089,7 +1089,8 @@ const CHIPS_ROOM_KEYS = ["temp_entity", "humidity_entity", "entity_quality",
   "aqi_room_name", "aqi_sensors", "lights_entity"];
 
 function tileTwin(a, b) {
-  return !!a && !!b && tileTwinKey(a) === tileTwinKey(b);
+  if (!a || !b) return false;
+  return a.hemma_id && b.hemma_id ? a.hemma_id === b.hemma_id : tileTwinKey(a) === tileTwinKey(b);
 }
 
 function syncRoomChips(pair) {

@@ -3342,7 +3342,7 @@ class HemmaNativePanel extends HTMLElement {
         if (t.includes("hemma_mobile_header")) { head = c; return; }
         if (head && c.type === "custom:hemma-smart-row") {
           const fav = !!(head.variables && head.variables.favorites) || /^favou?rites$/i.test(String(head.name || "").trim());
-          rows.push({ name: head.name, fav, cards: (c.cards || []).map((x) => this._ccOf(x) || (x && !x.entity ? Object.assign({}, x, { entity: this._sysEntity(x.template, x.variables) }) : x)).filter((x) => x && x.entity).map((x) => (x.cc ? x : { tpl: [].concat(x.template || []), entity: x.entity, name: typeof x.name === "string" && x.name.indexOf("[[[") < 0 ? x.name : "", V: x.variables || {} })) });
+          rows.push({ name: head.name, fav, cards: (c.cards || []).map((x) => this._ccOf(x) || (x && !x.entity ? Object.assign({}, x, { entity: this._sysEntity(x.template, x.variables) }) : x)).filter((x) => x && x.entity).map((x) => Object.assign(x.cc ? x : { tpl: [].concat(x.template || []), entity: x.entity, name: typeof x.name === "string" && x.name.indexOf("[[[") < 0 ? x.name : "", V: x.variables || {} }, x.hemma_id ? { id: x.hemma_id } : {})) });
           head = null;
         }
       });
@@ -4265,7 +4265,7 @@ class HemmaNativePanel extends HTMLElement {
     if (!s || !s._state || !e || p[0] !== "home" || !s._favSection) return null;
     const row = (this._rows || []).find((r) => r.name === p[1]);
     if (row && !row.fav) return null;
-    const sec = s._favSection(this._edFav()), t = sec && (sec.tiles || []).find((x) => x && x.entity === e);
+    const sec = s._favSection(this._edFav()), t = sec && (((b.dataset.tid && (sec.tiles || []).find((x) => x && x.hemma_id === b.dataset.tid)) || (sec.tiles || []).find((x) => x && x.entity === e)));
     return t ? { room: sec, tile: t, own: true, phone: true } : null;
   }
 
@@ -4274,7 +4274,8 @@ class HemmaNativePanel extends HTMLElement {
     if (!s || !s._state || !e) return null;
     const grid = b.closest(".grid"), room = this._edRoomFor(grid && grid.dataset.k);
     const cv = this._cards && this._cards[+b.dataset.c], kd = cv ? this._kind(cv) : "";
-    const find = (r) => { const l = (r.tiles || []).filter((t) => t && t.entity === e); return (cv && l.find((t) => this._kind({ tpl: [].concat(t.template || []) }) === kd)) || l[0]; };
+    const tid = b.dataset.tid;
+    const find = (r) => { if (tid) { const hit = (r.tiles || []).find((t) => t && t.hemma_id === tid); if (hit) return hit; } const l = (r.tiles || []).filter((t) => t && t.entity === e); return (cv && l.find((t) => this._kind({ tpl: [].concat(t.template || []) }) === kd)) || l[0]; };
     const S = this._hass.states;
     const inGroup = (r) => (r.tiles || []).find((t) => t && t.entity && S[t.entity] && Array.isArray(S[t.entity].attributes.entity_id) && S[t.entity].attributes.entity_id.includes(e));
     for (const r of room ? [room] : s._state.compact.rooms) { const t = find(r); if (t) return { room: r, tile: t, own: true }; }
@@ -5109,7 +5110,8 @@ class HemmaNativePanel extends HTMLElement {
     });
   }
 
-  _tileAt(key, id, late) {
+  _tileAt(key, id, late, tid) {
+    if (tid) { const x = this._root.querySelector(`.main:not(.prev) .t[data-tid="${CSS_ESC(tid)}"]`); if (x) return x; }
     const gk = (t) => ((t.closest(".grid") || {}).dataset || {}).k || "", all = [...this._root.querySelectorAll(`.main:not(.prev) .t[data-e="${CSS_ESC(id)}"]`)];
     const hit = all.find((t) => gk(t) === (key || ""));
     if (hit || !late) return hit || null;
@@ -5132,7 +5134,7 @@ class HemmaNativePanel extends HTMLElement {
     const favR = m.phone ? m.room : this._edFav();
     const roomName = m.room === favR ? T("nav.favorites", "Favorites") : m.room.name;
     const tkey = (x) => { const c = (x.custom_fields || {}).card || {}; return JSON.stringify(x.template === "hemma_custom" ? [x.template, x.name || "", c.type || "", c.entity || ""] : [x.template || x.type, x.entity || ""]); };
-    const twin = (x) => !!x && tkey(x) === tkey(t);
+    const twin = (x) => !!x && (x.hemma_id && t.hemma_id ? x.hemma_id === t.hemma_id : tkey(x) === tkey(t));
     const favIdx = () => favR ? (favR.tiles || []).findIndex(twin) : -1;
     const inRoom = () => s._state.compact.rooms.some((r) => r !== favR && (r.tiles || []).some(twin));
     const favOn = () => m.room !== favR || inRoom() ? favIdx() >= 0 : V().enabled !== false && V().enabled !== "false";
@@ -5154,7 +5156,7 @@ class HemmaNativePanel extends HTMLElement {
       + `</div>`;
     R.appendChild(dim);
     R.appendChild(sh);
-    const key0 = ((b.closest(".grid") || {}).dataset || {}).k || "", live = () => this._tileAt(key0, t.entity, true) || b;
+    const key0 = ((b.closest(".grid") || {}).dataset || {}).k || "", tid0 = b.dataset.tid || "", live = () => this._tileAt(key0, t.entity, true, tid0) || b;
     const tw = b.getBoundingClientRect().width || 170;
     const inp = sh.querySelector(".tsn");
     inp.value = nm();
@@ -5207,15 +5209,15 @@ class HemmaNativePanel extends HTMLElement {
     }; });
     sh.querySelectorAll('[data-x="adv"]').forEach((x) => { x.onclick = () => {
       if (this._quick && this._host.classList.contains("pe")) {
-        commit(); const el = live(), key = ((el.closest(".grid") || {}).dataset || {}).k || "", id = el.dataset.e, title = inp.value.trim() || fn;
+        commit(); const el = live(), key = ((el.closest(".grid") || {}).dataset || {}).k || "", id = el.dataset.e, tid = el.dataset.tid || "", title = inp.value.trim() || fn;
         this._tileSheetClose(true); this._quick = false; this._setm = true; this._host.classList.add("setm");
         this._edReady = false; this._setEdit(true); this._phSheet("adv", title);
-        let n = 0; const find = () => this._tileAt(key, id, n > 30);
+        let n = 0; const find = () => this._tileAt(key, id, n > 30, tid);
         const go = () => { const e2 = find(); if (this._edReady && e2) { this._edSelect(e2); if (this._studio) this._studio._phTop = false; this._phSheet("adv", title); } else if (n++ < 80) setTimeout(go, 100); }; go();
         this._advBack = () => { const e2 = find(); this._phSheet(null); setTimeout(() => { if (e2 && e2.isConnected) this._tileSheet(e2); }, 260); };
         return;
       }
-      if (this._quick) { commit(); const el = live(), key = (el.closest(".grid") || {}).dataset ? el.closest(".grid").dataset.k : "", id = el.dataset.e; this._tileSheetClose(true); this._quick = false; this._setEdit(true); let n = 0; const go = () => { const e2 = this._tileAt(key, id, n > 30); if (this._edReady && e2) this._edSelect(e2); else if (n++ < 80) setTimeout(go, 100); }; go(); return; }
+      if (this._quick) { commit(); const el = live(), key = (el.closest(".grid") || {}).dataset ? el.closest(".grid").dataset.k : "", id = el.dataset.e, tid = el.dataset.tid || ""; this._tileSheetClose(true); this._quick = false; this._setEdit(true); let n = 0; const go = () => { const e2 = this._tileAt(key, id, n > 30, tid); if (this._edReady && e2) this._edSelect(e2); else if (n++ < 80) setTimeout(go, 100); }; go(); return; }
       commit(); this._tileSheetClose(); if (this._studio) this._studio._phTop = false;
       this._phSheet("adv", inp.value.trim() || fn);
       this._advBack = () => { const el = live(); this._phSheet(null); setTimeout(() => { const e2 = el.isConnected ? el : live(); if (e2 && e2.isConnected) this._tileSheet(e2); }, 260); };
@@ -5422,11 +5424,11 @@ class HemmaNativePanel extends HTMLElement {
   async _quickTile(b, then) {
     if (this._quick && !this._root.querySelector(".tsh, .alc") && Date.now() - (this._quickAt || 0) > 4000) { this._quick = false; if (!this._edit) { this._studio = null; this._edReady = false; } }
     if (this._edit || this._quick) return;
-    const key = (b.closest(".grid") || {}).dataset ? b.closest(".grid").dataset.k : "", id = b.dataset.e;
+    const key = (b.closest(".grid") || {}).dataset ? b.closest(".grid").dataset.k : "", id = b.dataset.e, tid = b.dataset.tid || "";
     this._quick = true; this._quickAt = Date.now();
     const s = await this._quickStudio();
     if (!s || !this._quick) { this._quick = false; return; }
-    const el = this._tileAt(key, id, true) || b;
+    const el = this._tileAt(key, id, true, tid) || b;
     if (then) { const r = await then(s, el); this._quickEnd(r && r.snap, r && r.skip); return; }
     this._tileSheet(el);
   }
@@ -6381,8 +6383,8 @@ class HemmaNativePanel extends HTMLElement {
 
   _expand(rowName, list) {
     if (!window.hemmaExpandLights) return list;
-    return window.hemmaExpandLights(this._hass.states, rowName, list.map((c) => ({ type: "custom:button-card", template: c.tpl, entity: c.entity, name: c.name || undefined, variables: c.V })))
-      .map((x) => ({ tpl: [].concat(x.template || []), entity: x.entity, name: typeof x.name === "string" && x.name.indexOf("[[[") < 0 ? x.name : "", V: x.variables || {} }));
+    return window.hemmaExpandLights(this._hass.states, rowName, list.map((c) => ({ type: "custom:button-card", template: c.tpl, entity: c.entity, name: c.name || undefined, variables: c.V, hemma_id: c.id })))
+      .map((x) => Object.assign({ tpl: [].concat(x.template || []), entity: x.entity, name: typeof x.name === "string" && x.name.indexOf("[[[") < 0 ? x.name : "", V: x.variables || {} }, x.hemma_id ? { id: x.hemma_id } : {}));
   }
 
   _roomBody(room) {
@@ -7156,7 +7158,7 @@ class HemmaNativePanel extends HTMLElement {
     const V = c.V || {}, tg = V.show_toggle === true || (V.show_toggle == null && k === "lock");
     const tgOn = st && ["on", "open", "opening", "playing", "unlocked", "unlocking", "cleaning", "returning", "cool", "heat"].concat([].concat((c.V || {}).active_states || []).map((x) => String(x).toLowerCase())).includes(String(st.state).toLowerCase());
     const sz = String(V.size || "").toLowerCase(), big = this._host.classList.contains("ph") && (sz === "large" || (k === "entity_actions" && sz !== "small"));
-    return `<button type="button" class="t${r.on ? " on" : ""}${r.off ? " off" : ""}${r.hide ? " hide" : ""}${big ? " big" : ""}" data-e="${esc(c.entity)}" data-d="${esc(String(c.entity || "").split(".")[0])}" data-c="${i}"${r.icon && k !== "thermostat" ? ` data-icon="${esc(r.icon)}"` : ""} style="--c:${r.color}"><span class="ic"></span>${tg ? `<span class="ftg${tgOn ? " on" : ""}" data-tg role="switch" aria-checked="${tgOn ? "true" : "false"}"></span>` : ""}<span class="tx"><b>${esc(name)}</b><span>${esc(r.text)}</span></span></button>`;
+    return `<button type="button" class="t${r.on ? " on" : ""}${r.off ? " off" : ""}${r.hide ? " hide" : ""}${big ? " big" : ""}" data-e="${esc(c.entity)}"${c.id ? ` data-tid="${esc(c.id)}"` : ""} data-d="${esc(String(c.entity || "").split(".")[0])}" data-c="${i}"${r.icon && k !== "thermostat" ? ` data-icon="${esc(r.icon)}"` : ""} style="--c:${r.color}"><span class="ic"></span>${tg ? `<span class="ftg${tgOn ? " on" : ""}" data-tg role="switch" aria-checked="${tgOn ? "true" : "false"}"></span>` : ""}<span class="tx"><b>${esc(name)}</b><span>${esc(r.text)}</span></span></button>`;
   }
 
   _subHdr(main, col, hdr) {

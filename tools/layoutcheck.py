@@ -158,6 +158,23 @@ ch2 = L.refresh_layout_templates(tl_lay, new_ship)
 check("template refresh is quiet when nothing changed", ch2 is False)
 
 
+ship0 = {}
+dI, mI = L.to_dashboards(lay, D["button_card_templates"], M["button_card_templates"], ids=True)
+check("served configs carry each tile's id", all(c.get(L.ID_KEY) for v in dI["views"] for c in (L._row_of(v) or {}).get("cards", [])))
+back, _ = L.from_dashboards(dI, mI, None)
+check("ids sent back are kept exactly, even without the old layout", sorted(t["id"] for r in [back["home"], *back["rooms"]] for t in r["tiles"]) == ids0)
+check("stored cards never keep the id key", all(L.ID_KEY not in t["card"] and L.ID_KEY not in t.get("phone", {}) for r in [back["home"], *back["rooms"]] for t in r["tiles"]))
+check("round trip ignores ids", L._check(back, dI, mI) == {"desktop": True, "phone": True})
+dup = json.loads(json.dumps(dI)); row = L._row_of(dup["views"][1]); row["cards"].append(dict(row["cards"][0]))
+back2, _ = L.from_dashboards(dup, mI, lay)
+lr4 = next(r for r in back2["rooms"] if r["id"] == "living-room")
+check("a duplicated tile carrying a copied id gets its own id", len({t["id"] for t in lr4["tiles"]}) == len(lr4["tiles"]))
+sw = json.loads(json.dumps(dI)); r2 = L._row_of(sw["views"][1])["cards"]; r2[0]["entity"] = "light.renamed_lamp"
+back3, _ = L.from_dashboards(sw, mI, lay)
+lr5 = next(r for r in back3["rooms"] if r["id"] == "living-room")
+check("a tile whose entity changed keeps its id", any(t["id"] == r2[0][L.ID_KEY] and t["card"]["entity"] == "light.renamed_lamp" for t in lr5["tiles"]))
+
+
 async def live():
     from homeassistant.core import HomeAssistant
 

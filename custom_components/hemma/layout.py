@@ -27,6 +27,19 @@ MAX_BYTES = 2_000_000
 EVENT = f"{DOMAIN}_layout_updated"
 BACKUP_DIR = "hemma_backups"
 _ID = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
+ID_KEY = "hemma_id"
+
+
+def _bare(card: Any) -> Any:
+    return {k: v for k, v in card.items() if k != ID_KEY} if isinstance(card, dict) and ID_KEY in card else card
+
+
+def strip_ids(x: Any) -> Any:
+    if isinstance(x, list):
+        return [strip_ids(v) for v in x]
+    if isinstance(x, dict):
+        return {k: strip_ids(v) for k, v in x.items() if k != ID_KEY}
+    return x
 
 
 class LayoutError(Exception):
@@ -339,6 +352,11 @@ def from_dashboards(desk: dict, mob: dict | None, prev: dict | None = None, ship
         old[key] = [(twin_key(t["card"]), t["id"]) for t in owner.get("tiles") or [] if isinstance(t, dict) and "card" in t and "id" in t]
 
     def tid(owner: str, card: dict) -> str:
+        want = card.get(ID_KEY) if isinstance(card, dict) else None
+        if isinstance(want, str) and _ID.match(want) and want not in used:
+            used.add(want)
+            old[owner] = [(ok, oid) for ok, oid in old.get(owner, []) if oid != want]
+            return want
         k = twin_key(card)
         for i, (ok, oid) in enumerate(old.get(owner, [])):
             if ok == k and oid not in used:
@@ -364,7 +382,7 @@ def from_dashboards(desk: dict, mob: dict | None, prev: dict | None = None, ship
         view, cards = _strip_tiles(v)
         hero = _hero_of(v) or {}
         is_home = v.get("path") == "home"
-        tiles = [{"id": tid("home" if is_home else str(v.get("path")), c), "card": c} for c in cards]
+        tiles = [{"id": tid("home" if is_home else str(v.get("path")), c), "card": _bare(c)} for c in cards]
         if is_home:
             home = {"view": view, "tiles": tiles}
             order.append("home")
@@ -415,20 +433,22 @@ def from_dashboards(desk: dict, mob: dict | None, prev: dict | None = None, ship
             ids = []
             for c in s["cards"]:
                 k = twin_key(c)
-                hit = next((t for t in pool if t["id"] not in taken and twin_key(t["card"]) == k), None)
+                want = c.get(ID_KEY) if isinstance(c, dict) else None
+                hit = next((t for t in pool if want and t["id"] == want and t["id"] not in taken), None) or next((t for t in pool if t["id"] not in taken and twin_key(t["card"]) == k), None)
                 if hit is None:
-                    t = {"id": tid("home" if fav else str(owner.get("path") or owner["id"]), c), "card": c, "only": "phone"}
+                    t = {"id": tid("home" if fav else str(owner.get("path") or owner["id"]), c), "card": _bare(c), "only": "phone"}
                     owner["tiles"].append(t)
                     ids.append(t["id"])
                     taken.add(t["id"])
                     continue
                 taken.add(hit["id"])
                 ids.append(hit["id"])
-                if c != hit["card"]:
+                bc = _bare(c)
+                if bc != hit["card"]:
                     if fav and hit not in home["tiles"]:
-                        hit.setdefault("fav_card", c)
+                        hit.setdefault("fav_card", bc)
                     else:
-                        hit["phone"] = c
+                        hit["phone"] = bc
             if not fav:
                 for t in owner["tiles"]:
                     if t["id"] not in taken and t.get("only") != "phone":
@@ -449,7 +469,8 @@ def from_dashboards(desk: dict, mob: dict | None, prev: dict | None = None, ship
     return layout, notes
 
 
-def to_dashboards(layout: dict, desk_templates: dict, mob_templates: dict | None) -> tuple[dict, dict | None]:
+def to_dashboards(layout: dict, desk_templates: dict, mob_templates: dict | None, ids: bool = False) -> tuple[dict, dict | None]:
+    tag = (lambda t, card: {**card, ID_KEY: t["id"]} if isinstance(card, dict) else card) if ids else (lambda t, card: card)
     rooms = {r["id"]: r for r in layout["rooms"]}
     views = []
     for rid in layout["desktop"]["order"]:
@@ -457,7 +478,7 @@ def to_dashboards(layout: dict, desk_templates: dict, mob_templates: dict | None
         v = json.loads(json.dumps(owner["view"]))
         row = _row_of(v)
         if row is not None:
-            row["cards"] = [t["card"] for t in owner["tiles"] if t.get("only") != "phone"]
+            row["cards"] = [tag(t, t["card"]) for t in owner["tiles"] if t.get("only") != "phone"]
         views.append(v)
     desk = dict(layout["desktop"]["top"], button_card_templates=desk_templates, views=views)
     ph = layout.get("phone") or {}
@@ -470,9 +491,9 @@ def to_dashboards(layout: dict, desk_templates: dict, mob_templates: dict | None
         for i in s["order"]:
             owner, t = tiles[i]
             if s["room"] == "favorites" and owner is not layout["home"]:
-                cards.append(t.get("fav_card") or t.get("phone") or t["card"])
+                cards.append(tag(t, t.get("fav_card") or t.get("phone") or t["card"]))
             else:
-                cards.append(t.get("phone") or t["card"])
+                cards.append(tag(t, t.get("phone") or t["card"]))
         kids += [s["header"], dict(s["row"], cards=cards)]
     mview = json.loads(json.dumps(ph["view"]))
     box = _row_of(mview)
@@ -514,7 +535,7 @@ async def _read_boards(hass: HomeAssistant) -> tuple[dict, dict | None, dict]:
 
 def _check(layout: dict, desk: dict, mob: dict | None) -> dict:
     d2, m2 = to_dashboards(layout, desk.get("button_card_templates") or {}, (mob or {}).get("button_card_templates") if mob else None)
-    return {"desktop": d2 == desk, "phone": (m2 == mob) if mob else True}
+    return {"desktop": d2 == strip_ids(desk), "phone": (m2 == strip_ids(mob)) if mob else True}
 
 
 def _summary(layout: dict, notes: list, same: dict) -> dict:
@@ -581,7 +602,7 @@ async def _ws_dashboards(hass: HomeAssistant, connection, msg: dict) -> None:
         connection.send_result(msg["id"], {"rev": 0, "desktop": None, "mobile": None})
         return
     ship = await _bundle(hass)
-    desk, mob = to_dashboards(layout, {**ship, **((layout.get("desktop") or {}).get("templates") or {})}, {**ship, **((layout.get("phone") or {}).get("templates") or {})} if layout.get("phone") else None)
+    desk, mob = to_dashboards(layout, {**ship, **((layout.get("desktop") or {}).get("templates") or {})}, {**ship, **((layout.get("phone") or {}).get("templates") or {})} if layout.get("phone") else None, ids=True)
     connection.send_result(msg["id"], {"rev": int(data.get("rev") or 0), "owned": not ((layout.get("source") or {}).get("mirror", True)), "source": layout.get("source"), "desktop": desk, "mobile": mob})
 
 
