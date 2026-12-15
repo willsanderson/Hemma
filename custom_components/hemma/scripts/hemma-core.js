@@ -1454,8 +1454,11 @@ window.hemmaMenuGlass = {
     var person = pid ? st[pid] : null;
     var name = person ? String(person.attributes.friendly_name || '').trim().split(/\s+/)[0] : '';
     var v = name ? { name: name } : null;
-    var arrived = person && person.state === 'home' && person.last_changed
-      && Date.now() - Date.parse(person.last_changed) < 10 * 60 * 1000;
+    var lc = person && Date.parse(person.last_changed);
+    var up = all['sensor.uptime'] && Date.parse(all['sensor.uptime'].state), sun = all['sun.sun'] && Date.parse(all['sun.sun'].last_changed);
+    var boot = isFinite(up) ? up : isFinite(sun) ? sun : NaN;
+    var arrived = person && person.state === 'home' && isFinite(lc)
+      && Date.now() - lc < 10 * 60 * 1000 && !(isFinite(boot) && Math.abs(lc - boot) < 2 * 60 * 1000);
     if (arrived) return name ? _hemmaT('greeting.welcome_name', 'Welcome home, {name}', v) : _hemmaT('greeting.welcome', 'Welcome home');
     var hour = new Date().getHours();
     try {

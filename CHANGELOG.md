@@ -18,6 +18,8 @@
 - **Media library on every player:** the library button sat in the controls row, where TVs and Apple TVs show the remote, so it disappeared while video played. On desktop and tablet it is now a round button at the end of the title, like Apple Music; in the iPhone full-screen player it is a Library button next to Remote and Apps.
 - **Glass menu readable over light tiles:** the top-right menu gets a soft dim while it is open, fading in as it opens and out as it closes, so its text stays readable over bright tiles while the closed button looks the same. The room title in the top bar now stays behind the menu.
 - **Card templates up to date:** the media tile template change described in 2.6.7 now ships to the classic dashboards too.
+- **Welcome home only when you arrive:** after Home Assistant restarted, the greeting said "Welcome home" for ten minutes even if you had been home for hours. It now shows only for a real arrival.
+- **Settings messages always show:** on iPad and desktop, questions from Dashboard Settings (like "Dashboard Changed Elsewhere") opened outside the settings panel and couldn't be seen; on iPhone, they and save errors never appeared, so a save could wait on a hidden question. They now show in the panel on iPad and desktop, and as Hemma's own dialog and message on iPhone, and save errors are written in plain words.
 - **Entity picker is readable in light mode:** entity IDs like light.living_room, the icons and Cancel in the entity list were dark on the dark sheet. They are now light and easy to read.
 
 ## 2.6.8

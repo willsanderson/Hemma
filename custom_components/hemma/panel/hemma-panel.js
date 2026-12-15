@@ -5322,7 +5322,14 @@ class HemmaPanel extends HTMLElement {
     this._status(_sx("Repaired. Press Save to keep Studio's version."), "ok");
   }
 
+  _hiddenEmbed() {
+    if (!this._embedDash || !this._embedHost) return false;
+    const r = this.getBoundingClientRect(), cs = getComputedStyle(this);
+    return r.width < 40 || r.height < 40 || cs.display === "none" || cs.visibility === "hidden" || r.top >= innerHeight - 40 || r.bottom <= 40 || r.left >= innerWidth - 40 || r.right <= 40;
+  }
+
   _status(msg, kind) {
+    if (kind === "err" && msg && this._hiddenEmbed() && this._embedHost._toast) this._embedHost._toast(msg);
     const el = this.$("status");
     el.textContent = msg || "";
     el.className = "status " + (kind || "");
@@ -13366,7 +13373,11 @@ class HemmaPanel extends HTMLElement {
       this._saveFlash();
       ok = true;
     } catch (e) {
-      this._status(_sx("save failed: {error}", { error: e.message }), "err");
+      const code = e && e.code;
+      this._status(code === "conflict" ? _sx("Home was changed on another device after you opened Settings. Close Settings, open it again to get the latest, and make your change again.")
+        : code === "mismatch" ? _sx("This change couldn't be saved, so nothing was changed. Please report it on GitHub.")
+        : code === "too_large" ? _sx("Your layout is too large to save. Remove some tiles and try again.")
+        : _sx("save failed: {error}", { error: e.message }), "err");
       this._log("save failed: " + e.message, "err");
     }
     this._saving = false;
@@ -17520,9 +17531,11 @@ class HemmaPanel extends HTMLElement {
 
   // A styled stand-in for prompt() and confirm(), which cannot be themed.
   _ask(opts) {
+    if (this._hiddenEmbed() && this._embedHost._alert) return this._embedHost._alert({ title: opts.title, message: opts.message, ok: opts.confirmLabel, alt: opts.altLabel, cancel: opts.cancelLabel, destructive: !!opts.destructive });
     return new Promise((resolve) => {
       const pane = document.createElement("div");
       pane.className = "askpane";
+      if (this._embedDash) { const r = this.getBoundingClientRect(); if (r.width > 40 && r.width < innerWidth - 40) Object.assign(pane.style, { inset: "auto", left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px", padding: "16px" }); }
       const scrim = document.createElement("div");
       scrim.className = "fscrim";
       const stack = document.createElement("div");
