@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import os
 import re
 import secrets
@@ -16,6 +17,8 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.storage import Store
 
 from .const import DOMAIN
+
+_LOGGER = logging.getLogger(__name__)
 
 STORE_KEY = f"{DOMAIN}.layout"
 VERSIONS_KEY = f"{DOMAIN}.layout_versions"
@@ -619,6 +622,33 @@ async def _ws_subscribe(hass: HomeAssistant, connection, msg: dict) -> None:
     connection.send_result(msg["id"])
 
 
+async def auto_migrate(hass: HomeAssistant, url: str | None = None) -> str:
+    if (await _data(hass)).get("layout"):
+        return "exists"
+    urls = await _urls(hass)
+    if url and url not in (urls["desktop"], urls["mobile"]):
+        return "other"
+    boards = getattr(hass.data.get("lovelace"), "dashboards", None) or {}
+    board = boards.get(urls["desktop"]) if urls["desktop"] else None
+    if board is None:
+        return "no_dashboard"
+    if getattr(board, "mode", None) != "storage":
+        return "yaml"
+    try:
+        desk = await board.async_load(False)
+    except Exception:  # noqa: BLE001 - an empty or unreadable dashboard is not migrated
+        return "unreadable"
+    if not any(_hero_of(v) for v in (desk or {}).get("views") or []):
+        return "not_hemma"
+    try:
+        out = await _import(hass, "Imported automatically", None, True)
+    except LayoutError as err:
+        _LOGGER.warning("Hemma: kept reading the dashboards; the layout could not be imported exactly (%s)", err)
+        return err.code
+    _LOGGER.info("Hemma: imported the dashboards into Hemma's layout (rev %s); a copy of both is in %s", out.get("rev"), BACKUP_DIR)
+    return "migrated"
+
+
 def _mirror(hass: HomeAssistant) -> None:
     from homeassistant.core import Event, callback
 
@@ -626,6 +656,9 @@ def _mirror(hass: HomeAssistant) -> None:
 
     async def run(url: str) -> None:
         data = await _data(hass)
+        if not data.get("layout"):
+            await auto_migrate(hass, url)
+            return
         src = ((data.get("layout") or {}).get("source") or {})
         if not src.get("mirror") or url not in (src.get("desktop"), src.get("mobile")):
             return
@@ -730,6 +763,7 @@ async def async_follow_renames(hass: HomeAssistant, mapping: dict, hits: Any, ke
 
 
 async def _refresh_on_start(hass: HomeAssistant) -> None:
+    await auto_migrate(hass)
     data = await _data(hass)
     layout = data.get("layout")
     if not layout or (layout.get("source") or {}).get("mirror", True):

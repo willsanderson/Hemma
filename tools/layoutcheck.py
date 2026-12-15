@@ -210,6 +210,60 @@ async def live():
     await hass.async_stop(force=True)
 
 
+
+class FakeBoard:
+    def __init__(self, cfg, mode="storage"):
+        self.cfg, self.mode = cfg, mode
+
+    async def async_load(self, force):
+        return json.loads(json.dumps(self.cfg))
+
+
+async def migrate_case(boards, dash=("hemma-dashboard", "hemma-dashboard-mobile"), url=None):
+    from types import SimpleNamespace
+
+    from homeassistant.core import HomeAssistant
+
+    from hemma import native as N
+
+    tmp = tempfile.mkdtemp(prefix="hemma-auto-")
+    hass = HomeAssistant(tmp)
+    hass.data["lovelace"] = SimpleNamespace(dashboards=boards)
+    await N._store(hass).async_save({"layout": None, "versions": [], "dash": {"desktop": dash[0], "mobile": dash[1]}})
+    res = await L.auto_migrate(hass, url)
+    data = await L._data(hass)
+    again = await L.auto_migrate(hass)
+    back = os.path.join(tmp, L.BACKUP_DIR)
+    files = sorted(f for d in (os.listdir(back) if os.path.isdir(back) else []) for f in os.listdir(os.path.join(back, d)))
+    await hass.async_stop(force=True)
+    return res, data, again, files
+
+
+async def auto():
+    r, data, again, files = await migrate_case({"hemma-dashboard": FakeBoard(D), "hemma-dashboard-mobile": FakeBoard(M)})
+    check("auto migration imports Hemma's storage dashboards", r == "migrated" and data["rev"] == 1 and data["layout"]["source"]["mirror"] is True)
+    check("auto migration backs up both dashboards first", files == ["hemma-dashboard-mobile.json", "hemma-dashboard.json"])
+    check("auto migration never runs twice", again == "exists")
+    r, data, _, _ = await migrate_case({"hemma-dashboard": FakeBoard(D, "yaml")})
+    check("YAML-mode dashboards are left alone", r == "yaml" and data.get("layout") is None)
+    r, data, _, _ = await migrate_case({"hemma-dashboard": FakeBoard({"views": [{"path": "x", "cards": [{"type": "markdown"}]}]})})
+    check("a dashboard that isn't Hemma's is not migrated", r == "not_hemma" and data.get("layout") is None)
+    r, data, _, _ = await migrate_case({})
+    check("no dashboard yet means nothing to migrate", r == "no_dashboard" and data.get("layout") is None)
+    r, _, _, _ = await migrate_case({"hemma-dashboard": FakeBoard(D)}, url="someone-elses-dashboard")
+    check("saving another dashboard doesn't trigger it", r == "other")
+    r, data, _, _ = await migrate_case({"my-home": FakeBoard(D), "my-home-mobile": FakeBoard(M)}, dash=("my-home", "my-home-mobile"))
+    check("a renamed Hemma dashboard is found through Hemma's stored address", r == "migrated" and data["layout"]["source"]["desktop"] == "my-home")
+    real = "/Volumes/config/.storage/lovelace.hemma_dashboard"
+    if os.path.exists(real):
+        RD = json.load(open(real))["data"]["config"]
+        RM = json.load(open(real + "_mobile"))["data"]["config"]
+        r, data, _, files = await migrate_case({"hemma-dashboard": FakeBoard(RD), "hemma-dashboard-mobile": FakeBoard(RM)})
+        n = sum(len(x["tiles"]) for x in [data["layout"]["home"], *data["layout"]["rooms"]]) if data.get("layout") else 0
+        check(f"Will's real dashboards migrate automatically and exactly ({n} tiles)", r == "migrated" and n > 0 and L._check(data["layout"], RD, RM) == {"desktop": True, "phone": True})
+
+
 asyncio.run(live())
+asyncio.run(auto())
 print(f"\n{len(fails)} failed" if fails else "\nall passed")
 sys.exit(1 if fails else 0)

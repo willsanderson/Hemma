@@ -1,6 +1,13 @@
 # Changelog
 
-## 2.6.9
+## 2.7
+
+### New
+
+- **Hemma keeps its own layout:** your rooms, tiles, Favorites and dashboard settings now live in Hemma's own file (`/config/.storage/hemma.layout`) instead of two hidden Lovelace dashboards, and desktop, tablet and phone all read the same layout. Every tile gets a lasting ID, so editing, Favorites and history always work on the exact tile.
+- **Moving over happens on its own:** after updating, Hemma copies your current dashboards into its layout the first time Home Assistant starts, but only when the copy matches them exactly, and it saves a backup of both dashboards in `/config/hemma_backups/` first. Nothing changes on screen. From your first save in Dashboard Settings, Hemma's layout is the one in use.
+- **Safer saving:** every save keeps the version it replaced (30 versions, plus any you pin), and a save from one device can no longer silently overwrite a change made on another. Renaming an entity in Home Assistant and Hemma's own template updates now reach your layout too.
+- **The old dashboards can go:** once you've saved in Dashboard Settings, the two old Hemma dashboards are no longer used. Keep them as a backup while you settle in, then delete them in Settings › Dashboards. Dashboards in YAML mode keep working as before.
 
 ### Fixes
 
@@ -10,6 +17,7 @@
 - **Room stays selected on its badge pages:** tapping a room's Lights (or any) badge on iPad and desktop showed that room's tiles but highlighted Home in the top bar. The room now stays highlighted.
 - **Media library on every player:** the library button sat in the controls row, where TVs and Apple TVs show the remote, so it disappeared while video played. On desktop and tablet it is now a round button at the end of the title, like Apple Music; in the iPhone full-screen player it is a Library button next to Remote and Apps.
 - **Glass menu readable over light tiles:** the top-right menu gets a soft dim while it is open, fading in as it opens and out as it closes, so its text stays readable over bright tiles while the closed button looks the same. The room title in the top bar now stays behind the menu.
+- **Card templates up to date:** the media tile template change described in 2.6.7 now ships to the classic dashboards too.
 - **Entity picker is readable in light mode:** entity IDs like light.living_room, the icons and Cancel in the entity list were dark on the dark sheet. They are now light and easy to read.
 
 ## 2.6.8
