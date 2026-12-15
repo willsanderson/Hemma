@@ -7200,7 +7200,15 @@ class HemmaNativePanel extends HTMLElement {
     if (k === "lock" && domainOf(t) === "lock") { H.callService("lock", ["unlocked", "unlocking", "open", "opening"].includes(s) ? "lock" : "unlock", { entity_id: t }); return true; }
     if (k === "cover" && domainOf(t) === "cover") { H.callService("cover", ["open", "opening"].includes(s) ? "close_cover" : "open_cover", { entity_id: t }); return true; }
     if (["lock", "cover"].includes(k)) return false;
-    if (k === "media" || domainOf(t) === "media_player" || domainOf(c.entity) === "media_player") return false;
+    if (k === "media" || domainOf(t) === "media_player" || domainOf(c.entity) === "media_player") {
+      const mp = domainOf(c.entity) === "media_player" ? c.entity : t;
+      if (((H.entities || {})[mp] || {}).platform === "apple_tv") return false;
+      if (V.toggle_entity && domainOf(t) !== "media_player") { H.callService("homeassistant", "toggle", { entity_id: t }); return true; }
+      const f = Number(st.attributes.supported_features || 0);
+      if (domainOf(t) !== "media_player" || !(f & 128) || !(f & 256)) return false;
+      H.callService("media_player", s === "off" || s === "standby" ? "turn_on" : "turn_off", { entity_id: t });
+      return true;
+    }
     if (domainOf(t) === "timer") { if (s !== "active") return false; H.callService("timer", "pause", { entity_id: t }); return true; }
     if (V.toggle_service) { const [dm, sv] = String(V.toggle_service).split("."); H.callService(dm, sv, V.toggle_service_data || { entity_id: t }); return true; }
     const td = domainOf(t);
