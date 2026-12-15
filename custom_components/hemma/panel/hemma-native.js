@@ -2426,6 +2426,8 @@ class HemmaNativePanel extends HTMLElement {
 
   async _firstRun() {
     const H = this._hass, d = await this._dashGet();
+    const ly = await this._storeCfgs();
+    if (ly && ly.owned) return;
     try { await H.callWS({ type: "lovelace/config", url_path: d.desktop }); return; } catch (e) {}
     if (!(H.user && H.user.is_admin)) { this._waitAdmin = true; return this._setupNote(T("native.setup_admin", "Home is almost ready. An administrator needs to open it once to finish setting up.")); }
     this._setupNote(T("native.setting_up", "Setting up your home…"));

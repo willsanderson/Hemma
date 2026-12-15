@@ -10576,7 +10576,7 @@ class HemmaPanel extends HTMLElement {
       if (d.url_path === this._dashUrl) continue;
       let hemma = false;
       try {
-        hemma = isHemmaConfig(await this._hass.callWS({ type: "lovelace/config", url_path: d.url_path }));
+        hemma = isHemmaConfig(await this._ws({ type: "lovelace/config", url_path: d.url_path }));
       } catch (e) {
         hemma = false;
       }
@@ -10600,7 +10600,7 @@ class HemmaPanel extends HTMLElement {
     for (const d of order) {
       let hemma = false;
       try {
-        hemma = isHemmaConfig(await this._hass.callWS({ type: "lovelace/config", url_path: d.url_path }));
+        hemma = isHemmaConfig(await this._ws({ type: "lovelace/config", url_path: d.url_path }));
       } catch (e) { /* unreadable is not Hemma's */ }
       this._setVerdict(d.url_path, hemma);
       if (hemma) return d.url_path;
@@ -11042,6 +11042,16 @@ class HemmaPanel extends HTMLElement {
     return true;
   }
 
+  async _withLayoutDashes(list) {
+    const ly = await this._layoutCfgs(), src = (ly && ly.owned && ly.source) || null;
+    if (!src || !Array.isArray(list)) return list;
+    const out = list.slice();
+    [src.desktop, src.mobile].forEach((url) => {
+      if (url && !out.some((d) => d.url_path === url)) out.push({ id: "hemma-layout-" + url, url_path: url, title: "Home", icon: "mdi:home", mode: "storage", require_admin: false, show_in_sidebar: false });
+    });
+    return out;
+  }
+
   async _ws(msg) {
     if (msg && msg.type === "lovelace/config" && msg.url_path) {
       const ly = await this._layoutCfgs(), src = (ly && ly.source) || {};
@@ -11049,7 +11059,8 @@ class HemmaPanel extends HTMLElement {
     }
     for (let attempt = 0; ; attempt++) {
       try {
-        return await this._hass.callWS(msg);
+        const res = await this._hass.callWS(msg);
+        return msg && msg.type === "lovelace/dashboards/list" ? await this._withLayoutDashes(res) : res;
       } catch (e) {
         const lost = e === 3 || (e && e.code === 3) || !(e && e.message);
         if (!lost || attempt >= 20) throw e;
