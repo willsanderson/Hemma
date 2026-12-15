@@ -1,5 +1,5 @@
 
-const PANEL_VERSION = "2.6.7";
+const PANEL_VERSION = "2.6.8";
 const SETUP_KEY = "hemma_panel_setup";
 const TEMPLATES_URL = "/api/hemma/templates";
 const TEMPLATES_URL_STATIC = "/hemma_panel/hemma-templates.json";
@@ -1130,6 +1130,34 @@ function syncRoomChips(pair) {
   return filled;
 }
 
+// A tile placed only on the phone (by hand, or by a Hemma that predates pairing) joins its room on the wide side, so every layout shares one list.
+function adoptPhoneTiles(pair) {
+  const rooms = (pair.desktop.compact || {}).rooms || [];
+  const sections = (pair.mobile.compact || {}).rooms || [];
+  let adopted = 0;
+  (pair.link.links || []).forEach((link) => {
+    if (link.section === null || link.section === undefined) return;
+    const room = rooms[link.room], sec = sections[link.section];
+    if (!room || !sec) return;
+    room.tiles = room.tiles || [];
+    let at = -1;
+    (sec.tiles || []).forEach((mt) => {
+      if (!mt) return;
+      const key = tileTwinKey(mt), have = room.tiles.findIndex((t) => t && tileTwinKey(t) === key);
+      if (have >= 0) { at = have; return; }
+      const V = mt.variables || {};
+      if (V.hemma_derived || (V.hemma_from_room === undefined ? !!tileTypeOf(mt) : V.hemma_from_room)) return;
+      const copy = clone(mt);
+      if (copy.variables) { MOBILE_ONLY_TILE_KEYS.forEach((k) => delete copy.variables[k]); if (!Object.keys(copy.variables).length) delete copy.variables; }
+      room.tiles.splice(at + 1, 0, copy);
+      at++;
+      mt.variables = { ...V, hemma_from_room: true };
+      adopted++;
+    });
+  });
+  return adopted;
+}
+
 function syncPairTiles(pair) {
   const rooms = (pair.desktop.compact || {}).rooms || [];
   const sections = (pair.mobile.compact || {}).rooms || [];
@@ -1367,18 +1395,20 @@ const fieldFault = (f, val, hass) => {
   return (f.check && f.check(st, hass)) || "";
 };
 
+let BG_DEV = "desk";
+const phoneBd = (v) => v.hemma_hv_backdrop_phone || v.hemma_hv_backdrop || "photo";
 const HV_PALS = ["dynamic", "lagoon", "sunset", "orchard", "mist", "ember", "slate", "dune", "harbor"];
 const HV_PAL_SW = {"pal:lagoon": "linear-gradient(135deg, #6db3ad, #12919e 55%, #1d4f6e)", "pal:sunset": "linear-gradient(135deg, #c79d51, #bb644c 55%, #6b3b5a)", "pal:orchard": "linear-gradient(135deg, #9dae63, #648d59 55%, #3e5f4a)", "pal:mist": "linear-gradient(135deg, #9aa6b5, #708299 55%, #3e4a5e)", "pal:ember": "linear-gradient(135deg, #cd9968, #b76945 55%, #4f3027)", "pal:slate": "linear-gradient(135deg, #a0a5ad, #79818d 55%, #30343c)", "pal:dune": "linear-gradient(135deg, #b9a080, #9f7657 55%, #5a4334)", "pal:harbor": "linear-gradient(135deg, #96a7b5, #5e86a0 55%, #1f3a4f)", "pal:dynamic": "conic-gradient(#bb644c, #a97500, #648d59, #12919e, #708299, #5e86a0, #79818d, #9f7657, #bb644c)", "": "linear-gradient(135deg, #c9d2d4, #5d6a6e)"};
 const HV_PAL_SW_D = {"pal:lagoon": "linear-gradient(135deg, #628483, #274a52 55%, #111e29)", "pal:sunset": "linear-gradient(135deg, #927d5b, #65443d 55%, #261823)", "pal:orchard": "linear-gradient(135deg, #7f8865, #425241 55%, #19231e)", "pal:mist": "linear-gradient(135deg, #797f89, #424854 55%, #191c24)", "pal:ember": "linear-gradient(135deg, #8e745e, #5b3e33 55%, #1e1514)", "pal:slate": "linear-gradient(135deg, #76797f, #3d4048 55%, #15161a)", "pal:dune": "linear-gradient(135deg, #8d8072, #5a4a41 55%, #211a18)", "pal:harbor": "linear-gradient(135deg, #767f88, #364451 55%, #10181f)", "pal:dynamic": "conic-gradient(#65443d, #5b3e33, #425241, #274a52, #424854, #364451, #3d4048, #5a4a41, #65443d)"};
 const HV_PAL_LABELS = { "pal:dynamic": "Dynamic", "pal:lagoon": "Lagoon", "pal:sunset": "Sunset", "pal:orchard": "Orchard", "pal:mist": "Mist", "pal:ember": "Ember", "pal:slate": "Slate", "pal:dune": "Dune", "pal:harbor": "Harbor" };
 const hvGradient = (v) => v.hemma_hv_backdrop === "gradient" || v.hemma_hv_backdrop_phone === "gradient";
-const BG_COLORS = ["", "sand", "sage", "blue", "sky", "rose", "lavender", "sea", "clay", "plum", "honey"];
-const BG_FIELD = (key, label, pal, when) => ({ key, label, type: "select", auto: true, scope: "dashboard", when, reveals: true, _bg: pal ? "pal" : "color",
-  options: (pal ? HV_PALS.map((p) => "pal:" + p) : []).concat(BG_COLORS),
-  swatches: { ...SW_LIGHT, ...HV_PAL_SW }, darkSwatch: { ...HV_PAL_SW_D, "": "#49575c", sand: "#5b564e", sage: "#4c5944", blue: "#44556d", rose: "#654d51", lavender: "#56506a", sea: "#395c5b", clay: "#684e42", plum: "#664b5c", honey: "#5c543f", sky: "#4073b5" },
-  optionLabels: { ...HV_PAL_LABELS, "": "Gray", sand: "Sand", sage: "Sage", blue: "Blue", rose: "Rose", lavender: "Lavender", sea: "Sea", clay: "Clay", plum: "Plum", honey: "Honey", sky: "Sky" } });
+const BG_COLORS = ["dynamic", "", "sand", "sage", "blue", "rose", "lavender", "sea", "clay", "plum", "honey"];
+const BG_FIELD = (key, label, pal, when, ph) => ({ key, label, type: "select", auto: true, scope: "dashboard", when, reveals: true, _bg: pal ? "pal" : "color", _ph: !!ph,
+  options: pal ? HV_PALS.map((p) => "pal:" + p).concat(BG_COLORS.filter((c) => c !== "dynamic")) : BG_COLORS,
+  swatches: { ...SW_LIGHT, ...HV_PAL_SW, dynamic: HV_PAL_SW["pal:dynamic"] }, darkSwatch: { ...HV_PAL_SW_D, dynamic: HV_PAL_SW_D["pal:dynamic"], "": "#49575c", sand: "#5b564e", sage: "#4c5944", blue: "#44556d", rose: "#654d51", lavender: "#56506a", sea: "#395c5b", clay: "#684e42", plum: "#664b5c", honey: "#5c543f", sky: "#4073b5" },
+  optionLabels: { ...HV_PAL_LABELS, dynamic: "Dynamic", "": "Gray", sand: "Sand", sage: "Sage", blue: "Blue", rose: "Rose", lavender: "Lavender", sea: "Sea", clay: "Clay", plum: "Plum", honey: "Honey", sky: "Sky" } });
 const hvColorValue = (v) => ((v.hemma_hv_color === "album" ? v.hemma_hv_rest : v.hemma_hv_color) || "");
-const bgFieldValue = (f, v) => (f._bg === "pal" && HV_PALS.includes(v.hemma_hv_palette) ? "pal:" + v.hemma_hv_palette : hvColorValue(v));
+const bgFieldValue = (f, v) => { const pal = f._ph ? v.hemma_hv_palette_phone || v.hemma_hv_palette : v.hemma_hv_palette; return f._bg === "pal" && HV_PALS.includes(pal) ? "pal:" + pal : (f._ph && v.hemma_hv_color_phone) || hvColorValue(v); };
 const hvBgValue = (v) => (hvGradient(v) && HV_PALS.includes(v.hemma_hv_palette) ? "pal:" + v.hemma_hv_palette : ((v.hemma_hv_color === "album" ? v.hemma_hv_rest : v.hemma_hv_color) || ""));
 const SW_LIGHT = { "": "#97a9ae", sand: "#c8b9a2", sage: "#a3b29a", blue: "#93a7c2", rose: "#c6a9ad", lavender: "#afa9c9", sea: "#90b7b6", clay: "#cea796", plum: "#c0a0b4", honey: "#cab992", sky: "#4073b5" };
 const SECTIONS = [
@@ -1392,28 +1422,32 @@ const SECTIONS = [
         phoneName: true, placeholder: MOBILE_FAVORITES },
       { key: "hemma_style", label: "Style", type: "select", auto: true, scope: "dashboard", reveals: true,
         options: ["", "homeview"], optionLabels: { "": "Glass", homeview: "Minimal" } },
-      { key: "hemma_hv_text", label: "Light mode text", type: "select", auto: true, scope: "dashboard",
-        when: (vars) => vars.hemma_style === "homeview",
+      { key: "__bg_dev", label: "Device", type: "select", auto: true, scope: "dashboard", reveals: true,
+        options: ["desk", "phone"], optionLabels: { desk: "Desktop & Tablet", phone: "Phone" } },
+      { key: "hemma_hv_text", label: "Text in Light Mode", type: "select", auto: true, scope: "dashboard",
+        when: (vars) => BG_DEV !== "phone" && vars.hemma_style === "homeview",
         options: ["", "white"], optionLabels: { "": "Dark", white: "Light" } },
-      { key: "hemma_hv_text_phone", label: "Phone light mode text", type: "select", auto: true, scope: "dashboard",
-        when: (vars) => vars.hemma_style === "homeview",
-        options: ["", "dark", "white"], optionLabels: { "": "Same", dark: "Dark", white: "Light" } },
-      { key: "hemma_glass_text", label: "Light mode text", type: "select", auto: true, scope: "dashboard",
-        when: (vars) => vars.hemma_style !== "homeview",
+      { key: "hemma_glass_text", label: "Text in Light Mode", type: "select", auto: true, scope: "dashboard",
+        when: (vars) => BG_DEV !== "phone" && vars.hemma_style !== "homeview",
         options: ["", "dark"], optionLabels: { "": "Light", dark: "Dark" } },
-      { key: "hemma_hv_backdrop", label: "Backdrop", type: "select", auto: true, scope: "dashboard", reveals: true,
+      { key: "hemma_hv_text_phone", label: "Text in Light Mode", type: "select", auto: true, scope: "dashboard",
+        when: () => BG_DEV === "phone",
+        options: ["dark", "white"], optionLabels: { dark: "Dark", white: "Light" } },
+      { key: "hemma_hv_backdrop", label: "Background", type: "select", auto: true, scope: "dashboard", reveals: true, when: () => BG_DEV !== "phone",
         options: ["", "gradient", "color"], optionLabels: { "": "Photo", gradient: "Gradient", color: "Color" } },
-      { key: "hemma_hv_backdrop_phone", label: "Phone backdrop", type: "select", auto: true, scope: "dashboard", reveals: true,
-        options: ["", "photo", "gradient", "color"], optionLabels: { "": "Same", photo: "Photo", gradient: "Gradient", color: "Color" } },
-      BG_FIELD("__bg_tint", "Tint", false, (v) => v.hemma_style === "homeview" && !/^(gradient|color)$/.test(v.hemma_hv_backdrop || "")),
-      BG_FIELD("__bg_grad", "Gradient", true, (v) => v.hemma_hv_backdrop === "gradient"),
-      BG_FIELD("__bg_color", "Color", false, (v) => v.hemma_hv_backdrop === "color"),
-      BG_FIELD("__bg_pgrad", "Phone gradient", true, (v) => v.hemma_hv_backdrop_phone === "gradient" && v.hemma_hv_backdrop !== "gradient"),
-      BG_FIELD("__bg_pcolor", "Phone color", false, (v) => v.hemma_hv_backdrop_phone === "color" && v.hemma_hv_backdrop !== "color" && !(v.hemma_style === "homeview" && v.hemma_hv_backdrop !== "gradient")),
-      { key: "__hv_match", label: "Match Artwork", type: "bool", boolDefault: false, auto: true, scope: "dashboard", joined: true, reveals: true,
-        when: (vars) => vars.hemma_style === "homeview" || (!!vars.hemma_hv_backdrop && vars.hemma_hv_backdrop !== "photo") || (!!vars.hemma_hv_backdrop_phone && vars.hemma_hv_backdrop_phone !== "photo") },
+      { key: "image", label: "Wallpaper", type: "image", always: true, when: (v) => BG_DEV !== "phone" && !v.hemma_hv_backdrop },
+      BG_FIELD("__bg_tint", "Tint", false, (v) => BG_DEV !== "phone" && v.hemma_style === "homeview" && !/^(gradient|color)$/.test(v.hemma_hv_backdrop || "")),
+      BG_FIELD("__bg_grad", "Gradient", true, (v) => BG_DEV !== "phone" && v.hemma_hv_backdrop === "gradient"),
+      BG_FIELD("__bg_color", "Color", false, (v) => BG_DEV !== "phone" && v.hemma_hv_backdrop === "color"),
+      { key: "hemma_hv_backdrop_phone", label: "Background", type: "select", auto: true, scope: "dashboard", reveals: true,
+        when: () => BG_DEV === "phone",
+        options: ["photo", "gradient", "color"], optionLabels: { photo: "Photo", gradient: "Gradient", color: "Color" } },
+      BG_FIELD("__bg_pgrad", "Gradient", true, (v) => BG_DEV === "phone" && phoneBd(v) === "gradient", true),
+      BG_FIELD("__bg_pcolor", "Color", false, (v) => BG_DEV === "phone" && phoneBd(v) === "color", true),
+      { key: "image", label: "Wallpaper", type: "image", always: true, when: (v) => BG_DEV === "phone" && phoneBd(v) === "photo" },
+      { key: "__hv_match", label: "Match Artwork", type: "bool", boolDefault: false, auto: true, scope: "dashboard", joined: true, reveals: true },
       { key: "hemma_hv_art", label: "Artwork Style", type: "select", auto: true, scope: "dashboard", joined: true,
-        when: (vars) => vars.hemma_hv_color === "album" && !!vars.hemma_hv_palette && (vars.hemma_hv_backdrop === "gradient" || vars.hemma_hv_backdrop_phone === "gradient"),
+        when: (v) => v.hemma_hv_color === "album" && (BG_DEV === "phone" ? phoneBd(v) === "gradient" && !!(v.hemma_hv_palette_phone || v.hemma_hv_palette) : v.hemma_hv_backdrop === "gradient" && !!v.hemma_hv_palette),
         options: ["", "blend"], optionLabels: { "": "Tinted", blend: "Blended" } },
       { key: "hemma_hv_palette", label: "Gradient colors", type: "select", auto: true, scope: "dashboard", when: () => false,
         options: ["", "dynamic", "lagoon", "sunset", "orchard", "mist", "ember", "slate", "dune", "harbor"] },
@@ -1424,9 +1458,7 @@ const SECTIONS = [
         optionLabels: { "": "Photo", slate: "Slate", sand: "Sand", sage: "Sage", blue: "Blue", rose: "Rose" } },
       { key: "sidebar_icon_color", label: "Accent color", type: "accent", accentDefault: { label: "Orange", hex: "#FF9230" },
         auto: true, scope: "dashboard" },
-      { key: "__acc_match", label: "Match Artwork", type: "bool", boolDefault: false, auto: true, scope: "dashboard", joined: true },
-      { key: "image", label: "Wallpaper", type: "image", always: true,
-        when: (vars) => !vars.hemma_hv_backdrop || vars.hemma_hv_backdrop_phone === "photo" },
+      { key: "__acc_match", label: "Accent Follows Artwork", type: "bool", boolDefault: false, auto: true, scope: "dashboard", joined: true },
     ],
   },
   {
@@ -2091,8 +2123,8 @@ const EMBED_ROWS = new Set(["plex_hide_users", "weather_temp_sensor", "show_clim
 const EMBED_SUBS = {
   Appearance: [
     { id: "page", label: "Page", keys: ["__name", "hero_title", "__phone_name"] },
-    { id: "look", label: "Look", keys: ["hemma_style", "hemma_hv_text", "hemma_hv_text_phone", "hemma_glass_text", "sidebar_icon_color", "__acc_match"] },
-    { id: "bg", label: "Background", keys: ["hemma_hv_backdrop", "__bg_tint", "__bg_grad", "__bg_color", "hemma_hv_backdrop_phone", "__bg_pgrad", "__bg_pcolor", "__hv_match", "hemma_hv_art", "hemma_hv_palette", "hemma_bg_color", "image"] },
+    { id: "look", label: "Look", keys: ["hemma_style", "sidebar_icon_color", "__acc_match"] },
+    { id: "bg", label: "Text & Background", keys: ["__bg_dev", "hemma_hv_text", "hemma_glass_text", "hemma_hv_text_phone", "hemma_hv_backdrop", "__bg_tint", "__bg_grad", "__bg_color", "hemma_hv_backdrop_phone", "__bg_pgrad", "__bg_pcolor", "__hv_match", "hemma_hv_art", "hemma_hv_palette", "hemma_bg_color", "image"] },
   ],
   Layout: [
     { id: "layout", label: "Layout", keys: ["home_layout", "home_layout_tablet", "hemma_tile_width"] },
@@ -2340,7 +2372,7 @@ function applyStyle(cfg, rooms) {
       if (!c || typeof c !== "object") return;
       if (c.template === MOBILE_SHELL) {
         const nv = { ...(c.variables || {}) };
-        ["hemma_style", "hemma_hv_color", "hemma_hv_rest", "hemma_hv_text", "hemma_hv_text_phone", "hemma_hv_backdrop", "hemma_hv_backdrop_phone", "hemma_hv_palette", "hemma_hv_art", "hemma_glass_text"].forEach((k) => { if (v[k]) nv[k] = v[k]; else delete nv[k]; });
+        ["hemma_style", "hemma_hv_color", "hemma_hv_rest", "hemma_hv_text", "hemma_hv_text_phone", "hemma_hv_backdrop", "hemma_hv_backdrop_phone", "hemma_hv_palette", "hemma_hv_palette_phone", "hemma_hv_color_phone", "hemma_hv_art", "hemma_glass_text"].forEach((k) => { if (v[k]) nv[k] = v[k]; else delete nv[k]; });
         c.variables = nv;
       }
       walk(c.cards);
@@ -12825,6 +12857,8 @@ class HemmaPanel extends HTMLElement {
       pair.safe ? "ok" : "err");
     if (!pair.safe) return pair;
     pairFillGaps(pair);
+    const nAdopt = adoptPhoneTiles(pair);
+    if (nAdopt) this._log(`${nAdopt} tile(s) found only on the phone layout now belong to their room here too`, "ok");
 
     pair.link.orphanRooms.forEach((o) =>
       this._log(`room "${o.name}" has no section on the phone layout`, "warn"));
@@ -14496,6 +14530,7 @@ class HemmaPanel extends HTMLElement {
     const isSet = (f) => {
       const v = f.key === "__name" ? room.name
         : f.key === "__phone_name" ? (this._favSection(room) || {}).name
+        : f.key === "__bg_dev" ? true
         : f._bg ? (bgFieldValue(f, room.variables || {}) || undefined)
         : f.key === "__hv_match" ? ((room.variables || {}).hemma_hv_color === "album" || undefined)
         : f.key === "__acc_match" ? (accMatch(room.variables || {}) || undefined)
@@ -14930,9 +14965,15 @@ class HemmaPanel extends HTMLElement {
           put("hemma_accent_artwork", value ? true : undefined);
           return;
         }
+        if (key === "__bg_dev") { BG_DEV = value === "phone" ? "phone" : "desk"; return; }
         if (f && f._bg) {
           const v0 = ((targets(f)[0] || {}).variables) || {}, match = v0.hemma_hv_color === "album";
           const put = (k, val) => setVar(k, val, { ...f, key: k, _bg: undefined });
+          if (f._ph) {
+            if (String(value || "").startsWith("pal:")) put("hemma_hv_palette_phone", String(value).slice(4));
+            else put("hemma_hv_color_phone", value || undefined);
+            return;
+          }
           if (String(value || "").startsWith("pal:")) put("hemma_hv_palette", String(value).slice(4));
           else { if (f._bg === "pal") put("hemma_hv_palette", undefined); put(match ? "hemma_hv_rest" : "hemma_hv_color", value || undefined); }
           return;
@@ -15023,6 +15064,9 @@ class HemmaPanel extends HTMLElement {
         const hvv = room.variables || {};
         const cur = f.key === "__name" ? (room.name ?? "")
           : f.key === "__phone_name" ? ((this._favSection(room) || {}).name ?? "")
+          : f.key === "__bg_dev" ? BG_DEV
+          : f.key === "hemma_hv_backdrop_phone" ? phoneBd(hvv)
+          : f.key === "hemma_hv_text_phone" ? (hvv.hemma_hv_text_phone || (hvv.hemma_style === "homeview" ? (hvv.hemma_hv_text === "white" ? "white" : "dark") : (hvv.hemma_glass_text === "dark" ? "dark" : "white")))
           : f._bg ? bgFieldValue(f, hvv)
           : f.key === "__hv_match" ? hvv.hemma_hv_color === "album"
           : f.key === "__acc_match" ? accMatch(hvv)
@@ -15359,7 +15403,7 @@ class HemmaPanel extends HTMLElement {
         if (f.type === "select") {
           const fv = room.variables || {};
           const c = this._combo(String(cur), typeof f.options === "function" ? f.options(fv) : f.options, "",
-            (v) => { const go = () => { setVar(f.key, v, f); if (f.key === "hemma_style" && v === "homeview" && !(room.variables || {}).sidebar_icon_color) setVar("sidebar_icon_color", ACC_BG, { ...f, key: "sidebar_icon_color" }); this._syncPreview(); }; if (/^(hemma_hv_text|hemma_hv_text_phone|hemma_glass_text|hemma_hv_backdrop|hemma_hv_backdrop_phone|__hv_bg|__hv_match|__bg_tint|__bg_grad|__bg_color|__bg_pgrad|__bg_pcolor)$/.test(f.key)) this._fadePreview(go); else go(); if (f.reveals) syncWhen(); this._setBackdrop(); if (/^(hemma_screensaver_bg|hemma_screensaver_face|__sv_bg|__sv_np)$/.test(f.key)) { const h = fs.querySelector(".svh"); if (h && h._paint) h._paint(); } },
+            (v) => { const go = () => { setVar(f.key, v, f); if (f.key === "hemma_style" && v === "homeview" && !(room.variables || {}).sidebar_icon_color) setVar("sidebar_icon_color", ACC_BG, { ...f, key: "sidebar_icon_color" }); this._syncPreview(); }; if (/^(hemma_hv_text|hemma_hv_text_phone|hemma_glass_text|hemma_hv_backdrop|hemma_hv_backdrop_phone|__hv_bg|__hv_match|__bg_tint|__bg_grad|__bg_color|__bg_pgrad|__bg_pcolor)$/.test(f.key)) this._fadePreview(go); else go(); if (f.reveals) syncWhen(f.key === "__bg_dev"); this._setBackdrop(); if (/^(hemma_screensaver_bg|hemma_screensaver_face|__sv_bg|__sv_np)$/.test(f.key)) { const h = fs.querySelector(".svh"); if (h && h._paint) h._paint(); } },
             { fixed: true, labels: { "": _sx("Default"), ...((typeof f.optionLabels === "function" ? f.optionLabels(fv) : f.optionLabels) || {}) }, swatches: (typeof f.swatches === "function" ? f.swatches(fv) : f.swatches) || null, darkSwatch: (typeof f.darkSwatch === "function" ? f.darkSwatch(fv) : f.darkSwatch) || null });
           row.appendChild(c.wrap);
           addDrop(row, f);
@@ -15433,8 +15477,34 @@ class HemmaPanel extends HTMLElement {
         whenRows.push({ f, row });
         if (!f.when(room.variables || {})) { row.style.display = "none"; (row._extra || []).forEach((e) => { e.style.display = "none"; }); }
       };
-      const syncWhen = () => {
+      const syncWhen = (swap) => {
         const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        // Switching device trades one whole set of rows for another: the card glides to its new height while the rows cross-fade, rather than stacking both sets first.
+        if (swap && !still) {
+          const boxes = new Map(), entering = [];
+          whenRows.forEach(({ f, row }) => {
+            const want = f.when(room.variables || {});
+            [row, ...(row._extra || [])].forEach((el) => {
+              const box = el.parentElement;
+              if (box && !boxes.has(box)) boxes.set(box, box.getBoundingClientRect().height);
+              el.getAnimations().forEach((x) => x.cancel());
+              el._leaving = false;
+              el.style.overflow = ""; el.style.boxSizing = "";
+              const shown = el.style.display !== "none";
+              if (want && !shown) entering.push(el);
+              el.style.display = want ? "" : "none";
+            });
+          });
+          boxes.forEach((h0, box) => {
+            const h1 = box.getBoundingClientRect().height;
+            if (Math.abs(h1 - h0) < 1) return;
+            box.getAnimations().forEach((x) => x.cancel());
+            box.style.overflow = "hidden";
+            box.animate([{ height: h0 + "px" }, { height: h1 + "px" }], { duration: 320, easing: EASE }).finished.then(() => { box.style.overflow = ""; }, () => {});
+          });
+          entering.forEach((el) => el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, delay: 60, easing: "ease-out", fill: "backwards" }));
+          return;
+        }
         const slide = (el, want) => {
           const shown = el.style.display !== "none" && !el._leaving;
           if (want === shown) return;

@@ -159,6 +159,32 @@
   };
   new MutationObserver(() => HV_LIVE.forEach(hvSync)).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 
+  function statusItems(h, room, redraw) {
+    if (!h) return [];
+    return (store.data.status_badges || []).filter((b) => (b.rooms || ['home']).indexOf(room) >= 0).map((b) => {
+      const st = h.states[b.entity];
+      if (!st || st.state === 'unavailable' || st.state === 'unknown') return null;
+      const conf = (b.states || {})[st.state];
+      if (conf && conf.show === false) return null;
+      const label = (conf && conf.label) || (h.formatEntityState ? h.formatEntityState(st) : st.state);
+      const left = b.time_entity ? leftText(minutesLeft(h.states[b.time_entity])) : '';
+      const anyIcon = Object.values(b.states || {}).map((s) => s.icon).filter(Boolean)[0];
+      return {
+        id: b.id, entity: b.entity,
+        name: b.name || (st.attributes && st.attributes.friendly_name) || b.entity,
+        sub: left ? `${label} · ${left}` : label,
+        icon: (conf && conf.icon) || anyIcon || 'status',
+        color: colorOf(conf && conf.color),
+      };
+    }).filter(Boolean).map((it) => {
+      it.url = iconUrl(it.icon);
+      if (/^mdi:/.test(it.icon) && !(it.icon.slice(4) in mdi.paths)) mdi.load(it.icon.slice(4)).then(() => redraw && redraw());
+      return it;
+    });
+  }
+  window.hemmaStatusItems = (h, room, redraw) => { store.ensure(h); return statusItems(h, room, redraw); };
+  window.hemmaStatusSub = (fn) => { store.subs.add(fn); return () => store.subs.delete(fn); };
+
   class HemmaStatusBadges extends HTMLElement {
     constructor() {
       super();
@@ -186,31 +212,7 @@
       const f = this._hass && this._hass.states['input_select.hemma_mobile_filter'];
       return f ? String(f.state) : 'home';
     }
-    _items() {
-      const h = this._hass;
-      if (!h) return [];
-      const room = this._room();
-      return (store.data.status_badges || []).filter((b) => (b.rooms || ['home']).indexOf(room) >= 0).map((b) => {
-        const st = h.states[b.entity];
-        if (!st || st.state === 'unavailable' || st.state === 'unknown') return null;
-        const conf = (b.states || {})[st.state];
-        if (conf && conf.show === false) return null;
-        const label = (conf && conf.label) || (h.formatEntityState ? h.formatEntityState(st) : st.state);
-        const left = b.time_entity ? leftText(minutesLeft(h.states[b.time_entity])) : '';
-        const anyIcon = Object.values(b.states || {}).map((s) => s.icon).filter(Boolean)[0];
-        return {
-          id: b.id, entity: b.entity,
-          name: b.name || (st.attributes && st.attributes.friendly_name) || b.entity,
-          sub: left ? `${label} · ${left}` : label,
-          icon: (conf && conf.icon) || anyIcon || 'status',
-          color: colorOf(conf && conf.color),
-        };
-      }).filter(Boolean).map((it) => {
-        it.url = iconUrl(it.icon);
-        if (/^mdi:/.test(it.icon) && !(it.icon.slice(4) in mdi.paths)) mdi.load(it.icon.slice(4)).then(() => this._render());
-        return it;
-      });
-    }
+    _items() { return statusItems(this._hass, this._room(), () => this._render()); }
     _render() {
       const items = this._items();
       const key = JSON.stringify(items);
@@ -893,7 +895,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       .slab > .list[hidden]:first-child + .list { margin-top: -8px; }
       .slab .lbl { padding: 0; }
       .slab .pt { background: rgba(var(--hv-pk, 255,255,255),0.08); }
-      .slab .wpill { margin: 0; align-self: center; background: rgba(var(--hv-pk, 255,255,255),0.12); }
+      .slab .wpill { margin: 0; align-self: center; background: var(--hv-plant-pill, rgba(var(--hv-pk, 255,255,255),0.12)); color: var(--hv-plant-pill-ink, inherit); }
       .slab .acts { margin-top: auto; }
       .slab .w + .g2 { padding-top: 8px; }
     }`;
@@ -2368,7 +2370,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     @media (max-width: 768px) { .pphoto { width: 116px; height: 116px; margin-bottom: 12px; } .plant > .slab { margin-top: 0 !important; padding-top: 18px !important; } .plant .wpill { margin-bottom: 10px !important; } }
     .pt .w.good { color: var(--hv-pw-ink, var(--hemma-badge-plant-healthy-color, #44e371)); }
     .note { font-size: 13px; line-height: 1.45; color: rgba(var(--hv-pk2, 235,235,245),0.6); text-align: center; padding: 14px 0 4px; }
-    .wpill { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: rgba(var(--hv-pd, 0,0,0),0.2); font-size: 13px; font-weight: 600; color: rgba(var(--hv-pk2, 235,235,245),0.6); margin: -6px 0 18px; }
+    .wpill { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: var(--hv-plant-pill, rgba(var(--hv-pd, 0,0,0),0.2)); font-size: 13px; font-weight: 600; color: rgba(var(--hv-pk2, 235,235,245),0.6); margin: -6px 0 18px; }
     .wpill i { width: 14px; height: 14px; display: block; background: currentColor; -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat; }
     .wpill:has(.wc:empty) { display: none; }
     .empty { font-size: 15px; color: rgba(var(--hv-pk2, 235,235,245),0.6); padding: 24px 0; }
@@ -2742,13 +2744,14 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     .pdet li::before { content: ""; position: absolute; left: 2px; top: 0.55em; width: 5px; height: 5px; border-radius: 50%; background: rgba(var(--hv-pk2, 235,235,245),0.45); }
     .pdet .tips li::before { background: var(--hemma-color-green, #30D158); }
     .pdet .pillb { flex: none; min-width: 0; padding: 0 12px; font-size: 14px; }
+    .pdet .pillb.again { background: var(--hv-plant-btn, var(--hv-pill-bg, rgba(255,255,255,0.14))); color: var(--hv-plant-btn-ink, var(--hv-pill-ink, #5ac8fa)); }
     .pdet .mt .pv span, .pdet .mt small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
     .wrap.plant, .plant .slab { position: relative; }
     .plant.det .ptiles { opacity: 0; pointer-events: none; }
     .plant:is(.det, .det-closing) .pai { visibility: hidden; }
     .pdet.fly { position: absolute; z-index: 2; margin: 0 !important; overflow-y: auto !important; }
     @media (max-width: 768px) {
-      .slab .pai, .slab .pdet { background: rgba(var(--hv-pk, 255,255,255),0.08); }
+      .slab .pai, .slab .pdet { background: var(--hv-plant-list, rgba(var(--hv-pk, 255,255,255),0.08)); }
       .slab .pdet { flex: none; overflow: visible; }
       .slab .pdet li { display: block; -webkit-line-clamp: unset; }
     }
@@ -2777,14 +2780,15 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     }
     .pt .car, .pdet .again { display: none; }
     @media all {
-      :host .wrap.plant .ptiles { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 0; max-height: none; margin: 20px 0 0; padding: 0; border-radius: var(--hemma-pop-tile-r, 20px); background: var(--hv-tile, rgba(var(--hv-pd, 0,0,0),0.2)); overflow: hidden; }
+      :host .wrap.plant .ptiles { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 0; max-height: none; margin: 20px 0 0; padding: 0; border-radius: var(--hemma-pop-tile-r, 20px); background: var(--hv-plant-list, var(--hv-tile, rgba(var(--hv-pd, 0,0,0),0.2))); overflow: hidden; }
       :host .wrap.plant .pt { width: 100%; display: flex; align-items: center; gap: 10px; padding: 0 14px 0 16px; flex: 0 1 48px; min-height: 36px; border-radius: 0; background: none; }
       :host .wrap.plant .pt + .pt::before { content: ""; position: absolute; left: 46px; right: 33px; top: 0; height: 1px; background: rgba(var(--hv-pk, 255,255,255),0.08); }
       :host .wrap.plant .pt .top { flex: 1; gap: 12px; font-size: 15px; color: var(--hv-pi, #fff); }
       :host .wrap.plant .pt .top i { width: 18px; height: 18px; }
       :host .wrap.plant .pt strong { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
       :host .wrap.plant .pt strong em { font-size: 12px; font-weight: 500; }
-      :host .wrap.plant .pt.bad strong, :host .wrap.plant .pt.bad strong em { color: var(--hemma-color-orange, #FF9230); }
+      :host .wrap.plant .pt.bad strong, :host .wrap.plant .pt.bad strong em { color: var(--hv-plant-bad, var(--hemma-color-orange, #FF9230)); }
+      :host .wrap.plant .pt .top i { background: var(--hv-plant-ico, var(--k, rgba(var(--hv-pk2, 235,235,245),0.6))); }
       :host .wrap.plant .pt :is(.rng, .w) { display: none; }
       :host .wrap.plant .pt .car { display: block; flex: none; width: 7px; height: 12px; margin-left: 2px; background: rgba(var(--hv-pk2, 235,235,245),0.35); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 12'%3E%3Cpath d='M1 1l5 5-5 5' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 12'%3E%3Cpath d='M1 1l5 5-5 5' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; }
       :host .wrap.plant .ptiles > .pt:last-child:nth-child(odd) { width: 100%; justify-self: stretch; }
@@ -2797,7 +2801,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       :host .wrap.plant .pai.res .pillb { display: none; }
       :host .wrap.plant .pai.res::after { content: ""; flex: none; width: 7px; height: 12px; margin-right: 2px; background: rgba(var(--hv-pk2, 235,235,245),0.35); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 12'%3E%3Cpath d='M1 1l5 5-5 5' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 12'%3E%3Cpath d='M1 1l5 5-5 5' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; }
       :host .wrap.plant .pdet .mhd .pillb { display: none; }
-      :host .wrap.plant .pdet .again { display: block; flex: none; align-self: stretch; margin-top: 4px; }
+      :host .wrap.plant .pdet .again { display: block; flex: none; align-self: center; margin: 6px auto 0; height: 34px; padding: 0 22px; border-radius: 17px; }
     }
   `;
   class HemmaPlantPanel extends HTMLElement {
@@ -6274,6 +6278,7 @@ const saverXfade = (el, bg) => {
     return out.map((n) => (n + 1) / S);
   };
   const ART_CLEAN = new Map(), artKey = (u) => String(u || '').replace(location.origin, '');
+  window.hemmaArtBad = (u) => { const e = u && ART_CLEAN.get(artKey(u)); return !!(e && e.bad); };
   window.hemmaArtCleanNow = (u) => { const e = u && ART_CLEAN.get(artKey(u)); return e && e.done ? e.url : null; };
   window.hemmaArtClean = (u, alias) => {
     if (!u) return Promise.resolve(u);
@@ -6284,7 +6289,7 @@ const saverXfade = (el, bg) => {
         const fin = (v) => { e.done = true; e.url = v; ok(v); };
         const im = new Image();
         if (!/^(blob:|data:|\/)/.test(u) && !String(u).startsWith(location.origin)) im.crossOrigin = 'anonymous';
-        im.onerror = () => fin(u);
+        im.onerror = () => { e.bad = true; fin(u); };
         im.onload = () => {
           let f = null;
           try { f = window.hemmaArtFrame(im); } catch (_) {}
@@ -6447,6 +6452,41 @@ const saverXfade = (el, bg) => {
     el.classList.toggle('gd', on);
   };
   // Color Clouds: the cover's busiest hues as soft clouds drifting over the background, crossfading over 9 seconds when the music changes.
+  // The screensaver's Blended clouds and the dashboard's Blended background read one picker, so the dashboard shows the saver's opening frame exactly.
+  const cloudCols = (art, dark) => new Promise((ok) => {
+    if (!art) { ok(null); return; }
+    const key = 'cl|' + art + '|' + (dark ? 1 : 0);
+    if (SAVER_GLOWS.has(key)) { ok(SAVER_GLOWS.get(key)); return; }
+    const im = new Image();
+    if (!(String(art).startsWith('/') || String(art).startsWith(location.origin))) im.crossOrigin = 'anonymous';
+    im.onload = () => {
+      try {
+        const c = document.createElement('canvas'); c.width = c.height = 40;
+        const x = c.getContext('2d'); x.drawImage(window.hemmaShrink(im, 40, 40), 0, 0, 40, 40);
+        const d = x.getImageData(0, 0, 40, 40).data, bins = new Map();
+        for (let i = 0; i < d.length; i += 4) {
+          const q = hslOf(d[i], d[i + 1], d[i + 2]);
+          if (q[2] <= 0.1 || q[2] >= 0.92) continue;
+          const k = q[1] < 0.12 ? 'n' : String(Math.round(q[0] * 12) % 12), b = bins.get(k) || { n: 0, x: 0, y: 0, s: 0 };
+          b.n++; b.x += Math.cos(q[0] * 2 * Math.PI); b.y += Math.sin(q[0] * 2 * Math.PI); b.s += k === 'n' ? 0 : q[1]; bins.set(k, b);
+        }
+        if (!bins.size) { ok(null); return; }
+        const top = [...bins.values()].sort((a, b) => b.n - a.n).slice(0, 4).map((b) => [((Math.atan2(b.y, b.x) / (2 * Math.PI)) + 1) % 1, b.s / b.n]);
+        while (top.length < 4) top.push(top[top.length % Math.max(1, top.length)]);
+        const cols = top.map(([hh, ss]) => `hsl(${Math.round(hh * 360)} ${Math.round(Math.min(0.6, ss * 1.2) * 100)}% ${dark ? 34 : 66}%)`);
+        SAVER_GLOWS.set(key, cols);
+        ok(cols);
+      } catch (_) { ok(null); }
+    };
+    im.onerror = () => ok(null);
+    im.src = art;
+  });
+  window.hemmaCloudColors = cloudCols;
+  // The clouds' opening positions and sizes, as the saver's hg1-hg4 keyframes start them; first is drawn on top.
+  window.hemmaCloudImage = () => [[4, 35, -35, 1], [3, -25, 35, 0.9], [2, 35, 30, 1.1], [1, -40, -35, 1]].map(([i, x, y, k]) => {
+    const c = `var(--gcl${i})`, r = (84.85 * k).toFixed(2) + 'vmax';
+    return `radial-gradient(circle ${r} at calc(50vw + ${x}vw) calc(50vh + ${y}vh), ${c} 0%, color-mix(in srgb, ${c} 55%, transparent) 38%, color-mix(in srgb, ${c} 0%, transparent) 72%)`;
+  }).join(', ');
   const saverClouds = (host, dark) => {
     let cur = null;
     const born = performance.now();
@@ -6465,30 +6505,7 @@ const saverXfade = (el, bg) => {
       const first = cur === null || (!cur && performance.now() - born < 2500), key = 'cl|' + art + '|' + (dark ? 1 : 0);
       cur = art;
       if (!art) { swap(art, null, first); return; }
-      if (SAVER_GLOWS.has(key)) { swap(art, SAVER_GLOWS.get(key), first); return; }
-      const im = new Image();
-      if (!(String(art).startsWith('/') || String(art).startsWith(location.origin))) im.crossOrigin = 'anonymous';
-      im.onload = () => {
-        try {
-          const c = document.createElement('canvas'); c.width = c.height = 40;
-          const x = c.getContext('2d'); x.drawImage(window.hemmaShrink(im, 40, 40), 0, 0, 40, 40);
-          const d = x.getImageData(0, 0, 40, 40).data, bins = new Map();
-          for (let i = 0; i < d.length; i += 4) {
-            const q = hslOf(d[i], d[i + 1], d[i + 2]);
-            if (q[2] <= 0.1 || q[2] >= 0.92) continue;
-            const k = q[1] < 0.12 ? 'n' : String(Math.round(q[0] * 12) % 12), b = bins.get(k) || { n: 0, x: 0, y: 0, s: 0 };
-            b.n++; b.x += Math.cos(q[0] * 2 * Math.PI); b.y += Math.sin(q[0] * 2 * Math.PI); b.s += k === 'n' ? 0 : q[1]; bins.set(k, b);
-          }
-          if (!bins.size) { swap(art, null, first); return; }
-          const top = [...bins.values()].sort((a, b) => b.n - a.n).slice(0, 4).map((b) => [((Math.atan2(b.y, b.x) / (2 * Math.PI)) + 1) % 1, b.s / b.n]);
-          while (top.length < 4) top.push(top[top.length % Math.max(1, top.length)]);
-          const cols = top.map(([hh, ss]) => `hsl(${Math.round(hh * 360)} ${Math.round(Math.min(0.6, ss * 1.2) * 100)}% ${dark ? 34 : 66}%)`);
-          SAVER_GLOWS.set(key, cols);
-          swap(art, cols, first);
-        } catch (_) { swap(art, null, first); }
-      };
-      im.onerror = () => swap(art, null, first);
-      im.src = art;
+      cloudCols(art, dark).then((cols) => swap(art, cols, first));
     };
   };
   const CLOCK_CSS = `
@@ -10642,7 +10659,9 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     // The tile's artwork grows into the cover on every screen; with no artwork the tile grows into the player card.
     hemmaHero() {
       const pop = window.hemmaPopup && window.hemmaPopup.element, art = this.shadowRoot && this.shadowRoot.querySelector('.art.cover');
-      const st = this._st(), pic = st && /^(playing|paused)$/.test(st.state) && (st.attributes.entity_picture_local || st.attributes.entity_picture);
+      const st = this._st(), raw = st && /^(playing|paused)$/.test(st.state) && (st.attributes.entity_picture_local || st.attributes.entity_picture);
+      const bad = (u) => !!u && (u === this._artFailed || (window.hemmaArtBad && window.hemmaArtBad(this._hass && this._hass.hassUrl ? this._hass.hassUrl(u) : u)));
+      const pic = raw && !bad(raw) ? raw : null;
       // The cover box can be wider than its picture; the flight follows the picture itself, or it lands cropped and swaps at the end.
       const im = pop && art && art.querySelector('img');
       if (im && im.complete && im.naturalWidth && im.getBoundingClientRect().width) return { el: im, icon: im, clone: () => {
@@ -10660,7 +10679,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
         const t0 = Date.now(), done = () => { const im = art.querySelector('img'); if ((im && im.complete && im.naturalWidth) || Date.now() - t0 > 6000 || !art.isConnected) { art.style.width = art.style.height = ''; return; } requestAnimationFrame(done); };
         requestAnimationFrame(done);
       }
-      if (pop && art && pic && art.getBoundingClientRect().width) return { el: art, icon: art, clone: () => { const c = cloneShown(art).el, im = document.createElement('img'); c.innerHTML = ''; c.style.boxShadow = getComputedStyle(art).boxShadow; const u = this._hass.hassUrl ? this._hass.hassUrl(pic) : pic; im.src = (window.hemmaArtCleanNow && window.hemmaArtCleanNow(u)) || u; im.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit;'; c.appendChild(im); return c; } };
+      if (pop && art && pic && art.getBoundingClientRect().width) return { el: art, icon: art, clone: () => { const c = cloneShown(art).el, im = document.createElement('img'); c.innerHTML = ''; c.style.boxShadow = getComputedStyle(art).boxShadow; const u = this._hass.hassUrl ? this._hass.hassUrl(pic) : pic; im.onerror = () => { im.style.visibility = 'hidden'; }; im.src = (window.hemmaArtCleanNow && window.hemmaArtCleanNow(u)) || u; im.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit;'; c.appendChild(im); return c; } };
       const pw = this.shadowRoot && this.shadowRoot.querySelector('.slab.bare > .pw');
       if (pw && pw.getBoundingClientRect().width) return { el: pw, icon: pw.querySelector('svg') || pw };
       const el = this.shadowRoot && this.shadowRoot.querySelector('.slab:not(.bare)'); return el && el.getBoundingClientRect().width ? { el, card: true } : null;
@@ -12613,7 +12632,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     .acts-wrap.bare .btn { width: 60px; padding: 0; justify-content: center; }
     .acts-wrap.bare .btn .tx { display: none; }
     .knob ha-icon { --mdc-icon-size: 26px; color: var(--hv-pi, #fff); }
-    @media (hover: hover) { .btn:hover, .orb:hover, .run:hover, .sb:not(:disabled):hover { filter: brightness(0.84); transition: filter .18s ease, background-color .3s ease; } }
+    @media (hover: hover) { .orb:hover, .run:hover, .sb:not(:disabled):hover { filter: brightness(0.84); transition: filter .18s ease, background-color .3s ease; } .btn:hover { background-image: linear-gradient(color-mix(in srgb, var(--hv-hov-bg, #000) calc(var(--hv-hov-op, 0.14) * 100%), transparent) 0 0); } }
     @media (max-width: 768px) {
       .btns { margin-bottom: 80px; }
       :host .wrap.acts-wrap > :is(.ctl, .run, .orb, .stp) { margin: auto 0 0; }

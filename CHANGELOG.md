@@ -1,5 +1,44 @@
 # Changelog
 
+## 2.6.8
+
+### New
+
+- **A calmer Dynamic gradient that follows the sun:** Dynamic now runs from cold blues in the dark, warming through the morning to soft sand at midday and early afternoon, then cooling through golden hour and sunset back to blue by night. Its colors sit at the same gentle level as the other gradient themes, and light and dark mode show the same colors, since Dynamic already darkens itself at night.
+
+- **Blended uses the screensaver's colors:** the dashboard's Blended background now takes its colors from the same picker as the screensaver's Blended background, in the same gradient layout as every other mode. Starting music, changing tracks and stopping all fade smoothly, like Tinted. Its colors are kept as gentle as the other theme colors, so a bright cover tints the dashboard instead of flooding it.
+
+- **Minimal tiles stand out on gradients:** over Gradient and Color backgrounds, Minimal's off tiles are now clearer frosted panels with white text, and with dark text they become translucent dark tiles like Apple Home, so off and on tiles are never confused. On the phone, the tab bar becomes dark frosted glass with a soft shadow, so it stays distinct over both light and dark tiles.
+
+- **Match Artwork works with every background:** the setting is now available with Photo and Color backgrounds too, in both styles, so the accent, sidebar and tile tints follow the artwork whatever the background.
+
+- **Simpler Text & Background settings, one device at a time:** Text & Background now has a Desktop & Tablet / Phone switch, and Text in Light Mode lives there too. Each device picks one background (Photo, Gradient or Color) and only that type's options show. The phone shows and uses the Desktop & Tablet choice until you pick something different for it, and its gradient and color are stored separately, so changing one device never brings back a hidden color on the other. The accent's artwork toggle is now called Accent Follows Artwork.
+- **Dynamic as a solid color:** the Color background has a Dynamic option that changes through the day exactly like the Dynamic gradient, as one flat color.
+- **Tighter spacing between Focus sections:** the gap between sections in the Focus tile row is now 18px, closer to Apple Home.
+
+- **Sidebar sections fold, and the sidebar resizes in Overview:** tapping the Rooms or Categories header folds that section away and remembers it; the sidebar can be dragged wider or narrower in the desktop Overview layout too, as it already could in Focus and on iPad.
+
+### Fixes
+
+- **Glass navbar and top-right pill look right again on iPad and desktop:** a brighter lens style added in 2.6.5 made them pale over bright photos. They are back to the dimmed glass, and the navbar no longer changes look or jumps sideways when the sidebar folds back into it.
+- **Glass with dark text on iPad:** the background showed faint grid lines and the navbar looked flat like Minimal's. The background now uses the same soft photo as light text under the same light wash as Minimal, on iPad and desktop, and the navbar, the top-right pill and its menu share one lighter frosted glass.
+- **Sidebar section headers line up with the icons** on desktop.
+- **Minimal back button and top-right pill match on desktop Overview:** both now use the same tinted glass as the iPad and Focus layouts.
+- **Phone text setting works:** the phone's own light mode text was only shown in Studio's preview; the dashboard now uses it, in both Minimal and Glass.
+- **Category pages keep your photo in Minimal:** with a Photo background, category pages on desktop and iPad showed a flat color instead of the photo. They now sit on the photo like room pages, and tiles keep their blur while the page animates in.
+- **Match Artwork no longer recolors the dashboard when nothing plays:** a phone using a different background from the desktop could fall back to an old, hidden color, and a stale album color could linger on a device. Both are fixed.
+- **Focus title stays centered after picking a room chip:** choosing a room on a category page (such as Lights › Bedroom) no longer jumps the title to the top on iPad, and Climate's sub-badges line up with the badges above on iPad.
+- **Settings preview bar readable in Glass with dark text:** the Desktop, Tablet and Phone switcher at the top of Dashboard Settings showed black labels on a dark bar and a blank white selection. It now uses the same dark bar as every other mode.
+- **Dashboard Settings readable with dark text:** with dark text in light mode, the settings panel, its search field and the Add Room link now keep their dark, readable look instead of turning mid-gray over the light page.
+- **Sky removed from the background colors:** it was a test color. Dashboards already using it keep working.
+- **Plant popup is readable in Minimal:** the sensor list, the watered pill and their icons sit on a darker panel, the Act now row and advice panel match it, readings that need attention use a lighter orange, and Check Again is a compact, readable button, so nothing washes out on Minimal's light popup.
+- **Home Assistant's own pages match Hemma**: with the Hemma theme, HA's settings and tools pages were gray on gray with white text. They now use Apple's standard settings colors, like Apple Home's settings: white cards and black text on a light gray page, or dark cards on black in dark mode, with an orange accent and Apple's green toggles, including the sidebar and the iPhone status bar. HA's own controls keep HA's normal colors there, so buttons, icons and sliders stay readable. Cards lose their outlines and get larger rounded corners, search and text fields become filled rounded fields, and the pages use Apple's system font (SF Pro). Pressed cards stay solid instead of turning see-through.
+- **All cameras show on the desktop dashboard's Home** ([#119](https://github.com/willsanderson/Hemma/issues/119)): with the HomeView style, Cameras was held to one narrow column beside Now Playing, so only the first camera fit. It now uses the rest of the row, and the full width when nothing is playing.
+- **Phone-only Favorites can be edited and removed** ([#121](https://github.com/willsanderson/Hemma/issues/121)): a tile that sits only in the phone layout's Favorites showed on the Hemma app view's Home but couldn't be edited or removed ("Couldn't remove…"). Every layout now shares one tile list: a tile found only on the phone layout joins its room on the desktop/tablet layout too (saved with your next Studio change), so it can be edited and removed like any other tile.
+- **Home badge settings work in the Hemma app view** ([#120](https://github.com/willsanderson/Hemma/issues/120)): turning a Home badge off, reordering the badges and adding Status badges now shows on the Hemma app view's Home, not only on the dashboard and in Studio. Status badges sit where Status is in the badge order.
+- **Media tile icons never toggle the player:** tapping the icon of a media tile set up in the dashboard's YAML, like an Apple TV, opened the player in 2.6.7 for template tiles but still turned it on or off on the native dashboard. It now opens the popup everywhere.
+- **Missing artwork shows the device icon:** when a player lists artwork that won't load (paused Sonos speakers often do), the tile shows its usual icon instead of a broken image, and opening the player grows the card instead of flying a broken cover.
+
 ## 2.6.7
 
 ### New

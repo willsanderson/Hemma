@@ -755,7 +755,8 @@ window.hemmaMenuGlass = {
     + 'html.hemma-hv.hv-ha{--hemma-top:var(--nx-bar);}@media (max-width: 767px){html.hemma-hv.hv-bd-gradient:not(.hv-ha){--hemma-top:color-mix(in oklab, var(--hv-bg) 60%, #fff);}html.hemma-hv.hv-bd-gradient.hv-dark:not(.hv-ha){--hemma-top:color-mix(in oklab, var(--hv-bg) 76%, #fff);}html.hemma-hv.hv-bd-gradient.hv-light:not(.hv-ha){--hemma-top:color-mix(in oklab, var(--hv-bg) 42%, #fbf9f5);}html.hemma-hv:not(.hv-bd-color){--hemma-ov-photo:none;--hv-backdrop:linear-gradient(to bottom, color-mix(in oklab, var(--hv-bg) 60%, #fff) 0%, var(--hv-bg) 45%, color-mix(in oklab, var(--hv-bg) 66%, #000) 100%);}html.hemma-hv.hv-dark:not(.hv-bd-color){--hv-backdrop:linear-gradient(to bottom, color-mix(in oklab, var(--hv-bg) 76%, #fff) 0%, var(--hv-bg) 45%, color-mix(in oklab, var(--hv-bg) 62%, #000) 100%);}html.hemma-hv.hv-light:not(.hv-bd-color){--hv-backdrop:linear-gradient(to bottom, color-mix(in oklab, var(--hv-bg) 42%, #fbf9f5) 0%, color-mix(in oklab, var(--hv-bg) 82%, #f7f4ef) 45%, color-mix(in oklab, var(--hv-bg) 92%, #2a2724) 100%);}html.hemma-hv:not(.hv-bd-color):not(.hv-bd-gradient){--hv-backdrop:none;}html.hemma-hv:not(.hv-bd-color):not(.hv-bd-gradient) #hemma-hv-backdrop-layer::before,html.hemma-hv:not(.hv-bd-color):not(.hv-bd-gradient) #hemma-hv-backdrop-layer::after{content:"";position:absolute;inset:0;}html.hemma-hv:not(.hv-bd-color):not(.hv-bd-gradient) #hemma-hv-backdrop-layer::before{background-color:var(--hv-bg);background-image:var(--hv-m-photo-day, url("/hemma_assets/rooms-soft/home-demo.jpg?v=3"));background-size:cover;background-position:center top;background-repeat:no-repeat;}html.hemma-hv.hv-dark:not(.hv-bd-color):not(.hv-bd-gradient) #hemma-hv-backdrop-layer::before{background-image:var(--hv-m-photo-night, url("/hemma_assets/rooms-soft/home-demo-night.jpg?v=3"));}html.hemma-hv:not(.hv-bd-color):not(.hv-bd-gradient) #hemma-hv-backdrop-layer::after{background-image:var(--hv-photo-wash);}}'
     + 'html.hemma-hv.hv-bd-gradient.hemma-pal.hemma-pal{--hv-backdrop:radial-gradient(90% 60% at 8% 0%, var(--hp-a) 0%, color-mix(in oklab, var(--hp-a) 0%, transparent) 72%), radial-gradient(70% 55% at 100% 38%, color-mix(in oklab, var(--hp-c) 80%, transparent) 0%, color-mix(in oklab, color-mix(in oklab, var(--hp-c) 80%, transparent) 0%, transparent) 70%), radial-gradient(110% 70% at 50% 100%, var(--hp-d) 0%, color-mix(in oklab, var(--hp-d) 0%, transparent) 75%), linear-gradient(var(--hv-bg), var(--hv-bg));}@media (max-width: 767px){html.hemma-hv.hv-bd-gradient.hemma-pal.hemma-pal{--hv-backdrop:radial-gradient(80% 45% at 100% 42%, color-mix(in oklab, var(--hp-c) 70%, transparent) 0%, color-mix(in oklab, color-mix(in oklab, var(--hp-c) 70%, transparent) 0%, transparent) 72%), linear-gradient(to bottom, var(--hp-a) 0%, var(--hv-bg) 48%, var(--hp-d) 100%);}html.hemma-hv.hv-bd-gradient.hemma-pal.hemma-pal:not(.hv-ha){--hemma-top:var(--hp-a);}}'
     + 'html.hemma-hv.hv-bd-gradient #hemma-hv-backdrop-layer::after{content:"";position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22160%22 height=%22160%22%3E%3Cfilter id=%22n%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%220.85%22 numOctaves=%222%22 stitchTiles=%22stitch%22/%3E%3CfeColorMatrix values=%221 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 0.03%22/%3E%3C/filter%3E%3Crect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23n)%22/%3E%3C/svg%3E");background-size:160px 160px;}'
-    + '@media (max-width: 767px){html.hemma-hv.hv-bd-gradient:not(.hv-light){--hv-off:rgba(255,255,255,0.09)!important;--hemma-glass-background:rgba(255,255,255,0.09)!important;--hemma-tile-glass-rim:inset 0 0 0 0.5px rgba(255,255,255,0.06)!important;}}'
+    + 'html.hemma-hv.hemma-hv:is(.hv-bd-gradient,.hv-bd-color):not(.hv-light){--hv-off:rgba(255,255,255,0.17)!important;--hemma-glass-background:rgba(255,255,255,0.17)!important;}'
+    + '@media (max-width: 767px){html.hemma-hv.hv-bd-gradient:not(.hv-light){--hv-off:rgba(255,255,255,0.17)!important;--hemma-glass-background:rgba(255,255,255,0.17)!important;--hemma-tile-glass-rim:inset 0 0 0 0.5px rgba(255,255,255,0.06)!important;}}'
     + 'html.hemma-hv.hv-ha.hv-ha{--nx-page:color-mix(in oklab, var(--hv-bg) 16%, #f2f2f7);--nx-card:#ffffff;--nx-bar:color-mix(in oklab, var(--hv-bg) 16%, #f2f2f7);--nx-side:color-mix(in oklab, var(--hv-bg) 10%, #f7f7fa);--nx-ink:#1c1c1e;--nx-sub:rgba(60,60,67,0.6);--nx-line:rgba(60,60,67,0.12);}'
     + 'html.hemma-hv.hv-ha.hv-ha.hv-dark,html.hemma-hv.hv-ha.hv-ha.hv-ink-w{--nx-page:color-mix(in oklab, var(--hv-bg) 55%, #0b0b0d);--nx-card:color-mix(in oklab, var(--nx-page) 93%, #fff);--nx-bar:color-mix(in oklab, var(--hv-bg) 55%, #0b0b0d);--nx-side:color-mix(in oklab, var(--hv-bg) 45%, #121214);--nx-ink:#f5f5f7;--nx-sub:rgba(235,235,245,0.6);--nx-line:rgba(255,255,255,0.08);}'
     + 'html.hemma-hv.hv-ha.hv-ha{--primary-background-color:var(--nx-page)!important;--secondary-background-color:var(--nx-page)!important;--lovelace-background:var(--nx-page)!important;--card-background-color:var(--nx-card)!important;--ha-card-background:var(--nx-card)!important;--wa-color-surface-default:var(--nx-card)!important;--hemma-entity-background:var(--nx-card)!important;--hv-ha-surface:var(--nx-card)!important;--mdc-theme-surface:var(--nx-card)!important;--ha-card-backdrop-filter:none!important;--ha-card-border-color:var(--nx-line)!important;--divider-color:var(--nx-line)!important;--app-header-background-color:var(--nx-bar)!important;--app-header-text-color:var(--nx-ink)!important;--sidebar-background-color:var(--nx-side)!important;--hemma-sidebar-fill:var(--nx-side)!important;--hv-chrome-solid:var(--nx-bar)!important;--primary-text-color:var(--nx-ink)!important;--secondary-text-color:var(--nx-sub)!important;--sidebar-text-color:var(--nx-ink)!important;--sidebar-icon-color:var(--nx-sub)!important;--input-fill-color:var(--nx-card)!important;--hv-before-fill:var(--nx-page)!important;}'
@@ -879,6 +880,9 @@ window.hemmaMenuGlass = {
   }
   function topApply() {
     if (metaOver) return;
+    var H = document.documentElement, ha = H.getAttribute('data-hemma-ha');
+    if (ha && !H.classList.contains('hemma-hv')) { var bar = ha === 'dark' ? 'rgb(0,0,0)' : 'rgb(242,242,247)'; if (!haBar) { var mt = document.querySelector('meta[name="theme-color"]'); metaPrev = [metaC, mt ? mt.getAttribute('content') : '']; } haBar = true; primSet(bar); meta(bar); appTheme(bar); return; }
+    if (haBar) { haBar = false; var mt2 = document.querySelector('meta[name="theme-color"]'); metaC = metaPrev[0]; if (mt2 && metaPrev[1]) mt2.setAttribute('content', metaOver || metaPrev[0] || metaPrev[1]); appTheme(appMine); }
     primSet(topRgb());
   }
   window._hemmaThemePing = function (ms) { clearInterval(pingT); topApply(); ext(0); if (!ms) return; var end = Date.now() + ms; pingT = setInterval(function () { topApply(); ext(0); if (Date.now() > end) clearInterval(pingT); }, 1000); };
@@ -901,6 +905,19 @@ window.hemmaMenuGlass = {
     var l = Math.pow(o[0] + 0.3963377774 * o[1] + 0.2158037573 * o[2], 3), m = Math.pow(o[0] - 0.1055613458 * o[1] - 0.0638541728 * o[2], 3), s = Math.pow(o[0] - 0.0894841775 * o[1] - 1.291485548 * o[2], 3);
     return [gam(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s), gam(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s), gam(-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s)];
   }
+  function okSoft(c, maxC) {
+    var lin = function (v) { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+    var gam = function (v) { v = v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055; return Math.max(0, Math.min(255, Math.round(v * 255))); };
+    var r = lin(c[0]), g = lin(c[1]), b2 = lin(c[2]);
+    var l0 = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b2), m0 = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b2), s0 = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b2);
+    var L = 0.2104542553 * l0 + 0.793617785 * m0 - 0.0040720468 * s0, A = 1.9779984951 * l0 - 2.428592205 * m0 + 0.4505937099 * s0, B = 0.0259040371 * l0 + 0.7827717662 * m0 - 0.808675766 * s0;
+    var C = Math.sqrt(A * A + B * B);
+    if (C <= maxC) return c;
+    A *= maxC / C; B *= maxC / C;
+    var l = Math.pow(L + 0.3963377774 * A + 0.2158037573 * B, 3), m = Math.pow(L - 0.1055613458 * A - 0.0638541728 * B, 3), s = Math.pow(L - 0.0894841775 * A - 1.291485548 * B, 3);
+    return [gam(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s), gam(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s), gam(-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s)];
+  }
+  window._hemmaSoft = okSoft;
   function meta(c) {
     metaC = c;
     var m = document.querySelector('meta[name="theme-color"]');
@@ -913,6 +930,7 @@ window.hemmaMenuGlass = {
   }
   // The HA app picks its status bar text from --app-theme-color; the theme's black means white text over a light page.
   var themeWas = null;
+  var haBar = false, appMine = '', metaPrev = ['', ''];
   function appTheme(c) {
     var st = document.documentElement.style;
     if (c) { if (themeWas === null) themeWas = st.getPropertyValue('--app-theme-color'); st.setProperty('--app-theme-color', c); }
@@ -950,6 +968,8 @@ window.hemmaMenuGlass = {
   function paint(mode) {
     var h = document.documentElement;
     if (!cfg.on) return;
+    var live = !!album && !!art && (Date.now() - artAt < 30000 || (window.hemmaNowArt && artKey(window.hemmaNowArt()) === artKey(art)));
+    if (album && !live) { album = null; art = ''; keep(); }
     var bgAlbum = cfg.key === 'album' ? album : null;
     var dark = cfg.dark;
     var ck = cfg.key === 'album' ? cfg.rest : cfg.key;
@@ -957,6 +977,7 @@ window.hemmaMenuGlass = {
     var base = dark ? (NIGHTS[ck] || NIGHT) : white ? (DEEP[ck] || DEEP.gray) : (TINT[ck] || TINT.gray);
     var pm = dark ? 'd' : white ? 'w' : 'l', P = cfg.pal ? palGet(cfg.pal, pm) : null;
     var A = bgAlbum ? tint(bgAlbum, rgbHex(base), dark) : P ? P.base : null;
+    if (!A && ck === 'dynamic') { var Dy = palGet('dynamic', pm); if (Dy) A = Dy.base; }
     if (A && white && (!P || bgAlbum)) {
       var lum = function (c) { var t = c.map(function (v) { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * t[0] + 0.7152 * t[1] + 0.0722 * t[2]; };
       for (var n = 0; n < 40 && 1.05 / (lum(A) + 0.05) < 5.6; n++) A = A.map(function (v) { return Math.round(v * 0.97); });
@@ -983,11 +1004,12 @@ window.hemmaMenuGlass = {
     if (P) { h.style.setProperty('--hp-a', P.a); h.style.setProperty('--hp-c', P.c); h.style.setProperty('--hp-d', P.d); }
     var top = P && window.matchMedia('(max-width: 767px)').matches ? P.top : h.classList.contains('hv-bd-gradient') && window.matchMedia('(max-width: 767px)').matches ? (dark ? okMix(rgb0, [255, 255, 255], 0.76) : white ? okMix(rgb0, [255, 255, 255], 0.6) : okMix(rgb0, [251, 249, 245], 0.42)) : null;
     metaBase = top ? 'rgb(' + top.join(',') + ')' : (light || c);
-    meta(metaOver || metaBase);
-    appTheme(light);
+    if (!haBar) meta(metaOver || metaBase);
+    appMine = light;
+    if (!haBar) appTheme(light);
     if (twFrom) tween(h, HV_KEYS, twFrom, 12000);
     else if (mode !== 'slow') { clearInterval(TW.t); TW.t = 0; }
-    if (mode === 'slow') window._hemmaThemePing(13000); else { topApply(); ext(400); }
+    if (mode === 'slow') window._hemmaThemePing(13000); else { topApply(); ext(400); setTimeout(function () { ext(0); }, 1600); }
     // The icons take the background's own hue, so they shift with it frame for frame, darker by day and lighter at night to stay legible.
     var src = bgAlbum ? 'var(--hv-bg)' : album ? 'rgb(' + album.join(',') + ')' : '';
     if (album) h.style.setProperty('--hv-album-accent', dark || white ? 'oklch(from ' + src + ' 0.86 max(calc(c * 1.8), 0.05) h)' : 'oklch(from ' + src + ' 0.42 max(calc(c * 2.4), 0.06) h)');
@@ -1129,7 +1151,7 @@ window.hemmaMenuGlass = {
     var at = function (k, f) { var t = a[k] ? new Date(a[k]) : null; return t && !isNaN(t) ? t.getHours() + t.getMinutes() / 60 : f; };
     return { D: at('next_dawn', 6), R: at('next_rising', 6.5), N: at('next_noon', 12.5), S: at('next_setting', 18.5), K: at('next_dusk', 19) };
   }
-  var DYN = { predawn: ['8a90bd', '4d5688', 'a88bb2', '1c2240'], dawn: ['f1c6b5', 'b28d9f', 'efcfae', '3e3b5f'], sunrise: ['f6dcc2', 'c9a38e', 'f2c3a8', '58495b'], morning: ['d3e4e9', '84abc0', 'eadcc6', '30495f'], midday: ['c2e3e3', '5f9fb2', 'a3d3df', '214c64'], afternoon: ['e6e0c4', 'a0ae9c', 'efd5a2', '3f5049'], golden: ['f5cf9a', 'd6906c', 'f1b48c', '5b3a3d'], sunset: ['f2b291', 'bf6c70', 'e8959d', '4a2d48'], dusk: ['b48bab', '6f5b8f', 'd29293', '2a2344'], evening: ['707ba9', '404b79', '8b709f', '182039'], night: ['4a587c', '2b3657', '4e4a72', '10162a'] };
+  var DYN = { predawn: ['5b668b', '39446b', '646289', '181d30'], dawn: ['919dbe', '5d6b94', 'a8a0bd', '272f49'], sunrise: ['bfcbdc', '8294b0', 'd3c6c6', '34405a'], morning: ['ece4e2', 'bfaeb2', 'f2d6c6', '48404c'], midday: ['f4e3c6', 'd5b289', 'edcfa6', '634a37'], afternoon: ['eed8bd', 'd1a585', 'e3be9e', '5e4336'], golden: ['e9c4a6', 'bb8c75', 'deaa96', '4d373b'], sunset: ['d7a3a4', '976b86', 'c699a8', '3a2a45'], dusk: ['9894b4', '5e5e89', 'a08eac', '242540'], evening: ['6b789e', '3c476e', '78779d', '161e35'], night: ['414f74', '263156', '4a4b74', '0f1426'] };
   function palDynamic(when) {
     var s = palSun(), A = [['predawn', s.D - 0.75], ['dawn', s.D + 0.2], ['sunrise', s.R + 0.9], ['morning', (s.R + s.N) / 2], ['midday', s.N], ['afternoon', (s.N + s.S) / 2], ['golden', s.S - 1.1], ['sunset', s.S - 0.15], ['dusk', s.K + 0.3], ['evening', s.K + 1.6], ['night', Math.min(s.K + 3.2, 23.6)]], n = A.length;
     for (var i = 1; i < n; i++) A[i][1] = Math.max(A[i][1], A[i - 1][1] + 0.4);
@@ -1145,14 +1167,15 @@ window.hemmaMenuGlass = {
   function palGet(name, mode, when) {
     if (!name || (name !== 'dynamic' && !PAL[name])) return null;
     var cols = name === 'dynamic' ? palDynamic(when).cols : PAL[name].map(rgbHex), K = [12, 12, 16], cream = [251, 248, 243];
-    var dk = name === 'dynamic' ? palGet.dyn : palGet.fix, w = mode === 'd' ? [[dk[0], K], [dk[1], K], [dk[2], K], [dk[3], [8, 8, 10]]] : mode === 'l' ? [[0.35, cream], [0.42, cream], [0.35, cream], [0.6, cream]] : null;
+    var dk = name === 'dynamic' ? palGet.dyn : palGet.fix, w = mode === 'd' ? [[dk[0], K], [dk[1], K], [dk[2], K], [dk[3], [8, 8, 10]]] : mode === 'l' ? [[palGet.lw[0], cream], [palGet.lw[1], cream], [palGet.lw[2], cream], [palGet.lw[3], cream]] : null;
+    if (mode === 'd' && name === 'dynamic') cols = palInk(cols);
     if (w) cols = cols.map(function (c, j) { return okMix(c, w[j][1], w[j][0]); });
     if (mode === 'w') cols = palInk(cols);
     if (mode === 'wd') cols = wdLift(cols);
     var css = function (c) { return 'rgb(' + c.map(function (v) { return Math.round(Math.max(0, Math.min(255, v))); }).join(',') + ')'; };
     return { a: css(cols[0]), b: css(cols[1]), c: css(cols[2]), d: css(cols[3]), base: cols[1].map(Math.round), top: cols[0].map(Math.round) };
   }
-  palGet.dyn = [0.96, 0.88, 0.94, 0.68]; palGet.fix = [0.62, 0.48, 0.6, 0.34];
+  palGet.dyn = [1, 1, 1, 1]; palGet.lw = [0.45, 0.52, 0.45, 0.68]; palGet.fix = [0.62, 0.48, 0.6, 0.34];
   var WDF = [0.82, 0.74, 0.8, 0.66];
   function okFloor(c, minL) { var L = oklch(c)[0]; return L >= minL ? c : okMix(c, [255, 255, 255], (1 - minL) / (1 - L)); }
   function wdLift(cols) { var F = (window._hemmaPal && window._hemmaPal.wdFloor) || WDF; return cols.map(function (c, j) { return okFloor(c, F[j]); }); }
@@ -1166,8 +1189,8 @@ window.hemmaMenuGlass = {
     var css = function (c) { return 'rgb(' + c.map(function (v) { return Math.round(Math.max(0, Math.min(255, v))); }).join(',') + ')'; };
     return { a: css(cols[0]), b: css(cols[1]), c: css(cols[2]), d: css(cols[3]), base: cols[1].map(Math.round), top: cols[0].map(Math.round) };
   }
-  window._hemmaPal = { names: Object.keys(PAL), get: palGet, derive: palDerive, dynamic: palDynamic, colors: PAL, floor: okFloor, wdFloor: WDF };
-  setInterval(function () { if (cfg && cfg.on && cfg.pal === 'dynamic') { try { paint(); } catch (e) {} } window.dispatchEvent(new Event('hemma-dyn-tick')); }, 60000);
+  window._hemmaPal = { names: Object.keys(PAL), get: palGet, derive: palDerive, dynamic: palDynamic, phases: DYN, colors: PAL, floor: okFloor, wdFloor: WDF };
+  setInterval(function () { if (cfg && cfg.on && (cfg.pal === 'dynamic' || (cfg.key === 'album' ? cfg.rest : cfg.key) === 'dynamic')) { try { paint(); } catch (e) {} } window.dispatchEvent(new Event('hemma-dyn-tick')); }, 60000);
   window._hemmaHV = {
     // Called from hemma_room on every render, so a Studio change or a day/night flip lands at once.
     set: function (style, dark, key, rest, text, backdrop, glassText, pal) {
@@ -9093,7 +9116,8 @@ window.hemmaMenuGlass = {
           :host(.hv) .cat-in > h1 > .hvd > span { opacity: 1; }
           .cat-pane.hv-home { display: grid; grid-template-columns: min(var(--cat-two-tiles, 466px), 400px) min(var(--cat-two-tiles, 466px), 400px) minmax(0, 1fr); column-gap: 10px; grid-auto-flow: row dense; --hv-np-w: min(var(--cat-two-tiles, 466px), 400px); --hv-cam-w: min(var(--cat-two-tiles, 466px), 400px); --hv-cam-h: 140px; }
           .cat-pane.hv-home > * { grid-column: 1 / -1; min-width: 0; }
-          .cat-pane.hv-home > .cat-sec.hv-np, .cat-pane.hv-home > .cat-sec.hv-cam { grid-column: auto; }
+          .cat-pane.hv-home > .cat-sec.hv-np { grid-column: auto; }
+          .cat-pane.hv-home > .cat-sec.hv-np + .cat-sec.hv-cam { grid-column: 2 / -1; }
           .cat-pane.hv-home > .cat-sec.hv-np:first-child + .cat-sec.hv-cam h2, .cat-pane.hv-home > .cat-sec:first-child h2 { margin-top: 7px; }
           .cat-pane.hv-home .cat-sec > .cat-cams { margin: 0; --hemma-cam-pad: 0px; --hemma-cam-pad-r: 0px; }
           .cat-bg.show.clear { opacity: 0; }
@@ -9700,6 +9724,7 @@ window.hemmaMenuGlass = {
       --primary-text-color: #1c1c1e; --secondary-text-color: rgba(60,60,67,0.6); --hemma-popup-grain: 0; --hemma-popup-grain-dark: 0; }
     :host([hvl]) { --hv-tile: #fff; --hv-tile-head: #1c1c1e; --hv-photo-sh: none; --hv-plant-slab: transparent; --hv-pill-bg: #fff; --hv-pill-ink: #0a8a94; --hv-glow-op: .3; --hv-spk-bg: color-mix(in oklab, var(--hv-bg, #97a9ae) 10%, rgb(252,252,253)); --hv-spk-bf: none; --hv-spk-sh: 0 0 0 0.5px rgba(0,0,0,0.08), 0 18px 40px -16px rgba(0,0,0,0.3); --hv-spk-row: rgba(0,0,0,0.05); --hv-spk-on: #fff; --hv-spk-f: rgba(0,0,0,0.05); --hv-spk-fon: rgba(0,0,0,0.07); --hv-veil-bg: color-mix(in oklab, var(--hv-bg, #97a9ae) var(--hv-pop-mix, 40%), rgba(248,247,245,0.9)); --hv-veil-bf: blur(20px) saturate(1.2); --hv-veil-line: rgba(0,0,0,0.1); --hv-sub2: rgba(60,60,67,0.6); --hemma-stage-dim: color-mix(in oklab, var(--hv-bg, #97a9ae) var(--hv-pop-mix, 40%), rgb(248,247,245)); --hemma-stage-backdrop: none; --hv-btn-c: rgba(0,0,0,0.06); --hv-btn-img: none; --hv-btn-sh: none; --hv-pm-sh: none; --hv-pm-bg: rgba(0,0,0,0.07); --hemma-popup-tint: color-mix(in oklab, var(--hv-bg, #97a9ae) var(--hv-pop-mix, 40%), rgb(248,247,245)) !important; --hemma-popup-tint-flat: color-mix(in oklab, var(--hv-bg, #97a9ae) var(--hv-pop-mix, 40%), rgb(248,247,245)) !important; --hemma-popup-backdrop: none !important; --hemma-surface-backdrop: none !important; }
     :host([hv]) { --hv-batt-chg-ink: rgba(var(--hv-pk2, 235,235,245),0.6); }
+    :host([hv]:not([hvl]):not([hvd])) { --hv-plant-list: rgba(0,0,0,0.24); --hv-plant-pill: rgba(0,0,0,0.22); --hv-plant-bad: #FFC27A; --hv-plant-ico: rgba(255,255,255,0.88); --hv-plant-pill-ink: rgba(255,255,255,0.92); --hv-plant-btn: rgba(255,255,255,0.9); --hv-plant-btn-ink: #0a7d86; }
     :host([hv]:not([hvl])) { --hv-btn-img: none; --hv-btn-sh: none; --hv-btn-c: rgba(255,255,255,0.14); }
     :host([hv]) { --hv-lpill-img: none; --hv-lpill-rim: none; }
     :host([hvl][morph]) .scrim, :host([hvl]) .scrim { background: rgba(0,0,0,0.18); }
