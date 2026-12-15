@@ -1088,6 +1088,10 @@ function syncBadgeSwitches(pair) {
 const CHIPS_ROOM_KEYS = ["temp_entity", "humidity_entity", "entity_quality",
   "aqi_room_name", "aqi_sensors", "lights_entity"];
 
+function tileTwin(a, b) {
+  return !!a && !!b && tileTwinKey(a) === tileTwinKey(b);
+}
+
 function syncRoomChips(pair) {
   const rooms = ((pair.desktop || {}).compact || {}).rooms || [];
   const sections = ((pair.mobile || {}).compact || {}).rooms || [];
@@ -23018,7 +23022,7 @@ class HemmaPanel extends HTMLElement {
       else if (!this._embedDash && surf === "desktop") notes.push(_sx("Desktop only"));
       const rs = this._state.compact.rooms, cur = rs[this._room];
       if (this._embedDash && tile.entity && cur && cur === this._phoneHome()) {
-        const from = rs.find((r) => r !== cur && (r.tiles || []).some((x) => x && x.entity === tile.entity));
+        const from = rs.find((r) => r !== cur && (r.tiles || []).some((x) => tileTwin(x, tile)));
         if (from) notes.push(from.name || from.path);
       }
       if (tileShowWhen(type, tile.variables) === "active") notes.push(_sx("Shown when active"));
@@ -23650,7 +23654,7 @@ class HemmaPanel extends HTMLElement {
 
     const favR = this._embedDash ? this._phoneHome() : null;
     if (favR && room !== favR && tile.entity && favR !== room) {
-      const at = () => (favR.tiles || []).findIndex((x) => x && x.entity === tile.entity);
+      const at = () => (favR.tiles || []).findIndex((x) => tileTwin(x, tile));
       const fr = addRow(_sx("Include in Favorites"), this._boolSwitch(at() >= 0, false, (v) => {
         const i = at();
         if (v === true && i < 0) { if (!favR.tiles) favR.tiles = []; favR.tiles.push(JSON.parse(JSON.stringify(tile))); }

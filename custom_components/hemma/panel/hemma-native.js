@@ -4209,6 +4209,7 @@ class HemmaNativePanel extends HTMLElement {
     if (!s || !s._state || !r) return;
     const i = s._state.compact.rooms.indexOf(r);
     if (i < 0 || i === s._room) return;
+    if (s._sel && this._root.querySelector(".main:not(.prev) .t.sel")) return;
     this._edSyncing = true;
     s._sel = null; s._room = i;
     try { s._renderTabs(); s._renderForm(); } catch (e) {}
@@ -5106,7 +5107,8 @@ class HemmaNativePanel extends HTMLElement {
     dl = dl || info.label || d;
     const favR = m.phone ? m.room : this._edFav();
     const roomName = m.room === favR ? T("nav.favorites", "Favorites") : m.room.name;
-    const twin = (x) => x && x.entity === t.entity && [].concat(x.template || []).join() === [].concat(t.template || []).join() && !(String(x.name || "").trim() && String(t.name || "").trim() && String(x.name).trim() !== String(t.name).trim());
+    const tkey = (x) => { const c = (x.custom_fields || {}).card || {}; return JSON.stringify(x.template === "hemma_custom" ? [x.template, x.name || "", c.type || "", c.entity || ""] : [x.template || x.type, x.entity || ""]); };
+    const twin = (x) => !!x && tkey(x) === tkey(t);
     const favIdx = () => favR ? (favR.tiles || []).findIndex(twin) : -1;
     const inRoom = () => s._state.compact.rooms.some((r) => r !== favR && (r.tiles || []).some(twin));
     const favOn = () => m.room !== favR || inRoom() ? favIdx() >= 0 : V().enabled !== false && V().enabled !== "false";

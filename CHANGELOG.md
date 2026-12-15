@@ -4,7 +4,7 @@
 
 ### Fixes
 
-- **Editing the right tile when two share a device:** with a lock (or any device) used both in a group tile in Favorites and in its own tile in a room, Edit Tile and More Options on the room tile could open the Favorites tile instead, and its Include in Favorites switch showed on when it wasn't. Each tile now opens and edits only itself.
+- **Editing the right tile when two share a device:** with a lock (or any device) used both in a group tile in Favorites and in its own tile in a room, Edit Tile and More Options on the room tile could open the Favorites tile instead, and its Include in Favorites switch showed on when it wasn't. Renaming a tile in More Options also jumped to the Favorites tile list. Each tile now opens, stays open and edits only itself.
 - **Entity picker is readable in light mode:** entity IDs like light.living_room, the icons and Cancel in the entity list were dark on the dark sheet. They are now light and easy to read.
 
 ## 2.6.8
