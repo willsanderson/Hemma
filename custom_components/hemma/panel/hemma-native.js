@@ -1504,6 +1504,9 @@ const CSS = `
   :host(.glass.ph) .hdr .pill::before, :host(.glass.ph) .hdr .back.back::before, :host(.glass.ph) h3.nph .npm::before { background: rgba(255,255,255,.05); -webkit-backdrop-filter: blur(14px) saturate(calc(1.4 + var(--nbk, 0) * .002)) brightness(.94); backdrop-filter: blur(14px) saturate(calc(1.4 + var(--nbk, 0) * .002)) brightness(.94); }
   .hdr .pill > u, .hdr .nav > u, .hdr .back > u, .mnav > u, h3.nph .npm > u { display: none; }
   :host(.glass.gd:not(.ph)) .hdr .pill::before, :host(.glass.gd.fd:not(.ph)) .nav::before, :host(.glass.gd.tab) .nav::before { background: rgba(255,255,255,.25); }
+  .hdr .pill.grown { z-index: 2; }
+  :host(.glass:not(.gd)) .hdr .pill::before { transition: background-color .3s ease; }
+  :host(.glass:not(.gd)) .hdr .pill.pill.pill.grown::before { background-color: rgba(0,0,0,.25); }
   :host(.glass.ph:not(.gd)) .hdr .pill::before { background: none; -webkit-backdrop-filter: blur(14px) saturate(1) brightness(1.12); backdrop-filter: blur(14px) saturate(1) brightness(1.12); box-shadow: none; -webkit-clip-path: var(--po); clip-path: var(--po); }
   :host(.glass.ph:not(.gd)) .hdr .pill::after { content: none; }
   :host(.glass.ph:not(.gd)) .hdr .pill.shp > u { display: block; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
