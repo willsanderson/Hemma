@@ -274,10 +274,17 @@ async def _ws_backup(hass: HomeAssistant, connection, msg: dict) -> None:
 def async_setup_layout(hass: HomeAssistant) -> None:
     if hass.data.get(f"{DOMAIN}_layout_ws"):
         return
-    for cmd in (_ws_get, _ws_save, _ws_versions, _ws_version_get, _ws_version_pin, _ws_restore, _ws_backup, _ws_preview, _ws_migrate, _ws_dashboards, _ws_subscribe):
+    for cmd in (_ws_get, _ws_save, _ws_versions, _ws_version_get, _ws_version_pin, _ws_restore, _ws_backup, _ws_preview, _ws_migrate, _ws_dashboards, _ws_subscribe, _ws_save_dashboards):
         websocket_api.async_register_command(hass, cmd)
     hass.data[f"{DOMAIN}_layout_ws"] = True
     _mirror(hass)
+    from homeassistant.const import EVENT_HOMEASSISTANT_STARTED
+    from homeassistant.core import CoreState
+
+    if hass.state is CoreState.running:
+        hass.async_create_task(_refresh_on_start(hass))
+    else:
+        hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STARTED, lambda _e: hass.async_create_task(_refresh_on_start(hass)))
 
 
 def _tpl(card: Any) -> list:
@@ -575,7 +582,7 @@ async def _ws_dashboards(hass: HomeAssistant, connection, msg: dict) -> None:
         return
     ship = await _bundle(hass)
     desk, mob = to_dashboards(layout, {**ship, **((layout.get("desktop") or {}).get("templates") or {})}, {**ship, **((layout.get("phone") or {}).get("templates") or {})} if layout.get("phone") else None)
-    connection.send_result(msg["id"], {"rev": int(data.get("rev") or 0), "desktop": desk, "mobile": mob})
+    connection.send_result(msg["id"], {"rev": int(data.get("rev") or 0), "owned": not ((layout.get("source") or {}).get("mirror", True)), "source": layout.get("source"), "desktop": desk, "mobile": mob})
 
 
 @websocket_api.websocket_command({vol.Required("type"): "hemma/layout/subscribe"})
@@ -617,3 +624,95 @@ def _mirror(hass: HomeAssistant) -> None:
         pending["h"] = hass.loop.call_later(1.5, lambda: hass.async_create_task(run(u)))
 
     hass.data[f"{DOMAIN}_layout_mirror"] = hass.bus.async_listen("lovelace_updated", on)
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): "hemma/layout/save_dashboards",
+    vol.Required("desktop"): dict,
+    vol.Optional("mobile"): vol.Any(dict, None),
+    vol.Optional("base_rev"): vol.Any(int, None),
+    vol.Optional("force", default=False): bool,
+    vol.Optional("note", default="Saved in Studio"): vol.All(str, vol.Length(max=200)),
+})
+@websocket_api.require_admin
+@websocket_api.async_response
+async def _ws_save_dashboards(hass: HomeAssistant, connection, msg: dict) -> None:
+    desk, mob = msg["desktop"], msg.get("mobile")
+    data = await _data(hass)
+    prev = data.get("layout")
+    ship = await _bundle(hass)
+    layout, notes = from_dashboards(desk, mob, prev, ship)
+    same = _check(layout, desk, mob)
+    if not all(same.values()):
+        connection.send_error(msg["id"], "mismatch", f"This layout can't be stored exactly yet ({same}); nothing was saved")
+        return
+    src = dict((prev or {}).get("source") or {})
+    src["mirror"] = False
+    layout["source"] = src
+    try:
+        new = await _commit(hass, layout, msg.get("base_rev"), msg["force"], msg["note"], connection.user.id if connection.user else None)
+    except LayoutError as err:
+        connection.send_error(msg["id"], err.code, str(err))
+        return
+    connection.send_result(msg["id"], {"rev": new["rev"], "notes": notes})
+
+
+def rename_layout(layout: dict, mapping: dict, hits: Any) -> dict:
+    from .renames import SKIP_TOP, replace, replace_dashboard
+
+    out = replace({k: v for k, v in layout.items() if k not in ("desktop", "phone")}, mapping, hits)
+    out = dict(out)
+    for side in ("desktop", "phone"):
+        sd = layout.get(side)
+        if not sd:
+            if side in layout:
+                out[side] = sd
+            continue
+        pseudo = {**(sd.get("top") or {}), "button_card_templates": sd.get("templates") or {}}
+        nx = replace_dashboard(pseudo, mapping, hits)
+        rest = replace({k: v for k, v in sd.items() if k not in ("top", "templates")}, mapping, hits)
+        out[side] = {**rest, "top": replace({k: v for k, v in nx.items() if k != "button_card_templates"}, mapping, hits, SKIP_TOP), "templates": nx.get("button_card_templates") or {}}
+    return out
+
+
+def refresh_layout_templates(layout: dict, ship: dict) -> bool:
+    from .template_refresh import FINGERPRINT_KEY, refresh
+
+    changed = False
+    for side in ("desktop", "phone"):
+        sd = layout.get(side)
+        if not sd:
+            continue
+        top = sd.setdefault("top", {})
+        seen = top.get(FINGERPRINT_KEY)
+        if not isinstance(seen, dict):
+            continue
+        before = {**ship, **(sd.get("templates") or {})}
+        nxt, prints, _ = refresh(before, ship, seen)
+        if nxt != before or prints != seen:
+            sd["templates"], top[FINGERPRINT_KEY] = {k: v for k, v in nxt.items() if ship.get(k) != v}, prints
+            changed = True
+    return changed
+
+
+async def async_follow_renames(hass: HomeAssistant, mapping: dict, hits: Any, keep) -> bool:
+    data = await _data(hass)
+    layout = data.get("layout")
+    if not layout:
+        return False
+    nxt = rename_layout(layout, mapping, hits)
+    if nxt == layout:
+        return False
+    await keep("hemma.layout", data)
+    await _commit(hass, nxt, None, True, "Entity IDs renamed", None)
+    return True
+
+
+async def _refresh_on_start(hass: HomeAssistant) -> None:
+    data = await _data(hass)
+    layout = data.get("layout")
+    if not layout or (layout.get("source") or {}).get("mirror", True):
+        return
+    nxt = json.loads(json.dumps(layout))
+    if refresh_layout_templates(nxt, await _bundle(hass)):
+        await _commit(hass, nxt, int(data.get("rev") or 0), False, "Hemma templates updated", None)

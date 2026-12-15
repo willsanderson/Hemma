@@ -138,6 +138,26 @@ lr2 = next(r for r in re2["rooms"] if r["id"] == "living-room")
 check("a new tile gets a new id and the others keep theirs", next(t for t in lr2["tiles"] if t["card"]["entity"] == "light.lamp")["id"] == lamp_t["id"] and next(t for t in lr2["tiles"] if t["card"]["entity"] == "light.new")["id"] not in ids0)
 
 
+from collections import Counter  # noqa: E402
+hits = Counter()
+rn = L.rename_layout(lay, {"light.lamp": "light.lamp_2"}, hits)
+lr3 = next(r for r in rn["rooms"] if r["id"] == "living-room")
+lamp3 = next(t for t in lr3["tiles"] if t["id"] == lamp_t["id"])
+check("rename reaches tile, phone variant and Favorites copy, ids kept", lamp3["card"]["entity"] == "light.lamp_2" and lamp3["phone"]["entity"] == "light.lamp_2" and lamp3["fav_card"]["entity"] == "light.lamp_2" and rn["favorites"] == lay["favorites"])
+check("rename leaves the original layout untouched", lamp_t["card"]["entity"] == "light.lamp")
+from hemma.template_refresh import FINGERPRINT_KEY  # noqa: E402
+old_ship = {"hemma_room": {"code": 1, "routes": ["/default"]}, "hemma_x": {"v": 1}}
+mine = {"code": 1, "routes": ["/hemma-dashboard/home", "/hemma-dashboard/kitchen"]}
+tl_lay = {"rooms": [], "home": {"tiles": []}, "favorites": [], "desktop": {"top": {FINGERPRINT_KEY: {"hemma_room": hash_str(stable(mine)), "hemma_x": hash_str(stable(old_ship["hemma_x"]))}}, "templates": {"hemma_room": mine}}}
+new_ship = {"hemma_room": {"code": 2, "routes": ["/default"]}, "hemma_x": {"v": 2}}
+ch = L.refresh_layout_templates(tl_lay, new_ship)
+got = tl_lay["desktop"]["templates"].get("hemma_room", {})
+check("template refresh brings new Hemma code into a personal template and keeps its routes", ch and got.get("code") == 2 and got.get("routes") == mine["routes"])
+check("template refresh does not invent differences", "hemma_x" not in tl_lay["desktop"]["templates"])
+ch2 = L.refresh_layout_templates(tl_lay, new_ship)
+check("template refresh is quiet when nothing changed", ch2 is False)
+
+
 async def live():
     from homeassistant.core import HomeAssistant
 
