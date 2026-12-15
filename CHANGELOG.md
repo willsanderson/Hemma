@@ -20,6 +20,8 @@
 
 ### Fixes
 
+- **Glass navbar and top-right pill look right again on iPad and desktop:** a brighter lens style added in 2.6.5 made them pale over bright photos. They are back to the dimmed glass, and the navbar no longer changes look or jumps sideways when the sidebar folds back into it.
+- **Glass with dark text on iPad:** the background showed faint grid lines and the navbar looked flat like Minimal's. The background now uses the same soft photo as light text with a light wash over it, and the navbar, the top-right pill and its menu share one lighter frosted glass.
 - **Sidebar section headers line up with the icons** on desktop.
 - **Minimal back button and top-right pill match on desktop Overview:** both now use the same tinted glass as the iPad and Focus layouts.
 - **Phone text setting works:** the phone's own light mode text was only shown in Studio's preview; the dashboard now uses it, in both Minimal and Glass.

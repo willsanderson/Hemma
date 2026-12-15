@@ -874,9 +874,10 @@ const CSS = `
   .page.catp { background: var(--hvbg); }
   :host(.glass) .page.catp, :host(.ph) .page.catp, :host(.mph) .page.catp { background: transparent; }
   :host(.glass.tab) .bdl.bdl::before { clip-path: none; filter: blur(5px); transform: scale(1.04); background-image: var(--gph, none); }
-  :host(.glass.tab:not(.gd)) .bdl.bdl::before { filter: saturate(1.02) brightness(.985); transform: scale(1.08); background-size: cover; background-position: 50% 50%; background-repeat: no-repeat; background-image: radial-gradient(70% 55% at 0% 58%, rgba(30,30,32,.42) 0%, rgba(30,30,32,.18) 50%, rgba(30,30,32,0) 80%), linear-gradient(rgba(30,30,32,.22) 0%, rgba(30,30,32,0) 15%), radial-gradient(70% 60% at 88% 6%, rgba(255,252,246,.2) 0%, rgba(255,252,246,0) 65%), linear-gradient(to top, rgba(250,247,242,.3) 0%, rgba(250,247,242,.14) 22%, rgba(250,247,242,0) 45%), var(--gpg, none); }
-  :host(.glass.tab.night:not(.gd)) .bdl.bdl::before { background-image: radial-gradient(70% 55% at 0% 58%, rgba(20,19,18,.5) 0%, rgba(20,19,18,.22) 50%, rgba(20,19,18,0) 80%), linear-gradient(rgba(20,19,18,.28) 0%, rgba(20,19,18,0) 15%), radial-gradient(70% 60% at 88% 6%, rgba(255,236,214,.12) 0%, rgba(255,236,214,0) 65%), linear-gradient(to top, rgba(255,236,214,.18) 0%, rgba(255,236,214,.08) 22%, rgba(255,236,214,0) 45%), linear-gradient(rgba(20,19,18,.08), rgba(20,19,18,.08)), linear-gradient(rgba(255,255,255,.06), rgba(255,255,255,.06)), var(--gpg, none); }
-  :host(.glass.tab:not(.gd)) .bdl.bdl::after { display: none; }
+  :host(.glass.tab) .bdl.bdl::before { filter: saturate(1.02) brightness(.985); transform: scale(1.08); background-size: cover; background-position: 50% 50%; background-repeat: no-repeat; background-image: radial-gradient(70% 55% at 0% 58%, rgba(30,30,32,.42) 0%, rgba(30,30,32,.18) 50%, rgba(30,30,32,0) 80%), linear-gradient(rgba(30,30,32,.22) 0%, rgba(30,30,32,0) 15%), radial-gradient(70% 60% at 88% 6%, rgba(255,252,246,.2) 0%, rgba(255,252,246,0) 65%), linear-gradient(to top, rgba(250,247,242,.3) 0%, rgba(250,247,242,.14) 22%, rgba(250,247,242,0) 45%), var(--gpg, none); }
+  :host(.glass.tab.night) .bdl.bdl::before { background-image: radial-gradient(70% 55% at 0% 58%, rgba(20,19,18,.5) 0%, rgba(20,19,18,.22) 50%, rgba(20,19,18,0) 80%), linear-gradient(rgba(20,19,18,.28) 0%, rgba(20,19,18,0) 15%), radial-gradient(70% 60% at 88% 6%, rgba(255,236,214,.12) 0%, rgba(255,236,214,0) 65%), linear-gradient(to top, rgba(255,236,214,.18) 0%, rgba(255,236,214,.08) 22%, rgba(255,236,214,0) 45%), linear-gradient(rgba(20,19,18,.08), rgba(20,19,18,.08)), linear-gradient(rgba(255,255,255,.06), rgba(255,255,255,.06)), var(--gpg, none); }
+  :host(.glass.tab.gd) .bdl.bdl::before { background-image: linear-gradient(rgba(250,248,244,.34) 0%, rgba(250,248,244,.16) 45%, rgba(250,248,244,.26) 100%), var(--gpg, none); }
+  :host(.glass.tab) .bdl.bdl::after { display: none; }
   :host(.glass.ph) .bdl { background-color: var(--pmf); overflow: hidden; }
   :host(.glass.ph) .bdl.bdl::before { clip-path: none; inset: -40px; transform: none; background-image: var(--gph, none); background-size: cover; background-position: 50% 50%; filter: blur(9px) saturate(1.05) brightness(var(--pmb)); z-index: 0; }
   :host(.glass.ph) .bdl.bdl::after { inset: 0; filter: none; z-index: 1; background-image: linear-gradient(to bottom, var(--pw0) 0%, var(--pw1) 28%, var(--pw2) 62%, var(--pw3) 100%); background-size: 100% 100%; }
@@ -1498,10 +1499,11 @@ const CSS = `
   :host(.fd) .fnp.fsec.fsec.fsec { left: calc(4.5vw - 2px); }
   :host(.fd) .page.sideon .fnp.fsec.fsec.fsec { left: 27px; }
   :host(.fd) .fnp.fsec:not(.min) { transition: opacity .32s cubic-bezier(.22,1,.36,1), filter .32s cubic-bezier(.22,1,.36,1), transform .42s cubic-bezier(.32,.72,0,1), left .52s cubic-bezier(.32,.72,0,1); }
-  :host(.glass.fd) .nav, :host(.glass) .hdr .pill, :host(.glass) .mnav, :host(.glass.fd:not(.tab):not(.ph)) .page .side button.tg, :host(.glass.tab) .page.sideon .side button.tg, :host(.glass) .hdr .back.back, :host(.glass) h3.nph .npm { background: none; box-shadow: none; isolation: isolate; -webkit-backdrop-filter: none; backdrop-filter: none; }
-  :host(.glass.fd) .nav::before, :host(.glass) .hdr .pill::before, :host(.glass) .mnav::before, :host(.glass.fd:not(.tab):not(.ph)) .page .side button.tg::before, :host(.glass.tab) .page.sideon .side button.tg::before, :host(.glass) .hdr .back.back::before, :host(.glass) h3.nph .npm::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; background: rgba(255,255,255,.1); -webkit-backdrop-filter: blur(12px) saturate(calc(1.4 + var(--nbk, 0) * .002)); backdrop-filter: blur(12px) saturate(calc(1.4 + var(--nbk, 0) * .002)); box-shadow: inset 0 .5px 0 rgba(255,255,255,.1), inset 0 -.5px 0 rgba(255,255,255,.1), inset 0 3px 4px -3px rgba(255,255,255,.14), inset 0 -3px 4px -3px rgba(255,255,255,.1), inset 1px 0 0 rgba(0,0,0,.5), inset -1px 0 0 rgba(0,0,0,.5); }
+  :host(.glass.fd) .nav, :host(.glass.tab) .nav, :host(.glass) .hdr .pill, :host(.glass) .mnav, :host(.glass.fd:not(.tab):not(.ph)) .page .side button.tg, :host(.glass.tab) .page.sideon .side button.tg, :host(.glass) .hdr .back.back, :host(.glass) h3.nph .npm { background: none; box-shadow: none; isolation: isolate; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  :host(.glass.fd) .nav::before, :host(.glass.tab) .nav::before, :host(.glass) .hdr .pill::before, :host(.glass) .mnav::before, :host(.glass.fd:not(.tab):not(.ph)) .page .side button.tg::before, :host(.glass.tab) .page.sideon .side button.tg::before, :host(.glass) .hdr .back.back::before, :host(.glass) h3.nph .npm::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; background: rgba(255,255,255,.1); -webkit-backdrop-filter: blur(12px) saturate(calc(1.4 + var(--nbk, 0) * .002)); backdrop-filter: blur(12px) saturate(calc(1.4 + var(--nbk, 0) * .002)); box-shadow: inset 0 .5px 0 rgba(255,255,255,.1), inset 0 -.5px 0 rgba(255,255,255,.1), inset 0 3px 4px -3px rgba(255,255,255,.14), inset 0 -3px 4px -3px rgba(255,255,255,.1), inset 1px 0 0 rgba(0,0,0,.5), inset -1px 0 0 rgba(0,0,0,.5); }
   :host(.glass.ph) .hdr .pill::before, :host(.glass.ph) .hdr .back.back::before, :host(.glass.ph) h3.nph .npm::before { background: rgba(255,255,255,.05); -webkit-backdrop-filter: blur(14px) saturate(calc(1.4 + var(--nbk, 0) * .002)) brightness(.94); backdrop-filter: blur(14px) saturate(calc(1.4 + var(--nbk, 0) * .002)) brightness(.94); }
   .hdr .pill > u, .hdr .nav > u, .hdr .back > u, .mnav > u, h3.nph .npm > u { display: none; }
+  :host(.glass.gd:not(.ph)) .hdr .pill::before, :host(.glass.gd.fd:not(.ph)) .nav::before, :host(.glass.gd.tab) .nav::before { background: rgba(255,255,255,.25); }
   :host(.glass.ph:not(.gd)) .hdr .pill::before { background: none; -webkit-backdrop-filter: blur(14px) saturate(1) brightness(1.12); backdrop-filter: blur(14px) saturate(1) brightness(1.12); box-shadow: none; -webkit-clip-path: var(--po); clip-path: var(--po); }
   :host(.glass.ph:not(.gd)) .hdr .pill::after { content: none; }
   :host(.glass.ph:not(.gd)) .hdr .pill.shp > u { display: block; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
@@ -1525,18 +1527,6 @@ const CSS = `
   :host(.glass:not(.gd)) h3.nph .npm.npm > u.hl { -webkit-backdrop-filter: brightness(1.5); backdrop-filter: brightness(1.5); -webkit-mask: var(--pm) 0 0 / 100% 100% no-repeat; mask: var(--pm) 0 0 / 100% 100% no-repeat; }
   :host(.glass:not(.gd)) h3.nph .npm.npm > u.k0 { background: rgba(0,0,0,0.37); -webkit-clip-path: var(--pk0); clip-path: var(--pk0); -webkit-mask: linear-gradient(transparent 0, rgba(0,0,0,.12) 1.6%, rgba(0,0,0,.32) 6.6%, rgba(0,0,0,.65) 14.6%, rgba(0,0,0,.9) 25%, #000 35%, #000 65%, rgba(0,0,0,.9) 75%, rgba(0,0,0,.65) 85.4%, rgba(0,0,0,.32) 93.4%, rgba(0,0,0,.12) 98.4%, transparent 100%); mask: linear-gradient(transparent 0, rgba(0,0,0,.12) 1.6%, rgba(0,0,0,.32) 6.6%, rgba(0,0,0,.65) 14.6%, rgba(0,0,0,.9) 25%, #000 35%, #000 65%, rgba(0,0,0,.9) 75%, rgba(0,0,0,.65) 85.4%, rgba(0,0,0,.32) 93.4%, rgba(0,0,0,.12) 98.4%, transparent 100%); }
   :host(.glass:not(.gd)) h3.nph .npm.npm > u.k1 { background: rgba(0,0,0,0.62); -webkit-clip-path: var(--pk1); clip-path: var(--pk1); -webkit-mask: linear-gradient(transparent 0, rgba(0,0,0,.12) 1.6%, rgba(0,0,0,.32) 6.6%, rgba(0,0,0,.65) 14.6%, rgba(0,0,0,.9) 25%, #000 35%, #000 65%, rgba(0,0,0,.9) 75%, rgba(0,0,0,.65) 85.4%, rgba(0,0,0,.32) 93.4%, rgba(0,0,0,.12) 98.4%, transparent 100%); mask: linear-gradient(transparent 0, rgba(0,0,0,.12) 1.6%, rgba(0,0,0,.32) 6.6%, rgba(0,0,0,.65) 14.6%, rgba(0,0,0,.9) 25%, #000 35%, #000 65%, rgba(0,0,0,.9) 75%, rgba(0,0,0,.65) 85.4%, rgba(0,0,0,.32) 93.4%, rgba(0,0,0,.12) 98.4%, transparent 100%); }
-  :host(.glass:not(.ph):not(.gd)) .hdr .pill.pill.pill::before { background: none; -webkit-backdrop-filter: blur(14px) saturate(1) brightness(1.12); backdrop-filter: blur(14px) saturate(1) brightness(1.12); box-shadow: none; -webkit-mask: none; mask: none; padding: 0; inset: 0; -webkit-clip-path: var(--po); clip-path: var(--po); }
-  :host(.glass:not(.ph):not(.gd)) .hdr .pill.pill.pill::after { content: none; }
-  :host(.glass:not(.ph):not(.gd)) .hdr .pill.pill.pill.shp > u { display: block; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
-  :host(.glass:not(.ph):not(.gd)) .hdr .pill.pill.pill > u.hl { -webkit-backdrop-filter: brightness(1.5); backdrop-filter: brightness(1.5); -webkit-mask: var(--pm) 0 0 / 100% 100% no-repeat; mask: var(--pm) 0 0 / 100% 100% no-repeat; }
-  :host(.glass:not(.ph):not(.gd)) .hdr .pill.pill.pill > u.k0 { background: rgba(0,0,0,0.37); -webkit-clip-path: var(--pk0); clip-path: var(--pk0); -webkit-mask: linear-gradient(transparent 0, rgba(0,0,0,.12) 1.6%, rgba(0,0,0,.32) 6.6%, rgba(0,0,0,.65) 14.6%, rgba(0,0,0,.9) 25%, #000 35%, #000 65%, rgba(0,0,0,.9) 75%, rgba(0,0,0,.65) 85.4%, rgba(0,0,0,.32) 93.4%, rgba(0,0,0,.12) 98.4%, transparent 100%); mask: linear-gradient(transparent 0, rgba(0,0,0,.12) 1.6%, rgba(0,0,0,.32) 6.6%, rgba(0,0,0,.65) 14.6%, rgba(0,0,0,.9) 25%, #000 35%, #000 65%, rgba(0,0,0,.9) 75%, rgba(0,0,0,.65) 85.4%, rgba(0,0,0,.32) 93.4%, rgba(0,0,0,.12) 98.4%, transparent 100%); }
-  :host(.glass:not(.ph):not(.gd)) .hdr .pill.pill.pill > u.k1 { background: rgba(0,0,0,0.62); -webkit-clip-path: var(--pk1); clip-path: var(--pk1); -webkit-mask: linear-gradient(transparent 0, rgba(0,0,0,.12) 1.6%, rgba(0,0,0,.32) 6.6%, rgba(0,0,0,.65) 14.6%, rgba(0,0,0,.9) 25%, #000 35%, #000 65%, rgba(0,0,0,.9) 75%, rgba(0,0,0,.65) 85.4%, rgba(0,0,0,.32) 93.4%, rgba(0,0,0,.12) 98.4%, transparent 100%); mask: linear-gradient(transparent 0, rgba(0,0,0,.12) 1.6%, rgba(0,0,0,.32) 6.6%, rgba(0,0,0,.65) 14.6%, rgba(0,0,0,.9) 25%, #000 35%, #000 65%, rgba(0,0,0,.9) 75%, rgba(0,0,0,.65) 85.4%, rgba(0,0,0,.32) 93.4%, rgba(0,0,0,.12) 98.4%, transparent 100%); }
-  :host(.glass:not(.ph):not(.gd)) .hdr .nav.nav.nav::before { background: none; -webkit-backdrop-filter: blur(14px) saturate(1) brightness(1.12); backdrop-filter: blur(14px) saturate(1) brightness(1.12); box-shadow: none; -webkit-mask: none; mask: none; padding: 0; inset: 0; -webkit-clip-path: var(--po); clip-path: var(--po); }
-  :host(.glass:not(.ph):not(.gd)) .hdr .nav.nav.nav::after { content: none; }
-  :host(.glass:not(.ph):not(.gd)) .hdr .nav.nav.nav.shp > u { display: block; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
-  :host(.glass:not(.ph):not(.gd)) .hdr .nav.nav.nav > u.hl { -webkit-backdrop-filter: brightness(1.5); backdrop-filter: brightness(1.5); -webkit-mask: var(--pm) 0 0 / 100% 100% no-repeat; mask: var(--pm) 0 0 / 100% 100% no-repeat; }
-  :host(.glass:not(.ph):not(.gd)) .hdr .nav.nav.nav > u.k0 { background: rgba(0,0,0,0.37); -webkit-clip-path: var(--pk0); clip-path: var(--pk0); -webkit-mask: linear-gradient(transparent 0, rgba(0,0,0,.12) 1.6%, rgba(0,0,0,.32) 6.6%, rgba(0,0,0,.65) 14.6%, rgba(0,0,0,.9) 25%, #000 35%, #000 65%, rgba(0,0,0,.9) 75%, rgba(0,0,0,.65) 85.4%, rgba(0,0,0,.32) 93.4%, rgba(0,0,0,.12) 98.4%, transparent 100%); mask: linear-gradient(transparent 0, rgba(0,0,0,.12) 1.6%, rgba(0,0,0,.32) 6.6%, rgba(0,0,0,.65) 14.6%, rgba(0,0,0,.9) 25%, #000 35%, #000 65%, rgba(0,0,0,.9) 75%, rgba(0,0,0,.65) 85.4%, rgba(0,0,0,.32) 93.4%, rgba(0,0,0,.12) 98.4%, transparent 100%); }
-  :host(.glass:not(.ph):not(.gd)) .hdr .nav.nav.nav > u.k1 { background: rgba(0,0,0,0.62); -webkit-clip-path: var(--pk1); clip-path: var(--pk1); -webkit-mask: linear-gradient(transparent 0, rgba(0,0,0,.12) 1.6%, rgba(0,0,0,.32) 6.6%, rgba(0,0,0,.65) 14.6%, rgba(0,0,0,.9) 25%, #000 35%, #000 65%, rgba(0,0,0,.9) 75%, rgba(0,0,0,.65) 85.4%, rgba(0,0,0,.32) 93.4%, rgba(0,0,0,.12) 98.4%, transparent 100%); mask: linear-gradient(transparent 0, rgba(0,0,0,.12) 1.6%, rgba(0,0,0,.32) 6.6%, rgba(0,0,0,.65) 14.6%, rgba(0,0,0,.9) 25%, #000 35%, #000 65%, rgba(0,0,0,.9) 75%, rgba(0,0,0,.65) 85.4%, rgba(0,0,0,.32) 93.4%, rgba(0,0,0,.12) 98.4%, transparent 100%); }
   :host(.glass:not(.gd)) .hdr .back.back.back::before { background: none; -webkit-backdrop-filter: blur(14px) saturate(1) brightness(1.12); backdrop-filter: blur(14px) saturate(1) brightness(1.12); box-shadow: none; -webkit-mask: none; mask: none; padding: 0; inset: 0; -webkit-clip-path: var(--po); clip-path: var(--po); }
   :host(.glass:not(.gd)) .hdr .back.back.back::after { content: none; }
   :host(.glass:not(.gd)) .hdr .back.back.back.shp > u { display: block; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
@@ -1547,7 +1537,7 @@ const CSS = `
   :host(.glass:not(.gd)) .hdr .back.back.back.back > u:is(.k0, .k1) { -webkit-mask: linear-gradient(rgba(0,0,0,.1) 0, rgba(0,0,0,.4) 6.7%, rgba(0,0,0,.6) 14.5%, rgba(0,0,0,.65) 25%, rgba(0,0,0,.9) 40%, #000 50%, rgba(0,0,0,.9) 60%, rgba(0,0,0,.65) 75%, rgba(0,0,0,.6) 85.5%, rgba(0,0,0,.4) 93.3%, rgba(0,0,0,.1) 100%); mask: linear-gradient(rgba(0,0,0,.1) 0, rgba(0,0,0,.4) 6.7%, rgba(0,0,0,.6) 14.5%, rgba(0,0,0,.65) 25%, rgba(0,0,0,.9) 40%, #000 50%, rgba(0,0,0,.9) 60%, rgba(0,0,0,.65) 75%, rgba(0,0,0,.6) 85.5%, rgba(0,0,0,.4) 93.3%, rgba(0,0,0,.1) 100%); }
   :host(.glass:not(.gd)) .hdr .back.back.back > u { display: block; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
   :host(.glass) h3.nph .npm::before, :host(.glass.ph) h3.nph .npm::before { background: rgba(255,255,255,.22); }
-  :host(.glass.fd) .nav::after, :host(.glass) .hdr .pill::after, :host(.glass) .mnav::after, :host(.glass.fd:not(.tab):not(.ph)) .page .side button.tg::after, :host(.glass.tab) .page.sideon .side button.tg::after, :host(.glass) .hdr .back.back::after, :host(.glass) h3.nph .npm::after { content: ""; position: absolute; inset: 0; z-index: -1; box-sizing: border-box; border-radius: inherit; padding: 1px; pointer-events: none; -webkit-backdrop-filter: brightness(calc(1.38 + var(--nbk, 0) * .002)); backdrop-filter: brightness(calc(1.38 + var(--nbk, 0) * .002)); mask: linear-gradient(#000 0, rgba(0,0,0,.45) 13%, transparent 31%, transparent 69%, rgba(0,0,0,.45) 87%, #000 100%) intersect, linear-gradient(#000 0 0) subtract, linear-gradient(#000 0 0) content-box intersect; }
+  :host(.glass.fd) .nav::after, :host(.glass.tab) .nav::after, :host(.glass) .hdr .pill::after, :host(.glass) .mnav::after, :host(.glass.fd:not(.tab):not(.ph)) .page .side button.tg::after, :host(.glass.tab) .page.sideon .side button.tg::after, :host(.glass) .hdr .back.back::after, :host(.glass) h3.nph .npm::after { content: ""; position: absolute; inset: 0; z-index: -1; box-sizing: border-box; border-radius: inherit; padding: 1px; pointer-events: none; -webkit-backdrop-filter: brightness(calc(1.38 + var(--nbk, 0) * .002)); backdrop-filter: brightness(calc(1.38 + var(--nbk, 0) * .002)); mask: linear-gradient(#000 0, rgba(0,0,0,.45) 13%, transparent 31%, transparent 69%, rgba(0,0,0,.45) 87%, #000 100%) intersect, linear-gradient(#000 0 0) subtract, linear-gradient(#000 0 0) content-box intersect; }
   :host(.glass.fd) .nav button.on { background: rgba(0,0,0,.26); }
   :host(.glass.tab:not(.gd)) .nav { background: rgba(108,108,108,.26); -webkit-backdrop-filter: blur(12px) saturate(calc(1.45 + var(--nbk, 0) * .002)); backdrop-filter: blur(12px) saturate(calc(1.45 + var(--nbk, 0) * .002)); box-shadow: inset 0 2px 2px -1px rgba(255,255,255,.07), inset 0 -2px 2px -1px rgba(255,255,255,.07); isolation: isolate; }
   :host(.glass.tab:not(.gd)) .nav::before { content: ""; position: absolute; inset: .5px; z-index: 0; padding: 1px; box-sizing: border-box; border-radius: 9999px; pointer-events: none; background: rgba(255,255,255,.34);
@@ -4692,6 +4682,7 @@ class HemmaNativePanel extends HTMLElement {
     const quiet = (on) => { side.classList.toggle("smq", on); ["background", "-webkit-backdrop-filter", "backdrop-filter"].forEach((k) => (on ? side.style.setProperty(k, k === "background" ? "transparent" : "none", "important") : side.style.removeProperty(k))); };
     const ghost = nav.cloneNode(true);
     ghost.removeAttribute("id");
+    ghost.querySelectorAll(":scope > u").forEach((u) => u.remove());
     Object.assign(ghost.style, { position: "fixed", left: P.left + "px", top: P.top + "px", width: P.width + "px", height: P.height + "px", right: "auto", margin: "0", transform: "none", transition: "none", zIndex: "31", pointerEvents: "none", maxWidth: "none" });
     const finish = () => {
       if (over) return; over = true; this._smg = null; quiet(false); g.remove(); ghost.remove();
@@ -6658,7 +6649,7 @@ class HemmaNativePanel extends HTMLElement {
     NATIVE_NPC = true;
     ["--np1", "--np2"].forEach((name) => { try { W.registerProperty({ name, syntax: "<color>", inherits: true, initialValue: "transparent" }); } catch (e) {} });
     try { W.registerProperty({ name: "--gbc", syntax: "<color>", inherits: true, initialValue: "rgb(93, 106, 110)" }); } catch (e) {}
-    ["--gpa", "--gpc", "--gpd", "--gcl1", "--gcl2", "--gcl3", "--gcl4"].forEach((name) => { try { W.registerProperty({ name, syntax: "<color>", inherits: true, initialValue: "transparent" }); } catch (e) {} });
+    ["--gpa", "--gpc", "--gpd"].forEach((name) => { try { W.registerProperty({ name, syntax: "<color>", inherits: true, initialValue: "transparent" }); } catch (e) {} });
   }
 
   _npXfade(c) {
@@ -7427,7 +7418,6 @@ class HemmaNativePanel extends HTMLElement {
         this._gbdClAsk = ck;
         window.hemmaCloudColors(src, cdark).then((cols) => { if (cols && this._gbdSrc === src) { this._gbdCl = { k: ck, cols }; this._gbSlow = true; if (this._gbArgs && this.isConnected) this._glassBg(...this._gbArgs); } }, () => {});
       }
-      const cloudsOn = false, ccols = !cloudsOn ? null : this._gbdSrc && this._gbdCl && this._gbdCl.k === ck ? this._gbdCl.cols : this._gbdSrc && this._gbdCl && this._gbdClAsk === ck ? this._gbdCl.cols : [PL.a, PL.d, PL.d, PL.c], clouds = ccols ? window.hemmaCloudImage() : "";
       if (blend) {
         const P = window._hemmaPal, soft = window._hemmaSoft || ((c) => c), T = this._gbdTri.map((c) => soft(pm === "wd" ? P.floor(c, P.wdFloor[1]) : c, 0.05)), one = (c) => P.derive(c, pm);
         const A = one(T[0]), B = one(T[1]), C = one(T[2] || T[1]), M = one(T[0].map((x, i) => (x + T[1][i]) / 2));
@@ -7435,19 +7425,18 @@ class HemmaNativePanel extends HTMLElement {
         solid = M.b;
       }
       this._regColors();
-      const gsig = solid + (PL ? "|" + PL.a + PL.c + PL.d : "") + (ccols ? "|" + ccols.join(",") : "");
+      const gsig = solid + (PL ? "|" + PL.a + PL.c + PL.d : "");
       if (gsig !== this._gbcLast) {
         const touch = this._host.classList.contains("ph") || this._host.classList.contains("tab");
         const UA = navigator.userAgent, macSaf = !touch && /Macintosh/.test(UA) && /AppleWebKit\//.test(UA) && !/Chrome|Chromium|CriOS|Edg|OPR/.test(UA) && !(navigator.maxTouchPoints > 1);
         const H = document.documentElement.style, slow = this._gbSlow && !!this._gbcLast, ease = !slow && !!this._gbcLast && !!this._edit, live = touch || macSaf;
         this._gbSlow = false;
         this._gbcLast = gsig;
-        const GK = ["--gbc", "--gpa", "--gpc", "--gpd", "--gcl1", "--gcl2", "--gcl3", "--gcl4"], tw = slow && touch && window._hemmaTween ? (() => { const cs = getComputedStyle(document.documentElement), o = {}; GK.forEach((k) => { o[k] = cs.getPropertyValue(k).trim(); }); return o; })() : null;
+        const GK = ["--gbc", "--gpa", "--gpc", "--gpd"], tw = slow && touch && window._hemmaTween ? (() => { const cs = getComputedStyle(document.documentElement), o = {}; GK.forEach((k) => { o[k] = cs.getPropertyValue(k).trim(); }); return o; })() : null;
         if (!tw && this._gbTw) { clearInterval(this._gbTw.t); this._gbTw.t = 0; }
         H.setProperty("transition", tw ? "none" : slow || ease ? GK.map((k) => k + (slow ? " 12s cubic-bezier(.45, 0, .55, 1)" : " .6s cubic-bezier(.4, 0, .2, 1)")).join(", ") : "none");
         H.setProperty("--gbc", solid);
         if (PL) { H.setProperty("--gpa", PL.a); H.setProperty("--gpc", PL.c); H.setProperty("--gpd", PL.d); H.setProperty("--hemma-pa", "var(--gpa)"); }
-        if (ccols) ccols.forEach((c, i) => H.setProperty("--gcl" + (i + 1), c));
         if (window._hemmaThemePing) window._hemmaThemePing(slow ? 13000 : ease ? 700 : 0);
         clearTimeout(this._gbET);
         if (tw) {
@@ -7459,9 +7448,7 @@ class HemmaNativePanel extends HTMLElement {
       const c = "var(--gbc)";
       const mx = (p, w) => `color-mix(in oklab, ${c} ${p}%, ${w})`;
       const rad = (at, end, col) => `radial-gradient(${at}, ${col} 0%, color-mix(in oklab, ${col} 0%, transparent) ${end})`;
-      const img = clouds ? clouds + `, linear-gradient(${c}, ${c})` : false ? (phn ? [rad("90% 55% at 100% 42%", "76%", "var(--gpc)"), `linear-gradient(to bottom, var(--gpa) 0%, ${c} 50%, var(--gpd) 100%)`].join(", ")
-          : [rad("95% 70% at 0% 0%", "75%", "var(--gpa)"), rad("85% 75% at 100% 45%", "78%", "var(--gpc)"), rad("120% 75% at 50% 100%", "80%", "var(--gpd)"), `linear-gradient(${c}, ${c})`].join(", "))
-        : PL ? (phn ? [rad("80% 45% at 100% 42%", "72%", "color-mix(in oklab, var(--gpc) 70%, transparent)"), `linear-gradient(to bottom, var(--gpa) 0%, ${c} 48%, var(--gpd) 100%)`].join(", ")
+      const img = PL ? (phn ? [rad("80% 45% at 100% 42%", "72%", "color-mix(in oklab, var(--gpc) 70%, transparent)"), `linear-gradient(to bottom, var(--gpa) 0%, ${c} 48%, var(--gpd) 100%)`].join(", ")
         : [rad("90% 60% at 8% 0%", "72%", "var(--gpa)"), rad("70% 55% at 100% 38%", "70%", "color-mix(in oklab, var(--gpc) 80%, transparent)"), rad("110% 70% at 50% 100%", "75%", "var(--gpd)"), `linear-gradient(${c}, ${c})`].join(", "))
         : gb === "color" ? `linear-gradient(${c}, ${c})`
         : phn ? `linear-gradient(to bottom, ${mx(dark ? 76 : 60, "#fff")} 0%, ${c} 45%, ${mx(dark ? 62 : 66, "#000")} 100%)`
@@ -7472,7 +7459,6 @@ class HemmaNativePanel extends HTMLElement {
       document.documentElement.dataset.hemmaPm = PL ? pm : "";
       const gv = { "--gbc": solid };
       if (PL) Object.assign(gv, { "--gpa": PL.a, "--gpc": PL.c, "--gpd": PL.d });
-      if (ccols) ccols.forEach((c, i) => { gv["--gcl" + (i + 1)] = c; });
       const m = this._styleMem();
       if (!m || !m.glass || m.gph || m.gbi !== img || JSON.stringify(m.gv) !== JSON.stringify(gv)) this._styleMem({ glass: true, gbi: img, gv });
       this._topSync("g");
