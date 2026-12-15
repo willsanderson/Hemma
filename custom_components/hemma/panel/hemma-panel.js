@@ -11025,7 +11025,27 @@ class HemmaPanel extends HTMLElement {
     this._paintDashes();
   }
 
+  _layoutCfgs() {
+    if (!this._lyP) {
+      this._lyP = this._hass.callWS({ type: "hemma/layout/dashboards" }).then((r) => (r && r.desktop ? r : null), () => null);
+      setTimeout(() => { this._lyP = null; }, 1500);
+    }
+    return this._lyP;
+  }
+
+  async _layoutSave(url, cfg, mcfg, pair) {
+    const ly = await this._layoutCfgs(), src = (ly && ly.source) || {};
+    if (!ly || url !== src.desktop || (pair && pair.mobileUrl && pair.mobileUrl !== src.mobile)) return false;
+    await this._hass.callWS({ type: "hemma/layout/save_dashboards", desktop: cfg, mobile: mcfg || ly.mobile || null, base_rev: ly.rev, note: "Saved in Studio" });
+    this._lyP = null;
+    return true;
+  }
+
   async _ws(msg) {
+    if (msg && msg.type === "lovelace/config" && msg.url_path) {
+      const ly = await this._layoutCfgs(), src = (ly && ly.source) || {};
+      if (ly && (msg.url_path === src.desktop || (msg.url_path === src.mobile && ly.mobile))) return clone(msg.url_path === src.desktop ? ly.desktop : ly.mobile);
+    }
     for (let attempt = 0; ; attempt++) {
       try {
         return await this._hass.callWS(msg);
@@ -13272,7 +13292,8 @@ class HemmaPanel extends HTMLElement {
     this._saving = true;
     this._markDirty();
     try {
-      await this._hass.callWS({ type: "lovelace/config/save", url_path, config: cfg });
+      const viaLayout = await this._layoutSave(url_path, cfg, mcfg, pair);
+      if (!viaLayout) await this._hass.callWS({ type: "lovelace/config/save", url_path, config: cfg });
       const startMin = (c) => {
         const hero = (((c && c.views) || [])[0] || {}).cards || [];
         const h = hero.find((x) => x && x.template === "hemma_room");
@@ -13287,7 +13308,7 @@ class HemmaPanel extends HTMLElement {
       this._raw = clone(cfg);
       this._log(`saved  ${JSON.stringify(cfg).length.toLocaleString()} bytes`, "ok");
       if (mcfg) {
-        await this._hass.callWS({
+        if (!viaLayout) await this._hass.callWS({
           type: "lovelace/config/save", url_path: pair.mobileUrl, config: mcfg,
         });
         pair.mobileRaw = clone(mcfg);

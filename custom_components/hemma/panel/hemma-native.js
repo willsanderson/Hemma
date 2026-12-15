@@ -2218,7 +2218,8 @@ class HemmaNativePanel extends HTMLElement {
   }
 
   async _lcfg(kind) {
-    if (this._useStore()) { const r = await this._storeCfgs(); if (r && r[kind]) return r[kind]; }
+    const r = await this._storeCfgs();
+    if (r && r[kind] && (r.owned || this._useStore())) return r[kind];
     return this._hass.callWS({ type: "lovelace/config", url_path: (await this._dashGet())[kind] });
   }
 
@@ -6002,7 +6003,7 @@ class HemmaNativePanel extends HTMLElement {
         if (!this._edit) this._renderKeep();
       }, 1500);
     }, "lovelace_updated").catch(() => { this._llSub = null; });
-    if (this._useStore() && !this._lySub) this._lySub = C.subscribeMessage(() => {
+    if (!this._lySub) this._lySub = C.subscribeMessage(() => {
       this._scP = null;
       clearTimeout(this._lyT);
       this._lyT = setTimeout(async () => {
