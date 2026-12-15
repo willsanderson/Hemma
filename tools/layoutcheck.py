@@ -125,6 +125,16 @@ check("only customized templates are kept", sorted(lay2["desktop"]["templates"])
 check("desktop-only install round-trips", L.to_dashboards(lay2, D2["button_card_templates"], None)[0] == D2)
 
 
+re1, _ = L.from_dashboards(D, M, lay)
+ids0 = sorted(t["id"] for r in [lay["home"], *lay["rooms"]] for t in r["tiles"])
+ids1 = sorted(t["id"] for r in [re1["home"], *re1["rooms"]] for t in r["tiles"])
+check("re-converting keeps every tile id", ids0 == ids1 and re1["favorites"] == lay["favorites"])
+D3 = json.loads(json.dumps(D)); D3["views"][1]["cards"][2]["cards"].insert(0, tl("light.new"))
+re2, _ = L.from_dashboards(D3, M, lay)
+lr2 = next(r for r in re2["rooms"] if r["id"] == "living-room")
+check("a new tile gets a new id and the others keep theirs", next(t for t in lr2["tiles"] if t["card"]["entity"] == "light.lamp")["id"] == lamp_t["id"] and next(t for t in lr2["tiles"] if t["card"]["entity"] == "light.new")["id"] not in ids0)
+
+
 async def live():
     from homeassistant.core import HomeAssistant
 

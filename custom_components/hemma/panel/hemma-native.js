@@ -2098,7 +2098,7 @@ class HemmaNativePanel extends HTMLElement {
     const N = window._hemmaNotify;
     if (!N) return;
     try {
-      const cfg = await this._hass.callWS({ type: "lovelace/config", url_path: (await this._dashGet()).desktop });
+      const cfg = await this._lcfg("desktop");
       window.hemmaNativeLL = cfg;
       for (const v of cfg.views || []) {
         const room = (v.cards || []).find((c) => [].concat(c.template || []).includes("hemma_room"));
@@ -2202,6 +2202,25 @@ class HemmaNativePanel extends HTMLElement {
   set narrow(_) {}
   set route(_) {}
   set panel(_) {}
+
+  _useStore() {
+    try {
+      const q = new URLSearchParams(location.search).get("layout");
+      if (q === "store") localStorage.setItem("hemma_layout_store", "1");
+      else if (q === "dashboards") localStorage.removeItem("hemma_layout_store");
+      return localStorage.getItem("hemma_layout_store") === "1";
+    } catch (e) { return false; }
+  }
+
+  _storeCfgs() {
+    if (!this._scP) this._scP = this._hass.callWS({ type: "hemma/layout/dashboards" }).then((r) => (r && r.desktop ? r : null), () => null).finally(() => setTimeout(() => { this._scP = null; }, 1000));
+    return this._scP;
+  }
+
+  async _lcfg(kind) {
+    if (this._useStore()) { const r = await this._storeCfgs(); if (r && r[kind]) return r[kind]; }
+    return this._hass.callWS({ type: "lovelace/config", url_path: (await this._dashGet())[kind] });
+  }
 
   _dashGet() {
     if (!this._dashP) this._dashP = this._dashFind().then((d) => (this._dash = d));
@@ -2583,7 +2602,7 @@ class HemmaNativePanel extends HTMLElement {
   }
 
   async _addSensors() {
-    this._applyRooms(await this._hass.callWS({ type: "lovelace/config", url_path: (await this._dashGet()).desktop }));
+    this._applyRooms(await this._lcfg("desktop"));
   }
 
   _save(note) {
@@ -3293,7 +3312,7 @@ class HemmaNativePanel extends HTMLElement {
   }
 
   async _chipCfg() {
-    try { this._ingestMobile(await this._hass.callWS({ type: "lovelace/config", url_path: (await this._dashGet()).mobile })); } catch (e) {}
+    try { this._ingestMobile(await this._lcfg("mobile")); } catch (e) {}
   }
 
   _ingestMobile(cfg) {
@@ -5983,6 +6002,15 @@ class HemmaNativePanel extends HTMLElement {
         if (!this._edit) this._renderKeep();
       }, 1500);
     }, "lovelace_updated").catch(() => { this._llSub = null; });
+    if (this._useStore() && !this._lySub) this._lySub = C.subscribeMessage(() => {
+      this._scP = null;
+      clearTimeout(this._lyT);
+      this._lyT = setTimeout(async () => {
+        if (this._edit || !this._layout || !this._host.isConnected) return;
+        await this._edReload();
+        if (!this._edit) this._renderKeep();
+      }, 400);
+    }, { type: "hemma/layout/subscribe" }).catch(() => { this._lySub = null; });
   }
 
   async _edReload() {

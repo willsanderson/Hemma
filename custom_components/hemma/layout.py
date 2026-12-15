@@ -274,9 +274,10 @@ async def _ws_backup(hass: HomeAssistant, connection, msg: dict) -> None:
 def async_setup_layout(hass: HomeAssistant) -> None:
     if hass.data.get(f"{DOMAIN}_layout_ws"):
         return
-    for cmd in (_ws_get, _ws_save, _ws_versions, _ws_version_get, _ws_version_pin, _ws_restore, _ws_backup):
+    for cmd in (_ws_get, _ws_save, _ws_versions, _ws_version_get, _ws_version_pin, _ws_restore, _ws_backup, _ws_preview, _ws_migrate, _ws_dashboards, _ws_subscribe):
         websocket_api.async_register_command(hass, cmd)
     hass.data[f"{DOMAIN}_layout_ws"] = True
+    _mirror(hass)
 
 
 def _tpl(card: Any) -> list:
@@ -319,9 +320,22 @@ def _custom_templates(cfg: dict) -> dict:
     return {k: v for k, v in (cfg.get("button_card_templates") or {}).items() if prints.get(k) != hash_str(stable(v))}
 
 
-def from_dashboards(desk: dict, mob: dict | None) -> tuple[dict, list[str]]:
+def from_dashboards(desk: dict, mob: dict | None, prev: dict | None = None) -> tuple[dict, list[str]]:
     notes: list[str] = []
     used: set[str] = set()
+    old: dict[str, list[tuple[str, str]]] = {}
+    for owner in ([prev.get("home") or {}] + list(prev.get("rooms") or [])) if prev else []:
+        key = "home" if owner is prev.get("home") else str(owner.get("path") or owner.get("id"))
+        old[key] = [(twin_key(t["card"]), t["id"]) for t in owner.get("tiles") or [] if isinstance(t, dict) and "card" in t and "id" in t]
+
+    def tid(owner: str, card: dict) -> str:
+        k = twin_key(card)
+        for i, (ok, oid) in enumerate(old.get(owner, [])):
+            if ok == k and oid not in used:
+                old[owner].pop(i)
+                used.add(oid)
+                return oid
+        return nid("t")
 
     def nid(prefix: str, want: str | None = None) -> str:
         if want and _ID.match(want) and want not in used:
@@ -340,7 +354,7 @@ def from_dashboards(desk: dict, mob: dict | None) -> tuple[dict, list[str]]:
         view, cards = _strip_tiles(v)
         hero = _hero_of(v) or {}
         is_home = v.get("path") == "home"
-        tiles = [{"id": nid("t"), "card": c} for c in cards]
+        tiles = [{"id": tid("home" if is_home else str(v.get("path")), c), "card": c} for c in cards]
         if is_home:
             home = {"view": view, "tiles": tiles}
             order.append("home")
@@ -381,7 +395,8 @@ def from_dashboards(desk: dict, mob: dict | None) -> tuple[dict, list[str]]:
             owner = home if fav else by_name.get(_norm(s["header"].get("name")))
             if owner is None:
                 notes.append(f"Phone section {s['header'].get('name')!r} matches no room; kept as its own phone-only room")
-                owner = {"id": nid("r"), "path": None, "name": s["header"].get("name"), "view": None, "tiles": [], "phone_only": True}
+                was = next((r for r in (prev or {}).get("rooms") or [] if r.get("phone_only") and _norm(r.get("name")) == _norm(s["header"].get("name"))), None)
+                owner = {"id": nid("r", was["id"] if was else None), "path": None, "name": s["header"].get("name"), "view": None, "tiles": [], "phone_only": True}
                 rooms.append(owner)
             pool = list(owner["tiles"])
             if fav:
@@ -392,7 +407,7 @@ def from_dashboards(desk: dict, mob: dict | None) -> tuple[dict, list[str]]:
                 k = twin_key(c)
                 hit = next((t for t in pool if t["id"] not in taken and twin_key(t["card"]) == k), None)
                 if hit is None:
-                    t = {"id": nid("t"), "card": c, "only": "phone"}
+                    t = {"id": tid("home" if fav else str(owner.get("path") or owner["id"]), c), "card": c, "only": "phone"}
                     owner["tiles"].append(t)
                     ids.append(t["id"])
                     taken.add(t["id"])
@@ -455,3 +470,147 @@ def to_dashboards(layout: dict, desk_templates: dict, mob_templates: dict | None
         box["cards"] = kids
     mob = dict(ph["top"], button_card_templates=mob_templates, views=[mview, *ph.get("views_extra", [])])
     return desk, mob
+
+
+BUNDLE = os.path.join(os.path.dirname(__file__), "panel", "hemma-templates.json")
+
+
+async def _bundle(hass: HomeAssistant) -> dict:
+    key = f"{DOMAIN}_layout_bundle"
+    if key not in hass.data:
+        def _read() -> dict:
+            with open(BUNDLE, encoding="utf-8") as fh:
+                return json.load(fh).get("templates") or {}
+        hass.data[key] = await hass.async_add_executor_job(_read)
+    return hass.data[key]
+
+
+async def _urls(hass: HomeAssistant) -> dict:
+    from .native import _load as native_load
+
+    dash = (await native_load(hass)).get("dash") or {}
+    return {"desktop": dash.get("desktop"), "mobile": dash.get("mobile")}
+
+
+async def _read_boards(hass: HomeAssistant) -> tuple[dict, dict | None, dict]:
+    urls = await _urls(hass)
+    boards = getattr(hass.data.get("lovelace"), "dashboards", None) or {}
+    if not urls["desktop"] or urls["desktop"] not in boards:
+        raise LayoutError("not_found", "Hemma's dashboard was not found")
+    desk = await boards[urls["desktop"]].async_load(False)
+    mob = await boards[urls["mobile"]].async_load(False) if urls["mobile"] in boards else None
+    return desk, mob, urls
+
+
+def _check(layout: dict, desk: dict, mob: dict | None) -> dict:
+    d2, m2 = to_dashboards(layout, desk.get("button_card_templates") or {}, (mob or {}).get("button_card_templates") if mob else None)
+    return {"desktop": d2 == desk, "phone": (m2 == mob) if mob else True}
+
+
+def _summary(layout: dict, notes: list, same: dict) -> dict:
+    return {
+        "notes": notes, "identical": same,
+        "bytes": len(json.dumps(layout, separators=(",", ":"))),
+        "rooms": [{"id": r["id"], "name": r.get("name"), "tiles": len(r["tiles"])} for r in layout["rooms"]],
+        "home_tiles": len(layout["home"]["tiles"]), "favorites": len(layout["favorites"]),
+    }
+
+
+@websocket_api.websocket_command({vol.Required("type"): "hemma/layout/preview"})
+@websocket_api.require_admin
+@websocket_api.async_response
+async def _ws_preview(hass: HomeAssistant, connection, msg: dict) -> None:
+    try:
+        desk, mob, _ = await _read_boards(hass)
+    except LayoutError as err:
+        connection.send_error(msg["id"], err.code, str(err))
+        return
+    layout, notes = from_dashboards(desk, mob, (await _data(hass)).get("layout"))
+    connection.send_result(msg["id"], _summary(layout, notes, _check(layout, desk, mob)))
+
+
+async def _import(hass: HomeAssistant, note: str, by: str | None, backup: bool) -> dict:
+    desk, mob, urls = await _read_boards(hass)
+    data = await _data(hass)
+    layout, notes = from_dashboards(desk, mob, data.get("layout"))
+    same = _check(layout, desk, mob)
+    if not all(same.values()):
+        raise LayoutError("mismatch", f"The converted layout does not rebuild the dashboards exactly ({same}); nothing was saved")
+    if backup:
+        files = {u: c for u, c in ((urls["desktop"], desk), (urls["mobile"], mob)) if u and c is not None}
+        await hass.async_add_executor_job(_write_backup, hass.config.path(), time.strftime("%Y%m%d-%H%M%S") + "-before-layout", files)
+    layout["source"] = {"desktop": urls["desktop"], "mobile": urls["mobile"], "mirror": True}
+    prev = data.get("layout")
+    if prev is not None:
+        a = {k: v for k, v in prev.items() if k not in ("schema",)}
+        b = {k: v for k, v in layout.items() if k not in ("schema",)}
+        if a == b:
+            return {"rev": int(data.get("rev") or 0), "changed": False, **_summary(layout, notes, same)}
+    new = await _commit(hass, layout, int(data.get("rev") or 0), False, note, by)
+    return {"rev": new["rev"], "changed": True, **_summary(layout, notes, same)}
+
+
+@websocket_api.websocket_command({vol.Required("type"): "hemma/layout/migrate"})
+@websocket_api.require_admin
+@websocket_api.async_response
+async def _ws_migrate(hass: HomeAssistant, connection, msg: dict) -> None:
+    try:
+        out = await _import(hass, "Imported from the dashboards", connection.user.id if connection.user else None, True)
+    except LayoutError as err:
+        connection.send_error(msg["id"], err.code, str(err))
+        return
+    connection.send_result(msg["id"], out)
+
+
+@websocket_api.websocket_command({vol.Required("type"): "hemma/layout/dashboards"})
+@websocket_api.async_response
+async def _ws_dashboards(hass: HomeAssistant, connection, msg: dict) -> None:
+    data = await _data(hass)
+    layout = data.get("layout")
+    if not layout:
+        connection.send_result(msg["id"], {"rev": 0, "desktop": None, "mobile": None})
+        return
+    ship = await _bundle(hass)
+    desk, mob = to_dashboards(layout, {**ship, **((layout.get("desktop") or {}).get("templates") or {})}, {**ship, **((layout.get("phone") or {}).get("templates") or {})} if layout.get("phone") else None)
+    connection.send_result(msg["id"], {"rev": int(data.get("rev") or 0), "desktop": desk, "mobile": mob})
+
+
+@websocket_api.websocket_command({vol.Required("type"): "hemma/layout/subscribe"})
+@websocket_api.async_response
+async def _ws_subscribe(hass: HomeAssistant, connection, msg: dict) -> None:
+    from homeassistant.core import Event, callback
+
+    @callback
+    def fwd(ev: Event) -> None:
+        connection.send_message(websocket_api.event_message(msg["id"], {"rev": (ev.data or {}).get("rev")}))
+
+    connection.subscriptions[msg["id"]] = hass.bus.async_listen(EVENT, fwd)
+    connection.send_result(msg["id"])
+
+
+def _mirror(hass: HomeAssistant) -> None:
+    from homeassistant.core import Event, callback
+
+    pending: dict = {}
+
+    async def run(url: str) -> None:
+        data = await _data(hass)
+        src = ((data.get("layout") or {}).get("source") or {})
+        if not src.get("mirror") or url not in (src.get("desktop"), src.get("mobile")):
+            return
+        try:
+            await _import(hass, "Synced from the dashboards", None, False)
+        except LayoutError:
+            pass
+
+    @callback
+    def on(ev: Event) -> None:
+        u = (ev.data or {}).get("url_path")
+        if not u:
+            return
+        h = pending.get("h")
+        if h:
+            h.cancel()
+        pending["h"] = hass.loop.call_later(1.5, lambda: hass.async_create_task(run(u)))
+
+    hass.data[f"{DOMAIN}_layout_mirror"] = hass.bus.async_listen("lovelace_updated", on)
