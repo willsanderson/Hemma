@@ -6,6 +6,7 @@
 
 - **Light groups you add stay one tile** ([#122](https://github.com/willsanderson/Hemma/issues/122)): only a room's own light group (its Light group setting) is shown as one tile per light. Any other light group you add to a room now shows as a single tile, like in Home Assistant.
 - **Editing the right tile when two share a device:** with a lock (or any device) used both in a group tile in Favorites and in its own tile in a room, Edit Tile and More Options on the room tile could open the Favorites tile instead, and its Include in Favorites switch showed on when it wasn't. Renaming a tile in More Options also jumped to the Favorites tile list. Each tile now opens, stays open and edits only itself.
+- **Media library on every player:** the library button sat in the controls row, where TVs and Apple TVs show the remote, so it disappeared while video played. On desktop and tablet it is now a round button at the end of the title, like Apple Music; in the iPhone full-screen player it is a Library button next to Remote and Apps.
 - **Glass menu readable over light tiles:** the top-right menu gets a soft dim while it is open, fading in as it opens and out as it closes, so its text stays readable over bright tiles while the closed button looks the same. The room title in the top bar now stays behind the menu.
 - **Entity picker is readable in light mode:** entity IDs like light.living_room, the icons and Cancel in the entity list were dark on the dark sheet. They are now light and easy to read.
 
