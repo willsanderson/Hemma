@@ -7864,7 +7864,7 @@ class HemmaNativePanel extends HTMLElement {
       nav.insertAdjacentHTML("afterbegin", NAVU);
       R.appendChild(nav);
     }
-    const sel = page === "home" ? "home" : page === "room" ? "rooms" : page === "scenes" ? "" : "devices";
+    const sel = page === "home" ? "home" : page === "room" || (this._catRoom != null && this._layout && this._layout.rooms[this._catRoom]) ? "rooms" : page === "scenes" ? "" : "devices";
     const was = nav.querySelector("button.on"), fill = was ? getComputedStyle(was).backgroundColor : "";
     nav.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x.dataset.k === sel));
     const now = nav.querySelector("button.on");
@@ -8217,8 +8217,9 @@ class HemmaNativePanel extends HTMLElement {
     const lensFrom = this._lensFrom || this._navRect(hdr);
     this._lensFrom = null;
     const navEl = hdr.querySelector(".nav"), navSet = (h) => { [...navEl.childNodes].forEach((c) => { if (!(c.classList && c.classList.contains("nbub"))) c.remove(); }); navEl.insertAdjacentHTML("beforeend", NAVU + h); this._pillShape(navEl); };
-    navSet(`<button type="button" class="tg" aria-label="${esc(T("nav.sidebar", "Sidebar"))}">${TAB_SVG}</button><button type="button" data-home class="${page !== "room" && !(focus && page === "scenes") ? "on" : ""}">${esc(T("nav.home", "Home"))}</button>`
-      + rooms.map((r, i) => `<button type="button" data-room="${i}" class="${page === "room" && i === this._room ? "on" : ""}">${esc(r.name)}</button>`).join("")
+    const scoped = page !== "room" && page !== "home" && page !== "scenes" && this._catRoom != null && rooms[this._catRoom] ? this._catRoom : null;
+    navSet(`<button type="button" class="tg" aria-label="${esc(T("nav.sidebar", "Sidebar"))}">${TAB_SVG}</button><button type="button" data-home class="${page !== "room" && scoped === null && !(focus && page === "scenes") ? "on" : ""}">${esc(T("nav.home", "Home"))}</button>`
+      + rooms.map((r, i) => `<button type="button" data-room="${i}" class="${(page === "room" && i === this._room) || i === scoped ? "on" : ""}">${esc(r.name)}</button>`).join("")
       + (scOn ? `<button type="button" data-scenes class="scn${page === "scenes" ? " on" : ""}">${esc(T("nav.scenes", "Scenes"))}<i style="--i:${CHEV}"></i></button>` : ""));
     R.querySelectorAll(".tg").forEach((b) => { b.onclick = () => {
       if (this._host.classList.contains("fd")) { if (this._edit && !this._setm) return; this._sideFd = !this._sideFd; this._sideMorph(this._sideFd); this._pvSideSync(); return; }
