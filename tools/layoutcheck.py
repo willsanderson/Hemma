@@ -122,6 +122,9 @@ D2["button_card_templates"] = {"hemma_room": {"a": 1}, "hemma_light": {"b": 2}}
 D2["hemma_template_fingerprint"] = {"hemma_room": hash_str(stable({"a": 1})), "hemma_light": "old-print"}
 lay2, _ = L.from_dashboards(D2, None)
 check("only customized templates are kept", sorted(lay2["desktop"]["templates"]) == ["hemma_light"])
+ship = {"hemma_room": {"a": 1}, "hemma_light": {"b": 1}}
+lay3, _ = L.from_dashboards(D2, None, None, ship)
+check("with the bundle, every template that differs from it is kept", sorted(lay3["desktop"]["templates"]) == ["hemma_light"] and lay3["desktop"]["templates"]["hemma_light"] == {"b": 2})
 check("desktop-only install round-trips", L.to_dashboards(lay2, D2["button_card_templates"], None)[0] == D2)
 
 

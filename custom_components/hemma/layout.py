@@ -313,14 +313,17 @@ def _strip_tiles(view: dict) -> tuple[dict, list]:
     return v, tiles
 
 
-def _custom_templates(cfg: dict) -> dict:
+def _custom_templates(cfg: dict, ship: dict | None = None) -> dict:
     from .template_refresh import FINGERPRINT_KEY, hash_str, stable
 
+    have = cfg.get("button_card_templates") or {}
+    if ship is not None:
+        return {k: v for k, v in have.items() if ship.get(k) != v}
     prints = cfg.get(FINGERPRINT_KEY) or {}
-    return {k: v for k, v in (cfg.get("button_card_templates") or {}).items() if prints.get(k) != hash_str(stable(v))}
+    return {k: v for k, v in have.items() if prints.get(k) != hash_str(stable(v))}
 
 
-def from_dashboards(desk: dict, mob: dict | None, prev: dict | None = None) -> tuple[dict, list[str]]:
+def from_dashboards(desk: dict, mob: dict | None, prev: dict | None = None, ship: dict | None = None) -> tuple[dict, list[str]]:
     notes: list[str] = []
     used: set[str] = set()
     old: dict[str, list[tuple[str, str]]] = {}
@@ -427,13 +430,13 @@ def from_dashboards(desk: dict, mob: dict | None, prev: dict | None = None) -> t
             out_sections.append(sec)
             if fav:
                 favorites = ids
-        phone = {"top": {k: x for k, x in mob.items() if k not in ("views", "button_card_templates")}, "views_extra": mviews[1:], "view": mview, "page": page, "sections": out_sections, "templates": _custom_templates(mob)}
+        phone = {"top": {k: x for k, x in mob.items() if k not in ("views", "button_card_templates")}, "views_extra": mviews[1:], "view": mview, "page": page, "sections": out_sections, "templates": _custom_templates(mob, ship)}
     layout = {
         "schema": SCHEMA,
         "rooms": rooms,
         "home": home,
         "favorites": favorites,
-        "desktop": {"top": {k: x for k, x in desk.items() if k not in ("views", "button_card_templates")}, "order": order, "templates": _custom_templates(desk)},
+        "desktop": {"top": {k: x for k, x in desk.items() if k not in ("views", "button_card_templates")}, "order": order, "templates": _custom_templates(desk, ship)},
         "phone": phone,
     }
     return layout, notes
@@ -525,14 +528,14 @@ async def _ws_preview(hass: HomeAssistant, connection, msg: dict) -> None:
     except LayoutError as err:
         connection.send_error(msg["id"], err.code, str(err))
         return
-    layout, notes = from_dashboards(desk, mob, (await _data(hass)).get("layout"))
+    layout, notes = from_dashboards(desk, mob, (await _data(hass)).get("layout"), await _bundle(hass))
     connection.send_result(msg["id"], _summary(layout, notes, _check(layout, desk, mob)))
 
 
 async def _import(hass: HomeAssistant, note: str, by: str | None, backup: bool) -> dict:
     desk, mob, urls = await _read_boards(hass)
     data = await _data(hass)
-    layout, notes = from_dashboards(desk, mob, data.get("layout"))
+    layout, notes = from_dashboards(desk, mob, data.get("layout"), await _bundle(hass))
     same = _check(layout, desk, mob)
     if not all(same.values()):
         raise LayoutError("mismatch", f"The converted layout does not rebuild the dashboards exactly ({same}); nothing was saved")
