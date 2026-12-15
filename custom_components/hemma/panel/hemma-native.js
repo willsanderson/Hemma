@@ -2206,7 +2206,7 @@ class HemmaNativePanel extends HTMLElement {
   _useStore() {
     try {
       const q = new URLSearchParams(location.search).get("layout");
-      if (q === "store") localStorage.setItem("hemma_layout_store", "1");
+      if (q === "hemma") localStorage.setItem("hemma_layout_store", "1");
       else if (q === "dashboards") localStorage.removeItem("hemma_layout_store");
       return localStorage.getItem("hemma_layout_store") === "1";
     } catch (e) { return false; }
