@@ -13,6 +13,7 @@
 
 ### Fixes
 
+- **Show Assist works on phone and tablet:** the Assist button only appeared on desktop. It now sits next to the bell on every device, and on iPad in Focus the weather moves over to make room.
 - **Light groups you add stay one tile** ([#122](https://github.com/willsanderson/Hemma/issues/122)): only a room's own light group (its Light group setting) is shown as one tile per light. Any other light group you add to a room now shows as a single tile, like in Home Assistant.
 - **Editing the right tile when two share a device:** with a lock (or any device) used both in a group tile in Favorites and in its own tile in a room, Edit Tile and More Options on the room tile could open the Favorites tile instead, and its Include in Favorites switch showed on when it wasn't. Renaming a tile in More Options also jumped to the Favorites tile list. Each tile now opens, stays open and edits only itself.
 - **Media tile icons work like Apple Home:** tapping the icon of a TV, soundbar or console turns it on or off again, while an Apple TV or HomePod icon opens its player. Speakers without power control still open the player. 2.6.8 had made every media icon open the player.

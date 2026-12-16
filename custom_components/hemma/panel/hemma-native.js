@@ -929,6 +929,7 @@ const CSS = `
   .cbds { margin-top: 27.5px; }
   .chips + h3 { margin-top: 31px; }
   :host(:not(.tab):not(.ph)) .hdr:has(.pill > .as) { --asw: 40px; }
+  :host(.tab) .hdr:has(.pill > .as) { --asw: 44px; }
   .wx { position: absolute; right: calc(115px + var(--asw, 0px)); top: 41.3px; display: flex; align-items: center; gap: 8.5px; pointer-events: auto; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .wx > span { display: flex; flex-direction: column; align-items: flex-end; }
   .wx b { font-size: 20.9px; font-weight: 600; line-height: 21.945px; }
@@ -1729,7 +1730,7 @@ const CSS = `
   :host(.focus:not(.ph)) .fnp.fsec .np .ctl [data-a="toggle"] svg { height: calc(var(--fsz) * 0.088) !important; }
   :host(.focus:not(.ph)) .fnp.fsec .np .ctl [data-a="toggle"]::before { content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none; background: conic-gradient(#fff calc(var(--npp, 0) * 1turn), rgba(255,255,255,.3) 0); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px)); mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px)); }
   :host(.focus:not(.ph)) .fnp.fsec .np.nod .ctl [data-a="toggle"]::before { display: none; }
-  :host(.tab.focus) .hdr .wx { position: absolute; right: 114px; top: 46px; display: flex; align-items: center; gap: 7px; width: max-content; }
+  :host(.tab.focus) .hdr .wx { position: absolute; right: calc(114px + var(--asw, 0px)); top: 46px; display: flex; align-items: center; gap: 7px; width: max-content; }
   :host(.tab.focus) .hdr .wx > span { display: block; }
   :host(.tab.focus) .hdr .wx em { display: none; }
   :host(.tab.focus) .hdr .wx b { font-size: 18px; font-weight: 500; line-height: 21px; }
@@ -8228,7 +8229,7 @@ class HemmaNativePanel extends HTMLElement {
     hdr.querySelectorAll(".bghost").forEach((n) => { if (n !== oldBack && !n.getAnimations().length) n.remove(); });
     hdr.querySelectorAll(".back:not(.bghost), .pill, .wx, .ok, .edplus, .fclk").forEach((n) => n.remove());
     hdr.insertAdjacentHTML("beforeend", (fd ? `<div class="fclk">${this._clkHtml()}</div>` : "") + (page === "home" || F || FC || (ph && page !== "room") ? "" : `<button type="button" class="back" aria-label="${esc(T("nav.home", "Home"))}">${NAVU}<svg viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.4 1.6 1.8 10l8.6 8.4"/></svg></button>`)
-      + (!ph && (fd || (tab && focus) || (!tab && !F)) ? this._wxHtml() : "") + (this._edit ? `<button type="button" class="ok" aria-label="${esc(T("native.done", "Done"))}" title="${esc(T("native.done", "Done"))}"><i class="sfc" aria-hidden="true"></i><b class="okn"></b></button>` : "") + "" + `<div class="pill${ph && page !== "home" && page !== "room" && !this._edit ? " gone" : ""}">${NAVU}${!tab && !ph && (this._dashV || {}).show_assist !== false && ((this._hass.config || {}).components || []).includes("conversation") ? `<button type="button" class="as" aria-label="${esc(T("menu.assist", "Assist"))}"><i style="--i:${this._icon("assist-fill")}"></i></button>` : ""}<button type="button" class="nb" aria-label="${esc(T("notify.title", "Notifications"))}"><i style="--i:${this._icon("bell")}"></i><b class="bc"></b></button><s></s><button type="button" class="more" aria-label="${esc(T("ui.more", "More"))}"><i style="--i:${dots}"></i></button></div>`);
+      + (!ph && (fd || (tab && focus) || (!tab && !F)) ? this._wxHtml() : "") + (this._edit ? `<button type="button" class="ok" aria-label="${esc(T("native.done", "Done"))}" title="${esc(T("native.done", "Done"))}"><i class="sfc" aria-hidden="true"></i><b class="okn"></b></button>` : "") + "" + `<div class="pill${ph && page !== "home" && page !== "room" && !this._edit ? " gone" : ""}">${NAVU}${(this._dashV || {}).show_assist !== false && ((this._hass.config || {}).components || []).includes("conversation") ? `<button type="button" class="as" aria-label="${esc(T("menu.assist", "Assist"))}"><i style="--i:${this._icon("assist-fill")}"></i></button>` : ""}<button type="button" class="nb" aria-label="${esc(T("notify.title", "Notifications"))}"><i style="--i:${this._icon("bell")}"></i><b class="bc"></b></button><s></s><button type="button" class="more" aria-label="${esc(T("ui.more", "More"))}"><i style="--i:${dots}"></i></button></div>`);
     this._clkFit(hdr.querySelector(".fclk"));
     this._pillShape(hdr.querySelector(".pill"));
     this._root.querySelectorAll("h3.nph .npm").forEach((n) => this._pillShape(n));
