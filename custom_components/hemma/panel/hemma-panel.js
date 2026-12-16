@@ -13374,10 +13374,12 @@ class HemmaPanel extends HTMLElement {
       ok = true;
     } catch (e) {
       const code = e && e.code;
-      this._status(code === "conflict" ? _sx("Home was changed on another device after you opened Settings. Close Settings, open it again to get the latest, and make your change again.")
-        : code === "mismatch" ? _sx("This change couldn't be saved, so nothing was changed. Please report it on GitHub.")
-        : code === "too_large" ? _sx("Your layout is too large to save. Remove some tiles and try again.")
-        : _sx("save failed: {error}", { error: e.message }), "err");
+      this._status("", "");
+      this._ask({ title: _sx("Couldn't Save"), confirmLabel: _sx("OK"), noCancel: true,
+        message: code === "conflict" ? _sx("Home was changed on another device after you opened Settings. Close Settings, open it again to get the latest, and make your change again.")
+          : code === "mismatch" ? _sx("This change couldn't be saved, so nothing was changed. Please report it on GitHub.")
+          : code === "too_large" ? _sx("Your layout is too large to save. Remove some tiles and try again.")
+          : _sx("Something went wrong while saving, so nothing was changed. {error}", { error: e.message || "" }).trim() });
       this._log("save failed: " + e.message, "err");
     }
     this._saving = false;
@@ -17531,7 +17533,7 @@ class HemmaPanel extends HTMLElement {
 
   // A styled stand-in for prompt() and confirm(), which cannot be themed.
   _ask(opts) {
-    if (this._embedHost && this._embedHost._alert && this._hiddenEmbed()) return this._embedHost._alert({ title: opts.title, message: opts.message, ok: opts.confirmLabel, alt: opts.altLabel, cancel: opts.cancelLabel, destructive: !!opts.destructive });
+    if (this._embedHost && this._embedHost._alert && this._hiddenEmbed()) return this._embedHost._alert({ title: opts.title, message: opts.message, ok: opts.confirmLabel, alt: opts.altLabel, cancel: opts.cancelLabel, destructive: !!opts.destructive, noCancel: !!opts.noCancel });
     return new Promise((resolve) => {
       const pane = document.createElement("div");
       pane.className = "askpane";
@@ -17635,7 +17637,7 @@ class HemmaPanel extends HTMLElement {
       const ok = document.createElement("button");
       if (opts.destructive) ok.className = "danger";
       ok.textContent = opts.confirmLabel || "OK";
-      acts.appendChild(cancel);
+      if (!opts.noCancel) acts.appendChild(cancel);
       let alt = null;
       if (opts.altLabel) {
         alt = document.createElement("button");

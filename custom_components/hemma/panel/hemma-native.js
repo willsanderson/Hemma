@@ -5007,6 +5007,7 @@ class HemmaNativePanel extends HTMLElement {
       const el = document.createElement("div");
       el.className = "al";
       el.innerHTML = `<div class="alc" role="alertdialog" aria-modal="true"><b>${esc(o.title)}</b>${o.message ? `<p>${esc(o.message)}</p>` : ""}<div class="alb"><button type="button" class="no">${esc(o.cancel || T("native.cancel", "Cancel"))}</button><button type="button" class="yes${o.destructive ? " red" : ""}">${esc(o.ok)}</button></div></div>`;
+      if (o.noCancel) el.querySelector(".no").style.display = "none";
       this._root.appendChild(el);
       const fin = (v) => {
         document.removeEventListener("keydown", key, true);
