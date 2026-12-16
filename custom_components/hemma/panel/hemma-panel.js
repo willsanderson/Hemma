@@ -1,5 +1,5 @@
 
-const PANEL_VERSION = "2.6.8";
+const PANEL_VERSION = "2.7.0";
 const SETUP_KEY = "hemma_panel_setup";
 const TEMPLATES_URL = "/api/hemma/templates";
 const TEMPLATES_URL_STATIC = "/hemma_panel/hemma-templates.json";
@@ -1087,6 +1087,11 @@ function syncBadgeSwitches(pair) {
 
 const CHIPS_ROOM_KEYS = ["temp_entity", "humidity_entity", "entity_quality",
   "aqi_room_name", "aqi_sensors", "lights_entity"];
+
+function tileTwin(a, b) {
+  if (!a || !b) return false;
+  return a.hemma_id && b.hemma_id ? a.hemma_id === b.hemma_id : tileTwinKey(a) === tileTwinKey(b);
+}
 
 function syncRoomChips(pair) {
   const rooms = ((pair.desktop || {}).compact || {}).rooms || [];
@@ -2663,6 +2668,7 @@ const MENU_ICONS = {
   "export": "<path d=\"M12 14V4M8 7.5l4-3.5 4 3.5\"/><path d=\"M5 14.5v2.5a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3v-2.5\"/>",
   "wrench": "<path d=\"M13.4 10.6 5.3 18.7a1.5 1.5 0 0 0 2.1 2.1l8.1-8.1a4.6 4.6 0 0 0 5.6-6l-2.6 2.6-2.2-.4-.4-2.2 2.6-2.6a4.6 4.6 0 0 0-6 5.6z\"/>",
   "plus": "<path d=\"M12 5v14M5 12h14\"/>",
+  "history": "<path d=\"M4.5 12a7.5 7.5 0 1 0 2.2-5.3\"/><path d=\"M4.5 4.5V8H8\"/><path d=\"M12 8.5V12l2.5 1.8\"/>",
   "pencil": "<path d=\"M5 19.5l1-4L16.5 5a2.1 2.1 0 0 1 3 3L9 18.5z\"/><path d=\"M14.5 7l3 3\"/>",
   "grid": "<rect x=\"4.5\" y=\"4.5\" width=\"6\" height=\"6\" rx=\"1.6\"/><rect x=\"13.5\" y=\"4.5\" width=\"6\" height=\"6\" rx=\"1.6\"/><rect x=\"4.5\" y=\"13.5\" width=\"6\" height=\"6\" rx=\"1.6\"/><rect x=\"13.5\" y=\"13.5\" width=\"6\" height=\"6\" rx=\"1.6\"/>",
   "trash": "<path d=\"M4.5 7h15\"/><path d=\"M9.5 7V5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v2\"/><path d=\"M6.5 7l.9 12a1.5 1.5 0 0 0 1.5 1.4h6.2a1.5 1.5 0 0 0 1.5-1.4l.9-12\"/>",
@@ -5317,7 +5323,14 @@ class HemmaPanel extends HTMLElement {
     this._status(_sx("Repaired. Press Save to keep Studio's version."), "ok");
   }
 
+  _hiddenEmbed() {
+    if (!this._embedDash || !this._embedHost) return false;
+    const r = this.getBoundingClientRect(), cs = getComputedStyle(this);
+    return r.width < 40 || r.height < 40 || cs.display === "none" || cs.visibility === "hidden" || r.top >= innerHeight - 40 || r.bottom <= 40 || r.left >= innerWidth - 40 || r.right <= 40;
+  }
+
   _status(msg, kind) {
+    if (kind === "err" && msg && this._embedHost && this._embedHost._toast && this._hiddenEmbed()) this._embedHost._toast(msg);
     const el = this.$("status");
     el.textContent = msg || "";
     el.className = "status " + (kind || "");
@@ -9259,7 +9272,7 @@ class HemmaPanel extends HTMLElement {
         }
         .psheet-cancel {
           flex:0 0 auto; height:36px; padding:0 8px; background:none; box-shadow:none;
-          color:var(--ink); font-size:17px; font-weight:400;
+          color:#fff; font-size:17px; font-weight:400;
         }
         .psheet-search {
           display:flex; align-items:center; gap:8px; margin:0 12px 8px; padding:0 12px;
@@ -9281,20 +9294,20 @@ class HemmaPanel extends HTMLElement {
         .psheet-row:active { background:rgba(255,255,255,0.12); }
         .psheet-icon {
           flex:0 0 24px; width:24px; height:24px; display:grid; place-items:center;
-          color:var(--ink-2); --mdc-icon-size:22px;
+          color:rgba(235,235,245,0.78); --mdc-icon-size:22px;
         }
         .psheet-icon > * { display:block; --mdc-icon-size:22px; }
-        .psheet-icon > .glyph { width:22px; height:22px; flex-basis:22px; color:var(--ink); }
+        .psheet-icon > .glyph { width:22px; height:22px; flex-basis:22px; color:rgba(235,235,245,0.78); }
         .psheet-row .lbl {
           flex:1 1 auto; min-width:0; font-size:17px;
           overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
         }
         .psheet-row .sub {
-          display:block; margin-top:1px; font-size:13px; color:var(--ink-3);
+          display:block; margin-top:1px; font-size:13px; color:rgba(235,235,245,0.72);
           overflow:hidden; text-overflow:ellipsis;
         }
         .psheet-row .tick { flex:0 0 18px; font-size:17px; font-weight:600; color:var(--accent); text-align:right; }
-        .psheet-empty { padding:14px 12px; color:var(--ink-3); font-size:15px; }
+        .psheet-empty { padding:14px 12px; color:rgba(235,235,245,0.72); font-size:15px; }
         .combo-menu {
           position:fixed; pointer-events:auto;
           max-height:min(560px, 72vh); overflow-y:auto; overscroll-behavior:contain;
@@ -10275,6 +10288,8 @@ class HemmaPanel extends HTMLElement {
         { id: "importfile", label: _sx("Import from file\u2026"), icon: "import", group: _sx("Dashboard"), quiet: true },
         ...(this._dashUrl && !this._flowMode
           ? [{ id: "export", label: _sx("Export dashboard"), icon: "export", group: _sx("Dashboard"), quiet: true }] : []),
+        ...(this._dashUrl && !this._flowMode && this._lyKnown
+          ? [{ id: "versions", label: _sx("Version History\u2026"), icon: "history", group: _sx("Dashboard"), quiet: true }] : []),
         ...(this._dashUrl && !this._flowMode
           ? [{ id: "renamedash", label: _sx("Rename dashboard\u2026"), icon: "pencil", group: _sx("Dashboard"), quiet: true },
              { id: "icondash", label: _sx("Dashboard icon\u2026"), icon: "grid", group: _sx("Dashboard"), quiet: true },
@@ -10290,6 +10305,7 @@ class HemmaPanel extends HTMLElement {
         if (id === "import") return this._importForm();
         if (id === "importfile") return this._importFile();
         if (id === "export") return this._exportDash();
+        if (id === "versions") return this._versionsMenu();
         if (id === "setup") return this._runSetup();
         if (id.indexOf("dash:") === 0) {
           const p = id.slice(5);
@@ -10571,7 +10587,7 @@ class HemmaPanel extends HTMLElement {
       if (d.url_path === this._dashUrl) continue;
       let hemma = false;
       try {
-        hemma = isHemmaConfig(await this._hass.callWS({ type: "lovelace/config", url_path: d.url_path }));
+        hemma = isHemmaConfig(await this._ws({ type: "lovelace/config", url_path: d.url_path }));
       } catch (e) {
         hemma = false;
       }
@@ -10595,7 +10611,7 @@ class HemmaPanel extends HTMLElement {
     for (const d of order) {
       let hemma = false;
       try {
-        hemma = isHemmaConfig(await this._hass.callWS({ type: "lovelace/config", url_path: d.url_path }));
+        hemma = isHemmaConfig(await this._ws({ type: "lovelace/config", url_path: d.url_path }));
       } catch (e) { /* unreadable is not Hemma's */ }
       this._setVerdict(d.url_path, hemma);
       if (hemma) return d.url_path;
@@ -11021,10 +11037,47 @@ class HemmaPanel extends HTMLElement {
     this._paintDashes();
   }
 
+  _layoutCfgs() {
+    if (!this._lyP) {
+      this._lyP = this._hass.callWS({ type: "hemma/layout/dashboards" }).then((r) => { this._lyKnown = !!(r && r.desktop); return r && r.desktop ? r : null; }, () => null);
+      setTimeout(() => { this._lyP = null; }, 1500);
+    }
+    return this._lyP;
+  }
+
+  async _layoutSave(url, cfg, mcfg, pair) {
+    const ly = await this._layoutCfgs(), src = (ly && ly.source) || {};
+    if (!ly || url !== src.desktop || (pair && pair.mobileUrl && pair.mobileUrl !== src.mobile)) return false;
+    try {
+      await this._hass.callWS({ type: "hemma/layout/save_dashboards", desktop: cfg, mobile: mcfg || ly.mobile || null, base_rev: ly.rev, note: "Saved in Studio" });
+    } catch (e) {
+      this._lyP = null;
+      if (e && e.code === "mismatch") { this._log("Hemma's layout can't hold this save exactly; saving to the dashboards", "warn"); return false; }
+      throw e;
+    }
+    this._lyP = null;
+    return true;
+  }
+
+  async _withLayoutDashes(list) {
+    const ly = await this._layoutCfgs(), src = (ly && ly.owned && ly.source) || null;
+    if (!src || !Array.isArray(list)) return list;
+    const out = list.slice();
+    [src.desktop, src.mobile].forEach((url) => {
+      if (url && !out.some((d) => d.url_path === url)) out.push({ id: "hemma-layout-" + url, url_path: url, title: "Home", icon: "mdi:home", mode: "storage", require_admin: false, show_in_sidebar: false });
+    });
+    return out;
+  }
+
   async _ws(msg) {
+    if (msg && msg.type === "lovelace/config" && msg.url_path) {
+      const ly = await this._layoutCfgs(), src = (ly && ly.source) || {};
+      if (ly && ly.owned && (msg.url_path === src.desktop || (msg.url_path === src.mobile && ly.mobile))) return clone(msg.url_path === src.desktop ? ly.desktop : ly.mobile);
+    }
     for (let attempt = 0; ; attempt++) {
       try {
-        return await this._hass.callWS(msg);
+        const res = await this._hass.callWS(msg);
+        return msg && msg.type === "lovelace/dashboards/list" ? await this._withLayoutDashes(res) : res;
       } catch (e) {
         const lost = e === 3 || (e && e.code === 3) || !(e && e.message);
         if (!lost || attempt >= 20) throw e;
@@ -13268,7 +13321,8 @@ class HemmaPanel extends HTMLElement {
     this._saving = true;
     this._markDirty();
     try {
-      await this._hass.callWS({ type: "lovelace/config/save", url_path, config: cfg });
+      const viaLayout = await this._layoutSave(url_path, cfg, mcfg, pair);
+      if (!viaLayout) await this._hass.callWS({ type: "lovelace/config/save", url_path, config: cfg });
       const startMin = (c) => {
         const hero = (((c && c.views) || [])[0] || {}).cards || [];
         const h = hero.find((x) => x && x.template === "hemma_room");
@@ -13283,7 +13337,7 @@ class HemmaPanel extends HTMLElement {
       this._raw = clone(cfg);
       this._log(`saved  ${JSON.stringify(cfg).length.toLocaleString()} bytes`, "ok");
       if (mcfg) {
-        await this._hass.callWS({
+        if (!viaLayout) await this._hass.callWS({
           type: "lovelace/config/save", url_path: pair.mobileUrl, config: mcfg,
         });
         pair.mobileRaw = clone(mcfg);
@@ -13329,7 +13383,13 @@ class HemmaPanel extends HTMLElement {
       this._saveFlash();
       ok = true;
     } catch (e) {
-      this._status(_sx("save failed: {error}", { error: e.message }), "err");
+      const code = e && e.code;
+      this._status("", "");
+      this._ask({ title: _sx("Couldn't Save"), confirmLabel: _sx("OK"), noCancel: true,
+        message: code === "conflict" ? _sx("Home was changed on another device after you opened Settings. Close Settings, open it again to get the latest, and make your change again.")
+          : code === "mismatch" || code === "unstorable" ? _sx("This change couldn't be saved, so nothing was changed. Please report it on GitHub.")
+          : code === "too_large" ? _sx("Your layout is too large to save. Remove some tiles and try again.")
+          : _sx("Something went wrong while saving, so nothing was changed. {error}", { error: e.message || "" }).trim() });
       this._log("save failed: " + e.message, "err");
     }
     this._saving = false;
@@ -13413,6 +13473,67 @@ class HemmaPanel extends HTMLElement {
     }
     this._status(made.length === 1 ? _sx("Created 1 missing helper.")
       : made.length ? _sx("Created {n} missing helpers.", { n: made.length }) : _sx("Everything is set up."), "ok");
+  }
+
+  _verWhen(at) {
+    const h = this._hass || {}, loc = h.locale || {}, lang = loc.language || h.language || "en";
+    const tz = loc.time_zone === "server" && h.config && h.config.time_zone ? { timeZone: h.config.time_zone } : {};
+    const tf = loc.time_format, h12 = tf === "12" ? { hour12: true } : tf === "24" ? { hour12: false } : {};
+    const d = new Date(at * 1000), key = (x) => new Intl.DateTimeFormat("en-CA", { ...tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(x);
+    const now = new Date(), yest = new Date(now.getTime() - 864e5);
+    const day = key(d) === key(now) ? _sx("Today") : key(d) === key(yest) ? _sx("Yesterday")
+      : new Intl.DateTimeFormat(lang, { ...tz, month: "short", day: "numeric", ...(d.getFullYear() !== now.getFullYear() ? { year: "numeric" } : {}) }).format(d);
+    const time = new Intl.DateTimeFormat(lang, { ...tz, hour: "numeric", minute: "2-digit", ...h12 }).format(d);
+    const at2 = day === _sx("Today") ? _sx("today at {time}", { time }) : day === _sx("Yesterday") ? _sx("yesterday at {time}", { time }) : _sx("{day} at {time}", { day, time });
+    return { day, time, at: at2 };
+  }
+
+  _verNote(note) {
+    const n = String(note || "");
+    if (/^Saved/.test(n)) return _sx("Saved");
+    if (/^Restored/.test(n)) return _sx("Restored");
+    if (/^Imported/.test(n)) return _sx("Moved to Hemma's layout");
+    if (/^Synced from the dashboards|^Back to the dashboards/.test(n)) return _sx("Changed in the dashboards");
+    if (/^Entity IDs renamed/.test(n)) return _sx("Entity IDs renamed");
+    if (/^Hemma templates updated/.test(n)) return _sx("Hemma updated");
+    return n;
+  }
+
+  async _versionsMenu() {
+    let list = [];
+    try { list = ((await this._hass.callWS({ type: "hemma/layout/versions" })) || {}).versions || []; }
+    catch (e) { this._status(_sx("Couldn't load Version History. {error}", { error: e.message || "" }).trim(), "err"); return; }
+    if (!list.length) { this._status(_sx("No earlier versions yet. Each save keeps the one it replaces."), "ok"); return; }
+    const items = [{ id: "cur", label: _sx("Current Version"), checked: true, group: _sx("Now") }];
+    list.forEach((v) => {
+      const w = this._verWhen(v.at || 0);
+      items.push({ id: "ver:" + v.id, label: w.time + " \u00b7 " + this._verNote(v.note), group: w.day });
+    });
+    setTimeout(() => this._menuAt(this.$("more"), items, async (id) => {
+      if (id.indexOf("ver:") !== 0) return;
+      const v = list.find((x) => "ver:" + x.id === id);
+      if (!v) return;
+      const w = this._verWhen(v.at || 0), dirty = this._isDirty();
+      const ok = await this._ask({
+        title: _sx("Restore This Version?"),
+        message: _sx("Home goes back to how it was {when}. The layout you have now stays in Version History, so you can come back to it.", { when: w.at })
+          + (dirty ? " " + _sx("Your unsaved changes will be lost.") : ""),
+        confirmLabel: _sx("Restore"),
+      });
+      if (!ok) return;
+      try {
+        await this._hass.callWS({ type: "hemma/layout/restore", version_id: v.id });
+      } catch (e) {
+        this._ask({ title: _sx("Couldn't Restore"), confirmLabel: _sx("OK"), noCancel: true,
+          message: _sx("Something went wrong, so nothing was changed. {error}", { error: e.message || "" }).trim() });
+        return;
+      }
+      this._lyP = null;
+      this._undoStack = [];
+      await this._load();
+      const m = _sx("Restored the version from {when}.", { when: w.at });
+      if (this._embedToast) this._embedToast(m); else this._status(m, "ok");
+    }), 0);
   }
 
   async _exportDash() {
@@ -17483,9 +17604,11 @@ class HemmaPanel extends HTMLElement {
 
   // A styled stand-in for prompt() and confirm(), which cannot be themed.
   _ask(opts) {
+    if (this._embedHost && this._embedHost._alert && this._hiddenEmbed()) return this._embedHost._alert({ title: opts.title, message: opts.message, ok: opts.confirmLabel, alt: opts.altLabel, cancel: opts.cancelLabel, destructive: !!opts.destructive, noCancel: !!opts.noCancel });
     return new Promise((resolve) => {
       const pane = document.createElement("div");
       pane.className = "askpane";
+      if (this._embedDash) { const r = this.getBoundingClientRect(); if (r.width > 40 && r.width < innerWidth - 40) Object.assign(pane.style, { inset: "auto", left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px", padding: "16px" }); }
       const scrim = document.createElement("div");
       scrim.className = "fscrim";
       const stack = document.createElement("div");
@@ -17585,7 +17708,7 @@ class HemmaPanel extends HTMLElement {
       const ok = document.createElement("button");
       if (opts.destructive) ok.className = "danger";
       ok.textContent = opts.confirmLabel || "OK";
-      acts.appendChild(cancel);
+      if (!opts.noCancel) acts.appendChild(cancel);
       let alt = null;
       if (opts.altLabel) {
         alt = document.createElement("button");
@@ -23018,7 +23141,7 @@ class HemmaPanel extends HTMLElement {
       else if (!this._embedDash && surf === "desktop") notes.push(_sx("Desktop only"));
       const rs = this._state.compact.rooms, cur = rs[this._room];
       if (this._embedDash && tile.entity && cur && cur === this._phoneHome()) {
-        const from = rs.find((r) => r !== cur && (r.tiles || []).some((x) => x && x.entity === tile.entity));
+        const from = rs.find((r) => r !== cur && (r.tiles || []).some((x) => tileTwin(x, tile)));
         if (from) notes.push(from.name || from.path);
       }
       if (tileShowWhen(type, tile.variables) === "active") notes.push(_sx("Shown when active"));
@@ -23650,7 +23773,7 @@ class HemmaPanel extends HTMLElement {
 
     const favR = this._embedDash ? this._phoneHome() : null;
     if (favR && room !== favR && tile.entity && favR !== room) {
-      const at = () => (favR.tiles || []).findIndex((x) => x && x.entity === tile.entity);
+      const at = () => (favR.tiles || []).findIndex((x) => tileTwin(x, tile));
       const fr = addRow(_sx("Include in Favorites"), this._boolSwitch(at() >= 0, false, (v) => {
         const i = at();
         if (v === true && i < 0) { if (!favR.tiles) favR.tiles = []; favR.tiles.push(JSON.parse(JSON.stringify(tile))); }

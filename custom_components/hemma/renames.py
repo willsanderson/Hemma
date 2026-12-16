@@ -202,6 +202,15 @@ async def follow_renames(hass: HomeAssistant, mapping: dict[str, str]) -> None:
         except Exception:  # noqa: BLE001
             _LOGGER.exception("Hemma: could not move the Home layout to the new entity IDs")
 
+        try:
+            from .layout import async_follow_renames
+
+            hits = Counter()
+            if await async_follow_renames(hass, mapping, hits, keep):
+                tally("Hemma layout", hits)
+        except Exception:  # noqa: BLE001
+            _LOGGER.exception("Hemma: could not move Hemma's layout to the new entity IDs")
+
         home = hass.data.get(HOME_KEY)
         if home is not None:
             try:

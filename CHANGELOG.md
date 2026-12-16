@@ -1,5 +1,29 @@
 # Changelog
 
+## 2.7
+
+### New
+
+- **Hemma keeps its own layout:** your rooms, tiles, Favorites and dashboard settings now live in Hemma's own file (`/config/.storage/hemma.layout`) instead of two hidden Lovelace dashboards, and desktop, tablet and phone all read the same layout. Every tile gets a lasting ID, so editing, Favorites and history always work on the exact tile.
+- **Moving over happens on its own:** after updating, Hemma copies your current dashboards into its layout the first time Home Assistant starts, but only when the copy matches them exactly, and it saves a backup of both dashboards in `/config/hemma_backups/` first. Nothing changes on screen. From your first save in Dashboard Settings, Hemma's layout is the one in use. If a setup ever can't be stored exactly, Hemma simply keeps using your dashboards and saving works as before.
+- **Safer saving and Version History:** every save keeps the version it replaced, and Version History in the Dashboard Settings ⋯ menu brings back any of the last 30 (the layout you had stays in the list, so you can switch back). A save from one device can no longer silently overwrite a change made on another. Renaming an entity in Home Assistant and Hemma's own template updates now reach your layout too.
+- **The old dashboards can go:** once you've saved in Dashboard Settings, Hemma no longer reads the two old Hemma dashboards. It keeps them up to date as a backup, so going back to 2.6.8 shows your latest layout, but changes made directly in them are no longer picked up. Delete them in Settings › Dashboards whenever you like. Dashboards in YAML mode keep working as before.
+
+### Fixes
+
+- **Light groups you add stay one tile** ([#122](https://github.com/willsanderson/Hemma/issues/122)): only a room's own light group (its Light group setting) is shown as one tile per light. Any other light group you add to a room now shows as a single tile, like in Home Assistant.
+- **Editing the right tile when two share a device:** with a lock (or any device) used both in a group tile in Favorites and in its own tile in a room, Edit Tile and More Options on the room tile could open the Favorites tile instead, and its Include in Favorites switch showed on when it wasn't. Renaming a tile in More Options also jumped to the Favorites tile list. Each tile now opens, stays open and edits only itself.
+- **Media tile icons work like Apple Home:** tapping the icon of a TV, soundbar or console turns it on or off again, while an Apple TV or HomePod icon opens its player. Speakers without power control still open the player. 2.6.8 had made every media icon open the player.
+- **Room stays selected on its badge pages:** tapping a room's Lights (or any) badge on iPad and desktop showed that room's tiles but highlighted Home in the top bar. The room now stays highlighted.
+- **Media library on every player:** the library button sat in the controls row, where TVs and Apple TVs show the remote, so it disappeared while video played. On desktop and tablet it is now a round button at the end of the title, like Apple Music; in the iPhone full-screen player it is a Library button next to Remote and Apps.
+- **Glass menu readable over light tiles:** the top-right menu gets a soft dim while it is open, fading in as it opens and out as it closes, so its text stays readable over bright tiles while the closed button looks the same. The room title in the top bar now stays behind the menu.
+- **Card templates up to date:** the media tile template change described in 2.6.7 now ships to the classic dashboards too.
+- **Welcome home only when you arrive:** after Home Assistant restarted, the greeting said "Welcome home" for ten minutes even if you had been home for hours. It now shows only for a real arrival.
+- **Settings messages always show:** on iPad and desktop, questions from Dashboard Settings (like "Dashboard Changed Elsewhere") opened outside the settings panel and couldn't be seen; on iPhone, they and save errors never appeared, so a save could wait on a hidden question. They now show in the panel on iPad and desktop, and as Hemma's own dialog and message on iPhone, and a failed save now shows a "Couldn't Save" alert in plain words instead of a line of red text.
+- **Entity picker is readable in light mode:** entity IDs like light.living_room, the icons and Cancel in the entity list were dark on the dark sheet. They are now light and easy to read.
+- **Home Assistant's own pages readable in dark mode:** with the Hemma theme, help text under dropdowns and options (like an add-on's Configuration page) was dark gray on black, and a discovered device's name was white on pale green. Both now use proper dark colors.
+- **Spanish and Basque are complete** ([#123](https://github.com/willsanderson/Hemma/pull/123)): timers, sensor history, repairs, hazard alerts and the newest Studio strings are now translated. Thanks @jokinzengotita.
+
 ## 2.6.8
 
 ### New

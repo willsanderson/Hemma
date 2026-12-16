@@ -10317,6 +10317,14 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
   :is(.tp, .trow) button.lbb::before { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: rgba(var(--hv-pk, 255,255,255),0.14); opacity: 0; transition: opacity .3s ease; }
   :is(.tp, .trow) button.lbb:active::before { opacity: 1; transition: none; }
   @media (hover: hover) { :is(.tp, .trow) button.lbb:hover { opacity: 1; } }
+  .trow > .trk { min-width: 0; }
+  :host .wrap.med.wash .trow { margin-top: 4px; }
+  :host .wrap.med.wash .trow > .trk { margin-top: 0; }
+  .trow > button.lbt { width: 30px; height: 30px; margin: 0; padding: 0; border-radius: 50%; display: grid; place-items: center; background: rgba(var(--hv-pk, 255,255,255),0.13); color: rgba(var(--hv-pk, 255,255,255),0.92); }
+  .trow > button.lbt svg { width: 15px; height: 15px; }
+  .trow > button.lbt::before { inset: 0; }
+  :host(.fullp) .trow > button.lbt { display: none; }
+  :host(.fullp) .trow > .frow { flex: 1; min-width: 0; }
   .wrap.libnow > *, .wrap.libnow > .lbp { transition: none !important; }
   .wrap > .lbp { position: absolute; inset: calc(-1 * var(--rx-t, 0px)) 0 calc(-1 * var(--rx-b, 0px)); z-index: 6; display: flex; flex-direction: column; transform: translateX(100%); opacity: 0; pointer-events: none;
     transition: transform .38s cubic-bezier(0.2, 0.9, 0.25, 1), opacity .26s ease; }
@@ -10854,7 +10862,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       // Spotify's sources are its Connect devices, so choosing one moves the music there: a speaker, not an app.
       const conn = ((this._hass.entities || {})[this._config.entity] || {}).platform === 'spotify';
       const rm = this._remoteFor(this._config.entity), spk = this._groupable().length > 1, apps = !spk && f(MF.SOURCE) && (atv ? Array.isArray(live) && live.length > 1 : this._sources().length > 1);
-      const L = rm ? `<button type="button" class="rmb" data-notip>${RM_I.remote}</button>` : f(MF.BROWSE) ? `<button type="button" class="lbb" data-notip aria-label="${esc(T('media.library', 'Library'))}">${LIB_I.lib}</button>` : '',
+      const L = rm ? `<button type="button" class="rmb" data-notip>${RM_I.remote}</button>` : '',
         R = spk ? `<button type="button" class="apb spb" data-notip>${RM_I.air}</button>` : apps ? `<button type="button" class="apb${conn ? ' dev' : ''}" data-notip>${conn ? RM_I.air : RM_I.apps}</button>`
           : rm && atv && f(MF.SOURCE) ? `<button type="button" class="apb" data-notip disabled>${RM_I.apps}</button>` : '';
       const l = L || (R ? '<span class="rsp"></span>' : ''), r = R || (L ? '<span class="rsp"></span>' : '');
@@ -10903,6 +10911,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
           + (level ? `<div class="vs">${MD_I.vlo}<div class="bar level" role="slider" aria-label="${esc(T('media.volume', 'Volume'))}"><i></i></div>${MD_I.vhi}</div>`
             : step ? `<div class="vb"><button type="button" class="vdn" aria-label="${esc(T('media.volume_down', 'Volume down'))}">${RM_I.vdn}</button><button type="button" class="vup" aria-label="${esc(T('media.volume_up', 'Volume up'))}">${RM_I.vup}</button></div>` : '');
       }
+      if (f(MF.BROWSE) && mode !== 'gone' && mode !== 'tv') body = body.replace(/<div class="trk( quiet)?">[\s\S]*?<\/div>/, (m) => `<div class="trow">${m}<button type="button" class="lbb lbt" data-notip aria-label="${esc(T('media.library', 'Library'))}">${LIB_I.lib}</button></div>`);
       const hero = mode === 'media' || mode === 'plex' || mode === 'activity';
       const rm = mode === 'plex' || mode === 'activity' || mode === 'gone' ? null : this._remoteFor(this._config.entity);
       this._rid = rm;
@@ -10933,12 +10942,12 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
         const tp = col.querySelector('.tp'), pills = [];
         if (tp) {
           const spb = tp.querySelector('.spb'), apb = tp.querySelector('.apb:not(.spb)'), rmb = tp.querySelector('.rmb');
-          const lbb = tp.querySelector('.lbb');
-          if (lbb) pills.push([lbb, LIB_I.lib, T('media.library', 'Library')]);
           if (spb) pills.push([spb, RM_I.air, T('media.speakers', 'Speakers')]);
           if (rmb) pills.push([rmb, RM_I.remote, T('media.remote', 'Remote')]);
           if (apb) pills.push(apb.classList.contains('dev') ? [apb, RM_I.air, T('media.speakers', 'Speakers')] : [apb, RM_I.apps, T('media.apps', 'Apps')]);
         }
+        const lbb = root.querySelector('.trow .lbb');
+        if (lbb) pills.push([lbb, LIB_I.lib, T('media.library', 'Library')]);
         if (pills.length) {
           const box = document.createElement('div');
           box.className = 'fpills';
