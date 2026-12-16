@@ -8299,7 +8299,7 @@ class HemmaNativePanel extends HTMLElement {
     if (!this._mdiWarm && window.hemmaMdi && window.hemmaMdi.load) { this._mdiWarm = true; ["clock-outline"].forEach((n) => window.hemmaMdi.load(n)); }
     if (this._edit) { const ok = R.querySelector(".hdr .ok"); if (ok) ok.onclick = () => this._edDone(); this._wireEdit(); this._edSyncSoon(how); }
     if (this._pvShown) this._pvSideMark();
-    R.querySelectorAll(".pill .as").forEach((b) => { b.onclick = () => (document.querySelector("home-assistant") || this).dispatchEvent(new CustomEvent("hass-action", { bubbles: true, composed: true, detail: { config: { tap_action: { action: "assist" } }, action: "tap" } })); });
+    R.querySelectorAll(".pill .as").forEach((b) => { b.onclick = () => (document.querySelector("home-assistant") || this).dispatchEvent(new CustomEvent("hass-action", { bubbles: true, composed: true, detail: { config: { tap_action: { action: "assist", start_listening: true } }, action: "tap" } })); });
     R.querySelector(".nb").onclick = (e) => { if (window._hemmaNotify) window._hemmaNotify.open(e.currentTarget); };
     this._bell();
     this._npTick();

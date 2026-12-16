@@ -9,6 +9,8 @@
 - **Safer saving and Version History:** every save keeps the version it replaced, and Version History in the Dashboard Settings ⋯ menu brings back any of the last 30 (the layout you had stays in the list, so you can switch back). A save from one device can no longer silently overwrite a change made on another. Renaming an entity in Home Assistant and Hemma's own template updates now reach your layout too.
 - **The old dashboards can go:** once you've saved in Dashboard Settings, Hemma no longer reads the two old Hemma dashboards. It keeps them up to date as a backup, so going back to 2.6.8 shows your latest layout, but changes made directly in them are no longer picked up. Delete them in Settings › Dashboards whenever you like. Dashboards in YAML mode keep working as before.
 
+- **Assist starts listening:** the Assist button starts listening as soon as it opens, so you can tap and talk. Without a speech-to-text engine it opens for typing as before.
+
 ### Fixes
 
 - **Light groups you add stay one tile** ([#122](https://github.com/willsanderson/Hemma/issues/122)): only a room's own light group (its Light group setting) is shown as one tile per light. Any other light group you add to a room now shows as a single tile, like in Home Assistant.
