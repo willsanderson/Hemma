@@ -294,13 +294,15 @@ def async_setup_layout(hass: HomeAssistant) -> None:
         websocket_api.async_register_command(hass, cmd)
     hass.data[f"{DOMAIN}_layout_ws"] = True
     _mirror(hass)
-    from homeassistant.const import EVENT_HOMEASSISTANT_STARTED
-    from homeassistant.core import CoreState
+    from homeassistant.helpers.start import async_at_started
 
-    if hass.state is CoreState.running:
-        hass.async_create_task(_refresh_on_start(hass))
-    else:
-        hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STARTED, lambda _e: hass.async_create_task(_refresh_on_start(hass)))
+    async def _started(_hass: HomeAssistant) -> None:
+        try:
+            await _refresh_on_start(hass)
+        except Exception:  # noqa: BLE001 - never block startup over the layout
+            _LOGGER.exception("Hemma: the layout startup check failed")
+
+    async_at_started(hass, _started)
 
 
 def _tpl(card: Any) -> list:
@@ -404,20 +406,19 @@ def from_dashboards(desk: dict, mob: dict | None, prev: dict | None = None, ship
         mview = json.loads(json.dumps(mviews[0])) if mviews else {}
         box = _row_of(mview)
         kids = list(box.pop("cards", []) or []) if box is not None else []
-        page: list = []
+        items: list[dict] = []
         sections: list[dict] = []
-        head = None
-        for c in kids:
-            if "hemma_mobile_header" in _tpl(c):
-                head = c
+        i = 0
+        while i < len(kids):
+            c = kids[i]
+            nxt = kids[i + 1] if i + 1 < len(kids) else None
+            if "hemma_mobile_header" in _tpl(c) and isinstance(nxt, dict) and nxt.get("type") == "custom:hemma-smart-row":
+                items.append({"section": len(sections)})
+                sections.append({"header": c, "row": {k: x for k, x in nxt.items() if k != "cards"}, "cards": list(nxt.get("cards") or [])})
+                i += 2
                 continue
-            if head is not None and isinstance(c, dict) and c.get("type") == "custom:hemma-smart-row":
-                sections.append({"header": head, "row": {k: x for k, x in c.items() if k != "cards"}, "cards": list(c.get("cards") or [])})
-                head = None
-                continue
-            if sections or head is not None:
-                notes.append(f"Phone card after the sections kept in page order: {c.get('type')}")
-            page.append(c)
+            items.append({"card": c})
+            i += 1
         by_name = {_norm(r["name"]): r for r in rooms}
         out_sections = []
         for s in sections:
@@ -460,7 +461,7 @@ def from_dashboards(desk: dict, mob: dict | None, prev: dict | None = None, ship
             out_sections.append(sec)
             if fav:
                 favorites = ids
-        phone = {"top": {k: x for k, x in mob.items() if k not in ("views", "button_card_templates")}, "views_extra": mviews[1:], "view": mview, "page": page, "sections": out_sections, "templates": _custom_templates(mob, ship)}
+        phone = {"top": {k: x for k, x in mob.items() if k not in ("views", "button_card_templates")}, "views_extra": mviews[1:], "view": mview, "items": items, "sections": out_sections, "templates": _custom_templates(mob, ship)}
     layout = {
         "schema": SCHEMA,
         "rooms": rooms,
@@ -488,7 +489,7 @@ def to_dashboards(layout: dict, desk_templates: dict, mob_templates: dict | None
     if not ph:
         return desk, None
     tiles = {t["id"]: (r, t) for r in [layout["home"], *layout["rooms"]] for t in r["tiles"]}
-    kids = list(ph["page"])
+    built = []
     for s in ph["sections"]:
         cards = []
         for i in s["order"]:
@@ -497,7 +498,13 @@ def to_dashboards(layout: dict, desk_templates: dict, mob_templates: dict | None
                 cards.append(tag(t, t.get("fav_card") or t.get("phone") or t["card"]))
             else:
                 cards.append(tag(t, t.get("phone") or t["card"]))
-        kids += [s["header"], dict(s["row"], cards=cards)]
+        built.append([s["header"], dict(s["row"], cards=cards)])
+    if "items" in ph:
+        kids = []
+        for it in ph["items"]:
+            kids += built[it["section"]] if "section" in it else [it["card"]]
+    else:
+        kids = list(ph.get("page") or []) + [c for pair in built for c in pair]
     mview = json.loads(json.dumps(ph["view"]))
     box = _row_of(mview)
     if box is not None:

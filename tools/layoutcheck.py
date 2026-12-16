@@ -175,6 +175,18 @@ lr5 = next(r for r in back3["rooms"] if r["id"] == "living-room")
 check("a tile whose entity changed keeps its id", any(t["id"] == r2[0][L.ID_KEY] and t["card"]["entity"] == "light.renamed_lamp" for t in lr5["tiles"]))
 
 
+Msc = mob_cfg([("Favorites", [plex], True), ("Living Room", [tl("light.lamp")], False)])
+kids_sc = L._row_of(Msc["views"][0])["cards"]
+kids_sc.insert(1, {"type": "custom:button-card", "template": "hemma_mobile_header", "name": "Scenes"})
+kids_sc.insert(2, {"type": "custom:button-card", "template": "hemma_scene_row", "variables": {"scenes": ["scene.movie"]}})
+kids_sc.append({"type": "custom:button-card", "template": "hemma_mobile_header", "name": "Trailing"})
+kids_sc.insert(1, {"type": "custom:button-card", "template": "hemma_mobile_header", "name": "Lonely"})
+Dsc = desk_cfg([("living-room", "Living Room", [lamp])], [plex])
+lsc, nsc = L.from_dashboards(Dsc, Msc)
+check("Scenes header with a scene row, a lone header and a trailing header round-trip", L._check(lsc, Dsc, Msc) == {"desktop": True, "phone": True})
+check("tile sections still found around them", [s["header"]["name"] for s in lsc["phone"]["sections"]] == ["Favorites", "Living Room"])
+
+
 async def live():
     from homeassistant.core import HomeAssistant
 
@@ -274,8 +286,9 @@ async def net():
     hass.data[f"{L.DOMAIN}_layout_bundle"] = {}
     new, _ = await L.save_from_dashboards(hass, D, M, None, False, "first", "owner")
     owned = not (await L._data(hass))["layout"]["source"]["mirror"]
-    bad = json.loads(json.dumps(M))
-    L._row_of(bad["views"][0])["cards"].append({"type": "custom:button-card", "template": "hemma_mobile_weather"})
+    bad = M
+    real_check = L._check
+    L._check = lambda lay, d, m: {"desktop": True, "phone": False}
     try:
         await L.save_from_dashboards(hass, D, bad, new["rev"], False, "odd", "owner")
         refused = False
@@ -289,6 +302,7 @@ async def net():
     except L.LayoutError:
         pass
     check("a second refused save doesn't pile up versions", (await L._data(hass))["rev"] == after["rev"])
+    L._check = real_check
     ok2, _ = await L.save_from_dashboards(hass, D, M, after["rev"], False, "fine again", "owner")
     check("a later exact save puts Hemma's layout back in charge", (await L._data(hass))["layout"]["source"]["mirror"] is False)
     await hass.async_stop(force=True)
