@@ -616,7 +616,7 @@ const CSS = `
   .edhist .act:hover { background: rgba(255,255,255,.06); }
   .edhist .act[disabled] { opacity: .4; cursor: default; }
   .edhist input.nm { all: unset; box-sizing: border-box; width: 100%; height: 44px; padding: 0 14px; font-size: 15px; }
-  :host(.glass) .ed:has(.edhist) .studio { opacity: 0; pointer-events: none; }
+  :host(.glass) .ed.cover .studio { opacity: 0; pointer-events: none; }
   .edwarm { position: fixed; top: 0; bottom: 0; right: -460px; width: 416px; visibility: hidden; pointer-events: none; overflow: hidden; }
   .edb .studio.pending { opacity: 0; pointer-events: none; }
   .edsk { position: absolute; inset: 0; z-index: 1; padding: 0 18px; pointer-events: none; }
@@ -1590,7 +1590,6 @@ const CSS = `
   :host(.glass.gd) .ed::before { background: rgba(250,248,244,.62); }
   :host(.glass) .edadd, :host(.glass) .edres { background: transparent; }
   :host(.glass) .ed .studio { transition: opacity .25s ease; }
-  :host(.glass) .ed:has(.edadd.in:not(.out)) .studio, :host(.glass) .ed:has(.edres:not([hidden])) .studio { opacity: 0; pointer-events: none; }
   :host(.glass.gd) .ed, :host(.glass.gd) .er1 button, :host(.glass.gd) .eur button { color: #000; }
   :host .ed.ed { --edp: color-mix(in oklab, var(--hvbg) 45%, rgb(28 29 30)); --edc: color-mix(in oklab, var(--hvbg) 45%, rgb(60 61 62)); background: var(--edp); color: #fff; }
   :host(.glass) .ed.ed { --edp: #262628; --edc: #38383b; }
@@ -3591,6 +3590,9 @@ class HemmaNativePanel extends HTMLElement {
     ed.className = "ed";
     ed.innerHTML = `<div class="grab"></div><div class="edh"><div class="er1"><button type="button" class="edx" aria-label="${esc(T("native.cancel", "Cancel"))}" title="${esc(T("native.cancel", "Cancel"))}"><i class="sfx" aria-hidden="true"></i></button><b class="edtt"></b><button type="button" class="edok" aria-label="${esc(T("native.done", "Done"))}" title="${esc(T("native.done", "Done"))}"><i class="sfc" aria-hidden="true"></i></button><label class="edsr"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.8" cy="6.8" r="5.3" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="m10.8 10.8 3.7 3.7" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg><input type="search" class="edq" autocomplete="off" spellcheck="false" placeholder="${esc(T("native.search", "Search"))}" aria-label="${esc(T("native.search", "Search"))}"><kbd>${/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || "") ? "⌘K" : "Ctrl K"}</kbd></label><span class="eur"><button type="button" class="edu" aria-label="${esc(T("native.undo", "Undo"))}" title="${esc(T("native.undo", "Undo"))}" disabled><i class="sfi sfu" aria-hidden="true"></i></button><button type="button" class="edr" aria-label="${esc(T("native.redo", "Redo"))}" title="${esc(T("native.redo", "Redo"))}" disabled><i class="sfi sfr" aria-hidden="true"></i></button></span><button type="button" class="edhi" aria-label="${esc(T("native.history", "Version History"))}" title="${esc(T("native.history", "Version History"))}"><i class="sfi sfh" aria-hidden="true"></i></button></div><div class="er0"><button type="button" class="edroom" aria-haspopup="menu"><i></i><span></span><svg width="9" height="14" viewBox="0 0 8 14" aria-hidden="true"><path d="M1 5 4 2l3 3M1 9l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div><div class="edb"><div class="edsk" aria-hidden="true"><div class="skg"><span><b></b><em></em><i class="skd"></i></span></div><i class="skh"></i><div class="skg">${"<span><b></b><em></em><i class=\"skd\"></i></span>".repeat(3)}<span class="ska"><em></em></span></div><i class="skh"></i><div class="skg">${"<span><b></b><em></em></span>".repeat(6)}</div><i class="skh"></i><div class="skg">${"<span><b></b><em></em></span>".repeat(4)}</div></div><div class="edres" hidden></div></div><button type="button" class="edchg" hidden aria-haspopup="dialog" aria-expanded="false"><span></span><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8l4-4 4 4"/></svg></button>`;
     R.appendChild(ed);
+    // Firefox doesn't re-run :has() here when sheets come and go, so the cover is a class.
+    const cover = () => ed.classList.toggle("cover", !!ed.querySelector(".edhist, .edadd.in:not(.out), .edres:not([hidden])"));
+    new MutationObserver(cover).observe(ed, { subtree: true, childList: true, attributes: true, attributeFilter: ["class", "hidden"] });
     ed.classList.toggle("flatm", document.documentElement.classList.contains("hemma-hv") && !this._isGlass());
     this._pvBar();
     ed.querySelector(".edchg").onclick = () => this._edChanges();

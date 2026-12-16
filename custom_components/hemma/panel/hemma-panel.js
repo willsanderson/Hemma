@@ -6713,7 +6713,7 @@ class HemmaPanel extends HTMLElement {
         :host(.split:not(.flow)) .groupseg { display:none; }
         :host(.split:not(.flow)) .detailbar.rootlevel .back { display:none; }
         .sidelist .sidegap { height:14px; }
-        :host(.split:not(.flow)) .insphead .navrow:not(:has(.detailbar)) { display:none; }
+        :host(.split:not(.flow)) .insphead .navrow:not(.hasbar) { display:none; }
 
         :host(.compact) .toprow, :host(.compact) .body { --pad:18px; }
         :host(.compact:not(.narrow)) .toprow { padding-left:18px; }
@@ -6931,7 +6931,7 @@ class HemmaPanel extends HTMLElement {
         /* Badges and Tiles are rows in the list and the room is in the title,
            so the switcher would be a third way to say the same thing. */
         :host(.phone) .groupseg { display:none; }
-        :host(.phone) .navrow:not(:has(.detailbar)) { display:none; }
+        :host(.phone) .navrow:not(.hasbar) { display:none; }
 
         :host(.phone) .phback.detailbar { position:relative; display:flex; align-items:center; min-height:44px; margin:0 calc(var(--card-pad-h) - 6px) 10px; }
         :host(.phone.phsub) .sidehead.phonehead { display:none; }
@@ -14745,6 +14745,8 @@ class HemmaPanel extends HTMLElement {
       const nav0 = document.createElement("div");
       nav0.className = "navrow";
       nav0.appendChild(seg0);
+      // Firefox doesn't re-run :has() when the bar is added later, so the row carries a class.
+      new MutationObserver(() => nav0.classList.toggle("hasbar", !!nav0.querySelector(".detailbar"))).observe(nav0, { childList: true, subtree: true });
       this._navEl = nav0;
       this._segEl = seg0;
       this._wireSeg(seg0, "group", this._group, (v) => {
