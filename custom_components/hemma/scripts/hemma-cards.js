@@ -2565,7 +2565,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
           if (await confirmTap(T('updates.restart_confirm', 'Restart Home Assistant now?'), T('updates.restart_now', 'Restart Now'))) this._hass.callService('homeassistant', 'restart', {}).catch(() => {});
           return;
         }
-        if (t.dataset.nav) { history.pushState(null, '', t.dataset.nav); window.dispatchEvent(new CustomEvent('location-changed')); return; }
+        if (t.dataset.nav) { if (window.hemmaPopup && window.hemmaPopup.close) window.hemmaPopup.close(); history.pushState(null, '', t.dataset.nav); window.dispatchEvent(new CustomEvent('location-changed')); return; }
         if (t.dataset.id) moreInfo(this, t.dataset.id);
       };
       if (!this._rxH) { this._rxH = () => { if (this.isConnected) this._paint(); }; window.addEventListener('hemma-restart-owed', this._rxH); }
