@@ -6,8 +6,11 @@ own button-card templates, or a dashboard you want to keep in version control
 as YAML.
 
 Everything below still works. Hemma and YAML produce the same dashboard, and
-you can move between them: Hemma can import an existing YAML dashboard, and a
-dashboard Hemma wrote is ordinary Lovelace storage you can export.
+you can move between them: Hemma can import an existing YAML dashboard, and
+**Export dashboard** in Dashboard Settings saves Hemma's layout as an ordinary
+dashboard file. Since 2.7 Hemma keeps its layout in
+`/config/.storage/hemma.layout`; a dashboard you run in YAML mode is never
+touched.
 
 If you only want the dashboard, start at the [README](../README.md) instead.
 

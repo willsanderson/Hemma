@@ -92,7 +92,7 @@ Rearrange, resize and add tiles right on the dashboard. **Dashboard Settings** o
   </picture>
 </p>
 
-- **Every save keeps a version,** so you can go back to an earlier layout.
+- **Every save keeps a version.** Version History, in the **...** menu of Dashboard Settings, brings back any of your last 30 layouts.
 - **Choose what a tap does** for each tile: Normal, Ask First, or View Only for a tablet you hand to a guest.
 
 ## Screensavers
@@ -179,7 +179,17 @@ Everyone in your home can use the dashboard. Editing it and changing its setting
 - **A plant assistant** that checks a plant's last week of readings against its needs and tells you what to do, using Home Assistant's AI Task when you have one set up.
 - **Backgrounds** in your own photos, a color, or eight gradients, with Dynamic to follow the sun and Match Artwork to follow the music.
 - **Screensavers** for tablets and a bedside display for iPhone in landscape, each with a red Night Mode for dark rooms.
-- **Your language.** Hemma comes in English, French, German and Swedish, and follows your Home Assistant language and number formats.
+- **Your language.** Hemma comes in English, Basque, French, German, Simplified Chinese, Spanish and Swedish, and follows your Home Assistant language and number formats.
+
+</details>
+
+<details>
+<summary>Upgrading from 2.6</summary>
+<br/>
+
+Update Hemma in the Marketplace and restart Home Assistant. Nothing changes on screen: Hemma copies your layout into its own file, after saving a backup of both dashboards in `/config/hemma_backups/`.
+
+From your first save in Dashboard Settings, Hemma reads only its own layout. It keeps the old dashboards up to date as a backup, so going back to 2.6.8 shows your latest layout, but changes made directly in them are no longer picked up. Delete them in Settings > Dashboards whenever you like. Dashboards in YAML mode are left as they are.
 
 </details>
 
@@ -197,7 +207,7 @@ Your old dashboards are kept, renamed **Home (Old)** and **Home Mobile (Old)**, 
 <summary>Upgrading from 2.3 or earlier</summary>
 <br/>
 
-Update to 2.6 as above. If you copied `packages/hemma_helpers.yaml` for 2.3, Hemma takes those helpers over and you can remove the file and the `packages:` line whenever you like. Keep the `frontend: themes:` line: Home Assistant loads Hemma's theme through it.
+Update as above. If you copied `packages/hemma_helpers.yaml` for 2.3, Hemma takes those helpers over and you can remove the file and the `packages:` line whenever you like. Keep the `frontend: themes:` line: Home Assistant loads Hemma's theme through it.
 
 Coming from Hemma 2.0 and its YAML dashboards? Open **Dashboard Settings** and choose **Import from YAML**. Hemma reads your rooms, entities and badges, shows you what it found, and builds your new dashboard from them.
 
@@ -217,7 +227,7 @@ Hemma's text lives in one file per language in `custom_components/hemma/translat
 <summary>Writing your own YAML</summary>
 <br/>
 
-Hemma still builds ordinary Home Assistant dashboards behind the scenes, so custom templates and per-card overrides keep working. See **[docs/ADVANCED.md](docs/ADVANCED.md)** for the folder layout, template variables and the card reference.
+Hemma keeps your layout in its own file and builds ordinary Home Assistant dashboards from it, so custom templates and per-card overrides keep working. Make those changes in Dashboard Settings, or run your dashboard in YAML mode: once Hemma's layout is in use, edits made directly in the old Hemma dashboards aren't picked up. See **[docs/ADVANCED.md](docs/ADVANCED.md)** for the folder layout, template variables and the card reference.
 
 </details>
 
