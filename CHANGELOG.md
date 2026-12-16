@@ -21,6 +21,7 @@
 - **Welcome home only when you arrive:** after Home Assistant restarted, the greeting said "Welcome home" for ten minutes even if you had been home for hours. It now shows only for a real arrival.
 - **Settings messages always show:** on iPad and desktop, questions from Dashboard Settings (like "Dashboard Changed Elsewhere") opened outside the settings panel and couldn't be seen; on iPhone, they and save errors never appeared, so a save could wait on a hidden question. They now show in the panel on iPad and desktop, and as Hemma's own dialog and message on iPhone, and a failed save now shows a "Couldn't Save" alert in plain words instead of a line of red text.
 - **Entity picker is readable in light mode:** entity IDs like light.living_room, the icons and Cancel in the entity list were dark on the dark sheet. They are now light and easy to read.
+- **Home Assistant's own pages readable in dark mode:** with the Hemma theme, help text under dropdowns and options (like an add-on's Configuration page) was dark gray on black, and a discovered device's name was white on pale green. Both now use proper dark colors.
 - **Spanish and Basque are complete** ([#123](https://github.com/willsanderson/Hemma/pull/123)): timers, sensor history, repairs, hazard alerts and the newest Studio strings are now translated. Thanks @jokinzengotita.
 
 ## 2.6.8
