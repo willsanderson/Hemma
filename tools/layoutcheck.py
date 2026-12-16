@@ -265,5 +265,34 @@ async def auto():
 
 asyncio.run(live())
 asyncio.run(auto())
+
+async def net():
+    from homeassistant.core import HomeAssistant
+
+    hass = HomeAssistant(tempfile.mkdtemp(prefix="hemma-net-"))
+    await L._bundle(hass) if False else None
+    hass.data[f"{L.DOMAIN}_layout_bundle"] = {}
+    new, _ = await L.save_from_dashboards(hass, D, M, None, False, "first", "owner")
+    owned = not (await L._data(hass))["layout"]["source"]["mirror"]
+    bad = json.loads(json.dumps(M))
+    L._row_of(bad["views"][0])["cards"].append({"type": "custom:button-card", "template": "hemma_mobile_weather"})
+    try:
+        await L.save_from_dashboards(hass, D, bad, new["rev"], False, "odd", "owner")
+        refused = False
+    except L.LayoutError as e:
+        refused = e.code == "mismatch"
+    after = await L._data(hass)
+    check("a save that can't be stored exactly is refused with mismatch", owned and refused)
+    check("then the dashboards are back in charge, layout content untouched", after["layout"]["source"]["mirror"] is True and after["layout"]["rooms"] == (await L._versions(hass))[-1]["layout"]["rooms"])
+    try:
+        await L.save_from_dashboards(hass, D, bad, after["rev"], False, "odd again", "owner")
+    except L.LayoutError:
+        pass
+    check("a second refused save doesn't pile up versions", (await L._data(hass))["rev"] == after["rev"])
+    ok2, _ = await L.save_from_dashboards(hass, D, M, after["rev"], False, "fine again", "owner")
+    check("a later exact save puts Hemma's layout back in charge", (await L._data(hass))["layout"]["source"]["mirror"] is False)
+    await hass.async_stop(force=True)
+
+asyncio.run(net())
 print(f"\n{len(fails)} failed" if fails else "\nall passed")
 sys.exit(1 if fails else 0)

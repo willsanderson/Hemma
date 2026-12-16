@@ -11044,7 +11044,13 @@ class HemmaPanel extends HTMLElement {
   async _layoutSave(url, cfg, mcfg, pair) {
     const ly = await this._layoutCfgs(), src = (ly && ly.source) || {};
     if (!ly || url !== src.desktop || (pair && pair.mobileUrl && pair.mobileUrl !== src.mobile)) return false;
-    await this._hass.callWS({ type: "hemma/layout/save_dashboards", desktop: cfg, mobile: mcfg || ly.mobile || null, base_rev: ly.rev, note: "Saved in Studio" });
+    try {
+      await this._hass.callWS({ type: "hemma/layout/save_dashboards", desktop: cfg, mobile: mcfg || ly.mobile || null, base_rev: ly.rev, note: "Saved in Studio" });
+    } catch (e) {
+      this._lyP = null;
+      if (e && e.code === "mismatch") { this._log("Hemma's layout can't hold this save exactly; saving to the dashboards", "warn"); return false; }
+      throw e;
+    }
     this._lyP = null;
     return true;
   }
@@ -11062,7 +11068,7 @@ class HemmaPanel extends HTMLElement {
   async _ws(msg) {
     if (msg && msg.type === "lovelace/config" && msg.url_path) {
       const ly = await this._layoutCfgs(), src = (ly && ly.source) || {};
-      if (ly && (msg.url_path === src.desktop || (msg.url_path === src.mobile && ly.mobile))) return clone(msg.url_path === src.desktop ? ly.desktop : ly.mobile);
+      if (ly && ly.owned && (msg.url_path === src.desktop || (msg.url_path === src.mobile && ly.mobile))) return clone(msg.url_path === src.desktop ? ly.desktop : ly.mobile);
     }
     for (let attempt = 0; ; attempt++) {
       try {

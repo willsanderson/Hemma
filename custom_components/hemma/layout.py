@@ -680,6 +680,24 @@ def _mirror(hass: HomeAssistant) -> None:
     hass.data[f"{DOMAIN}_layout_mirror"] = hass.bus.async_listen("lovelace_updated", on)
 
 
+async def save_from_dashboards(hass: HomeAssistant, desk: dict, mob: dict | None, base_rev: int | None, force: bool, note: str, by: str | None) -> tuple[dict, list]:
+    data = await _data(hass)
+    prev = data.get("layout")
+    layout, notes = from_dashboards(desk, mob, prev, await _bundle(hass))
+    same = _check(layout, desk, mob)
+    if not all(same.values()):
+        if prev is not None and not ((prev.get("source") or {}).get("mirror", True)):
+            back = json.loads(json.dumps(prev))
+            back["source"] = {**(back.get("source") or {}), "mirror": True}
+            await _commit(hass, back, None, True, "Back to the dashboards: a save couldn't be stored exactly", by)
+        _LOGGER.warning("Hemma: a save couldn't be stored in Hemma's layout exactly (%s); it goes to the dashboards instead", same)
+        raise LayoutError("mismatch", "This layout can't be stored exactly yet; save it to the dashboards instead")
+    src = dict((prev or {}).get("source") or {})
+    src["mirror"] = False
+    layout["source"] = src
+    return await _commit(hass, layout, base_rev, force, note, by), notes
+
+
 @websocket_api.websocket_command({
     vol.Required("type"): "hemma/layout/save_dashboards",
     vol.Required("desktop"): dict,
@@ -691,20 +709,8 @@ def _mirror(hass: HomeAssistant) -> None:
 @websocket_api.require_admin
 @websocket_api.async_response
 async def _ws_save_dashboards(hass: HomeAssistant, connection, msg: dict) -> None:
-    desk, mob = msg["desktop"], msg.get("mobile")
-    data = await _data(hass)
-    prev = data.get("layout")
-    ship = await _bundle(hass)
-    layout, notes = from_dashboards(desk, mob, prev, ship)
-    same = _check(layout, desk, mob)
-    if not all(same.values()):
-        connection.send_error(msg["id"], "mismatch", f"This layout can't be stored exactly yet ({same}); nothing was saved")
-        return
-    src = dict((prev or {}).get("source") or {})
-    src["mirror"] = False
-    layout["source"] = src
     try:
-        new = await _commit(hass, layout, msg.get("base_rev"), msg["force"], msg["note"], connection.user.id if connection.user else None)
+        new, notes = await save_from_dashboards(hass, msg["desktop"], msg.get("mobile"), msg.get("base_rev"), msg["force"], msg["note"], connection.user.id if connection.user else None)
     except LayoutError as err:
         connection.send_error(msg["id"], err.code, str(err))
         return
