@@ -2053,7 +2053,7 @@ window.hemmaMenuGlass = {
     const cards = [];
     const used = new Set();
     list.forEach((c) => {
-      if (main !== undefined && c.entity !== main) { cards.push(c); return; }
+      if (!main || c.entity !== main) { cards.push(c); return; }
       const ids = c.entity ? members(c.entity).filter((x) => x.indexOf('light.') === 0) : [];
       if (ids.length <= 1 && !(ids[0] && ids[0] !== c.entity)) { cards.push(c); return; }
       ids.forEach((id) => {
