@@ -15492,7 +15492,11 @@ class HemmaPanel extends HTMLElement {
           lb.className = "clabel";
           btn.appendChild(sw);
           btn.appendChild(lb);
-          const bgSw = () => hvColor(room.variables || {}, false) || "#5c6b56";
+          const bgSw = () => {
+            const dv0 = (this._state.compact.rooms[0] || {}).variables || {};
+            const shows = dv0.hemma_style === "homeview" || dv0.hemma_hv_backdrop === "gradient" || dv0.hemma_hv_backdrop === "color";
+            return shows ? hvColor(room.variables || {}, false) || "#5c6b56" : def.hex;
+          };
           const paint = (v) => {
             const a = v === ACC_BG ? { label: "Match Background", hex: bgSw() } : HEMMA_ACCENTS.find((x) => x.id === v) || def;
             sw.style.background = a.hex;

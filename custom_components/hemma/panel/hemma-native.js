@@ -225,8 +225,9 @@ const CSS = `
   :host(.mini.mph) .bdl::before { content: ""; position: absolute; inset: 0; background-image: var(--hv-photo-wash, none); background-size: 100% 100%; opacity: .8; pointer-events: none; }
   :host(.glass) .bdl { overflow: hidden; background-image: none; background-color: #2c2a27; isolation: isolate; z-index: 0; }
   :host(.glass.gd) .bdl { background-color: #d8d3ca; }
-  :host(.glass) .bdl::before { content: ""; position: absolute; inset: -4%; background-image: linear-gradient(rgba(55,55,55,.5), rgba(55,55,55,.5)), var(--gph, none); background-size: 100% 100%, cover; background-position: 0 0, 50% 50%; background-repeat: no-repeat; filter: saturate(1.02) brightness(.985); }
-  :host(.glass) .bdl::after { display: block; content: ""; position: absolute; inset: 0; background-image: linear-gradient(rgba(55,55,55,.5), rgba(55,55,55,.5)), var(--gpg, none); background-size: 100% 100%, cover; background-position: 0 0, 50% 50%; background-repeat: no-repeat; filter: blur(7px) saturate(1.02) brightness(.985); z-index: 0; }
+  :host(.glass:not(.night)) { --gdim: .35; }
+  :host(.glass) .bdl::before { content: ""; position: absolute; inset: -4%; background-image: linear-gradient(rgba(55,55,55,var(--gdim,.5)), rgba(55,55,55,var(--gdim,.5))), var(--gph, none); background-size: 100% 100%, cover; background-position: 0 0, 50% 50%; background-repeat: no-repeat; filter: saturate(1.02) brightness(.985); }
+  :host(.glass) .bdl::after { display: block; content: ""; position: absolute; inset: 0; background-image: linear-gradient(rgba(55,55,55,var(--gdim,.5)), rgba(55,55,55,var(--gdim,.5))), var(--gpg, none); background-size: 100% 100%, cover; background-position: 0 0, 50% 50%; background-repeat: no-repeat; filter: blur(7px) saturate(1.02) brightness(.985); z-index: 0; }
   :host(.glass) .bdl::before { z-index: 1; clip-path: inset(0 0 0 calc(var(--sw, 264px) + 3.7037%)); }
   :host(.glass.gd) .bdl::after { background-image: linear-gradient(rgba(251,248,242,.48) 0%, rgba(251,248,242,.40) 40%, rgba(251,248,242,.51) 75%, rgba(251,248,242,.63) 100%), var(--gpg, none); }
   :host(.grain) .bdl::after { content: ""; position: absolute; inset: 0; background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22160%22 height=%22160%22%3E%3Cfilter id=%22n%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%220.85%22 numOctaves=%222%22 stitchTiles=%22stitch%22/%3E%3CfeColorMatrix values=%221 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 0.03%22/%3E%3C/filter%3E%3Crect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23n)%22/%3E%3C/svg%3E"); background-size: 160px 160px; }
@@ -1655,7 +1656,7 @@ const CSS = `
   :host(.glass.gd) .chip span { color: rgba(0,0,0,.58); }
   :host(.glass.gd) .chip b { color: #111; }
   :host(.glass) .chip:not(.on) i { background: var(--c, #fff); }
-  :host(.glass:not(.tab):not(.ph):not(.cat):not(.fd)) .bdl.bdl::before { background-image: linear-gradient(rgba(55,55,55,.5), rgba(55,55,55,.5)), var(--gpg, var(--gph, none)); filter: saturate(1.02) brightness(.985); }
+  :host(.glass:not(.tab):not(.ph):not(.cat):not(.fd)) .bdl.bdl::before { background-image: linear-gradient(rgba(55,55,55,var(--gdim,.5)), rgba(55,55,55,var(--gdim,.5))), var(--gpg, var(--gph, none)); filter: saturate(1.02) brightness(.985); }
   :host(.glass.gd:not(.tab):not(.ph):not(.cat):not(.fd)) .bdl.bdl::before { background-image: linear-gradient(rgba(251,248,242,.48) 0%, rgba(251,248,242,.40) 40%, rgba(251,248,242,.51) 75%, rgba(251,248,242,.63) 100%), var(--gpg, var(--gph, none)); }
   :host(.glass.focus.fd:not(.cat)) .bdl.bdl::before { background-image: linear-gradient(rgba(90,90,90,.3), rgba(90,90,90,.3)), var(--gpg, var(--gph, none)); filter: saturate(1.15) brightness(.985); }
   :host(.glass) .np { background: rgba(0,0,0,.1); --np1: transparent; -webkit-backdrop-filter: blur(22px) saturate(calc(1.2 + var(--nbk, 0) * .002)); backdrop-filter: blur(22px) saturate(calc(1.2 + var(--nbk, 0) * .002)); }
@@ -3200,6 +3201,39 @@ class HemmaNativePanel extends HTMLElement {
       });
       end(roomy ? 560 : 860);
       }
+    } else if ((how === "push" || how === "pop") && !this._host.classList.contains("ph")) {
+      // Apple's push: the arriving page and its photo slide in over the page it left, which drifts a third of the way under it.
+      const push = how === "push", W = window.innerWidth, o = push ? { duration: 340, easing: "cubic-bezier(0.4, 0.1, 0.2, 1)" } : { duration: 300, easing: "cubic-bezier(0.5, 0.5, 0, 1)" };
+      const top = push ? next : prev, under = push ? prev : next, bdl = [...R.children].find((n) => n.classList && n.classList.contains("bdl")), H = this._host;
+      const was = { gph: H.style.getPropertyValue("--gph"), gpg: H.style.getPropertyValue("--gpg") }, to = this._gphTo;
+      const photo = H.classList.contains("glass") && !!was.gph && to;
+      const now = photo ? { gph: to.url, gpg: to.gpg } : was;
+      if (photo) Promise.all(to.srcs.map((u) => this._pblob && this._pblob.get(u))).then(([b1, b2]) => { if (typeof b1 === "string") now.gph = `url("${b1}")`; if (typeof b2 === "string") now.gpg = `url("${b2}")`; layers.forEach(([el, v]) => { if (v === now) { el.style.setProperty("--gph", now.gph); el.style.setProperty("--gpg", now.gpg); } }); });
+      const layers = [];
+      const copy = (v, z) => { const c = bdl.cloneNode(false); c.classList.add("slx"); Object.assign(c.style, { position: "fixed", left: "0px", top: "0px", width: W + "px", height: window.innerHeight + "px", zIndex: String(z), pointerEvents: "none" }); if (v.gph) { c.style.setProperty("--gph", v.gph); c.style.setProperty("--gpg", v.gpg); } layers.push([c, v]); return c; };
+      const upper = push ? now : was, lower = push ? was : now;
+      const rLow = bdl && copy(lower, 0), rTop = bdl && copy(upper, 0);
+      if (bdl) { bdl.after(rLow); rLow.after(rTop); }
+      // Safari frosts a moving page's glass only against what is inside that page, so each page carries its own photo.
+      const inside = (pane, v) => { if (!bdl) return; const c = copy(v, -1), r = pane.getBoundingClientRect(); c.style.position = "absolute"; c.style.left = (-r.left) + "px"; c.style.top = (pane.scrollTop - r.top) + "px"; pane.prepend(c); };
+      inside(top, upper); inside(under, lower);
+      top.style.zIndex = "2"; under.style.zIndex = "1";
+      [top, under, rTop, rLow].forEach((el) => { if (el) el.style.willChange = "transform"; });
+      H.classList.add("xslide");
+      next.scrollTop = 0;
+      const far = W, drift = -0.3 * W;
+      const mv = (el, a, b) => el && A1(el, [{ transform: `translateX(${a}px)` }, { transform: `translateX(${b}px)` }], o);
+      const bk = push ? (this._backNew && back) : this._backGhost;
+      if (!push) this._backGhost = null;
+      if (push) { mv(top, far, 0); mv(rTop, far, 0); mv(under, 0, drift); mv(rLow, 0, drift); if (bk) { mv(bk, far, 0); this._backNew = false; } }
+      else { mv(top, 0, far); mv(rTop, 0, far); mv(under, drift, 0); mv(rLow, drift, 0); if (bk) mv(bk, 0, far); }
+      end(o.duration + 40, () => {
+        if (photo && to && this._gph === to.url && H.style.getPropertyValue("--gph") !== now.gph) { H.style.setProperty("--gph", now.gph); H.style.setProperty("--gpg", now.gpg); }
+        layers.forEach(([el]) => el.remove());
+        if (!push && bk) bk.remove();
+        H.classList.remove("xslide");
+        under.style.zIndex = ""; top.style.zIndex = ""; under.style.willChange = ""; top.style.willChange = "";
+      });
     } else if (how === "push" || how === "pop") {
       const dir = how === "pop" ? -1 : 1, V = Math.max(next.clientWidth, window.innerWidth), o = { duration: 480, easing: "cubic-bezier(0.3, 0, 0, 1)" };
       const ph = this._host.classList.contains("ph"), AX = ph ? A0 : A, skip = ph ? ":not(*)" : ".top";
@@ -7536,6 +7570,7 @@ class HemmaNativePanel extends HTMLElement {
     const img = dark ? (src.image_night || base + "-night") : base;
     const url = `url("${PH(`/hemma_assets/rooms/${img}.jpg`)}")`;
     this._glassPreload(dark);
+    this._gphTo = { url, gpg: `url("${PH(`/hemma_assets/rooms-glass/${img}.jpg?v=5`)}")`, srcs: [`/hemma_assets/rooms/${img}.jpg`, `/hemma_assets/rooms-glass/${img}.jpg?v=5`].map((u) => PH(u)) };
     if (this._gph !== url) {
       this._gph = url;
       const gpg = `url("${PH(`/hemma_assets/rooms-glass/${img}.jpg?v=5`)}")`;
@@ -7824,7 +7859,7 @@ class HemmaNativePanel extends HTMLElement {
       if (!a) set(null); else (window.hemmaAlbumColor ? window.hemmaAlbumColor(a) : Promise.resolve(null)).then(set, () => set(null));
     };
     this._accTick = setInterval(step, 4000);
-    if (!this._accRGB) { try { const last = JSON.parse(localStorage.getItem("hemma_hv_album") || "null"); if (last && last.a && Array.isArray(last.c)) { this._accRGB = last.c.join(","); this._accSrc = last.a; this._accAt = Date.now(); this._accSync(); } } catch (e) {} }
+    if (!this._accRGB) { try { const last = JSON.parse(localStorage.getItem("hemma_hv_album") || "null"); if (last && last.a && Array.isArray(last.c)) { this._accRGB = last.c.join(","); this._accSrc = last.a; this._accAt = 0; this._accSync(); } } catch (e) {} }
     step();
   }
 
@@ -8226,9 +8261,11 @@ class HemmaNativePanel extends HTMLElement {
     const hdr = R.querySelector(".hdr");
     const pl0 = hdr.querySelector(".pill");
     this._pillFrom = pl0 ? +pl0.classList.contains("gone") : -1;
+    const deskBack = !ph && page !== "room" && hdr.querySelector(".back:not(.bghost)");
+    if (deskBack) { deskBack.classList.add("bghost"); deskBack.onclick = null; deskBack.style.pointerEvents = "none"; this._backGhost = deskBack; }
     const oldBack = ph && page !== "room" && hdr.querySelector(".back:not(.bghost)");
     if (oldBack && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) { oldBack.classList.add("bghost"); oldBack.onclick = null; oldBack.style.pointerEvents = "none"; const an = this._glassFx(oldBack, false, 145); Promise.all(an.map((x) => x.finished)).then(() => oldBack.remove(), () => oldBack.remove()); }
-    hdr.querySelectorAll(".bghost").forEach((n) => { if (n !== oldBack && !n.getAnimations().length) n.remove(); });
+    hdr.querySelectorAll(".bghost").forEach((n) => { if (n !== oldBack && n !== deskBack && !n.getAnimations().length) n.remove(); });
     hdr.querySelectorAll(".back:not(.bghost), .pill, .wx, .ok, .edplus, .fclk").forEach((n) => n.remove());
     hdr.insertAdjacentHTML("beforeend", (fd ? `<div class="fclk">${this._clkHtml()}</div>` : "") + (page === "home" || F || FC || (ph && page !== "room") ? "" : `<button type="button" class="back" aria-label="${esc(T("nav.home", "Home"))}">${NAVU}<svg viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.4 1.6 1.8 10l8.6 8.4"/></svg></button>`)
       + (!ph && (fd || (tab && focus) || (!tab && !F)) ? this._wxHtml() : "") + (this._edit ? `<button type="button" class="ok" aria-label="${esc(T("native.done", "Done"))}" title="${esc(T("native.done", "Done"))}"><i class="sfc" aria-hidden="true"></i><b class="okn"></b></button>` : "") + "" + `<div class="pill${ph && page !== "home" && page !== "room" && !this._edit ? " gone" : ""}">${NAVU}${(this._dashV || {}).show_assist !== false && ((this._hass.config || {}).components || []).includes("conversation") ? `<button type="button" class="as" aria-label="${esc(T("menu.assist", "Assist"))}"><i style="--i:${this._icon("assist-fill")}"></i></button>` : ""}<button type="button" class="nb" aria-label="${esc(T("notify.title", "Notifications"))}"><i style="--i:${this._icon("bell")}"></i><b class="bc"></b></button><s></s><button type="button" class="more" aria-label="${esc(T("ui.more", "More"))}"><i style="--i:${dots}"></i></button></div>`);
@@ -8324,6 +8361,7 @@ class HemmaNativePanel extends HTMLElement {
     this._painted = {};
     main.querySelectorAll(".t[data-e]").forEach((b) => { const id = b.dataset.e; if (id !== "__cameras") this._painted[id] = this._hass.states[id]; });
     if (prev) this._transition(how, prev, main);
+    if (this._backGhost) { this._backGhost.remove(); this._backGhost = null; }
   }
 
   _pillShape(pill) {
