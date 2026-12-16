@@ -7,7 +7,7 @@
 - **Hemma keeps its own layout:** your rooms, tiles, Favorites and dashboard settings now live in Hemma's own file (`/config/.storage/hemma.layout`) instead of two hidden Lovelace dashboards, and desktop, tablet and phone all read the same layout. Every tile gets a lasting ID, so editing, Favorites and history always work on the exact tile.
 - **Moving over happens on its own:** after updating, Hemma copies your current dashboards into its layout the first time Home Assistant starts, but only when the copy matches them exactly, and it saves a backup of both dashboards in `/config/hemma_backups/` first. Nothing changes on screen. From your first save in Dashboard Settings, Hemma's layout is the one in use. If a setup ever can't be stored exactly, Hemma simply keeps using your dashboards and saving works as before.
 - **Safer saving:** every save keeps the version it replaced (30 versions, plus any you pin), and a save from one device can no longer silently overwrite a change made on another. Renaming an entity in Home Assistant and Hemma's own template updates now reach your layout too.
-- **The old dashboards can go:** once you've saved in Dashboard Settings, the two old Hemma dashboards are no longer used. Keep them as a backup while you settle in, then delete them in Settings › Dashboards. Dashboards in YAML mode keep working as before.
+- **The old dashboards can go:** once you've saved in Dashboard Settings, Hemma no longer reads the two old Hemma dashboards. It keeps them up to date as a backup, so going back to 2.6.8 shows your latest layout, but changes made directly in them are no longer picked up. Delete them in Settings › Dashboards whenever you like. Dashboards in YAML mode keep working as before.
 
 ### Fixes
 

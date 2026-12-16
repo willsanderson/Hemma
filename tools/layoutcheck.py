@@ -230,6 +230,10 @@ class FakeBoard:
     async def async_load(self, force):
         return json.loads(json.dumps(self.cfg))
 
+    async def async_save(self, cfg):
+        self.cfg = json.loads(json.dumps(cfg))
+        self.saves = getattr(self, "saves", 0) + 1
+
 
 async def migrate_case(boards, dash=("hemma-dashboard", "hemma-dashboard-mobile"), url=None):
     from types import SimpleNamespace
@@ -275,17 +279,63 @@ async def auto():
         check(f"Will's real dashboards migrate automatically and exactly ({n} tiles)", r == "migrated" and n > 0 and L._check(data["layout"], RD, RM) == {"desktop": True, "phone": True})
 
 
+async def crash():
+    from types import SimpleNamespace
+
+    from homeassistant.core import HomeAssistant
+
+    from hemma import native as N
+
+    tmp = tempfile.mkdtemp(prefix="hemma-crash-")
+    hass = HomeAssistant(tmp)
+    hass.data["lovelace"] = SimpleNamespace(dashboards={"hemma-dashboard": FakeBoard(D), "hemma-dashboard-mobile": FakeBoard(M)})
+    await N._store(hass).async_save({"layout": None, "versions": [], "dash": {"desktop": "hemma-dashboard", "mobile": "hemma-dashboard-mobile"}})
+    real = L._store
+
+    class Boom:
+        async def async_save(self, d):
+            raise OSError("power cut")
+
+        async def async_load(self):
+            return None
+
+    L._store = lambda h: Boom()
+    try:
+        await L.auto_migrate(hass)
+        died = False
+    except OSError:
+        died = True
+    L._store = real
+    hass.data.pop(f"{L.DOMAIN}_layout_store", None)
+    r = await L.auto_migrate(hass)
+    d = await L._data(hass)
+    check("a migration cut off mid-save runs again cleanly on the next start", died and r == "migrated" and d["rev"] == 1 and L._check(d["layout"], D, M) == {"desktop": True, "phone": True})
+    await hass.async_stop(force=True)
+
+
 asyncio.run(live())
 asyncio.run(auto())
+asyncio.run(crash())
 
 async def net():
     from homeassistant.core import HomeAssistant
 
+    from types import SimpleNamespace
+
     hass = HomeAssistant(tempfile.mkdtemp(prefix="hemma-net-"))
-    await L._bundle(hass) if False else None
     hass.data[f"{L.DOMAIN}_layout_bundle"] = {}
-    new, _ = await L.save_from_dashboards(hass, D, M, None, False, "first", "owner")
+    bd, bm = FakeBoard({"views": []}), FakeBoard({"views": []})
+    hass.data["lovelace"] = SimpleNamespace(dashboards={"hemma-dashboard": bd, "hemma-dashboard-mobile": bm})
+    first, _ = L.from_dashboards(D, M)
+    first["source"] = {"desktop": "hemma-dashboard", "mobile": "hemma-dashboard-mobile", "mirror": True}
+    await L._commit(hass, first, None, False, "imported", None)
+    check("a layout the dashboards are in charge of never writes them", not hasattr(bd, "saves"))
+    new, _ = await L.save_from_dashboards(hass, D, M, 1, False, "first", "owner")
     owned = not (await L._data(hass))["layout"]["source"]["mirror"]
+    check("once Hemma's layout is in charge, every save keeps the old dashboards current", owned and bd.cfg == D and bm.cfg == M)
+    D9 = json.loads(json.dumps(D)); D9["views"][1]["cards"][0]["name"] = "Edited in 2.7"
+    new, _ = await L.save_from_dashboards(hass, D9, M, new["rev"], False, "edit", "owner")
+    check("an edit reaches the old dashboards too, without tile ids", bd.cfg["views"][1]["cards"][0]["name"] == "Edited in 2.7" and L.ID_KEY not in json.dumps(bd.cfg))
     bad = M
     real_check = L._check
     L._check = lambda lay, d, m: {"desktop": True, "phone": False}
@@ -296,6 +346,7 @@ async def net():
         refused = e.code == "mismatch"
     after = await L._data(hass)
     check("a save that can't be stored exactly is refused with mismatch", owned and refused)
+    check("its content goes to the old dashboards before they take over", bd.cfg == D)
     check("then the dashboards are back in charge, layout content untouched", after["layout"]["source"]["mirror"] is True and after["layout"]["rooms"] == (await L._versions(hass))[-1]["layout"]["rooms"])
     try:
         await L.save_from_dashboards(hass, D, bad, after["rev"], False, "odd again", "owner")
@@ -305,6 +356,19 @@ async def net():
     L._check = real_check
     ok2, _ = await L.save_from_dashboards(hass, D, M, after["rev"], False, "fine again", "owner")
     check("a later exact save puts Hemma's layout back in charge", (await L._data(hass))["layout"]["source"]["mirror"] is False)
+    hass.data["lovelace"] = SimpleNamespace(dashboards={})
+    before = await L._data(hass)
+    L._check = lambda lay, d, m: {"desktop": True, "phone": False}
+    try:
+        await L.save_from_dashboards(hass, D9, M, before["rev"], False, "odd, no dashboards", "owner")
+        code = None
+    except L.LayoutError as e:
+        code = e.code
+    L._check = real_check
+    after2 = await L._data(hass)
+    check("with the old dashboards deleted, such a save changes nothing and says so", code == "unstorable" and after2["rev"] == before["rev"] and after2["layout"]["source"]["mirror"] is False)
+    ok3, _ = await L.save_from_dashboards(hass, D9, M, before["rev"], False, "fine without dashboards", "owner")
+    check("exact saves keep working with the old dashboards deleted", (await L._data(hass))["rev"] == before["rev"] + 1)
     await hass.async_stop(force=True)
 
 asyncio.run(net())

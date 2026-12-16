@@ -13383,7 +13383,7 @@ class HemmaPanel extends HTMLElement {
       this._status("", "");
       this._ask({ title: _sx("Couldn't Save"), confirmLabel: _sx("OK"), noCancel: true,
         message: code === "conflict" ? _sx("Home was changed on another device after you opened Settings. Close Settings, open it again to get the latest, and make your change again.")
-          : code === "mismatch" ? _sx("This change couldn't be saved, so nothing was changed. Please report it on GitHub.")
+          : code === "mismatch" || code === "unstorable" ? _sx("This change couldn't be saved, so nothing was changed. Please report it on GitHub.")
           : code === "too_large" ? _sx("Your layout is too large to save. Remove some tiles and try again.")
           : _sx("Something went wrong while saving, so nothing was changed. {error}", { error: e.message || "" }).trim() });
       this._log("save failed: " + e.message, "err");
