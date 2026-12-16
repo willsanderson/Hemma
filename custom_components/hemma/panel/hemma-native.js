@@ -2566,7 +2566,7 @@ class HemmaNativePanel extends HTMLElement {
         if (c.entity && c.type === "custom:button-card") {
           if (!raw.some((x) => x.entity === c.entity)) raw.push({ tpl: [].concat(c.template || []), entity: c.entity, name: typeof c.name === "string" && c.name.indexOf("[[[") < 0 ? c.name : "", V: c.variables || {} });
           const st = S[c.entity];
-          const members = st && domainOf(c.entity) === "light" && c.entity === (room.variables || {}).light_group_entity && Array.isArray(st.attributes.entity_id) ? st.attributes.entity_id : null;
+          const each = (c.variables || {}).show_each_light, members = st && domainOf(c.entity) === "light" && (each === true || (each !== false && c.entity === (room.variables || {}).light_group_entity)) && Array.isArray(st.attributes.entity_id) ? st.attributes.entity_id : null;
           (members || [c.entity]).forEach((e) => {
             if (tiles.some((t) => t.entity === e)) return;
             const nm = !members && typeof c.name === "string" && c.name.indexOf("[[[") < 0 ? c.name : undefined;
@@ -3405,8 +3405,8 @@ class HemmaNativePanel extends HTMLElement {
     if (k === "lights") {
       const mems = (id) => { const m = (S[id] || {}).attributes; return m && Array.isArray(m.entity_id) ? m.entity_id.filter((x) => typeof x === "string" && x.indexOf("light.") === 0) : []; };
       const seen = new Set(), units = (id) => { if (!id || seen.has(id)) return []; const m = mems(id); if (!m.length || !m.some((x) => mems(x).length)) return [id]; seen.add(id); return m.flatMap(units); };
-      const cfg = [1, 2, 3].map((n) => V["light_entity_" + n]).filter(Boolean);
-      if (!cfg.length && V.light_group_entity) cfg.push(V.light_group_entity);
+      let cfg = this._lightEnts(this._chipRm || null);
+      if (!cfg.length) { cfg = [1, 2, 3].map((n) => V["light_entity_" + n]).filter(Boolean); if (!cfg.length && V.light_group_entity) cfg.push(V.light_group_entity); }
       const ids = [...new Set(cfg.flatMap(units))], on = ids.filter((id) => (S[id] || {}).state === "on").length;
       return on === 0 ? T("lights.all_off", "All Off") : on === ids.length ? T("lights.all_on", "All On") : T("lights.n_on", "{n} On", { n: on });
     }
@@ -3445,7 +3445,7 @@ class HemmaNativePanel extends HTMLElement {
       return T("security.no_alerts", "No Alerts");
     }
     if (k === "energy") {
-      const pid = V.energy_power_entity || V.power_entity, w = parseFloat((S[pid] || {}).state);
+      const pid = this._energyPid(V), w = parseFloat((S[pid] || {}).state);
       if (isNaN(w)) return pid && S[pid] ? T("energy.idle", "Idle") : "";
       return w >= 3000 ? T("energy.extreme_usage", "Extreme Usage") : w >= 1000 ? T("energy.heavy_usage", "Heavy Usage") : w >= 200 ? T("energy.normal", "Normal") : T("energy.idle", "Idle");
     }
@@ -3470,7 +3470,7 @@ class HemmaNativePanel extends HTMLElement {
     }
     if (k === "media") return sub === T("media.none_playing", "None Playing") || !sub ? off : "var(--hemma-color-pink, #FF4D70)";
     if (k === "energy") {
-      const w = parseFloat((S[V.energy_power_entity || V.power_entity] || {}).state);
+      const w = parseFloat((S[this._energyPid(V)] || {}).state);
       return isNaN(w) ? "var(--hemma-badge-energy-color, #30D158)" : w >= 3000 ? "var(--hemma-badge-energy-very-high-color, #FF4245)" : w >= 1000 ? "var(--hemma-badge-energy-high-color, #FF9230)" : w >= 200 ? "var(--hemma-badge-energy-medium-color, #FFD600)" : "var(--hemma-badge-energy-low-color, #30D158)";
     }
     return null;
@@ -7743,10 +7743,12 @@ class HemmaNativePanel extends HTMLElement {
   }
 
   _roomChips(room) {
-    const V = room.V || {}, B = window.hemmaBadges, saved = this._chipV;
+    const V = room.V || {}, B = window.hemmaBadges, saved = this._chipV, savedRm = this._chipRm;
     this._chipV = V;
+    this._chipRm = room;
     const i = this._layout.rooms.indexOf(room);
-    try { return this._chips(null, (k) => (B && B.on ? !!B.on(k, V, "room") : false)).replace('<div class="chips">', `<div class="chips" data-room="${i}">`); } catch (e) { return ""; } finally { this._chipV = saved; }
+    const on = (k) => (k === "lights" && V.show_lights !== false && this._lightEnts(room).length ? true : k === "energy" && V.show_energy !== false && this._energyPid(V) ? true : B && B.on ? !!B.on(k, V, "room") : false);
+    try { return this._chips(null, on).replace('<div class="chips">', `<div class="chips" data-room="${i}">`); } catch (e) { return ""; } finally { this._chipV = saved; this._chipRm = savedRm; }
   }
 
   _fwxHtml() {
@@ -8417,6 +8419,28 @@ class HemmaNativePanel extends HTMLElement {
     this._clockT = setTimeout(() => this._tick(), 60000 - (Date.now() % 60000) + 50);
   }
 
+  _lightEnts(room) {
+    const RM = window.hemmaRooms, rows = (this._rows || []).filter((r) => !r.fav), out = [];
+    const mine = room && RM && RM.ready() ? RM.room(room.id) || RM.room(room.name) : null;
+    const pick = !room ? rows : rows.filter((r) => (mine ? RM.room(r.name) === mine : String(r.name).trim().toLowerCase() === String(room.name || "").trim().toLowerCase()));
+    const map = window.HEMMA_FILTER_CATEGORIES || {};
+    pick.forEach((r) => r.cards.forEach((c) => { if (c.entity && c.entity.indexOf("light.") === 0 && (c.tpl || []).some((t) => map[t] === "lights" || t === "hemma_light") && !out.includes(c.entity)) out.push(c.entity); }));
+    return out;
+  }
+
+  _energyPid(V) {
+    if (V.energy_power_entity || V.power_entity) return V.energy_power_entity || V.power_entity;
+    const RM = window.hemmaRooms, room = this._chipRm, rows = (this._rows || []).filter((r) => !r.fav), mine = room && RM && RM.ready() ? RM.room(room.id) || RM.room(room.name) : null;
+    const pick = !room ? rows : rows.filter((r) => (mine ? RM.room(r.name) === mine : String(r.name).trim().toLowerCase() === String(room.name || "").trim().toLowerCase()));
+    for (const r of pick) for (const c of r.cards) if ((c.tpl || []).includes("hemma_energy") && c.entity && c.entity.indexOf("sensor.") === 0) return c.entity;
+    return null;
+  }
+
+  _lightUnits(ids) {
+    const S = this._hass.states, mems = (id) => { const m = (S[id] || {}).attributes; return m && Array.isArray(m.entity_id) ? m.entity_id.filter((x) => typeof x === "string" && x.indexOf("light.") === 0) : []; };
+    return [...new Set(ids.flatMap((id) => { const m = mems(id); return m.length ? m : [id]; }))];
+  }
+
   _badges(room, gaugesOnly) {
     const S = this._hass.states, se = room.sensors || {}, out = [];
     const num = (id) => { const st = id && S[id]; const v = st ? parseFloat(st.state) : NaN; return Number.isFinite(v) ? v : null; };
@@ -8459,8 +8483,9 @@ class HemmaNativePanel extends HTMLElement {
       badge(lv >= 2 ? "aqi-high" : "aqi-medium", T("air_quality.title", "Air Quality"), raw.charAt(0).toUpperCase() + raw.slice(1), { 0: 1, 0.5: 0.8, 1: 0.55, 2: 0.3, 3: 0.15 }[lv] ?? 0.5, { 0: "--hemma-badge-air-quality-excellent-color", 0.5: "--hemma-badge-air-quality-good-color", 1: "--hemma-badge-air-quality-moderate-color", 2: "--hemma-badge-air-quality-poor-color", 3: "--hemma-badge-air-quality-bad-color" }[lv]);
     }
     if (gaugesOnly) return out.join("");
-    const lg = se.lights && S[se.lights];
-    if (lg) { xa = ` data-lt="${esc(se.lights)}" role="button" tabindex="0"`; const ids = Array.isArray(lg.attributes.entity_id) ? lg.attributes.entity_id : [se.lights]; const n = ids.filter((id) => S[id] && S[id].state === "on").length; badge("light", T("filter.lights", "Lights"), !ids.length ? T("lights.off", "Off") : n === 0 ? T("lights.all_off", "All Off") : n === ids.length ? T("lights.all_on", "All On") : T("lights.n_on", "{n} On", { n })); }
+    const lts = room && room.id != null && room.V && room.V.show_lights !== false ? this._lightEnts(room) : [];
+    const lsrc = lts.length ? lts : se.lights && S[se.lights] ? [se.lights] : [];
+    if (lsrc.length) { xa = ` data-lt="${esc(lsrc.join(","))}" data-ltk="${esc("room_" + String(room.id || room.name || ""))}" role="button" tabindex="0"`; const ids = this._lightUnits(lsrc); const n = ids.filter((id) => S[id] && S[id].state === "on").length; badge("light", T("filter.lights", "Lights"), !ids.length ? T("lights.off", "Off") : n === 0 ? T("lights.all_off", "All Off") : n === ids.length ? T("lights.all_on", "All On") : T("lights.n_on", "{n} On", { n })); }
     const R = this._roomSensors(room), on = (ids) => ids.some((id) => id.indexOf("event.") === 0 ? Date.now() - this._eventAt(id) < 60000 : S[id] && S[id].state === "on");
     const mi = (id) => ` data-mi="${esc(id)}" role="button" tabindex="0"`;
     if (R.motion.length) {
@@ -8498,9 +8523,9 @@ class HemmaNativePanel extends HTMLElement {
       b.onkeydown = (e) => { if ((e.key === "Enter" || e.key === " ") && !this._edit) { e.preventDefault(); if (!this._sensorPop(b.dataset.mi)) this._moreInfo(b.dataset.mi); } };
     });
     this._root.querySelectorAll(".main:not(.prev) .bd[data-lt]").forEach((b) => {
-      const id = b.dataset.lt;
-      const popup = () => { const g = this._hass.states[id]; this._openPanel(id, { type: "custom:hemma-light-panel", name: (g && g.attributes.friendly_name) || "" }); };
-      const toggle = () => this._hass.callService("hemma", "light_smart_toggle", { light_entity: id });
+      const ids = b.dataset.lt.split(",").filter(Boolean), id = ids[0];
+      const popup = () => { const g = this._hass.states[id]; this._openPanel(id, Object.assign({ type: "custom:hemma-light-panel", name: ids.length > 1 ? (this._layout.rooms[this._room] || {}).name || "" : (g && g.attributes.friendly_name) || "" }, ids.length > 1 ? { lights: this._lightUnits(ids) } : {})); };
+      const toggle = () => this._hass.callService("hemma", "light_smart_toggle", ids.length > 1 ? { light_entity: ids, key: b.dataset.ltk || ids.join("_") } : { light_entity: id });
       let t = 0, held = false;
       b.onpointerdown = (e) => { if (this._edit || e.button > 0) return; held = false; clearTimeout(t); t = setTimeout(() => { held = true; popup(); }, 500); };
       b.onpointerup = b.onpointercancel = b.onpointerleave = () => clearTimeout(t);
@@ -9173,6 +9198,7 @@ class HemmaNativePanel extends HTMLElement {
     R.querySelectorAll(".chip[data-cat]").forEach((c) => {
       const box = c.closest(".chips"), ri = box && box.dataset.room, rm = ri != null && ri !== "" ? this._layout.rooms[+ri] : null;
       this._chipV = rm ? rm.V || {} : home;
+      this._chipRm = rm || null;
       const sub = this._chipText(c.dataset.cat), el = c.querySelector("b + span");
       if (el && el.textContent !== sub) el.textContent = sub;
       const cc = c.classList.contains("on") ? this._chipOn(c.dataset.cat, this._chipColor(c.dataset.cat, sub)) : this._chipColor(c.dataset.cat, sub);
@@ -9181,6 +9207,7 @@ class HemmaNativePanel extends HTMLElement {
       if (c.dataset.cat === "security") { const i = c.querySelector("i"), ic = this._chipIcon("security", "lock-fill"); if (i && i._ic !== ic) { i._ic = ic; i.style.setProperty("--i", this._icon(ic)); } }
     });
     this._chipV = home;
+    this._chipRm = null;
     if (R.querySelector(".chip[data-stb]")) this._statusChips();
     this._fanSpin();
     this._timerTick();

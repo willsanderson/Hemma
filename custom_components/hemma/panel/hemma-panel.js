@@ -1774,16 +1774,8 @@ const SECTIONS = [
   {
     label: "Lights", bid: "lights", icon: "light", toggle: "show_lights",
     iconColor: "var(--hemma-badge-light-color, var(--hemma-color-yellow, #FFCC00))", group: "badges",
-    fields: [
-      { ...E("light_group_entity", "Light group", ["light"]), ord: 1,
-        hint: "Each light in the group becomes a sub badge." },
-    ],
-    repeats: [
-      R("light", "Light", 10, [
-        { ...E("light_entity_%", "Light %", ["light"]), ord: 2,
-          hint: "Replaces the group's lights as sub badges." },
-      ]),
-    ],
+    fields: [{ key: "__light_tiles", type: "goto", label: "Light Tiles", group: "tiles", always: true }],
+    repeats: [],
   },
   {
     label: "People", bid: "people", icon: "person", toggle: "show_people", iconColor: "var(--hemma-color-green, #30D158)", group: "badges",
@@ -2574,6 +2566,8 @@ function autoFillRooms(rooms, reg) {
     });
     tiles.sort((x, y) => x.at - y.at);
     room.tiles = tiles.map((t) => t.tile);
+    const g0 = groups[0] && room.tiles.find((t) => t.entity === groups[0].entity_id);
+    if (g0) g0.variables = Object.assign({}, g0.variables || {}, { show_each_light: true });
     n += room.tiles.length;
     const v = room.variables;
     const cls = (c) => list.find((st) => dom(st) === "sensor" && (st.attributes || {}).device_class === c && isFinite(parseFloat(st.state)));
@@ -15179,7 +15173,7 @@ class HemmaPanel extends HTMLElement {
           ch.textContent = "\u203a";
           ch.style.marginLeft = "auto";
           row.appendChild(ch);
-          row.onclick = () => { this._sel = null; this._select({ group: "rooms", key: f.target, label: f.target }); };
+          row.onclick = () => { this._sel = null; if (f.group) { this._group = f.group; this._navDir = 1; this._toPageTop = true; this._renderForm(); return; } this._select({ group: "rooms", key: f.target, label: f.target }); };
           fs.appendChild(row);
           return;
         }
@@ -18948,8 +18942,9 @@ class HemmaPanel extends HTMLElement {
       }
     }
 
-    const grp = V.light_group_entity;
-    const listed = list("light_entity_", 10);
+    const tl = [...new Set((room && room.path === "home" ? ((this._state && this._state.compact.rooms) || []) : [room]).flatMap((r) => (r && r.tiles) || []).filter((t) => t && [].concat(t.template || []).some((x) => x === "hemma_light" || ((typeof window !== "undefined" && window.HEMMA_FILTER_CATEGORIES) || {})[x] === "lights")).map((t) => t.entity).filter((e) => e && e.indexOf("light.") === 0))];
+    const grp = tl.length ? null : V.light_group_entity;
+    const listed = tl.length ? tl : list("light_entity_", 10);
     const members = grp ? ((st(grp) || {}).attributes || {}).entity_id : null;
     const lights = listed.length ? listed
       : (Array.isArray(members) && members.length ? members.filter(Boolean) : (grp ? [grp] : []));
@@ -23788,6 +23783,17 @@ class HemmaPanel extends HTMLElement {
         this._markDirty();
       }, _sx("Include in Favorites")));
       if (fr && fr.dataset) fr.dataset.opt = "1";
+    }
+
+    const gst = tile.entity && tile.entity.indexOf("light.") === 0 && this._hass.states[tile.entity];
+    if (gst && Array.isArray(gst.attributes.entity_id) && gst.attributes.entity_id.length > 1 && room !== favR && room.path !== "home") {
+      const each = (tile.variables || {}).show_each_light, on0 = each === true || (each !== false && tile.entity === (room.variables || {}).light_group_entity);
+      const er = addRow(_sx("Show Each Light"), this._boolSwitch(on0, false, (v) => {
+        tile.variables = Object.assign({}, tile.variables || {}, { show_each_light: v === true });
+        this._syncPreview();
+        this._markDirty();
+      }, _sx("Show Each Light")));
+      if (er && er.dataset) er.dataset.opt = "1";
     }
 
     tfields.filter((f) => (!f.when || f.when(tile.variables || {})) && !(embT && (f.key === "size" || (f.advanced && TILE_HIDE.test(f.key))))).forEach((f) => {

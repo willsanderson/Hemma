@@ -2042,7 +2042,7 @@ window.hemmaMenuGlass = {
     return api;
   })();
 
-  // Only a room's own light group becomes one tile per member (room name dropped); any other light group stays one tile, like in Home Assistant.
+  // A light group tile with Show Each Light becomes one tile per member (room name dropped); without the setting, only the room's old Light group does.
   window.hemmaExpandLights = function (st, room, list) {
     const members = (id) => {
       const kids = st[id] && st[id].attributes && st[id].attributes.entity_id;
@@ -2053,7 +2053,8 @@ window.hemmaMenuGlass = {
     const cards = [];
     const used = new Set();
     list.forEach((c) => {
-      if (!main || c.entity !== main) { cards.push(c); return; }
+      const each = c.variables && c.variables.show_each_light;
+      if (each === false || (each !== true && (!main || c.entity !== main))) { cards.push(c); return; }
       const ids = c.entity ? members(c.entity).filter((x) => x.indexOf('light.') === 0) : [];
       if (ids.length <= 1 && !(ids[0] && ids[0] !== c.entity)) { cards.push(c); return; }
       ids.forEach((id) => {

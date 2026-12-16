@@ -6,6 +6,7 @@ import asyncio
 import inspect
 import logging
 import os
+import re
 from typing import Any
 
 import voluptuous as vol
@@ -149,20 +150,24 @@ async def _ensure_locked(hass: HomeAssistant, dry_run: bool) -> dict:
 async def _smart_toggle(call: ServiceCall) -> None:
     """Off remembers which lights were on; on brings back exactly those, or turns the light on."""
     hass = call.hass
-    eid = call.data["light_entity"]
-    scene_id = "hemma_restore_" + eid.replace(".", "_")
-    st = hass.states.get(eid)
-    if st is not None and st.state == "on":
-        members = st.attributes.get("entity_id") or [eid]
-        await hass.services.async_call("scene", "create", {"scene_id": scene_id, "snapshot_entities": list(members)}, blocking=True)
+    raw = call.data["light_entity"]
+    ids = [raw] if isinstance(raw, str) else [x for x in raw if isinstance(x, str)]
+    if not ids:
+        return
+    key = call.data.get("key") or ("_".join(ids) if len(ids) > 1 else ids[0])
+    scene_id = "hemma_restore_" + re.sub(r"[^a-z0-9_]+", "_", key.lower())[:80]
+    states = [hass.states.get(i) for i in ids]
+    if any(st is not None and st.state == "on" for st in states):
+        members = [m for i, st in zip(ids, states) for m in ((st.attributes.get("entity_id") if st is not None else None) or [i])]
+        await hass.services.async_call("scene", "create", {"scene_id": scene_id, "snapshot_entities": list(dict.fromkeys(members))}, blocking=True)
         try:
-            await hass.services.async_call("light", "turn_off", {"entity_id": eid}, blocking=True)
+            await hass.services.async_call("light", "turn_off", {"entity_id": ids}, blocking=True)
         except Exception:  # noqa: BLE001 - as the script's continue_on_error
-            _LOGGER.exception("Hemma: could not turn off %s", eid)
+            _LOGGER.exception("Hemma: could not turn off %s", ids)
     elif hass.states.get("scene." + scene_id) is not None:
         await hass.services.async_call("scene", "turn_on", {"entity_id": "scene." + scene_id}, blocking=True)
     else:
-        await hass.services.async_call("light", "turn_on", {"entity_id": eid}, blocking=True)
+        await hass.services.async_call("light", "turn_on", {"entity_id": ids}, blocking=True)
 
 
 @websocket_api.websocket_command({
@@ -216,7 +221,7 @@ async def _ws_setup_repair(hass: HomeAssistant, connection, msg: dict) -> None:
 
 async def async_setup_helpers(hass: HomeAssistant, entry: ConfigEntry) -> None:
     if not hass.services.has_service(DOMAIN, "light_smart_toggle"):
-        hass.services.async_register(DOMAIN, "light_smart_toggle", _smart_toggle, vol.Schema({vol.Required("light_entity"): str}))
+        hass.services.async_register(DOMAIN, "light_smart_toggle", _smart_toggle, vol.Schema({vol.Required("light_entity"): vol.Any(str, [str]), vol.Optional("key"): str}))
     if not hass.data.get(f"{DOMAIN}_helpers_ws"):
         websocket_api.async_register_command(hass, _ws_select_options)
         websocket_api.async_register_command(hass, _ws_setup_check)

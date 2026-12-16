@@ -5,3 +5,8 @@ light_smart_toggle:
       selector:
         entity:
           domain: light
+          multiple: true
+    key:
+      required: false
+      selector:
+        text:
