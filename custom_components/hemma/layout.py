@@ -280,8 +280,7 @@ async def _ws_restore(hass: HomeAssistant, connection, msg: dict) -> None:
         return
     lay = json.loads(json.dumps(hit["layout"]))
     cur = (await _data(hass)).get("layout") or {}
-    if "source" in cur:
-        lay["source"] = cur["source"]
+    lay["source"] = {**(cur.get("source") or lay.get("source") or {}), "mirror": False}
     try:
         new = await _commit(hass, lay, None, True, "Restored", connection.user.id if connection.user else None)
     except LayoutError as err:

@@ -2668,6 +2668,7 @@ const MENU_ICONS = {
   "export": "<path d=\"M12 14V4M8 7.5l4-3.5 4 3.5\"/><path d=\"M5 14.5v2.5a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3v-2.5\"/>",
   "wrench": "<path d=\"M13.4 10.6 5.3 18.7a1.5 1.5 0 0 0 2.1 2.1l8.1-8.1a4.6 4.6 0 0 0 5.6-6l-2.6 2.6-2.2-.4-.4-2.2 2.6-2.6a4.6 4.6 0 0 0-6 5.6z\"/>",
   "plus": "<path d=\"M12 5v14M5 12h14\"/>",
+  "history": "<path d=\"M4.5 12a7.5 7.5 0 1 0 2.2-5.3\"/><path d=\"M4.5 4.5V8H8\"/><path d=\"M12 8.5V12l2.5 1.8\"/>",
   "pencil": "<path d=\"M5 19.5l1-4L16.5 5a2.1 2.1 0 0 1 3 3L9 18.5z\"/><path d=\"M14.5 7l3 3\"/>",
   "grid": "<rect x=\"4.5\" y=\"4.5\" width=\"6\" height=\"6\" rx=\"1.6\"/><rect x=\"13.5\" y=\"4.5\" width=\"6\" height=\"6\" rx=\"1.6\"/><rect x=\"4.5\" y=\"13.5\" width=\"6\" height=\"6\" rx=\"1.6\"/><rect x=\"13.5\" y=\"13.5\" width=\"6\" height=\"6\" rx=\"1.6\"/>",
   "trash": "<path d=\"M4.5 7h15\"/><path d=\"M9.5 7V5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v2\"/><path d=\"M6.5 7l.9 12a1.5 1.5 0 0 0 1.5 1.4h6.2a1.5 1.5 0 0 0 1.5-1.4l.9-12\"/>",
@@ -10287,6 +10288,8 @@ class HemmaPanel extends HTMLElement {
         { id: "importfile", label: _sx("Import from file\u2026"), icon: "import", group: _sx("Dashboard"), quiet: true },
         ...(this._dashUrl && !this._flowMode
           ? [{ id: "export", label: _sx("Export dashboard"), icon: "export", group: _sx("Dashboard"), quiet: true }] : []),
+        ...(this._dashUrl && !this._flowMode && this._lyKnown
+          ? [{ id: "versions", label: _sx("Version History\u2026"), icon: "history", group: _sx("Dashboard"), quiet: true }] : []),
         ...(this._dashUrl && !this._flowMode
           ? [{ id: "renamedash", label: _sx("Rename dashboard\u2026"), icon: "pencil", group: _sx("Dashboard"), quiet: true },
              { id: "icondash", label: _sx("Dashboard icon\u2026"), icon: "grid", group: _sx("Dashboard"), quiet: true },
@@ -10302,6 +10305,7 @@ class HemmaPanel extends HTMLElement {
         if (id === "import") return this._importForm();
         if (id === "importfile") return this._importFile();
         if (id === "export") return this._exportDash();
+        if (id === "versions") return this._versionsMenu();
         if (id === "setup") return this._runSetup();
         if (id.indexOf("dash:") === 0) {
           const p = id.slice(5);
@@ -11035,7 +11039,7 @@ class HemmaPanel extends HTMLElement {
 
   _layoutCfgs() {
     if (!this._lyP) {
-      this._lyP = this._hass.callWS({ type: "hemma/layout/dashboards" }).then((r) => (r && r.desktop ? r : null), () => null);
+      this._lyP = this._hass.callWS({ type: "hemma/layout/dashboards" }).then((r) => { this._lyKnown = !!(r && r.desktop); return r && r.desktop ? r : null; }, () => null);
       setTimeout(() => { this._lyP = null; }, 1500);
     }
     return this._lyP;
@@ -13469,6 +13473,67 @@ class HemmaPanel extends HTMLElement {
     }
     this._status(made.length === 1 ? _sx("Created 1 missing helper.")
       : made.length ? _sx("Created {n} missing helpers.", { n: made.length }) : _sx("Everything is set up."), "ok");
+  }
+
+  _verWhen(at) {
+    const h = this._hass || {}, loc = h.locale || {}, lang = loc.language || h.language || "en";
+    const tz = loc.time_zone === "server" && h.config && h.config.time_zone ? { timeZone: h.config.time_zone } : {};
+    const tf = loc.time_format, h12 = tf === "12" ? { hour12: true } : tf === "24" ? { hour12: false } : {};
+    const d = new Date(at * 1000), key = (x) => new Intl.DateTimeFormat("en-CA", { ...tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(x);
+    const now = new Date(), yest = new Date(now.getTime() - 864e5);
+    const day = key(d) === key(now) ? _sx("Today") : key(d) === key(yest) ? _sx("Yesterday")
+      : new Intl.DateTimeFormat(lang, { ...tz, month: "short", day: "numeric", ...(d.getFullYear() !== now.getFullYear() ? { year: "numeric" } : {}) }).format(d);
+    const time = new Intl.DateTimeFormat(lang, { ...tz, hour: "numeric", minute: "2-digit", ...h12 }).format(d);
+    const at2 = day === _sx("Today") ? _sx("today at {time}", { time }) : day === _sx("Yesterday") ? _sx("yesterday at {time}", { time }) : _sx("{day} at {time}", { day, time });
+    return { day, time, at: at2 };
+  }
+
+  _verNote(note) {
+    const n = String(note || "");
+    if (/^Saved/.test(n)) return _sx("Saved");
+    if (/^Restored/.test(n)) return _sx("Restored");
+    if (/^Imported/.test(n)) return _sx("Moved to Hemma's layout");
+    if (/^Synced from the dashboards|^Back to the dashboards/.test(n)) return _sx("Changed in the dashboards");
+    if (/^Entity IDs renamed/.test(n)) return _sx("Entity IDs renamed");
+    if (/^Hemma templates updated/.test(n)) return _sx("Hemma updated");
+    return n;
+  }
+
+  async _versionsMenu() {
+    let list = [];
+    try { list = ((await this._hass.callWS({ type: "hemma/layout/versions" })) || {}).versions || []; }
+    catch (e) { this._status(_sx("Couldn't load Version History. {error}", { error: e.message || "" }).trim(), "err"); return; }
+    if (!list.length) { this._status(_sx("No earlier versions yet. Each save keeps the one it replaces."), "ok"); return; }
+    const items = [{ id: "cur", label: _sx("Current Version"), checked: true, group: _sx("Now") }];
+    list.forEach((v) => {
+      const w = this._verWhen(v.at || 0);
+      items.push({ id: "ver:" + v.id, label: w.time + " \u00b7 " + this._verNote(v.note), group: w.day });
+    });
+    setTimeout(() => this._menuAt(this.$("more"), items, async (id) => {
+      if (id.indexOf("ver:") !== 0) return;
+      const v = list.find((x) => "ver:" + x.id === id);
+      if (!v) return;
+      const w = this._verWhen(v.at || 0), dirty = this._isDirty();
+      const ok = await this._ask({
+        title: _sx("Restore This Version?"),
+        message: _sx("Home goes back to how it was {when}. The layout you have now stays in Version History, so you can come back to it.", { when: w.at })
+          + (dirty ? " " + _sx("Your unsaved changes will be lost.") : ""),
+        confirmLabel: _sx("Restore"),
+      });
+      if (!ok) return;
+      try {
+        await this._hass.callWS({ type: "hemma/layout/restore", version_id: v.id });
+      } catch (e) {
+        this._ask({ title: _sx("Couldn't Restore"), confirmLabel: _sx("OK"), noCancel: true,
+          message: _sx("Something went wrong, so nothing was changed. {error}", { error: e.message || "" }).trim() });
+        return;
+      }
+      this._lyP = null;
+      this._undoStack = [];
+      await this._load();
+      const m = _sx("Restored the version from {when}.", { when: w.at });
+      if (this._embedToast) this._embedToast(m); else this._status(m, "ok");
+    }), 0);
   }
 
   async _exportDash() {
