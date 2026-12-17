@@ -1844,7 +1844,7 @@ const SECTIONS = [
       { ...E("security_lock_entity", "Lock", ["lock"]), noAdd: true, ord: 0 },
       { ...E("security_lock_entity_2", "Lock 2", ["lock"]), noAdd: true, ord: 0 },
 
-      { ...LIST("security_locks", "Locks", ["lock"]), unitLabel: "Locks", ord: 2 },
+      { ...LIST("security_locks", "Locks", ["lock"]), unitLabel: "Locks", addLabel: "Add Lock", ord: 2 },
       { ...T("security_locks_label", "Heading"), unitLabel: "Lock group heading",
         advanced: true, needs: "security_locks", ord: 3 },
       { ...MAP("security_door_sensors", "Door sensor", "security_locks", ["binary_sensor"]),
@@ -1855,7 +1855,7 @@ const SECTIONS = [
         unitLabel: "Lock batteries", advanced: true, needs: "security_locks", ord: 5,
         emptyHint: "Add locks to the group first." },
 
-      { ...LIST("security_cameras", "Cameras", ["camera"]), unitLabel: "Cameras", ord: 6 },
+      { ...LIST("security_cameras", "Cameras", ["camera"]), unitLabel: "Cameras", addLabel: "Add Camera", ord: 6 },
       { ...T("security_cameras_label", "Heading"), unitLabel: "Camera group heading",
         advanced: true, needs: "security_cameras", ord: 7 },
     ],
@@ -9241,6 +9241,12 @@ class HemmaPanel extends HTMLElement {
           display:block; margin-top:2px; color:rgba(255,255,255,0.56); font-size:12px;
           overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
         }
+        .row.lrow { grid-template-columns:minmax(0,1fr) 22px !important; }
+        .row.lrow > label { grid-column:1 !important; grid-row:1 !important; }
+        .row.lrow > .drop { grid-column:2 !important; grid-row:1 !important; }
+        .row.lsubrow { padding-left:14px; }
+        .row.laddrow { grid-template-columns:minmax(0,1fr) !important; }
+        .row.laddrow > .combo > input, .row.laddrow > .combo > input::placeholder { color:var(--hemma-color-blue, #0a84ff); opacity:1; text-align:left; }
         .colorcell { display:block; min-width:0; }
         .colorfield {
           width:100%; height:38px; box-sizing:border-box;
@@ -15094,7 +15100,7 @@ class HemmaPanel extends HTMLElement {
         crow.appendChild(src.wrap);
         fs.appendChild(crow);
         if (autoMode) {
-          const ids = badgeAutoIds(this, room, sec.bid), St = (this._hass && this._hass.states) || {};
+          const ids = badgeAutoIds(this, room, sec.bid);
           if (!ids.length) {
             const r = document.createElement("div");
             r.className = "row";
@@ -15103,19 +15109,7 @@ class HemmaPanel extends HTMLElement {
             r.appendChild(l);
             fs.appendChild(r);
           }
-          ids.forEach((id) => {
-            const r = document.createElement("div");
-            r.className = "row";
-            const l = document.createElement("label"), n = document.createElement("span"), v = document.createElement("span");
-            l.style.cssText = "grid-column:1 / -1;min-width:0";
-            n.style.cssText = "display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap";
-            n.textContent = ((St[id] || {}).attributes || {}).friendly_name || id;
-            v.className = "lsub";
-            v.textContent = id;
-            l.append(n, v);
-            r.appendChild(l);
-            fs.appendChild(r);
-          });
+          ids.forEach((id) => this._autoRow(fs, id));
         }
       }
 
@@ -15213,6 +15207,7 @@ class HemmaPanel extends HTMLElement {
       };
 
       const unitSeen = new Set();
+      const listRows = new Set();
       const addDrop = (row, f) => {
         const cell = document.createElement("button");
         cell.className = "drop";
@@ -15325,6 +15320,70 @@ class HemmaPanel extends HTMLElement {
           return;
         }
 
+        if (f.type === "list" && f.addLabel) {
+          const items = (Array.isArray(cur) ? cur : (cur ? [String(cur)] : [])).filter(Boolean);
+          const shown = new Set(visible.map((x) => x.key));
+          const maps = sectionFields(sec).filter((m) => m.type === "map" && m.over === f.key && shown.has(m.key));
+          const mapOf = (m) => { const raw = room.variables[m.key]; return raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {}; };
+          listRows.add(f.key);
+          const head = document.createElement("div");
+          head.className = "subhead";
+          head.textContent = _sx(f.label);
+          fs.appendChild(head);
+          items.forEach((id) => {
+            const r = document.createElement("div");
+            r.className = "row lrow";
+            const l = document.createElement("label"), n = document.createElement("span"), v = document.createElement("span");
+            l.style.cssText = "min-width:0";
+            n.style.cssText = "display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap";
+            n.textContent = this._prettyEntity(id);
+            v.className = "lsub";
+            v.textContent = id;
+            l.append(n, v);
+            const x = document.createElement("button");
+            x.type = "button";
+            x.className = "drop";
+            x.title = _sx("Remove");
+            x.setAttribute("aria-label", _sx("Remove"));
+            x.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14"/></svg>';
+            x.onclick = () => {
+              setVar(f.key, items.filter((k) => k !== id), f);
+              maps.forEach((m) => { const next = { ...mapOf(m) }; delete next[id]; setVar(m.key, Object.keys(next).length ? next : undefined, m); });
+              this._syncPreview();
+              this._renderForm();
+            };
+            r.append(l, x);
+            fs.appendChild(r);
+            maps.forEach((m) => {
+              const sr = document.createElement("div");
+              sr.className = "row lsubrow";
+              const sl = document.createElement("label");
+              sl.textContent = _sx(m.rowLabel || m.label);
+              const c = this._combo(mapOf(m)[id] || "", this._entityList(m.domains, m.classes), _sx("None"), (val) => {
+                const next = { ...mapOf(m) };
+                if (val) next[id] = val; else delete next[id];
+                setVar(m.key, Object.keys(next).length ? next : undefined, m);
+                this._syncPreview();
+              });
+              sr.append(sl, c.wrap);
+              fs.appendChild(sr);
+            });
+          });
+          const options = this._entityList(f.domains || ["sensor"], f.classes).filter((e) => !items.includes(e));
+          const ar = document.createElement("div");
+          ar.className = "row laddrow";
+          const add = this._combo("", options, _sx(f.addLabel), (val) => {
+            if (!val || items.includes(val)) return;
+            setVar(f.key, items.concat([val]), f);
+            this._syncPreview();
+            this._renderForm();
+          });
+          ar.appendChild(add.wrap);
+          fs.appendChild(ar);
+          addHint();
+          return;
+        }
+
         if (f.type === "list") {
           row.appendChild(this._chipPicker(cur, f.domains || ["sensor"], (items) => {
             setVar(f.key, items, f);
@@ -15337,6 +15396,7 @@ class HemmaPanel extends HTMLElement {
         }
 
         if (f.type === "map") {
+          if (listRows.has(f.over)) return;
           let over = (room.variables[f.over] || []).filter(Boolean);
           if (!over.length && f.overAll) over = allOf(this._hass, f.overAll);
           const raw = room.variables[f.key];
@@ -15643,10 +15703,17 @@ class HemmaPanel extends HTMLElement {
               setVar(f.key, v, f);
               addFault(v);
               this._syncPreview();
+              if (f.key === "motion_entity") this._renderForm();
             });
           row.appendChild(c.wrap);
           addDrop(row, f);
           fs.appendChild(row);
+          if (f.key === "motion_entity" && !cur) {
+            const rs = roomSensors(this._hass, roomKeyOf(room.name || room.title), {});
+            const ids = [...new Set(rs.motion.concat(rs.occupancy))];
+            if (ids.length) ids.forEach((id) => this._autoRow(fs, id));
+            else this._autoRow(fs, null, _sx("No motion sensor in this room yet"));
+          }
           addHint();
           addFault(cur);
           return;
@@ -15751,7 +15818,7 @@ class HemmaPanel extends HTMLElement {
         if (held && held.then) held.then(go, go); else go();
       };
 
-      const plain = visible.filter((f) => !isAdv(f) && !(autoMode && f.domains));
+      const plain = visible.filter((f) => !isAdv(f) && !(autoMode && (f.domains || f.repeatOf || f.needs)));
       const esub = !sec.subs && this._embedDash ? EMBED_SUBS[sec.label] : null;
       const subs = sec.subs || esub;
       const subOf = (f) => f.sub || (esub && (esub.find((x) => x.keys.includes(f.key)) || {}).id) || subs[0].id;
@@ -15784,7 +15851,7 @@ class HemmaPanel extends HTMLElement {
         plain.forEach((f) => tracked(f, fs));
       }
 
-      const advanced = visible.filter((f) => isAdv(f) && !(autoMode && f.domains));
+      const advanced = visible.filter((f) => isAdv(f) && !(autoMode && (f.domains || f.repeatOf || f.needs)));
       const advOffer = autoMode ? [] : offersFrom(units.filter((u) => !unitLive(u) && advUnit(u)
         && met(u, units) && !u.fields.every((f) => f.noAdd)));
       if (advanced.length || (advOffer.length && sectionLive(sec))) {
@@ -16513,7 +16580,14 @@ class HemmaPanel extends HTMLElement {
         menu.querySelectorAll(".combo-opt").forEach((el) => el.classList.remove("active"));
         d.classList.add("active");
       };
-      d.onmousedown = (ev) => { ev.preventDefault(); close(); onPick(item.id); };
+      d.onmousedown = (ev) => {
+        ev.preventDefault();
+        close();
+        const t0 = Date.now(), eat = (e) => { if (!e.isTrusted) return; window.removeEventListener("click", eat, true); if (Date.now() - t0 < 1500) { e.stopPropagation(); e.preventDefault(); } };
+        window.addEventListener("click", eat, true);
+        setTimeout(() => window.removeEventListener("click", eat, true), 1500);
+        onPick(item.id);
+      };
       menu.appendChild(d);
     });
 
@@ -18275,6 +18349,24 @@ class HemmaPanel extends HTMLElement {
   // Cards the import found after the smart row. Hemma cannot edit an
   // arbitrary card, so the only verb is Remove - the alternative was the raw
   // config editor.
+  _autoRow(fs, id, empty) {
+    const r = document.createElement("div");
+    r.className = "row";
+    const l = document.createElement("label"), n = document.createElement("span");
+    l.style.cssText = "grid-column:1 / -1;min-width:0";
+    n.style.cssText = "display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap";
+    n.textContent = id ? (((((this._hass && this._hass.states) || {})[id] || {}).attributes || {}).friendly_name || id) : empty;
+    l.appendChild(n);
+    if (id) {
+      const v = document.createElement("span");
+      v.className = "lsub";
+      v.textContent = id;
+      l.appendChild(v);
+    } else n.style.color = "var(--ink-2)";
+    r.appendChild(l);
+    fs.appendChild(r);
+  }
+
   _extrasField(room, fs, f) {
     const cards = room._extraCards || [];
     if (!cards.length) return;
