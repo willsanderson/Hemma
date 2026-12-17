@@ -2043,6 +2043,21 @@ window.hemmaMenuGlass = {
   })();
 
   // A light group tile with Show Each Light becomes one tile per member (room name dropped); without the setting, only the room's old Light group does.
+  window.hemmaAssistVoice = function (hass) {
+    var c = window._hemmaAV || (window._hemmaAV = { v: null, at: 0 });
+    if (hass && hass.callWS && Date.now() - c.at > 60000) {
+      c.at = Date.now();
+      hass.callWS({ type: 'assist_pipeline/pipeline/list' }).then(function (r) {
+        var id = null, ps = (r && r.pipelines) || [];
+        try { id = JSON.parse(localStorage.getItem('AssistPipelineId') || 'null'); } catch (e) {}
+        var p = ps.find(function (x) { return x.id === id; }) || ps.find(function (x) { return x.id === r.preferred_pipeline; });
+        var v = !!(window.isSecureContext && 'AudioContext' in window && p && p.stt_engine);
+        if (v !== c.v) { c.v = v; window.dispatchEvent(new Event('hemma-assist-voice')); }
+      }).catch(function () {});
+    }
+    return c.v === true;
+  };
+  window.hemmaAssistIcon = function (hass) { return window.hemmaAssistVoice(hass) ? 'mic-fill' : 'assist-fill'; };
   window.hemmaExpandLights = function (st, room, list) {
     const members = (id) => {
       const kids = st[id] && st[id].attributes && st[id].attributes.entity_id;

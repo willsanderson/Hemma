@@ -284,6 +284,7 @@ const CSS = `
   .pill .nb i { width: 17px; height: 17px; }
   .pill .nb i.bdg { width: 16.2px; height: 19.9px; }
   .pill .as i { width: 16px; height: 16px; }
+  .pill .as i.mic { width: 12px; height: 18px; }
   :host(:not(.tab):not(.ph)) .hdr .pill { padding: 0 4px; }
   :host(:not(.tab):not(.ph)) .hdr .pill > button { width: 40px; }
   .hdr .pill > button { position: relative; z-index: 1; }
@@ -2037,6 +2038,7 @@ class HemmaNativePanel extends HTMLElement {
   }
 
   disconnectedCallback() {
+    if (this._avL) { window.removeEventListener("hemma-assist-voice", this._avL); this._avL = null; }
     if (this._statUnsub) { this._statUnsub(); this._statUnsub = null; }
     clearTimeout(this._statT);
     document.documentElement.classList.remove("hemma-gl");
@@ -2653,6 +2655,11 @@ class HemmaNativePanel extends HTMLElement {
     const name = t.name || (st && st.attributes.friendly_name) || t.entity;
     const short = t.name ? t.name : this._shortName(t.entity, name, room);
     return `<button type="button" class="t${s.on ? " on" : ""}" data-e="${esc(t.entity)}" style="--c:${ON_COLOR[d] || FALLBACK_C}"><span class="ic"></span><span class="tx"><b>${esc(short)}</b><span>${esc(s.text)}</span></span></button>`;
+  }
+
+  _assistGlyph() {
+    const ic = window.hemmaAssistIcon ? window.hemmaAssistIcon(this._hass) : "assist-fill";
+    return `<i class="${ic === "mic-fill" ? "mic" : ""}" style="--i:${this._icon(ic)}"></i>`;
   }
 
   _icon(name) {
@@ -8279,7 +8286,7 @@ class HemmaNativePanel extends HTMLElement {
     hdr.querySelectorAll(".bghost").forEach((n) => { if (n !== oldBack && n !== deskBack && !n.getAnimations().length) n.remove(); });
     hdr.querySelectorAll(".back:not(.bghost), .pill, .wx, .ok, .edplus, .fclk").forEach((n) => n.remove());
     hdr.insertAdjacentHTML("beforeend", (fd ? `<div class="fclk">${this._clkHtml()}</div>` : "") + (page === "home" || F || FC || (ph && page !== "room") ? "" : `<button type="button" class="back" aria-label="${esc(T("nav.home", "Home"))}">${NAVU}<svg viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.4 1.6 1.8 10l8.6 8.4"/></svg></button>`)
-      + (!ph && (fd || (tab && focus) || (!tab && !F)) ? this._wxHtml() : "") + (this._edit ? `<button type="button" class="ok" aria-label="${esc(T("native.done", "Done"))}" title="${esc(T("native.done", "Done"))}"><i class="sfc" aria-hidden="true"></i><b class="okn"></b></button>` : "") + "" + `<div class="pill${ph && page !== "home" && page !== "room" && !this._edit ? " gone" : ""}">${NAVU}${(this._dashV || {}).show_assist !== false && ((this._hass.config || {}).components || []).includes("conversation") ? `<button type="button" class="as" aria-label="${esc(T("menu.assist", "Assist"))}"><i style="--i:${this._icon("assist-fill")}"></i></button>` : ""}<button type="button" class="nb" aria-label="${esc(T("notify.title", "Notifications"))}"><i style="--i:${this._icon("bell")}"></i><b class="bc"></b></button><s></s><button type="button" class="more" aria-label="${esc(T("ui.more", "More"))}"><i style="--i:${dots}"></i></button></div>`);
+      + (!ph && (fd || (tab && focus) || (!tab && !F)) ? this._wxHtml() : "") + (this._edit ? `<button type="button" class="ok" aria-label="${esc(T("native.done", "Done"))}" title="${esc(T("native.done", "Done"))}"><i class="sfc" aria-hidden="true"></i><b class="okn"></b></button>` : "") + "" + `<div class="pill${ph && page !== "home" && page !== "room" && !this._edit ? " gone" : ""}">${NAVU}${(this._dashV || {}).show_assist !== false && ((this._hass.config || {}).components || []).includes("conversation") ? `<button type="button" class="as" aria-label="${esc(T("menu.assist", "Assist"))}">${this._assistGlyph()}</button>` : ""}<button type="button" class="nb" aria-label="${esc(T("notify.title", "Notifications"))}"><i style="--i:${this._icon("bell")}"></i><b class="bc"></b></button><s></s><button type="button" class="more" aria-label="${esc(T("ui.more", "More"))}"><i style="--i:${dots}"></i></button></div>`);
     this._clkFit(hdr.querySelector(".fclk"));
     this._pillShape(hdr.querySelector(".pill"));
     this._root.querySelectorAll("h3.nph .npm").forEach((n) => this._pillShape(n));
@@ -8350,6 +8357,7 @@ class HemmaNativePanel extends HTMLElement {
     if (!this._mdiWarm && window.hemmaMdi && window.hemmaMdi.load) { this._mdiWarm = true; ["clock-outline"].forEach((n) => window.hemmaMdi.load(n)); }
     if (this._edit) { const ok = R.querySelector(".hdr .ok"); if (ok) ok.onclick = () => this._edDone(); this._wireEdit(); this._edSyncSoon(how); }
     if (this._pvShown) this._pvSideMark();
+    if (!this._avL) { this._avL = () => this._root && this._root.querySelectorAll(".pill .as").forEach((b) => { b.innerHTML = this._assistGlyph(); }); window.addEventListener("hemma-assist-voice", this._avL); }
     R.querySelectorAll(".pill .as").forEach((b) => { b.onclick = () => (document.querySelector("home-assistant") || this).dispatchEvent(new CustomEvent("hass-action", { bubbles: true, composed: true, detail: { config: { tap_action: { action: "assist", start_listening: true } }, action: "tap" } })); });
     R.querySelector(".nb").onclick = (e) => { if (window._hemmaNotify) window._hemmaNotify.open(e.currentTarget); };
     this._bell();
