@@ -100,7 +100,7 @@ hemma_assist_button:
       pointer-events: none !important;
       filter: var(--hemma-assist-filter, none) !important;
     }
-    :host .hemma-assist.mic{ height: calc(var(--hemma-assist-size, 16px) + 2px) !important; }
+    :host .hemma-assist.mic{ height: calc(var(--hemma-assist-size, 16px) + 1px) !important; }
     @media (hover: hover) and (pointer: fine){
       :host ha-card:hover{
         background: var(--hemma-assist-fill, var(--hemma-chrome-fill-hover, rgba(0,0,0,0.55))) !important;
