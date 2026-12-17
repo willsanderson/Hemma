@@ -1442,9 +1442,9 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     return 'status';
   };
   const SHIST_CSS = `
-    .sh { flex: 1 0 auto; width: 100%; max-width: 420px; display: flex; flex-direction: column; align-items: center; gap: 14px; margin-top: 18px; padding-bottom: 58px; }
-    @media (min-width: 769px) and (pointer: coarse) { .sh { padding-bottom: 78px; } }
-    @media (max-width: 768px) { .sh { padding-bottom: calc(84px + var(--sab, 0px)); } }
+    .sh { flex: 1 0 auto; width: 100%; max-width: 420px; display: flex; flex-direction: column; align-items: center; gap: 14px; margin-top: 18px; padding-bottom: 41px; }
+    @media (min-width: 769px) and (pointer: coarse) { .sh { padding-bottom: 58px; } }
+    @media (max-width: 768px) { .sh { padding-bottom: calc(max(20px, var(--sab, 0px)) + 44px - var(--sab, 0px)); } }
     .wrap.shp { overflow: hidden; }
     .wrap.shp .sh { flex: 1 1 auto; min-height: 0; }
     .wrap.shp .sh > * { flex: none; }
@@ -1575,6 +1575,251 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     }
   }
   if (!customElements.get('hemma-binary-panel')) customElements.define('hemma-binary-panel', HemmaBinaryPanel);
+
+  const CAL_PAL = ['#FF453A', '#0A84FF', '#30D158', '#FF9F0A', '#BF5AF2', '#64D2FF', '#FFD60A', '#AC8E68'];
+  window.hemmaCal = window.hemmaCal || (() => {
+    const cache = new Map();
+    const tz = (h) => (h && h.config && h.config.time_zone) || undefined;
+    const parts = (ts, z, o) => { const p = {}; dtf('en-US', Object.assign({ timeZone: z }, o)).formatToParts(new Date(ts)).forEach((x) => { p[x.type] = x.value; }); return p; };
+    const off = (ts, z) => { const p = parts(ts, z, { hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }); return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute, +p.second) - Math.floor(ts / 1000) * 1000; };
+    const ymd = (ts, z) => { const p = parts(ts, z, { year: 'numeric', month: '2-digit', day: '2-digit' }); return [+p.year, +p.month, +p.day]; };
+    const at = (y, m, d, z) => { const g = Date.UTC(y, m - 1, d); return g - off(g - off(g, z), z); };
+    const dayStart = (h, ts) => { const z = tz(h), [y, m, d] = ymd(ts, z); return at(y, m, d, z); };
+    const addDays = (h, ts, n) => { const z = tz(h), [y, m, d] = ymd(ts, z); return at(y, m, d + n, z); };
+    const all = (h) => Object.keys((h && h.states) || {}).filter((id) => id.indexOf('calendar.') === 0).sort();
+    const ids = (h, V) => { const pick = Array.isArray(V && V.hemma_screensaver_calendars) ? V.hemma_screensaver_calendars.filter((id) => h.states[id]) : []; return pick.length ? pick : all(h); };
+    const color = (h, id) => CAL_PAL[Math.max(0, all(h).indexOf(id)) % CAL_PAL.length];
+    const name = (h, id) => ((h.states[id] || {}).attributes || {}).friendly_name || id;
+    const norm = (h, id, e) => {
+      const z = tz(h), day = !!(e.start && e.start.date && !e.start.dateTime);
+      const t = (x) => { if (!x) return NaN; if (x.dateTime) return Date.parse(x.dateTime); const [y, m, d] = String(x.date).split('-').map(Number); return at(y, m, d, z); };
+      const a = t(e.start), b = t(e.end);
+      return { cal: id, color: color(h, id), title: e.summary || '', day, a, b: Number.isFinite(b) && b > a ? b : a + (day ? 86400000 : 3600000), loc: e.location || '', desc: e.description || '', uid: e.uid || '' };
+    };
+    const get = (h, list, a, b, force) => {
+      const key = list.join(',') + '|' + a + '|' + b, hit = cache.get(key);
+      if (hit && !force && (hit.p || Date.now() - hit.at < 300000)) return hit;
+      const rec = hit || { at: 0, data: null };
+      rec.p = Promise.all(list.map((id) => h.callApi('GET', `calendars/${id}?start=${encodeURIComponent(new Date(a).toISOString())}&end=${encodeURIComponent(new Date(b).toISOString())}`).then((r) => (r || []).map((e) => norm(h, id, e)), () => [])))
+        .then((ls) => { rec.data = [].concat(...ls).filter((e) => Number.isFinite(e.a)).sort((x, y) => (y.day - x.day) || (x.a - y.a) || x.title.localeCompare(y.title)); rec.at = Date.now(); rec.p = null; window.dispatchEvent(new Event('hemma-cal')); return rec.data; }, () => { rec.p = null; return rec.data || []; });
+      cache.set(key, rec);
+      return rec;
+    };
+    const soon = (h, V) => {
+      if (!h || !h.callApi) return null;
+      const list = ids(h, V);
+      if (!list.length) return { list, events: [] };
+      const now = Date.now(), a = dayStart(h, now), b = addDays(h, now, 8);
+      const rec = get(h, list, Math.floor(a / 300000) * 300000, b);
+      return rec.data ? { list, events: rec.data } : null;
+    };
+    const clear = () => cache.clear();
+    return { tz, at, dayStart, addDays, ymd, ids, all, color, name, get, soon, clear };
+  })();
+  const calH12 = (h) => { const t = ((h && h.locale) || {}).time_format; return t === '12' ? true : t === '24' ? false : undefined; };
+  const calTime = (h, ts) => { const L = ((h && h.locale) || {}).language || (h && h.language) || undefined; return fmtDT(new Date(ts), L, { hour: 'numeric', minute: '2-digit', hour12: calH12(h), timeZone: window.hemmaCal.tz(h) }); };
+  const calDay = (h, ts, o) => { const L = ((h && h.locale) || {}).language || (h && h.language) || undefined; return fmtDT(new Date(ts), L, Object.assign({ timeZone: window.hemmaCal.tz(h) }, o)); };
+  window.hemmaCalNext = (h, V) => {
+    const C = window.hemmaCal, s = C.soon(h, V);
+    if (!s) return null;
+    const now = Date.now(), today0 = C.dayStart(h, now), tomorrow0 = C.addDays(h, now, 1);
+    const live = s.events.filter((e) => e.b > now);
+    const nowTimed = live.find((e) => !e.day && e.a <= now);
+    const laterToday = live.find((e) => !e.day && e.a > now && e.a < tomorrow0);
+    const allDay = live.filter((e) => e.day && e.a < tomorrow0 && e.b > today0);
+    const nextDay = live.filter((e) => e.a >= tomorrow0).sort((x, y) => x.a - y.a)[0];
+    const label = (e) => (e.day ? e.title : `${e.title} · ${calTime(h, e.a)}`);
+    let text = '', lit = false, upNext = '', ev = null;
+    if (nowTimed) { text = T('calendar.now_event', 'Now · {title}', { title: nowTimed.title }); lit = true; ev = nowTimed; upNext = T('calendar.until', '{title} until {time}', { title: nowTimed.title, time: calTime(h, nowTimed.b) }); }
+    else if (laterToday) { text = label(laterToday); lit = true; ev = laterToday; upNext = T('calendar.at', '{title} at {time}', { title: laterToday.title, time: calTime(h, laterToday.a) }); }
+    else if (allDay.length) { text = allDay[0].title; ev = allDay[0]; }
+    else if (nextDay) { const tmr = nextDay.a < C.addDays(h, now, 2); text = (tmr ? T('time.tomorrow', 'Tomorrow') : calDay(h, nextDay.a, { weekday: 'long' })) + ' · ' + label(nextDay); ev = nextDay; }
+    else text = T('calendar.no_events', 'No Events');
+    return { text, lit, ev, upNext, day: C.ymd(now, C.tz(h))[2] };
+  };
+
+  const CAL_CSS = `
+    .cal { display: flex; flex-direction: column; gap: 14px; width: 100%; max-width: 440px; margin: 18px auto 0; padding: 0 4px calc(18px + var(--sab, 0px)); box-sizing: border-box; flex: 1 1 auto; min-height: 0; }
+    .ch { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 4px; }
+    .ch .t { display: flex; flex-direction: column; min-width: 0; }
+    .ch .t small { font-size: 13px; font-weight: 600; color: rgba(var(--hv-pk2, 235,235,245),0.65); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ch .t b { font-size: 26px; font-weight: 700; letter-spacing: -0.01em; }
+    .ch .bt { display: flex; gap: 8px; flex: none; }
+    .cb { width: 36px; height: 36px; border: 0; padding: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: var(--hv-pi, #fff); background: rgba(var(--hv-pk, 255,255,255),0.12); -webkit-tap-highlight-color: transparent; }
+    .cb svg { width: 15px; height: 15px; display: block; }
+    .cb.add { background: var(--hemma-color-blue, #0A84FF); color: #fff; }
+    .cb:disabled { opacity: .35; cursor: default; }
+    .cg { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); row-gap: 2px; text-align: center; touch-action: pan-y; }
+    .cg .w { font-size: 11px; font-weight: 600; color: rgba(var(--hv-pk2, 235,235,245),0.55); padding-bottom: 4px; }
+    .cg button { height: 44px; border: 0; padding: 0; background: none; color: var(--hv-pi, #fff); font: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; -webkit-tap-highlight-color: transparent; }
+    .cg button span { width: 30px; height: 30px; border-radius: 15px; display: grid; place-items: center; font-size: 15px; font-variant-numeric: tabular-nums; }
+    .cg button.past span { color: rgba(var(--hv-pk2, 235,235,245),0.45); }
+    .cg button.sel span { background: rgba(var(--hv-pk, 255,255,255),0.9); color: #1c1c1e; font-weight: 700; }
+    .cg button.today span { color: #FF453A; font-weight: 700; }
+    .cg button.today.sel span { background: #FF453A; color: #fff; }
+    .cg button u { display: flex; gap: 2px; height: 5px; text-decoration: none; }
+    .cg button u i { width: 5px; height: 5px; border-radius: 3px; background: var(--c); }
+    .cl { flex: 0 1 auto; min-height: 96px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; border-radius: var(--hemma-pop-tile-r, 20px); background: rgba(var(--hv-pd, 0,0,0),0.2); padding: 12px 16px; }
+    .cl::-webkit-scrollbar { display: none; }
+    .cl .dh { font-size: 13px; font-weight: 600; color: rgba(var(--hv-pk2, 235,235,245),0.6); padding: 2px 0 6px; }
+    .ce { display: grid; grid-template-columns: 4px 1fr auto; gap: 2px 12px; padding: 8px 0; border-top: 0.5px solid rgba(var(--hv-pk, 255,255,255),0.1); }
+    .dh + .ce { border-top: 0; }
+    .ce i { grid-row: 1 / span 2; border-radius: 2px; background: var(--c); }
+    .ce b { font-size: 15px; font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ce small { grid-column: 2; font-size: 13px; color: rgba(var(--hv-pk2, 235,235,245),0.6); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ce time { grid-row: 1 / span 2; grid-column: 3; align-self: center; text-align: right; font-size: 13px; color: rgba(var(--hv-pk2, 235,235,245),0.65); font-variant-numeric: tabular-nums; white-space: pre-line; }
+    .cn { font-size: 15px; color: rgba(var(--hv-pk2, 235,235,245),0.6); padding: 6px 0; }
+    .cf { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; gap: 12px; padding: 22px 18px calc(18px + var(--sab, 0px)); box-sizing: border-box; background: var(--hemma-popup-bg, rgba(30,30,34,.96)); border-radius: inherit; overflow-y: auto; }
+    .cf .fh { display: flex; align-items: center; justify-content: space-between; }
+    .cf .fh b { font-size: 17px; font-weight: 700; }
+    .cf .fh button { border: 0; background: none; font: inherit; font-size: 17px; cursor: pointer; color: var(--hemma-color-blue, #0A84FF); padding: 8px 4px; }
+    .cf .fh button.go { font-weight: 600; }
+    .cf .fh button:disabled { opacity: .4; cursor: default; }
+    .cf .grp { border-radius: 14px; background: rgba(var(--hv-pk, 255,255,255),0.08); overflow: hidden; }
+    .cf .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 46px; padding: 0 14px; border-top: 0.5px solid rgba(var(--hv-pk, 255,255,255),0.1); font-size: 16px; }
+    .cf .row:first-child { border-top: 0; }
+    .cf input, .cf select { font: inherit; font-size: 16px; color: var(--hv-pi, #fff); background: none; border: 0; outline: none; color-scheme: dark; min-width: 0; }
+    .cf input[type=text] { flex: 1; padding: 12px 0; }
+    .cf input[type=text]::placeholder { color: rgba(var(--hv-pk2, 235,235,245),0.45); }
+    .cf .row input:not([type=text]), .cf .row select { text-align: right; }
+    .cf .sw { appearance: none; -webkit-appearance: none; width: 51px; height: 31px; border-radius: 16px; background: rgba(120,120,128,.32); position: relative; cursor: pointer; flex: none; transition: background .2s; }
+    .cf .sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; transition: transform .2s; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+    .cf .sw:checked { background: #34C759; }
+    .cf .sw:checked::after { transform: translateX(20px); }
+    .cf .err { font-size: 13px; color: #FF453A; padding: 0 4px; }
+  `;
+  const CAL_SVG = {
+    prev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
+    next: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
+    add: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+  };
+
+  class HemmaCalendarPanel extends HTMLElement {
+    constructor() { super(); this.attachShadow({ mode: 'open' }); this._onCal = () => this._paint(); }
+    setConfig(c) { this._config = c || {}; }
+    getCardSize() { return 8; }
+    connectedCallback() { window.addEventListener('hemma-cal', this._onCal); }
+    disconnectedCallback() { window.removeEventListener('hemma-cal', this._onCal); }
+    set hass(h) { const first = !this._hass; this._hass = h; if (first) this._build(); else if (!this._form) this._paint(); }
+    _L() { const h = this._hass; return ((h && h.locale) || {}).language || (h && h.language) || undefined; }
+    _ids() { const c = this._config || {}; return Array.isArray(c.calendars) && c.calendars.length ? c.calendars.filter((id) => this._hass.states[id]) : window.hemmaCal.ids(this._hass, {}); }
+    _build() {
+      const h = this._hass, C = window.hemmaCal, now = Date.now(), [y, m, d] = C.ymd(now, C.tz(h));
+      this._y = y; this._m = m; this._sel = [y, m, d];
+      this.shadowRoot.innerHTML = `<style>${SHEET_CSS}${BIG_CSS}${CAL_CSS}</style><div class="wrap calw"><div class="cal">`
+        + `<div class="ch"><div class="t"><small></small><b></b></div><div class="bt">`
+        + `<button type="button" class="cb pv" aria-label="${esc(T('calendar.prev', 'Previous Month'))}">${CAL_SVG.prev}</button>`
+        + `<button type="button" class="cb nx" aria-label="${esc(T('calendar.next', 'Next Month'))}">${CAL_SVG.next}</button>`
+        + `<button type="button" class="cb add" aria-label="${esc(T('calendar.add', 'Add Event'))}">${CAL_SVG.add}</button></div></div>`
+        + `<div class="cg"></div><div class="cl"></div></div></div>`;
+      const R = this.shadowRoot;
+      R.querySelector('.pv').onclick = () => this._shift(-1);
+      R.querySelector('.nx').onclick = () => this._shift(1);
+      R.querySelector('.add').onclick = () => this._addForm();
+      let sx = null;
+      const g = R.querySelector('.cg');
+      g.addEventListener('pointerdown', (e) => { sx = [e.clientX, e.clientY]; });
+      g.addEventListener('pointerup', (e) => { if (!sx) return; const dx = e.clientX - sx[0], dy = e.clientY - sx[1]; sx = null; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) { this._swiped = Date.now(); this._shift(dx < 0 ? 1 : -1); } });
+      g.addEventListener('click', (e) => { if (this._swiped && Date.now() - this._swiped < 300) return; const b = e.target.closest('button[data-d]'); if (!b) return; this._sel = [this._y, this._m, +b.dataset.d]; this._paint(); });
+      this._paint();
+    }
+    _shift(n) {
+      let m = this._m + n, y = this._y;
+      if (m < 1) { m = 12; y--; } else if (m > 12) { m = 1; y++; }
+      this._y = y; this._m = m;
+      const [ty, tm, td] = window.hemmaCal.ymd(Date.now(), window.hemmaCal.tz(this._hass));
+      this._sel = ty === y && tm === m ? [y, m, td] : [y, m, 1];
+      this._paint();
+    }
+    _paint() {
+      const R = this.shadowRoot, h = this._hass, C = window.hemmaCal;
+      if (!R.querySelector('.cal') || !h) return;
+      const L = this._L(), z = C.tz(h), ids = this._ids();
+      const mid = (y, m, d) => Date.UTC(y, m - 1, d, 12);
+      const dayAt = (y, m, d) => C.at(y, m, d, z);
+      const a = dayAt(this._y, this._m, 1), b = dayAt(this._m === 12 ? this._y + 1 : this._y, this._m === 12 ? 1 : this._m + 1, 1);
+      const rec = C.get(h, ids, a, b);
+      const evs = rec.data || [];
+      R.querySelector('.ch b').textContent = fmtDT(new Date(mid(this._y, this._m, 15)), L, { month: 'long', timeZone: 'UTC' }) + (C.ymd(Date.now(), z)[0] !== this._y ? ' ' + this._y : '');
+      const nx = window.hemmaCalNext(h, { hemma_screensaver_calendars: ids });
+      R.querySelector('.ch small').textContent = nx && nx.ev ? T('calendar.next_line', 'Next: {text}', { text: nx.text }) : '';
+      let first = 0;
+      try { const wi = new Intl.Locale(L || 'en').weekInfo || new Intl.Locale(L || 'en').getWeekInfo(); first = (wi.firstDay || 7) % 7; } catch (_) { first = 0; }
+      const wd = [];
+      for (let i = 0; i < 7; i++) wd.push(fmtDT(new Date(Date.UTC(2023, 0, 1 + ((first + i) % 7), 12)), L, { weekday: 'narrow', timeZone: 'UTC' }));
+      const lead = (new Date(mid(this._y, this._m, 1)).getUTCDay() - first + 7) % 7, n = new Date(Date.UTC(this._y, this._m, 0)).getUTCDate();
+      const [ty, tm, td] = C.ymd(Date.now(), z), todayIdx = ty === this._y && tm === this._m ? td : 0, pastMonth = this._y < ty || (this._y === ty && this._m < tm);
+      let html = wd.map((w) => `<span class="w">${esc(w)}</span>`).join('') + '<span></span>'.repeat(lead);
+      for (let d = 1; d <= n; d++) {
+        const s = dayAt(this._y, this._m, d), e = dayAt(this._y, this._m, d + 1);
+        const cols = [...new Set(evs.filter((x) => x.a < e && x.b > s).map((x) => x.color))].slice(0, 3);
+        const sel = this._sel[0] === this._y && this._sel[1] === this._m && this._sel[2] === d;
+        const cls = [d === todayIdx ? 'today' : '', sel ? 'sel' : '', pastMonth || (todayIdx && d < todayIdx) ? 'past' : ''].filter(Boolean).join(' ');
+        const lab = fmtDT(new Date(mid(this._y, this._m, d)), L, { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' });
+        html += `<button type="button" data-d="${d}" class="${cls}" aria-label="${esc(lab)}"${sel ? ' aria-current="date"' : ''}><span>${d}</span><u>${cols.map((c) => `<i style="--c:${c}"></i>`).join('')}</u></button>`;
+      }
+      R.querySelector('.cg').innerHTML = html;
+      const [sy, sm, sd] = this._sel, s0 = dayAt(sy, sm, sd), s1 = dayAt(sy, sm, sd + 1);
+      const dayEvs = evs.filter((x) => x.a < s1 && x.b > s0);
+      const head = sy === ty && sm === tm && sd === td ? T('time.today', 'Today') : fmtDT(new Date(mid(sy, sm, sd)), L, { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' });
+      const rows = !rec.data ? `<div class="cn">${esc(T('sensor.loading', 'Loading…'))}</div>`
+        : !dayEvs.length ? `<div class="cn">${esc(T('calendar.no_events', 'No Events'))}</div>`
+        : dayEvs.map((x) => {
+          const time = x.day ? T('calendar.all_day', 'All Day') : `${calTime(h, Math.max(x.a, s0))}\n${calTime(h, Math.min(x.b, s1))}`;
+          const sub = [x.loc, ids.length > 1 ? C.name(h, x.cal) : ''].filter(Boolean).join(' · ');
+          return `<div class="ce" style="--c:${x.color}"><i></i><b>${esc(x.title || T('calendar.untitled', 'New Event'))}</b>${sub ? `<small>${esc(sub)}</small>` : ''}<time>${esc(time)}</time></div>`;
+        }).join('');
+      R.querySelector('.cl').innerHTML = `<div class="dh">${esc(head)}</div>${rows}`;
+      R.querySelector('.add').disabled = !this._writable().length;
+    }
+    _writable() { const h = this._hass; return this._ids().filter((id) => ((((h.states[id] || {}).attributes || {}).supported_features || 0) & 1)); }
+    _addForm() {
+      const h = this._hass, cals = this._writable();
+      if (!cals.length) return;
+      const [y, m, d] = this._sel, pad = (n) => String(n).padStart(2, '0');
+      const nowP = window.hemmaCal.ymd(Date.now(), window.hemmaCal.tz(h));
+      const hr = Number(dtf('en-US', { hour: 'numeric', hourCycle: 'h23', timeZone: window.hemmaCal.tz(h) }).format(new Date())) % 24;
+      const sh = (y === nowP[0] && m === nowP[1] && d === nowP[2]) ? Math.min(23, hr + 1) : 9;
+      const date = `${y}-${pad(m)}-${pad(d)}`;
+      const f = document.createElement('div');
+      f.className = 'cf';
+      f.setAttribute('role', 'dialog');
+      f.setAttribute('aria-label', T('calendar.new_event', 'New Event'));
+      f.innerHTML = `<div class="fh"><button type="button" class="no">${esc(T('ui.cancel', 'Cancel'))}</button><b>${esc(T('calendar.new_event', 'New Event'))}</b><button type="button" class="go" disabled>${esc(T('calendar.add_short', 'Add'))}</button></div>`
+        + `<div class="grp"><div class="row"><input type="text" class="ti" placeholder="${esc(T('calendar.title', 'Title'))}" aria-label="${esc(T('calendar.title', 'Title'))}" maxlength="200"></div><div class="row"><input type="text" class="lo" placeholder="${esc(T('calendar.location', 'Location'))}" aria-label="${esc(T('calendar.location', 'Location'))}" maxlength="200"></div></div>`
+        + `<div class="grp"><label class="row">${esc(T('calendar.all_day', 'All Day'))}<input type="checkbox" class="sw ad"></label>`
+        + `<label class="row">${esc(T('calendar.starts', 'Starts'))}<input type="datetime-local" class="st" value="${date}T${pad(sh)}:00"></label>`
+        + `<label class="row">${esc(T('calendar.ends', 'Ends'))}<input type="datetime-local" class="en" value="${date}T${pad(Math.min(23, sh + 1))}:00"></label></div>`
+        + (cals.length > 1 ? `<div class="grp"><label class="row">${esc(T('calendar.calendar', 'Calendar'))}<select class="ca">${cals.map((id) => `<option value="${esc(id)}">${esc(window.hemmaCal.name(h, id))}</option>`).join('')}</select></label></div>` : '')
+        + `<div class="err" role="alert"></div>`;
+      this.shadowRoot.querySelector('.calw').appendChild(f);
+      this._form = f;
+      const q = (s) => f.querySelector(s), ti = q('.ti'), ad = q('.ad'), st = q('.st'), en = q('.en'), go = q('.go');
+      const valid = () => { go.disabled = !ti.value.trim() || !st.value || !en.value || en.value < st.value; };
+      const flip = () => {
+        const s = st.value, e = en.value;
+        st.type = en.type = ad.checked ? 'date' : 'datetime-local';
+        st.value = ad.checked ? s.slice(0, 10) : `${s.slice(0, 10)}T${pad(sh)}:00`;
+        en.value = ad.checked ? e.slice(0, 10) : `${e.slice(0, 10)}T${pad(Math.min(23, sh + 1))}:00`;
+        valid();
+      };
+      ti.oninput = valid; st.onchange = () => { if (en.value < st.value) en.value = st.value; valid(); }; en.onchange = valid; ad.onchange = flip;
+      const close = () => { f.remove(); this._form = null; this._paint(); };
+      q('.no').onclick = close;
+      go.onclick = async () => {
+        go.disabled = true;
+        const cal = (q('.ca') && q('.ca').value) || cals[0];
+        const data = { entity_id: cal, summary: ti.value.trim() };
+        if (q('.lo').value.trim()) data.location = q('.lo').value.trim();
+        if (ad.checked) { data.start_date = st.value; const [ey, em, ed] = en.value.split('-').map(Number); const nd = new Date(Date.UTC(ey, em - 1, ed + 1)); data.end_date = `${nd.getUTCFullYear()}-${pad(nd.getUTCMonth() + 1)}-${pad(nd.getUTCDate())}`; }
+        else { data.start_date_time = st.value.replace('T', ' ') + ':00'; data.end_date_time = (en.value > st.value ? en.value : st.value).replace('T', ' ') + ':00'; if (data.end_date_time === data.start_date_time) data.end_date_time = st.value.slice(0, 11).replace('T', ' ') + pad(Math.min(23, +st.value.slice(11, 13) + 1)) + ':' + st.value.slice(14, 16) + ':00'; }
+        try { await h.callService('calendar', 'create_event', data); window.hemmaCal.clear(); close(); }
+        catch (e) { q('.err').textContent = (e && e.message) || T('calendar.add_failed', "Couldn't add the event."); go.disabled = false; }
+      };
+      setTimeout(() => ti.focus(), 50);
+    }
+  }
+  if (!customElements.get('hemma-calendar-panel')) customElements.define('hemma-calendar-panel', HemmaCalendarPanel);
 
   const TMW = { prev: {}, ctx: null };
   window._hemmaTimerDone = window._hemmaTimerDone || {};
