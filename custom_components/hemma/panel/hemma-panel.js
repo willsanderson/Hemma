@@ -14952,7 +14952,8 @@ class HemmaPanel extends HTMLElement {
       const foldKey = sec.label;
       head.appendChild(this._foldButton(foldKey, head, fs, _sx(sec.label)));
       const setCount = units.filter(unitLive).length;
-      const modeWord = BADGE_AUTO.includes(sec.bid) && sec.group === "badges" ? (badgeCustom(sec.bid, room.variables) ? _sx("Custom") : _sx("Automatic")) : null;
+      const modeWord = BADGE_AUTO.includes(sec.bid) && sec.group === "badges" ? (badgeCustom(sec.bid, room.variables) ? _sx("Custom") : _sx("Automatic"))
+        : sec.label === "Room Activity" ? ((room.variables || {}).motion_entity ? _sx("Custom") : _sx("Automatic")) : null;
       const showCount = modeWord ? 0 : setCount && sec.repeats && sec.repeats.length;
       if (showCount || sec.toggle || modeWord) {
         const c = document.createElement("span");
@@ -15709,8 +15710,9 @@ class HemmaPanel extends HTMLElement {
           addDrop(row, f);
           fs.appendChild(row);
           if (f.key === "motion_entity" && !cur) {
-            const rs = roomSensors(this._hass, roomKeyOf(room.name || room.title), {});
-            const ids = [...new Set(rs.motion.concat(rs.occupancy))];
+            const home = room.path === "home" || this._statusRoomKey(room) === "home";
+            const scope = home ? ((this._state && this._state.compact.rooms) || []).filter((r) => r && r !== room && r.path !== "home") : [room];
+            const ids = [...new Set(scope.flatMap((r) => { const rs = roomSensors(this._hass, roomKeyOf(r.name || r.title), {}); return rs.motion.concat(rs.occupancy); }))];
             if (ids.length) ids.forEach((id) => this._autoRow(fs, id));
             else this._autoRow(fs, null, _sx("No motion sensor in this room yet"));
           }
@@ -22984,7 +22986,13 @@ class HemmaPanel extends HTMLElement {
     sr.adoptedStyleSheets = this.shadowRoot.adoptedStyleSheets;
     sr.replaceChildren(...[...this.shadowRoot.querySelectorAll("style")].map((n) => n.cloneNode(true)));
     const style = document.createElement("style");
-    style.textContent = ".ssh-wrap { pointer-events:auto; }";
+    style.textContent = ".ssh-wrap { pointer-events:auto; }"
+      + ".ssh .sw { width:38px !important; height:22px !important; flex:0 0 38px !important; border-radius:11px !important; }"
+      + ".ssh .sw::after { top:2px !important; left:2px !important; width:22px !important; height:18px !important; border-radius:9px !important; }"
+      + ".ssh .sw[aria-checked=\"true\"]::after { transform:translateX(12px) !important; }"
+      + ".ssh .ssh-round { --back:36px; background:rgba(255,255,255,0.12) !important; box-shadow:none !important; }"
+      + ".ssh .ssh-round:hover:not(:disabled) { background:rgba(255,255,255,0.18) !important; }"
+      + ".ssh .ssh-round svg { width:18px !important; height:18px !important; }";
     sr.appendChild(style);
     return sr;
   }
