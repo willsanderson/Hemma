@@ -2919,8 +2919,9 @@ const roomSensors = (hass, key, chips) => {
   const set = c.motion_entity && S[c.motion_entity] ? c.motion_entity : null;
   const motion = c.motion_badge_entity && S[c.motion_badge_entity] ? [c.motion_badge_entity] : set && isCam(set) ? [set]
     : own((id) => isCam(id) && cls(id) === "motion" && (id.indexOf("event.") === 0 || id.indexOf("binary_sensor.") === 0));
+  const occ = own((id) => !isCam(id) && id.indexOf("binary_sensor.") === 0 && ["occupancy", "presence"].indexOf(cls(id)) >= 0);
   const occupancy = c.occupancy_entity ? [c.occupancy_entity] : set && !isCam(set) ? [set]
-    : own((id) => !isCam(id) && id.indexOf("binary_sensor.") === 0 && ["motion", "occupancy", "presence"].indexOf(cls(id)) >= 0);
+    : occ.length ? occ : own((id) => !isCam(id) && id.indexOf("binary_sensor.") === 0 && cls(id) === "motion");
   return { motion, occupancy };
 };
 // Ring's motion event can go quiet while the same device's last-activity sensor keeps the real time; the later one wins.

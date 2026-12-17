@@ -1534,8 +1534,9 @@ window.hemmaMenuGlass = {
     }).sort();
     const set = c.motion_entity && S[c.motion_entity] ? c.motion_entity : null;
     const motion = c.motion_badge_entity && S[c.motion_badge_entity] ? [c.motion_badge_entity] : set && isCam(set) ? [set] : own((id) => isCam(id) && cls(id) === 'motion');
+    const occ = own((id) => !isCam(id) && id.indexOf('binary_sensor.') === 0 && ['occupancy', 'presence'].indexOf(cls(id)) >= 0);
     const occupancy = c.occupancy_entity ? [c.occupancy_entity] : set && !isCam(set) ? [set]
-      : own((id) => !isCam(id) && id.indexOf('binary_sensor.') === 0 && ['motion', 'occupancy', 'presence'].indexOf(cls(id)) >= 0);
+      : occ.length ? occ : own((id) => !isCam(id) && id.indexOf('binary_sensor.') === 0 && cls(id) === 'motion');
     const out = { motion, occupancy };
     roomSensorsMemo.set(memoKey, out);
     return out;

@@ -8644,12 +8644,12 @@ class HemmaNativePanel extends HTMLElement {
     const mi = (id, nm) => ` data-mi="${esc(id)}" data-bt="${esc(nm || "")}" role="button" tabindex="0"`;
     const RV = (room && room.V) || {};
     if (R.motion.length && RV.show_motion !== false) {
-      xa = mi(R.motion[0], T("motion.title", "Motion"));
+      xa = mi(R.motion.slice().sort((a, b) => (this._eventAt(b) || Date.parse((S[b] || {}).last_changed) || 0) - (this._eventAt(a) || Date.parse((S[a] || {}).last_changed) || 0))[0], T("motion.title", "Motion"));
       const detected = on(R.motion), last = detected ? null : this._lastSeen(R.motion);
       badge("motion", T("motion.title", "Motion"), detected ? T("motion.detected", "Detected") : last ? this._ago(last) : T("motion.not_detected", "Not Detected"));
     }
     if (R.occupancy.length && RV.show_occupancy !== false) {
-      xa = mi(R.occupancy[0], T("occupancy.title", "Occupancy"));
+      xa = mi(R.occupancy.find((id) => S[id] && S[id].state === "on") || R.occupancy[0], T("occupancy.title", "Occupancy"));
       badge("person-walking", T("occupancy.title", "Occupancy"), on(R.occupancy) ? T("motion.detected", "Detected") : T("motion.not_detected", "Not Detected"));
     }
     return out.join("");
@@ -8718,7 +8718,8 @@ class HemmaNativePanel extends HTMLElement {
     const mSet = mode.motion === "auto" ? null : ok(V.motion_badge_entity) || (old && isCam(old) ? old : null);
     const oSet = mode.occupancy === "auto" ? null : ok(V.occupancy_entity) || (old && !isCam(old) ? old : null);
     const motion = mSet ? [mSet] : own((id) => isCam(id) && cls(id) === "motion");
-    const occupancy = oSet ? [oSet] : own((id) => !isCam(id) && ["motion", "occupancy", "presence"].includes(cls(id)));
+    const occ = oSet ? [] : own((id) => !isCam(id) && ["occupancy", "presence"].includes(cls(id)));
+    const occupancy = oSet ? [oSet] : occ.length ? occ : own((id) => !isCam(id) && cls(id) === "motion");
     return { motion, occupancy };
   }
 
