@@ -22965,7 +22965,28 @@ class HemmaPanel extends HTMLElement {
     document.addEventListener("keydown", onKey, true);
     this._blockDrag(wrap);
     this._flowLockScroll(true);
-    this.shadowRoot.appendChild(wrap);
+    this._sheetRoot().appendChild(wrap);
+  }
+
+  _sheetRoot() {
+    const host = this._embedHost && this._embedHost._root;
+    if (!host) return this.shadowRoot;
+    let p = this._sshPortal;
+    if (!p || !p.isConnected) {
+      p = document.createElement("div");
+      p.attachShadow({ mode: "open" });
+      host.appendChild(p);
+      this._sshPortal = p;
+    }
+    p.className = String(this.className).replace(/\bstudio\b/g, "").trim() + " sshportal";
+    ["position:fixed", "inset:0", "z-index:2147482000", "pointer-events:none", "display:block", "background:none", "transform:none", "opacity:1"].forEach((d) => { const [k, v] = d.split(":"); p.style.setProperty(k, v, "important"); });
+    const sr = p.shadowRoot;
+    sr.adoptedStyleSheets = this.shadowRoot.adoptedStyleSheets;
+    sr.replaceChildren(...[...this.shadowRoot.querySelectorAll("style")].map((n) => n.cloneNode(true)));
+    const style = document.createElement("style");
+    style.textContent = ".ssh-wrap { pointer-events:auto; }";
+    sr.appendChild(style);
+    return sr;
   }
 
   _orderBadgeCards(room, col) {
