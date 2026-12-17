@@ -74,6 +74,7 @@ const ELIST = `
 .band.detail .card.grouped > .subcard { background: var(--el-card) !important; border: 0 !important; box-shadow: none !important; border-radius: 22px !important; margin: 0 !important; padding: 0 !important; overflow: hidden; }
 .band.detail .card.grouped > .subtitle { margin: 22px 16px 7px !important; padding: 0 !important; font-size: 12px !important; font-weight: 600 !important; letter-spacing: .04em; text-transform: uppercase; color: var(--el-2) !important; }
 .band.detail .card .row { position: relative; display: flex !important; align-items: center !important; gap: 12px; min-height: 48px; padding: 0 16px !important; margin: 0 !important; border: 0 !important; box-sizing: border-box; }
+.band.detail .card .fieldwarn { padding: 0 16px 14px !important; margin-top: -6px; font-size: 13px !important; line-height: 1.35; }
 .band.detail .card .row::before { display: none; }
 .band.detail .card .row[style*="display: none"], .band.detail .card .row[style*="display:none"] { display: none !important; }
 :host(.is-light) .gmenu.mac:not(.hv) { background: rgba(255,255,255,.62); box-shadow: 0 0 0 .5px rgba(0,0,0,.18), 0 10px 30px -8px rgba(0,0,0,.25); }
@@ -954,7 +955,7 @@ const CSS = `
   .wx b { font-size: 20.9px; font-weight: 600; line-height: 21.945px; }
   .wx em { font-style: normal; font-size: 13.5px; font-weight: 600; line-height: 15.525px; color: rgba(235,235,245,0.74); }
   .wx img { width: 44.6px; height: 44.2px; }
-  :host(:not(.focus):not(.tab):not(.ph)) .hdr .wx img { width: calc(var(--ww, 30) * 1.1px); height: calc(var(--wh, 30) * 1.1px); }
+  :host(:not(.focus):not(.ph)) .hdr .wx img { width: calc(var(--ww, 30) * .85px); height: calc(var(--wh, 30) * .85px); }
   :host(:not(.focus):not(.tab):not(.ph)) .hdr .wx b { font-size: 19.5px; line-height: 20.5px; }
   :host(:not(.focus):not(.tab):not(.ph)) .hdr .wx em { font-size: 12.75px; line-height: 14.5px; }
   :host(:not(.ph)) .top .wx img { width: calc(var(--ww, 30) * 1.1px); height: calc(var(--wh, 30) * 1.1px); }
@@ -8539,7 +8540,7 @@ class HemmaNativePanel extends HTMLElement {
     return this._areaEnts(room, (id, st) => {
       const a = st.attributes || {}, v = parseFloat(st.state);
       if (id.indexOf("sensor.") !== 0 || a.device_class !== dc || !Number.isFinite(v) || gear.has((ents[id] || {}).device_id)) return false;
-      if (/\b(soc|cpu|gpu|chip|processor|board|internal|hub|battery|core|system)\b/i.test(String(a.friendly_name || id))) return false;
+      if (/\b(soc|cpu|gpu|chip|processor|board|internal|battery|core|system)\b/i.test(String(a.friendly_name || id))) return false;
       if (dc === "temperature" && !(String(a.unit_of_measurement || "").indexOf("F") >= 0 ? v >= 50 && v <= 95 : v >= 10 && v <= 35)) return false;
       if (dc === "humidity" && !(v >= 0 && v <= 100)) return false;
       const n = String(a.friendly_name || id).toLowerCase();

@@ -1689,13 +1689,15 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     .ce small { grid-column: 2; font-size: 13px; color: rgba(var(--hv-pk2, 235,235,245),0.6); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .ce time { grid-row: 1 / span 2; grid-column: 3; align-self: center; text-align: right; font-size: 13px; color: rgba(var(--hv-pk2, 235,235,245),0.65); font-variant-numeric: tabular-nums; white-space: pre-line; }
     .cn { font-size: 15px; color: rgba(var(--hv-pk2, 235,235,245),0.6); padding: 6px 0; }
-    .ce { cursor: pointer; -webkit-tap-highlight-color: transparent; border-radius: 8px; }
+    .ce { cursor: pointer; -webkit-tap-highlight-color: transparent; border-radius: 12px; padding: 8px 10px; margin: 0 -10px; border-top: 0; position: relative; }
+    .ce + .ce::before { content: ""; position: absolute; top: 0; left: 10px; right: 10px; height: .5px; background: rgba(var(--hv-pk, 255,255,255),0.1); }
+    @media (hover: hover) { .ce:hover::before, .ce:hover + .ce::before { opacity: 0; } }
     @media (hover: hover) { .ce:hover { background: rgba(var(--hv-pk, 255,255,255),0.06); } }
     .calw { overflow: hidden; }
     .cdp { position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; gap: 18px; padding: 22px 20px calc(20px + var(--sab, 0px)); box-sizing: border-box; overflow-y: auto; scrollbar-width: none; background: inherit; }
     .cdp::-webkit-scrollbar { display: none; }
-    .cbk { align-self: flex-start; display: flex; align-items: center; gap: 4px; border: 0; background: rgba(var(--hv-pk, 255,255,255),0.12); color: var(--hv-pi, #fff); font: inherit; font-size: 15px; font-weight: 600; height: 36px; padding: 0 14px 0 10px; border-radius: 18px; cursor: pointer; }
-    .cbk svg { width: 14px; height: 14px; }
+    .cbk { align-self: flex-start; display: flex; align-items: center; gap: 4px; border: 0; background: rgba(var(--hv-pk, 255,255,255),0.12); color: var(--hv-pi, #fff); font: inherit; font-size: 15px; font-weight: 600; height: 44px; padding: 0 18px 0 12px; border-radius: 22px; cursor: pointer; flex: none; }
+    .cbk svg { width: 15px; height: 15px; }
     .cdh { display: flex; flex-direction: column; gap: 4px; }
     .cdh b { font-size: 24px; font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; overflow-wrap: anywhere; }
     .cdh a { font-size: 15px; color: rgba(var(--hv-pk2, 235,235,245),0.65); text-decoration: none; }

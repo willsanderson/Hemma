@@ -542,7 +542,7 @@ function badgeAutoIds(self, room, bid) {
   const sensor = (dc) => { const names = new Set(); return inArea((id, st) => {
     const a = st.attributes || {}, v = parseFloat(st.state);
     if (id.indexOf("sensor.") !== 0 || a.device_class !== dc || !Number.isFinite(v) || gear.has((ents[id] || {}).device_id)) return false;
-    if (/\b(soc|cpu|gpu|chip|processor|board|internal|hub|battery|core|system)\b/i.test(String(a.friendly_name || id))) return false;
+    if (/\b(soc|cpu|gpu|chip|processor|board|internal|battery|core|system)\b/i.test(String(a.friendly_name || id))) return false;
     if (dc === "temperature" && !(String(a.unit_of_measurement || "").indexOf("F") >= 0 ? v >= 50 && v <= 95 : v >= 10 && v <= 35)) return false;
     if (dc === "humidity" && !(v >= 0 && v <= 100)) return false;
     const n = String(a.friendly_name || id).toLowerCase();
@@ -9001,7 +9001,7 @@ class HemmaPanel extends HTMLElement {
           background-color:var(--sc, var(--ink));
         }
         .sicon::after {
-          content:""; position:absolute; inset:calc(var(--sicon) * .19);
+          content:""; position:absolute; inset:19%;
           background-color:#fff;
           -webkit-mask:var(--i) center / contain no-repeat;
           mask:var(--i) center / contain no-repeat;
@@ -18344,7 +18344,8 @@ class HemmaPanel extends HTMLElement {
       input.onfocus = () => {
         if (sheetPick) { input.blur(); return; }
         input.readOnly = false;
-        input.value = current;
+        if (current) input.placeholder = pretty(current);
+        input.value = "";
         open();
       };
       input.onclick = () => {
@@ -18363,7 +18364,7 @@ class HemmaPanel extends HTMLElement {
         setTimeout(close, 120);
         input.placeholder = _sx(placeholder || "");
         const typed = input.value.trim();
-        if (!typed && current && sheetPick) { input.value = pretty(current); return; }
+        if (!typed && current) { input.value = pretty(current); return; }
         if (typed !== current && typed !== pretty(current)) commit(typed);
         else input.value = pretty(current);
       };
