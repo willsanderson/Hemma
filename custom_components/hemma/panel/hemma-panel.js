@@ -9241,7 +9241,7 @@ class HemmaPanel extends HTMLElement {
           display:block; margin-top:2px; color:rgba(255,255,255,0.56); font-size:12px;
           overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
         }
-        .row.lrow { display:flex !important; align-items:center; gap:12px; }
+        .row.lrow { display:flex; align-items:center; gap:12px; }
         .row.lrow > .sicon { --sicon:30px; flex:0 0 var(--sicon); }
         .row.lrow > label { flex:1 1 auto; min-width:0; }
         .row.lrow > .drop { flex:none; }
