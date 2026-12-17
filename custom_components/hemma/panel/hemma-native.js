@@ -443,7 +443,7 @@ const CSS = `
   .mnu.mnavm { min-width: 230px; }
   .mnu .msep { display: block; height: .5px; margin: 5px 14px; background: rgba(255,255,255,.2); }
   :host(.lt) .mnu .msep, :host(.gd) .mnu .msep { background: rgba(60,60,67,.22); }
-  .mnu .mi { display: grid; place-items: center; width: 18px; height: 18px; }
+  .mnu .mi { display: grid; place-items: center; width: 18px; height: 18px; flex: none; }
   .mnu .mi svg { width: 16px; height: 16px; }
   .mnu.mm { min-width: 0; width: max-content; padding: 6px; border-radius: 16px; }
   .mnu.mm button { gap: 14px; height: 38px; padding: 0 18px 0 12px; }
@@ -461,10 +461,10 @@ const CSS = `
   :host(.ph) .mnu.mm.mnavm .mi { width: 24px; height: 24px; }
   :host(.ph) .mnu.mm.mnavm .mi > * { width: 22px !important; height: 22px !important; }
   .mnu.mm.hold { min-width: 250px; max-width: min(300px, calc(100vw - 32px)); padding: 0; border-radius: 30px; overflow: hidden; }
-  .mnu.mm.hold > button:first-child { padding-top: 19px; }
-  .mnu.mm.hold > button:last-child { padding-bottom: 19px; }
-  :host(:not(.ph):not(.tab)) .mnu.mm.hold > button:first-child { padding-top: 15px; }
-  :host(:not(.ph):not(.tab)) .mnu.mm.hold > button:last-child { padding-bottom: 15px; }
+  .mnu.mm.hold > button:first-of-type { padding-top: 19px; }
+  .mnu.mm.hold > button:last-of-type { padding-bottom: 19px; }
+  :host(:not(.ph):not(.tab)) .mnu.mm.hold > button:first-of-type { padding-top: 15px; }
+  :host(:not(.ph):not(.tab)) .mnu.mm.hold > button:last-of-type { padding-bottom: 15px; }
   .mnu.mm.hold button > span:not(.mi) { white-space: normal; overflow-wrap: break-word; }
   .mnu.mm.hold button { height: auto; min-height: 52px; padding: 13px 24px 13px 22px; gap: 15px; border-radius: 0; font-size: 17px; line-height: 21px; letter-spacing: -.2px; white-space: normal; }
   .mnu.mm.hold .mi { width: 24px; height: 24px; flex: none; }
@@ -5809,8 +5809,12 @@ class HemmaNativePanel extends HTMLElement {
     };
     this._macMenu(lift, items);
     const m = R.querySelector(".mnu.hold");
-    if (m) {
-      const top0 = parseFloat(g1.top), bot0 = top0 + parseFloat(g1.height), mr = m.getBoundingClientRect(), top = bot0 + 18, h = mr.height;
+    if (m) m.style.visibility = "hidden";
+    if (m) requestAnimationFrame(() => { if (!m.isConnected) return; m.style.visibility = "";
+      const kids = [...m.children], fw = m.getBoundingClientRect().width;
+      kids.forEach((n) => { n.style.width = n.offsetWidth + "px"; n.style.flexShrink = "0"; });
+      m.style.width = fw + "px";
+      const top0 = parseFloat(g1.top), bot0 = top0 + parseFloat(g1.height), top = bot0 + 18, h = Math.max(m.getBoundingClientRect().height, m.scrollHeight);
       const up = top0 - 18 - h, sa = parseFloat(getComputedStyle(this._host).getPropertyValue("--hemma-safe-top")) || this._safeTop();
       const above = opt.below ? top + h > innerHeight - 12 && up >= 12 + sa : up >= 12 + sa || top + h > innerHeight - 12;
       m.style.top = (above ? Math.max(12 + sa, up) : top) + "px";
@@ -5820,11 +5824,11 @@ class HemmaNativePanel extends HTMLElement {
       if (items.left) { m.style.left = Math.max(12, parseFloat(g1.left)) + "px"; m.style.right = "auto"; }
       else { m.style.right = Math.max(12, innerWidth - parseFloat(g1.left) - parseFloat(g1.width)) + "px"; m.style.left = "auto"; }
       if (!calm) {
-        F = m.getBoundingClientRect();
+        const fr = m.getBoundingClientRect(), fh = m.classList.contains("scrl") ? fr.height : Math.max(fr.height, m.scrollHeight);
+        F = { left: fr.left, top: fr.top, width: fr.width, height: fh, bottom: fr.top + fh };
         ox = parseFloat(g1.left) + parseFloat(g1.width) / 2; oy = parseFloat(g1.top) + parseFloat(g1.height) / 2;
         oy = F.bottom <= top0 + 1 ? top0 : bot0;
-        const kids = [...m.children];
-        kids.forEach((n) => { n.style.width = n.offsetWidth + "px"; n.style.flexShrink = "0"; n.style.transformOrigin = `${-n.offsetLeft}px ${-n.offsetTop}px`; });
+        kids.forEach((n) => { n.style.transformOrigin = `${-n.offsetLeft}px ${-n.offsetTop}px`; });
         Object.assign(m.style, { left: F.left + "px", top: F.top + "px", right: "auto", width: F.width + "px", height: F.height + "px", minWidth: "0", maxWidth: "none", minHeight: "0", overflow: "hidden", boxSizing: "border-box" });
         const mcs = getComputedStyle(m), a = { ...at(0.1), backgroundColor: "rgba(0,0,0,0)", boxShadow: "0 0 0 rgba(0,0,0,0)" }, z = { ...at(1), backgroundColor: mcs.backgroundColor, boxShadow: mcs.boxShadow };
         if (mcs.backdropFilter !== "none") { a.backdropFilter = "blur(0px) saturate(1)"; z.backdropFilter = mcs.backdropFilter; }
@@ -5832,7 +5836,7 @@ class HemmaNativePanel extends HTMLElement {
         m.animate([a, z], { duration: 300, easing: BOUNCE }).finished.then(() => { if (m.classList.contains("scrl")) m.style.overflowY = "auto"; if (!m.classList.contains("scrl") || m.scrollHeight <= m.clientHeight + 1) m.style.height = ""; }, () => {});
         kids.forEach((n) => { n.animate([{ scale: 0.1 }, { scale: 1 }], { duration: 300, easing: BOUNCE }); n.animate([{ opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)" }], { duration: 200, delay: 40, easing: "ease-out", fill: "backwards" }); });
       }
-    }
+        });
   }
 
   _phSheet(mode, name) {
@@ -7202,7 +7206,8 @@ class HemmaNativePanel extends HTMLElement {
       r.text = n <= 0 ? T("plex.up_to_date", "Up to date") : n === 1 ? T("plex.one_added", "1 Added") : T("plex.n_added", "{n} Added", { n });
       r.on = n > 0; r.hide = n <= 0; r.icon = "plex"; r.color = "#FFCC00";
     } else if (k === "calendar") {
-      const nx = window.hemmaCalNext ? window.hemmaCalNext(this._hass, this._dashV || {}) : null;
+      let nx = window.hemmaCalNext ? window.hemmaCalNext(this._hass, this._dashV || {}) : null;
+      if (!nx) { try { const cc = JSON.parse(localStorage.getItem("hemma_cal_soon") || "null"), now = Date.now(), end = new Date(); end.setHours(24, 0, 0, 0); const live = ((cc && cc.events) || []).filter((e) => e.b > now); const lit = live.find((e) => !e.day && e.a < end.getTime()); const ev = lit || live.find((e) => e.day && e.a < end.getTime()) || live[0]; if (ev) nx = { text: ev.title, lit: !!lit, ev, list: [], day: new Date().getDate() }; } catch (e) {} }
       r.text = nx ? nx.text : "";
       r.on = !!(nx && nx.lit);
       r.icon = nx && (window.HEMMA_ICONS || {})["calendar-" + nx.day] ? "calendar-" + nx.day : "calendar";
@@ -9556,8 +9561,8 @@ class HemmaNativePanel extends HTMLElement {
     if (items.left) m.style.left = Math.round(Math.min(pr.left, innerWidth - 12 - 260)) + "px";
     else m.style.right = Math.round(innerWidth - pr.right) + "px";
     R.appendChild(m);
-    if (items.center) { const w = m.getBoundingClientRect().width; m.style.right = "auto"; m.style.left = Math.round(Math.max(12, Math.min(innerWidth - 12 - w, ar.left + ar.width / 2 - w / 2))) + "px"; }
-    if (items.up) { m.style.top = Math.round(Math.max(12, pr.top - m.getBoundingClientRect().height - 10)) + "px"; m.style.transformOrigin = "bottom center"; }
+    if (items.center) { const w = m.offsetWidth; m.style.right = "auto"; m.style.left = Math.round(Math.max(12, Math.min(innerWidth - 12 - w, ar.left + ar.width / 2 - w / 2))) + "px"; }
+    if (items.up) { m.style.top = Math.round(Math.max(12, pr.top - m.offsetHeight - 10)) + "px"; m.style.transformOrigin = "bottom center"; }
     if (this._host.classList.contains("ph") && this._host.classList.contains("mini") && /hold/.test(items.cls || "")) { m.classList.add("lmen"); m.style.background = "color-mix(in oklab, var(--hvbg) 10%, rgb(250 249 246))"; m.style.boxShadow = "0 14px 40px rgba(0,0,0,.25)"; }
     else if (this._host.classList.contains("ph") && this._host.classList.contains("mini")) { { m.classList.add("dkm"); m.style.background = "color-mix(in oklab, var(--hvbg) 45%, rgb(14 14 16))"; m.style.boxShadow = "0 6px 18px rgba(0,0,0,.14), inset 0 0 0 .5px rgba(255,255,255,.1)"; } }
     anchor.classList.add("held");

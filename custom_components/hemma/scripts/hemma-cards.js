@@ -1622,8 +1622,13 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       const list = ids(h, V);
       if (!list.length) return { list, events: [] };
       const now = Date.now(), a = dayStart(h, now), b = addDays(h, now, 8);
-      const rec = get(h, list, Math.floor(a / 300000) * 300000, b);
-      return rec.data ? { list, events: rec.data } : null;
+      const rec = get(h, list, Math.floor(a / 300000) * 300000, b), key = list.join(',');
+      if (rec.data) {
+        if (rec.saved !== rec.at) { rec.saved = rec.at; try { localStorage.setItem('hemma_cal_soon', JSON.stringify({ key, at: rec.at, events: rec.data })); } catch (_) {} }
+        return { list, events: rec.data };
+      }
+      try { const c = JSON.parse(localStorage.getItem('hemma_cal_soon') || 'null'); if (c && c.key === key && Date.now() - c.at < 6 * 3600000 && Array.isArray(c.events)) return { list, events: c.events }; } catch (_) {}
+      return null;
     };
     const clear = () => cache.clear();
     return { tz, at, dayStart, addDays, ymd, ids, all, color, name, get, soon, clear };
@@ -1640,12 +1645,11 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     const laterToday = live.find((e) => !e.day && e.a > now && e.a < tomorrow0);
     const allDay = live.filter((e) => e.day && e.a < tomorrow0 && e.b > today0);
     const nextDay = live.filter((e) => e.a >= tomorrow0).sort((x, y) => x.a - y.a)[0];
-    const label = (e) => (e.day ? e.title : `${e.title} · ${calTime(h, e.a)}`);
     let text = '', lit = false, ev = null;
-    if (nowTimed) { text = T('calendar.now_event', 'Now · {title}', { title: nowTimed.title }); lit = true; ev = nowTimed; }
-    else if (laterToday) { text = label(laterToday); lit = true; ev = laterToday; }
+    if (nowTimed) { text = nowTimed.title; lit = true; ev = nowTimed; }
+    else if (laterToday) { text = laterToday.title; lit = true; ev = laterToday; }
     else if (allDay.length) { text = allDay[0].title; ev = allDay[0]; }
-    else if (nextDay) { const tmr = nextDay.a < C.addDays(h, now, 2); text = (tmr ? T('saver.tomorrow', 'Tomorrow') : calDay(h, nextDay.a, { weekday: 'long' })) + ' · ' + label(nextDay); ev = nextDay; }
+    else if (nextDay) { text = nextDay.title; ev = nextDay; }
     else text = T('calendar.no_events', 'No Events');
     const list = live.slice().sort((x, y) => (x.day && x.a < tomorrow0 ? today0 : x.a) - (y.day && y.a < tomorrow0 ? today0 : y.a)).slice(0, 3).map((e) => ({
       title: e.title, color: e.color,
@@ -1685,6 +1689,25 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     .ce small { grid-column: 2; font-size: 13px; color: rgba(var(--hv-pk2, 235,235,245),0.6); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .ce time { grid-row: 1 / span 2; grid-column: 3; align-self: center; text-align: right; font-size: 13px; color: rgba(var(--hv-pk2, 235,235,245),0.65); font-variant-numeric: tabular-nums; white-space: pre-line; }
     .cn { font-size: 15px; color: rgba(var(--hv-pk2, 235,235,245),0.6); padding: 6px 0; }
+    .ce { cursor: pointer; -webkit-tap-highlight-color: transparent; border-radius: 8px; }
+    @media (hover: hover) { .ce:hover { background: rgba(var(--hv-pk, 255,255,255),0.06); } }
+    .calw { overflow: hidden; }
+    .cdp { position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; gap: 18px; padding: 22px 20px calc(20px + var(--sab, 0px)); box-sizing: border-box; overflow-y: auto; scrollbar-width: none; background: inherit; }
+    .cdp::-webkit-scrollbar { display: none; }
+    .cbk { align-self: flex-start; display: flex; align-items: center; gap: 4px; border: 0; background: rgba(var(--hv-pk, 255,255,255),0.12); color: var(--hv-pi, #fff); font: inherit; font-size: 15px; font-weight: 600; height: 36px; padding: 0 14px 0 10px; border-radius: 18px; cursor: pointer; }
+    .cbk svg { width: 14px; height: 14px; }
+    .cdh { display: flex; flex-direction: column; gap: 4px; }
+    .cdh b { font-size: 24px; font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+    .cdh a { font-size: 15px; color: rgba(var(--hv-pk2, 235,235,245),0.65); text-decoration: none; }
+    .cdh a:hover { text-decoration: underline; }
+    .cdt { display: flex; flex-direction: column; gap: 2px; font-size: 15px; white-space: pre-line; color: rgba(var(--hv-pk2, 235,235,245),0.85); }
+    .cdg { border-radius: 14px; background: rgba(var(--hv-pd, 0,0,0),0.2); padding: 0 14px; }
+    .cdr { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 46px; font-size: 15px; }
+    .cdr em { font-style: normal; display: flex; align-items: center; gap: 8px; color: rgba(var(--hv-pk2, 235,235,245),0.7); min-width: 0; }
+    .cdr em i { flex: none; width: 10px; height: 10px; border-radius: 5px; }
+    .cdn { padding: 12px 14px; }
+    .cdn span { font-size: 13px; font-weight: 600; color: rgba(var(--hv-pk2, 235,235,245),0.6); }
+    .cdn p { margin: 6px 0 0; font-size: 15px; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; }
     .cf { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; gap: 12px; padding: 22px 18px calc(18px + var(--sab, 0px)); box-sizing: border-box; background: rgb(28,28,30); border-radius: inherit; overflow-y: auto; }
     .cf .fh { display: flex; align-items: center; justify-content: space-between; }
     .cf .fh b { font-size: 17px; font-weight: 700; }
@@ -1732,6 +1755,9 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       R.querySelector('.pv').onclick = () => this._shift(-1);
       R.querySelector('.nx').onclick = () => this._shift(1);
       R.querySelector('.add').onclick = () => this._addForm();
+      const cl = R.querySelector('.cl'), pick = (e) => { const r = e.target.closest('.ce[data-i]'); if (r && this._dayEvs && this._dayEvs[+r.dataset.i]) this._detail(this._dayEvs[+r.dataset.i]); };
+      cl.addEventListener('click', pick);
+      cl.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(e); } });
       let sx = null;
       const g = R.querySelector('.cg');
       g.addEventListener('pointerdown', (e) => { sx = [e.clientX, e.clientY]; });
@@ -1780,13 +1806,51 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       const head = sy === ty && sm === tm && sd === td ? T('saver.today', 'Today') : fmtDT(new Date(mid(sy, sm, sd)), L, { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' });
       const rows = !rec.data ? `<div class="cn">${esc(T('sensor.loading', 'Loading…'))}</div>`
         : !dayEvs.length ? `<div class="cn">${esc(T('calendar.no_events', 'No Events'))}</div>`
-        : dayEvs.map((x) => {
+        : dayEvs.map((x, i) => {
           const time = x.day ? T('calendar.all_day', 'All Day') : `${calTime(h, Math.max(x.a, s0))}\n${calTime(h, Math.min(x.b, s1))}`;
           const sub = [x.loc, ids.length > 1 ? C.name(h, x.cal) : ''].filter(Boolean).join(' · ');
-          return `<div class="ce" style="--c:${x.color}"><i></i><b>${esc(x.title || T('calendar.untitled', 'New Event'))}</b>${sub ? `<small>${esc(sub)}</small>` : ''}<time>${esc(time)}</time></div>`;
+          return `<div class="ce" role="button" tabindex="0" data-i="${i}" style="--c:${x.color}"><i></i><b>${esc(x.title || T('calendar.untitled', 'New Event'))}</b>${sub ? `<small>${esc(sub)}</small>` : ''}<time>${esc(time)}</time></div>`;
         }).join('');
+      this._dayEvs = dayEvs;
       R.querySelector('.cl').innerHTML = `<div class="dh">${esc(head)}</div>${rows}`;
       R.querySelector('.add').disabled = !this._writable().length;
+    }
+    _detail(x) {
+      const h = this._hass, C = window.hemmaCal, L = this._L(), R = this.shadowRoot, wrap = R.querySelector('.calw');
+      if (!wrap || this._form) return;
+      const z = C.tz(h), d0 = { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric', timeZone: z };
+      const multi = x.day ? x.b - x.a > 86400000 : C.dayStart(h, x.a) !== C.dayStart(h, x.b - 1);
+      const dateLine = x.day ? (multi ? `${fmtDT(new Date(x.a), L, d0)} –\n${fmtDT(new Date(x.b - 1), L, d0)}` : fmtDT(new Date(x.a), L, d0))
+        : multi ? `${fmtDT(new Date(x.a), L, d0)} ${calTime(h, x.a)} –\n${fmtDT(new Date(x.b), L, d0)} ${calTime(h, x.b)}` : fmtDT(new Date(x.a), L, d0);
+      const timeLine = x.day ? T('calendar.all_day_lower', 'all-day') : multi ? '' : T('calendar.from_to', 'from {a} to {b}', { a: calTime(h, x.a), b: calTime(h, x.b) });
+      const map = x.loc ? `https://maps.apple.com/?q=${encodeURIComponent(x.loc)}` : '';
+      const back = fmtDT(new Date(Date.UTC(this._y, this._m - 1, 15)), L, { month: 'long', timeZone: 'UTC' });
+      const pg = document.createElement('div');
+      pg.className = 'cdp';
+      pg.setAttribute('role', 'dialog');
+      pg.setAttribute('aria-label', x.title || T('calendar.untitled', 'New Event'));
+      pg.innerHTML = `<button type="button" class="cbk">${CAL_SVG.prev}<span>${esc(back)}</span></button>`
+        + `<div class="cdh"><b>${esc(x.title || T('calendar.untitled', 'New Event'))}</b>${map ? `<a href="${esc(map)}" target="_blank" rel="noopener">${esc(x.loc)}</a>` : ''}</div>`
+        + `<div class="cdt"><span>${esc(dateLine)}</span>${timeLine ? `<span>${esc(timeLine)}</span>` : ''}</div>`
+        + `<div class="cdg"><div class="cdr"><span>${esc(T('calendar.calendar', 'Calendar'))}</span><em><i style="background:${esc(x.color)}"></i>${esc(C.name(h, x.cal))}</em></div></div>`
+        + (x.desc ? `<div class="cdg cdn"><span>${esc(T('calendar.notes', 'Notes'))}</span><p>${esc(x.desc)}</p></div>` : '');
+      wrap.appendChild(pg);
+      const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches, cal = R.querySelector('.cal');
+      const o = { duration: 380, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' };
+      if (!still) { pg.animate([{ transform: 'translateX(100%)' }, { transform: 'none' }], o); cal.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateX(-30%)', opacity: 0 }], Object.assign({ fill: 'forwards' }, o)); }
+      else cal.style.visibility = 'hidden';
+      const close = () => {
+        document.removeEventListener('keydown', key, true);
+        const done = () => { pg.remove(); cal.getAnimations().forEach((a) => a.cancel()); cal.style.visibility = ''; };
+        if (still) { done(); return; }
+        cal.getAnimations().forEach((a) => a.cancel());
+        cal.animate([{ transform: 'translateX(-30%)', opacity: 0 }, { transform: 'none', opacity: 1 }], o);
+        pg.animate([{ transform: 'none' }, { transform: 'translateX(100%)' }], Object.assign({ fill: 'forwards' }, o)).finished.then(done, done);
+      };
+      const key = (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
+      document.addEventListener('keydown', key, true);
+      pg.querySelector('.cbk').onclick = close;
+      setTimeout(() => pg.querySelector('.cbk').focus(), 50);
     }
     _writable() { const h = this._hass, d = (this._config || {}).default_calendar; return this._ids().filter((id) => ((((h.states[id] || {}).attributes || {}).supported_features || 0) & 1)).sort((a, b) => (b === d) - (a === d)); }
     _addForm() {
