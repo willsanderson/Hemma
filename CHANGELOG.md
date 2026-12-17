@@ -15,6 +15,7 @@
 
 - **Show Assist works on phone and tablet:** the Assist button only appeared on desktop. It now sits next to the bell on every device, and on iPad in Focus the weather moves over to make room.
 - **Firefox: Dashboard Settings pages** ([#124](https://github.com/willsanderson/Hemma/issues/124), [#125](https://github.com/willsanderson/Hemma/issues/125)): Add Tile and Version History no longer show on top of the page they came from, and each page's title bar, with its back and + buttons, shows again. Thanks @Tyraenor.
+- **Popups close when you leave the dashboard:** opening Device Info (or another Home Assistant page) from a device's details while a popup was open left the popup on top of that page. It now closes.
 - **Repairs open in front:** tapping a repair in the Updates popup opened Home Assistant's Repairs page behind the popup. The popup now closes first.
 - **Dialogs in Home Assistant's settings:** with the Hemma theme, a dialog's button bar could turn near-black in light mode (like when deleting a backup). Dialogs now use one color throughout, white in light mode and dark gray in dark mode.
 - **Rounded cards in Home Assistant's settings:** with the Hemma theme, a row's hover highlight (like in Repairs) spilled past the card's rounded corners. It now stays inside.

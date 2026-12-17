@@ -10390,9 +10390,11 @@ window.hemmaMenuGlass = {
       };
       this._onNav = () => {
         if (location.pathname === this._navPath) return;
+        // Leaving the dashboard (Device Info, a Settings link) always closes; the more-info guards are for moves within it.
+        var away = (String(location.pathname || '').split('/')[1] || '') !== (String(this._navPath || '').split('/')[1] || '');
         var ha = document.querySelector('home-assistant');
-        if (ha && ha.shadowRoot && ha.shadowRoot.querySelector('ha-more-info-dialog')) return;
-        if (Date.now() - (this._miOpenedAt || 0) < 1000) return;
+        if (!away && ha && ha.shadowRoot && ha.shadowRoot.querySelector('ha-more-info-dialog')) return;
+        if (!away && Date.now() - (this._miOpenedAt || 0) < 1000) return;
         this.close();
       };
 
