@@ -98,7 +98,10 @@ const ELIST = `
 .band.detail .card .row > div.chipwrap.chipwrap.chipwrap > .combo.combo.combo > input { text-align: left !important; padding: 0 !important; color: var(--hemma-color-blue, #0a84ff) !important; cursor: pointer; }
 .band.detail .card .row > .chipwrap > .combo > input::placeholder { color: var(--hemma-color-blue, #0a84ff); opacity: 1; }
 .band.detail .card .row.lrow > label { flex: 1 1 auto; min-width: 0; }
-.band.detail .card .row.lsubrow { padding-left: 32px !important; }
+.band.detail .card .row.lsubrow { padding-left: 52px !important; }
+.band.detail .card .row.lrow { gap: 12px; align-items: center; }
+.band.detail .card .row.lrow > .sicon { --sicon: 30px; flex: 0 0 30px; }
+.band.detail .card .subhead.lhead { border-top: 0 !important; padding-top: 18px !important; }
 .band.detail .card .row.lrow > .drop { display: grid !important; place-items: center; flex: none; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%; opacity: 1; background: #ff453a; color: #fff; box-shadow: none; cursor: pointer; }
 .band.detail .card .row.lrow > .drop svg { width: 12px; height: 12px; }
 .band.detail .card .row.laddrow > .combo { flex: 1 1 100%; max-width: none; width: 100% !important; margin: 0 !important; padding: 0 !important; }
@@ -110,6 +113,8 @@ const ELIST = `
 .band.detail .card .row.lst > label { display: none; }
 .band.detail .card .row.lst > .combo.hasent { flex: 1 1 auto; }
 .band.detail .card .row:not(.lst) > .combo.hasent { flex: 0 1 60%; }
+.band.detail .card .row.entrow:not(.lst) > label { flex: none; max-width: 44%; }
+.band.detail .card .row.entrow:not(.lst) > .combo.hasent { flex: 1 1 auto; min-width: 0; max-width: none; }
 .band.detail .card .row:not(.lst) > .combo.hasent > .entglyph { display: none !important; }
 .band.detail .card .row:not(.lst) > .combo.hasent > input { padding-left: 0 !important; text-align: right !important; color: var(--el-2) !important; }
 .band.detail .card .row.lst > .combo.hasent > input { text-align: left; color: var(--el-1) !important; padding-left: 36px !important; }

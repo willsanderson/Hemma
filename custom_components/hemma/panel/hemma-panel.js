@@ -1844,7 +1844,7 @@ const SECTIONS = [
       { ...E("security_lock_entity", "Lock", ["lock"]), noAdd: true, ord: 0 },
       { ...E("security_lock_entity_2", "Lock 2", ["lock"]), noAdd: true, ord: 0 },
 
-      { ...LIST("security_locks", "Locks", ["lock"]), unitLabel: "Locks", addLabel: "Add Lock", ord: 2 },
+      { ...LIST("security_locks", "Locks", ["lock"]), unitLabel: "Locks", addLabel: "Add Lock", rowIcon: "lock-fill", rowTint: "var(--hemma-color-teal, #00C3D0)", ord: 2 },
       { ...T("security_locks_label", "Heading"), unitLabel: "Lock group heading",
         advanced: true, needs: "security_locks", ord: 3 },
       { ...MAP("security_door_sensors", "Door sensor", "security_locks", ["binary_sensor"]),
@@ -1855,7 +1855,7 @@ const SECTIONS = [
         unitLabel: "Lock batteries", advanced: true, needs: "security_locks", ord: 5,
         emptyHint: "Add locks to the group first." },
 
-      { ...LIST("security_cameras", "Cameras", ["camera"]), unitLabel: "Cameras", addLabel: "Add Camera", ord: 6 },
+      { ...LIST("security_cameras", "Cameras", ["camera"]), unitLabel: "Cameras", addLabel: "Add Camera", rowIcon: "doorbell", rowTint: "var(--hemma-color-blue, #0088FF)", ord: 6 },
       { ...T("security_cameras_label", "Heading"), unitLabel: "Camera group heading",
         advanced: true, needs: "security_cameras", ord: 7 },
     ],
@@ -1876,7 +1876,7 @@ const SECTIONS = [
     label: "Energy", bid: "energy", icon: "energy", toggle: "show_energy",
     iconColor: "var(--hemma-badge-energy-color, var(--hemma-color-green, #30D158))", group: "badges",
     fields: [
-      { ...E("energy_power_entity", "Room power", ["sensor"]), classes: ["power"], ord: 1,
+      { ...E("energy_power_entity", "Room power", ["sensor"]), classes: ["power"], ord: 1, head: "Totals",
         hint: "The number the Energy badge shows. Without it, the badge shows today's cost." },
       { ...E("energy_usage_today", "Usage today", ["sensor"]), classes: ["energy"], auto: true, ord: 2 },
       { ...E("energy_usage_month", "Usage this month", ["sensor"]), classes: ["energy"], auto: true, ord: 3 },
@@ -9241,10 +9241,12 @@ class HemmaPanel extends HTMLElement {
           display:block; margin-top:2px; color:rgba(255,255,255,0.56); font-size:12px;
           overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
         }
-        .row.lrow { grid-template-columns:minmax(0,1fr) 22px !important; }
-        .row.lrow > label { grid-column:1 !important; grid-row:1 !important; }
-        .row.lrow > .drop { grid-column:2 !important; grid-row:1 !important; }
-        .row.lsubrow { padding-left:14px; }
+        .row.lrow { display:flex !important; align-items:center; gap:12px; }
+        .row.lrow > .sicon { --sicon:30px; flex:0 0 var(--sicon); }
+        .row.lrow > label { flex:1 1 auto; min-width:0; }
+        .row.lrow > .drop { flex:none; }
+        .row.lsubrow { padding-left:42px; }
+        .subhead.lhead { border-top:0; padding-top:18px; }
         .row.laddrow { grid-template-columns:minmax(0,1fr) !important; }
         .row.laddrow > .combo > input, .row.laddrow > .combo > input::placeholder { color:var(--hemma-color-blue, #0a84ff); opacity:1; text-align:left; }
         .colorcell { display:block; min-width:0; }
@@ -15328,7 +15330,7 @@ class HemmaPanel extends HTMLElement {
           const mapOf = (m) => { const raw = room.variables[m.key]; return raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {}; };
           listRows.add(f.key);
           const head = document.createElement("div");
-          head.className = "subhead";
+          head.className = "subhead lhead";
           head.textContent = _sx(f.label);
           fs.appendChild(head);
           items.forEach((id) => {
@@ -15353,7 +15355,11 @@ class HemmaPanel extends HTMLElement {
               this._syncPreview();
               this._renderForm();
             };
-            r.append(l, x);
+            const ic = document.createElement("span");
+            ic.className = "sicon";
+            ic.style.setProperty("--i", "url('" + iconUrl(f.rowIcon || "default") + "')");
+            if (f.rowTint) ic.style.setProperty("--sc", f.rowTint);
+            r.append(ic, l, x);
             fs.appendChild(r);
             maps.forEach((m) => {
               const sr = document.createElement("div");
@@ -15697,8 +15703,9 @@ class HemmaPanel extends HTMLElement {
           const kind = pinned && f.repeatKinds.find((k) => k.id === pinned);
           const doms = (kind && kind.domains) || f.domains;
           const elist = this._entityList(doms, (kind && kind.classes) || f.classes);
+          row.classList.add("entrow");
           const c = this._combo(cur, f.autoPick ? [AUTO_ENTITY].concat(elist) : elist,
-            f.placeholder || doms.map((d) => d + ".").join(" / "),
+            f.placeholder || (sec.group === "badges" ? _sx(f.auto ? "Automatic" : "None") : doms.map((d) => d + ".").join(" / ")),
             (v) => {
               if (v === AUTO_ENTITY) v = "";
               setVar(f.key, v, f);
@@ -15756,7 +15763,16 @@ class HemmaPanel extends HTMLElement {
       };
 
       const whenRows = [];
+      let headUnit = null;
       const tracked = (f, parent) => {
+        const uh = sec.group === "badges" ? (f.repeatOf ? f.unitLabel : f.head) : null;
+        if (uh && uh !== headUnit) {
+          const h = document.createElement("div");
+          h.className = "subhead lhead";
+          h.textContent = f.repeatOf ? _sx(f.repeatLabel) + " " + f.unit.split("#")[1] : _sx(uh);
+          parent.appendChild(h);
+        }
+        if (uh) headUnit = uh;
         const had = new Set(parent.children);
         renderField(f, parent);
         if (!f.when) return;
