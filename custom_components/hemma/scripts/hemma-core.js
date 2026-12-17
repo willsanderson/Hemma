@@ -16304,10 +16304,10 @@ window.hemmaMenuGlass = {
     }
     var clim = V.show_climate !== false && !!(V.climate_entity_1 || V.temp_sensor_1 || V.humidity_sensor || V.quality_sensor);
     switch (id) {
-      case 'climate': return clim && !V.show_climate_inline;
-      case 'temp': return !!(clim && V.show_climate_inline && V.temp_sensor_1);
-      case 'humidity': return !!(clim && V.show_climate_inline && V.humidity_sensor);
-      case 'air_quality': return !!(clim && V.show_climate_inline && V.quality_sensor);
+      case 'climate': return clim;
+      case 'temp': return false;
+      case 'humidity': return false;
+      case 'air_quality': return false;
       case 'lights': return V.show_lights !== false && !!(V.light_entity_1 || V.light_group_entity);
       case 'people': return V.show_people !== false && !!V.presence_entity_1 && !!V.presence_entity_2;
       case 'person': return V.show_people !== false && !!V.presence_entity_1 && !V.presence_entity_2;

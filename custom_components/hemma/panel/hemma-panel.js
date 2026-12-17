@@ -1804,9 +1804,6 @@ const SECTIONS = [
       { ...E("quality_sensor", "Air quality", ["sensor"]), ord: 4 },
       { key: "temp_unit", label: "Unit", type: "select", options: ["", "F", "C"], auto: true, ord: 1,
         optionLabels: { "": "Default (\u00b0F)", F: "Fahrenheit \u00b0F", C: "Celsius \u00b0C" } },
-      { key: "show_climate_inline", label: "Separate climate badges", type: "bool",
-        boolDefault: false, advanced: true,
-        hint: "Shows temperature, humidity and air quality as their own badges." },
       { ...E("aqi_entity_pm25", "PM2.5", ["sensor"]), unit: "aqi", unitLabel: "Air quality popup", menuGroup: "Popup detail" },
       { ...E("aqi_entity_pm10", "PM10", ["sensor"]), unit: "aqi" },
       { ...E("aqi_entity_voc", "VOC", ["sensor"]), unit: "aqi" },
@@ -2167,7 +2164,7 @@ const SF_EYE = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vie
 const SF_EYE_OFF = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -0.8 26.6806 22.5494'%3E%3Cpath d='M6.09338 5.96229C3.41845 7.66979 1.70776 9.81483 1.70776 10.4809C1.70776 11.8583 6.91563 17.3035 13.3414 17.3035C14.5835 17.3035 15.7805 17.0992 16.901 16.7562L18.1676 18.0212C16.7053 18.5388 15.0828 18.8496 13.3414 18.8496C5.55276 18.8496-2.22045e-16 12.4681-2.22045e-16 10.4809C-2.22045e-16 9.33347 1.83567 6.74292 4.87883 4.74927ZM26.6806 10.4809C26.6806 11.5911 24.98 14.0726 22.1007 16.0458L20.9072 14.8531C23.3917 13.2207 24.9625 11.2374 24.9625 10.4809C24.9625 9.31874 19.7546 3.65414 13.3414 3.65414C12.237 3.65414 11.1686 3.82145 10.1606 4.11332L8.87737 2.83094C10.2487 2.37934 11.7486 2.11219 13.3414 2.11219C21.2208 2.11219 26.6806 8.48335 26.6806 10.4809ZM15.5936 15.4505C14.9082 15.7657 14.1449 15.9388 13.3414 15.9388C10.3155 15.9388 7.86065 13.484 7.86065 10.4581C7.86065 9.65697 8.03272 8.89587 8.34601 8.21206ZM18.8221 10.4581C18.8221 11.1452 18.6955 11.8029 18.4588 12.4063L11.3898 5.34182C11.9942 5.10443 12.653 4.9774 13.3414 4.9774C16.3672 4.9774 18.8221 7.43221 18.8221 10.4581Z'/%3E%3Cpath d='M20.9758 18.9358C21.27 19.2321 21.7322 19.2528 22.0368 18.9358C22.3559 18.6084 22.3331 18.169 22.0368 17.8748L5.71516 1.56139C5.42303 1.26926 4.94017 1.26504 4.64382 1.56139C4.35782 1.8474 4.35782 2.3385 4.64382 2.6245Z'/%3E%3C/svg%3E";
 const TILE_HIDE = /^(icon_open|icon_closed|icon_locked|icon_unlocked|room_name|progress_entity|sensors|usage_shows|power_icons|action_\d+_icon|action_\d+_enabled)$/;
 const EMBED_HIDE = /^(start_minimized|time_suffix|cameras_refresh|cameras_motion_minutes|security_locks_label|security_cameras_label|security_label_\d+|energy_label_\d+)$/;
-const EMBED_ROWS = new Set(["plex_hide_users", "weather_temp_sensor", "show_climate_inline", "security_door_sensors", "security_lock_batteries"]);
+const EMBED_ROWS = new Set(["plex_hide_users", "weather_temp_sensor", "security_door_sensors", "security_lock_batteries"]);
 
 const EMBED_SUBS = {
   Appearance: [
@@ -15112,9 +15109,8 @@ class HemmaPanel extends HTMLElement {
             l.textContent = ((St[id] || {}).attributes || {}).friendly_name || id;
             r.appendChild(l);
             const v = document.createElement("span");
-            v.className = "count";
-            try { v.textContent = this._hass.formatEntityState ? this._hass.formatEntityState(St[id]) : (St[id] || {}).state || ""; } catch (e) { v.textContent = (St[id] || {}).state || ""; }
-            v.style.marginLeft = "auto";
+            v.textContent = id;
+            v.style.cssText = "margin-left:auto;padding-left:12px;color:var(--ink-2);font-size:13px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:62%";
             r.appendChild(v);
             fs.appendChild(r);
           });
@@ -19012,18 +19008,15 @@ class HemmaPanel extends HTMLElement {
             ? Math.min(...readings) + unit
             : Math.min(...readings) + "\u2013" + Math.max(...readings) + unit)
         : null;
-      if (V.show_climate_inline) {
-        subs.forEach((sb, i) => out.push({ ...sb, id: "climate:" + i, subs: [] }));
-      } else {
-        // hemma_badge_climate_group's own test, so the fan turns here exactly
-        // when it turns on the dashboard.
-        const hvacOn = thermostats.some((eid) => {
-          const s = st(eid);
-          if (!s) return false;
-          const action = (s.attributes || {}).hvac_action;
-          if (["heating", "cooling", "fan_only", "fan", "drying"].includes(action)) return true;
-          return !["off", "unavailable", "unknown"].includes(s.state);
-        });
+      {      // hemma_badge_climate_group's own test, so the fan turns here exactly
+      // when it turns on the dashboard.
+      const hvacOn = thermostats.some((eid) => {
+        const s = st(eid);
+        if (!s) return false;
+        const action = (s.attributes || {}).hvac_action;
+        if (["heating", "cooling", "fan_only", "fan", "drying"].includes(action)) return true;
+        return !["off", "unavailable", "unknown"].includes(s.state);
+      });
         // hemma_badge_climate_group's color: teal while conditioning, else the first sensor's band.
         const firstT = temps.length ? num(temps[0]) : null;
         const fBand = String(V.temp_unit || "F").toUpperCase() === "F"

@@ -684,7 +684,7 @@ const CSS = `
   .alb button:hover { background: rgba(255,255,255,.2); }
   .alb button:focus-visible { box-shadow: 0 0 0 2px rgba(255,255,255,.55); }
   .alb .yes { font-weight: 600; }
-  .alb .red { color: #FF453A; }
+  .alb .red { color: #FF6961; }
   .alb.three { flex-direction: column; }
   .alb.three button { flex: none; height: 44px; line-height: 44px; }
   .alb.three .alt { order: 0; } .alb.three .yes { order: 1; } .alb.three .no { order: 2; }
@@ -2551,6 +2551,7 @@ class HemmaNativePanel extends HTMLElement {
 
   _roomsFromCfg(cfg) {
     if (window.hemmaRooms) window.hemmaRooms.set(cfg);
+    if (this._chipRaw) this._chipV = this._homeChipV(this._chipRaw);
     const S = this._hass.states, rooms = [];
     for (const v of cfg.views || []) {
       const cards = v.cards || [];
@@ -3360,7 +3361,7 @@ class HemmaNativePanel extends HTMLElement {
       const walk = (l) => (l || []).forEach((c) => {
         if (!c || typeof c !== "object") return;
         if ([].concat(c.template || []).includes("hemma_mobile_now_playing") && !this._npCard) this._npCard = c;
-        if ([].concat(c.template || []).includes("hemma_mobile_filter_badges") && !this._chipV.found) { this._chipV = Object.assign({ found: true }, c.variables || {}); return; }
+        if ([].concat(c.template || []).includes("hemma_mobile_filter_badges") && !this._chipV.found) { this._chipRaw = Object.assign({ found: true }, c.variables || {}); this._chipV = this._homeChipV(this._chipRaw); return; }
         walk(c.cards); if (c.card) walk([c.card]);
       });
       (cfg.views || []).forEach((v) => walk(v.cards));
@@ -8470,6 +8471,18 @@ class HemmaNativePanel extends HTMLElement {
       names.add(n);
       return true;
     });
+  }
+
+  // Home's badges read the Home room's own settings; the phone card only keeps a copy for the old YAML dashboards.
+  _homeChipV(raw) {
+    const RM = window.hemmaRooms, home = RM && RM.ready() ? RM.room("home") : null;
+    if (!home || !home.V) return raw;
+    const out = {};
+    Object.keys(raw || {}).forEach((k) => { if (!/^(temp_sensor|climate_entity|humidity_sensor|quality_sensor|aqi_|light_|presence_entity|media_|plex_stream|psn|security_|lock_entity|energy_|power_entity|show_(climate|lights|people|media|security|energy|status)$|badge_)/.test(k)) out[k] = raw[k]; });
+    const H = home.V, badge = (k) => /^(temp_sensor|climate_entity|humidity_sensor|quality_sensor|aqi_|light_|presence_entity|media_|plex_stream|psn|security_|lock_entity|energy_|power_entity|show_(climate|lights|people|media|security|energy|status)$|badge_)/.test(k);
+    Object.keys(H).forEach((k) => { if (badge(k)) out[k] = H[k]; });
+    out.found = true;
+    return out;
   }
 
   _tempSys(id) {
