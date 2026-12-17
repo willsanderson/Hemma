@@ -286,12 +286,6 @@ const CSS = `
   .col.scrolled .veil, .col.scrolled .mini { opacity: 1; }
   .top h1 { margin-left: 58px; min-height: 44px; display: flex; align-items: center; }
   .top { display: flex; align-items: center; gap: 14px; }
-  .upn { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 17px; line-height: 1.3; opacity: .88; }
-  .upn i { flex: none; width: 8px; height: 8px; border-radius: 4px; }
-  .upn span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .upn b { font-weight: 600; }
-  .main > .upn { margin: 2px 0 10px 58px; }
-  .main.fx .fhero .upn { margin: 4px 0 0; font-size: clamp(17px, calc(.6vw + 9px), 21px); }
   .back { all: unset; flex: none; width: 44px; height: 44px; border-radius: 22px; display: grid; place-items: center; background: rgba(255,255,255,0.2); cursor: pointer; }
   .back svg { width: 12px; height: 20px; display: block; margin-right: 3px; }
   h1 { flex: 1; margin: 0; font-size: 40px; font-weight: 700; letter-spacing: 0.4px; }
@@ -7824,14 +7818,6 @@ class HemmaNativePanel extends HTMLElement {
     return w ? `<div class="fwx">${w.t}° ${esc(w.cond || "")}</div>` : "";
   }
 
-  _upNextHtml() {
-    const V = this._dashV || {}, pick = Array.isArray(V.hemma_screensaver_calendars) ? V.hemma_screensaver_calendars : [];
-    if (!pick.length || V.hemma_up_next === false || !window.hemmaCalNext) return "";
-    const nx = window.hemmaCalNext(this._hass, V);
-    if (!nx || !nx.upNext) return "";
-    return `<div class="upn"><i style="background:${esc(nx.ev.color)}"></i><span><b>${esc(T("calendar.up_next", "Up Next"))}</b> · ${esc(nx.upNext)}</span></div>`;
-  }
-
   _focusBody(page, room, title) {
     let row = "";
     if (page === "home") {
@@ -7843,7 +7829,7 @@ class HemmaNativePanel extends HTMLElement {
       row = this._grid("room|" + room.name + "|", (room.cards || []).filter((c) => c.entity), true);
     }
     const chips = page === "home" ? this._chips(null) : this._roomChips(room);
-    return `<div class="fhero">${this._fwxHtml()}<h1>${esc(title)}</h1>${page === "home" ? this._upNextHtml() : ""}${chips}</div><div class="frow${page === "home" && row ? " fgs" : ""}">${row}</div>`;
+    return `<div class="fhero">${this._fwxHtml()}<h1>${esc(title)}</h1>${chips}</div><div class="frow${page === "home" && row ? " fgs" : ""}">${row}</div>`;
   }
 
   _focusCatBody(k, title, gauges) {
@@ -8321,7 +8307,7 @@ class HemmaNativePanel extends HTMLElement {
     } else if (page === "home") {
       title = (this._dashV || {}).hero_title === "home" ? T("nav.home", "Home") : window.hemmaGreeting ? window.hemmaGreeting(this._hass, this._hass.states, {}).replace(/&amp;/g, "&").replace(/&lt;/g, "<") : T("nav.home", "Home");
       if (ph) title = T("nav.home", "Home");
-      main.innerHTML = `<div class="top"><h1>${esc(title)}</h1>${tab || ph ? this._wxHtml() : ""}</div>${this._upNextHtml()}${this._chips(null)}${this._homeOrdered()}`;
+      main.innerHTML = `<div class="top"><h1>${esc(title)}</h1>${tab || ph ? this._wxHtml() : ""}</div>${this._chips(null)}${this._homeOrdered()}`;
     } else if (page === "scenes") {
       title = T("nav.scenes", "Scenes");
       main.innerHTML = `<div class="top"><h1>${esc(title)}</h1>${tab ? this._wxHtml() : ""}</div>${this._scenesHtml(null, "page")}`;

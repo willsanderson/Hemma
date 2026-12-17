@@ -1641,13 +1641,13 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     const allDay = live.filter((e) => e.day && e.a < tomorrow0 && e.b > today0);
     const nextDay = live.filter((e) => e.a >= tomorrow0).sort((x, y) => x.a - y.a)[0];
     const label = (e) => (e.day ? e.title : `${e.title} · ${calTime(h, e.a)}`);
-    let text = '', lit = false, upNext = '', ev = null;
-    if (nowTimed) { text = T('calendar.now_event', 'Now · {title}', { title: nowTimed.title }); lit = true; ev = nowTimed; upNext = T('calendar.until', '{title} until {time}', { title: nowTimed.title, time: calTime(h, nowTimed.b) }); }
-    else if (laterToday) { text = label(laterToday); lit = true; ev = laterToday; upNext = T('calendar.at', '{title} at {time}', { title: laterToday.title, time: calTime(h, laterToday.a) }); }
+    let text = '', lit = false, ev = null;
+    if (nowTimed) { text = T('calendar.now_event', 'Now · {title}', { title: nowTimed.title }); lit = true; ev = nowTimed; }
+    else if (laterToday) { text = label(laterToday); lit = true; ev = laterToday; }
     else if (allDay.length) { text = allDay[0].title; ev = allDay[0]; }
     else if (nextDay) { const tmr = nextDay.a < C.addDays(h, now, 2); text = (tmr ? T('saver.tomorrow', 'Tomorrow') : calDay(h, nextDay.a, { weekday: 'long' })) + ' · ' + label(nextDay); ev = nextDay; }
     else text = T('calendar.no_events', 'No Events');
-    return { text, lit, ev, upNext, day: C.ymd(now, C.tz(h))[2] };
+    return { text, lit, ev, day: C.ymd(now, C.tz(h))[2] };
   };
 
   const CAL_CSS = `

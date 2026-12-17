@@ -1791,8 +1791,6 @@ const SECTIONS = [
     label: "Calendars", icon: "calendar", iconColor: "var(--hemma-color-red, #FF453A)", group: "rooms", scope: "dashboard",
     fields: [
       { key: "hemma_screensaver_calendars", label: "Show these calendars", type: "list", domains: ["calendar"], always: true, ord: 1, empty: "All calendars", placeholder: "Add Calendar" },
-      { key: "hemma_up_next", label: "Show Up Next", type: "bool", boolDefault: true, always: true, ord: 2,
-        when: (vars) => Array.isArray(vars.hemma_screensaver_calendars) && vars.hemma_screensaver_calendars.length > 0 },
     ],
   },
   {
