@@ -1,0 +1,17 @@
+hemma_calendar:
+  template:
+    - hemma_entity
+
+  variables:
+    icon: calendar
+
+  tap_action:
+    action: more-info
+
+  state_display: |
+    [[[
+      const T = window._hemmaT || ((k, en) => en);
+      const a = (entity && entity.attributes) || {};
+      if (entity && entity.state === 'on' && a.message) return a.message;
+      return a.message || T('calendar.no_events', 'No Events');
+    ]]]

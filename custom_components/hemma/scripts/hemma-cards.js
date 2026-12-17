@@ -1453,9 +1453,10 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     .shero { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: rgba(var(--hv-pk, 255,255,255),0.12); transition: background-color .4s ease; }
     .shero.on { background: var(--kc); }
     .shero i { width: 30px; height: 30px; display: block; background: var(--hv-pi, #fff); -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat; }
-    .ssg { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; width: 220px; padding: 2px; border-radius: 10px; background: rgba(var(--hv-pk, 255,255,255),0.1); margin-top: 6px; }
-    .ssg button { position: relative; z-index: 1; height: 30px; border: 0; background: none; color: var(--hv-pi, #fff); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; border-radius: 8px; }
-    .ssg button.sel { background: rgba(var(--hv-pk, 255,255,255),0.24); }
+    .seg { position: relative; flex: none; align-self: center; display: flex; gap: 3px; padding: 3px; background: rgba(var(--hv-pd, 0,0,0),0.2); border-radius: 999px; margin-top: 6px; }
+    .seg .sth { position: absolute; top: 3px; left: 3px; width: 0; height: calc(100% - 6px); border-radius: 999px; background: var(--hv-seg-th, rgba(var(--hv-pk, 255,255,255),0.22)); box-shadow: var(--hv-seg-sh, none); pointer-events: none; transform-origin: center; }
+    .seg button { position: relative; z-index: 1; border: 0; background: none; color: rgba(var(--hv-pk, 255,255,255),0.72); font: inherit; font-size: 13px; font-weight: 600; padding: 6px 15px; border-radius: 999px; cursor: pointer; transition: color .22s ease; }
+    .seg button[aria-pressed="true"] { color: var(--hv-seg-on, var(--hv-pi, #fff)); }
     .scard { align-self: stretch; border-radius: var(--hemma-pop-tile-r, 20px); background: rgba(var(--hv-pd, 0,0,0),0.2); padding: 14px 16px 12px; }
     .scard .sk { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 13px; font-weight: 600; color: rgba(var(--hv-pk2, 235,235,245),0.6); margin-bottom: 10px; }
     .scard .sk b { font-weight: 600; color: var(--hv-pi, #fff); }
@@ -1510,18 +1511,21 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       this.style.setProperty('--kc', SH_COLOR[k]);
       this.shadowRoot.innerHTML = `<style>${SHEET_CSS}${BIG_CSS}${SHIST_CSS}</style><div class="wrap shp" style="--kc:${SH_COLOR[k]}"><div class="hd"><b></b><span></span></div>`
         + `<div class="sh"><div class="shero"><i></i></div>`
-        + `<div class="ssg"><button type="button" data-h="24">${esc(T('sensor.h24', '24 Hours'))}</button><button type="button" data-h="168">${esc(T('sensor.d7', '7 Days'))}</button></div>`
+        + `<div class="seg ssg" role="group"><button type="button" data-h="24" aria-pressed="true">${esc(T('sensor.h24', '24 Hours'))}</button><button type="button" data-h="168" aria-pressed="false">${esc(T('sensor.d7', '7 Days'))}</button></div>`
         + `<div class="scard"><div class="sk"><span class="skl"></span><b class="sks"></b></div><div class="sband"></div><div class="saxis"></div></div>`
         + `<div class="scard slist"></div></div>`
         + `<button type="button" class="corner gear" aria-label="${esc(T('lights.settings', 'Settings'))}"><i style="--i:url(&quot;${GEAR_SOLID}&quot;)"></i></button></div>`;
       const R = this.shadowRoot;
       R.querySelector('.gear').onclick = () => this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: this._config.entity }, bubbles: true, composed: true }));
-      R.querySelector('.ssg').onclick = (e) => { const b = e.target.closest('button'); if (!b || +b.dataset.h === this._span) return; this._span = +b.dataset.h; this._load(); };
+      const seg = R.querySelector('.ssg');
+      seg.onclick = (e) => { const b = e.target.closest('button'); if (!b || +b.dataset.h === this._span) return; this._span = +b.dataset.h; seg.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); segSlide(seg, true); this._load(); };
+      requestAnimationFrame(() => segSlide(seg, false));
       this._load();
     }
     _load() {
       const id = this._config.entity, end = Date.now(), start = end - this._span * 3600000, tok = this._tok = {}, sibs = this._sibs();
-      this._paint();
+      this._was = !!this._hist;
+      if (!this._hist) this._paint();
       this._hass.callWS({ type: 'history/history_during_period', start_time: new Date(start).toISOString(), end_time: new Date(end).toISOString(), entity_ids: [id].concat(sibs), minimal_response: true, no_attributes: true, significant_changes_only: false })
         .then((r) => {
           if (tok !== this._tok) return;
@@ -1533,7 +1537,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
             if (!last) segs.push({ s: 'off', start, end: null });
             else if (last.end >= end) last.end = null;
             else segs.push({ s: 'off', start: last.end, end: null });
-            this._hist = { start, end, segs };
+            this._hist = { start, end, segs, span: this._span }; this._swap = !!this._was;
             this._paint();
             return;
           }
@@ -1541,9 +1545,9 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
           const segs = [];
           pts.forEach((p) => { if (!segs.length || segs[segs.length - 1].s !== p.s) segs.push({ s: p.s, start: p.t }); });
           segs.forEach((x, i) => { x.end = i + 1 < segs.length ? segs[i + 1].start : null; });
-          this._hist = { start, end, segs };
+          this._hist = { start, end, segs, span: this._span }; this._swap = !!this._was;
           this._paint();
-        }, () => { if (tok === this._tok) { this._hist = { start, end, segs: [] }; this._paint(); } });
+        }, () => { if (tok === this._tok) { this._hist = { start, end, segs: [], span: this._span }; this._swap = !!this._was; this._paint(); } });
     }
     _paint() {
       const R = this.shadowRoot, st = this._st(), box = R.querySelector('.sh');
@@ -1557,16 +1561,16 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       hero.classList.toggle('on', on);
       const ic = iconUrl(on ? (this._config.icon_on || shIcon(st, true)) : (this._config.icon_off || shIcon(st, false)));
       hero.querySelector('i').style.setProperty('--i', `url('${ic}')`);
-      R.querySelectorAll('.ssg button').forEach((b) => b.classList.toggle('sel', +b.dataset.h === this._span));
       const H = this._hist, band = R.querySelector('.sband'), axis = R.querySelector('.saxis'), list = R.querySelector('.slist');
-      R.querySelector('.skl').textContent = this._span === 24 ? T('sensor.last_24', 'Last 24 Hours') : T('sensor.last_7', 'Last 7 Days');
+      const vs = H ? H.span : this._span;
+      R.querySelector('.skl').textContent = vs === 24 ? T('sensor.last_24', 'Last 24 Hours') : T('sensor.last_7', 'Last 7 Days');
       if (!H) { band.innerHTML = ''; list.innerHTML = `<div class="snone">${esc(T('sensor.loading', 'Loading…'))}</div>`; return; }
       const span = H.end - H.start, act = H.segs.filter((x) => x.s === 'on');
       const total = act.reduce((t, x) => t + ((x.end || Date.now()) - x.start), 0);
       band.innerHTML = act.map((x) => `<i style="left:${((x.start - H.start) / span * 100).toFixed(2)}%;width:${(((x.end || H.end) - x.start) / span * 100).toFixed(2)}%"></i>`).join('');
       R.querySelector('.sks').textContent = act.length ? T('sensor.n_times', '{n}× · {d}', { n: act.length, d: this._dur(total) }) : '';
       const ticks = [];
-      if (this._span === 24) { const d = new Date(H.start); d.setMinutes(0, 0, 0); d.setHours(Math.ceil((d.getHours() + 1) / 6) * 6); for (let t = d.getTime(); t < H.end - span * 0.14; t += 6 * 3600000) ticks.push([t, new Date(t).toLocaleTimeString(L, { hour: 'numeric' })]); }
+      if (vs === 24) { const d = new Date(H.start); d.setMinutes(0, 0, 0); d.setHours(Math.ceil((d.getHours() + 1) / 6) * 6); for (let t = d.getTime(); t < H.end - span * 0.14; t += 6 * 3600000) ticks.push([t, new Date(t).toLocaleTimeString(L, { hour: 'numeric' })]); }
       else { const d = new Date(H.start); d.setHours(24, 0, 0, 0); for (let t = d.getTime(); t < H.end - span * 0.14; t += 86400000) ticks.push([t, new Date(t).toLocaleDateString(L, { weekday: 'short' })]); }
       axis.innerHTML = ticks.map(([t, l]) => `<span style="left:${((t - H.start) / span * 100).toFixed(2)}%">${esc(l)}</span>`).join('') + `<span style="left:100%">${esc(T('sensor.now', 'Now'))}</span>`;
       const rows = H.segs.slice().reverse().slice(0, 40), rel = cached(NF, Intl.RelativeTimeFormat, L, { numeric: 'auto' });
@@ -1579,6 +1583,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
         html += `<div class="srow"><span class="d${x.s === 'on' ? '' : ' off'}"></span><b>${esc(this._word(x.s))}</b><time>${esc(new Date(x.start).toLocaleTimeString(L, { hour: 'numeric', minute: '2-digit' }))}</time><small>${esc(sub)}</small></div>`;
       });
       list.innerHTML = html || `<div class="snone">${esc(T('sensor.no_changes', 'No changes in this period'))}</div>`;
+      if (this._swap) { this._swap = false; if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) [band, axis, R.querySelector('.sks'), R.querySelector('.skl'), list].forEach((el) => el && el.animate([{ opacity: 0.35 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' })); }
     }
   }
   if (!customElements.get('hemma-binary-panel')) customElements.define('hemma-binary-panel', HemmaBinaryPanel);
@@ -1640,7 +1645,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     if (nowTimed) { text = T('calendar.now_event', 'Now · {title}', { title: nowTimed.title }); lit = true; ev = nowTimed; upNext = T('calendar.until', '{title} until {time}', { title: nowTimed.title, time: calTime(h, nowTimed.b) }); }
     else if (laterToday) { text = label(laterToday); lit = true; ev = laterToday; upNext = T('calendar.at', '{title} at {time}', { title: laterToday.title, time: calTime(h, laterToday.a) }); }
     else if (allDay.length) { text = allDay[0].title; ev = allDay[0]; }
-    else if (nextDay) { const tmr = nextDay.a < C.addDays(h, now, 2); text = (tmr ? T('time.tomorrow', 'Tomorrow') : calDay(h, nextDay.a, { weekday: 'long' })) + ' · ' + label(nextDay); ev = nextDay; }
+    else if (nextDay) { const tmr = nextDay.a < C.addDays(h, now, 2); text = (tmr ? T('saver.tomorrow', 'Tomorrow') : calDay(h, nextDay.a, { weekday: 'long' })) + ' · ' + label(nextDay); ev = nextDay; }
     else text = T('calendar.no_events', 'No Events');
     return { text, lit, ev, upNext, day: C.ymd(now, C.tz(h))[2] };
   };
@@ -1768,7 +1773,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       R.querySelector('.cg').innerHTML = html;
       const [sy, sm, sd] = this._sel, s0 = dayAt(sy, sm, sd), s1 = dayAt(sy, sm, sd + 1);
       const dayEvs = evs.filter((x) => x.a < s1 && x.b > s0);
-      const head = sy === ty && sm === tm && sd === td ? T('time.today', 'Today') : fmtDT(new Date(mid(sy, sm, sd)), L, { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' });
+      const head = sy === ty && sm === tm && sd === td ? T('saver.today', 'Today') : fmtDT(new Date(mid(sy, sm, sd)), L, { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' });
       const rows = !rec.data ? `<div class="cn">${esc(T('sensor.loading', 'Loading…'))}</div>`
         : !dayEvs.length ? `<div class="cn">${esc(T('calendar.no_events', 'No Events'))}</div>`
         : dayEvs.map((x) => {
@@ -1792,7 +1797,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       f.className = 'cf';
       f.setAttribute('role', 'dialog');
       f.setAttribute('aria-label', T('calendar.new_event', 'New Event'));
-      f.innerHTML = `<div class="fh"><button type="button" class="no">${esc(T('ui.cancel', 'Cancel'))}</button><b>${esc(T('calendar.new_event', 'New Event'))}</b><button type="button" class="go" disabled>${esc(T('calendar.add_short', 'Add'))}</button></div>`
+      f.innerHTML = `<div class="fh"><button type="button" class="no">${esc(T('native.cancel', 'Cancel'))}</button><b>${esc(T('calendar.new_event', 'New Event'))}</b><button type="button" class="go" disabled>${esc(T('calendar.add_short', 'Add'))}</button></div>`
         + `<div class="grp"><div class="row"><input type="text" class="ti" placeholder="${esc(T('calendar.field_title', 'Title'))}" aria-label="${esc(T('calendar.field_title', 'Title'))}" maxlength="200"></div><div class="row"><input type="text" class="lo" placeholder="${esc(T('calendar.location', 'Location'))}" aria-label="${esc(T('calendar.location', 'Location'))}" maxlength="200"></div></div>`
         + `<div class="grp"><label class="row">${esc(T('calendar.all_day', 'All Day'))}<input type="checkbox" class="sw ad"></label>`
         + `<label class="row">${esc(T('calendar.starts', 'Starts'))}<input type="datetime-local" class="st" value="${date}T${pad(sh)}:00"></label>`
