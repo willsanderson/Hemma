@@ -8616,6 +8616,8 @@ class HemmaNativePanel extends HTMLElement {
   }
 
   _wireBadges() {
+    this._bdBlur = this._bdBlur || ((e) => { if (e.detail && e.currentTarget.blur) e.currentTarget.blur(); });
+    this._root.querySelectorAll(".main:not(.prev) .bd[data-ent], .main:not(.prev) .bd[data-vac], .main:not(.prev) .bd[data-mi], .main:not(.prev) .bd[data-lt]").forEach((b) => b.addEventListener("click", this._bdBlur, true));
     this._root.querySelectorAll(".main:not(.prev) .bd[data-ent]").forEach((b) => {
       const kind = b.dataset.ent === b.dataset.t ? "temperature" : b.dataset.ent === b.dataset.h ? "humidity" : "air", home = !!b.closest(".cbds");
       const rooms = {};
