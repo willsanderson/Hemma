@@ -2045,6 +2045,8 @@ window.hemmaMenuGlass = {
   // A light group tile with Show Each Light becomes one tile per member (room name dropped); without the setting, only the room's old Light group does.
   window.hemmaAssistVoice = function (hass) {
     var c = window._hemmaAV || (window._hemmaAV = { v: null, at: 0 });
+    var ext = hass && hass.auth && hass.auth.external;
+    if (ext && ext.config && ext.config.hasAssist) return true;
     if (hass && hass.callWS && Date.now() - c.at > 60000) {
       c.at = Date.now();
       hass.callWS({ type: 'assist_pipeline/pipeline/list' }).then(function (r) {
