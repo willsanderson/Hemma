@@ -1514,7 +1514,7 @@ window.hemmaMenuGlass = {
     const ents = (hass && hass.entities) || {};
     if (roomSensorsFor !== ents) { roomSensorsMemo.clear(); roomSensorsFor = ents; }
     const c = (chips && chips[key]) || {};
-    const memoKey = key + '|' + (c.motion_entity || '') + '|' + (c.occupancy_entity || '');
+    const memoKey = key + '|' + (c.motion_entity || '') + '|' + (c.occupancy_entity || '') + '|' + (c.motion_badge_entity || '');
     if (roomSensorsMemo.has(memoKey)) return roomSensorsMemo.get(memoKey);
     const ha = document.querySelector('home-assistant');
     const S = (ha && ha.hass && ha.hass.states) || {};
@@ -1533,7 +1533,7 @@ window.hemmaMenuGlass = {
       return aids.has(e.area_id || (devs[e.device_id] || {}).area_id);
     }).sort();
     const set = c.motion_entity && S[c.motion_entity] ? c.motion_entity : null;
-    const motion = set && isCam(set) ? [set] : own((id) => isCam(id) && cls(id) === 'motion');
+    const motion = c.motion_badge_entity && S[c.motion_badge_entity] ? [c.motion_badge_entity] : set && isCam(set) ? [set] : own((id) => isCam(id) && cls(id) === 'motion');
     const occupancy = c.occupancy_entity ? [c.occupancy_entity] : set && !isCam(set) ? [set]
       : own((id) => !isCam(id) && id.indexOf('binary_sensor.') === 0 && ['motion', 'occupancy', 'presence'].indexOf(cls(id)) >= 0);
     const out = { motion, occupancy };

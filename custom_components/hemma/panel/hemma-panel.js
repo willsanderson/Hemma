@@ -511,7 +511,7 @@ const FILTER_CATEGORIES = {
 };
 
 // A badge with any of these set is customized; with none it builds itself from the room's tiles and area sensors.
-const BADGE_AUTO = ["climate", "lights", "people", "media", "security", "energy"];
+const BADGE_AUTO = ["climate", "lights", "people", "media", "security", "energy", "motion", "occupancy"];
 const nKeys = (p, m) => Array.from({ length: m }, (_, i) => p + (i + 1));
 const BADGE_CUSTOM = {
   climate: ["temp_sensor", "climate_entity", "humidity_sensor", "quality_sensor"].concat(nKeys("temp_sensor_", 5), nKeys("climate_entity_", 3)),
@@ -519,6 +519,8 @@ const BADGE_CUSTOM = {
   people: nKeys("presence_entity_", 4),
   media: ["plex_stream_1", "plex_stream_2", "psn_1", "psn_2", "psn_entity_1", "psn_entity_2"].concat(nKeys("media_player_", 5), nKeys("media_entity_", 5)),
   security: ["security_lock_entity", "security_lock_entity_2", "lock_entity", "lock_entity_2", "security_locks", "security_cameras"].concat(nKeys("security_entity_", 8)),
+  motion: ["motion_badge_entity", "motion_entity"],
+  occupancy: ["occupancy_entity", "motion_entity"],
   energy: ["energy_power_entity", "power_entity", "energy_usage_today", "energy_usage_month", "energy_cost_today", "energy_cost_month"].concat(nKeys("energy_entity_", 6)),
 };
 const badgePicked = (bid, V) => (BADGE_CUSTOM[bid] || []).some((k) => { const v = (V || {})[k]; return Array.isArray(v) ? v.length > 0 : v !== undefined && v !== null && v !== ""; });
@@ -555,6 +557,7 @@ function badgeAutoIds(self, room, bid) {
   if (bid === "security") return [...new Set(tiles("security", ["lock", "cover", "binary_sensor", "alarm_control_panel"]).concat(oneEach(inArea((id, st) => id.indexOf("binary_sensor.") === 0 && OPEN.includes((st.attributes || {}).device_class)))))];
   if (bid === "people") { const seen = new Set(); return home ? Object.keys(S).filter((id) => id.indexOf("person.") === 0 && ((S[id].attributes || {}).device_trackers || []).length > 0).sort().filter((id) => { const k = [...S[id].attributes.device_trackers].sort().join(","); if (seen.has(k)) return false; seen.add(k); return true; }) : []; }
   if (bid === "energy") return tiles("energy", ["sensor"]);
+  if (bid === "motion" || bid === "occupancy") return [...new Set(rooms.flatMap((r) => roomSensors(H, roomKeyOf((r && (r.name || r.title)) || ""), {})[bid]))];
   return [];
 }
 
@@ -1134,7 +1137,7 @@ function syncBadgeSwitches(pair) {
 }
 
 const CHIPS_ROOM_KEYS = ["temp_entity", "humidity_entity", "entity_quality",
-  "aqi_room_name", "aqi_sensors", "lights_entity"];
+  "aqi_room_name", "aqi_sensors", "lights_entity", "motion_badge_entity", "occupancy_entity"];
 
 function tileTwin(a, b) {
   if (!a || !b) return false;
@@ -1168,6 +1171,8 @@ function syncRoomChips(pair) {
       }
     }
     if (V.show_lights !== false) set("lights_entity", V.light_group_entity);
+    set("motion_badge_entity", V.motion_badge_entity);
+    set("occupancy_entity", V.occupancy_entity);
     chips[key] = next;
     if (next.temp_entity || next.humidity_entity || next.entity_quality
       || next.lights_entity || next.motion_entity) filled++;
@@ -1907,14 +1912,28 @@ const SECTIONS = [
     ],
   },
   {
-    label: "Room Activity", icon: "person-walking-motion", iconColor: "var(--hemma-color-orange, #FF9230)", group: "badges",
-    fields: [
-      { ...E("motion_entity", "Motion sensor", ["binary_sensor"]), always: true, autoPick: true, placeholder: "Automatic",
-        classes: ["motion", "occupancy", "presence"],
-        hint: "Pulses a dot beside this room in the navigation, and shows a motion icon on the phone. Automatic uses the room's own motion or occupancy sensor." },
-    ],
+    label: "Motion", bid: "motion", icon: "motion", toggle: "show_motion", roomOnly: true,
+    iconColor: "var(--hemma-color-orange, #FF9230)", group: "badges",
+    fields: [{ ...E("motion_badge_entity", "Sensor", ["binary_sensor", "event"]), always: true, single: true, classes: ["motion"] }],
+  },
+  {
+    label: "Occupancy", bid: "occupancy", icon: "person-walking", toggle: "show_occupancy", roomOnly: true,
+    iconColor: "var(--hemma-color-orange, #FF9230)", group: "badges",
+    fields: [{ ...E("occupancy_entity", "Sensor", ["binary_sensor"]), always: true, single: true, classes: ["motion", "occupancy", "presence"] }],
   },
 ];
+
+// Before the split, one motion_entity fed both badges: a camera's sensor meant Motion, any other meant Occupancy.
+function splitMotionPick(hass, V) {
+  const old = V && V.motion_entity;
+  if (!old || !hass || !hass.entities) return false;
+  const ents = hass.entities, dev = (ents[old] || {}).device_id;
+  const cam = !!dev && Object.keys(ents).some((id) => id.indexOf("camera.") === 0 && (ents[id] || {}).device_id === dev);
+  const k = cam ? "motion_badge_entity" : "occupancy_entity";
+  if (!V[k]) V[k] = old;
+  delete V.motion_entity;
+  return true;
+}
 
 // Repeats are flattened once per section; visibility then works on units as before.
 function sectionFields(sec) {
@@ -2371,7 +2390,7 @@ function applyMotion(cfg, rooms) {
   if (!cfg) return;
   const byName = {};
   (rooms || []).forEach((r) => {
-    if (r && r.name) byName[r.name] = (r.variables || {}).motion_entity;
+    if (r && r.name) byName[r.name] = (r.variables || {}).occupancy_entity || (r.variables || {}).motion_entity;
   });
   eachObject(cfg, (o) => {
     if (!o || o.template !== MOBILE_HEADER || !o.name) return;
@@ -2890,7 +2909,7 @@ const roomSensors = (hass, key, chips) => {
     return aids.has(e.area_id || (devs[e.device_id] || {}).area_id);
   }).sort();
   const set = c.motion_entity && S[c.motion_entity] ? c.motion_entity : null;
-  const motion = set && isCam(set) ? [set]
+  const motion = c.motion_badge_entity && S[c.motion_badge_entity] ? [c.motion_badge_entity] : set && isCam(set) ? [set]
     : own((id) => isCam(id) && cls(id) === "motion" && (id.indexOf("event.") === 0 || id.indexOf("binary_sensor.") === 0));
   const occupancy = c.occupancy_entity ? [c.occupancy_entity] : set && !isCam(set) ? [set]
     : own((id) => !isCam(id) && id.indexOf("binary_sensor.") === 0 && ["motion", "occupancy", "presence"].indexOf(cls(id)) >= 0);
@@ -3143,7 +3162,7 @@ function retargetRoutes(root, urlPath, rooms, extras) {
       node.routes = rooms
         .map((r) => {
           const route = { url: `/${urlPath}/${r.path}`, label: r.name, icon: roomIcon(r.name), glyph: roomGlyph(r.name, r) };
-          const m = (r.variables || {}).motion_entity;
+          const m = (r.variables || {}).occupancy_entity || (r.variables || {}).motion_entity;
           const slug = ((s) => s.replace(/[^a-z0-9]+/g, "") || s.replace(/[^\p{L}\p{N}]+/gu, ""))(String(r.name || "").trim().toLowerCase());
           // The global helper is a mute switch: absent means nothing to mute.
           route.badge = { show: "[[[ const b = states['input_boolean.hemma_motion_badges'];"
@@ -14934,7 +14953,9 @@ class HemmaPanel extends HTMLElement {
       });
     });
 
+    if (room.variables && splitMotionPick(this._hass, room.variables)) ["motion_entity", "motion_badge_entity", "occupancy_entity"].forEach((k) => this._mirrorToPair(k, room.variables[k], [room]));
     SECTIONS.forEach((sec) => {
+      if (sec.roomOnly && (room.path === "home" || this._statusRoomKey(room) === "home")) return;
       const fs = document.createElement("section");
       fs.className = "card";
       fs.dataset.k = sec.label;
@@ -14966,8 +14987,7 @@ class HemmaPanel extends HTMLElement {
       const foldKey = sec.label;
       head.appendChild(this._foldButton(foldKey, head, fs, _sx(sec.label)));
       const setCount = units.filter(unitLive).length;
-      const modeWord = BADGE_AUTO.includes(sec.bid) && sec.group === "badges" ? (badgeCustom(sec.bid, room.variables) ? _sx("Custom") : _sx("Automatic"))
-        : sec.label === "Room Activity" ? ((room.variables || {}).motion_entity ? _sx("Custom") : _sx("Automatic")) : null;
+      const modeWord = BADGE_AUTO.includes(sec.bid) && sec.group === "badges" ? (badgeCustom(sec.bid, room.variables) ? _sx("Custom") : _sx("Automatic")) : null;
       const showCount = modeWord ? 0 : setCount && sec.repeats && sec.repeats.length;
       if (showCount || sec.toggle || modeWord) {
         const c = document.createElement("span");
@@ -15715,28 +15735,8 @@ class HemmaPanel extends HTMLElement {
           const kind = pinned && f.repeatKinds.find((k) => k.id === pinned);
           const doms = (kind && kind.domains) || f.domains;
           const elist = this._entityList(doms, (kind && kind.classes) || f.classes);
-          if (f.key === "motion_entity") {
-            const ck = room.path || room.name || "";
-            const custom = !!cur || (this._actCustom && this._actCustom.has(ck));
-            const crow = document.createElement("div");
-            crow.className = "row";
-            const cl = document.createElement("label");
-            cl.textContent = _sx("Source");
-            const src = this._combo(custom ? "custom" : "auto", ["auto", "custom"], "", (v) => {
-              const set = this._actCustom || (this._actCustom = new Set());
-              if (v === "custom") set.add(ck);
-              else { set.delete(ck); setVar(f.key, "", f); this._syncPreview(); }
-              this._renderForm();
-            }, { fixed: true, labels: { auto: _sx("Automatic"), custom: _sx("Custom") } });
-            crow.append(cl, src.wrap);
-            fs.appendChild(crow);
-            if (!custom) {
-              const home = room.path === "home" || this._statusRoomKey(room) === "home";
-              const scope = home ? ((this._state && this._state.compact.rooms) || []).filter((r) => r && r !== room && r.path !== "home") : [room];
-              const ids = [...new Set(scope.flatMap((r) => { const rs = roomSensors(this._hass, roomKeyOf(r.name || r.title), {}); return rs.motion.concat(rs.occupancy); }))];
-              if (ids.length) ids.forEach((id) => this._autoRow(fs, id));
-              else this._autoRow(fs, null, _sx("No motion sensor in this room yet"));
-            } else if (cur) {
+          if (f.single) {
+            if (cur) {
               const r = document.createElement("div");
               r.className = "row lrow";
               const l = document.createElement("label"), n = document.createElement("span"), s = document.createElement("span");

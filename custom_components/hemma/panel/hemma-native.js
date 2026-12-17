@@ -8603,12 +8603,13 @@ class HemmaNativePanel extends HTMLElement {
     if (lsrc.length) { xa = ` data-lt="${esc(lsrc.join(","))}" data-ltk="${esc("room_" + String(room.id || room.name || ""))}" role="button" tabindex="0"`; const ids = this._lightUnits(lsrc); const n = ids.filter((id) => S[id] && S[id].state === "on").length; badge("light", T("filter.lights", "Lights"), !ids.length ? T("lights.off", "Off") : n === 0 ? T("lights.all_off", "All Off") : n === ids.length ? T("lights.all_on", "All On") : T("lights.n_on", "{n} On", { n })); }
     const R = this._roomSensors(room), on = (ids) => ids.some((id) => id.indexOf("event.") === 0 ? Date.now() - this._eventAt(id) < 60000 : S[id] && S[id].state === "on");
     const mi = (id) => ` data-mi="${esc(id)}" role="button" tabindex="0"`;
-    if (R.motion.length) {
+    const RV = (room && room.V) || {};
+    if (R.motion.length && RV.show_motion !== false) {
       xa = mi(R.motion[0]);
       const detected = on(R.motion), last = detected ? null : this._lastSeen(R.motion);
       badge("motion", T("motion.title", "Motion"), detected ? T("motion.detected", "Detected") : last ? this._ago(last) : T("motion.not_detected", "Not Detected"));
     }
-    if (R.occupancy.length) {
+    if (R.occupancy.length && RV.show_occupancy !== false) {
       xa = mi(R.occupancy[0]);
       badge("person-walking", T("occupancy.title", "Occupancy"), on(R.occupancy) ? T("motion.detected", "Detected") : T("motion.not_detected", "Not Detected"));
     }
@@ -8673,9 +8674,12 @@ class HemmaNativePanel extends HTMLElement {
       if (!S[id] || e.hidden || e.hidden_by || e.disabled_by || !ok(id)) return false;
       return room.area && (e.area_id || (devs[e.device_id] || {}).area_id) === room.area;
     }).sort();
-    const set = se.motion && S[se.motion] ? se.motion : null;
-    const motion = set && isCam(set) ? [set] : own((id) => isCam(id) && cls(id) === "motion");
-    const occupancy = set && !isCam(set) ? [set] : own((id) => !isCam(id) && ["motion", "occupancy", "presence"].includes(cls(id)));
+    const V = room.V || {}, mode = V.badge_mode || {}, ok = (id) => (id && S[id] ? id : null);
+    const old = ok(se.motion || V.motion_entity);
+    const mSet = mode.motion === "auto" ? null : ok(V.motion_badge_entity) || (old && isCam(old) ? old : null);
+    const oSet = mode.occupancy === "auto" ? null : ok(V.occupancy_entity) || (old && !isCam(old) ? old : null);
+    const motion = mSet ? [mSet] : own((id) => isCam(id) && cls(id) === "motion");
+    const occupancy = oSet ? [oSet] : own((id) => !isCam(id) && ["motion", "occupancy", "presence"].includes(cls(id)));
     return { motion, occupancy };
   }
 
@@ -8732,10 +8736,12 @@ class HemmaNativePanel extends HTMLElement {
   _sideMotion() {
     const S = this._hass.states;
     this._root.querySelectorAll(".side [data-room]").forEach((b) => {
-      const r = this._layout.rooms[+b.dataset.room], m = r && (r.sensors || {}).motion, dot = b.querySelector(".sm");
+      const r = this._layout.rooms[+b.dataset.room], dot = b.querySelector(".sm");
       if (!dot || !r) return;
+      const V = r.V || {}, m = (V.badge_mode || {}).occupancy === "auto" ? null : V.occupancy_entity || (r.sensors || {}).motion || V.motion_entity;
       let on = !!(m && S[m] && S[m].state === "on");
-      if (!m && window.hemmaRoomSensors) {
+      if (!m && r.area) on = this._roomSensors(r).occupancy.some((id) => S[id] && S[id].state === "on");
+      else if (!m && window.hemmaRoomSensors) {
         const R = window.hemmaRoomSensors(this._hass, "room_" + ((s) => s.replace(/[^a-z0-9]+/g, "") || s.replace(/[^\p{L}\p{N}]+/gu, ""))(String(r.name || "").trim().toLowerCase()), null);
         on = R.occupancy.some((id) => S[id] && S[id].state === "on");
       }
