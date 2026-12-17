@@ -1274,7 +1274,7 @@ const CSS = `
   :host(:not(.tab):not(.ph)) .bd .g i:first-child { inset: 8.5px; }
   :host(:not(.tab):not(.ph)) .bd > i.ml { -webkit-mask-size: 47%; mask-size: 47%; }
   :host(:not(.tab):not(.ph)) .bd > i.mm { -webkit-mask-size: 93%; mask-size: 93%; }
-  :host(:not(.tab):not(.ph)) .bd > i.mo { -webkit-mask-size: 50%; mask-size: 50%; }
+  :host(:not(.tab):not(.ph)) .bd > i.mo { -webkit-mask-size: 90%; mask-size: 90%; }
   :host(:not(.tab):not(.ph)) .bd > div { padding-top: 0; }
   :host(:not(.tab):not(.ph)) .bd b { line-height: 18.8px; }
   :host(:not(.tab):not(.ph)) .bd > div > span { line-height: 17.7px; margin-top: -0.3px; font-weight: 500; color: rgba(235,235,245,0.74); }
