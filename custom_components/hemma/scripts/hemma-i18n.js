@@ -5138,7 +5138,7 @@
     "fan.preset_mode": "预设模式",
     "fan.reverse": "反转",
     "filter.all": "首页",
-    "filter.climate": "空调",
+    "filter.climate": "温控",
     "filter.energy": "能源",
     "filter.lights": "灯光",
     "filter.media": "媒体",
