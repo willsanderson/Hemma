@@ -15703,6 +15703,65 @@ class HemmaPanel extends HTMLElement {
           const kind = pinned && f.repeatKinds.find((k) => k.id === pinned);
           const doms = (kind && kind.domains) || f.domains;
           const elist = this._entityList(doms, (kind && kind.classes) || f.classes);
+          if (f.key === "motion_entity") {
+            const ck = room.path || room.name || "";
+            const custom = !!cur || (this._actCustom && this._actCustom.has(ck));
+            const crow = document.createElement("div");
+            crow.className = "row";
+            const cl = document.createElement("label");
+            cl.textContent = _sx("Source");
+            const src = this._combo(custom ? "custom" : "auto", ["auto", "custom"], "", (v) => {
+              const set = this._actCustom || (this._actCustom = new Set());
+              if (v === "custom") set.add(ck);
+              else { set.delete(ck); setVar(f.key, "", f); this._syncPreview(); }
+              this._renderForm();
+            }, { fixed: true, labels: { auto: _sx("Automatic"), custom: _sx("Custom") } });
+            crow.append(cl, src.wrap);
+            fs.appendChild(crow);
+            if (!custom) {
+              const home = room.path === "home" || this._statusRoomKey(room) === "home";
+              const scope = home ? ((this._state && this._state.compact.rooms) || []).filter((r) => r && r !== room && r.path !== "home") : [room];
+              const ids = [...new Set(scope.flatMap((r) => { const rs = roomSensors(this._hass, roomKeyOf(r.name || r.title), {}); return rs.motion.concat(rs.occupancy); }))];
+              if (ids.length) ids.forEach((id) => this._autoRow(fs, id));
+              else this._autoRow(fs, null, _sx("No motion sensor in this room yet"));
+            } else if (cur) {
+              const r = document.createElement("div");
+              r.className = "row lrow";
+              const l = document.createElement("label"), n = document.createElement("span"), s = document.createElement("span");
+              l.style.cssText = "min-width:0";
+              n.style.cssText = "display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap";
+              n.textContent = this._prettyEntity(cur);
+              s.className = "lsub";
+              s.textContent = cur;
+              l.append(n, s);
+              const x = document.createElement("button");
+              x.type = "button";
+              x.className = "drop";
+              x.title = _sx("Remove");
+              x.setAttribute("aria-label", _sx("Remove"));
+              x.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14"/></svg>';
+              x.onclick = () => { setVar(f.key, "", f); this._syncPreview(); this._renderForm(); };
+              const ic = document.createElement("span");
+              ic.className = "sicon";
+              ic.style.setProperty("--i", "url('" + iconUrl(sec.icon) + "')");
+              ic.style.setProperty("--sc", sec.iconColor);
+              r.append(ic, l, x);
+              fs.appendChild(r);
+            } else {
+              const ar = document.createElement("div");
+              ar.className = "row laddrow";
+              const add = this._combo("", elist, _sx("Choose Sensor"), (v) => {
+                if (!v) return;
+                setVar(f.key, v, f);
+                this._syncPreview();
+                this._renderForm();
+              });
+              ar.appendChild(add.wrap);
+              fs.appendChild(ar);
+            }
+            addHint();
+            return;
+          }
           row.classList.add("entrow");
           const c = this._combo(cur, f.autoPick ? [AUTO_ENTITY].concat(elist) : elist,
             f.placeholder || (sec.group === "badges" ? _sx(f.auto ? "Automatic" : "None") : doms.map((d) => d + ".").join(" / ")),
@@ -15711,18 +15770,10 @@ class HemmaPanel extends HTMLElement {
               setVar(f.key, v, f);
               addFault(v);
               this._syncPreview();
-              if (f.key === "motion_entity") this._renderForm();
-            });
+                });
           row.appendChild(c.wrap);
           addDrop(row, f);
           fs.appendChild(row);
-          if (f.key === "motion_entity" && !cur) {
-            const home = room.path === "home" || this._statusRoomKey(room) === "home";
-            const scope = home ? ((this._state && this._state.compact.rooms) || []).filter((r) => r && r !== room && r.path !== "home") : [room];
-            const ids = [...new Set(scope.flatMap((r) => { const rs = roomSensors(this._hass, roomKeyOf(r.name || r.title), {}); return rs.motion.concat(rs.occupancy); }))];
-            if (ids.length) ids.forEach((id) => this._autoRow(fs, id));
-            else this._autoRow(fs, null, _sx("No motion sensor in this room yet"));
-          }
           addHint();
           addFault(cur);
           return;
