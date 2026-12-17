@@ -2507,12 +2507,12 @@ class HemmaNativePanel extends HTMLElement {
     this.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId: id }, bubbles: true, composed: true }));
   }
 
-  _sensorPop(id) {
+  _sensorPop(id, name) {
     const st = this._hass.states[id], dc = st && String(st.attributes.device_class || "");
-    if (st && domainOf(id) === "event" && dc === "motion" && customElements.get("hemma-binary-panel") && st.state !== "unavailable") { this._openPanel(id, { type: "custom:hemma-binary-panel" }); return true; }
+    if (st && domainOf(id) === "event" && dc === "motion" && customElements.get("hemma-binary-panel") && st.state !== "unavailable") { this._openPanel(id, Object.assign({ type: "custom:hemma-binary-panel" }, name ? { name } : {})); return true; }
     if (!st || domainOf(id) !== "binary_sensor" || !customElements.get("hemma-binary-panel") || ["unavailable", "unknown"].includes(st.state)) return false;
     if (!/^(door|window|opening|garage_door|motion|occupancy|presence|smoke|gas|moisture|carbon_monoxide|heat|cold|tamper|safety)$/.test(dc)) return false;
-    this._openPanel(id, { type: "custom:hemma-binary-panel" });
+    this._openPanel(id, Object.assign({ type: "custom:hemma-binary-panel" }, name ? { name } : {}));
     return true;
   }
 
@@ -8636,15 +8636,15 @@ class HemmaNativePanel extends HTMLElement {
     const lsrc = lts.length ? lts : se.lights && S[se.lights] ? [se.lights] : [];
     if (lsrc.length) { xa = ` data-lt="${esc(lsrc.join(","))}" data-ltk="${esc("room_" + String(room.id || room.name || ""))}" role="button" tabindex="0"`; const ids = this._lightUnits(lsrc); const n = ids.filter((id) => S[id] && S[id].state === "on").length; badge("light", T("filter.lights", "Lights"), !ids.length ? T("lights.off", "Off") : n === 0 ? T("lights.all_off", "All Off") : n === ids.length ? T("lights.all_on", "All On") : T("lights.n_on", "{n} On", { n })); }
     const R = this._roomSensors(room), on = (ids) => ids.some((id) => id.indexOf("event.") === 0 ? Date.now() - this._eventAt(id) < 60000 : S[id] && S[id].state === "on");
-    const mi = (id) => ` data-mi="${esc(id)}" role="button" tabindex="0"`;
+    const mi = (id, nm) => ` data-mi="${esc(id)}" data-bt="${esc(nm || "")}" role="button" tabindex="0"`;
     const RV = (room && room.V) || {};
     if (R.motion.length && RV.show_motion !== false) {
-      xa = mi(R.motion[0]);
+      xa = mi(R.motion[0], T("motion.title", "Motion"));
       const detected = on(R.motion), last = detected ? null : this._lastSeen(R.motion);
       badge("motion", T("motion.title", "Motion"), detected ? T("motion.detected", "Detected") : last ? this._ago(last) : T("motion.not_detected", "Not Detected"));
     }
     if (R.occupancy.length && RV.show_occupancy !== false) {
-      xa = mi(R.occupancy[0]);
+      xa = mi(R.occupancy[0], T("occupancy.title", "Occupancy"));
       badge("person-walking", T("occupancy.title", "Occupancy"), on(R.occupancy) ? T("motion.detected", "Detected") : T("motion.not_detected", "Not Detected"));
     }
     return out.join("");
@@ -8671,8 +8671,8 @@ class HemmaNativePanel extends HTMLElement {
       b.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } };
     });
     this._root.querySelectorAll(".main:not(.prev) .bd[data-mi]").forEach((b) => {
-      b.onclick = () => { if (!this._edit && !this._sensorPop(b.dataset.mi)) this._moreInfo(b.dataset.mi); };
-      b.onkeydown = (e) => { if ((e.key === "Enter" || e.key === " ") && !this._edit) { e.preventDefault(); if (!this._sensorPop(b.dataset.mi)) this._moreInfo(b.dataset.mi); } };
+      b.onclick = () => { if (!this._edit && !this._sensorPop(b.dataset.mi, b.dataset.bt)) this._moreInfo(b.dataset.mi); };
+      b.onkeydown = (e) => { if ((e.key === "Enter" || e.key === " ") && !this._edit) { e.preventDefault(); if (!this._sensorPop(b.dataset.mi, b.dataset.bt)) this._moreInfo(b.dataset.mi); } };
     });
     this._root.querySelectorAll(".main:not(.prev) .bd[data-lt]").forEach((b) => {
       const ids = b.dataset.lt.split(",").filter(Boolean), id = ids[0];

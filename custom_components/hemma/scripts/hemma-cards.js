@@ -1570,8 +1570,8 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       band.innerHTML = act.map((x) => `<i style="left:${((x.start - H.start) / span * 100).toFixed(2)}%;width:${(((x.end || H.end) - x.start) / span * 100).toFixed(2)}%"></i>`).join('');
       R.querySelector('.sks').textContent = act.length ? T('sensor.n_times', '{n}× · {d}', { n: act.length, d: this._dur(total) }) : '';
       const ticks = [];
-      if (vs === 24) { const d = new Date(H.start); d.setMinutes(0, 0, 0); d.setHours(Math.ceil((d.getHours() + 1) / 6) * 6); for (let t = d.getTime(); t < H.end - span * 0.14; t += 6 * 3600000) ticks.push([t, new Date(t).toLocaleTimeString(L, { hour: 'numeric' })]); }
-      else { const d = new Date(H.start); d.setHours(24, 0, 0, 0); for (let t = d.getTime(); t < H.end - span * 0.14; t += 86400000) ticks.push([t, new Date(t).toLocaleDateString(L, { weekday: 'short' })]); }
+      if (vs === 24) { const d = new Date(H.start); d.setMinutes(0, 0, 0); d.setHours(Math.ceil((d.getHours() + 1) / 6) * 6); for (let t = d.getTime(); t < H.end - span * Math.min(0.3, 62 / (axis.clientWidth || 280)); t += 6 * 3600000) ticks.push([t, new Date(t).toLocaleTimeString(L, { hour: 'numeric' })]); }
+      else { const d = new Date(H.start); d.setHours(24, 0, 0, 0); for (let t = d.getTime(); t < H.end - span * Math.min(0.3, 62 / (axis.clientWidth || 280)); t += 86400000) ticks.push([t, new Date(t).toLocaleDateString(L, { weekday: 'short' })]); }
       axis.innerHTML = ticks.map(([t, l]) => `<span style="left:${((t - H.start) / span * 100).toFixed(2)}%">${esc(l)}</span>`).join('') + `<span style="left:100%">${esc(T('sensor.now', 'Now'))}</span>`;
       const rows = H.segs.slice().reverse().slice(0, 40), rel = cached(NF, Intl.RelativeTimeFormat, L, { numeric: 'auto' });
       const dayKey = (t) => new Date(t).toDateString(), today = new Date(); today.setHours(0, 0, 0, 0);
