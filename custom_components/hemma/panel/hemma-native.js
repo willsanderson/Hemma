@@ -944,8 +944,11 @@ const CSS = `
   .main.catm .top h1 { margin-left: 58px; }
   .cbds { margin-top: 27.5px; }
   .chips + h3 { margin-top: 31px; }
-  :host(:not(.tab):not(.ph)) .hdr:has(.pill > .as) { --asw: 40px; }
-  :host(.tab) .hdr:has(.pill > .as) { --asw: 44px; }
+  :host(:not(.tab):not(.ph)) .hdr:has(.pill > .as) { --asw: 32px; }
+  :host(.tab) .hdr:has(.pill > .as) { --asw: 34px; }
+  .hdr .pill > .as { margin-right: -8px; }
+  :host(.tab) .hdr .pill > .as { margin-right: -10px; }
+  :host(.ph) .hdr .pill.pill > .as { margin-right: -10px; }
   .wx { position: absolute; right: calc(115px + var(--asw, 0px)); top: 41.3px; display: flex; align-items: center; gap: 8.5px; pointer-events: auto; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .wx > span { display: flex; flex-direction: column; align-items: flex-end; }
   .wx b { font-size: 20.9px; font-weight: 600; line-height: 21.945px; }
@@ -1481,6 +1484,7 @@ const CSS = `
   :host(.fd:not(.tab):not(.ph)) .page.sideon .hdr .wx { right: calc(124px + var(--asw, 0px)); }
   :host(.fd.edit:not(.tab):not(.ph)) .page.sideon .hdr .wx { right: calc(74px + var(--asw, 0px)); }
   :host(.fd) .hdr .pill { top: 41px; right: calc(4.5vw - 6px); height: 46px; border-radius: 23px; transition: right .52s cubic-bezier(.32,.72,0,1); }
+  @supports (right: round(1.5px, 1px)) { :host(.fd) .hdr .pill { right: round(calc(4.5vw - 6px), 1px); } }
   :host(.fd) .page.sideon .hdr .pill { right: 18px; }
   :host(.fd) .main.fx .fhero, :host(.fd) .main.fx.sub .fhero { left: calc(4.5vw - 2px); transition: left .52s cubic-bezier(.32,.72,0,1); }
   :host(.fd) .main.fx .frow, :host(.fd) .main.fx.sub .frow { padding-left: calc(4.5vw - 2px); transition: padding-left .52s cubic-bezier(.32,.72,0,1); }
@@ -3175,8 +3179,8 @@ class HemmaNativePanel extends HTMLElement {
         }
       }
       if (!home && !roomy) {
-        if (top0) prev.querySelectorAll(":scope > .chips").forEach((c) => { c.style.visibility = "hidden"; });
         const done = (an, el) => { if (an) { const h = () => { el.style.visibility = "hidden"; }; an.finished.then(h, h); } };
+        prev.querySelectorAll(":scope > .chips").forEach((c) => { c.style.visibility = "hidden"; });
         if (pt && top0) { this._depthTop(pt, true, { duration: 460, delay: 60, easing: "cubic-bezier(0.25, 0.1, 0.25, 1)" }).forEach(([el, kf, o]) => { moved.push([el, "transform-origin"]); A0(el, kf, o); }); setTimeout(() => { pt.style.visibility = "hidden"; }, 560); }
         else if (pt) pt.style.visibility = "hidden";
         kids(prev, ".top, .chips").forEach((c) => {
@@ -3200,6 +3204,7 @@ class HemmaNativePanel extends HTMLElement {
       } else {
       if (top0 && !roomy) prev.querySelectorAll(":scope > .chips").forEach((c) => { c.style.visibility = "hidden"; });
       if (!top0 && pt) pt.style.visibility = "hidden";
+      if (!top0) prev.querySelectorAll(":scope > .chips").forEach((c) => { c.style.visibility = "hidden"; });
       kids(prev, top0 && !roomy ? ".chips" : top0 ? ".sveil" : ".top, .chips").forEach((c) => {
         if (!seen(c) || (pin && c === pin.ph)) { c.style.visibility = "hidden"; return; }
         if (pin && c === pin.pn) {

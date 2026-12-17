@@ -9269,7 +9269,7 @@ class HemmaPanel extends HTMLElement {
         :host(.tight) .row > .sw { margin-left:auto; }
         .row label { color:var(--ink); font-size:13.5px; font-weight:450; }
         .row label .lsub {
-          display:block; margin-top:2px; color:rgba(255,255,255,0.56); font-size:12px;
+          display:block; margin-top:2px; color:var(--ink-2); font-size:12px;
           overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
         }
         .row.lrow { display:flex; align-items:center; gap:12px; }
@@ -10379,8 +10379,6 @@ class HemmaPanel extends HTMLElement {
              { id: "delete", label: _sx("Delete dashboard"), icon: "trash", danger: true, group: _sx("Dashboard"), quiet: true }] : []),
         ...(this._canAddMobile()
           ? [{ id: "addmobile", label: _sx("Add phone layout"), icon: "phone", group: _sx("Dashboard"), quiet: true }] : []),
-        { id: "hints", label: this._hints === false ? _sx("Show hints") : _sx("Hide hints"), icon: "hints",
-          checked: this._hints !== false, group: _sx("View"), quiet: true },
         { id: "setup", label: _sx("Run setup again"), icon: "wrench", group: "setup", quiet: true },
       ], (id) => {
         if (id === "undo") return this._undo();
@@ -10411,9 +10409,7 @@ class HemmaPanel extends HTMLElement {
         if (id === "hints") return this._setHints(this._hints === false, true);
       });
     };
-    if (this._hints === undefined) {
-      this._hints = localStorage.getItem("hemma_panel_hints") !== "off";
-    }
+    this._hints = false;
     this.classList.toggle("nohints", this._hints === false);
     // Wired once: the control outlives every preview rebuild.
     if (!this._miniSize) {
@@ -23122,13 +23118,17 @@ class HemmaPanel extends HTMLElement {
     const cards = [...col.children].filter((c) => c.dataset && c.dataset.bid);
     if (cards.length < 2) return;
     const order = this._badgeOrder(room);
+    const fixed = cards.filter((c) => !order.includes(c.dataset.bid));
     order.forEach((id) => {
+      if (id === "status") fixed.forEach((c) => col.appendChild(c));
       const hit = cards.find((c) => c.dataset.bid === id);
       if (hit) col.appendChild(hit);
     });
+    if (!order.includes("status")) fixed.forEach((c) => col.appendChild(c));
     if (this._sel) return;  // pushed into one badge; there is no list to sort
 
     cards.forEach((box) => {
+      if (fixed.includes(box)) return;
       const head = box.querySelector(".chead");
       if (!head) return;
       const grip = document.createElement("button");
