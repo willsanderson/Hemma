@@ -1758,7 +1758,9 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       const evs = rec.data || [];
       R.querySelector('.ch b').textContent = fmtDT(new Date(mid(this._y, this._m, 15)), L, { month: 'long', timeZone: 'UTC' }) + (C.ymd(Date.now(), z)[0] !== this._y ? ' ' + this._y : '');
       let first = 0;
-      try { const wi = new Intl.Locale(L || 'en').weekInfo || new Intl.Locale(L || 'en').getWeekInfo(); first = (wi.firstDay || 7) % 7; } catch (_) { first = 0; }
+      const ws = (this._config || {}).week_start;
+      if (ws === 'sun' || ws === 'mon') first = ws === 'mon' ? 1 : 0;
+      else try { const wi = new Intl.Locale(L || 'en').weekInfo || new Intl.Locale(L || 'en').getWeekInfo(); first = (wi.firstDay || 7) % 7; } catch (_) { first = 0; }
       const wd = [];
       for (let i = 0; i < 7; i++) wd.push(fmtDT(new Date(Date.UTC(2023, 0, 1 + ((first + i) % 7), 12)), L, { weekday: 'narrow', timeZone: 'UTC' }));
       const lead = (new Date(mid(this._y, this._m, 1)).getUTCDay() - first + 7) % 7, n = new Date(Date.UTC(this._y, this._m, 0)).getUTCDate();
@@ -1786,7 +1788,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       R.querySelector('.cl').innerHTML = `<div class="dh">${esc(head)}</div>${rows}`;
       R.querySelector('.add').disabled = !this._writable().length;
     }
-    _writable() { const h = this._hass; return this._ids().filter((id) => ((((h.states[id] || {}).attributes || {}).supported_features || 0) & 1)); }
+    _writable() { const h = this._hass, d = (this._config || {}).default_calendar; return this._ids().filter((id) => ((((h.states[id] || {}).attributes || {}).supported_features || 0) & 1)).sort((a, b) => (b === d) - (a === d)); }
     _addForm() {
       const h = this._hass, cals = this._writable();
       if (!cals.length) return;

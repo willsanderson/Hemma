@@ -1790,7 +1790,12 @@ const SECTIONS = [
   {
     label: "Calendars", icon: "calendar", iconColor: "var(--hemma-color-red, #FF453A)", group: "rooms", scope: "dashboard",
     fields: [
-      { key: "hemma_screensaver_calendars", label: "Show these calendars", type: "list", domains: ["calendar"], always: true, ord: 1, empty: "All calendars", placeholder: "Add Calendar" },
+      { key: "hemma_screensaver_calendars", label: "Calendars", type: "calendars", always: true, ord: 1 },
+      { key: "hemma_calendar_default", label: "Default Calendar", type: "select", always: true, ord: 2,
+        options: () => ["", ...calWritable()], optionLabels: () => Object.assign({ "": "First available" }, ...calWritable().map((id) => ({ [id]: calName(id) }))),
+        when: () => calWritable().length > 1 },
+      { key: "hemma_week_start", label: "Start Week On", type: "select", always: true, ord: 3,
+        options: ["", "sun", "mon"], optionLabels: { "": "System Setting", sun: "Sunday", mon: "Monday" } },
     ],
   },
   {
@@ -1930,6 +1935,13 @@ const SECTIONS = [
     iconColor: "var(--hemma-badge-vacuum-color, var(--hemma-color-orange, #FF9230))", group: "badges", fields: [],
   },
 ];
+
+const calHass = () => { const ha = document.querySelector("home-assistant"); return (ha && ha.hass) || {}; };
+const calAll = () => Object.keys(calHass().states || {}).filter((id) => id.indexOf("calendar.") === 0).sort();
+const calName = (id) => (((calHass().states || {})[id] || {}).attributes || {}).friendly_name || id;
+const calWritable = () => calAll().filter((id) => ((((calHass().states || {})[id] || {}).attributes || {}).supported_features || 0) & 1);
+const CAL_PAL = ["#FF453A", "#0A84FF", "#30D158", "#FF9F0A", "#BF5AF2", "#64D2FF", "#FFD60A", "#AC8E68"];
+const CAL_SOURCES = { google: "Google", local_calendar: "On This Device", caldav: "CalDAV", remote_calendar: "Subscribed", ics_calendar: "Subscribed", workday: "Workday", holiday: "Holidays" };
 
 // Before the split, one motion_entity fed both badges: a camera's sensor meant Motion, any other meant Occupancy.
 function splitMotionPick(hass, V) {
@@ -15361,6 +15373,43 @@ class HemmaPanel extends HTMLElement {
         if (f.type === "extras") {
           row.remove();
           this._extrasField(room, fs, f);
+          return;
+        }
+
+        if (f.type === "calendars") {
+          const H = this._hass || {}, S = H.states || {}, ents = H.entities || {};
+          const all = Object.keys(S).filter((id) => id.indexOf("calendar.") === 0).sort();
+          const picked = (Array.isArray(cur) ? cur : []).filter((id) => S[id]);
+          const isOn = (id) => !picked.length || picked.includes(id);
+          if (!all.length) { this._autoRow(fs, null, _sx("No calendars in Home Assistant yet")); addHint(); return; }
+          const groups = {};
+          all.forEach((id) => { const pl = String((ents[id] || {}).platform || ""); const g = CAL_SOURCES[pl] || (pl ? titleCase(pl.replace(/_/g, "-")) : _sx("Other")); (groups[g] = groups[g] || []).push(id); });
+          Object.keys(groups).sort((a, b) => a.localeCompare(b)).forEach((g) => {
+            const head = document.createElement("div");
+            head.className = "subhead lhead";
+            head.textContent = _sx(g);
+            fs.appendChild(head);
+            groups[g].forEach((id) => {
+              const r = document.createElement("div");
+              r.className = "row lrow";
+              const dot = document.createElement("span");
+              dot.style.cssText = "flex:none;width:12px;height:12px;border-radius:6px;margin:0 4px;background:" + CAL_PAL[all.indexOf(id) % CAL_PAL.length];
+              const l = document.createElement("label");
+              l.style.cssText = "min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap";
+              l.textContent = (S[id].attributes || {}).friendly_name || id;
+              const sw = this._boolSwitch(isOn(id), true, (v) => {
+                const want = v !== false, set = new Set(all.filter(isOn));
+                if (want) set.add(id); else set.delete(id);
+                if (!set.size) { this._renderForm(); return; }
+                setVar(f.key, set.size === all.length ? [] : all.filter((x) => set.has(x)), f);
+                this._syncPreview();
+                this._renderForm();
+              }, l.textContent);
+              r.append(dot, l, sw);
+              fs.appendChild(r);
+            });
+          });
+          addHint();
           return;
         }
 
