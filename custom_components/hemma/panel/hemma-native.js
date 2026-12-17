@@ -5970,7 +5970,16 @@ class HemmaNativePanel extends HTMLElement {
           + (!tiles.length && !hit.length ? `<div class="none">${esc(T("native.no_matches", "No matches"))}</div>` : "");
       } else {
         h2.textContent = head;
-        list.innerHTML = (special.length ? `<div class="gt">${esc(T("native.wl_c_tiles", "Tiles"))}</div>${tileGrid(special)}` : "")
+        const TG = [
+          [T("native.devices", "Devices"), ["light", "thermostat", "media", "fan", "air_purifier", "humidifier", "cover", "lock", "vacuum", "plant", "timer"]],
+          [T("native.tiles_home", "Home"), ["cameras", "energy_tile", "calendar", "battery", "network", "server", "updates"]],
+          [T("media.title", "Media"), ["plex", "game"]],
+          [T("native.tiles_groups", "Groups"), ["lock_group", "cover_group"]],
+          [T("native.tiles_other", "Other"), ["custom"]],
+        ];
+        const listed = new Set(TG.flatMap((g) => g[1]));
+        TG[TG.length - 1][1] = TG[TG.length - 1][1].concat(special.filter((t) => !listed.has(t.id)).map((t) => t.id));
+        list.innerHTML = TG.map(([nm, ids]) => { const ts = special.filter((t) => ids.includes(t.id)); return ts.length ? `<div class="gt">${esc(nm)}</div>${tileGrid(ts)}` : ""; }).join("")
           + (sugg.length ? `<div class="gt">${esc(T("native.suggested_for", "Suggested for {name}", { name: title }))}</div><div class="g">${sugg.map((e) => row(e)).join("")}</div>` : "")
           + `<div class="gt">${esc(T("native.all_devices", "All Devices"))}</div><div class="g">${CAT.map((c) => `<button type="button" class="ent ad-c" data-cat="${esc(c.d)}"><span class="ei" style="--i:${icon(c.i)}"></span><span class="tx"><b>${esc(c.l)}</b></span><span class="ad-n">${c.n}</span><span class="ad-ch"></span></button>`).join("")}${buttons ? `<button type="button" class="ent ad-c" data-type="entity_actions"><span class="ei" style="--i:${icon("plug")}"></span><span class="tx"><b>${esc(T("native.custom_buttons", "Custom Buttons"))}</b></span><span class="ad-pl"></span></button>` : ""}</div>`;
       }
