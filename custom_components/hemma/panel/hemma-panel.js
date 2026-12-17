@@ -510,6 +510,40 @@ const FILTER_CATEGORIES = {
   hemma_entity_actions: "by_entity",
 };
 
+// A badge with any of these set is customized; with none it builds itself from the room's tiles and area sensors.
+const BADGE_AUTO = ["climate", "lights", "people", "media", "security", "energy"];
+const nKeys = (p, m) => Array.from({ length: m }, (_, i) => p + (i + 1));
+const BADGE_CUSTOM = {
+  climate: ["temp_sensor", "climate_entity", "humidity_sensor", "quality_sensor"].concat(nKeys("temp_sensor_", 5), nKeys("climate_entity_", 3)),
+  lights: nKeys("light_entity_", 10),
+  people: nKeys("presence_entity_", 4),
+  media: ["plex_stream_1", "plex_stream_2", "psn_1", "psn_2", "psn_entity_1", "psn_entity_2"].concat(nKeys("media_player_", 5), nKeys("media_entity_", 5)),
+  security: ["security_lock_entity", "security_lock_entity_2", "lock_entity", "lock_entity_2", "security_locks", "security_cameras"].concat(nKeys("security_entity_", 8)),
+  energy: ["energy_power_entity", "power_entity", "energy_usage_today", "energy_usage_month", "energy_cost_today", "energy_cost_month"].concat(nKeys("energy_entity_", 6)),
+};
+const badgeCustom = (bid, V) => (BADGE_CUSTOM[bid] || []).some((k) => { const v = (V || {})[k]; return Array.isArray(v) ? v.length > 0 : v !== undefined && v !== null && v !== ""; });
+function badgeAutoIds(self, room, bid) {
+  const H = self._hass || {}, S = H.states || {}, ents = H.entities || {}, devs = H.devices || {};
+  const home = room && room.path === "home";
+  const rooms = home ? ((self._state && self._state.compact.rooms) || []).filter((r) => r && r.path !== "home") : [room];
+  const BY = { light: "lights", media_player: "media", remote: "media", climate: "climate", fan: "climate", humidifier: "climate", cover: "climate", water_heater: "climate", lock: "security", alarm_control_panel: "security", camera: "security" };
+  const cat = (t, strict) => { for (const x of [].concat(t.template || [])) { const c = FILTER_CATEGORIES[x]; if (c === "by_entity") return strict ? null : BY[String(t.entity || "").split(".")[0]] || null; if (c) return c; } return null; };
+  const tiles = (c, doms) => [...new Set(rooms.flatMap((r) => (r && r.tiles) || []).filter((t) => t && t.entity && cat(t, c === "lights") === c && (!doms || doms.some((d) => t.entity.indexOf(d + ".") === 0))).map((t) => t.entity))];
+  const oneEach = (ids) => { const seen = new Set(); return ids.filter((id) => { const e = ents[id] || {}, d = devs[e.device_id] || {}, k = String(d.name_by_user || d.name || id).toLowerCase() + "|" + (e.area_id || d.area_id || ""); if (seen.has(k)) return false; seen.add(k); return true; }); };
+  const areaOf = (r) => { const n = String((r && r.name) || "").trim().toLowerCase(); const a = Object.values(H.areas || {}).find((x) => String(x.name || "").trim().toLowerCase() === n); return a ? a.area_id : null; };
+  const areas = rooms.map(areaOf).filter(Boolean);
+  const inArea = (ok) => (areas.length ? Object.keys(ents).filter((id) => { const e = ents[id] || {}; if (!S[id] || e.hidden || e.hidden_by || e.disabled_by || e.entity_category) return false; return areas.includes(e.area_id || (devs[e.device_id] || {}).area_id) && ok(id, S[id]); }).sort() : []);
+  const sensor = (dc) => inArea((id, st) => id.indexOf("sensor.") === 0 && (st.attributes || {}).device_class === dc && Number.isFinite(parseFloat(st.state)));
+  const OPEN = ["door", "window", "garage_door", "opening", "gate", "garage"];
+  if (bid === "climate") return tiles("climate", ["climate"]).concat(sensor("temperature"), sensor("humidity"));
+  if (bid === "lights") return tiles("lights", ["light"]);
+  if (bid === "media") return tiles("media", ["media_player"]);
+  if (bid === "security") return [...new Set(tiles("security", ["lock", "cover", "binary_sensor", "alarm_control_panel"]).concat(oneEach(inArea((id, st) => id.indexOf("binary_sensor.") === 0 && OPEN.includes((st.attributes || {}).device_class)))))];
+  if (bid === "people") return home ? Object.keys(S).filter((id) => id.indexOf("person.") === 0).sort() : [];
+  if (bid === "energy") return tiles("energy", ["sensor"]);
+  return [];
+}
+
 const HV_CAT = { climate: "#00C3D0", lights: "#FFCC00", presence: "#0A84FF", people: "#0A84FF", media: "#ff4d70", security: "#00C8B3", energy: "#30D158" };
 const PV_CATS = [["climate", "fan", "Climate"], ["lights", "light", "Lights"], ["presence", "person", "People"],
   ["media", "media", "Media"], ["security", "lock-fill", "Security"], ["energy", "energy", "Energy"]];
@@ -1774,8 +1808,12 @@ const SECTIONS = [
   {
     label: "Lights", bid: "lights", icon: "light", toggle: "show_lights",
     iconColor: "var(--hemma-badge-light-color, var(--hemma-color-yellow, #FFCC00))", group: "badges",
-    fields: [{ key: "__light_tiles", type: "goto", label: "Light Tiles", group: "tiles", always: true }],
-    repeats: [],
+    fields: [],
+    repeats: [
+      R("light", "Light", 10, [
+        { ...E("light_entity_%", "Light %", ["light"]), ord: 2 },
+      ]),
+    ],
   },
   {
     label: "People", bid: "people", icon: "person", toggle: "show_people", iconColor: "var(--hemma-color-green, #30D158)", group: "badges",
@@ -15021,6 +15059,57 @@ class HemmaPanel extends HTMLElement {
       }
       fs.appendChild(head);
 
+      const autoKind = BADGE_AUTO.includes(sec.bid) && sec.group === "badges";
+      const custKey = room.path + "|" + sec.bid, customized = autoKind && badgeCustom(sec.bid, room.variables);
+      if (!this._custOpen) this._custOpen = new Set();
+      const autoMode = autoKind && !customized && !this._custOpen.has(custKey);
+      if (autoKind) {
+        if (autoMode) { const plus = head.querySelector(".plus"); if (plus) plus.remove(); }
+        const crow = document.createElement("div");
+        crow.className = "row";
+        const cl = document.createElement("label");
+        cl.textContent = _sx("Customize");
+        crow.appendChild(cl);
+        crow.appendChild(this._boolSwitch(!autoMode, false, async (v) => {
+          if (v) { this._custOpen.add(custKey); this._renderForm(); return; }
+          if (customized) {
+            const ok = await this._ask({ title: _sx("Use Automatic?"), message: _sx("This badge goes back to using the room's tiles and sensors, and the entities you picked for it are cleared."), confirmLabel: _sx("Use Automatic") });
+            if (!ok) { this._renderForm(); return; }
+            const V = room.variables || (room.variables = {});
+            (BADGE_CUSTOM[sec.bid] || []).forEach((k) => { if (k in V) { delete V[k]; this._mirrorToPair(k, undefined, [room]); } });
+            this._markDirty();
+            this._syncPreview();
+          }
+          this._custOpen.delete(custKey);
+          this._renderForm();
+        }, _sx("Customize")));
+        fs.appendChild(crow);
+        if (autoMode) {
+          const ids = badgeAutoIds(this, room, sec.bid), St = (this._hass && this._hass.states) || {};
+          if (!ids.length) {
+            const r = document.createElement("div");
+            r.className = "row";
+            const l = document.createElement("label");
+            l.textContent = _sx("Nothing in this room yet");
+            r.appendChild(l);
+            fs.appendChild(r);
+          }
+          ids.forEach((id) => {
+            const r = document.createElement("div");
+            r.className = "row";
+            const l = document.createElement("label");
+            l.textContent = ((St[id] || {}).attributes || {}).friendly_name || id;
+            r.appendChild(l);
+            const v = document.createElement("span");
+            v.className = "count";
+            try { v.textContent = this._hass.formatEntityState ? this._hass.formatEntityState(St[id]) : (St[id] || {}).state || ""; } catch (e) { v.textContent = (St[id] || {}).state || ""; }
+            v.style.marginLeft = "auto";
+            r.appendChild(v);
+            fs.appendChild(r);
+          });
+        }
+      }
+
       if (sec.scope === "dashboard") {
         const rooms = this._state.compact.rooms;
         const drifted = sec.fields.filter((f) => {
@@ -15038,7 +15127,7 @@ class HemmaPanel extends HTMLElement {
         }
       }
 
-      if (!visible.length && units.length && offered.length) {
+      if (!visible.length && units.length && offered.length && !autoMode) {
         const n = document.createElement("div");
         n.className = "empty-note";
         n.textContent = _sx("Nothing set. Use + to add.");
@@ -18819,12 +18908,14 @@ class HemmaPanel extends HTMLElement {
     const TEAL = "var(--hemma-color-teal, #00C3D0)";
     const ENERGY = "var(--hemma-badge-energy-color, var(--hemma-color-green, #30D158))";
 
-    const thermostats = list("climate_entity_", 3);
-    const temps = list("temp_sensor_", 5);
-    const climateOn = !!(thermostats.length || temps.length || V.humidity_sensor || V.quality_sensor);
+    const autoC = badgeCustom("climate", V) ? null : badgeAutoIds(this, room, "climate"), dcOf = (e) => ((st(e) || {}).attributes || {}).device_class;
+    const thermostats = autoC ? autoC.filter((e) => e.indexOf("climate.") === 0) : list("climate_entity_", 3);
+    const temps = autoC ? autoC.filter((e) => e.indexOf("sensor.") === 0 && dcOf(e) === "temperature") : list("temp_sensor_", 5);
+    const humId = autoC ? autoC.find((e) => e.indexOf("sensor.") === 0 && dcOf(e) === "humidity") : V.humidity_sensor;
+    const climateOn = !!(thermostats.length || temps.length || humId || V.quality_sensor);
     if (on("show_climate") && climateOn) {
       const t = num(temps[0]) ?? (st(thermostats[0]) || {}).attributes?.current_temperature;
-      const h = num(V.humidity_sensor);
+      const h = num(humId);
       const subs = [];
       // hemma_badge_temp's own thresholds and wording.
       const tempWord = (v) => {
@@ -18858,7 +18949,7 @@ class HemmaPanel extends HTMLElement {
           gauge: n != null ? clamp(unit === "F" ? (n - 45) / 50 : (n - 7) / 28) : null,
           text: n != null ? tempWord(n) + " \u00b7 " + Math.round(n) + unit : _studioL("state.default.unknown", "Unknown") });
       }
-      if (V.humidity_sensor) {
+      if (humId) {
         subs.push({ icon: "humidity", color: h != null ? humColor(h) : CLIMATE,
           label: _studioT("humidity.title", "Humidity"),
           gauge: h != null ? clamp(h / 100) : null,
@@ -18943,8 +19034,8 @@ class HemmaPanel extends HTMLElement {
     }
 
     const tl = [...new Set((room && room.path === "home" ? ((this._state && this._state.compact.rooms) || []) : [room]).flatMap((r) => (r && r.tiles) || []).filter((t) => t && [].concat(t.template || []).some((x) => x === "hemma_light" || ((typeof window !== "undefined" && window.HEMMA_FILTER_CATEGORIES) || {})[x] === "lights")).map((t) => t.entity).filter((e) => e && e.indexOf("light.") === 0))];
-    const grp = tl.length ? null : V.light_group_entity;
-    const listed = tl.length ? tl : list("light_entity_", 10);
+    const listed = badgeCustom("lights", V) ? list("light_entity_", 10) : tl;
+    const grp = listed.length ? null : V.light_group_entity;
     const members = grp ? ((st(grp) || {}).attributes || {}).entity_id : null;
     const lights = listed.length ? listed
       : (Array.isArray(members) && members.length ? members.filter(Boolean) : (grp ? [grp] : []));
@@ -18967,7 +19058,7 @@ class HemmaPanel extends HTMLElement {
       });
     }
 
-    const people = list("presence_entity_", 4);
+    const people = badgeCustom("people", V) ? list("presence_entity_", 4) : badgeAutoIds(this, room, "people");
     if (on("show_people") && people.length) {
       const home = people.filter((e) => /^(home|on)$/i.test((st(e) || {}).state || "")).length;
       // Worded as hemma_badge_presence_group: one person by name, else All Home / All Away / n Away.
@@ -18993,7 +19084,8 @@ class HemmaPanel extends HTMLElement {
       });
     }
 
-    const secEntities = list("security_entity_", 8);
+    const autoS = badgeCustom("security", V) ? null : badgeAutoIds(this, room, "security");
+    const secEntities = autoS ? autoS.filter((e) => e.indexOf("lock.") !== 0) : list("security_entity_", 8);
     // Each device worded by its kind, as the dashboard's hemmaSecurityWord does; Studio has no hemma-core to borrow it from.
     const secWord = (e) => {
       const s = st(e) || {}, d = String(e).split(".")[0], v = String(s.state || "").toLowerCase();
@@ -19010,7 +19102,7 @@ class HemmaPanel extends HTMLElement {
       return { alert: o && (d !== "cover" || garage || dc === "gate" || dc === "door"), icon: dc === "window" ? (o ? "window-shade-open" : "window-shade-closed") : garage ? (o ? "garage-open" : "garage-closed") : (o ? "door-open" : "door-closed"),
         text: o ? _studioT("security.open", "Open") : _studioT("security.closed", "Closed") };
     };
-    const locks = (Array.isArray(V.security_locks) ? V.security_locks : [])
+    const locks = autoS ? autoS.filter((e) => e.indexOf("lock.") === 0) : (Array.isArray(V.security_locks) ? V.security_locks : [])
       .concat([V.security_lock_entity, V.security_lock_entity_2]).filter(Boolean);
     const cams = (Array.isArray(V.security_cameras) ? V.security_cameras : []).filter(Boolean);
     if (on("show_security") && (secEntities.length || locks.length || cams.length)) {
@@ -19090,7 +19182,7 @@ class HemmaPanel extends HTMLElement {
       });
     }
 
-    const players = list("media_player_", 10).concat(list("plex_stream_", 2)).concat(list("psn_", 2));
+    const players = badgeCustom("media", V) ? list("media_player_", 10).concat(list("plex_stream_", 2)).concat(list("psn_", 2)) : badgeAutoIds(this, room, "media");
     const mediaLive = (e) => {
       if (!e) return false;
       const state = String(e.state || "").toLowerCase();
