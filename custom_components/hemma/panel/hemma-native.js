@@ -8566,8 +8566,8 @@ class HemmaNativePanel extends HTMLElement {
     const cAuto = room.V && !this._custom("climate", room.V), aT = () => this._areaSensor(room, "temperature")[0] || null, aH = () => this._areaSensor(room, "humidity")[0] || null;
     const se = room.id != null && room.V && room.V.show_climate !== false ? Object.assign({}, se0, cAuto ? { temp: aT(), humidity: aH(), quality: this._areaSensor(room, "aqi")[0] || null, aqi: ["pm25", "pm10", "volatile_organic_compounds_parts", "carbon_dioxide"].map((d) => this._areaSensor(room, d)[0]).filter(Boolean) } : { temp: se0.temp || aT(), humidity: se0.humidity || aH() }) : se0;
     const num = (id) => { const st = id && S[id]; const v = st ? parseFloat(st.state) : NaN; return Number.isFinite(v) ? v : null; };
-    const pop = (id) => ` data-ent="${esc(id)}" data-n="${esc(room.name || "")}" data-t="${esc(se.temp || "")}" data-h="${esc(se.humidity || "")}" data-q="${esc(se.quality || "")}" data-s="${esc((se.aqi || []).join(","))}" role="button" tabindex="0"`;
-    let ent = null, xa = "";
+    const pop = (id) => ` data-ent="${esc(id)}" data-n="${esc(room.name || "")}" data-t="${esc(se.temp || "")}" data-h="${esc(se.humidity || "")}" data-q="${esc(se.quality || "")}" data-s="${esc((se.aqi || []).join(","))}"${aw ? ` data-w="${esc(aw)}"` : ""} role="button" tabindex="0"`;
+    let ent = null, xa = "", aw = "";
     const badge = (icon, title, sub, gf, cv) => { const e = ent, x = xa; ent = null; xa = ""; out.push(`<div class="bd${String(icon).indexOf("aqi") === 0 ? " aq" : ""}"${e ? pop(e) : x}>${gf == null ? `<i class="${icon === "motion" ? "mm" : icon === "light" ? "ml" : "mo"}" style="--i:${this._icon(icon)}"></i>` : `<span class="g"><i style="--i:${this._icon(icon)}"></i><i style="--i:${this._ring(gf)};background:var(${cv || "--hemma-badge-climate-color"}, #fff)"></i></span>`}<div><b>${esc(title)}</b><span>${esc(sub)}</span></div></div>`); };
     const t = num(se.temp);
     if (t != null) {
@@ -8602,6 +8602,7 @@ class HemmaNativePanel extends HTMLElement {
       const word = lv === 0 ? T("air_quality.excellent", "Excellent") : lv === 0.5 ? T("air_quality.good", "Good") : lv === 1 ? (st0 === "fair" ? T("air_quality.fair", "Fair") : T("air_quality.moderate", "Moderate")) : lv === 2 ? T("air_quality.poor", "Poor") : lv === 3 ? T("air_quality.bad", "Bad") : null;
       ent = se.quality;
       const raw = word || (this._hass.formatEntityState ? this._hass.formatEntityState(q) : q.state) || q.state;
+      aw = word ? raw.charAt(0).toUpperCase() + raw.slice(1) : "";
       badge(lv >= 2 ? "aqi-high" : "aqi-medium", T("air_quality.title", "Air Quality"), raw.charAt(0).toUpperCase() + raw.slice(1), { 0: 1, 0.5: 0.8, 1: 0.55, 2: 0.3, 3: 0.15 }[lv] ?? 0.5, { 0: "--hemma-badge-air-quality-excellent-color", 0.5: "--hemma-badge-air-quality-good-color", 1: "--hemma-badge-air-quality-moderate-color", 2: "--hemma-badge-air-quality-poor-color", 3: "--hemma-badge-air-quality-bad-color" }[lv]);
     }
     if (gaugesOnly) return out.join("");
@@ -8630,7 +8631,7 @@ class HemmaNativePanel extends HTMLElement {
       const kind = b.dataset.ent === b.dataset.t ? "temperature" : b.dataset.ent === b.dataset.h ? "humidity" : "air", home = !!b.closest(".cbds");
       const rooms = {};
       if (home) (this._layout.rooms || []).forEach((r) => { const se = r.sensors || {}, id = kind === "temperature" ? se.temp : kind === "humidity" ? se.humidity : se.quality; if (id) rooms[id] = r.name; });
-      const open = () => this._openPanel(b.dataset.ent, { type: "custom:hemma-sensor-panel", kind, name: home ? "" : b.dataset.n || "", include: null, scope: home ? "home" : null, rooms: home ? rooms : null }, { title: "", dismissable: true, close: false, sheet: true, style: "--popup-min-width: 440px; --popup-max-width: 440px; --popup-min-width-narrow: 440px; --hemma-popup-radius: 30px;" });
+      const open = () => this._openPanel(b.dataset.ent, { type: "custom:hemma-sensor-panel", kind, word: kind === "air" ? b.dataset.w || "" : "", name: home ? "" : b.dataset.n || "", include: null, scope: home ? "home" : null, rooms: home ? rooms : null }, { title: "", dismissable: true, close: false, sheet: true, style: "--popup-min-width: 440px; --popup-max-width: 440px; --popup-min-width-narrow: 440px; --hemma-popup-radius: 30px;" });
       b.onclick = () => { if (!this._edit) open(); };
       b.onkeydown = (e) => { if ((e.key === "Enter" || e.key === " ") && !this._edit) { e.preventDefault(); open(); } };
     });

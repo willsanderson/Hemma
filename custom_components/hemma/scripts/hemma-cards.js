@@ -1442,7 +1442,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     return 'status';
   };
   const SHIST_CSS = `
-    .sh { flex: 1 0 auto; width: 100%; max-width: 420px; display: flex; flex-direction: column; align-items: center; gap: 14px; margin-top: 26px; padding-bottom: 58px; }
+    .sh { flex: 1 0 auto; width: 100%; max-width: 420px; display: flex; flex-direction: column; align-items: center; gap: 14px; margin-top: 18px; padding-bottom: 58px; }
     @media (min-width: 769px) and (pointer: coarse) { .sh { padding-bottom: 78px; } }
     @media (max-width: 768px) { .sh { padding-bottom: calc(84px + var(--sab, 0px)); } }
     .wrap.shp { overflow: hidden; }
@@ -1450,9 +1450,9 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     .wrap.shp .sh > * { flex: none; }
     .wrap.shp .slist { flex: 0 1 auto; min-height: 96px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
     .wrap.shp .slist::-webkit-scrollbar { display: none; }
-    .shero { width: 96px; height: 96px; border-radius: 50%; display: grid; place-items: center; background: rgba(var(--hv-pk, 255,255,255),0.12); transition: background-color .4s ease; }
+    .shero { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: rgba(var(--hv-pk, 255,255,255),0.12); transition: background-color .4s ease; }
     .shero.on { background: var(--kc); }
-    .shero i { width: 44px; height: 44px; display: block; background: var(--hv-pi, #fff); -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat; }
+    .shero i { width: 30px; height: 30px; display: block; background: var(--hv-pi, #fff); -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat; }
     .ssg { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; width: 220px; padding: 2px; border-radius: 10px; background: rgba(var(--hv-pk, 255,255,255),0.1); margin-top: 6px; }
     .ssg button { position: relative; z-index: 1; height: 30px; border: 0; background: none; color: var(--hv-pi, #fff); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; border-radius: 8px; }
     .ssg button.sel { background: rgba(var(--hv-pk, 255,255,255),0.24); }
@@ -4408,6 +4408,7 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
     _hero() {
       const S = this._hass.states, c = this._config, k = this._kind(), st = S[c.entity];
       if (k === 'air') {
+        if (c.word) return [c.word, ''];
         if (!st) return ['—', ''];
         const w = AIR_WORDS[String(st.state).toLowerCase()];
         if (w) return [T(w[0], w[1]), ''];
