@@ -14175,8 +14175,6 @@ window.hemmaMenuGlass = {
       + 'color:#fff;-webkit-text-size-adjust:100%;text-size-adjust:100%;}'
       + '.hemma-nc, .hemma-nc *, .hemma-nc-scrim{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}'
       + '.hemma-nc-halo{position:absolute;left:-30px;right:-30px;top:-30px;bottom:-30px;z-index:-2;pointer-events:none;}'
-      + '.hemma-nc-slot.stack .hemma-nc-halo{bottom:-39px;}'
-      + '.hemma-nc-slot.stack.deep .hemma-nc-halo{bottom:-46px;}'
       + '.hemma-nc-halo > div{position:absolute;inset:0;}'
       + '.hemma-nc-shades{position:absolute;inset:-200px;z-index:-3;pointer-events:none;'
       // Faded out above the panel, so the cards' shadow never dims the bell's pill or buttons above it.
