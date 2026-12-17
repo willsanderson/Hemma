@@ -18233,7 +18233,9 @@ class HemmaPanel extends HTMLElement {
         return;
       }
 
-      shown.slice(0, 300).forEach((o) => {
+      const ci = shown.indexOf(current), from = ci >= 300 ? ci - 150 : 0;
+      shown = shown.slice(from, from + 300);
+      shown.forEach((o) => {
         const d = document.createElement("div");
         d.className = "combo-opt" + (o === current ? " sel" : "");
         const tick = document.createElement("span");
@@ -18293,6 +18295,8 @@ class HemmaPanel extends HTMLElement {
       }
       else place();
       paint();
+      const cur = active >= 0 && menu.children[active];
+      if (cur && !q) menu.scrollTop = Math.max(0, cur.offsetTop - (menu.clientHeight - cur.offsetHeight) / 2);
     };
 
     let lead = null;
