@@ -2502,6 +2502,7 @@ class HemmaNativePanel extends HTMLElement {
 
   _sensorPop(id) {
     const st = this._hass.states[id], dc = st && String(st.attributes.device_class || "");
+    if (st && domainOf(id) === "event" && dc === "motion" && customElements.get("hemma-binary-panel") && st.state !== "unavailable") { this._openPanel(id, { type: "custom:hemma-binary-panel" }); return true; }
     if (!st || domainOf(id) !== "binary_sensor" || !customElements.get("hemma-binary-panel") || ["unavailable", "unknown"].includes(st.state)) return false;
     if (!/^(door|window|opening|garage_door|motion|occupancy|presence|smoke|gas|moisture|carbon_monoxide|heat|cold|tamper|safety)$/.test(dc)) return false;
     this._openPanel(id, { type: "custom:hemma-binary-panel" });
@@ -2676,7 +2677,9 @@ class HemmaNativePanel extends HTMLElement {
   }
 
   _assistGlyph() {
-    const ic = window.hemmaAssistIcon ? window.hemmaAssistIcon(this._hass) : "assist-fill";
+    let ic = "assist-fill";
+    if (window.hemmaAssistIcon) ic = window.hemmaAssistIcon(this._hass);
+    else { const ext = ((this._hass || {}).auth || {}).external; let keep = null; try { keep = localStorage.getItem("hemma_assist_voice"); } catch (e) {} if ((ext && ext.config && ext.config.hasAssist) || keep === "1") ic = "mic-fill"; }
     return `<i class="${ic === "mic-fill" ? "mic" : ""}" style="--i:${this._icon(ic)}"></i>`;
   }
 

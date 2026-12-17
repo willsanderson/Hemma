@@ -1443,6 +1443,8 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
   };
   const SHIST_CSS = `
     .sh { flex: 1 0 auto; width: 100%; max-width: 420px; display: flex; flex-direction: column; align-items: center; gap: 14px; margin-top: 26px; padding-bottom: 58px; }
+    @media (min-width: 769px) and (pointer: coarse) { .sh { padding-bottom: 78px; } }
+    @media (max-width: 768px) { .sh { padding-bottom: calc(84px + var(--sab, 0px)); } }
     .shero { width: 96px; height: 96px; border-radius: 50%; display: grid; place-items: center; background: rgba(var(--hv-pk, 255,255,255),0.12); transition: background-color .4s ease; }
     .shero.on { background: var(--kc); }
     .shero i { width: 44px; height: 44px; display: block; background: var(--hv-pi, #fff); -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat; }
@@ -1473,9 +1475,14 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     setConfig(c) { this._config = c || {}; this._built = false; }
     getCardSize() { return 8; }
     set hass(h) { this._hass = h; if (!this._built) this._build(); else this._paint(); }
-    _st() { return this._hass && this._hass.states[this._config.entity]; }
+    _st() {
+      const st = this._hass && this._hass.states[this._config.entity];
+      if (!st || this._config.entity.indexOf('event.') !== 0) return st;
+      const at = Date.parse(st.state), on = Date.now() - at < 60000;
+      return Object.assign({}, st, { state: Number.isFinite(at) ? (on ? 'on' : 'off') : st.state, last_changed: Number.isFinite(at) ? new Date(on ? at : at + 60000).toISOString() : st.last_changed });
+    }
     _lang() { return (this._hass.locale && this._hass.locale.language) || this._hass.language || undefined; }
-    _word(s) { const st = this._st(); try { return this._hass.formatEntityState(Object.assign({}, st, { state: s })); } catch (_) { return s; } }
+    _word(s) { if (this._config.entity.indexOf('event.') === 0 && (s === 'on' || s === 'off')) return s === 'on' ? T('motion.detected', 'Detected') : T('motion.clear', 'Clear'); const st = this._st(); try { return this._hass.formatEntityState(Object.assign({}, st, { state: s })); } catch (_) { return s; } }
     _dur(ms) {
       const L = this._lang(), s = Math.max(1, Math.round(ms / 1000)), f = (n, u) => cached(NF, Intl.NumberFormat, L, { style: 'unit', unit: u, unitDisplay: 'short', maximumFractionDigits: 0 }).format(n);
       if (s < 60) return f(s, 'second');
@@ -1507,6 +1514,17 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
         .then((r) => {
           if (tok !== this._tok) return;
           const raw = (r && r[id]) || [];
+          if (id.indexOf('event.') === 0) {
+            const evs = [...new Set(raw.map((x) => Date.parse(x.s)).filter((t) => t >= start && t <= end))].sort((a, b) => a - b), segs = [];
+            evs.forEach((t) => { const last = segs[segs.length - 1]; if (last && last.s === 'on' && t <= last.end) last.end = Math.min(end, t + 60000); else { if (!segs.length && t > start) segs.push({ s: 'off', start, end: t }); else if (last) segs.push({ s: 'off', start: last.end, end: t }); segs.push({ s: 'on', start: t, end: Math.min(end, t + 60000) }); } });
+            const last = segs[segs.length - 1];
+            if (!last) segs.push({ s: 'off', start, end: null });
+            else if (last.end >= end) last.end = null;
+            else segs.push({ s: 'off', start: last.end, end: null });
+            this._hist = { start, end, segs };
+            this._paint();
+            return;
+          }
           const pts = raw.map((x) => ({ s: x.s, t: Math.max(start, (x.lu || x.lc || 0) * 1000) })).filter((x) => x.s !== 'unavailable' && x.s !== 'unknown');
           const segs = [];
           pts.forEach((p) => { if (!segs.length || segs[segs.length - 1].s !== p.s) segs.push({ s: p.s, start: p.t }); });
@@ -1536,8 +1554,8 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       band.innerHTML = act.map((x) => `<i style="left:${((x.start - H.start) / span * 100).toFixed(2)}%;width:${(((x.end || H.end) - x.start) / span * 100).toFixed(2)}%"></i>`).join('');
       R.querySelector('.sks').textContent = act.length ? T('sensor.n_times', '{n}× · {d}', { n: act.length, d: this._dur(total) }) : '';
       const ticks = [];
-      if (this._span === 24) { const d = new Date(H.start); d.setMinutes(0, 0, 0); d.setHours(Math.ceil((d.getHours() + 1) / 6) * 6); for (let t = d.getTime(); t < H.end - 3600000; t += 6 * 3600000) ticks.push([t, new Date(t).toLocaleTimeString(L, { hour: 'numeric' })]); }
-      else { const d = new Date(H.start); d.setHours(24, 0, 0, 0); for (let t = d.getTime(); t < H.end - 6 * 3600000; t += 86400000) ticks.push([t, new Date(t).toLocaleDateString(L, { weekday: 'short' })]); }
+      if (this._span === 24) { const d = new Date(H.start); d.setMinutes(0, 0, 0); d.setHours(Math.ceil((d.getHours() + 1) / 6) * 6); for (let t = d.getTime(); t < H.end - span * 0.14; t += 6 * 3600000) ticks.push([t, new Date(t).toLocaleTimeString(L, { hour: 'numeric' })]); }
+      else { const d = new Date(H.start); d.setHours(24, 0, 0, 0); for (let t = d.getTime(); t < H.end - span * 0.14; t += 86400000) ticks.push([t, new Date(t).toLocaleDateString(L, { weekday: 'short' })]); }
       axis.innerHTML = ticks.map(([t, l]) => `<span style="left:${((t - H.start) / span * 100).toFixed(2)}%">${esc(l)}</span>`).join('') + `<span style="left:100%">${esc(T('sensor.now', 'Now'))}</span>`;
       const rows = H.segs.slice().reverse().slice(0, 40), rel = cached(NF, Intl.RelativeTimeFormat, L, { numeric: 'auto' });
       const dayKey = (t) => new Date(t).toDateString(), today = new Date(); today.setHours(0, 0, 0, 0);

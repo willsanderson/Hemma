@@ -2044,7 +2044,8 @@ window.hemmaMenuGlass = {
 
   // A light group tile with Show Each Light becomes one tile per member (room name dropped); without the setting, only the room's old Light group does.
   window.hemmaAssistVoice = function (hass) {
-    var c = window._hemmaAV || (window._hemmaAV = { v: null, at: 0 });
+    var c = window._hemmaAV;
+    if (!c) { var keep = null; try { keep = localStorage.getItem('hemma_assist_voice'); } catch (e) {} c = window._hemmaAV = { v: keep === '1' ? true : keep === '0' ? false : null, at: 0 }; }
     var ext = hass && hass.auth && hass.auth.external;
     if (ext && ext.config && ext.config.hasAssist) return true;
     if (hass && hass.callWS && Date.now() - c.at > 60000) {
@@ -2054,6 +2055,7 @@ window.hemmaMenuGlass = {
         try { id = JSON.parse(localStorage.getItem('AssistPipelineId') || 'null'); } catch (e) {}
         var p = ps.find(function (x) { return x.id === id; }) || ps.find(function (x) { return x.id === r.preferred_pipeline; });
         var v = !!(window.isSecureContext && 'AudioContext' in window && p && p.stt_engine);
+        try { localStorage.setItem('hemma_assist_voice', v ? '1' : '0'); } catch (e) {}
         if (v !== c.v) { c.v = v; window.dispatchEvent(new Event('hemma-assist-voice')); }
       }).catch(function () {});
     }

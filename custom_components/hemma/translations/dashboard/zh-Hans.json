@@ -332,6 +332,7 @@
   "menu.screensaver": "启动屏幕保护程序",
   "mobile.favorites": "收藏",
   "motion.detected": "检测到",
+  "motion.clear": "未检测到",
   "motion.not_detected": "未检测到",
   "motion.title": "移动",
   "nav.back": "返回",
