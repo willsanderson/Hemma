@@ -284,7 +284,7 @@ const CSS = `
   .pill .nb i { width: 17px; height: 17px; }
   .pill .nb i.bdg { width: 16.2px; height: 19.9px; }
   .pill .as i { width: 16px; height: 16px; }
-  .pill .as i.mic { width: 12px; height: 18px; }
+  .pill .as i.mic { width: 13px; height: 19px; }
   :host(:not(.tab):not(.ph)) .hdr .pill { padding: 0 4px; }
   :host(:not(.tab):not(.ph)) .hdr .pill > button { width: 40px; }
   .hdr .pill > button { position: relative; z-index: 1; }
