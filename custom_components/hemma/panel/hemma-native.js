@@ -8297,7 +8297,7 @@ class HemmaNativePanel extends HTMLElement {
     try { if (this._side == null) this._side = localStorage.getItem("hemma_native_side") === "1"; } catch (e) {}
     R.querySelector(".page").classList.toggle("sideon", (tab && !!this._side) || (fd && (!!this._sideFd || (!!this._edit && !this._setm))));
     R.querySelector(".side").innerHTML = `<button type="button" class="tg" aria-label="${esc(T("nav.sidebar", "Sidebar"))}"><svg class="nvb" viewBox="0 0 25 19.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="1" y="1" width="23" height="17.5" rx="4"/><path d="M7.4 5.1h10.2"/></svg></button><div class="clock"></div><button type="button" class="homeb${page === "home" ? " on" : ""}"><i style="--i:${this._icon("home")}"></i>${esc(T("nav.home", "Home"))}</button>${scOn ? `<button type="button" class="homeb scb${page === "scenes" ? " on" : ""}" data-scenes><i style="--i:${this._icon("scenes")}"></i>${esc(T("nav.scenes", "Scenes"))}</button>` : ""}`
-      + `<div class="hd">${esc(T("nav.rooms", "Rooms"))}<i></i>${this._edit ? `<button type="button" class="hp" aria-label="${esc(T("native.add_room", "Add a room"))}" title="${esc(T("native.add_room", "Add a room"))}"></button>` : ""}</div>` + rooms.map((r, i) => `<button type="button" data-room="${i}" class="${page === "room" && i === this._room ? "on" : ""}"><i style="--i:${roomIcon(r)}"></i><span class="rn">${esc(r.name)}</span><span class="sm"><img alt="" src="${window.hemmaIconUrl ? window.hemmaIconUrl("person-walking-motion") : ""}"></span>${this._edit ? `<span class="rd" role="button" tabindex="0" aria-label="${esc(T("native.room_options", "Options for {name}", { name: r.name }))}"></span>` : ""}</button>`).join("")
+      + `<div class="hd">${esc(T("nav.rooms", "Rooms"))}<i></i>${this._edit ? `<button type="button" class="hp" aria-label="${esc(T("native.add_room", "Add a room"))}" title="${esc(T("native.add_room", "Add a room"))}"></button>` : ""}</div>` + rooms.map((r, i) => `<button type="button" data-room="${i}" class="${page === "room" && i === this._room ? "on" : ""}"><i style="--i:${roomIcon(r)}"></i><span class="rn">${esc(r.name)}</span><span class="sm${(this._smOn || {})[r.name] ? " on" : ""}"><img alt="" src="${window.hemmaIconUrl ? window.hemmaIconUrl("person-walking-motion") : ""}"></span>${this._edit ? `<span class="rd" role="button" tabindex="0" aria-label="${esc(T("native.room_options", "Options for {name}", { name: r.name }))}"></span>` : ""}</button>`).join("")
       + `<div class="hd cat">${esc(T("nav.categories", "Categories"))}<i></i></div>` + CATS.map(([k, l, ic]) => `<button type="button" class="cat${page === k ? " on" : ""}" data-cat="${k}"><i style="--i:${this._icon(ic)}"></i>${esc(categoryLabel(k, l))}</button>`).join("");
     this._gripWire(R.querySelector(".side"));
     this._sideFoldWire(R.querySelector(".side"));
@@ -8790,7 +8790,9 @@ class HemmaNativePanel extends HTMLElement {
         on = R.occupancy.some((id) => S[id] && S[id].state === "on");
       }
       const mute = S["input_boolean.hemma_motion_badges"];
-      dot.classList.toggle("on", on && (!mute || mute.state === "on"));
+      const show = !!(on && (!mute || mute.state === "on"));
+      (this._smOn || (this._smOn = {}))[r.name] = show;
+      dot.classList.toggle("on", show);
     });
   }
 
