@@ -687,20 +687,20 @@ const CSS = `
   @keyframes edspin { to { transform: rotate(360deg); } }
   .al { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; background: rgba(28,30,28,.22); animation: alf .2s ease; }
   .al.out { opacity: 0; transition: opacity .18s ease; }
-  .alc { box-sizing: border-box; width: 280px; border-radius: 26px; padding: 20px 16px 0; text-align: center; color: #fff; background: rgba(118,118,128,.42); -webkit-backdrop-filter: blur(34px) saturate(1.8); backdrop-filter: blur(34px) saturate(1.8); box-shadow: 0 20px 60px rgba(0,0,0,.3), inset 0 0 0 .5px rgba(255,255,255,.24); animation: alf .22s ease; }
+  .alc { box-sizing: border-box; width: 300px; border-radius: 34px; padding: 22px 22px 0; text-align: left; color: #fff; background: rgba(40,40,44,.93); -webkit-backdrop-filter: blur(40px) saturate(1.8); backdrop-filter: blur(40px) saturate(1.8); box-shadow: 0 24px 70px rgba(0,0,0,.35), inset 0 0 0 .5px rgba(255,255,255,.16); animation: alp .34s cubic-bezier(.32,.72,0,1); }
   :host(.mini) .alc { background: color-mix(in oklab, var(--hvbg) 22%, rgb(28 28 30)); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 20px 60px rgba(0,0,0,.35), inset 0 0 0 .5px rgba(255,255,255,.1); animation: alp .34s cubic-bezier(.32,.72,0,1); }
   :host(.mini:not(.lt)) .alc .alb button { background: rgba(118,118,128,.24); }
   :host(.mini:not(.lt)) .alc .alb button:hover { background: rgba(118,118,128,.34); }
   .alc b { display: block; font-size: 17px; font-weight: 600; line-height: 1.3; }
-  .alc p { margin: 5px 0 0; font-size: 14px; line-height: 1.35; color: rgba(255,255,255,.75); }
-  .alb { display: flex; gap: 8px; padding: 18px 0 16px; }
-  .alb button { all: unset; flex: 1; height: 44px; border-radius: 22px; text-align: center; font-size: 16px; font-weight: 500; background: rgba(255,255,255,.12); cursor: pointer; }
-  .alb button:hover { background: rgba(255,255,255,.2); }
+  .alc p { margin: 6px 0 0; font-size: 15px; line-height: 1.35; color: rgba(235,235,245,.6); }
+  .alb { display: flex; gap: 10px; padding: 20px 0 18px; }
+  .alb button { all: unset; flex: 1; height: 48px; border-radius: 24px; text-align: center; font-size: 17px; font-weight: 500; background: rgba(120,120,128,.3); cursor: pointer; }
+  .alb button:hover { background: rgba(120,120,128,.4); }
   .alb button:focus-visible { box-shadow: 0 0 0 2px rgba(255,255,255,.55); }
   .alb .yes { font-weight: 600; }
-  .alb .red { color: #FF6961; }
+  .alb .red { color: #FF453A; }
   .alb.three { flex-direction: column; }
-  .alb.three button { flex: none; height: 44px; line-height: 44px; }
+  .alb.three button { flex: none; height: 48px; line-height: 48px; }
   .alb.three .alt { order: 0; } .alb.three .yes { order: 1; } .alb.three .no { order: 2; }
   .t.hid > :not(.rm):not(.rsz):not(.hb) { opacity: .42; filter: grayscale(1); }
   .t .hb { position: absolute; right: -7px; top: -7px; z-index: 3; width: 24px; height: 24px; border-radius: 50%; background: rgba(118,118,128,.96); box-shadow: 0 1px 3px rgba(0,0,0,.3); cursor: pointer; transition: background .15s ease; }
@@ -790,14 +790,13 @@ const CSS = `
   .mnu.dkm.dkm .msep, .mnu.dkm.dkm hr { background: rgba(255,255,255,.18); }
   .mnu.dkm.dkm button:hover, .mnu.dkm.dkm button:focus-visible { background: rgba(255,255,255,.14); }
   .mnu.dkm.dkm button.pr { background: rgba(255,255,255,.1); }
-  :host(.lt) .alb button { background: rgba(120,120,128,.14); }
-  :host(.lt) .alb button:hover { background: rgba(120,120,128,.22); }
-  :host(.lt) .alb button:focus-visible { box-shadow: 0 0 0 2px rgba(0,0,0,.25); }
-  :host(.lt) .alb .red { color: #FF3B30; }
-  .alc .alb button.yes.red, :host(.mini:not(.lt)) .alc .alb button.yes.red { color: #fff; background: #FF3B30; }
-  .alc .alb button.yes.red:hover, :host(.mini:not(.lt)) .alc .alb button.yes.red:hover { background: #E5352B; }
-  :host(.lt) .alc { color: #000; background: color-mix(in oklab, var(--hvbg) 8%, #fff); }
-  :host(.lt) .alc p { color: rgba(60,60,67,.75); }
+  :host(.lt) .alb button, :host(.glass.gd) .alb button { background: rgba(120,120,128,.16); }
+  :host(.lt) .alb button:hover, :host(.glass.gd) .alb button:hover { background: rgba(120,120,128,.24); }
+  :host(.lt) .alb button:focus-visible, :host(.glass.gd) .alb button:focus-visible { box-shadow: 0 0 0 2px rgba(0,0,0,.25); }
+  :host(.lt) .alb .red, :host(.glass.gd) .alb .red { color: #FF3B30; }
+  :host(.lt) .alc, :host(.glass.gd) .alc { color: #000; background: rgba(246,246,248,.94); box-shadow: 0 24px 70px rgba(0,0,0,.22), inset 0 0 0 .5px rgba(255,255,255,.6); }
+  :host(.mini.lt) .alc { background: color-mix(in oklab, var(--hvbg) 8%, #fff); }
+  :host(.lt) .alc p, :host(.glass.gd) .alc p { color: rgba(60,60,67,.6); }
   .edadd .adl > .gt:first-child { margin-top: 14px; }
   .ad-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
   .ad-t { all: unset; box-sizing: border-box; height: 82px; padding: 0 6px; border-radius: 18px; background: rgba(255,255,255,.09); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font-size: 13px; font-weight: 600; text-align: center; cursor: pointer; transition: background-color .15s ease; }
