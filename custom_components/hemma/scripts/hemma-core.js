@@ -15153,7 +15153,7 @@ window.hemmaMenuGlass = {
         if (!slot.classList.contains('hemma-nc-slot') || slot.classList.contains('hemma-nc-ghead-slot')) return;
         var card = slot.firstChild;
         var b = card.getBoundingClientRect();
-        var extra = slot.classList.contains('deep') ? 16 : slot.classList.contains('stack') ? 9 : 0;
+        var extra = 0;
         var sh = shadeOf.get(slot);
         if (!sh) { sh = shades.appendChild(document.createElement('div')); shadeOf.set(slot, sh); }
         seen.add(slot);
