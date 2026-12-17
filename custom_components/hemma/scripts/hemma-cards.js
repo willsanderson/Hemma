@@ -1710,6 +1710,11 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     .cdn { padding: 12px 14px; }
     .cdn span { font-size: 13px; font-weight: 600; color: rgba(var(--hv-pk2, 235,235,245),0.6); }
     .cdn p { margin: 6px 0 0; font-size: 15px; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; }
+    @media (max-width: 768px) {
+      .calw .slab { position: relative; overflow: hidden; padding: 20px 16px 16px; }
+      .calw .slab > .cal { margin: 0; padding: 0; max-width: none; flex: 1 1 auto; min-height: 0; }
+      .calw .slab > .cdp, .calw .slab > .cf { border-radius: inherit; background: rgb(32,32,36); }
+    }
     .cf { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; gap: 12px; padding: 22px 18px calc(18px + var(--sab, 0px)); box-sizing: border-box; background: rgb(28,28,30); border-radius: inherit; overflow-y: auto; }
     .cf .fh { display: flex; align-items: center; justify-content: space-between; }
     .cf .fh b { font-size: 17px; font-weight: 700; }
@@ -1747,12 +1752,12 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     _build() {
       const h = this._hass, C = window.hemmaCal, now = Date.now(), [y, m, d] = C.ymd(now, C.tz(h));
       this._y = y; this._m = m; this._sel = [y, m, d];
-      this.shadowRoot.innerHTML = `<style>${SHEET_CSS}${BIG_CSS}${CAL_CSS}</style><div class="wrap calw"><div class="cal">`
+      this.shadowRoot.innerHTML = `<style>${SHEET_CSS}${SLAB_CSS}${BIG_CSS}${CAL_CSS}</style><div class="wrap calw"><div class="slab"><div class="cal">`
         + `<div class="ch"><div class="chd"><b></b></div><div class="bt">`
         + `<button type="button" class="cb pv" aria-label="${esc(T('calendar.prev', 'Previous Month'))}">${CAL_SVG.prev}</button>`
         + `<button type="button" class="cb nx" aria-label="${esc(T('calendar.next', 'Next Month'))}">${CAL_SVG.next}</button>`
         + `<button type="button" class="cb add" aria-label="${esc(T('calendar.add', 'Add Event'))}">${CAL_SVG.add}</button></div></div>`
-        + `<div class="cg"></div><div class="cl"></div></div></div>`;
+        + `<div class="cg"></div><div class="cl"></div></div></div></div>`;
       const R = this.shadowRoot;
       R.querySelector('.pv').onclick = () => this._shift(-1);
       R.querySelector('.nx').onclick = () => this._shift(1);
@@ -1818,7 +1823,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       R.querySelector('.add').disabled = !this._writable().length;
     }
     _detail(x) {
-      const h = this._hass, C = window.hemmaCal, L = this._L(), R = this.shadowRoot, wrap = R.querySelector('.calw');
+      const h = this._hass, C = window.hemmaCal, L = this._L(), R = this.shadowRoot, wrap = R.querySelector('.slab');
       if (!wrap || this._form) return;
       const z = C.tz(h), d0 = { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric', timeZone: z };
       const multi = x.day ? x.b - x.a > 86400000 : C.dayStart(h, x.a) !== C.dayStart(h, x.b - 1);
@@ -1874,7 +1879,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
         + `<label class="row">${esc(T('calendar.ends', 'Ends'))}<input type="datetime-local" class="en" value="${date}T${pad(Math.min(23, sh + 1))}:00"></label></div>`
         + (cals.length > 1 ? `<div class="fgr"><label class="row">${esc(T('calendar.calendar', 'Calendar'))}<select class="ca">${cals.map((id) => `<option value="${esc(id)}">${esc(window.hemmaCal.name(h, id))}</option>`).join('')}</select></label></div>` : '')
         + `<div class="err" role="alert"></div>`;
-      this.shadowRoot.querySelector('.calw').appendChild(f);
+      this.shadowRoot.querySelector('.slab').appendChild(f);
       this._form = f;
       const q = (s) => f.querySelector(s), ti = q('.ti'), ad = q('.ad'), st = q('.st'), en = q('.en'), go = q('.go');
       const valid = () => { go.disabled = !ti.value.trim() || !st.value || !en.value || en.value < st.value; };
