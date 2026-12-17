@@ -1647,7 +1647,11 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     else if (allDay.length) { text = allDay[0].title; ev = allDay[0]; }
     else if (nextDay) { const tmr = nextDay.a < C.addDays(h, now, 2); text = (tmr ? T('saver.tomorrow', 'Tomorrow') : calDay(h, nextDay.a, { weekday: 'long' })) + ' · ' + label(nextDay); ev = nextDay; }
     else text = T('calendar.no_events', 'No Events');
-    return { text, lit, ev, day: C.ymd(now, C.tz(h))[2] };
+    const list = live.slice().sort((x, y) => (x.day && x.a < tomorrow0 ? today0 : x.a) - (y.day && y.a < tomorrow0 ? today0 : y.a)).slice(0, 3).map((e) => ({
+      title: e.title, color: e.color,
+      when: e.a < tomorrow0 ? (e.day ? T('calendar.all_day', 'All Day') : e.a <= now ? T('calendar.now', 'Now') : calTime(h, e.a)) : calDay(h, e.a, { weekday: 'short' }) + (e.day ? '' : ' ' + calTime(h, e.a)),
+    }));
+    return { text, lit, ev, list, day: C.ymd(now, C.tz(h))[2] };
   };
 
   const CAL_CSS = `

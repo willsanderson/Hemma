@@ -345,6 +345,7 @@
   "calendar.next": "下个月",
   "calendar.prev": "上个月",
   "calendar.no_events": "无日程",
+  "calendar.now": "现在",
   "calendar.now_event": "现在 · {title}",
   "calendar.starts": "开始",
   "calendar.untitled": "新日程",

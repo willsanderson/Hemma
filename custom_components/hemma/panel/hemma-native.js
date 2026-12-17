@@ -1764,6 +1764,10 @@ const CSS = `
   :host(.ph) .grid { grid-auto-flow: row dense; }
   :host(.ph) .t.big { grid-row: span 2; height: auto; flex-direction: column; align-items: flex-start; justify-content: space-between; padding: 14px; }
   :host(.ph) .t.big .tx { align-self: stretch; }
+  :host(.ph) .t.big .tx.calx { display: flex; flex-direction: column; gap: 3px; }
+  :host(.ph) .t.big .tx.calx > span { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 13px; font-weight: 600; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  :host(.ph) .t.big .tx.calx i { flex: none; width: 6px; height: 6px; border-radius: 3px; }
+  :host(.ph) .t.big .tx.calx em { flex: none; font-style: normal; font-weight: 500; opacity: .6; font-variant-numeric: tabular-nums; }
   :host(.tss) .grid > .t[data-e] { animation-play-state: paused; }
   .tshd { position: fixed; inset: 0; z-index: 56; background: rgba(0,0,0,.3); opacity: 0; transition: opacity .32s ease; }
   .tshd.in { opacity: 1; }
@@ -7198,6 +7202,7 @@ class HemmaNativePanel extends HTMLElement {
       r.on = !!(nx && nx.lit);
       r.icon = nx && (window.HEMMA_ICONS || {})["calendar-" + nx.day] ? "calendar-" + nx.day : "calendar";
       r.color = "#FF453A";
+      r.list = (nx && nx.list) || [];
     } else if (k === "updates") {
       const restart = Object.keys(S).filter((id) => id.indexOf("update.") === 0).some((id) => { const e = S[id], a = (e && e.attributes) || {}; return e && e.state === "off" && a.installed_version && a.installed_version === a.latest_version && String(a.release_summary || "").toLowerCase().includes("restart"); }) || !!(window.hemmaRestartOwed && window.hemmaRestartOwed().length);
       const n = Number(st && st.state);
@@ -7268,7 +7273,7 @@ class HemmaNativePanel extends HTMLElement {
     const V = c.V || {}, tg = V.show_toggle === true || (V.show_toggle == null && k === "lock");
     const tgOn = st && ["on", "open", "opening", "playing", "unlocked", "unlocking", "cleaning", "returning", "cool", "heat"].concat([].concat((c.V || {}).active_states || []).map((x) => String(x).toLowerCase())).includes(String(st.state).toLowerCase());
     const sz = String(V.size || "").toLowerCase(), big = this._host.classList.contains("ph") && (sz === "large" || (k === "entity_actions" && sz !== "small"));
-    return `<button type="button" class="t${r.on ? " on" : ""}${r.off ? " off" : ""}${r.hide ? " hide" : ""}${big ? " big" : ""}" data-e="${esc(c.entity)}"${c.id ? ` data-tid="${esc(c.id)}"` : ""} data-d="${esc(String(c.entity || "").split(".")[0])}" data-c="${i}"${r.icon && k !== "thermostat" ? ` data-icon="${esc(r.icon)}"` : ""} style="--c:${r.color}"><span class="ic"></span>${tg ? `<span class="ftg${tgOn ? " on" : ""}" data-tg role="switch" aria-checked="${tgOn ? "true" : "false"}"></span>` : ""}<span class="tx"><b>${esc(name)}</b><span>${esc(r.text)}</span></span></button>`;
+    return `<button type="button" class="t${r.on ? " on" : ""}${r.off ? " off" : ""}${r.hide ? " hide" : ""}${big ? " big" : ""}" data-e="${esc(c.entity)}"${c.id ? ` data-tid="${esc(c.id)}"` : ""} data-d="${esc(String(c.entity || "").split(".")[0])}" data-c="${i}"${r.icon && k !== "thermostat" ? ` data-icon="${esc(r.icon)}"` : ""} style="--c:${r.color}"><span class="ic"></span>${tg ? `<span class="ftg${tgOn ? " on" : ""}" data-tg role="switch" aria-checked="${tgOn ? "true" : "false"}"></span>` : ""}${big && k === "calendar" && r.list && r.list.length ? `<span class="tx calx">${r.list.map((e) => `<span><i style="background:${esc(e.color)}"></i><em>${esc(e.when)}</em>${esc(e.title)}</span>`).join("")}</span>` : `<span class="tx"><b>${esc(name)}</b><span>${esc(r.text)}</span></span>`}</button>`;
   }
 
   _subHdr(main, col, hdr) {
