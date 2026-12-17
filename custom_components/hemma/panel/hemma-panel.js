@@ -521,7 +521,10 @@ const BADGE_CUSTOM = {
   security: ["security_lock_entity", "security_lock_entity_2", "lock_entity", "lock_entity_2", "security_locks", "security_cameras"].concat(nKeys("security_entity_", 8)),
   energy: ["energy_power_entity", "power_entity", "energy_usage_today", "energy_usage_month", "energy_cost_today", "energy_cost_month"].concat(nKeys("energy_entity_", 6)),
 };
-const badgeCustom = (bid, V) => (BADGE_CUSTOM[bid] || []).some((k) => { const v = (V || {})[k]; return Array.isArray(v) ? v.length > 0 : v !== undefined && v !== null && v !== ""; });
+const badgePicked = (bid, V) => (BADGE_CUSTOM[bid] || []).some((k) => { const v = (V || {})[k]; return Array.isArray(v) ? v.length > 0 : v !== undefined && v !== null && v !== ""; });
+// The Source choice is stored apart from the picks, so switching to Automatic and back keeps them.
+const badgeMode = (bid, V) => { const m = ((V || {}).badge_mode || {})[bid]; return m === "auto" || m === "custom" ? m : badgePicked(bid, V) ? "custom" : "auto"; };
+const badgeCustom = (bid, V) => badgeMode(bid, V) === "custom";
 function badgeAutoIds(self, room, bid) {
   const H = self._hass || {}, S = H.states || {}, ents = H.entities || {}, devs = H.devices || {};
   const home = room && room.path === "home";
@@ -533,13 +536,24 @@ function badgeAutoIds(self, room, bid) {
   const areaOf = (r) => { const n = String((r && r.name) || "").trim().toLowerCase(); const a = Object.values(H.areas || {}).find((x) => String(x.name || "").trim().toLowerCase() === n); return a ? a.area_id : null; };
   const areas = rooms.map(areaOf).filter(Boolean);
   const inArea = (ok) => (areas.length ? Object.keys(ents).filter((id) => { const e = ents[id] || {}; if (!S[id] || e.hidden || e.hidden_by || e.disabled_by || e.entity_category) return false; return areas.includes(e.area_id || (devs[e.device_id] || {}).area_id) && ok(id, S[id]); }).sort() : []);
-  const sensor = (dc) => inArea((id, st) => id.indexOf("sensor.") === 0 && (st.attributes || {}).device_class === dc && Number.isFinite(parseFloat(st.state)));
+  const gear = new Set(Object.keys(ents).filter((id) => /^(media_player|remote|camera|vacuum|plant)\./.test(id) || /(conductivity|moisture|fertility)/.test(id) || /(^|[._])(cpu|disk|memory|load|uptime|gpu|nas|unraid|processor)(_|$)/.test(id) || ["unraid", "synology_dsm", "glances", "systemmonitor", "proxmoxve", "truenas", "qnap", "hassio", "unifi"].includes((ents[id] || {}).platform) || ((S[id] || {}).attributes || {}).device_class === "moisture").map((id) => (ents[id] || {}).device_id).filter(Boolean));
+  const sensor = (dc) => { const names = new Set(); return inArea((id, st) => {
+    const a = st.attributes || {}, v = parseFloat(st.state);
+    if (id.indexOf("sensor.") !== 0 || a.device_class !== dc || !Number.isFinite(v) || gear.has((ents[id] || {}).device_id)) return false;
+    if (/\b(soc|cpu|gpu|chip|processor|board|internal|hub|battery|core|system)\b/i.test(String(a.friendly_name || id))) return false;
+    if (dc === "temperature" && !(String(a.unit_of_measurement || "").indexOf("F") >= 0 ? v >= 50 && v <= 95 : v >= 10 && v <= 35)) return false;
+    if (dc === "humidity" && !(v >= 0 && v <= 100)) return false;
+    const n = String(a.friendly_name || id).toLowerCase();
+    if (names.has(n)) return false;
+    names.add(n);
+    return true;
+  }); };
   const OPEN = ["door", "window", "garage_door", "opening", "gate", "garage"];
   if (bid === "climate") return tiles("climate", ["climate"]).concat(sensor("temperature"), sensor("humidity"));
   if (bid === "lights") return tiles("lights", ["light"]);
   if (bid === "media") return tiles("media", ["media_player"]);
   if (bid === "security") return [...new Set(tiles("security", ["lock", "cover", "binary_sensor", "alarm_control_panel"]).concat(oneEach(inArea((id, st) => id.indexOf("binary_sensor.") === 0 && OPEN.includes((st.attributes || {}).device_class)))))];
-  if (bid === "people") return home ? Object.keys(S).filter((id) => id.indexOf("person.") === 0).sort() : [];
+  if (bid === "people") { const seen = new Set(); return home ? Object.keys(S).filter((id) => id.indexOf("person.") === 0 && ((S[id].attributes || {}).device_trackers || []).length > 0).sort().filter((id) => { const k = [...S[id].attributes.device_trackers].sort().join(","); if (seen.has(k)) return false; seen.add(k); return true; }) : []; }
   if (bid === "energy") return tiles("energy", ["sensor"]);
   return [];
 }
@@ -14934,16 +14948,18 @@ class HemmaPanel extends HTMLElement {
       const foldKey = sec.label;
       head.appendChild(this._foldButton(foldKey, head, fs, _sx(sec.label)));
       const setCount = units.filter(unitLive).length;
-      const showCount = setCount && sec.repeats && sec.repeats.length;
-      if (showCount || sec.toggle) {
+      const modeWord = BADGE_AUTO.includes(sec.bid) && sec.group === "badges" ? (badgeCustom(sec.bid, room.variables) ? _sx("Custom") : _sx("Automatic")) : null;
+      const showCount = modeWord ? 0 : setCount && sec.repeats && sec.repeats.length;
+      if (showCount || sec.toggle || modeWord) {
         const c = document.createElement("span");
         c.className = "count";
         // "Nothing set. Use + to add." is already the empty note's wording.
-        c.textContent = showCount ? _sx("{n} set", { n: setCount }) : "";
+        const word = modeWord || (showCount ? _sx("{n} set", { n: setCount }) : "");
+        c.textContent = word;
         head.appendChild(c);
         // Filled in below, once the switch has told us which way it is set.
         this._countFor = this._countFor || new Map();
-        this._countFor.set(sec.label, { el: c, set: showCount ? _sx("{n} set", { n: setCount }) : "" });
+        this._countFor.set(sec.label, { el: c, set: word });
       }
       const offersFrom = (from) => {
         const out = [];
@@ -15060,29 +15076,24 @@ class HemmaPanel extends HTMLElement {
       fs.appendChild(head);
 
       const autoKind = BADGE_AUTO.includes(sec.bid) && sec.group === "badges";
-      const custKey = room.path + "|" + sec.bid, customized = autoKind && badgeCustom(sec.bid, room.variables);
-      if (!this._custOpen) this._custOpen = new Set();
-      const autoMode = autoKind && !customized && !this._custOpen.has(custKey);
+      const autoMode = autoKind && !badgeCustom(sec.bid, room.variables);
       if (autoKind) {
         if (autoMode) { const plus = head.querySelector(".plus"); if (plus) plus.remove(); }
         const crow = document.createElement("div");
         crow.className = "row";
         const cl = document.createElement("label");
-        cl.textContent = _sx("Customize");
+        cl.textContent = _sx("Source");
         crow.appendChild(cl);
-        crow.appendChild(this._boolSwitch(!autoMode, false, async (v) => {
-          if (v) { this._custOpen.add(custKey); this._renderForm(); return; }
-          if (customized) {
-            const ok = await this._ask({ title: _sx("Use Automatic?"), message: _sx("This badge goes back to using the room's tiles and sensors, and the entities you picked for it are cleared."), confirmLabel: _sx("Use Automatic") });
-            if (!ok) { this._renderForm(); return; }
-            const V = room.variables || (room.variables = {});
-            (BADGE_CUSTOM[sec.bid] || []).forEach((k) => { if (k in V) { delete V[k]; this._mirrorToPair(k, undefined, [room]); } });
-            this._markDirty();
-            this._syncPreview();
-          }
-          this._custOpen.delete(custKey);
+        const src = this._combo(autoMode ? "auto" : "custom", ["auto", "custom"], "", (v) => {
+          const V = room.variables || (room.variables = {});
+          const next = Object.assign({}, V.badge_mode || {}, { [sec.bid]: v === "custom" ? "custom" : "auto" });
+          V.badge_mode = next;
+          this._mirrorToPair("badge_mode", next, [room]);
+          this._markDirty();
+          this._syncPreview();
           this._renderForm();
-        }, _sx("Customize")));
+        }, { fixed: true, labels: { auto: _sx("Automatic"), custom: _sx("Custom") } });
+        crow.appendChild(src.wrap);
         fs.appendChild(crow);
         if (autoMode) {
           const ids = badgeAutoIds(this, room, sec.bid), St = (this._hass && this._hass.states) || {};
@@ -15742,7 +15753,7 @@ class HemmaPanel extends HTMLElement {
         if (held && held.then) held.then(go, go); else go();
       };
 
-      const plain = visible.filter((f) => !isAdv(f));
+      const plain = visible.filter((f) => !isAdv(f) && !(autoMode && f.domains));
       const esub = !sec.subs && this._embedDash ? EMBED_SUBS[sec.label] : null;
       const subs = sec.subs || esub;
       const subOf = (f) => f.sub || (esub && (esub.find((x) => x.keys.includes(f.key)) || {}).id) || subs[0].id;
@@ -15775,8 +15786,8 @@ class HemmaPanel extends HTMLElement {
         plain.forEach((f) => tracked(f, fs));
       }
 
-      const advanced = visible.filter(isAdv);
-      const advOffer = offersFrom(units.filter((u) => !unitLive(u) && advUnit(u)
+      const advanced = visible.filter((f) => isAdv(f) && !(autoMode && f.domains));
+      const advOffer = autoMode ? [] : offersFrom(units.filter((u) => !unitLive(u) && advUnit(u)
         && met(u, units) && !u.fields.every((f) => f.noAdd)));
       if (advanced.length || (advOffer.length && sectionLive(sec))) {
         const det = document.createElement("div");

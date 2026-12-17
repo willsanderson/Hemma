@@ -3400,7 +3400,7 @@ class HemmaNativePanel extends HTMLElement {
     if (k === "climate") {
       const rm = this._chipRm || null, auto = !this._custom("climate", V);
       const v = auto
-        ? this._catEnts(rm, "climate", ["climate"]).map((id) => parseFloat(((S[id] || {}).attributes || {}).current_temperature)).concat(this._areaSensor(rm, "temperature").map((id) => parseFloat((S[id] || {}).state))).filter((x) => !isNaN(x))
+        ? this._catEnts(rm, "climate", ["climate"]).map((id) => parseFloat(((S[id] || {}).attributes || {}).current_temperature)).concat(this._areaSensor(rm, "temperature").map((id) => this._tempSys(id))).filter((x) => !isNaN(x))
         : [1, 2, 3, 4, 5].map((n) => V["temp_sensor_" + n] || (n === 1 ? V.temp_sensor : null)).filter(Boolean).map((id) => parseFloat((S[id] || {}).state)).filter((x) => !isNaN(x));
       if (!v.length) return "";
       const lo = Math.round(Math.min(...v)), hi = Math.round(Math.max(...v));
@@ -3415,7 +3415,7 @@ class HemmaNativePanel extends HTMLElement {
       return on === 0 ? T("lights.all_off", "All Off") : on === ids.length ? T("lights.all_on", "All On") : T("lights.n_on", "{n} On", { n: on });
     }
     if (k === "people") {
-      const ids = this._custom("people", V) ? [1, 2, 3, 4].map((n) => V["presence_entity_" + n]).filter(Boolean) : this._chipRm ? [] : Object.keys(S).filter((id) => id.indexOf("person.") === 0).sort();
+      const ids = this._custom("people", V) ? [1, 2, 3, 4].map((n) => V["presence_entity_" + n]).filter(Boolean) : this._chipRm ? [] : ((seen) => Object.keys(S).filter((id) => id.indexOf("person.") === 0 && ((S[id].attributes || {}).device_trackers || []).length > 0).sort().filter((id) => { const k = [...S[id].attributes.device_trackers].sort().join(","); if (seen.has(k)) return false; seen.add(k); return true; }))(new Set());
       if (!ids.length) return "";
       const home = (id) => ["home", "just arrived"].includes(String((S[id] || {}).state || "").toLowerCase().replace(/_/g, " "));
       const n = ids.filter(home).length;
@@ -3471,7 +3471,7 @@ class HemmaNativePanel extends HTMLElement {
       return v <= t[0] ? "var(--hemma-badge-climate-very-cold-color, #3cd3fe)" : v <= t[1] ? "var(--hemma-badge-climate-color, #00C3D0)" : v <= t[2] ? "var(--hemma-badge-temp-comfortable-color, #30D158)" : v <= t[3] ? "var(--hemma-badge-temp-warm-color, #FFCC00)" : v <= t[4] ? "var(--hemma-badge-temp-hot-color, #FF9230)" : "var(--hemma-badge-temp-very-hot-color, #FF4245)";
     }
     if (k === "people") {
-      const ids = this._custom("people", V) ? [1, 2, 3, 4].map((n) => V["presence_entity_" + n]).filter(Boolean) : this._chipRm ? [] : Object.keys(S).filter((id) => id.indexOf("person.") === 0).sort();
+      const ids = this._custom("people", V) ? [1, 2, 3, 4].map((n) => V["presence_entity_" + n]).filter(Boolean) : this._chipRm ? [] : ((seen) => Object.keys(S).filter((id) => id.indexOf("person.") === 0 && ((S[id].attributes || {}).device_trackers || []).length > 0).sort().filter((id) => { const k = [...S[id].attributes.device_trackers].sort().join(","); if (seen.has(k)) return false; seen.add(k); return true; }))(new Set());
       const n = ids.filter((id) => ["home", "just arrived"].includes(String((S[id] || {}).state || "").toLowerCase().replace(/_/g, " "))).length;
       return !ids.length || n === 0 ? off : n === ids.length ? "var(--hemma-badge-presence-home-color, #30D158)" : "var(--hemma-badge-presence-away-color, #FF9230)";
     }
@@ -7755,7 +7755,7 @@ class HemmaNativePanel extends HTMLElement {
     this._chipRm = room;
     const i = this._layout.rooms.indexOf(room);
     const auto = (k) => V["show_" + k] !== false && !this._custom(k, V) && (k === "lights" ? this._lightEnts(room).length > 0 : k === "energy" ? !!this._energyPid(V) : k === "climate" ? this._catEnts(room, "climate", ["climate"]).length + this._areaSensor(room, "temperature").length > 0 : k === "media" ? this._catEnts(room, "media", ["media_player"]).length > 0 : k === "security" ? this._secAuto(room).any : false);
-    const on = (k) => (auto(k) ? true : B && B.on ? !!B.on(k, V, "room") : false);
+    const on = (k) => (["climate", "lights", "media", "security", "energy"].includes(k) && !this._custom(k, V) ? auto(k) : B && B.on ? !!B.on(k, V, "room") : false);
     try { return this._chips(null, on).replace('<div class="chips">', `<div class="chips" data-room="${i}">`); } catch (e) { return ""; } finally { this._chipV = saved; this._chipRm = savedRm; }
   }
 
@@ -8457,10 +8457,33 @@ class HemmaNativePanel extends HTMLElement {
   }
 
   _areaSensor(room, dc) {
-    return this._areaEnts(room, (id, st) => id.indexOf("sensor.") === 0 && (st.attributes || {}).device_class === dc && Number.isFinite(parseFloat(st.state)));
+    const H = this._hass, ents = H.entities || {}, S = H.states, gear = new Set(Object.keys(ents).filter((id) => /^(media_player|remote|camera|vacuum|plant)\./.test(id) || /(conductivity|moisture|fertility)/.test(id) || /(^|[._])(cpu|disk|memory|load|uptime|gpu|nas|unraid|processor)(_|$)/.test(id) || ["unraid", "synology_dsm", "glances", "systemmonitor", "proxmoxve", "truenas", "qnap", "hassio", "unifi"].includes((ents[id] || {}).platform) || ((S[id] || {}).attributes || {}).device_class === "moisture").map((id) => (ents[id] || {}).device_id).filter(Boolean));
+    const names = new Set();
+    return this._areaEnts(room, (id, st) => {
+      const a = st.attributes || {}, v = parseFloat(st.state);
+      if (id.indexOf("sensor.") !== 0 || a.device_class !== dc || !Number.isFinite(v) || gear.has((ents[id] || {}).device_id)) return false;
+      if (/\b(soc|cpu|gpu|chip|processor|board|internal|hub|battery|core|system)\b/i.test(String(a.friendly_name || id))) return false;
+      if (dc === "temperature" && !(String(a.unit_of_measurement || "").indexOf("F") >= 0 ? v >= 50 && v <= 95 : v >= 10 && v <= 35)) return false;
+      if (dc === "humidity" && !(v >= 0 && v <= 100)) return false;
+      const n = String(a.friendly_name || id).toLowerCase();
+      if (names.has(n)) return false;
+      names.add(n);
+      return true;
+    });
+  }
+
+  _tempSys(id) {
+    const st = this._hass.states[id] || {}, v = parseFloat(st.state), u = String((st.attributes || {}).unit_of_measurement || ""), sys = String((((this._hass.config || {}).unit_system) || {}).temperature || "");
+    if (u.indexOf("C") >= 0 && sys.indexOf("F") >= 0) return v * 9 / 5 + 32;
+    if (u.indexOf("F") >= 0 && sys.indexOf("C") >= 0) return (v - 32) * 5 / 9;
+    return v;
   }
 
   _custom(k, V) {
+    const RM = window.hemmaRooms, homeV = !this._chipRm && RM && RM.ready() ? ((RM.room("home") || {}).V || {}) : {};
+    const mode = ((V && V.badge_mode) || homeV.badge_mode || {})[k];
+    if (mode === "auto") return false;
+    if (mode === "custom") return true;
     const has = (keys) => keys.some((x) => { const v = V[x]; return Array.isArray(v) ? v.length > 0 : !!v; }), n = (p, m) => Array.from({ length: m }, (_, i) => p + (i + 1));
     if (k === "climate") return has(["temp_sensor", "climate_entity", "humidity_sensor", "quality_sensor"].concat(n("temp_sensor_", 5), n("climate_entity_", 3)));
     if (k === "media") return has(["plex_stream_1", "plex_stream_2", "psn_1", "psn_2", "psn_entity_1", "psn_entity_2"].concat(n("media_player_", 5), n("media_entity_", 5)));
@@ -8497,7 +8520,8 @@ class HemmaNativePanel extends HTMLElement {
 
   _badges(room, gaugesOnly) {
     const S = this._hass.states, se0 = room.sensors || {}, out = [];
-    const se = room.id != null && room.V && room.V.show_climate !== false ? Object.assign({}, se0, { temp: se0.temp || this._areaSensor(room, "temperature")[0] || null, humidity: se0.humidity || this._areaSensor(room, "humidity")[0] || null }) : se0;
+    const cAuto = room.V && !this._custom("climate", room.V), aT = () => this._areaSensor(room, "temperature")[0] || null, aH = () => this._areaSensor(room, "humidity")[0] || null;
+    const se = room.id != null && room.V && room.V.show_climate !== false ? Object.assign({}, se0, cAuto ? { temp: aT(), humidity: aH(), quality: this._areaSensor(room, "aqi")[0] || null, aqi: ["pm25", "pm10", "volatile_organic_compounds_parts", "carbon_dioxide"].map((d) => this._areaSensor(room, d)[0]).filter(Boolean) } : { temp: se0.temp || aT(), humidity: se0.humidity || aH() }) : se0;
     const num = (id) => { const st = id && S[id]; const v = st ? parseFloat(st.state) : NaN; return Number.isFinite(v) ? v : null; };
     const pop = (id) => ` data-ent="${esc(id)}" data-n="${esc(room.name || "")}" data-t="${esc(se.temp || "")}" data-h="${esc(se.humidity || "")}" data-q="${esc(se.quality || "")}" data-s="${esc((se.aqi || []).join(","))}" role="button" tabindex="0"`;
     let ent = null, xa = "";
