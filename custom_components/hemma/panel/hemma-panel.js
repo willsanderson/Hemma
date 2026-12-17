@@ -9001,7 +9001,7 @@ class HemmaPanel extends HTMLElement {
           background-color:var(--sc, var(--ink));
         }
         .sicon::after {
-          content:""; position:absolute; inset:19%;
+          content:""; position:absolute; inset:19%; inset:round(19%, 1px);
           background-color:#fff;
           -webkit-mask:var(--i) center / contain no-repeat;
           mask:var(--i) center / contain no-repeat;
