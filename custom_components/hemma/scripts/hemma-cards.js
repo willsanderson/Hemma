@@ -1653,9 +1653,9 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
   const CAL_CSS = `
     .cal { display: flex; flex-direction: column; gap: 14px; width: 100%; max-width: 440px; margin: 18px auto 0; padding: 0 4px calc(18px + var(--sab, 0px)); box-sizing: border-box; flex: 1 1 auto; min-height: 0; }
     .ch { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 4px; }
-    .ch .t { display: flex; flex-direction: column; min-width: 0; }
-    .ch .t small { font-size: 13px; font-weight: 600; color: rgba(var(--hv-pk2, 235,235,245),0.65); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .ch .t b { font-size: 26px; font-weight: 700; letter-spacing: -0.01em; }
+    .ch .chd { display: flex; flex-direction: column; min-width: 0; }
+    .ch .chd small { font-size: 13px; font-weight: 600; color: rgba(var(--hv-pk2, 235,235,245),0.65); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ch .chd b { font-size: 26px; font-weight: 700; letter-spacing: -0.01em; }
     .ch .bt { display: flex; gap: 8px; flex: none; }
     .cb { width: 36px; height: 36px; border: 0; padding: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: var(--hv-pi, #fff); background: rgba(var(--hv-pk, 255,255,255),0.12); -webkit-tap-highlight-color: transparent; }
     .cb svg { width: 15px; height: 15px; display: block; }
@@ -1681,13 +1681,13 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     .ce small { grid-column: 2; font-size: 13px; color: rgba(var(--hv-pk2, 235,235,245),0.6); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .ce time { grid-row: 1 / span 2; grid-column: 3; align-self: center; text-align: right; font-size: 13px; color: rgba(var(--hv-pk2, 235,235,245),0.65); font-variant-numeric: tabular-nums; white-space: pre-line; }
     .cn { font-size: 15px; color: rgba(var(--hv-pk2, 235,235,245),0.6); padding: 6px 0; }
-    .cf { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; gap: 12px; padding: 22px 18px calc(18px + var(--sab, 0px)); box-sizing: border-box; background: var(--hemma-popup-bg, rgba(30,30,34,.96)); border-radius: inherit; overflow-y: auto; }
+    .cf { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; gap: 12px; padding: 22px 18px calc(18px + var(--sab, 0px)); box-sizing: border-box; background: rgb(28,28,30); border-radius: inherit; overflow-y: auto; }
     .cf .fh { display: flex; align-items: center; justify-content: space-between; }
     .cf .fh b { font-size: 17px; font-weight: 700; }
     .cf .fh button { border: 0; background: none; font: inherit; font-size: 17px; cursor: pointer; color: var(--hemma-color-blue, #0A84FF); padding: 8px 4px; }
     .cf .fh button.go { font-weight: 600; }
     .cf .fh button:disabled { opacity: .4; cursor: default; }
-    .cf .grp { border-radius: 14px; background: rgba(var(--hv-pk, 255,255,255),0.08); overflow: hidden; }
+    .cf .fgr { border-radius: 14px; background: rgba(var(--hv-pk, 255,255,255),0.08); overflow: hidden; }
     .cf .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 46px; padding: 0 14px; border-top: 0.5px solid rgba(var(--hv-pk, 255,255,255),0.1); font-size: 16px; }
     .cf .row:first-child { border-top: 0; }
     .cf input, .cf select { font: inherit; font-size: 16px; color: var(--hv-pi, #fff); background: none; border: 0; outline: none; color-scheme: dark; min-width: 0; }
@@ -1719,7 +1719,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       const h = this._hass, C = window.hemmaCal, now = Date.now(), [y, m, d] = C.ymd(now, C.tz(h));
       this._y = y; this._m = m; this._sel = [y, m, d];
       this.shadowRoot.innerHTML = `<style>${SHEET_CSS}${BIG_CSS}${CAL_CSS}</style><div class="wrap calw"><div class="cal">`
-        + `<div class="ch"><div class="t"><small></small><b></b></div><div class="bt">`
+        + `<div class="ch"><div class="chd"><small></small><b></b></div><div class="bt">`
         + `<button type="button" class="cb pv" aria-label="${esc(T('calendar.prev', 'Previous Month'))}">${CAL_SVG.prev}</button>`
         + `<button type="button" class="cb nx" aria-label="${esc(T('calendar.next', 'Next Month'))}">${CAL_SVG.next}</button>`
         + `<button type="button" class="cb add" aria-label="${esc(T('calendar.add', 'Add Event'))}">${CAL_SVG.add}</button></div></div>`
@@ -1798,11 +1798,11 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       f.setAttribute('role', 'dialog');
       f.setAttribute('aria-label', T('calendar.new_event', 'New Event'));
       f.innerHTML = `<div class="fh"><button type="button" class="no">${esc(T('native.cancel', 'Cancel'))}</button><b>${esc(T('calendar.new_event', 'New Event'))}</b><button type="button" class="go" disabled>${esc(T('calendar.add_short', 'Add'))}</button></div>`
-        + `<div class="grp"><div class="row"><input type="text" class="ti" placeholder="${esc(T('calendar.field_title', 'Title'))}" aria-label="${esc(T('calendar.field_title', 'Title'))}" maxlength="200"></div><div class="row"><input type="text" class="lo" placeholder="${esc(T('calendar.location', 'Location'))}" aria-label="${esc(T('calendar.location', 'Location'))}" maxlength="200"></div></div>`
-        + `<div class="grp"><label class="row">${esc(T('calendar.all_day', 'All Day'))}<input type="checkbox" class="sw ad"></label>`
+        + `<div class="fgr"><div class="row"><input type="text" class="ti" placeholder="${esc(T('calendar.field_title', 'Title'))}" aria-label="${esc(T('calendar.field_title', 'Title'))}" maxlength="200"></div><div class="row"><input type="text" class="lo" placeholder="${esc(T('calendar.location', 'Location'))}" aria-label="${esc(T('calendar.location', 'Location'))}" maxlength="200"></div></div>`
+        + `<div class="fgr"><label class="row">${esc(T('calendar.all_day', 'All Day'))}<input type="checkbox" class="sw ad"></label>`
         + `<label class="row">${esc(T('calendar.starts', 'Starts'))}<input type="datetime-local" class="st" value="${date}T${pad(sh)}:00"></label>`
         + `<label class="row">${esc(T('calendar.ends', 'Ends'))}<input type="datetime-local" class="en" value="${date}T${pad(Math.min(23, sh + 1))}:00"></label></div>`
-        + (cals.length > 1 ? `<div class="grp"><label class="row">${esc(T('calendar.calendar', 'Calendar'))}<select class="ca">${cals.map((id) => `<option value="${esc(id)}">${esc(window.hemmaCal.name(h, id))}</option>`).join('')}</select></label></div>` : '')
+        + (cals.length > 1 ? `<div class="fgr"><label class="row">${esc(T('calendar.calendar', 'Calendar'))}<select class="ca">${cals.map((id) => `<option value="${esc(id)}">${esc(window.hemmaCal.name(h, id))}</option>`).join('')}</select></label></div>` : '')
         + `<div class="err" role="alert"></div>`;
       this.shadowRoot.querySelector('.calw').appendChild(f);
       this._form = f;
