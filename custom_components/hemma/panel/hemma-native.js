@@ -3370,8 +3370,18 @@ class HemmaNativePanel extends HTMLElement {
     }
     if (k === "lights") {
       const mems = (id) => { const m = (S[id] || {}).attributes; return m && Array.isArray(m.entity_id) ? m.entity_id.filter((x) => typeof x === "string" && x.indexOf("light.") === 0) : []; };
-      const seen = new Set(), units = (id) => { if (!id || seen.has(id)) return []; const m = mems(id); if (!m.length || !m.some((x) => mems(x).length)) return [id]; seen.add(id); return m.flatMap(units); };
-      const cfg = [1, 2, 3].map((n) => V["light_entity_" + n]).filter(Boolean);
+      const seen = new Set();
+      const units = (id) => {
+        if (!id || seen.has(id)) return [];
+        seen.add(id);
+        const m = mems(id);
+        return m.length ? m.flatMap(units) : (S[id] ? [id] : []);
+      };
+      const cfg = Object.keys(V)
+        .filter((key) => /^light_entity_\d+$/.test(key))
+        .sort((a, b) => Number(a.slice(13)) - Number(b.slice(13)))
+        .map((key) => V[key])
+        .filter(Boolean);
       if (!cfg.length && V.light_group_entity) cfg.push(V.light_group_entity);
       const ids = [...new Set(cfg.flatMap(units))], on = ids.filter((id) => (S[id] || {}).state === "on").length;
       return on === 0 ? T("lights.all_off", "All Off") : on === ids.length ? T("lights.all_on", "All On") : T("lights.n_on", "{n} On", { n: on });
