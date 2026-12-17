@@ -794,6 +794,8 @@ const CSS = `
   :host(.lt) .alb button:hover { background: rgba(120,120,128,.22); }
   :host(.lt) .alb button:focus-visible { box-shadow: 0 0 0 2px rgba(0,0,0,.25); }
   :host(.lt) .alb .red { color: #FF3B30; }
+  .alc .alb button.yes.red, :host(.mini:not(.lt)) .alc .alb button.yes.red { color: #fff; background: #FF3B30; }
+  .alc .alb button.yes.red:hover, :host(.mini:not(.lt)) .alc .alb button.yes.red:hover { background: #E5352B; }
   :host(.lt) .alc { color: #000; background: color-mix(in oklab, var(--hvbg) 8%, #fff); }
   :host(.lt) .alc p { color: rgba(60,60,67,.75); }
   .edadd .adl > .gt:first-child { margin-top: 14px; }

@@ -3345,6 +3345,18 @@ const iconsFor = (entity, cur) => {
 };
 
 const ICON_FIELD = { key: "icon", label: "Icon", type: "icon" };
+const ICON_NAME = {
+  "ps5": "PlayStation", "ps5_off": "PlayStation Off", "playstation": "PlayStation Logo", "xbox": "Xbox", "nintendo": "Nintendo",
+  "homepod-fill": "HomePod", "homeview": "HomeView", "tv-mediabox": "Media Box", "tv-speaker": "TV Speaker", "default": "Default",
+};
+const iconName = (v) => {
+  if (v === ICON_DEFAULT) return _sx("Default");
+  if (ICON_NAME[v]) return _sx(ICON_NAME[v]);
+  const s = String(v);
+  if (s.indexOf(":") >= 0) return s;
+  const base = s.replace(/[-_]fill$/, "");
+  return titleCase((base !== s && !HEMMA_ICONS.includes(base) ? base : s).replace(/_/g, "-"));
+};
 
 // Icon-circle tint per tile kind, matching the dashboard's own coloring.
 const TILE_COLOR = {
@@ -18022,13 +18034,14 @@ class HemmaPanel extends HTMLElement {
     // A fixed list is a chooser, not a text field: no typing, no filtering.
     const fixed = !!(opts && opts.fixed);
     const labels = (opts && opts.labels) || null;
-    const show = (v) => (labels && labels[v] !== undefined ? _sx(labels[v]) : v);
+    const show = (v) => (labels && labels[v] !== undefined ? _sx(labels[v]) : iconMode && v ? iconName(v) : v);
     const nameSeen = new Map();
     (list || []).forEach((o) => {
       const nm = this._prettyEntity(o);
       if (nm !== o) nameSeen.set(nm, (nameSeen.get(nm) || 0) + 1);
     });
     const pretty = (v) => {
+      if (iconMode) return v === ICON_DEFAULT || !v ? "" : show(v);
       const nm = this._prettyEntity(v);
       return nameSeen.get(nm) > 1 && !isPhone(this) ? nm + " (" + v + ")" : nm;
     };
@@ -18418,6 +18431,18 @@ class HemmaPanel extends HTMLElement {
   // Cards the import found after the smart row. Hemma cannot edit an
   // arbitrary card, so the only verb is Remove - the alternative was the raw
   // config editor.
+  _tileDefaultName(room, tile) {
+    const id = tile && tile.entity, H = this._hass || {}, st = id && (H.states || {})[id];
+    if (!st) return "";
+    const reg = (H.entities || {})[id] || {}, dev = (H.devices || {})[reg.device_id];
+    if (reg.name) return reg.name;
+    const name = String(st.attributes.friendly_name || id);
+    for (const pre of [dev && (dev.name_by_user || dev.name), room && room.name]) {
+      if (pre && name.toLowerCase().startsWith(String(pre).toLowerCase() + " ") && name.length > pre.length + 1) return name.slice(pre.length + 1);
+    }
+    return name;
+  }
+
   _autoRow(fs, id, empty) {
     const r = document.createElement("div");
     r.className = "row";
@@ -23372,9 +23397,11 @@ class HemmaPanel extends HTMLElement {
     }
     const title = document.createElement("div");
     title.className = "grow";
+    const autoNm = this._tileDefaultName(room, tile);
     const kind = type.raw ? tileLabel(tile).replace(/^custom:/, "")
-      : (tile.name && tile.name.trim() ? "" : type.label);
-    title.innerHTML = `${tile.name || _sx("(unnamed)")}${kind ? ` <span class="kind">${kind}</span>` : ""}`;
+      : (tile.name && tile.name.trim()) || autoNm ? "" : type.label;
+    title.appendChild(document.createTextNode((tile.name && tile.name.trim()) || autoNm || _sx("(unnamed)")));
+    if (kind) { const k = document.createElement("span"); k.className = "kind"; k.textContent = kind; title.append(" ", k); }
     head.appendChild(title);
     const tFoldKey = room.path + "|tile|" + this._tileKey(tile);
     this._folded.add(tFoldKey);
@@ -23674,9 +23701,12 @@ class HemmaPanel extends HTMLElement {
 
     const nameIn = document.createElement("input");
     nameIn.value = tile.name || "";
+    nameIn.placeholder = this._tileDefaultName(room, tile) || _sx("Name");
     nameIn.onchange = () => {
-      tile.name = nameIn.value.trim();
-      title.firstChild.textContent = (tile.name || _sx("(unnamed)")) + " ";
+      const typed = nameIn.value.trim();
+      if (typed && typed !== this._tileDefaultName(room, tile)) tile.name = typed;
+      else { delete tile.name; nameIn.value = ""; }
+      title.firstChild.textContent = tile.name || this._tileDefaultName(room, tile) || _sx("(unnamed)");
       this._syncPreview();
     };
 
@@ -23694,12 +23724,10 @@ class HemmaPanel extends HTMLElement {
         const held = (tile.name || "").trim();
         if (autoName && (!held || held === type.label || held === _sx(type.label) || held === friendlyOf(prev)
             || held === this._prettyEntity(prev))) {
-          const next = friendlyOf(v) || "";
-          if (next) {
-            tile.name = next;
-            nameIn.value = next;
-            title.firstChild.textContent = next + " ";
-          }
+          delete tile.name;
+          nameIn.value = "";
+          nameIn.placeholder = this._tileDefaultName(room, tile) || _sx("Name");
+          title.firstChild.textContent = this._tileDefaultName(room, tile) || _sx("(unnamed)");
         }
         if (isGroup && v && memberList().length) {
           const list = memberList().slice();
@@ -24374,7 +24402,7 @@ class HemmaPanel extends HTMLElement {
           const ghost = f.iconNoGhost ? null
             : (f.iconDefault || glyphNow() || TILE_ICON[type.id] || null);
           put(f.label, this._combo(
-            cur, [ICON_DEFAULT].concat(iconsFor(tile.entity, cur)), _sx(f.iconText) || f.iconDefault || "default",
+            cur, [ICON_DEFAULT].concat(iconsFor(tile.entity, cur)), _sx(f.iconText) || iconName(ghost || ICON_DEFAULT),
             (v) => set(v === ICON_DEFAULT ? "" : v),
             { icon: true, iconFallback: ghost }
           ).wrap);
