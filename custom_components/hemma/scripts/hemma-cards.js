@@ -1654,7 +1654,6 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     .cal { display: flex; flex-direction: column; gap: 14px; width: 100%; max-width: 440px; margin: 18px auto 0; padding: 0 4px calc(18px + var(--sab, 0px)); box-sizing: border-box; flex: 1 1 auto; min-height: 0; }
     .ch { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 4px; }
     .ch .chd { display: flex; flex-direction: column; min-width: 0; }
-    .ch .chd small { font-size: 13px; font-weight: 600; color: rgba(var(--hv-pk2, 235,235,245),0.65); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .ch .chd b { font-size: 26px; font-weight: 700; letter-spacing: -0.01em; }
     .ch .bt { display: flex; gap: 8px; flex: none; }
     .cb { width: 36px; height: 36px; border: 0; padding: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: var(--hv-pi, #fff); background: rgba(var(--hv-pk, 255,255,255),0.12); -webkit-tap-highlight-color: transparent; }
@@ -1671,13 +1670,14 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     .cg button.today.sel span { background: #FF453A; color: #fff; }
     .cg button u { display: flex; gap: 2px; height: 5px; text-decoration: none; }
     .cg button u i { width: 5px; height: 5px; border-radius: 3px; background: var(--c); }
-    .cl { flex: 0 1 auto; min-height: 96px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; border-radius: var(--hemma-pop-tile-r, 20px); background: rgba(var(--hv-pd, 0,0,0),0.2); padding: 12px 16px; }
+    .cl { flex: 1 1 auto; min-height: 96px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; border-radius: var(--hemma-pop-tile-r, 20px); background: rgba(var(--hv-pd, 0,0,0),0.2); padding: 12px 16px; }
     .cl::-webkit-scrollbar { display: none; }
     .cl .dh { font-size: 13px; font-weight: 600; color: rgba(var(--hv-pk2, 235,235,245),0.6); padding: 2px 0 6px; }
     .ce { display: grid; grid-template-columns: 4px 1fr auto; gap: 2px 12px; padding: 8px 0; border-top: 0.5px solid rgba(var(--hv-pk, 255,255,255),0.1); }
     .dh + .ce { border-top: 0; }
     .ce i { grid-row: 1 / span 2; border-radius: 2px; background: var(--c); }
-    .ce b { font-size: 15px; font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ce b { font-size: 15px; font-weight: 600; min-width: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.3; }
+    .wrap.calw { padding-top: 26px; }
     .ce small { grid-column: 2; font-size: 13px; color: rgba(var(--hv-pk2, 235,235,245),0.6); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .ce time { grid-row: 1 / span 2; grid-column: 3; align-self: center; text-align: right; font-size: 13px; color: rgba(var(--hv-pk2, 235,235,245),0.65); font-variant-numeric: tabular-nums; white-space: pre-line; }
     .cn { font-size: 15px; color: rgba(var(--hv-pk2, 235,235,245),0.6); padding: 6px 0; }
@@ -1719,7 +1719,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       const h = this._hass, C = window.hemmaCal, now = Date.now(), [y, m, d] = C.ymd(now, C.tz(h));
       this._y = y; this._m = m; this._sel = [y, m, d];
       this.shadowRoot.innerHTML = `<style>${SHEET_CSS}${BIG_CSS}${CAL_CSS}</style><div class="wrap calw"><div class="cal">`
-        + `<div class="ch"><div class="chd"><small></small><b></b></div><div class="bt">`
+        + `<div class="ch"><div class="chd"><b></b></div><div class="bt">`
         + `<button type="button" class="cb pv" aria-label="${esc(T('calendar.prev', 'Previous Month'))}">${CAL_SVG.prev}</button>`
         + `<button type="button" class="cb nx" aria-label="${esc(T('calendar.next', 'Next Month'))}">${CAL_SVG.next}</button>`
         + `<button type="button" class="cb add" aria-label="${esc(T('calendar.add', 'Add Event'))}">${CAL_SVG.add}</button></div></div>`
@@ -1753,8 +1753,6 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       const rec = C.get(h, ids, a, b);
       const evs = rec.data || [];
       R.querySelector('.ch b').textContent = fmtDT(new Date(mid(this._y, this._m, 15)), L, { month: 'long', timeZone: 'UTC' }) + (C.ymd(Date.now(), z)[0] !== this._y ? ' ' + this._y : '');
-      const nx = window.hemmaCalNext(h, { hemma_screensaver_calendars: ids });
-      R.querySelector('.ch small').textContent = nx && nx.ev ? T('calendar.next_line', 'Next: {text}', { text: nx.text }) : '';
       let first = 0;
       try { const wi = new Intl.Locale(L || 'en').weekInfo || new Intl.Locale(L || 'en').getWeekInfo(); first = (wi.firstDay || 7) % 7; } catch (_) { first = 0; }
       const wd = [];

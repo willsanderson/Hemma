@@ -344,7 +344,6 @@
   "calendar.new_event": "New Event",
   "calendar.next": "Next Month",
   "calendar.prev": "Previous Month",
-  "calendar.next_line": "Next: {text}",
   "calendar.no_events": "No Events",
   "calendar.now_event": "Now · {title}",
   "calendar.starts": "Starts",

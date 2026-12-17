@@ -344,7 +344,6 @@
 	"calendar.new_event": "Ny händelse",
 	"calendar.next": "Nästa månad",
 	"calendar.prev": "Föregående månad",
-	"calendar.next_line": "Nästa: {text}",
 	"calendar.no_events": "Inga händelser",
 	"calendar.now_event": "Nu · {title}",
 	"calendar.starts": "Börjar",

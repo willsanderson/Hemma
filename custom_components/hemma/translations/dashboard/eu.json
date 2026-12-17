@@ -344,7 +344,6 @@
   "calendar.new_event": "Gertaera berria",
   "calendar.next": "Hurrengo hilabetea",
   "calendar.prev": "Aurreko hilabetea",
-  "calendar.next_line": "Hurrengoa: {text}",
   "calendar.no_events": "Gertaerarik ez",
   "calendar.now_event": "Orain · {title}",
   "calendar.starts": "Hasiera",
