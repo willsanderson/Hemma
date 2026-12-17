@@ -1483,8 +1483,15 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     _st() {
       const st = this._hass && this._hass.states[this._config.entity];
       if (!st || this._config.entity.indexOf('event.') !== 0) return st;
-      const at = Date.parse(st.state), on = Date.now() - at < 60000;
+      let at = Date.parse(st.state);
+      this._sibs().forEach((x) => { const v = Date.parse((this._hass.states[x] || {}).state); if (Number.isFinite(v) && !(v <= at)) at = v; });
+      const on = Date.now() - at < 60000;
       return Object.assign({}, st, { state: Number.isFinite(at) ? (on ? 'on' : 'off') : st.state, last_changed: Number.isFinite(at) ? new Date(on ? at : at + 60000).toISOString() : st.last_changed });
+    }
+    _sibs() {
+      const id = this._config.entity, ents = (this._hass && this._hass.entities) || {}, dev = (ents[id] || {}).device_id;
+      if (id.indexOf('event.') !== 0 || !dev) return [];
+      return Object.keys(ents).filter((x) => x.indexOf('sensor.') === 0 && (ents[x] || {}).device_id === dev && /last_(motion|activity)/.test(x));
     }
     _lang() { return (this._hass.locale && this._hass.locale.language) || this._hass.language || undefined; }
     _word(s) { if (this._config.entity.indexOf('event.') === 0 && (s === 'on' || s === 'off')) return s === 'on' ? T('motion.detected', 'Detected') : T('motion.clear', 'Clear'); const st = this._st(); try { return this._hass.formatEntityState(Object.assign({}, st, { state: s })); } catch (_) { return s; } }
@@ -1513,12 +1520,12 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       this._load();
     }
     _load() {
-      const id = this._config.entity, end = Date.now(), start = end - this._span * 3600000, tok = this._tok = {};
+      const id = this._config.entity, end = Date.now(), start = end - this._span * 3600000, tok = this._tok = {}, sibs = this._sibs();
       this._paint();
-      this._hass.callWS({ type: 'history/history_during_period', start_time: new Date(start).toISOString(), end_time: new Date(end).toISOString(), entity_ids: [id], minimal_response: true, no_attributes: true, significant_changes_only: false })
+      this._hass.callWS({ type: 'history/history_during_period', start_time: new Date(start).toISOString(), end_time: new Date(end).toISOString(), entity_ids: [id].concat(sibs), minimal_response: true, no_attributes: true, significant_changes_only: false })
         .then((r) => {
           if (tok !== this._tok) return;
-          const raw = (r && r[id]) || [];
+          const raw = [].concat(...[id].concat(sibs).map((x) => (r && r[x]) || []));
           if (id.indexOf('event.') === 0) {
             const evs = [...new Set(raw.map((x) => Date.parse(x.s)).filter((t) => t >= start && t <= end))].sort((a, b) => a - b), segs = [];
             evs.forEach((t) => { const last = segs[segs.length - 1]; if (last && last.s === 'on' && t <= last.end) last.end = Math.min(end, t + 60000); else { if (!segs.length && t > start) segs.push({ s: 'off', start, end: t }); else if (last) segs.push({ s: 'off', start: last.end, end: t }); segs.push({ s: 'on', start: t, end: Math.min(end, t + 60000) }); } });
@@ -1786,7 +1793,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       f.setAttribute('role', 'dialog');
       f.setAttribute('aria-label', T('calendar.new_event', 'New Event'));
       f.innerHTML = `<div class="fh"><button type="button" class="no">${esc(T('ui.cancel', 'Cancel'))}</button><b>${esc(T('calendar.new_event', 'New Event'))}</b><button type="button" class="go" disabled>${esc(T('calendar.add_short', 'Add'))}</button></div>`
-        + `<div class="grp"><div class="row"><input type="text" class="ti" placeholder="${esc(T('calendar.title', 'Title'))}" aria-label="${esc(T('calendar.title', 'Title'))}" maxlength="200"></div><div class="row"><input type="text" class="lo" placeholder="${esc(T('calendar.location', 'Location'))}" aria-label="${esc(T('calendar.location', 'Location'))}" maxlength="200"></div></div>`
+        + `<div class="grp"><div class="row"><input type="text" class="ti" placeholder="${esc(T('calendar.field_title', 'Title'))}" aria-label="${esc(T('calendar.field_title', 'Title'))}" maxlength="200"></div><div class="row"><input type="text" class="lo" placeholder="${esc(T('calendar.location', 'Location'))}" aria-label="${esc(T('calendar.location', 'Location'))}" maxlength="200"></div></div>`
         + `<div class="grp"><label class="row">${esc(T('calendar.all_day', 'All Day'))}<input type="checkbox" class="sw ad"></label>`
         + `<label class="row">${esc(T('calendar.starts', 'Starts'))}<input type="datetime-local" class="st" value="${date}T${pad(sh)}:00"></label>`
         + `<label class="row">${esc(T('calendar.ends', 'Ends'))}<input type="datetime-local" class="en" value="${date}T${pad(Math.min(23, sh + 1))}:00"></label></div>`
