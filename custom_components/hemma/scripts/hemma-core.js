@@ -14563,7 +14563,7 @@ window.hemmaMenuGlass = {
       var d = h.lastChild;
       d.style.webkitMaskImage = d.style.maskImage = 'radial-gradient(closest-side, #000 30%, transparent 100%)';
       d.style.webkitMaskComposite = d.style.maskComposite = '';
-      d.style.backdropFilter = d.style.webkitBackdropFilter = 'none';
+      d.style.backdropFilter = d.style.webkitBackdropFilter = 'var(--hemma-nc-halo-blur, var(--hemma-perf-none, blur(' + blur + 'px)))';
       d.style.background = 'var(--hemma-perf-none, radial-gradient(closest-side, rgba(0,0,0,' + dark + '), rgba(0,0,0,' + mid + ') 60%, rgba(0,0,0,0)))';
       return h;
     };
