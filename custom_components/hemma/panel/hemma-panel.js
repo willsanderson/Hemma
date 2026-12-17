@@ -1927,6 +1927,10 @@ const SECTIONS = [
     iconColor: "var(--hemma-color-orange, #FF9230)", group: "badges",
     fields: [{ ...E("occupancy_entity", "Sensor", ["binary_sensor"]), always: true, single: true, classes: ["motion", "occupancy", "presence"] }],
   },
+  {
+    label: "Vacuum", bid: "vacuum", icon: "vacuum", toggle: "show_vacuum", roomOnly: true,
+    iconColor: "var(--hemma-badge-vacuum-color, var(--hemma-color-orange, #FF9230))", group: "badges", fields: [],
+  },
 ];
 
 // Before the split, one motion_entity fed both badges: a camera's sensor meant Motion, any other meant Occupancy.

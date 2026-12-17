@@ -1967,7 +1967,7 @@ class HemmaNativePanel extends HTMLElement {
     this._hass = h;
     if (this._stale(h)) return;
     if (window.hemmaTimerWatch) window.hemmaTimerWatch(h, this._timerIds());
-    if (first) { this._boot(); this._startLocal(); }
+    if (first) { this._boot(); this._startLocal(); this._vacWarm(); }
     else if (this._layout) {
       if (typeof this._pvDark !== "boolean" && this._hvDark !== undefined && this._darkNow() !== this._hvDark && !this._edit) this._darkFade();
       else { this._hvSet(); this._refresh(); }
@@ -2813,12 +2813,22 @@ class HemmaNativePanel extends HTMLElement {
   }
 
 
+  _vacWarm() {
+    if (this._vacAsk || !this._hass) return;
+    this._vacAsk = true;
+    if (!this._vacAreas) { try { this._vacAreas = JSON.parse(localStorage.getItem("hemma_vac_areas") || "null"); } catch (e) {} }
+    const had = JSON.stringify(this._vacAreas || {});
+    this._hass.callWS({ type: "hemma/vacuum/areas" }).then((m) => {
+      this._vacAreas = m || {};
+      try { localStorage.setItem("hemma_vac_areas", JSON.stringify(this._vacAreas)); } catch (e) {}
+      if (JSON.stringify(this._vacAreas) !== had && this._page === "room") this._render();
+    }, () => { if (!this._vacAreas) this._vacAreas = {}; });
+  }
+
   _vacBadge(room) {
     if (!room || !room.area) return "";
-    if (!this._vacAreas && !this._vacAsk) {
-      this._vacAsk = true;
-      this._hass.callWS({ type: "hemma/vacuum/areas" }).then((m) => { this._vacAreas = m || {}; if (Object.keys(this._vacAreas).length && this._page === "room") this._render(); }, () => { this._vacAreas = {}; });
-    }
+    if (!room.area || (room.V && room.V.show_vacuum === false)) return "";
+    this._vacWarm();
     const vid = Object.keys(this._vacAreas || {}).find((v) => (this._vacAreas[v] || []).includes(room.area));
     const st = vid && this._hass.states[vid];
     if (!st || st.state === "unavailable") return "";
