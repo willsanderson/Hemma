@@ -1445,6 +1445,11 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     .sh { flex: 1 0 auto; width: 100%; max-width: 420px; display: flex; flex-direction: column; align-items: center; gap: 14px; margin-top: 26px; padding-bottom: 58px; }
     @media (min-width: 769px) and (pointer: coarse) { .sh { padding-bottom: 78px; } }
     @media (max-width: 768px) { .sh { padding-bottom: calc(84px + var(--sab, 0px)); } }
+    .wrap.shp { overflow: hidden; }
+    .wrap.shp .sh { flex: 1 1 auto; min-height: 0; }
+    .wrap.shp .sh > * { flex: none; }
+    .wrap.shp .slist { flex: 0 1 auto; min-height: 96px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+    .wrap.shp .slist::-webkit-scrollbar { display: none; }
     .shero { width: 96px; height: 96px; border-radius: 50%; display: grid; place-items: center; background: rgba(var(--hv-pk, 255,255,255),0.12); transition: background-color .4s ease; }
     .shero.on { background: var(--kc); }
     .shero i { width: 44px; height: 44px; display: block; background: var(--hv-pi, #fff); -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat; }
