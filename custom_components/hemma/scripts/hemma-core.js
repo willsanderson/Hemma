@@ -14237,9 +14237,9 @@ window.hemmaMenuGlass = {
       + '.hemma-nc-slot.stack{margin-bottom:16px;}'
       + '.hemma-nc-slot.stack.deep{margin-bottom:23px;}'
       // Clipped to what peeks out below: the card in front is glass, so the rest would show through it.
-      + '.hemma-nc-ghost{position:absolute;left:9px;right:9px;top:9px;bottom:-9px;border-radius:20px;z-index:0;pointer-events:none;clip-path:inset(calc(100% - 14px) -2px -2px -2px);'
-      + glass.replace('0.08)', '0.13)') + 'box-shadow:' + EDGE + ', inset 0 -1px 0 rgba(255,255,255,0.22);}'
-      + '.hemma-nc-ghost.far{left:18px;right:18px;top:16px;bottom:-16px;z-index:-1;clip-path:inset(calc(100% - 12px) -2px -2px -2px);' + glass.replace('0.08)', '0.09)') + '}'
+      + '.hemma-nc-ghost{position:absolute;left:9px;right:9px;top:9px;bottom:-9px;border-radius:20px;z-index:0;pointer-events:none;clip-path:inset(calc(100% - 14px) -24px -28px -24px);'
+      + glass.replace('0.08)', '0.13)') + 'box-shadow:' + EDGE + ', inset 0 -1px 0 rgba(255,255,255,0.22), 0 4px 16px rgba(0,0,0,0.10);}'
+      + '.hemma-nc-ghost.far{left:18px;right:18px;top:16px;bottom:-16px;z-index:-1;clip-path:inset(calc(100% - 12px) -24px -28px -24px);' + glass.replace('0.08)', '0.09)') + '}'
       + '.hemma-nc-ghead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 0 1px 4px;}'
       + '.hemma-nc-ghead b{font-size:15px;font-weight:700;letter-spacing:-0.01em;color:rgba(255,255,255,0.92);'
       // Ellipsis clips at the padding box, so the padding makes room for the shadow and the margin takes it back.
@@ -14281,7 +14281,7 @@ window.hemmaMenuGlass = {
       + 'background:var(--hemma-perf-pill, rgba(250,250,252,0.46));-webkit-backdrop-filter:var(--hemma-perf-none, blur(32px) saturate(1.2));'
       + 'backdrop-filter:var(--hemma-perf-none, blur(32px) saturate(1.2));color:rgba(0,0,0,0.7);}'
       + '.hemma-nc.light .hemma-nc-card, .hemma-nc.light .hemma-nc-clear{box-shadow:0 0.5px 0 rgba(255,255,255,0.13), ' + EDGE + ', 0 4px 16px rgba(0,0,0,0.08);}'
-      + '.hemma-nc.light .hemma-nc-ghost{background:rgba(250,250,252,0.32);box-shadow:' + EDGE + ', inset 0 -1px 0 rgba(255,255,255,0.5);}'
+      + '.hemma-nc.light .hemma-nc-ghost{background:rgba(250,250,252,0.32);box-shadow:' + EDGE + ', inset 0 -1px 0 rgba(255,255,255,0.5), 0 4px 16px rgba(0,0,0,0.08);}'
       + '.hemma-nc.light .hemma-nc-ghost.far{background:rgba(250,250,252,0.22);}'
       + '.hemma-nc.light .hemma-nc-x::before, .hemma-nc.light .hemma-nc-close::before, .hemma-nc.light .hemma-nc-pill::before{'
       + 'background:linear-gradient(to bottom, rgba(255,255,255,0.9), rgba(255,255,255,0.3) 22%, rgba(255,255,255,0.12) 50%, rgba(255,255,255,0.18) 78%, rgba(255,255,255,0.45));}'
