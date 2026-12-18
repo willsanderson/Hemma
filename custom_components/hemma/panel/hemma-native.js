@@ -7211,7 +7211,7 @@ class HemmaNativePanel extends HTMLElement {
       r.text = nx ? nx.text : "";
       r.on = !!(nx && nx.lit);
       r.icon = nx && (window.HEMMA_ICONS || {})["calendar-" + nx.day] ? "calendar-" + nx.day : "calendar";
-      r.color = "#FF453A";
+      r.color = "#5E5CE6";
       r.list = (nx && nx.list) || [];
     } else if (k === "updates") {
       const restart = Object.keys(S).filter((id) => id.indexOf("update.") === 0).some((id) => { const e = S[id], a = (e && e.attributes) || {}; return e && e.state === "off" && a.installed_version && a.installed_version === a.latest_version && String(a.release_summary || "").toLowerCase().includes("restart"); }) || !!(window.hemmaRestartOwed && window.hemmaRestartOwed().length);
