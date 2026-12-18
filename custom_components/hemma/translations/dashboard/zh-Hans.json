@@ -773,6 +773,8 @@
   "studio.appliances_watch": "要监控的家电",
   "studio.ask_first": "先询问",
   "studio.automatic": "自动",
+  "studio.this_device": "此设备",
+  "studio.same_as_dashboard": "与仪表盘相同",
   "studio.source": "来源",
   "studio.custom_mode": "自定义",
   "studio.nothing_in_this_room_yet": "此房间中还没有任何内容",

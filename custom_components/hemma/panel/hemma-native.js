@@ -2066,6 +2066,7 @@ class HemmaNativePanel extends HTMLElement {
   disconnectedCallback() {
     if (this._avL) { window.removeEventListener("hemma-assist-voice", this._avL); this._avL = null; }
     if (this._calL) { window.removeEventListener("hemma-cal", this._calL); this._calL = null; }
+    if (this._dsL) { window.removeEventListener("hemma-device-style", this._dsL); this._dsL = null; }
     if (this._statUnsub) { this._statUnsub(); this._statUnsub = null; }
     clearTimeout(this._statT);
     document.documentElement.classList.remove("hemma-gl");
@@ -2156,8 +2157,18 @@ class HemmaNativePanel extends HTMLElement {
   }
 
   // A phone reads its own text, background type, palette and color where it has them; everything else falls back to the desktop's.
+  _devStyle() {
+    const m = /[?&]hemma_style=([a-z]+)/.exec(location.search || ""), map = { minimal: "homeview", homeview: "homeview", glass: "glass", default: "", off: "" };
+    try {
+      if (m && m[1] in map) { if (map[m[1]]) localStorage.setItem("hemma_device_style", map[m[1]]); else localStorage.removeItem("hemma_device_style"); }
+      const v = localStorage.getItem("hemma_device_style");
+      return v === "homeview" ? "homeview" : v === "glass" ? "" : null;
+    } catch (e) { return null; }
+  }
+
   _bgV() {
-    const V = this._dashV;
+    let V = this._dashV;
+    if (V) { const d = this._devStyle(); if (d !== null && d !== (V.hemma_style || "")) V = { ...V, hemma_style: d }; }
     if (!V || !this._host.classList.contains("ph")) return V;
     const tp = V.hemma_hv_text_phone, o = { ...V };
     if (tp) { o.hemma_hv_text = tp === "white" ? "white" : ""; o.hemma_glass_text = tp === "dark" ? "dark" : ""; }
@@ -7427,7 +7438,7 @@ class HemmaNativePanel extends HTMLElement {
   }
 
   _isGlass() {
-    if (this._dashV) return this._dashV.hemma_style !== "homeview";
+    if (this._dashV) return this._bgV().hemma_style !== "homeview";
     const m = this._styleMem();
     return !!(m && m.glass);
   }
@@ -8428,6 +8439,7 @@ class HemmaNativePanel extends HTMLElement {
     if (!this._mdiWarm && window.hemmaMdi && window.hemmaMdi.load) { this._mdiWarm = true; ["clock-outline"].forEach((n) => window.hemmaMdi.load(n)); }
     if (this._edit) { const ok = R.querySelector(".hdr .ok"); if (ok) ok.onclick = () => this._edDone(); this._wireEdit(); this._edSyncSoon(how); }
     if (this._pvShown) this._pvSideMark();
+    if (!this._dsL) { this._dsL = () => { if (this._layout) { this._hvSet(); this._render(); } }; window.addEventListener("hemma-device-style", this._dsL); }
     if (!this._calL) { this._calL = () => { if (this._layout && !this._edit) this._refresh(); }; window.addEventListener("hemma-cal", this._calL); }
     if (!this._avL) { this._avL = () => this._root && this._root.querySelectorAll(".pill .as").forEach((b) => { b.innerHTML = this._assistGlyph(); }); window.addEventListener("hemma-assist-voice", this._avL); }
     R.querySelectorAll(".pill .as").forEach((b) => { b.onclick = () => (document.querySelector("home-assistant") || this).dispatchEvent(new CustomEvent("hass-action", { bubbles: true, composed: true, detail: { config: { tap_action: { action: "assist", start_listening: true } }, action: "tap" } })); });

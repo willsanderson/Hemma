@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.7.2
+
+### New
+
+- **Style per device** ([#126](https://github.com/willsanderson/Hemma/issues/126)): under Dashboard Settings › Appearance, This Device can use Glass or Minimal whatever the dashboard's style is, for example Minimal on a slower wall tablet. The choice stays on that device. For a kiosk app with one start URL, add `?hemma_style=minimal` (or `glass`, or `default` to follow the dashboard again) to the address once.
+
+### Fixes
+
+- **Hidden scenes stay hidden on Home** ([#130](https://github.com/willsanderson/Hemma/issues/130)): scenes hidden under Scene Order still showed in Home's scene row. Thanks to @florentsuc for tracking down the cause.
+- **Climate in Simplified Chinese** ([#128](https://github.com/willsanderson/Hemma/pull/128)): now 温控, Home Assistant's own term, instead of 空调 (air conditioner). Thanks to @cuijinlin.
+
 ## 2.7
 
 ### New

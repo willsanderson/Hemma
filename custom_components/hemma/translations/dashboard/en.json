@@ -786,6 +786,8 @@
   "studio.appliances_watch": "Appliances to watch",
   "studio.ask_first": "Ask First",
   "studio.automatic": "Automatic",
+  "studio.this_device": "This Device",
+  "studio.same_as_dashboard": "Same as Dashboard",
   "studio.source": "Source",
   "studio.custom_mode": "Custom",
   "studio.nothing_in_this_room_yet": "Nothing in this room yet",

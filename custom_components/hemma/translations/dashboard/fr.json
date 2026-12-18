@@ -773,6 +773,8 @@
   "studio.appliances_watch": "Appareils à surveiller",
   "studio.ask_first": "Demander d'abord",
   "studio.automatic": "Automatique",
+  "studio.this_device": "Cet appareil",
+  "studio.same_as_dashboard": "Comme le tableau de bord",
   "studio.source": "Source",
   "studio.custom_mode": "Personnalisé",
   "studio.nothing_in_this_room_yet": "Rien dans cette pièce pour l'instant",

@@ -786,6 +786,8 @@
 	"studio.appliances_watch": "Apparater att bevaka",
 	"studio.ask_first": "Fråga först",
 	"studio.automatic": "Automatisk",
+	"studio.this_device": "Den här enheten",
+	"studio.same_as_dashboard": "Samma som instrumentpanelen",
 	"studio.source": "Källa",
 	"studio.custom_mode": "Anpassad",
 	"studio.nothing_in_this_room_yet": "Inget i det här rummet än",

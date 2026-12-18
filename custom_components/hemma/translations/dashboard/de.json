@@ -773,6 +773,8 @@
 	"studio.appliances_watch": "Zu überwachende Geräte",
 	"studio.ask_first": "Vorher fragen",
 	"studio.automatic": "Automatisch",
+	"studio.this_device": "Dieses Gerät",
+	"studio.same_as_dashboard": "Wie das Dashboard",
 	"studio.source": "Quelle",
 	"studio.custom_mode": "Benutzerdefiniert",
 	"studio.nothing_in_this_room_yet": "Noch nichts in diesem Raum",

@@ -1480,6 +1480,8 @@ const SECTIONS = [
         phoneName: true, placeholder: MOBILE_FAVORITES },
       { key: "hemma_style", label: "Style", type: "select", auto: true, scope: "dashboard", reveals: true,
         options: ["", "homeview"], optionLabels: { "": "Glass", homeview: "Minimal" } },
+      { key: "__dev_style", label: "This Device", type: "select", auto: true, scope: "dashboard",
+        options: ["", "glass", "homeview"], optionLabels: { "": "Same as Dashboard", glass: "Glass", homeview: "Minimal" } },
       { key: "__bg_dev", label: "Device", type: "select", auto: true, scope: "dashboard", reveals: true,
         options: ["desk", "phone"], optionLabels: { desk: "Desktop & Tablet", phone: "Phone" } },
       { key: "hemma_hv_text", label: "Text in Light Mode", type: "select", auto: true, scope: "dashboard",
@@ -2208,7 +2210,7 @@ const EMBED_ROWS = new Set(["plex_hide_users", "weather_temp_sensor", "security_
 const EMBED_SUBS = {
   Appearance: [
     { id: "page", label: "Page", keys: ["__name", "hero_title", "__phone_name"] },
-    { id: "look", label: "Look", keys: ["hemma_style", "sidebar_icon_color", "__acc_match"] },
+    { id: "look", label: "Look", keys: ["hemma_style", "__dev_style", "sidebar_icon_color", "__acc_match"] },
     { id: "bg", label: "Text & Background", keys: ["__bg_dev", "hemma_hv_text", "hemma_glass_text", "hemma_hv_text_phone", "hemma_hv_backdrop", "__bg_tint", "__bg_grad", "__bg_color", "hemma_hv_backdrop_phone", "__bg_pgrad", "__bg_pcolor", "__hv_match", "hemma_hv_art", "hemma_hv_palette", "hemma_bg_color", "image"] },
   ],
   Layout: [
@@ -14764,7 +14766,7 @@ class HemmaPanel extends HTMLElement {
     const isSet = (f) => {
       const v = f.key === "__name" ? room.name
         : f.key === "__phone_name" ? (this._favSection(room) || {}).name
-        : f.key === "__bg_dev" ? true
+        : f.key === "__bg_dev" || f.key === "__dev_style" ? true
         : f._bg ? (bgFieldValue(f, room.variables || {}) || undefined)
         : f.key === "__hv_match" ? ((room.variables || {}).hemma_hv_color === "album" || undefined)
         : f.key === "__acc_match" ? (accMatch(room.variables || {}) || undefined)
@@ -15240,6 +15242,7 @@ class HemmaPanel extends HTMLElement {
           return;
         }
         if (key === "__bg_dev") { BG_DEV = value === "phone" ? "phone" : "desk"; return; }
+        if (key === "__dev_style") { try { if (value) localStorage.setItem("hemma_device_style", value); else localStorage.removeItem("hemma_device_style"); } catch (e) {} window.dispatchEvent(new Event("hemma-device-style")); return; }
         if (f && f._bg) {
           const v0 = ((targets(f)[0] || {}).variables) || {}, match = v0.hemma_hv_color === "album";
           const put = (k, val) => setVar(k, val, { ...f, key: k, _bg: undefined });
@@ -15340,6 +15343,7 @@ class HemmaPanel extends HTMLElement {
         const cur = f.key === "__name" ? (room.name ?? "")
           : f.key === "__phone_name" ? ((this._favSection(room) || {}).name ?? "")
           : f.key === "__bg_dev" ? BG_DEV
+          : f.key === "__dev_style" ? (() => { try { return localStorage.getItem("hemma_device_style") || ""; } catch (e) { return ""; } })()
           : f.key === "hemma_hv_backdrop_phone" ? phoneBd(hvv)
           : f.key === "hemma_hv_text_phone" ? (hvv.hemma_hv_text_phone || (hvv.hemma_style === "homeview" ? (hvv.hemma_hv_text === "white" ? "white" : "dark") : (hvv.hemma_glass_text === "dark" ? "dark" : "white")))
           : f._bg ? bgFieldValue(f, hvv)
