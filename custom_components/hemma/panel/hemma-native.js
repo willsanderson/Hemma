@@ -231,6 +231,9 @@ const SPR = "linear(0, 0.03, 0.103, 0.195, 0.294, 0.391, 0.482, 0.565, 0.637, 0.
 const CSS = `
   :host { position: fixed; inset: 0; z-index: 50; display: block; color: #fff; font: 15px/1.25 var(--nfont, -apple-system, BlinkMacSystemFont, system-ui, sans-serif); -webkit-font-smoothing: antialiased; }
   :host(.perf) .page *, :host(.perf) .page *::before, :host(.perf) .page *::after, :host(.perf) .mnav, :host(.perf) .mnav * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  :host(.perf.glass:not(.ph)) .hdr .vwp.bdl { display: block; position: fixed; inset: 0; z-index: auto; pointer-events: none; opacity: 0; transition: opacity .22s ease-in-out; clip-path: inset(0 0 calc(100% - 100px) 0); }
+  :host(.perf.glass.tab) .hdr .vwp.bdl { clip-path: inset(0 0 calc(100% - 92px) 0); }
+  :host(.perf.glass:not(.ph)) .col.scrolled .hdr .vwp { opacity: 1; }
   .page { position: absolute; inset: 0; display: grid; grid-template-columns: var(--sw, 264px) 1fr; }
   .bdl { position: absolute; inset: 0; pointer-events: none; background-color: var(--hvbg); background-image: var(--bd); background-size: 100% 100%; }
   :host(.glass.night) .bdl { filter: contrast(.961) brightness(1.02); }
@@ -1667,7 +1670,7 @@ const CSS = `
   :host(.mini) .t.hid.on b, :host(.mini) .t.hid.on .tx > span { color: inherit; }
   :host(.glass) .t:not(.on) .ic { background: rgba(0,0,0,.2); color: #fff; }
   :host(.glass.gd) .t:not(.on) .ic { background: rgba(0,0,0,.08); color: rgba(0,0,0,.55); }
-  :host(.glass:not(.gd)) .t:not(.on) .ic:not(.num):not(.pic) { color: var(--c, #fff); }
+  :host(.glass:not(.gd)) .t:not(.on) .ic:not(.num):not(.pic) { color: var(--co, var(--c, #fff)); }
   :host(.glass.night) .t[data-d="media_player"]:not(.on) .ic:not(.num):not(.pic), :host(.glass:not(.gd)) .t[data-d="media_player"]:not(.on) .ic:not(.num):not(.pic) { color: rgba(255,255,255,.95); }
   :host(.glass) .t:not(.on) b { color: rgba(255,255,255,.98); }
   :host(.glass) .t:not(.on) .tx > span { color: rgba(255,255,255,.56); }
@@ -2339,7 +2342,7 @@ class HemmaNativePanel extends HTMLElement {
     this._root.addEventListener("click", (e) => { const z = e.target.closest && e.target.closest(".t .rsz"); if (z) { e.stopPropagation(); e.preventDefault(); if (this._edit) this._edResize(z.closest(".t")); } }, true);
     this._root.addEventListener("click", (e) => {
       const p = e.composedPath(), has = (c) => p.some((n) => n.classList && n.classList.contains(c));
-      if (!this._edit && !this._root.querySelector(".mnu, .hlift") && !(p.find((n) => n.classList && n.classList.contains("chip")) || {})._holding && (p.some((n) => n.matches && n.matches(".t[data-e], .chip, .sc, .np, .bd, .hdr .pill > button:not(.nb)")))) { try { window.dispatchEvent(new CustomEvent("haptic", { detail: "light" })); } catch (x) {} }
+      if (!this._edit && !this._root.querySelector(".mnu, .hlift") && !(p.find((n) => n.classList && n.classList.contains("chip")) || {})._holding && (p.some((n) => n.matches && n.matches(".t[data-e], .chip, .sc, .np, .bd, .hdr .pill > button.as")))) { try { window.dispatchEvent(new CustomEvent("haptic", { detail: "light" })); } catch (x) {} }
       if (this._edit) {
         if (this._edSel && !has("t") && !has("tsh") && !has("tshd") && !has("mnu") && !has("ed")) { this._root.querySelectorAll(".t.sel").forEach((n) => n.classList.remove("sel")); this._edSel = null; }
         return;
@@ -7235,7 +7238,7 @@ class HemmaNativePanel extends HTMLElement {
       r.text = nx ? nx.text : "";
       r.on = !!(nx && nx.lit);
       r.icon = nx && (window.HEMMA_ICONS || {})["calendar-" + nx.day] ? "calendar-" + nx.day : "calendar";
-      r.color = "#5E5CE6";
+      r.color = "#5E5CE6"; r.colorOff = "#9E9CFF";
       r.list = (nx && nx.list) || [];
     } else if (k === "updates") {
       const restart = Object.keys(S).filter((id) => id.indexOf("update.") === 0).some((id) => { const e = S[id], a = (e && e.attributes) || {}; return e && e.state === "off" && a.installed_version && a.installed_version === a.latest_version && String(a.release_summary || "").toLowerCase().includes("restart"); }) || !!(window.hemmaRestartOwed && window.hemmaRestartOwed().length);
@@ -7307,7 +7310,7 @@ class HemmaNativePanel extends HTMLElement {
     const V = c.V || {}, tg = V.show_toggle === true || (V.show_toggle == null && k === "lock");
     const tgOn = st && ["on", "open", "opening", "playing", "unlocked", "unlocking", "cleaning", "returning", "cool", "heat"].concat([].concat((c.V || {}).active_states || []).map((x) => String(x).toLowerCase())).includes(String(st.state).toLowerCase());
     const sz = String(V.size || "").toLowerCase(), big = sz === "large" || (this._host.classList.contains("ph") && k === "entity_actions" && sz !== "small");
-    return `<button type="button" class="t${r.on ? " on" : ""}${r.off ? " off" : ""}${r.hide ? " hide" : ""}${big ? " big" : ""}" data-e="${esc(c.entity)}"${c.id ? ` data-tid="${esc(c.id)}"` : ""} data-d="${esc(String(c.entity || "").split(".")[0])}" data-c="${i}"${r.icon && k !== "thermostat" ? ` data-icon="${esc(r.icon)}"` : ""} style="--c:${r.color}"><span class="ic"></span>${tg ? `<span class="ftg${tgOn ? " on" : ""}" data-tg role="switch" aria-checked="${tgOn ? "true" : "false"}"></span>` : ""}<span class="tx"><b>${esc(name)}</b><span>${esc(big && k === "calendar" && r.list && r.list[0] && r.list[0].title === r.text ? r.list[0].when + " · " + r.text : r.text)}</span></span></button>`;
+    return `<button type="button" class="t${r.on ? " on" : ""}${r.off ? " off" : ""}${r.hide ? " hide" : ""}${big ? " big" : ""}" data-e="${esc(c.entity)}"${c.id ? ` data-tid="${esc(c.id)}"` : ""} data-d="${esc(String(c.entity || "").split(".")[0])}" data-c="${i}"${r.icon && k !== "thermostat" ? ` data-icon="${esc(r.icon)}"` : ""} style="--c:${r.color}${r.colorOff ? `;--co:${r.colorOff}` : ""}"><span class="ic"></span>${tg ? `<span class="ftg${tgOn ? " on" : ""}" data-tg role="switch" aria-checked="${tgOn ? "true" : "false"}"></span>` : ""}<span class="tx"><b>${esc(name)}</b><span>${esc(big && k === "calendar" && r.list && r.list[0] && r.list[0].title === r.text ? r.list[0].when + " · " + r.text : r.text)}</span></span></button>`;
   }
 
   _subHdr(main, col, hdr) {
