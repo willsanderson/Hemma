@@ -88,6 +88,8 @@ const ELIST = `
 .band.detail .card .row .combo > input, .band.detail .card .row > input { height: 40px !important; min-height: 0 !important; background-color: transparent !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; text-align: right; font-size: 15px !important; color: var(--el-2) !important; padding: 0 19px 0 0 !important; }
 .band.detail .card .row .combo::after, .band.detail .card .row .colorfield::after { right: 0 !important; }
 .band.detail .card .row > input { padding-right: 0 !important; }
+.band.detail .card .row > input.tfield { flex: none; width: auto !important; margin-left: auto !important; text-align: right; }
+.band.detail .card .row > input.tfield::-webkit-date-and-time-value { text-align: right; }
 .band.detail .card .row > .combo:not(.hasent), .band.detail .card .row > div:not(.combo):not(.chipwrap):has(> .combo) { flex: 0 1 auto; max-width: 64%; }
 .band.detail .card .row > div:not(.combo) > .combo { width: auto !important; }
 .band.detail .card .row > div.chipwrap.chipwrap.chipwrap { flex: 1 1 100%; max-width: none; width: 100% !important; margin: 0 !important; }
@@ -2525,7 +2527,7 @@ class HemmaNativePanel extends HTMLElement {
     const kind = content && content.type ? String(content.type).replace(/^custom:hemma-|-panel$/g, "") : PANELS[domainOf(id)];
     const tag = kind && "hemma-" + kind + "-panel";
     const st0 = this._hass.states[id];
-    if (!tag || !customElements.get(tag) || (kind !== "card" && (!st0 || st0.state === "unavailable"))) { this._moreInfo(id); return; }
+    if (!tag || !customElements.get(tag) || (!["card", "battery", "calendar", "updates", "recent", "cam-popup"].includes(kind) && (!st0 || st0.state === "unavailable"))) { this._moreInfo(id); return; }
     this._closePanel(true);
     const st = this._hass.states[id];
     const t = (this._layout.rooms[this._room].tiles || []).find((x) => x.entity === id) || {};
@@ -7174,10 +7176,11 @@ class HemmaNativePanel extends HTMLElement {
       const o = st && ["open", "opening"].includes(st.state);
       r.on = !!o; r.icon = o ? V.icon_open || kd.open : V.icon_closed || kd.closed; r.color = "#00c3d0";
     } else if (k === "battery") {
-      const list = (V.batteries || V.entity_filter || Object.keys(S)).map((id) => S[id]).filter((e) => e && !["unavailable", "unknown"].includes(e.state) && !isNaN(parseFloat(e.state)) && (e.attributes || {}).device_class === "battery");
-      const low = list.some((e) => parseFloat(e.state) <= 20);
-      r.text = !list.length ? T("battery.no_sensors", "No Sensors") : low ? T("state.needs_attention", "Needs Attention") : T("state.healthy", "Healthy");
-      r.on = low; r.icon = "battery"; r.color = low ? "#FFD600" : "#30D158";
+      const reg = this._hass.entities || {}, all = (V.batteries || V.entity_filter || Object.keys(S)).map((id) => S[id]).filter((e) => e && (e.attributes || {}).device_class === "battery" && !(reg[e.entity_id] && (reg[e.entity_id].hidden || reg[e.entity_id].hidden_by || reg[e.entity_id].disabled_by)));
+      const list = all.filter((e) => !["unavailable", "unknown"].includes(e.state) && !isNaN(parseFloat(e.state)));
+      const gone = all.filter((e) => e.state === "unavailable").length, low = list.some((e) => parseFloat(e.state) <= 20);
+      r.text = !all.length ? T("battery.no_sensors", "No Sensors") : low ? T("state.needs_attention", "Needs Attention") : gone ? T("battery.n_offline", "{n} Offline", { n: gone }) : T("state.healthy", "Healthy");
+      r.on = low || gone > 0; r.icon = "battery"; r.color = low || gone ? "#FFD600" : "#30D158";
     } else if (k === "network") {
       const dl = num(V.entity_download || c.entity), ul = num(V.entity_upload || V.upload_sensor), dlOk = Number.isFinite(dl), ulOk = Number.isFinite(ul);
       const max = Math.max(dlOk ? dl : 0, ulOk ? ul : 0), idle = Number(V.idle_threshold ?? 1), light = Number(V.light_threshold ?? 10), heavy = Number(V.heavy_threshold ?? 50);
@@ -7267,7 +7270,7 @@ class HemmaNativePanel extends HTMLElement {
       const game = (g && !["none", "unknown", "unavailable"].includes(g)) || !["playing", "paused", "idle", "on", "off", "home", "away", "online", "offline", "standby", "unavailable", "unknown", "none", "null", ""].includes(s);
       r.hide = !(c.tpl.includes("hemma_game") ? game && !["offline", "off", "none", "unavailable", "unknown", ""].includes(s) : r.on);
     }
-    if (k !== "custom" && c.entity && (!st || st.state === "unavailable")) r.off = true;
+    if (k !== "custom" && !["battery", "calendar", "updates", "cameras", "plex_recently_added"].includes(k) && c.entity && (!st || st.state === "unavailable")) r.off = true;
     if (r.dead) r.off = true;
     else if (r.off) {
       const ms = st ? Date.now() - Date.parse(st.last_changed) : NaN, age = ms >= 60000 && window.hemmaCams && window.hemmaCams.age ? window.hemmaCams.age(ms) : "";

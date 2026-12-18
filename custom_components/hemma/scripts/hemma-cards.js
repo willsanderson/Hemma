@@ -1710,7 +1710,9 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     .cdn { padding: 12px 14px; }
     .cdn span { font-size: 13px; font-weight: 600; color: rgba(var(--hv-pk2, 235,235,245),0.6); }
     .cdn p { margin: 6px 0 0; font-size: 15px; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .calw > .calhd { display: none; }
     @media (max-width: 768px) {
+      .calw > .calhd { display: grid; margin-top: 18px; }
       .calw .slab { position: relative; overflow: hidden; padding: 20px 16px 16px; }
       .calw .slab > .cal { margin: 0; padding: 0; max-width: none; flex: 1 1 auto; min-height: 0; }
       .calw .slab > .cdp, .calw .slab > .cf { border-radius: inherit; background: rgb(32,32,36); }
@@ -1752,7 +1754,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     _build() {
       const h = this._hass, C = window.hemmaCal, now = Date.now(), [y, m, d] = C.ymd(now, C.tz(h));
       this._y = y; this._m = m; this._sel = [y, m, d];
-      this.shadowRoot.innerHTML = `<style>${SHEET_CSS}${SLAB_CSS}${BIG_CSS}${CAL_CSS}</style><div class="wrap calw"><div class="slab"><div class="cal">`
+      this.shadowRoot.innerHTML = `<style>${SHEET_CSS}${SLAB_CSS}${BIG_CSS}${CAL_CSS}</style><div class="wrap calw"><div class="hd calhd"><b></b><span></span></div><div class="slab"><div class="cal">`
         + `<div class="ch"><div class="chd"><b></b></div><div class="bt">`
         + `<button type="button" class="cb pv" aria-label="${esc(T('calendar.prev', 'Previous Month'))}">${CAL_SVG.prev}</button>`
         + `<button type="button" class="cb nx" aria-label="${esc(T('calendar.next', 'Next Month'))}">${CAL_SVG.next}</button>`
@@ -1819,6 +1821,9 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
           return `<div class="ce" role="button" tabindex="0" data-i="${i}" style="--c:${x.color}"><i></i><b>${esc(x.title || T('calendar.untitled', 'New Event'))}</b>${sub ? `<small>${esc(sub)}</small>` : ''}<time>${esc(time)}</time></div>`;
         }).join('');
       this._dayEvs = dayEvs;
+      const t0 = dayAt(ty, tm, td), t1 = dayAt(ty, tm, td + 1), nt = rec.data ? evs.filter((x) => x.a < t1 && x.b > t0).length : null;
+      R.querySelector('.calhd b').textContent = (this._config || {}).name || T('calendar.title', 'Calendar');
+      R.querySelector('.calhd span').textContent = nt == null ? '' : nt === 0 ? T('calendar.none_today', 'No Events Today') : nt === 1 ? T('calendar.one_today', '1 Event Today') : T('calendar.n_today', '{n} Events Today', { n: nt });
       R.querySelector('.cl').innerHTML = `<div class="dh">${esc(head)}</div>${rows}`;
       R.querySelector('.add').disabled = !this._writable().length;
     }
@@ -2802,6 +2807,14 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       const own = new Set(all.filter((e) => !plus(e)).map(devOf).filter(Boolean));
       return all.filter((e) => !plus(e) || !own.has(devOf(e))).sort((a, b) => parseFloat(a.state) - parseFloat(b.state));
     }
+    _offline() {
+      const c = this._config, S = this._hass.states, pairs = c.pairs || {}, reg = this._hass.entities || {};
+      const filter = c.batteries || c.entity_filter || (Object.keys(pairs).length ? Object.keys(pairs).map((k) => pairs[k]) : null);
+      const seen = new Set();
+      return (Array.isArray(filter) ? filter.map((id) => S[id]) : Object.values(S))
+        .filter((e) => e && e.state === 'unavailable' && (e.attributes || {}).device_class === 'battery' && !(reg[e.entity_id] && (reg[e.entity_id].hidden || reg[e.entity_id].hidden_by || reg[e.entity_id].disabled_by)))
+        .filter((e) => { const d = (reg[e.entity_id] && reg[e.entity_id].device_id) || e.entity_id; if (seen.has(d)) return false; seen.add(d); return true; });
+    }
     _device(id) {
       const c = this._config, S = this._hass.states, reg = this._hass.entities || {}, devReg = this._hass.devices || {};
       const pairs = c.pairs || {}, icons = c.icons || {}, names = c.names || {};
@@ -2853,9 +2866,13 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       const list = this._list();
       const rows = list.map((e) => ({ id: e.entity_id, pct: Math.round(parseFloat(e.state)), ...this._device(e.entity_id) }));
       const low = rows.filter((r) => r.pct <= BAT_LOW);
+      const off = this._offline().map((e) => Object.assign({ id: e.entity_id }, this._device(e.entity_id)));
       if (this._room == null) root.querySelector('.hd b').textContent = this._config.name || T('battery.title', 'Batteries');
-      if (this._room == null) root.querySelector('.hd span').textContent = !rows.length ? T('battery.none_found', 'No battery sensors found')
-        : low.length ? T('battery.n_low', '{n} low', { n: low.length }) : T('battery.all_healthy', 'All healthy');
+      if (this._room == null) root.querySelector('.hd span').textContent = !rows.length && !off.length ? T('battery.none_found', 'No battery sensors found')
+        : low.length ? T('battery.n_low', '{n} low', { n: low.length }) : off.length ? T('battery.n_offline', '{n} Offline', { n: off.length }) : T('battery.all_healthy', 'All healthy');
+      const offRow = (r) => `<button type="button" class="li" data-id="${esc(r.id)}"><span class="ic" style="background:rgb(142,142,147)">${ICO(r.icon, '#fff')}</span>`
+        + `<span class="tx"><b>${esc(r.name)}</b>${r.area ? `<small>${esc(r.area)}</small>` : ''}</span><span class="v bsv">${esc(T('state.offline', 'Offline'))}</span></button>`;
+      const offHtml = off.length && this._room == null ? `<div class="bgt">${esc(T('state.offline', 'Offline'))}</div><div class="list">${off.map(offRow).join('')}</div>` : '';
       const row = (r) => `<button type="button" class="li" data-id="${esc(r.id)}"><span class="ic" style="background:rgb(${batHue(r.icon)})">${ICO(r.icon, '#fff')}</span>`
         + `<span class="tx"><b>${esc(r.name)}</b>${r.sub ? `<small${r.chg ? ' class="chg"' : ''}>${esc(r.sub)}</small>` : ''}</span>`
         + (() => { const bi = window.hemmaBatteryInfo && window.hemmaBatteryInfo(this._hass.states, r.id), chg = !!(r.chg || (bi && bi.charging));
@@ -2883,11 +2900,11 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
         };
         html = `<div class="bgt">${esc(T('battery.lowest', 'Lowest'))}</div><div class="list">${rows.slice(0, 3).map(row).join('')}</div>`
           + `<div class="bgt">${esc(T('battery.by_room', 'By Room'))}</div><div class="list">${rooms.map(roomRow).join('')}</div>`;
-      } else html = rows.length ? `<div class="list">${rows.map(row).join('')}</div>` : '';
-      swapHTML(body, html);
+      } else html = rows.length ? (offHtml ? `<div class="bgt">${esc(T('battery.title', 'Batteries'))}</div>` : '') + `<div class="list">${rows.map(row).join('')}</div>` : '';
+      swapHTML(body, offHtml + html);
       // Late icons are swapped in place: rebuilding the rows mid-morph replaces the row the tile is flying into.
-      needMdi(rows.map((r) => r.icon), () => body.querySelectorAll('.li').forEach((li) => {
-        const r = rows.find((x) => x.id === li.dataset.id), i = li.querySelector('.ic i');
+      needMdi(rows.concat(off).map((r) => r.icon), () => body.querySelectorAll('.li').forEach((li) => {
+        const r = rows.concat(off).find((x) => x.id === li.dataset.id), i = li.querySelector('.ic i');
         if (r && i) i.style.setProperty('--i', `url('${iconUrl(r.icon)}')`);
       }));
     }
