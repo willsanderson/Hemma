@@ -1790,7 +1790,7 @@ const SECTIONS = [
     repeats: mediaRepeats(),
   },
   {
-    label: "Calendars", icon: "calendar", iconColor: "var(--hemma-color-indigo, #5E5CE6)", group: "rooms", scope: "dashboard",
+    label: "Calendars", icon: "calendar", iconColor: "var(--hemma-color-blue, #0A84FF)", group: "rooms", scope: "dashboard",
     fields: [
       { key: "hemma_screensaver_calendars", label: "Calendars", type: "calendars", always: true, ord: 1 },
       { key: "hemma_calendar_default", label: "Default Calendar", type: "select", always: true, ord: 2,
@@ -3416,7 +3416,7 @@ const TILE_COLOR = {
   plex: "var(--hemma-color-yellow, #FFCC00)",
   energy_tile: "var(--hemma-color-green, #30D158)",
   battery: "var(--hemma-color-green, #30D158)",
-  calendar: "var(--hemma-color-indigo, #5E5CE6)",
+  calendar: "var(--hemma-color-blue, #0A84FF)",
   plant: "var(--hemma-color-green, #30D158)",
   entity_actions: "var(--hemma-color-teal, #00C3D0)",
   vacuum: "var(--hemma-badge-vacuum-color, var(--hemma-color-orange, #FF9230))",
