@@ -596,7 +596,6 @@ window.hemmaMenuGlass = {
     + '--hemma-perf-none:none!important;'
     + '--hemma-perf-scrim:rgba(14,16,20,0.9)!important;'
     + '--hemma-perf-pill:var(--hemma-perf-pill-fill,rgb(38,40,46))!important;'
-    + '--hemma-perf-popup:rgba(30,31,35,0.97);--hemma-perf-popup-bf:none;--hemma-perf-stage:rgba(18,19,22,0.93);--hv-pd:118,118,128;'
     // Entrances stay. Every one of them animates transform and opacity only,
     // which the compositor handles without a repaint, so they cost nothing once
     // the blur above is gone. Suppressing them raced with the delays smart-row
