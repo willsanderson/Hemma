@@ -121,7 +121,7 @@ hemma_settings_button:
             const root = document.querySelector('home-assistant') || host;
             root.dispatchEvent(new CustomEvent('hass-action', {
               bubbles: true, composed: true,
-              detail: { config: { tap_action: { action: 'assist' } }, action: 'tap' },
+              detail: { config: { tap_action: { action: 'assist', start_listening: true } }, action: 'tap' },
             }));
           } });
         }

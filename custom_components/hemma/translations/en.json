@@ -38,7 +38,11 @@
       "fields": {
         "light_entity": {
           "name": "Light",
-          "description": "The light or light group."
+          "description": "The light or light group, or several lights to turn off and back on together."
+        },
+        "key": {
+          "name": "Key",
+          "description": "Optional name for the remembered lights, so the same group of lights is restored."
         }
       }
     }

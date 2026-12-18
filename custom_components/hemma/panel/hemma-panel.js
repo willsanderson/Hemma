@@ -1,5 +1,5 @@
 
-const PANEL_VERSION = "2.7.0";
+const PANEL_VERSION = "2.7.1";
 const SETUP_KEY = "hemma_panel_setup";
 const TEMPLATES_URL = "/api/hemma/templates";
 const TEMPLATES_URL_STATIC = "/hemma_panel/hemma-templates.json";
@@ -509,6 +509,57 @@ const FILTER_CATEGORIES = {
   hemma_plant: "unfiltered",
   hemma_entity_actions: "by_entity",
 };
+
+// A badge with any of these set is customized; with none it builds itself from the room's tiles and area sensors.
+const BADGE_AUTO = ["climate", "lights", "people", "media", "security", "energy", "motion", "occupancy"];
+const nKeys = (p, m) => Array.from({ length: m }, (_, i) => p + (i + 1));
+const BADGE_CUSTOM = {
+  climate: ["temp_sensor", "climate_entity", "humidity_sensor", "quality_sensor"].concat(nKeys("temp_sensor_", 5), nKeys("climate_entity_", 3)),
+  lights: nKeys("light_entity_", 10),
+  people: nKeys("presence_entity_", 4),
+  media: ["plex_stream_1", "plex_stream_2", "psn_1", "psn_2", "psn_entity_1", "psn_entity_2"].concat(nKeys("media_player_", 5), nKeys("media_entity_", 5)),
+  security: ["security_lock_entity", "security_lock_entity_2", "lock_entity", "lock_entity_2", "security_locks", "security_cameras"].concat(nKeys("security_entity_", 8)),
+  motion: ["motion_badge_entity", "motion_entity"],
+  occupancy: ["occupancy_entity", "motion_entity"],
+  energy: ["energy_power_entity", "power_entity", "energy_usage_today", "energy_usage_month", "energy_cost_today", "energy_cost_month"].concat(nKeys("energy_entity_", 6)),
+};
+const badgePicked = (bid, V) => (BADGE_CUSTOM[bid] || []).some((k) => { const v = (V || {})[k]; return Array.isArray(v) ? v.length > 0 : v !== undefined && v !== null && v !== ""; });
+// The Source choice is stored apart from the picks, so switching to Automatic and back keeps them.
+const badgeMode = (bid, V) => { const m = ((V || {}).badge_mode || {})[bid]; return m === "auto" || m === "custom" ? m : badgePicked(bid, V) ? "custom" : "auto"; };
+const badgeCustom = (bid, V) => badgeMode(bid, V) === "custom";
+function badgeAutoIds(self, room, bid) {
+  const H = self._hass || {}, S = H.states || {}, ents = H.entities || {}, devs = H.devices || {};
+  const home = room && room.path === "home";
+  const rooms = home ? ((self._state && self._state.compact.rooms) || []).filter((r) => r && r.path !== "home") : [room];
+  const BY = { light: "lights", media_player: "media", remote: "media", climate: "climate", fan: "climate", humidifier: "climate", cover: "climate", water_heater: "climate", lock: "security", alarm_control_panel: "security", camera: "security" };
+  const cat = (t, strict) => { for (const x of [].concat(t.template || [])) { const c = FILTER_CATEGORIES[x]; if (c === "by_entity") return strict ? null : BY[String(t.entity || "").split(".")[0]] || null; if (c) return c; } return null; };
+  const tiles = (c, doms) => [...new Set(rooms.flatMap((r) => (r && r.tiles) || []).filter((t) => t && t.entity && cat(t, c === "lights") === c && (!doms || doms.some((d) => t.entity.indexOf(d + ".") === 0))).map((t) => t.entity))];
+  const oneEach = (ids) => { const seen = new Set(); return ids.filter((id) => { const e = ents[id] || {}, d = devs[e.device_id] || {}, k = String(d.name_by_user || d.name || id).toLowerCase() + "|" + (e.area_id || d.area_id || ""); if (seen.has(k)) return false; seen.add(k); return true; }); };
+  const areaOf = (r) => { const n = String((r && r.name) || "").trim().toLowerCase(); const a = Object.values(H.areas || {}).find((x) => String(x.name || "").trim().toLowerCase() === n); return a ? a.area_id : null; };
+  const areas = rooms.map(areaOf).filter(Boolean);
+  const inArea = (ok) => (areas.length ? Object.keys(ents).filter((id) => { const e = ents[id] || {}; if (!S[id] || e.hidden || e.hidden_by || e.disabled_by || e.entity_category) return false; return areas.includes(e.area_id || (devs[e.device_id] || {}).area_id) && ok(id, S[id]); }).sort() : []);
+  const gear = new Set(Object.keys(ents).filter((id) => /^(media_player|remote|camera|vacuum|plant)\./.test(id) || /(conductivity|moisture|fertility)/.test(id) || /(^|[._])(cpu|disk|memory|load|uptime|gpu|nas|unraid|processor)(_|$)/.test(id) || ["unraid", "synology_dsm", "glances", "systemmonitor", "proxmoxve", "truenas", "qnap", "hassio", "unifi"].includes((ents[id] || {}).platform) || ((S[id] || {}).attributes || {}).device_class === "moisture").map((id) => (ents[id] || {}).device_id).filter(Boolean));
+  const sensor = (dc) => { const names = new Set(); return inArea((id, st) => {
+    const a = st.attributes || {}, v = parseFloat(st.state);
+    if (id.indexOf("sensor.") !== 0 || a.device_class !== dc || !Number.isFinite(v) || gear.has((ents[id] || {}).device_id)) return false;
+    if (/\b(soc|cpu|gpu|chip|processor|board|internal|battery|core|system)\b/i.test(String(a.friendly_name || id))) return false;
+    if (dc === "temperature" && !(String(a.unit_of_measurement || "").indexOf("F") >= 0 ? v >= 50 && v <= 95 : v >= 10 && v <= 35)) return false;
+    if (dc === "humidity" && !(v >= 0 && v <= 100)) return false;
+    const n = String(a.friendly_name || id).toLowerCase();
+    if (names.has(n)) return false;
+    names.add(n);
+    return true;
+  }); };
+  const OPEN = ["door", "window", "garage_door", "opening", "gate", "garage"];
+  if (bid === "climate") return tiles("climate", ["climate"]).concat(sensor("temperature"), sensor("humidity"));
+  if (bid === "lights") return tiles("lights", ["light"]);
+  if (bid === "media") return tiles("media", ["media_player"]);
+  if (bid === "security") return [...new Set(tiles("security", ["lock", "cover", "binary_sensor", "alarm_control_panel"]).concat(oneEach(inArea((id, st) => id.indexOf("binary_sensor.") === 0 && OPEN.includes((st.attributes || {}).device_class)))))];
+  if (bid === "people") { const seen = new Set(); return home ? Object.keys(S).filter((id) => id.indexOf("person.") === 0 && ((S[id].attributes || {}).device_trackers || []).length > 0).sort().filter((id) => { const k = [...S[id].attributes.device_trackers].sort().join(","); if (seen.has(k)) return false; seen.add(k); return true; }) : []; }
+  if (bid === "energy") return tiles("energy", ["sensor"]);
+  if (bid === "motion" || bid === "occupancy") return [...new Set(rooms.flatMap((r) => roomSensors(H, roomKeyOf((r && (r.name || r.title)) || ""), {})[bid]))];
+  return [];
+}
 
 const HV_CAT = { climate: "#00C3D0", lights: "#FFCC00", presence: "#0A84FF", people: "#0A84FF", media: "#ff4d70", security: "#00C8B3", energy: "#30D158" };
 const PV_CATS = [["climate", "fan", "Climate"], ["lights", "light", "Lights"], ["presence", "person", "People"],
@@ -1086,7 +1137,7 @@ function syncBadgeSwitches(pair) {
 }
 
 const CHIPS_ROOM_KEYS = ["temp_entity", "humidity_entity", "entity_quality",
-  "aqi_room_name", "aqi_sensors", "lights_entity"];
+  "aqi_room_name", "aqi_sensors", "lights_entity", "motion_badge_entity", "occupancy_entity"];
 
 function tileTwin(a, b) {
   if (!a || !b) return false;
@@ -1120,6 +1171,8 @@ function syncRoomChips(pair) {
       }
     }
     if (V.show_lights !== false) set("lights_entity", V.light_group_entity);
+    set("motion_badge_entity", V.motion_badge_entity);
+    set("occupancy_entity", V.occupancy_entity);
     chips[key] = next;
     if (next.temp_entity || next.humidity_entity || next.entity_quality
       || next.lights_entity || next.motion_entity) filled++;
@@ -1552,8 +1605,6 @@ const SECTIONS = [
         options: ["", "5"], optionLabels: { "": "7 days", "5": "5 days" } },
       { key: "hemma_screensaver_cameras", label: "Cameras", type: "list", domains: ["camera"], auto: true, scope: "dashboard", empty: "All cameras",
         when: (vars) => vars.hemma_screensaver_style === "cameras" || (Array.isArray(vars.hemma_screensaver_cycle) ? vars.hemma_screensaver_cycle.includes("cameras") : !!vars.hemma_screensaver_rotate) },
-      { key: "hemma_screensaver_calendars", label: "Calendars", type: "list", domains: ["calendar"], auto: true, scope: "dashboard", empty: "All calendars",
-        when: (vars) => (saverIsClock(vars.hemma_screensaver_style) && !vars.hemma_screensaver_idle) || vars.hemma_screensaver_style === "week" },
       { key: "hemma_screensaver", label: "Start screensaver", type: "select", auto: true, scope: "dashboard", reveals: true,
         options: ["", "0.5", "1", "2", "5", "10", "15"],
         optionLabels: { "": "Off", "0.5": "After 30 seconds", "1": "After 1 minute", "2": "After 2 minutes", "5": "After 5 minutes", "10": "After 10 minutes", "15": "After 15 minutes" } },
@@ -1737,6 +1788,17 @@ const SECTIONS = [
     repeats: mediaRepeats(),
   },
   {
+    label: "Calendars", icon: "calendar", iconColor: "var(--hemma-color-indigo, #5E5CE6)", group: "rooms", scope: "dashboard",
+    fields: [
+      { key: "hemma_screensaver_calendars", label: "Calendars", type: "calendars", always: true, ord: 1 },
+      { key: "hemma_calendar_default", label: "Default Calendar", type: "select", always: true, ord: 2,
+        options: () => ["", ...calWritable()], optionLabels: () => Object.assign({ "": "First available" }, ...calWritable().map((id) => ({ [id]: calName(id) }))),
+        when: () => calWritable().length > 1 },
+      { key: "hemma_week_start", label: "Start Week On", type: "select", always: true, ord: 3,
+        options: ["", "sun", "mon"], optionLabels: { "": "System Setting", sun: "Sunday", mon: "Monday" } },
+    ],
+  },
+  {
     label: "Cameras", icon: "doorbell", iconColor: "var(--hemma-color-blue, #0088FF)", group: "rooms",
     scope: "dashboard", toggleFn: "cameras",
     fields: [
@@ -1756,9 +1818,6 @@ const SECTIONS = [
       { ...E("quality_sensor", "Air quality", ["sensor"]), ord: 4 },
       { key: "temp_unit", label: "Unit", type: "select", options: ["", "F", "C"], auto: true, ord: 1,
         optionLabels: { "": "Default (\u00b0F)", F: "Fahrenheit \u00b0F", C: "Celsius \u00b0C" } },
-      { key: "show_climate_inline", label: "Separate climate badges", type: "bool",
-        boolDefault: false, advanced: true,
-        hint: "Shows temperature, humidity and air quality as their own badges." },
       { ...E("aqi_entity_pm25", "PM2.5", ["sensor"]), unit: "aqi", unitLabel: "Air quality popup", menuGroup: "Popup detail" },
       { ...E("aqi_entity_pm10", "PM10", ["sensor"]), unit: "aqi" },
       { ...E("aqi_entity_voc", "VOC", ["sensor"]), unit: "aqi" },
@@ -1774,14 +1833,10 @@ const SECTIONS = [
   {
     label: "Lights", bid: "lights", icon: "light", toggle: "show_lights",
     iconColor: "var(--hemma-badge-light-color, var(--hemma-color-yellow, #FFCC00))", group: "badges",
-    fields: [
-      { ...E("light_group_entity", "Light group", ["light"]), ord: 1,
-        hint: "Each light in the group becomes a sub badge." },
-    ],
+    fields: [],
     repeats: [
       R("light", "Light", 10, [
-        { ...E("light_entity_%", "Light %", ["light"]), ord: 2,
-          hint: "Replaces the group's lights as sub badges." },
+        { ...E("light_entity_%", "Light %", ["light"]), ord: 2 },
       ]),
     ],
   },
@@ -1803,7 +1858,7 @@ const SECTIONS = [
       { ...E("security_lock_entity", "Lock", ["lock"]), noAdd: true, ord: 0 },
       { ...E("security_lock_entity_2", "Lock 2", ["lock"]), noAdd: true, ord: 0 },
 
-      { ...LIST("security_locks", "Locks", ["lock"]), unitLabel: "Locks", ord: 2 },
+      { ...LIST("security_locks", "Locks", ["lock"]), unitLabel: "Locks", addLabel: "Add Lock", rowIcon: "lock-fill", rowTint: "var(--hemma-color-teal, #00C3D0)", ord: 2 },
       { ...T("security_locks_label", "Heading"), unitLabel: "Lock group heading",
         advanced: true, needs: "security_locks", ord: 3 },
       { ...MAP("security_door_sensors", "Door sensor", "security_locks", ["binary_sensor"]),
@@ -1814,7 +1869,7 @@ const SECTIONS = [
         unitLabel: "Lock batteries", advanced: true, needs: "security_locks", ord: 5,
         emptyHint: "Add locks to the group first." },
 
-      { ...LIST("security_cameras", "Cameras", ["camera"]), unitLabel: "Cameras", ord: 6 },
+      { ...LIST("security_cameras", "Cameras", ["camera"]), unitLabel: "Cameras", addLabel: "Add Camera", rowIcon: "doorbell", rowTint: "var(--hemma-color-blue, #0088FF)", ord: 6 },
       { ...T("security_cameras_label", "Heading"), unitLabel: "Camera group heading",
         advanced: true, needs: "security_cameras", ord: 7 },
     ],
@@ -1835,7 +1890,7 @@ const SECTIONS = [
     label: "Energy", bid: "energy", icon: "energy", toggle: "show_energy",
     iconColor: "var(--hemma-badge-energy-color, var(--hemma-color-green, #30D158))", group: "badges",
     fields: [
-      { ...E("energy_power_entity", "Room power", ["sensor"]), classes: ["power"], ord: 1,
+      { ...E("energy_power_entity", "Room power", ["sensor"]), classes: ["power"], ord: 1, head: "Totals",
         hint: "The number the Energy badge shows. Without it, the badge shows today's cost." },
       { ...E("energy_usage_today", "Usage today", ["sensor"]), classes: ["energy"], auto: true, ord: 2 },
       { ...E("energy_usage_month", "Usage this month", ["sensor"]), classes: ["energy"], auto: true, ord: 3 },
@@ -1866,14 +1921,39 @@ const SECTIONS = [
     ],
   },
   {
-    label: "Room Activity", icon: "person-walking-motion", iconColor: "var(--hemma-color-orange, #FF9230)", group: "badges",
-    fields: [
-      { ...E("motion_entity", "Motion sensor", ["binary_sensor"]), always: true, autoPick: true, placeholder: "Automatic",
-        classes: ["motion", "occupancy", "presence"],
-        hint: "Pulses a dot beside this room in the navigation, and shows a motion icon on the phone. Automatic uses the room's own motion or occupancy sensor." },
-    ],
+    label: "Motion", bid: "motion", icon: "motion", toggle: "show_motion", roomOnly: true,
+    iconColor: "var(--hemma-color-orange, #FF9230)", group: "badges",
+    fields: [{ ...E("motion_badge_entity", "Sensor", ["binary_sensor", "event"]), always: true, single: true, classes: ["motion"] }],
+  },
+  {
+    label: "Occupancy", bid: "occupancy", icon: "person-walking", toggle: "show_occupancy", roomOnly: true,
+    iconColor: "var(--hemma-color-orange, #FF9230)", group: "badges",
+    fields: [{ ...E("occupancy_entity", "Sensor", ["binary_sensor"]), always: true, single: true, classes: ["motion", "occupancy", "presence"] }],
+  },
+  {
+    label: "Vacuum", bid: "vacuum", icon: "vacuum", toggle: "show_vacuum", roomOnly: true,
+    iconColor: "var(--hemma-badge-vacuum-color, var(--hemma-color-orange, #FF9230))", group: "badges", fields: [],
   },
 ];
+
+const calHass = () => { const ha = typeof document !== "undefined" && document.querySelector ? document.querySelector("home-assistant") : null; return (ha && ha.hass) || {}; };
+const calAll = () => Object.keys(calHass().states || {}).filter((id) => id.indexOf("calendar.") === 0).sort();
+const calName = (id) => (((calHass().states || {})[id] || {}).attributes || {}).friendly_name || id;
+const calWritable = () => calAll().filter((id) => ((((calHass().states || {})[id] || {}).attributes || {}).supported_features || 0) & 1);
+const CAL_PAL = ["#FF453A", "#0A84FF", "#30D158", "#FF9F0A", "#BF5AF2", "#64D2FF", "#FFD60A", "#AC8E68"];
+const CAL_SOURCES = { google: "Google", local_calendar: "On This Device", caldav: "CalDAV", remote_calendar: "Subscribed", ics_calendar: "Subscribed", workday: "Workday", holiday: "Holidays" };
+
+// Before the split, one motion_entity fed both badges: a camera's sensor meant Motion, any other meant Occupancy.
+function splitMotionPick(hass, V) {
+  const old = V && V.motion_entity;
+  if (!old || !hass || !hass.entities) return false;
+  const ents = hass.entities, dev = (ents[old] || {}).device_id;
+  const cam = !!dev && Object.keys(ents).some((id) => id.indexOf("camera.") === 0 && (ents[id] || {}).device_id === dev);
+  const k = cam ? "motion_badge_entity" : "occupancy_entity";
+  if (!V[k]) V[k] = old;
+  delete V.motion_entity;
+  return true;
+}
 
 // Repeats are flattened once per section; visibility then works on units as before.
 function sectionFields(sec) {
@@ -2123,7 +2203,7 @@ const SF_EYE = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vie
 const SF_EYE_OFF = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -0.8 26.6806 22.5494'%3E%3Cpath d='M6.09338 5.96229C3.41845 7.66979 1.70776 9.81483 1.70776 10.4809C1.70776 11.8583 6.91563 17.3035 13.3414 17.3035C14.5835 17.3035 15.7805 17.0992 16.901 16.7562L18.1676 18.0212C16.7053 18.5388 15.0828 18.8496 13.3414 18.8496C5.55276 18.8496-2.22045e-16 12.4681-2.22045e-16 10.4809C-2.22045e-16 9.33347 1.83567 6.74292 4.87883 4.74927ZM26.6806 10.4809C26.6806 11.5911 24.98 14.0726 22.1007 16.0458L20.9072 14.8531C23.3917 13.2207 24.9625 11.2374 24.9625 10.4809C24.9625 9.31874 19.7546 3.65414 13.3414 3.65414C12.237 3.65414 11.1686 3.82145 10.1606 4.11332L8.87737 2.83094C10.2487 2.37934 11.7486 2.11219 13.3414 2.11219C21.2208 2.11219 26.6806 8.48335 26.6806 10.4809ZM15.5936 15.4505C14.9082 15.7657 14.1449 15.9388 13.3414 15.9388C10.3155 15.9388 7.86065 13.484 7.86065 10.4581C7.86065 9.65697 8.03272 8.89587 8.34601 8.21206ZM18.8221 10.4581C18.8221 11.1452 18.6955 11.8029 18.4588 12.4063L11.3898 5.34182C11.9942 5.10443 12.653 4.9774 13.3414 4.9774C16.3672 4.9774 18.8221 7.43221 18.8221 10.4581Z'/%3E%3Cpath d='M20.9758 18.9358C21.27 19.2321 21.7322 19.2528 22.0368 18.9358C22.3559 18.6084 22.3331 18.169 22.0368 17.8748L5.71516 1.56139C5.42303 1.26926 4.94017 1.26504 4.64382 1.56139C4.35782 1.8474 4.35782 2.3385 4.64382 2.6245Z'/%3E%3C/svg%3E";
 const TILE_HIDE = /^(icon_open|icon_closed|icon_locked|icon_unlocked|room_name|progress_entity|sensors|usage_shows|power_icons|action_\d+_icon|action_\d+_enabled)$/;
 const EMBED_HIDE = /^(start_minimized|time_suffix|cameras_refresh|cameras_motion_minutes|security_locks_label|security_cameras_label|security_label_\d+|energy_label_\d+)$/;
-const EMBED_ROWS = new Set(["plex_hide_users", "weather_temp_sensor", "show_climate_inline", "security_door_sensors", "security_lock_batteries"]);
+const EMBED_ROWS = new Set(["plex_hide_users", "weather_temp_sensor", "security_door_sensors", "security_lock_batteries"]);
 
 const EMBED_SUBS = {
   Appearance: [
@@ -2330,7 +2410,7 @@ function applyMotion(cfg, rooms) {
   if (!cfg) return;
   const byName = {};
   (rooms || []).forEach((r) => {
-    if (r && r.name) byName[r.name] = (r.variables || {}).motion_entity;
+    if (r && r.name) byName[r.name] = (r.variables || {}).occupancy_entity || (r.variables || {}).motion_entity;
   });
   eachObject(cfg, (o) => {
     if (!o || o.template !== MOBILE_HEADER || !o.name) return;
@@ -2574,6 +2654,8 @@ function autoFillRooms(rooms, reg) {
     });
     tiles.sort((x, y) => x.at - y.at);
     room.tiles = tiles.map((t) => t.tile);
+    const g0 = groups[0] && room.tiles.find((t) => t.entity === groups[0].entity_id);
+    if (g0) g0.variables = Object.assign({}, g0.variables || {}, { show_each_light: true });
     n += room.tiles.length;
     const v = room.variables;
     const cls = (c) => list.find((st) => dom(st) === "sensor" && (st.attributes || {}).device_class === c && isFinite(parseFloat(st.state)));
@@ -2847,10 +2929,11 @@ const roomSensors = (hass, key, chips) => {
     return aids.has(e.area_id || (devs[e.device_id] || {}).area_id);
   }).sort();
   const set = c.motion_entity && S[c.motion_entity] ? c.motion_entity : null;
-  const motion = set && isCam(set) ? [set]
+  const motion = c.motion_badge_entity && S[c.motion_badge_entity] ? [c.motion_badge_entity] : set && isCam(set) ? [set]
     : own((id) => isCam(id) && cls(id) === "motion" && (id.indexOf("event.") === 0 || id.indexOf("binary_sensor.") === 0));
+  const occ = own((id) => !isCam(id) && id.indexOf("binary_sensor.") === 0 && ["occupancy", "presence"].indexOf(cls(id)) >= 0);
   const occupancy = c.occupancy_entity ? [c.occupancy_entity] : set && !isCam(set) ? [set]
-    : own((id) => !isCam(id) && id.indexOf("binary_sensor.") === 0 && ["motion", "occupancy", "presence"].indexOf(cls(id)) >= 0);
+    : occ.length ? occ : own((id) => !isCam(id) && id.indexOf("binary_sensor.") === 0 && cls(id) === "motion");
   return { motion, occupancy };
 };
 // Ring's motion event can go quiet while the same device's last-activity sensor keeps the real time; the later one wins.
@@ -3100,7 +3183,7 @@ function retargetRoutes(root, urlPath, rooms, extras) {
       node.routes = rooms
         .map((r) => {
           const route = { url: `/${urlPath}/${r.path}`, label: r.name, icon: roomIcon(r.name), glyph: roomGlyph(r.name, r) };
-          const m = (r.variables || {}).motion_entity;
+          const m = (r.variables || {}).occupancy_entity || (r.variables || {}).motion_entity;
           const slug = ((s) => s.replace(/[^a-z0-9]+/g, "") || s.replace(/[^\p{L}\p{N}]+/gu, ""))(String(r.name || "").trim().toLowerCase());
           // The global helper is a mute switch: absent means nothing to mute.
           route.badge = { show: "[[[ const b = states['input_boolean.hemma_motion_badges'];"
@@ -3123,6 +3206,7 @@ function retargetRoutes(root, urlPath, rooms, extras) {
 
 // Inlined as data URIs: a fetch, even from cache, races the render that asks for them.
 const ICON_DATA = {
+  "calendar": "data:image/svg+xml,%3C%3Fxml%20version%3D%221.0%22%20encoding%3D%22UTF-8%22%3F%3E%0A%3C%21--Generator%3A%20Apple%20Native%20CoreSVG%20362--%3E%0A%3C%21DOCTYPE%20svg%0APUBLIC%20%22-%2F%2FW3C%2F%2FDTD%20SVG%201.1%2F%2FEN%22%0A%20%20%20%20%20%20%20%22http%3A%2F%2Fwww.w3.org%2FGraphics%2FSVG%2F1.1%2FDTD%2Fsvg11.dtd%22%3E%0A%3Csvg%20version%3D%221.1%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20xmlns%3Axlink%3D%22http%3A%2F%2Fwww.w3.org%2F1999%2Fxlink%22%20viewBox%3D%22-0.05%200%2019.5607%2017.999%22%3E%0A%20%3Cg%3E%0A%20%20%3Crect%20height%3D%2217.999%22%20opacity%3D%220%22%20width%3D%2219.4607%22%20x%3D%220%22%20y%3D%220%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M3.06359%2017.999L16.3971%2017.999C18.4456%2017.999%2019.4607%2016.9776%2019.4607%2014.9665L19.4607%203.04922C19.4607%201.03808%2018.4456%200.0166814%2016.3971%200.0166814L3.06359%200.0166814C1.02753%200.0166814%200%201.03386%200%203.04922L0%2014.9665C0%2016.9819%201.02753%2017.999%203.06359%2017.999ZM2.9229%2016.418C2.05114%2016.418%201.57069%2015.9582%201.57069%2015.0554L1.57069%205.85362C1.57069%204.95081%202.05114%204.48896%202.9229%204.48896L16.5274%204.48896C17.3907%204.48896%2017.8921%204.95081%2017.8921%205.85362L17.8921%2015.0554C17.8921%2015.9582%2017.3907%2016.418%2016.5274%2016.418ZM7.81623%207.99219L8.38943%207.99219C8.74005%207.99219%208.84777%207.88446%208.84777%207.54631L8.84777%206.9731C8.84777%206.63706%208.74005%206.52933%208.38943%206.52933L7.81623%206.52933C7.47807%206.52933%207.37034%206.63706%207.37034%206.9731L7.37034%207.54631C7.37034%207.88446%207.47807%207.99219%207.81623%207.99219ZM11.0712%207.99219L11.6444%207.99219C11.9847%207.99219%2012.0903%207.88446%2012.0903%207.54631L12.0903%206.9731C12.0903%206.63706%2011.9847%206.52933%2011.6444%206.52933L11.0712%206.52933C10.7206%206.52933%2010.6129%206.63706%2010.6129%206.9731L10.6129%207.54631C10.6129%207.88446%2010.7206%207.99219%2011.0712%207.99219ZM14.3138%207.99219L14.887%207.99219C15.2273%207.99219%2015.3453%207.88446%2015.3453%207.54631L15.3453%206.9731C15.3453%206.63706%2015.2273%206.52933%2014.887%206.52933L14.3138%206.52933C13.9632%206.52933%2013.8576%206.63706%2013.8576%206.9731L13.8576%207.54631C13.8576%207.88446%2013.9632%207.99219%2014.3138%207.99219ZM4.57367%2011.1849L5.14687%2011.1849C5.49749%2011.1849%205.60522%2011.0793%205.60522%2010.7411L5.60522%2010.1679C5.60522%209.82977%205.49749%209.72204%205.14687%209.72204L4.57367%209.72204C4.23341%209.72204%204.11533%209.82977%204.11533%2010.1679L4.11533%2010.7411C4.11533%2011.0793%204.23341%2011.1849%204.57367%2011.1849ZM7.81623%2011.1849L8.38943%2011.1849C8.74005%2011.1849%208.84777%2011.0793%208.84777%2010.7411L8.84777%2010.1679C8.84777%209.82977%208.74005%209.72204%208.38943%209.72204L7.81623%209.72204C7.47807%209.72204%207.37034%209.82977%207.37034%2010.1679L7.37034%2010.7411C7.37034%2011.0793%207.47807%2011.1849%207.81623%2011.1849ZM11.0712%2011.1849L11.6444%2011.1849C11.9847%2011.1849%2012.0903%2011.0793%2012.0903%2010.7411L12.0903%2010.1679C12.0903%209.82977%2011.9847%209.72204%2011.6444%209.72204L11.0712%209.72204C10.7206%209.72204%2010.6129%209.82977%2010.6129%2010.1679L10.6129%2010.7411C10.6129%2011.0793%2010.7206%2011.1849%2011.0712%2011.1849ZM14.3138%2011.1849L14.887%2011.1849C15.2273%2011.1849%2015.3453%2011.0793%2015.3453%2010.7411L15.3453%2010.1679C15.3453%209.82977%2015.2273%209.72204%2014.887%209.72204L14.3138%209.72204C13.9632%209.72204%2013.8576%209.82977%2013.8576%2010.1679L13.8576%2010.7411C13.8576%2011.0793%2013.9632%2011.1849%2014.3138%2011.1849ZM4.57367%2014.3797L5.14687%2014.3797C5.49749%2014.3797%205.60522%2014.272%205.60522%2013.9338L5.60522%2013.3606C5.60522%2013.0225%205.49749%2012.9169%205.14687%2012.9169L4.57367%2012.9169C4.23341%2012.9169%204.11533%2013.0225%204.11533%2013.3606L4.11533%2013.9338C4.11533%2014.272%204.23341%2014.3797%204.57367%2014.3797ZM7.81623%2014.3797L8.38943%2014.3797C8.74005%2014.3797%208.84777%2014.272%208.84777%2013.9338L8.84777%2013.3606C8.84777%2013.0225%208.74005%2012.9169%208.38943%2012.9169L7.81623%2012.9169C7.47807%2012.9169%207.37034%2013.0225%207.37034%2013.3606L7.37034%2013.9338C7.37034%2014.272%207.47807%2014.3797%207.81623%2014.3797ZM11.0712%2014.3797L11.6444%2014.3797C11.9847%2014.3797%2012.0903%2014.272%2012.0903%2013.9338L12.0903%2013.3606C12.0903%2013.0225%2011.9847%2012.9169%2011.6444%2012.9169L11.0712%2012.9169C10.7206%2012.9169%2010.6129%2013.0225%2010.6129%2013.3606L10.6129%2013.9338C10.6129%2014.272%2010.7206%2014.3797%2011.0712%2014.3797Z%22%20fill%3D%22white%22%20fill-opacity%3D%220.85%22%2F%3E%0A%20%3C%2Fg%3E%0A%3C%2Fsvg%3E%0A",
   "alarm-fill": "data:image/svg+xml,%3C%3Fxml%20version%3D%221.0%22%20encoding%3D%22UTF-8%22%3F%3E%0A%3C%21--Generator%3A%20Apple%20Native%20CoreSVG%20362--%3E%0A%3C%21DOCTYPE%20svg%0APUBLIC%20%22-//W3C//DTD%20SVG%201.1//EN%22%0A%20%20%20%20%20%20%20%22http%3A//www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd%22%3E%0A%3Csvg%20version%3D%221.1%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20xmlns%3Axlink%3D%22http%3A//www.w3.org/1999/xlink%22%20viewBox%3D%220%200%2018.6727%2021.9079%22%3E%0A%20%3Cg%3E%0A%20%20%3Crect%20height%3D%2221.9079%22%20opacity%3D%220%22%20width%3D%2218.6727%22%20x%3D%220%22%20y%3D%220%22/%3E%0A%20%20%3Cpath%20d%3D%22M9.33013%2020.2344C14.4884%2020.2344%2018.6727%2016.0603%2018.6727%2010.9042C18.6727%205.74811%2014.4884%201.5741%209.33013%201.5741C4.17612%201.5741%204.44089e-16%205.74811%204.44089e-16%2010.9042C4.44089e-16%2016.0603%204.17612%2020.2344%209.33013%2020.2344ZM4.89525%2011.985C4.50976%2011.985%204.21341%2011.6887%204.21341%2011.3011C4.21341%2010.9302%204.50976%2010.6317%204.89525%2010.6317L8.6504%2010.6317L8.6504%205.3952C8.6504%205.00971%208.94886%204.71547%209.31978%204.71547C9.70738%204.71547%2010.0037%205.00971%2010.0037%205.3952L10.0037%2011.3011C10.0037%2011.6887%209.70738%2011.985%209.31978%2011.985ZM1.31884%204.08096C1.45591%204.08096%201.56384%204.05604%201.70091%203.94811L4.98116%201.48034C5.14315%201.35784%205.21791%201.21253%205.21791%201.05054C5.21791%200.842923%205.13069%200.67269%204.95412%200.521049C4.58241%200.178473%203.92238%200%203.34093%200C1.81075%200%200.594398%201.21846%200.594398%202.73598C0.594398%203.09695%200.660723%203.46636%200.760411%203.68854C0.866228%203.92932%201.06751%204.08096%201.31884%204.08096ZM17.3518%204.08096C17.5927%204.08096%2017.794%203.91897%2017.9123%203.68854C18.0202%203.47671%2018.0783%203.09695%2018.0783%202.73598C18.0783%201.21846%2016.8599%200%2015.3214%200C14.74%200%2014.08%200.178473%2013.7082%200.521049C13.542%200.67269%2013.4445%200.842923%2013.4445%201.05054C13.4445%201.21253%2013.5296%201.35784%2013.6916%201.48034L16.9593%203.94811C17.0964%204.05604%2017.2043%204.08096%2017.3518%204.08096ZM1.17042%2019.9665C1.46466%2020.2629%201.94331%2020.2629%202.2479%2019.9562L4.08347%2018.1185L3.03092%2017.0638L1.18077%2018.9119C0.876179%2019.2061%200.884419%2019.6827%201.17042%2019.9665ZM17.5023%2019.9665C17.7862%2019.6827%2017.7944%2019.2061%2017.492%2018.9119L15.6315%2017.0638L14.5789%2018.1185L16.4227%2019.9562C16.7294%2020.2629%2017.206%2020.2629%2017.5023%2019.9665Z%22%20fill%3D%22white%22%20fill-opacity%3D%220.85%22/%3E%0A%20%3C/g%3E%0A%3C/svg%3E%0A",
   "stove-fill": "data:image/svg+xml,%3C%3Fxml%20version%3D%221.0%22%20encoding%3D%22UTF-8%22%3F%3E%0A%3C%21--Generator%3A%20Apple%20Native%20CoreSVG%20362--%3E%0A%3C%21DOCTYPE%20svg%0APUBLIC%20%22-//W3C//DTD%20SVG%201.1//EN%22%0A%20%20%20%20%20%20%20%22http%3A//www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd%22%3E%0A%3Csvg%20version%3D%221.1%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20xmlns%3Axlink%3D%22http%3A//www.w3.org/1999/xlink%22%20viewBox%3D%220%200%2018.7724%2019.1609%22%3E%0A%20%3Cg%3E%0A%20%20%3Crect%20height%3D%2219.1609%22%20opacity%3D%220%22%20width%3D%2218.7724%22%20x%3D%220%22%20y%3D%220%22/%3E%0A%20%20%3Cpath%20d%3D%22M0%205.12808L18.7724%205.12808L18.7724%202.04088C18.7724%200.809761%2017.9857%200.00211021%2016.8025%200.00211021L1.95959%200.00211021C0.786749%200.00211021%200%200.809761%200%202.04088ZM4.00409%203.78079C3.44777%203.78079%202.99324%203.33662%202.99324%202.79276C2.99324%202.22609%203.44777%201.79437%204.00409%201.79437C4.5376%201.79437%205.00247%202.22609%205.00247%202.79276C5.00247%203.33662%204.5376%203.78079%204.00409%203.78079ZM7.58169%203.78079C7.03572%203.78079%206.57295%203.33662%206.57295%202.79276C6.57295%202.22609%207.03572%201.79437%207.58169%201.79437C8.12766%201.79437%208.58218%202.22609%208.58218%202.79276C8.58218%203.33662%208.12766%203.78079%207.58169%203.78079ZM11.1593%203.78079C10.6133%203.78079%2010.1588%203.33662%2010.1588%202.79276C10.1588%202.22609%2010.6133%201.79437%2011.1593%201.79437C11.7135%201.79437%2012.168%202.22609%2012.168%202.79276C12.168%203.33662%2011.7135%203.78079%2011.1593%203.78079ZM14.7472%203.78079C14.2013%203.78079%2013.7467%203.33662%2013.7467%202.79276C13.7467%202.22609%2014.2013%201.79437%2014.7472%201.79437C15.2932%201.79437%2015.7581%202.22609%2015.7581%202.79276C15.7581%203.33662%2015.2932%203.78079%2014.7472%203.78079ZM1.95959%2017.4111L16.8025%2017.4111C17.9857%2017.4111%2018.7724%2016.5931%2018.7724%2015.3702L18.7724%206.21229L0%206.21229L0%2015.3702C0%2016.5931%200.786749%2017.4111%201.95959%2017.4111ZM3.4334%2014.9847C2.87245%2014.9847%202.49652%2014.617%202.49652%2014.0457L2.49652%208.86396C2.49652%208.29267%202.87245%207.92497%203.4334%207.92497L15.3473%207.92497C15.9082%207.92497%2016.2841%208.29267%2016.2841%208.86396L16.2841%2014.0457C16.2841%2014.617%2015.9082%2014.9847%2015.3473%2014.9847ZM3.83496%2013.8984L14.9457%2013.8984C15.0916%2013.8984%2015.1978%2013.7818%2015.1978%2013.6338L15.1978%209.27588C15.1978%209.11751%2015.0916%209.00094%2014.9457%209.00094L3.83496%209.00094C3.68905%209.00094%203.58072%209.11751%203.58072%209.27588L3.58072%2013.6338C3.58072%2013.7818%203.68905%2013.8984%203.83496%2013.8984ZM2.78634%2019.1609C3.26287%2019.1609%203.57168%2018.8439%203.57168%2018.3777L3.57168%2016.4269L2.00099%2016.4269L2.00099%2018.3777C2.00099%2018.8439%202.32015%2019.1609%202.78634%2019.1609ZM15.9861%2019.1609C16.4523%2019.1609%2016.7714%2018.8439%2016.7714%2018.3777L16.7714%2016.4269L15.1904%2016.4269L15.1904%2018.3777C15.1904%2018.8439%2015.5096%2019.1609%2015.9861%2019.1609Z%22%20fill%3D%22white%22%20fill-opacity%3D%220.85%22/%3E%0A%20%3C/g%3E%0A%3C/svg%3E%0A",
   "stove": "data:image/svg+xml,%3C%3Fxml%20version%3D%221.0%22%20encoding%3D%22UTF-8%22%3F%3E%0A%3C%21--Generator%3A%20Apple%20Native%20CoreSVG%20362--%3E%0A%3C%21DOCTYPE%20svg%0APUBLIC%20%22-//W3C//DTD%20SVG%201.1//EN%22%0A%20%20%20%20%20%20%20%22http%3A//www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd%22%3E%0A%3Csvg%20version%3D%221.1%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20xmlns%3Axlink%3D%22http%3A//www.w3.org/1999/xlink%22%20viewBox%3D%220%200%2019.1636%2019.1774%22%3E%0A%20%3Cg%3E%0A%20%20%3Crect%20height%3D%2219.1774%22%20opacity%3D%220%22%20width%3D%2219.1636%22%20x%3D%220%22%20y%3D%220%22/%3E%0A%20%20%3Cpath%20d%3D%22M2.30116%2017.409L16.8625%2017.409C18.2444%2017.409%2019.1636%2016.4875%2019.1636%2015.1114L19.1636%202.28719C19.1636%200.919398%2018.2444%200%2016.8625%200L2.30116%200C0.919198%200%200%200.919398%200%202.28719L0%2015.1114C0%2016.4875%200.919198%2017.409%202.30116%2017.409ZM2.30729%2015.8383C1.86614%2015.8383%201.57069%2015.5219%201.57069%2015.0432L1.57069%202.36578C1.57069%201.88704%201.86614%201.56858%202.30729%201.56858L16.8481%201.56858C17.2975%201.56858%2017.5929%201.88704%2017.5929%202.36578L17.5929%2015.0432C17.5929%2015.5219%2017.2975%2015.8383%2016.8481%2015.8383ZM4.50916%204.30446C5.04267%204.30446%205.4765%203.87064%205.4765%203.34748C5.4765%202.80151%205.04267%202.37804%204.50916%202.37804C3.97354%202.37804%203.53972%202.80151%203.53972%203.34748C3.53972%203.87064%203.97354%204.30446%204.50916%204.30446ZM7.8901%204.30446C8.41537%204.30446%208.85954%203.87064%208.85954%203.34748C8.85954%202.80151%208.41537%202.37804%207.8901%202.37804C7.35659%202.37804%206.91242%202.80151%206.91242%203.34748C6.91242%203.87064%207.35659%204.30446%207.8901%204.30446ZM11.2607%204.30446C11.7963%204.30446%2012.2405%203.87064%2012.2405%203.34748C12.2405%202.80151%2011.7963%202.37804%2011.2607%202.37804C10.7375%202.37804%2010.2933%202.80151%2010.2933%203.34748C10.2933%203.87064%2010.7375%204.30446%2011.2607%204.30446ZM14.6437%204.30446C15.1793%204.30446%2015.6235%203.87064%2015.6235%203.34748C15.6235%202.80151%2015.1793%202.37804%2014.6437%202.37804C14.1185%202.37804%2013.6764%202.80151%2013.6764%203.34748C13.6764%203.87064%2014.1185%204.30446%2014.6437%204.30446ZM0.947138%206.4172L18.2269%206.4172L18.2269%205.13632L0.947138%205.13632ZM3.81426%2014.6845L15.3473%2014.6845C15.9082%2014.6845%2016.2634%2014.3251%2016.2634%2013.7641L16.2634%208.48098C16.2634%207.93039%2015.9082%207.57305%2015.3473%207.57305L3.81426%207.57305C3.26367%207.57305%202.90843%207.93039%202.90843%208.48098L2.90843%2013.7641C2.90843%2014.3251%203.26367%2014.6845%203.81426%2014.6845ZM4.24688%2013.5982C4.10097%2013.5982%203.99475%2013.492%203.99475%2013.3419L3.99475%208.9136C3.99475%208.76558%204.10097%208.6469%204.24688%208.6469L14.925%208.6469C15.0709%208.6469%2015.1771%208.76558%2015.1771%208.9136L15.1771%2013.3419C15.1771%2013.492%2015.0709%2013.5982%2014.925%2013.5982ZM2.78634%2019.1588C3.26287%2019.1588%203.57168%2018.8521%203.57168%2018.3756L3.57168%2016.4269L2.00099%2016.4269L2.00099%2018.3756C2.00099%2018.8521%202.32015%2019.1588%202.78634%2019.1588ZM16.367%2019.1588C16.8435%2019.1588%2017.1627%2018.8521%2017.1627%2018.3756L17.1627%2016.4269L15.5816%2016.4269L15.5816%2018.3756C15.5816%2018.8521%2015.9008%2019.1588%2016.367%2019.1588Z%22%20fill%3D%22white%22%20fill-opacity%3D%220.85%22/%3E%0A%20%3C/g%3E%0A%3C/svg%3E%0A",
@@ -3138,6 +3222,7 @@ const ICON_DATA = {
   "apple-watch": "data:image/svg+xml,%3C%3Fxml%20version%3D%221.0%22%20encoding%3D%22UTF-8%22%3F%3E%0A%3C%21--Generator%3A%20Apple%20Native%20CoreSVG%20362--%3E%0A%3C%21DOCTYPE%20svg%0APUBLIC%20%22-//W3C//DTD%20SVG%201.1//EN%22%0A%20%20%20%20%20%20%20%22http%3A//www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd%22%3E%0A%3Csvg%20version%3D%221.1%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20xmlns%3Axlink%3D%22http%3A//www.w3.org/1999/xlink%22%20viewBox%3D%220%200%2015.078%2020.8958%22%3E%0A%20%3Cg%3E%0A%20%20%3Crect%20height%3D%2220.8958%22%20opacity%3D%220%22%20width%3D%2215.078%22%20x%3D%220%22%20y%3D%220%22/%3E%0A%20%20%3Cpath%20d%3D%22M2.35131%2014.186L2.35131%206.71404C2.35131%205.25471%203.20368%204.37953%204.62161%204.37953L10.4065%204.37953C11.8348%204.37953%2012.6747%205.25471%2012.6747%206.71404L12.6747%2014.186C12.6747%2015.6432%2011.8348%2016.5184%2010.4065%2016.5184L4.62161%2016.5184C3.20368%2016.5184%202.35131%2015.6432%202.35131%2014.186Z%22%20fill%3D%22white%22%20fill-opacity%3D%220.2125%22/%3E%0A%20%20%3Cpath%20d%3D%22M0.925529%2014.3951C0.925529%2015.909%201.5129%2017.0196%202.62384%2017.628C3.16348%2017.9165%203.47038%2018.2792%203.67588%2018.9247L3.97957%2019.9768C4.16628%2020.6012%204.5999%2020.8958%205.25742%2020.8958L9.76859%2020.8958C10.4489%2020.8958%2010.8515%2020.6115%2011.0464%2019.9768L11.3626%2018.9247C11.5556%2018.2792%2011.8729%2017.9165%2012.4022%2017.628C13.5131%2017.0196%2014.1005%2015.909%2014.1005%2014.3951L14.1005%206.50281C14.1005%204.9889%2013.5131%203.87837%2012.4022%203.26989C11.8729%202.98138%2011.5556%202.61871%2011.3626%201.97325L11.0464%200.921108C10.8722%200.307103%2010.4386%200.00211021%209.76859%200.00211021L5.25742%200.00211021C4.5999%200.00211021%204.16628%200.296752%203.97957%200.921108L3.67588%201.97325C3.48073%202.60836%203.17383%202.99173%202.62384%203.26989C1.52325%203.84732%200.925529%204.9682%200.925529%206.50281ZM2.35131%2014.186L2.35131%206.71404C2.35131%205.25471%203.20368%204.37953%204.62161%204.37953L10.4065%204.37953C11.8348%204.37953%2012.6747%205.25471%2012.6747%206.71404L12.6747%2014.186C12.6747%2015.6432%2011.8348%2016.5184%2010.4065%2016.5184L4.62161%2016.5184C3.20368%2016.5184%202.35131%2015.6432%202.35131%2014.186ZM13.8904%209.76095L14.2437%209.76095C14.7438%209.76095%2015.078%209.41224%2015.078%208.86647L15.078%207.54119C15.078%206.98507%2014.7438%206.63636%2014.2437%206.63636L13.8904%206.63636Z%22%20fill%3D%22white%22%20fill-opacity%3D%220.85%22/%3E%0A%20%3C/g%3E%0A%3C/svg%3E%0A",
   "assist": "data:image/svg+xml,%3C%3Fxml%20version%3D%221.0%22%20encoding%3D%22UTF-8%22%3F%3E%0A%3C%21--Generator%3A%20Apple%20Native%20CoreSVG%20362--%3E%0A%3C%21DOCTYPE%20svg%0APUBLIC%20%22-//W3C//DTD%20SVG%201.1//EN%22%0A%20%20%20%20%20%20%20%22http%3A//www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd%22%3E%0A%3Csvg%20version%3D%221.1%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20xmlns%3Axlink%3D%22http%3A//www.w3.org/1999/xlink%22%20viewBox%3D%220%200%2022.7138%2020.4559%22%3E%0A%20%3Cg%3E%0A%20%20%3Crect%20height%3D%2220.4559%22%20opacity%3D%220%22%20width%3D%2222.7138%22%20x%3D%220%22%20y%3D%220%22/%3E%0A%20%20%3Cpath%20d%3D%22M11.3476%2019.0089C17.9091%2019.0089%2022.7138%2015.0057%2022.7138%209.49303C22.7138%203.97826%2017.8987%200%2011.3476%200C4.79435%200%204.44089e-16%203.97826%204.44089e-16%209.49303C4.44089e-16%2011.3305%200.53773%2013.0227%201.4721%2014.3972C1.9416%2015.0891%202.10168%2015.5609%202.10168%2015.9579C2.10168%2016.4819%201.93929%2016.8952%201.50084%2017.2921C0.723335%2017.9534%201.13163%2019.0089%202.14339%2019.0089C3.36647%2019.0089%204.72471%2018.5848%205.71928%2017.8912C7.37025%2018.6266%209.29135%2019.0089%2011.3476%2019.0089ZM11.3476%2017.4382C9.48821%2017.4382%207.82417%2017.0808%206.40534%2016.4574C5.77947%2016.1796%205.32344%2016.2481%204.72863%2016.6067C4.31601%2016.8715%203.82572%2017.0945%203.32759%2017.2022C3.53641%2016.8569%203.67237%2016.466%203.67237%2015.9579C3.67237%2015.2439%203.40456%2014.4468%202.79207%2013.5166C2.0007%2012.3803%201.57069%2011.0031%201.57069%209.49303C1.57069%204.91696%205.61075%201.56858%2011.3476%201.56858C17.0927%201.56858%2021.1327%204.91696%2021.1327%209.49303C21.1327%2014.0795%2017.0927%2017.4382%2011.3476%2017.4382Z%22%20fill%3D%22white%22%20fill-opacity%3D%220.85%22/%3E%0A%20%20%3Cpath%20d%3D%22M15.8995%2010.9105C16.6881%2010.9105%2017.3211%2010.2775%2017.3211%209.48881C17.3211%208.7105%2016.6881%208.07962%2015.8995%208.07962C15.1233%208.07962%2014.4903%208.7105%2014.4903%209.48881C14.4903%2010.2775%2015.1233%2010.9105%2015.8995%2010.9105Z%22%20fill%3D%22white%22%20fill-opacity%3D%220.85%22/%3E%0A%20%20%3Cpath%20d%3D%22M11.3476%2010.9105C12.1238%2010.9105%2012.7671%2010.2775%2012.7671%209.48881C12.7671%208.7105%2012.1238%208.07962%2011.3476%208.07962C10.5693%208.07962%209.9363%208.7105%209.9363%209.48881C9.9363%2010.2775%2010.5693%2010.9105%2011.3476%2010.9105Z%22%20fill%3D%22white%22%20fill-opacity%3D%220.85%22/%3E%0A%20%20%3Cpath%20d%3D%22M6.79363%2010.9105C7.57194%2010.9105%208.21317%2010.2775%208.21317%209.48881C8.21317%208.7105%207.56159%208.07962%206.79363%208.07962C6.01532%208.07962%205.38232%208.7105%205.38232%209.48881C5.38232%2010.2775%206.01532%2010.9105%206.79363%2010.9105Z%22%20fill%3D%22white%22%20fill-opacity%3D%220.85%22/%3E%0A%20%3C/g%3E%0A%3C/svg%3E%0A",
   "assist-fill": "data:image/svg+xml,%3C%3Fxml%20version%3D%221.0%22%20encoding%3D%22UTF-8%22%3F%3E%0A%3C%21--Generator%3A%20Apple%20Native%20CoreSVG%20362--%3E%0A%3C%21DOCTYPE%20svg%0APUBLIC%20%22-//W3C//DTD%20SVG%201.1//EN%22%0A%20%20%20%20%20%20%20%22http%3A//www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd%22%3E%0A%3Csvg%20version%3D%221.1%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20xmlns%3Axlink%3D%22http%3A//www.w3.org/1999/xlink%22%20viewBox%3D%220%200%2022.5859%2020.3397%22%3E%0A%20%3Cg%3E%0A%20%20%3Crect%20height%3D%2220.3397%22%20opacity%3D%220%22%20width%3D%2222.5859%22%20x%3D%220%22%20y%3D%220%22/%3E%0A%20%20%3Cpath%20d%3D%22M22.5859%209.39907C22.5859%2014.8347%2017.8437%2018.7878%2011.2826%2018.7878C9.1393%2018.7878%207.17681%2018.3827%205.48654%2017.612C4.48795%2018.3513%203.1069%2018.7878%201.75961%2018.7878C1.11917%2018.7878%200.883017%2018.3066%201.31011%2017.919C1.90592%2017.3731%202.15343%2016.8685%202.15343%2016.1103C2.15343%2014.3677%204.44089e-16%2013.3068%204.44089e-16%209.39907C4.44089e-16%203.94067%204.74219%200%2011.2826%200C17.8333%200%2022.5859%203.94067%2022.5859%209.39907ZM14.5834%209.43073C14.5834%2010.2401%2015.235%2010.902%2016.0444%2010.902C16.8434%2010.902%2017.5053%2010.2401%2017.5053%209.43073C17.5053%208.62348%2016.8434%207.96978%2016.0444%207.96978C15.235%207.96978%2014.5834%208.62348%2014.5834%209.43073ZM9.87419%209.43073C9.87419%2010.2401%2010.5279%2010.902%2011.3372%2010.902C12.1445%2010.902%2012.8085%2010.2401%2012.8085%209.43073C12.8085%208.62348%2012.1445%207.96978%2011.3372%207.96978C10.5279%207.96978%209.87419%208.62348%209.87419%209.43073ZM5.17742%209.43073C5.17742%2010.2401%205.84147%2010.902%206.63837%2010.902C7.44773%2010.902%208.09932%2010.2401%208.09932%209.43073C8.09932%208.62348%207.43738%207.96978%206.63837%207.96978C5.84147%207.96978%205.17742%208.62348%205.17742%209.43073Z%22%20fill%3D%22white%22%20fill-opacity%3D%220.85%22/%3E%0A%20%3C/g%3E%0A%3C/svg%3E%0A",
+  "mic-fill": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%224.4%201.2%2015.2%2020.5%22%3E%3Crect%20x%3D%228.5%22%20y%3D%221.2%22%20width%3D%227%22%20height%3D%2212.6%22%20rx%3D%223.5%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M5.6%2010.6a6.4%206.4%200%200%200%2012.8%200M12%2017v3.5%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E",
   "bell": "data:image/svg+xml,%3C%3Fxml%20version%3D%221.0%22%20encoding%3D%22UTF-8%22%3F%3E%0A%3C%21--Generator%3A%20Apple%20Native%20CoreSVG%20362--%3E%0A%3C%21DOCTYPE%20svg%0APUBLIC%20%22-//W3C//DTD%20SVG%201.1//EN%22%0A%20%20%20%20%20%20%20%22http%3A//www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd%22%3E%0A%3Csvg%20version%3D%221.1%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20xmlns%3Axlink%3D%22http%3A//www.w3.org/1999/xlink%22%20viewBox%3D%220%200%2018.4229%2020.5437%22%3E%0A%20%3Cg%3E%0A%20%20%3Crect%20height%3D%2220.5437%22%20opacity%3D%220%22%20width%3D%2218.4229%22%20x%3D%220%22%20y%3D%220%22/%3E%0A%20%20%3Cpath%20d%3D%22M1.47543%2016.6424L16.9475%2016.6424C17.8737%2016.6424%2018.4229%2016.1635%2018.4229%2015.4526C18.4229%2014.4764%2017.4285%2013.594%2016.5856%2012.7342C15.9341%2012.0595%2015.7647%2010.6748%2015.687%209.54722C15.6176%205.80108%2014.6249%203.21563%2012.03%202.27402C11.6589%201.00683%2010.6561%200%209.21145%200C7.76889%200%206.76398%201.00683%206.39286%202.27402C3.79797%203.21563%202.80531%205.80108%202.72553%209.54722C2.6582%2010.6748%202.48053%2012.0595%201.8394%2012.7342C0.986124%2013.594%202.22045e-15%2014.4764%202.22045e-15%2015.4526C2.22045e-15%2016.1635%200.54919%2016.6424%201.47543%2016.6424ZM9.21145%2020.5416C10.8722%2020.5416%2012.0697%2019.3398%2012.2051%2017.9655L6.21781%2017.9655C6.34282%2019.3398%207.55284%2020.5416%209.21145%2020.5416Z%22%20fill%3D%22white%22%20fill-opacity%3D%221%22/%3E%0A%20%3C/g%3E%0A%3C/svg%3E%0A",
   "bell-badge": "data:image/svg+xml,%3C%3Fxml%20version%3D%221.0%22%20encoding%3D%22UTF-8%22%3F%3E%0A%3C%21--Generator%3A%20Apple%20Native%20CoreSVG%20362--%3E%0A%3C%21DOCTYPE%20svg%0APUBLIC%20%22-//W3C//DTD%20SVG%201.1//EN%22%0A%20%20%20%20%20%20%20%22http%3A//www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd%22%3E%0A%3Csvg%20version%3D%221.1%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20xmlns%3Axlink%3D%22http%3A//www.w3.org/1999/xlink%22%20viewBox%3D%220%200%2019.042%2023.3761%22%3E%0A%20%3Cg%3E%0A%20%20%3Crect%20height%3D%2223.3761%22%20opacity%3D%220%22%20width%3D%2219.042%22%20x%3D%220%22%20y%3D%220%22/%3E%0A%20%20%3Cdefs%3E%3Cmask%20id%3D%22hemma-bell-notch%22%20maskUnits%3D%22userSpaceOnUse%22%20x%3D%22-4%22%20y%3D%22-4%22%20width%3D%2228%22%20height%3D%2232%22%3E%3Crect%20x%3D%22-4%22%20y%3D%22-4%22%20width%3D%2228%22%20height%3D%2232%22%20fill%3D%22white%22/%3E%3Ccircle%20cx%3D%2214.322%22%20cy%3D%224.731%22%20r%3D%225.700%22%20fill%3D%22black%22/%3E%3C/mask%3E%3C/defs%3E%3Cpath%20mask%3D%22url%28%23hemma-bell-notch%29%22%20d%3D%22M9.52099%2021.9578C7.86237%2021.9578%206.65235%2020.756%206.52734%2019.3817L12.5146%2019.3817C12.3793%2020.756%2011.1817%2021.9578%209.52099%2021.9578ZM10.727%201.68277C10.0267%202.50564%209.60359%203.5696%209.60359%204.72542C9.60359%207.30705%2011.7349%209.43838%2014.3269%209.43838C14.8692%209.43838%2015.3916%209.34449%2015.8763%209.16748C15.9467%209.72937%2015.9848%2010.3298%2015.9966%2010.9634C16.0742%2012.0911%2016.2437%2013.4757%2016.8951%2014.1504C17.7381%2015.0102%2018.7324%2015.8926%2018.7324%2016.8688C18.7324%2017.5798%2018.1832%2018.0586%2017.257%2018.0586L1.78496%2018.0586C0.858724%2018.0586%200.309534%2017.5798%200.309534%2016.8688C0.309534%2015.8926%201.29566%2015.0102%202.14893%2014.1504C2.79006%2013.4757%202.96773%2012.0911%203.03506%2010.9634C3.11485%207.21731%204.1075%204.63186%206.7024%203.69025C7.07351%202.42306%208.07843%201.41623%209.52099%201.41623C9.96708%201.41623%2010.371%201.51223%2010.727%201.68277Z%22%20fill%3D%22white%22%20fill-opacity%3D%221%22/%3E%0A%20%20%3Ccircle%20cx%3D%2214.322%22%20cy%3D%224.731%22%20r%3D%224.400%22%20fill%3D%22%23ff4245%22/%3E%0A%20%3C/g%3E%0A%3C/svg%3E%0A",
   "chair": "data:image/svg+xml,%3C%3Fxml%20version%3D%221.0%22%20encoding%3D%22UTF-8%22%3F%3E%0A%3C%21--Generator%3A%20Apple%20Native%20CoreSVG%20362--%3E%0A%3C%21DOCTYPE%20svg%0APUBLIC%20%22-//W3C//DTD%20SVG%201.1//EN%22%0A%20%20%20%20%20%20%20%22http%3A//www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd%22%3E%0A%3Csvg%20version%3D%221.1%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20xmlns%3Axlink%3D%22http%3A//www.w3.org/1999/xlink%22%20viewBox%3D%220%200%2019.3742%2017.1664%22%3E%0A%20%3Cg%3E%0A%20%20%3Crect%20height%3D%2217.1664%22%20opacity%3D%220%22%20width%3D%2219.3742%22%20x%3D%220%22%20y%3D%220%22/%3E%0A%20%20%3Cpath%20d%3D%22M5.6215%209.31979L13.7527%209.31979L13.7527%207.08064C13.7527%205.37088%2014.9025%204.09282%2016.5379%204.09282L16.6464%204.09282L16.6464%202.12158C16.6464%200.849053%2015.8183%200%2014.5916%200L4.78049%200C3.5559%200%202.72774%200.849053%202.72774%202.12158L2.72774%204.09282L2.83627%204.09282C4.47167%204.09282%205.6215%205.37088%205.6215%207.08064ZM0%2013.0222C0%2014.238%200.81549%2015.0575%201.99828%2015.0575L17.3759%2015.0575C18.5587%2015.0575%2019.3742%2014.238%2019.3742%2013.0222L19.3742%207.08064C19.3742%205.8649%2018.5587%205.05785%2017.3759%205.05785L16.8898%205.05785C15.7049%205.05785%2014.8916%205.8649%2014.8916%207.08064L14.8916%2010.4587L4.48263%2010.4587L4.48263%207.08064C4.48263%205.8649%203.66925%205.05785%202.48435%205.05785L1.99828%205.05785C0.81549%205.05785%200%205.8649%200%207.08064ZM3.44465%2017.1457L4.06077%2017.1457C4.57951%2017.1457%204.93414%2016.8117%204.93414%2016.2805L4.93414%2014.2142L2.59198%2014.2142L2.59198%2016.2805C2.59198%2016.8117%202.9217%2017.1457%203.44465%2017.1457ZM15.3134%2017.1457L15.9295%2017.1457C16.4525%2017.1457%2016.7822%2016.8117%2016.7822%2016.2805L16.7822%2014.2142L14.4504%2014.2142L14.4504%2016.2805C14.4504%2016.8117%2014.7947%2017.1457%2015.3134%2017.1457Z%22%20fill%3D%22white%22%20fill-opacity%3D%220.85%22/%3E%0A%20%3C/g%3E%0A%3C/svg%3E%0A",
@@ -3280,6 +3365,15 @@ ICON_DATA.room = "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/200
 ICON_DATA.badge = "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2248%22%20height%3D%2248%22%20fill%3D%22none%22%20viewBox%3D%220%200%2048%2048%22%3E%0A%20%20%3Crect%20x%3D%223.5%22%20y%3D%226.25%22%20width%3D%2241%22%20height%3D%2214.5%22%20rx%3D%227.25%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.8%22/%3E%0A%20%20%3Ccircle%20cx%3D%2213.6%22%20cy%3D%2213.5%22%20r%3D%223.2%22%20fill%3D%22%23fff%22/%3E%0A%20%20%3Crect%20x%3D%2219.6%22%20y%3D%2212%22%20width%3D%2214%22%20height%3D%223%22%20rx%3D%221.5%22%20fill%3D%22%23fff%22/%3E%0A%20%20%3Crect%20x%3D%223.5%22%20y%3D%2227.25%22%20width%3D%2233%22%20height%3D%2214.5%22%20rx%3D%227.25%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.8%22/%3E%0A%20%20%3Ccircle%20cx%3D%2213.6%22%20cy%3D%2234.5%22%20r%3D%223.2%22%20fill%3D%22%23fff%22/%3E%0A%20%20%3Crect%20x%3D%2219.6%22%20y%3D%2233%22%20width%3D%228.5%22%20height%3D%223%22%20rx%3D%221.5%22%20fill%3D%22%23fff%22/%3E%0A%3C/svg%3E%0A";
 ICON_DATA.tile = "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2248%22%20height%3D%2248%22%20fill%3D%22none%22%20viewBox%3D%220%200%2048%2048%22%3E%0A%20%20%3Crect%20x%3D%223.5%22%20y%3D%223.5%22%20width%3D%2241%22%20height%3D%2241%22%20rx%3D%2211.5%22%20stroke%3D%22%23fff%22%20stroke-width%3D%223%22/%3E%0A%20%20%3Ccircle%20cx%3D%2216.6%22%20cy%3D%2216.6%22%20r%3D%225.1%22%20fill%3D%22%23fff%22/%3E%0A%20%20%3Crect%20x%3D%2211.5%22%20y%3D%2228%22%20width%3D%2221%22%20height%3D%223.6%22%20rx%3D%221.8%22%20fill%3D%22%23fff%22/%3E%0A%20%20%3Crect%20x%3D%2211.5%22%20y%3D%2234.2%22%20width%3D%2213.5%22%20height%3D%223.6%22%20rx%3D%221.8%22%20fill%3D%22%23fff%22/%3E%0A%3C/svg%3E%0A";
 ICON_DATA.bell = "data:image/svg+xml,%3C?xml%20version=%221.0%22%20encoding=%22UTF-8%22?%3E%0A%3C!--Generator:%20Apple%20Native%20CoreSVG%20362--%3E%0A%3C!DOCTYPE%20svg%0APUBLIC%20%22-//W3C//DTD%20SVG%201.1//EN%22%0A%20%20%20%20%20%20%20%22http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd%22%3E%0A%3Csvg%20version=%221.1%22%20xmlns=%22http://www.w3.org/2000/svg%22%20xmlns:xlink=%22http://www.w3.org/1999/xlink%22%20viewBox=%220%200%2018.4229%2020.5437%22%3E%0A%20%3Cg%3E%0A%20%20%3Crect%20height=%2220.5437%22%20opacity=%220%22%20width=%2218.4229%22%20x=%220%22%20y=%220%22/%3E%0A%20%20%3Cpath%20d=%22M1.47543%2016.6424L16.9475%2016.6424C17.8737%2016.6424%2018.4229%2016.1635%2018.4229%2015.4526C18.4229%2014.4764%2017.4285%2013.594%2016.5856%2012.7342C15.9341%2012.0595%2015.7647%2010.6748%2015.687%209.54722C15.6176%205.80108%2014.6249%203.21563%2012.03%202.27402C11.6589%201.00683%2010.6561%200%209.21145%200C7.76889%200%206.76398%201.00683%206.39286%202.27402C3.79797%203.21563%202.80531%205.80108%202.72553%209.54722C2.6582%2010.6748%202.48053%2012.0595%201.8394%2012.7342C0.986124%2013.594%202.22045e-15%2014.4764%202.22045e-15%2015.4526C2.22045e-15%2016.1635%200.54919%2016.6424%201.47543%2016.6424ZM9.21145%2020.5416C10.8722%2020.5416%2012.0697%2019.3398%2012.2051%2017.9655L6.21781%2017.9655C6.34282%2019.3398%207.55284%2020.5416%209.21145%2020.5416Z%22%20fill=%22white%22%20fill-opacity=%220.85%22/%3E%0A%20%3C/g%3E%0A%3C/svg%3E%0A";
+// Masks fitted with "contain" land non-square art on fractional edges, which WebKit clips; a centered square viewBox keeps the art whole.
+Object.keys(ICON_DATA).forEach((k) => {
+  ICON_DATA[k] = ICON_DATA[k].replace(/viewBox(%3D|=)%22(-?[\d.]+)(?:%20| )(-?[\d.]+)(?:%20| )([\d.]+)(?:%20| )([\d.]+)%22/, (m, eq, x, y, w, h) => {
+    x = +x; y = +y; w = +w; h = +h;
+    if (!(w > 0 && h > 0) || Math.abs(w - h) < 0.01) return m;
+    const z = Math.max(w, h), r = (n) => +n.toFixed(4);
+    return "viewBox" + eq + "%22" + [r(x - (z - w) / 2), r(y - (z - h) / 2), r(z), r(z)].join("%20") + "%22";
+  });
+});
 const HEMMA_ICONS = Object.keys(ICON_DATA)
   .filter((k) => ICON_DATA[k] && !PREVIEW_ONLY_ICONS.includes(k));
 
@@ -3301,6 +3395,18 @@ const iconsFor = (entity, cur) => {
 };
 
 const ICON_FIELD = { key: "icon", label: "Icon", type: "icon" };
+const ICON_NAME = {
+  "ps5": "PlayStation", "ps5_off": "PlayStation Off", "playstation": "PlayStation Logo", "xbox": "Xbox", "nintendo": "Nintendo",
+  "homepod-fill": "HomePod", "homeview": "HomeView", "tv-mediabox": "Media Box", "tv-speaker": "TV Speaker", "default": "Default",
+};
+const iconName = (v) => {
+  if (v === ICON_DEFAULT) return _sx("Default");
+  if (ICON_NAME[v]) return _sx(ICON_NAME[v]);
+  const s = String(v);
+  if (s.indexOf(":") >= 0) return s;
+  const base = s.replace(/[-_]fill$/, "");
+  return titleCase((base !== s && !HEMMA_ICONS.includes(base) ? base : s).replace(/_/g, "-"));
+};
 
 // Icon-circle tint per tile kind, matching the dashboard's own coloring.
 const TILE_COLOR = {
@@ -3308,6 +3414,7 @@ const TILE_COLOR = {
   plex: "var(--hemma-color-yellow, #FFCC00)",
   energy_tile: "var(--hemma-color-green, #30D158)",
   battery: "var(--hemma-color-green, #30D158)",
+  calendar: "var(--hemma-color-indigo, #5E5CE6)",
   plant: "var(--hemma-color-green, #30D158)",
   entity_actions: "var(--hemma-color-teal, #00C3D0)",
   vacuum: "var(--hemma-badge-vacuum-color, var(--hemma-color-orange, #FF9230))",
@@ -3341,7 +3448,7 @@ const TILE_ICON = {
   game: "play",
   cover: "curtain-open", vacuum: "vacuum", air_purifier: "purifier",
   humidifier: "humidifier", updates: "updates", plant: "plant",
-  energy_tile: "energy", battery: "battery", network: "wifi", server: "server", plex: "plex",
+  energy_tile: "energy", calendar: "calendar", battery: "battery", network: "wifi", server: "server", plex: "plex",
   lock: "lock-fill", lock_group: "lock-fill", cover_group: "curtain-open",
   cameras: "doorbell",
   entity_actions: "plug",
@@ -3778,6 +3885,8 @@ const TILE_TYPES = [
         needs: "power_entities",
         emptyHint: "Add power sensors above first." },
     ] },
+  { id: "calendar", label: "Calendar", template: "hemma_calendar",
+    domains: ["calendar"], noEntity: true, multiEntity: true, fields: [] },
   { id: "battery", label: "Batteries", template: "hemma_battery",
     domains: ["sensor"], classes: ["battery"], noEntity: true,
     multiEntity: true, fields: [ICON_FIELD] },
@@ -6713,7 +6822,7 @@ class HemmaPanel extends HTMLElement {
         :host(.split:not(.flow)) .groupseg { display:none; }
         :host(.split:not(.flow)) .detailbar.rootlevel .back { display:none; }
         .sidelist .sidegap { height:14px; }
-        :host(.split:not(.flow)) .insphead .navrow:not(:has(.detailbar)) { display:none; }
+        :host(.split:not(.flow)) .insphead .navrow:not(.hasbar) { display:none; }
 
         :host(.compact) .toprow, :host(.compact) .body { --pad:18px; }
         :host(.compact:not(.narrow)) .toprow { padding-left:18px; }
@@ -6931,7 +7040,7 @@ class HemmaPanel extends HTMLElement {
         /* Badges and Tiles are rows in the list and the room is in the title,
            so the switcher would be a third way to say the same thing. */
         :host(.phone) .groupseg { display:none; }
-        :host(.phone) .navrow:not(:has(.detailbar)) { display:none; }
+        :host(.phone) .navrow:not(.hasbar) { display:none; }
 
         :host(.phone) .phback.detailbar { position:relative; display:flex; align-items:center; min-height:44px; margin:0 calc(var(--card-pad-h) - 6px) 10px; }
         :host(.phone.phsub) .sidehead.phonehead { display:none; }
@@ -8901,7 +9010,7 @@ class HemmaPanel extends HTMLElement {
           background-color:var(--sc, var(--ink));
         }
         .sicon::after {
-          content:""; position:absolute; inset:calc(var(--sicon) * .19);
+          content:""; position:absolute; inset:19%; inset:round(19%, 1px);
           background-color:#fff;
           -webkit-mask:var(--i) center / contain no-repeat;
           mask:var(--i) center / contain no-repeat;
@@ -9194,9 +9303,17 @@ class HemmaPanel extends HTMLElement {
         :host(.tight) .row > .sw { margin-left:auto; }
         .row label { color:var(--ink); font-size:13.5px; font-weight:450; }
         .row label .lsub {
-          display:block; margin-top:2px; color:rgba(255,255,255,0.56); font-size:12px;
+          display:block; margin-top:2px; color:var(--ink-2); font-size:12px;
           overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
         }
+        .row.lrow { display:flex; align-items:center; gap:12px; }
+        .row.lrow > .sicon { --sicon:30px; flex:0 0 var(--sicon); }
+        .row.lrow > label { flex:1 1 auto; min-width:0; }
+        .row.lrow > .drop { flex:none; }
+        .row.lsubrow { padding-left:42px; }
+        .subhead.lhead { border-top:0; padding-top:18px; }
+        .row.laddrow { grid-template-columns:minmax(0,1fr) !important; }
+        .row.laddrow > .combo > input, .row.laddrow > .combo > input::placeholder { color:var(--hemma-color-blue, #0a84ff); opacity:1; text-align:left; }
         .colorcell { display:block; min-width:0; }
         .colorfield {
           width:100%; height:38px; box-sizing:border-box;
@@ -10296,8 +10413,6 @@ class HemmaPanel extends HTMLElement {
              { id: "delete", label: _sx("Delete dashboard"), icon: "trash", danger: true, group: _sx("Dashboard"), quiet: true }] : []),
         ...(this._canAddMobile()
           ? [{ id: "addmobile", label: _sx("Add phone layout"), icon: "phone", group: _sx("Dashboard"), quiet: true }] : []),
-        { id: "hints", label: this._hints === false ? _sx("Show hints") : _sx("Hide hints"), icon: "hints",
-          checked: this._hints !== false, group: _sx("View"), quiet: true },
         { id: "setup", label: _sx("Run setup again"), icon: "wrench", group: "setup", quiet: true },
       ], (id) => {
         if (id === "undo") return this._undo();
@@ -10328,9 +10443,7 @@ class HemmaPanel extends HTMLElement {
         if (id === "hints") return this._setHints(this._hints === false, true);
       });
     };
-    if (this._hints === undefined) {
-      this._hints = localStorage.getItem("hemma_panel_hints") !== "off";
-    }
+    this._hints = false;
     this.classList.toggle("nohints", this._hints === false);
     // Wired once: the control outlives every preview rebuild.
     if (!this._miniSize) {
@@ -14745,6 +14858,8 @@ class HemmaPanel extends HTMLElement {
       const nav0 = document.createElement("div");
       nav0.className = "navrow";
       nav0.appendChild(seg0);
+      // Firefox doesn't re-run :has() when the bar is added later, so the row carries a class.
+      new MutationObserver(() => nav0.classList.toggle("hasbar", !!nav0.querySelector(".detailbar"))).observe(nav0, { childList: true, subtree: true });
       this._navEl = nav0;
       this._segEl = seg0;
       this._wireSeg(seg0, "group", this._group, (v) => {
@@ -14868,7 +14983,9 @@ class HemmaPanel extends HTMLElement {
       });
     });
 
+    if (room.variables && splitMotionPick(this._hass, room.variables)) ["motion_entity", "motion_badge_entity", "occupancy_entity"].forEach((k) => this._mirrorToPair(k, room.variables[k], [room]));
     SECTIONS.forEach((sec) => {
+      if (sec.roomOnly && (room.path === "home" || this._statusRoomKey(room) === "home")) return;
       const fs = document.createElement("section");
       fs.className = "card";
       fs.dataset.k = sec.label;
@@ -14900,16 +15017,18 @@ class HemmaPanel extends HTMLElement {
       const foldKey = sec.label;
       head.appendChild(this._foldButton(foldKey, head, fs, _sx(sec.label)));
       const setCount = units.filter(unitLive).length;
-      const showCount = setCount && sec.repeats && sec.repeats.length;
-      if (showCount || sec.toggle) {
+      const modeWord = BADGE_AUTO.includes(sec.bid) && sec.group === "badges" ? (badgeCustom(sec.bid, room.variables) ? _sx("Custom") : _sx("Automatic")) : null;
+      const showCount = modeWord ? 0 : setCount && sec.repeats && sec.repeats.length;
+      if (showCount || sec.toggle || modeWord) {
         const c = document.createElement("span");
         c.className = "count";
         // "Nothing set. Use + to add." is already the empty note's wording.
-        c.textContent = showCount ? _sx("{n} set", { n: setCount }) : "";
+        const word = modeWord || (showCount ? _sx("{n} set", { n: setCount }) : "");
+        c.textContent = word;
         head.appendChild(c);
         // Filled in below, once the switch has told us which way it is set.
         this._countFor = this._countFor || new Map();
-        this._countFor.set(sec.label, { el: c, set: showCount ? _sx("{n} set", { n: setCount }) : "" });
+        this._countFor.set(sec.label, { el: c, set: word });
       }
       const offersFrom = (from) => {
         const out = [];
@@ -15025,6 +15144,40 @@ class HemmaPanel extends HTMLElement {
       }
       fs.appendChild(head);
 
+      const autoKind = BADGE_AUTO.includes(sec.bid) && sec.group === "badges";
+      const autoMode = autoKind && !badgeCustom(sec.bid, room.variables);
+      if (autoKind) {
+        if (autoMode) { const plus = head.querySelector(".plus"); if (plus) plus.remove(); }
+        const crow = document.createElement("div");
+        crow.className = "row";
+        const cl = document.createElement("label");
+        cl.textContent = _sx("Source");
+        crow.appendChild(cl);
+        const src = this._combo(autoMode ? "auto" : "custom", ["auto", "custom"], "", (v) => {
+          const V = room.variables || (room.variables = {});
+          const next = Object.assign({}, V.badge_mode || {}, { [sec.bid]: v === "custom" ? "custom" : "auto" });
+          V.badge_mode = next;
+          this._mirrorToPair("badge_mode", next, [room]);
+          this._markDirty();
+          this._syncPreview();
+          this._renderForm();
+        }, { fixed: true, labels: { auto: _sx("Automatic"), custom: _sx("Custom") } });
+        crow.appendChild(src.wrap);
+        fs.appendChild(crow);
+        if (autoMode) {
+          const ids = badgeAutoIds(this, room, sec.bid);
+          if (!ids.length) {
+            const r = document.createElement("div");
+            r.className = "row";
+            const l = document.createElement("label");
+            l.textContent = _sx("Nothing in this room yet");
+            r.appendChild(l);
+            fs.appendChild(r);
+          }
+          ids.forEach((id) => this._autoRow(fs, id));
+        }
+      }
+
       if (sec.scope === "dashboard") {
         const rooms = this._state.compact.rooms;
         const drifted = sec.fields.filter((f) => {
@@ -15042,7 +15195,7 @@ class HemmaPanel extends HTMLElement {
         }
       }
 
-      if (!visible.length && units.length && offered.length) {
+      if (!visible.length && units.length && offered.length && !autoMode) {
         const n = document.createElement("div");
         n.className = "empty-note";
         n.textContent = _sx("Nothing set. Use + to add.");
@@ -15119,6 +15272,7 @@ class HemmaPanel extends HTMLElement {
       };
 
       const unitSeen = new Set();
+      const listRows = new Set();
       const addDrop = (row, f) => {
         const cell = document.createElement("button");
         cell.className = "drop";
@@ -15177,7 +15331,7 @@ class HemmaPanel extends HTMLElement {
           ch.textContent = "\u203a";
           ch.style.marginLeft = "auto";
           row.appendChild(ch);
-          row.onclick = () => { this._sel = null; this._select({ group: "rooms", key: f.target, label: f.target }); };
+          row.onclick = () => { this._sel = null; if (f.group) { this._group = f.group; this._navDir = 1; this._toPageTop = true; this._renderForm(); return; } this._select({ group: "rooms", key: f.target, label: f.target }); };
           fs.appendChild(row);
           return;
         }
@@ -15231,6 +15385,111 @@ class HemmaPanel extends HTMLElement {
           return;
         }
 
+        if (f.type === "calendars") {
+          const H = this._hass || {}, S = H.states || {}, ents = H.entities || {};
+          const all = Object.keys(S).filter((id) => id.indexOf("calendar.") === 0).sort();
+          const picked = (Array.isArray(cur) ? cur : []).filter((id) => S[id]);
+          const isOn = (id) => !picked.length || picked.includes(id);
+          if (!all.length) { this._autoRow(fs, null, _sx("No calendars in Home Assistant yet")); addHint(); return; }
+          const groups = {};
+          all.forEach((id) => { const pl = String((ents[id] || {}).platform || ""); const g = CAL_SOURCES[pl] || (pl ? titleCase(pl.replace(/_/g, "-")) : _sx("Other")); (groups[g] = groups[g] || []).push(id); });
+          Object.keys(groups).sort((a, b) => a.localeCompare(b)).forEach((g) => {
+            const head = document.createElement("div");
+            head.className = "subhead lhead";
+            head.textContent = _sx(g);
+            fs.appendChild(head);
+            groups[g].forEach((id) => {
+              const r = document.createElement("div");
+              r.className = "row lrow";
+              const dot = document.createElement("span");
+              dot.style.cssText = "flex:none;width:12px;height:12px;border-radius:6px;margin:0 4px;background:" + CAL_PAL[all.indexOf(id) % CAL_PAL.length];
+              const l = document.createElement("label");
+              l.style.cssText = "min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap";
+              l.textContent = (S[id].attributes || {}).friendly_name || id;
+              const sw = this._boolSwitch(isOn(id), true, (v) => {
+                const want = v !== false, set = new Set(all.filter(isOn));
+                if (want) set.add(id); else set.delete(id);
+                if (!set.size) { this._renderForm(); return; }
+                setVar(f.key, set.size === all.length ? [] : all.filter((x) => set.has(x)), f);
+                this._syncPreview();
+                this._renderForm();
+              }, l.textContent);
+              r.append(dot, l, sw);
+              fs.appendChild(r);
+            });
+          });
+          addHint();
+          return;
+        }
+
+        if (f.type === "list" && f.addLabel) {
+          const items = (Array.isArray(cur) ? cur : (cur ? [String(cur)] : [])).filter(Boolean);
+          const shown = new Set(visible.map((x) => x.key));
+          const maps = sectionFields(sec).filter((m) => m.type === "map" && m.over === f.key && shown.has(m.key));
+          const mapOf = (m) => { const raw = room.variables[m.key]; return raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {}; };
+          listRows.add(f.key);
+          const head = document.createElement("div");
+          head.className = "subhead lhead";
+          head.textContent = _sx(f.label);
+          fs.appendChild(head);
+          items.forEach((id) => {
+            const r = document.createElement("div");
+            r.className = "row lrow";
+            const l = document.createElement("label"), n = document.createElement("span"), v = document.createElement("span");
+            l.style.cssText = "min-width:0";
+            n.style.cssText = "display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap";
+            n.textContent = this._prettyEntity(id);
+            v.className = "lsub";
+            v.textContent = id;
+            l.append(n, v);
+            const x = document.createElement("button");
+            x.type = "button";
+            x.className = "drop";
+            x.title = _sx("Remove");
+            x.setAttribute("aria-label", _sx("Remove"));
+            x.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14"/></svg>';
+            x.onclick = () => {
+              setVar(f.key, items.filter((k) => k !== id), f);
+              maps.forEach((m) => { const next = { ...mapOf(m) }; delete next[id]; setVar(m.key, Object.keys(next).length ? next : undefined, m); });
+              this._syncPreview();
+              this._renderForm();
+            };
+            const ic = document.createElement("span");
+            ic.className = "sicon";
+            ic.style.setProperty("--i", "url('" + iconUrl(f.rowIcon || "default") + "')");
+            if (f.rowTint) ic.style.setProperty("--sc", f.rowTint);
+            r.append(ic, l, x);
+            fs.appendChild(r);
+            maps.forEach((m) => {
+              const sr = document.createElement("div");
+              sr.className = "row lsubrow";
+              const sl = document.createElement("label");
+              sl.textContent = _sx(m.rowLabel || m.label);
+              const c = this._combo(mapOf(m)[id] || "", this._entityList(m.domains, m.classes), _sx("None"), (val) => {
+                const next = { ...mapOf(m) };
+                if (val) next[id] = val; else delete next[id];
+                setVar(m.key, Object.keys(next).length ? next : undefined, m);
+                this._syncPreview();
+              });
+              sr.append(sl, c.wrap);
+              fs.appendChild(sr);
+            });
+          });
+          const options = this._entityList(f.domains || ["sensor"], f.classes).filter((e) => !items.includes(e));
+          const ar = document.createElement("div");
+          ar.className = "row laddrow";
+          const add = this._combo("", options, _sx(f.addLabel), (val) => {
+            if (!val || items.includes(val)) return;
+            setVar(f.key, items.concat([val]), f);
+            this._syncPreview();
+            this._renderForm();
+          });
+          ar.appendChild(add.wrap);
+          fs.appendChild(ar);
+          addHint();
+          return;
+        }
+
         if (f.type === "list") {
           row.appendChild(this._chipPicker(cur, f.domains || ["sensor"], (items) => {
             setVar(f.key, items, f);
@@ -15243,6 +15502,7 @@ class HemmaPanel extends HTMLElement {
         }
 
         if (f.type === "map") {
+          if (listRows.has(f.over)) return;
           let over = (room.variables[f.over] || []).filter(Boolean);
           if (!over.length && f.overAll) over = allOf(this._hass, f.overAll);
           const raw = room.variables[f.key];
@@ -15490,7 +15750,11 @@ class HemmaPanel extends HTMLElement {
           lb.className = "clabel";
           btn.appendChild(sw);
           btn.appendChild(lb);
-          const bgSw = () => hvColor(room.variables || {}, false) || "#5c6b56";
+          const bgSw = () => {
+            const dv0 = (this._state.compact.rooms[0] || {}).variables || {};
+            const shows = dv0.hemma_style === "homeview" || dv0.hemma_hv_backdrop === "gradient" || dv0.hemma_hv_backdrop === "color";
+            return shows ? hvColor(room.variables || {}, false) || "#5c6b56" : def.hex;
+          };
           const paint = (v) => {
             const a = v === ACC_BG ? { label: "Match Background", hex: bgSw() } : HEMMA_ACCENTS.find((x) => x.id === v) || def;
             sw.style.background = a.hex;
@@ -15538,14 +15802,54 @@ class HemmaPanel extends HTMLElement {
           const kind = pinned && f.repeatKinds.find((k) => k.id === pinned);
           const doms = (kind && kind.domains) || f.domains;
           const elist = this._entityList(doms, (kind && kind.classes) || f.classes);
+          if (f.single) {
+            if (cur) {
+              const r = document.createElement("div");
+              r.className = "row lrow";
+              const l = document.createElement("label"), n = document.createElement("span"), s = document.createElement("span");
+              l.style.cssText = "min-width:0";
+              n.style.cssText = "display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap";
+              n.textContent = this._prettyEntity(cur);
+              s.className = "lsub";
+              s.textContent = cur;
+              l.append(n, s);
+              const x = document.createElement("button");
+              x.type = "button";
+              x.className = "drop";
+              x.title = _sx("Remove");
+              x.setAttribute("aria-label", _sx("Remove"));
+              x.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14"/></svg>';
+              x.onclick = () => { setVar(f.key, "", f); this._syncPreview(); this._renderForm(); };
+              const ic = document.createElement("span");
+              ic.className = "sicon";
+              ic.style.setProperty("--i", "url('" + iconUrl(sec.icon) + "')");
+              ic.style.setProperty("--sc", sec.iconColor);
+              r.append(ic, l, x);
+              fs.appendChild(r);
+            } else {
+              const ar = document.createElement("div");
+              ar.className = "row laddrow";
+              const add = this._combo("", elist, _sx("Choose Sensor"), (v) => {
+                if (!v) return;
+                setVar(f.key, v, f);
+                this._syncPreview();
+                this._renderForm();
+              });
+              ar.appendChild(add.wrap);
+              fs.appendChild(ar);
+            }
+            addHint();
+            return;
+          }
+          row.classList.add("entrow");
           const c = this._combo(cur, f.autoPick ? [AUTO_ENTITY].concat(elist) : elist,
-            f.placeholder || doms.map((d) => d + ".").join(" / "),
+            f.placeholder || (sec.group === "badges" ? _sx(f.auto ? "Automatic" : "None") : doms.map((d) => d + ".").join(" / ")),
             (v) => {
               if (v === AUTO_ENTITY) v = "";
               setVar(f.key, v, f);
               addFault(v);
               this._syncPreview();
-            });
+                });
           row.appendChild(c.wrap);
           addDrop(row, f);
           fs.appendChild(row);
@@ -15589,7 +15893,16 @@ class HemmaPanel extends HTMLElement {
       };
 
       const whenRows = [];
+      let headUnit = null;
       const tracked = (f, parent) => {
+        const uh = sec.group === "badges" ? (f.repeatOf ? f.unitLabel : f.head) : null;
+        if (uh && uh !== headUnit) {
+          const h = document.createElement("div");
+          h.className = "subhead lhead";
+          h.textContent = f.repeatOf ? _sx(f.repeatLabel) + " " + f.unit.split("#")[1] : _sx(uh);
+          parent.appendChild(h);
+        }
+        if (uh) headUnit = uh;
         const had = new Set(parent.children);
         renderField(f, parent);
         if (!f.when) return;
@@ -15653,7 +15966,7 @@ class HemmaPanel extends HTMLElement {
         if (held && held.then) held.then(go, go); else go();
       };
 
-      const plain = visible.filter((f) => !isAdv(f));
+      const plain = visible.filter((f) => !isAdv(f) && !(autoMode && (f.domains || f.repeatOf || f.needs)));
       const esub = !sec.subs && this._embedDash ? EMBED_SUBS[sec.label] : null;
       const subs = sec.subs || esub;
       const subOf = (f) => f.sub || (esub && (esub.find((x) => x.keys.includes(f.key)) || {}).id) || subs[0].id;
@@ -15686,8 +15999,8 @@ class HemmaPanel extends HTMLElement {
         plain.forEach((f) => tracked(f, fs));
       }
 
-      const advanced = visible.filter(isAdv);
-      const advOffer = offersFrom(units.filter((u) => !unitLive(u) && advUnit(u)
+      const advanced = visible.filter((f) => isAdv(f) && !(autoMode && (f.domains || f.repeatOf || f.needs)));
+      const advOffer = autoMode ? [] : offersFrom(units.filter((u) => !unitLive(u) && advUnit(u)
         && met(u, units) && !u.fields.every((f) => f.noAdd)));
       if (advanced.length || (advOffer.length && sectionLive(sec))) {
         const det = document.createElement("div");
@@ -16415,7 +16728,14 @@ class HemmaPanel extends HTMLElement {
         menu.querySelectorAll(".combo-opt").forEach((el) => el.classList.remove("active"));
         d.classList.add("active");
       };
-      d.onmousedown = (ev) => { ev.preventDefault(); close(); onPick(item.id); };
+      d.onmousedown = (ev) => {
+        ev.preventDefault();
+        close();
+        const t0 = Date.now(), eat = (e) => { if (!e.isTrusted) return; window.removeEventListener("click", eat, true); if (Date.now() - t0 < 1500) { e.stopPropagation(); e.preventDefault(); } };
+        window.addEventListener("click", eat, true);
+        setTimeout(() => window.removeEventListener("click", eat, true), 1500);
+        onPick(item.id);
+      };
       menu.appendChild(d);
     });
 
@@ -17781,13 +18101,14 @@ class HemmaPanel extends HTMLElement {
     // A fixed list is a chooser, not a text field: no typing, no filtering.
     const fixed = !!(opts && opts.fixed);
     const labels = (opts && opts.labels) || null;
-    const show = (v) => (labels && labels[v] !== undefined ? _sx(labels[v]) : v);
+    const show = (v) => (labels && labels[v] !== undefined ? _sx(labels[v]) : iconMode && v ? iconName(v) : v);
     const nameSeen = new Map();
     (list || []).forEach((o) => {
       const nm = this._prettyEntity(o);
       if (nm !== o) nameSeen.set(nm, (nameSeen.get(nm) || 0) + 1);
     });
     const pretty = (v) => {
+      if (iconMode) return v === ICON_DEFAULT || !v ? "" : show(v);
       const nm = this._prettyEntity(v);
       return nameSeen.get(nm) > 1 && !isPhone(this) ? nm + " (" + v + ")" : nm;
     };
@@ -17921,7 +18242,9 @@ class HemmaPanel extends HTMLElement {
         return;
       }
 
-      shown.slice(0, 300).forEach((o) => {
+      const ci = shown.indexOf(current), from = ci >= 300 ? ci - 150 : 0;
+      shown = shown.slice(from, from + 300);
+      shown.forEach((o) => {
         const d = document.createElement("div");
         d.className = "combo-opt" + (o === current ? " sel" : "");
         const tick = document.createElement("span");
@@ -17981,6 +18304,8 @@ class HemmaPanel extends HTMLElement {
       }
       else place();
       paint();
+      const cur = active >= 0 && menu.children[active];
+      if (cur && !q) menu.scrollTop = Math.max(0, cur.offsetTop - (menu.clientHeight - cur.offsetHeight) / 2);
     };
 
     let lead = null;
@@ -18032,7 +18357,8 @@ class HemmaPanel extends HTMLElement {
       input.onfocus = () => {
         if (sheetPick) { input.blur(); return; }
         input.readOnly = false;
-        input.value = current;
+        if (current) input.placeholder = pretty(current);
+        input.value = "";
         open();
       };
       input.onclick = () => {
@@ -18051,7 +18377,7 @@ class HemmaPanel extends HTMLElement {
         setTimeout(close, 120);
         input.placeholder = _sx(placeholder || "");
         const typed = input.value.trim();
-        if (!typed && current && sheetPick) { input.value = pretty(current); return; }
+        if (!typed && current) { input.value = pretty(current); return; }
         if (typed !== current && typed !== pretty(current)) commit(typed);
         else input.value = pretty(current);
       };
@@ -18177,6 +18503,36 @@ class HemmaPanel extends HTMLElement {
   // Cards the import found after the smart row. Hemma cannot edit an
   // arbitrary card, so the only verb is Remove - the alternative was the raw
   // config editor.
+  _tileDefaultName(room, tile) {
+    const id = tile && tile.entity, H = this._hass || {}, st = id && (H.states || {})[id];
+    if (!st) return "";
+    const reg = (H.entities || {})[id] || {}, dev = (H.devices || {})[reg.device_id];
+    if (reg.name) return reg.name;
+    const name = String(st.attributes.friendly_name || id);
+    for (const pre of [dev && (dev.name_by_user || dev.name), room && room.name]) {
+      if (pre && name.toLowerCase().startsWith(String(pre).toLowerCase() + " ") && name.length > pre.length + 1) return name.slice(pre.length + 1);
+    }
+    return name;
+  }
+
+  _autoRow(fs, id, empty) {
+    const r = document.createElement("div");
+    r.className = "row";
+    const l = document.createElement("label"), n = document.createElement("span");
+    l.style.cssText = "grid-column:1 / -1;min-width:0";
+    n.style.cssText = "display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap";
+    n.textContent = id ? (((((this._hass && this._hass.states) || {})[id] || {}).attributes || {}).friendly_name || id) : empty;
+    l.appendChild(n);
+    if (id) {
+      const v = document.createElement("span");
+      v.className = "lsub";
+      v.textContent = id;
+      l.appendChild(v);
+    } else n.style.color = "var(--ink-2)";
+    r.appendChild(l);
+    fs.appendChild(r);
+  }
+
   _extrasField(room, fs, f) {
     const cards = room._extraCards || [];
     if (!cards.length) return;
@@ -18819,12 +19175,14 @@ class HemmaPanel extends HTMLElement {
     const TEAL = "var(--hemma-color-teal, #00C3D0)";
     const ENERGY = "var(--hemma-badge-energy-color, var(--hemma-color-green, #30D158))";
 
-    const thermostats = list("climate_entity_", 3);
-    const temps = list("temp_sensor_", 5);
-    const climateOn = !!(thermostats.length || temps.length || V.humidity_sensor || V.quality_sensor);
+    const autoC = badgeCustom("climate", V) ? null : badgeAutoIds(this, room, "climate"), dcOf = (e) => ((st(e) || {}).attributes || {}).device_class;
+    const thermostats = autoC ? autoC.filter((e) => e.indexOf("climate.") === 0) : list("climate_entity_", 3);
+    const temps = autoC ? autoC.filter((e) => e.indexOf("sensor.") === 0 && dcOf(e) === "temperature") : list("temp_sensor_", 5);
+    const humId = autoC ? autoC.find((e) => e.indexOf("sensor.") === 0 && dcOf(e) === "humidity") : V.humidity_sensor;
+    const climateOn = !!(thermostats.length || temps.length || humId || V.quality_sensor);
     if (on("show_climate") && climateOn) {
       const t = num(temps[0]) ?? (st(thermostats[0]) || {}).attributes?.current_temperature;
-      const h = num(V.humidity_sensor);
+      const h = num(humId);
       const subs = [];
       // hemma_badge_temp's own thresholds and wording.
       const tempWord = (v) => {
@@ -18858,7 +19216,7 @@ class HemmaPanel extends HTMLElement {
           gauge: n != null ? clamp(unit === "F" ? (n - 45) / 50 : (n - 7) / 28) : null,
           text: n != null ? tempWord(n) + " \u00b7 " + Math.round(n) + unit : _studioL("state.default.unknown", "Unknown") });
       }
-      if (V.humidity_sensor) {
+      if (humId) {
         subs.push({ icon: "humidity", color: h != null ? humColor(h) : CLIMATE,
           label: _studioT("humidity.title", "Humidity"),
           gauge: h != null ? clamp(h / 100) : null,
@@ -18910,18 +19268,15 @@ class HemmaPanel extends HTMLElement {
             ? Math.min(...readings) + unit
             : Math.min(...readings) + "\u2013" + Math.max(...readings) + unit)
         : null;
-      if (V.show_climate_inline) {
-        subs.forEach((sb, i) => out.push({ ...sb, id: "climate:" + i, subs: [] }));
-      } else {
-        // hemma_badge_climate_group's own test, so the fan turns here exactly
-        // when it turns on the dashboard.
-        const hvacOn = thermostats.some((eid) => {
-          const s = st(eid);
-          if (!s) return false;
-          const action = (s.attributes || {}).hvac_action;
-          if (["heating", "cooling", "fan_only", "fan", "drying"].includes(action)) return true;
-          return !["off", "unavailable", "unknown"].includes(s.state);
-        });
+      {      // hemma_badge_climate_group's own test, so the fan turns here exactly
+      // when it turns on the dashboard.
+      const hvacOn = thermostats.some((eid) => {
+        const s = st(eid);
+        if (!s) return false;
+        const action = (s.attributes || {}).hvac_action;
+        if (["heating", "cooling", "fan_only", "fan", "drying"].includes(action)) return true;
+        return !["off", "unavailable", "unknown"].includes(s.state);
+      });
         // hemma_badge_climate_group's color: teal while conditioning, else the first sensor's band.
         const firstT = temps.length ? num(temps[0]) : null;
         const fBand = String(V.temp_unit || "F").toUpperCase() === "F"
@@ -18942,8 +19297,9 @@ class HemmaPanel extends HTMLElement {
       }
     }
 
-    const grp = V.light_group_entity;
-    const listed = list("light_entity_", 10);
+    const tl = [...new Set((room && room.path === "home" ? ((this._state && this._state.compact.rooms) || []) : [room]).flatMap((r) => (r && r.tiles) || []).filter((t) => t && [].concat(t.template || []).some((x) => x === "hemma_light" || ((typeof window !== "undefined" && window.HEMMA_FILTER_CATEGORIES) || {})[x] === "lights")).map((t) => t.entity).filter((e) => e && e.indexOf("light.") === 0))];
+    const listed = badgeCustom("lights", V) ? list("light_entity_", 10) : tl;
+    const grp = listed.length ? null : V.light_group_entity;
     const members = grp ? ((st(grp) || {}).attributes || {}).entity_id : null;
     const lights = listed.length ? listed
       : (Array.isArray(members) && members.length ? members.filter(Boolean) : (grp ? [grp] : []));
@@ -18966,7 +19322,7 @@ class HemmaPanel extends HTMLElement {
       });
     }
 
-    const people = list("presence_entity_", 4);
+    const people = badgeCustom("people", V) ? list("presence_entity_", 4) : badgeAutoIds(this, room, "people");
     if (on("show_people") && people.length) {
       const home = people.filter((e) => /^(home|on)$/i.test((st(e) || {}).state || "")).length;
       // Worded as hemma_badge_presence_group: one person by name, else All Home / All Away / n Away.
@@ -18992,7 +19348,8 @@ class HemmaPanel extends HTMLElement {
       });
     }
 
-    const secEntities = list("security_entity_", 8);
+    const autoS = badgeCustom("security", V) ? null : badgeAutoIds(this, room, "security");
+    const secEntities = autoS ? autoS.filter((e) => e.indexOf("lock.") !== 0) : list("security_entity_", 8);
     // Each device worded by its kind, as the dashboard's hemmaSecurityWord does; Studio has no hemma-core to borrow it from.
     const secWord = (e) => {
       const s = st(e) || {}, d = String(e).split(".")[0], v = String(s.state || "").toLowerCase();
@@ -19009,7 +19366,7 @@ class HemmaPanel extends HTMLElement {
       return { alert: o && (d !== "cover" || garage || dc === "gate" || dc === "door"), icon: dc === "window" ? (o ? "window-shade-open" : "window-shade-closed") : garage ? (o ? "garage-open" : "garage-closed") : (o ? "door-open" : "door-closed"),
         text: o ? _studioT("security.open", "Open") : _studioT("security.closed", "Closed") };
     };
-    const locks = (Array.isArray(V.security_locks) ? V.security_locks : [])
+    const locks = autoS ? autoS.filter((e) => e.indexOf("lock.") === 0) : (Array.isArray(V.security_locks) ? V.security_locks : [])
       .concat([V.security_lock_entity, V.security_lock_entity_2]).filter(Boolean);
     const cams = (Array.isArray(V.security_cameras) ? V.security_cameras : []).filter(Boolean);
     if (on("show_security") && (secEntities.length || locks.length || cams.length)) {
@@ -19089,7 +19446,7 @@ class HemmaPanel extends HTMLElement {
       });
     }
 
-    const players = list("media_player_", 10).concat(list("plex_stream_", 2)).concat(list("psn_", 2));
+    const players = badgeCustom("media", V) ? list("media_player_", 10).concat(list("plex_stream_", 2)).concat(list("psn_", 2)) : badgeAutoIds(this, room, "media");
     const mediaLive = (e) => {
       if (!e) return false;
       const state = String(e.state || "").toLowerCase();
@@ -22774,7 +23131,34 @@ class HemmaPanel extends HTMLElement {
     document.addEventListener("keydown", onKey, true);
     this._blockDrag(wrap);
     this._flowLockScroll(true);
-    this.shadowRoot.appendChild(wrap);
+    this._sheetRoot().appendChild(wrap);
+  }
+
+  _sheetRoot() {
+    const host = this._embedHost && this._embedHost._root;
+    if (!host) return this.shadowRoot;
+    let p = this._sshPortal;
+    if (!p || !p.isConnected) {
+      p = document.createElement("div");
+      p.attachShadow({ mode: "open" });
+      host.appendChild(p);
+      this._sshPortal = p;
+    }
+    p.className = String(this.className).replace(/\bstudio\b/g, "").trim() + " sshportal";
+    ["position:fixed", "inset:0", "z-index:2147482000", "pointer-events:none", "display:block", "background:none", "transform:none", "opacity:1"].forEach((d) => { const [k, v] = d.split(":"); p.style.setProperty(k, v, "important"); });
+    const sr = p.shadowRoot;
+    sr.adoptedStyleSheets = this.shadowRoot.adoptedStyleSheets;
+    sr.replaceChildren(...[...this.shadowRoot.querySelectorAll("style")].map((n) => n.cloneNode(true)));
+    const style = document.createElement("style");
+    style.textContent = ".ssh-wrap { pointer-events:auto; }"
+      + ".ssh .sw { width:38px !important; height:22px !important; flex:0 0 38px !important; border-radius:11px !important; }"
+      + ".ssh .sw::after { top:2px !important; left:2px !important; width:22px !important; height:18px !important; border-radius:9px !important; }"
+      + ".ssh .sw[aria-checked=\"true\"]::after { transform:translateX(12px) !important; }"
+      + ".ssh .ssh-round { --back:36px; background:rgba(255,255,255,0.12) !important; box-shadow:none !important; }"
+      + ".ssh .ssh-round:hover:not(:disabled) { background:rgba(255,255,255,0.18) !important; }"
+      + ".ssh .ssh-round svg { width:18px !important; height:18px !important; }";
+    sr.appendChild(style);
+    return sr;
   }
 
   _orderBadgeCards(room, col) {
@@ -22810,13 +23194,17 @@ class HemmaPanel extends HTMLElement {
     const cards = [...col.children].filter((c) => c.dataset && c.dataset.bid);
     if (cards.length < 2) return;
     const order = this._badgeOrder(room);
+    const fixed = cards.filter((c) => !order.includes(c.dataset.bid));
     order.forEach((id) => {
+      if (id === "status") fixed.forEach((c) => col.appendChild(c));
       const hit = cards.find((c) => c.dataset.bid === id);
       if (hit) col.appendChild(hit);
     });
+    if (!order.includes("status")) fixed.forEach((c) => col.appendChild(c));
     if (this._sel) return;  // pushed into one badge; there is no list to sort
 
     cards.forEach((box) => {
+      if (fixed.includes(box)) return;
       const head = box.querySelector(".chead");
       if (!head) return;
       const grip = document.createElement("button");
@@ -23085,9 +23473,11 @@ class HemmaPanel extends HTMLElement {
     }
     const title = document.createElement("div");
     title.className = "grow";
+    const autoNm = this._tileDefaultName(room, tile);
     const kind = type.raw ? tileLabel(tile).replace(/^custom:/, "")
-      : (tile.name && tile.name.trim() ? "" : type.label);
-    title.innerHTML = `${tile.name || _sx("(unnamed)")}${kind ? ` <span class="kind">${kind}</span>` : ""}`;
+      : (tile.name && tile.name.trim()) || autoNm ? "" : type.label;
+    title.appendChild(document.createTextNode((tile.name && tile.name.trim()) || autoNm || _sx("(unnamed)")));
+    if (kind) { const k = document.createElement("span"); k.className = "kind"; k.textContent = kind; title.appendChild(document.createTextNode(" ")); title.appendChild(k); }
     head.appendChild(title);
     const tFoldKey = room.path + "|tile|" + this._tileKey(tile);
     this._folded.add(tFoldKey);
@@ -23387,9 +23777,12 @@ class HemmaPanel extends HTMLElement {
 
     const nameIn = document.createElement("input");
     nameIn.value = tile.name || "";
+    nameIn.placeholder = this._tileDefaultName(room, tile) || _sx("Name");
     nameIn.onchange = () => {
-      tile.name = nameIn.value.trim();
-      title.firstChild.textContent = (tile.name || _sx("(unnamed)")) + " ";
+      const typed = nameIn.value.trim();
+      if (typed && typed !== this._tileDefaultName(room, tile)) tile.name = typed;
+      else { delete tile.name; nameIn.value = ""; }
+      title.firstChild.textContent = tile.name || this._tileDefaultName(room, tile) || _sx("(unnamed)");
       this._syncPreview();
     };
 
@@ -23407,12 +23800,10 @@ class HemmaPanel extends HTMLElement {
         const held = (tile.name || "").trim();
         if (autoName && (!held || held === type.label || held === _sx(type.label) || held === friendlyOf(prev)
             || held === this._prettyEntity(prev))) {
-          const next = friendlyOf(v) || "";
-          if (next) {
-            tile.name = next;
-            nameIn.value = next;
-            title.firstChild.textContent = next + " ";
-          }
+          delete tile.name;
+          nameIn.value = "";
+          nameIn.placeholder = this._tileDefaultName(room, tile) || _sx("Name");
+          title.firstChild.textContent = this._tileDefaultName(room, tile) || _sx("(unnamed)");
         }
         if (isGroup && v && memberList().length) {
           const list = memberList().slice();
@@ -23784,6 +24175,17 @@ class HemmaPanel extends HTMLElement {
       if (fr && fr.dataset) fr.dataset.opt = "1";
     }
 
+    const gst = tile.entity && tile.entity.indexOf("light.") === 0 && this._hass.states[tile.entity];
+    if (gst && Array.isArray(gst.attributes.entity_id) && gst.attributes.entity_id.length > 1 && room !== favR && room.path !== "home") {
+      const each = (tile.variables || {}).show_each_light, on0 = each === true || (each !== false && tile.entity === (room.variables || {}).light_group_entity);
+      const er = addRow(_sx("Show Each Light"), this._boolSwitch(on0, false, (v) => {
+        tile.variables = Object.assign({}, tile.variables || {}, { show_each_light: v === true });
+        this._syncPreview();
+        this._markDirty();
+      }, _sx("Show Each Light")));
+      if (er && er.dataset) er.dataset.opt = "1";
+    }
+
     tfields.filter((f) => (!f.when || f.when(tile.variables || {})) && !(embT && (f.key === "size" || (f.advanced && TILE_HIDE.test(f.key))))).forEach((f) => {
       const cur = (tile.variables || {})[f.key];
       let input;
@@ -24076,7 +24478,7 @@ class HemmaPanel extends HTMLElement {
           const ghost = f.iconNoGhost ? null
             : (f.iconDefault || glyphNow() || TILE_ICON[type.id] || null);
           put(f.label, this._combo(
-            cur, [ICON_DEFAULT].concat(iconsFor(tile.entity, cur)), _sx(f.iconText) || f.iconDefault || "default",
+            cur, [ICON_DEFAULT].concat(iconsFor(tile.entity, cur)), _sx(f.iconText) || iconName(ghost || ICON_DEFAULT),
             (v) => set(v === ICON_DEFAULT ? "" : v),
             { icon: true, iconFallback: ghost }
           ).wrap);

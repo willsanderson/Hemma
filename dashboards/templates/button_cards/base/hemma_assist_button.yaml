@@ -23,7 +23,7 @@ hemma_assist_button:
         const root = document.querySelector('home-assistant') || this;
         root.dispatchEvent(new CustomEvent('hass-action', {
           bubbles: true, composed: true,
-          detail: { config: { tap_action: { action: 'assist' } }, action: 'tap' },
+          detail: { config: { tap_action: { action: 'assist', start_listening: true } }, action: 'tap' },
         }));
       ]]]
 
@@ -33,7 +33,8 @@ hemma_assist_button:
   custom_fields:
     glyph: >
       [[[
-        return `<img class="hemma-assist" src="${window.hemmaIconUrl('assist-fill')}"
+        const ic = window.hemmaAssistIcon ? window.hemmaAssistIcon(hass) : 'assist-fill';
+        return `<img class="hemma-assist${ic === 'mic-fill' ? ' mic' : ''}" src="${window.hemmaIconUrl(ic)}"
           alt="" aria-hidden="true">`;
       ]]]
 
@@ -99,6 +100,7 @@ hemma_assist_button:
       pointer-events: none !important;
       filter: var(--hemma-assist-filter, none) !important;
     }
+    :host .hemma-assist.mic{ height: calc(var(--hemma-assist-size, 16px) + 1px) !important; }
     @media (hover: hover) and (pointer: fine){
       :host ha-card:hover{
         background: var(--hemma-assist-fill, var(--hemma-chrome-fill-hover, rgba(0,0,0,0.55))) !important;

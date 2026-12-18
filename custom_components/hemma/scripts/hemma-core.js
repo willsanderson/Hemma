@@ -1514,7 +1514,7 @@ window.hemmaMenuGlass = {
     const ents = (hass && hass.entities) || {};
     if (roomSensorsFor !== ents) { roomSensorsMemo.clear(); roomSensorsFor = ents; }
     const c = (chips && chips[key]) || {};
-    const memoKey = key + '|' + (c.motion_entity || '') + '|' + (c.occupancy_entity || '');
+    const memoKey = key + '|' + (c.motion_entity || '') + '|' + (c.occupancy_entity || '') + '|' + (c.motion_badge_entity || '');
     if (roomSensorsMemo.has(memoKey)) return roomSensorsMemo.get(memoKey);
     const ha = document.querySelector('home-assistant');
     const S = (ha && ha.hass && ha.hass.states) || {};
@@ -1533,9 +1533,10 @@ window.hemmaMenuGlass = {
       return aids.has(e.area_id || (devs[e.device_id] || {}).area_id);
     }).sort();
     const set = c.motion_entity && S[c.motion_entity] ? c.motion_entity : null;
-    const motion = set && isCam(set) ? [set] : own((id) => isCam(id) && cls(id) === 'motion');
+    const motion = c.motion_badge_entity && S[c.motion_badge_entity] ? [c.motion_badge_entity] : set && isCam(set) ? [set] : own((id) => isCam(id) && cls(id) === 'motion');
+    const occ = own((id) => !isCam(id) && id.indexOf('binary_sensor.') === 0 && ['occupancy', 'presence'].indexOf(cls(id)) >= 0);
     const occupancy = c.occupancy_entity ? [c.occupancy_entity] : set && !isCam(set) ? [set]
-      : own((id) => !isCam(id) && id.indexOf('binary_sensor.') === 0 && ['motion', 'occupancy', 'presence'].indexOf(cls(id)) >= 0);
+      : occ.length ? occ : own((id) => !isCam(id) && id.indexOf('binary_sensor.') === 0 && cls(id) === 'motion');
     const out = { motion, occupancy };
     roomSensorsMemo.set(memoKey, out);
     return out;
@@ -2042,7 +2043,26 @@ window.hemmaMenuGlass = {
     return api;
   })();
 
-  // Only a room's own light group becomes one tile per member (room name dropped); any other light group stays one tile, like in Home Assistant.
+  // A light group tile with Show Each Light becomes one tile per member (room name dropped); without the setting, only the room's old Light group does.
+  window.hemmaAssistVoice = function (hass) {
+    var c = window._hemmaAV;
+    if (!c) { var keep = null; try { keep = localStorage.getItem('hemma_assist_voice'); } catch (e) {} c = window._hemmaAV = { v: keep === '1' ? true : keep === '0' ? false : null, at: 0 }; }
+    var ext = hass && hass.auth && hass.auth.external;
+    if (ext && ext.config && ext.config.hasAssist) return true;
+    if (hass && hass.callWS && Date.now() - c.at > 60000) {
+      c.at = Date.now();
+      hass.callWS({ type: 'assist_pipeline/pipeline/list' }).then(function (r) {
+        var id = null, ps = (r && r.pipelines) || [];
+        try { id = JSON.parse(localStorage.getItem('AssistPipelineId') || 'null'); } catch (e) {}
+        var p = ps.find(function (x) { return x.id === id; }) || ps.find(function (x) { return x.id === r.preferred_pipeline; });
+        var v = !!(window.isSecureContext && 'AudioContext' in window && p && p.stt_engine);
+        try { localStorage.setItem('hemma_assist_voice', v ? '1' : '0'); } catch (e) {}
+        if (v !== c.v) { c.v = v; window.dispatchEvent(new Event('hemma-assist-voice')); }
+      }).catch(function () {});
+    }
+    return c.v === true;
+  };
+  window.hemmaAssistIcon = function (hass) { return window.hemmaAssistVoice(hass) ? 'mic-fill' : 'assist-fill'; };
   window.hemmaExpandLights = function (st, room, list) {
     const members = (id) => {
       const kids = st[id] && st[id].attributes && st[id].attributes.entity_id;
@@ -2053,7 +2073,8 @@ window.hemmaMenuGlass = {
     const cards = [];
     const used = new Set();
     list.forEach((c) => {
-      if (main !== undefined && c.entity !== main) { cards.push(c); return; }
+      const each = c.variables && c.variables.show_each_light;
+      if (each === false || (each !== true && (!main || c.entity !== main))) { cards.push(c); return; }
       const ids = c.entity ? members(c.entity).filter((x) => x.indexOf('light.') === 0) : [];
       if (ids.length <= 1 && !(ids[0] && ids[0] !== c.entity)) { cards.push(c); return; }
       ids.forEach((id) => {
@@ -10389,9 +10410,11 @@ window.hemmaMenuGlass = {
       };
       this._onNav = () => {
         if (location.pathname === this._navPath) return;
+        // Leaving the dashboard (Device Info, a Settings link) always closes; the more-info guards are for moves within it.
+        var away = (String(location.pathname || '').split('/')[1] || '') !== (String(this._navPath || '').split('/')[1] || '');
         var ha = document.querySelector('home-assistant');
-        if (ha && ha.shadowRoot && ha.shadowRoot.querySelector('ha-more-info-dialog')) return;
-        if (Date.now() - (this._miOpenedAt || 0) < 1000) return;
+        if (!away && ha && ha.shadowRoot && ha.shadowRoot.querySelector('ha-more-info-dialog')) return;
+        if (!away && Date.now() - (this._miOpenedAt || 0) < 1000) return;
         this.close();
       };
 
@@ -14152,8 +14175,6 @@ window.hemmaMenuGlass = {
       + 'color:#fff;-webkit-text-size-adjust:100%;text-size-adjust:100%;}'
       + '.hemma-nc, .hemma-nc *, .hemma-nc-scrim{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}'
       + '.hemma-nc-halo{position:absolute;left:-30px;right:-30px;top:-30px;bottom:-30px;z-index:-2;pointer-events:none;}'
-      + '.hemma-nc-slot.stack .hemma-nc-halo{bottom:-39px;}'
-      + '.hemma-nc-slot.stack.deep .hemma-nc-halo{bottom:-46px;}'
       + '.hemma-nc-halo > div{position:absolute;inset:0;}'
       + '.hemma-nc-shades{position:absolute;inset:-200px;z-index:-3;pointer-events:none;'
       // Faded out above the panel, so the cards' shadow never dims the bell's pill or buttons above it.
@@ -14214,9 +14235,9 @@ window.hemmaMenuGlass = {
       + '.hemma-nc-slot.stack{margin-bottom:16px;}'
       + '.hemma-nc-slot.stack.deep{margin-bottom:23px;}'
       // Clipped to what peeks out below: the card in front is glass, so the rest would show through it.
-      + '.hemma-nc-ghost{position:absolute;left:9px;right:9px;top:9px;bottom:-9px;border-radius:20px;z-index:0;pointer-events:none;clip-path:inset(calc(100% - 14px) -2px -2px -2px);'
-      + glass.replace('0.08)', '0.13)') + 'box-shadow:' + EDGE + ', inset 0 -1px 0 rgba(255,255,255,0.22);}'
-      + '.hemma-nc-ghost.far{left:18px;right:18px;top:16px;bottom:-16px;z-index:-1;clip-path:inset(calc(100% - 12px) -2px -2px -2px);' + glass.replace('0.08)', '0.09)') + '}'
+      + '.hemma-nc-ghost{position:absolute;left:9px;right:9px;top:9px;bottom:-9px;border-radius:20px;z-index:0;pointer-events:none;clip-path:inset(calc(100% - 14px) -24px -28px -24px);'
+      + glass.replace('0.08)', '0.13)') + 'box-shadow:' + EDGE + ', inset 0 -1px 0 rgba(255,255,255,0.22), 0 4px 16px rgba(0,0,0,0.10);}'
+      + '.hemma-nc-ghost.far{left:18px;right:18px;top:16px;bottom:-16px;z-index:-1;clip-path:inset(calc(100% - 12px) -24px -28px -24px);' + glass.replace('0.08)', '0.09)') + '}'
       + '.hemma-nc-ghead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 0 1px 4px;}'
       + '.hemma-nc-ghead b{font-size:15px;font-weight:700;letter-spacing:-0.01em;color:rgba(255,255,255,0.92);'
       // Ellipsis clips at the padding box, so the padding makes room for the shadow and the margin takes it back.
@@ -14258,7 +14279,7 @@ window.hemmaMenuGlass = {
       + 'background:var(--hemma-perf-pill, rgba(250,250,252,0.46));-webkit-backdrop-filter:var(--hemma-perf-none, blur(32px) saturate(1.2));'
       + 'backdrop-filter:var(--hemma-perf-none, blur(32px) saturate(1.2));color:rgba(0,0,0,0.7);}'
       + '.hemma-nc.light .hemma-nc-card, .hemma-nc.light .hemma-nc-clear{box-shadow:0 0.5px 0 rgba(255,255,255,0.13), ' + EDGE + ', 0 4px 16px rgba(0,0,0,0.08);}'
-      + '.hemma-nc.light .hemma-nc-ghost{background:rgba(250,250,252,0.32);box-shadow:' + EDGE + ', inset 0 -1px 0 rgba(255,255,255,0.5);}'
+      + '.hemma-nc.light .hemma-nc-ghost{background:rgba(250,250,252,0.32);box-shadow:' + EDGE + ', inset 0 -1px 0 rgba(255,255,255,0.5), 0 4px 16px rgba(0,0,0,0.08);}'
       + '.hemma-nc.light .hemma-nc-ghost.far{background:rgba(250,250,252,0.22);}'
       + '.hemma-nc.light .hemma-nc-x::before, .hemma-nc.light .hemma-nc-close::before, .hemma-nc.light .hemma-nc-pill::before{'
       + 'background:linear-gradient(to bottom, rgba(255,255,255,0.9), rgba(255,255,255,0.3) 22%, rgba(255,255,255,0.12) 50%, rgba(255,255,255,0.18) 78%, rgba(255,255,255,0.45));}'
@@ -15132,7 +15153,7 @@ window.hemmaMenuGlass = {
         if (!slot.classList.contains('hemma-nc-slot') || slot.classList.contains('hemma-nc-ghead-slot')) return;
         var card = slot.firstChild;
         var b = card.getBoundingClientRect();
-        var extra = slot.classList.contains('deep') ? 16 : slot.classList.contains('stack') ? 9 : 0;
+        var extra = 0;
         var sh = shadeOf.get(slot);
         if (!sh) { sh = shades.appendChild(document.createElement('div')); shadeOf.set(slot, sh); }
         seen.add(slot);
@@ -16303,10 +16324,10 @@ window.hemmaMenuGlass = {
     }
     var clim = V.show_climate !== false && !!(V.climate_entity_1 || V.temp_sensor_1 || V.humidity_sensor || V.quality_sensor);
     switch (id) {
-      case 'climate': return clim && !V.show_climate_inline;
-      case 'temp': return !!(clim && V.show_climate_inline && V.temp_sensor_1);
-      case 'humidity': return !!(clim && V.show_climate_inline && V.humidity_sensor);
-      case 'air_quality': return !!(clim && V.show_climate_inline && V.quality_sensor);
+      case 'climate': return clim;
+      case 'temp': return false;
+      case 'humidity': return false;
+      case 'air_quality': return false;
       case 'lights': return V.show_lights !== false && !!(V.light_entity_1 || V.light_group_entity);
       case 'people': return V.show_people !== false && !!V.presence_entity_1 && !!V.presence_entity_2;
       case 'person': return V.show_people !== false && !!V.presence_entity_1 && !V.presence_entity_2;

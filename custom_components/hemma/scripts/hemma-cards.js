@@ -1442,13 +1442,21 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     return 'status';
   };
   const SHIST_CSS = `
-    .sh { flex: 1 0 auto; width: 100%; max-width: 420px; display: flex; flex-direction: column; align-items: center; gap: 14px; margin-top: 26px; padding-bottom: 58px; }
-    .shero { width: 96px; height: 96px; border-radius: 50%; display: grid; place-items: center; background: rgba(var(--hv-pk, 255,255,255),0.12); transition: background-color .4s ease; }
+    .sh { flex: 1 0 auto; width: 100%; max-width: 420px; display: flex; flex-direction: column; align-items: center; gap: 14px; margin-top: 18px; padding-bottom: 41px; }
+    @media (min-width: 769px) and (pointer: coarse) { .sh { padding-bottom: 58px; } }
+    @media (max-width: 768px) { .sh { padding-bottom: calc(max(20px, var(--sab, 0px)) + 44px - var(--sab, 0px)); } }
+    .wrap.shp { overflow: hidden; }
+    .wrap.shp .sh { flex: 1 1 auto; min-height: 0; }
+    .wrap.shp .sh > * { flex: none; }
+    .wrap.shp .slist { flex: 0 1 auto; min-height: 96px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+    .wrap.shp .slist::-webkit-scrollbar { display: none; }
+    .shero { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: rgba(var(--hv-pk, 255,255,255),0.12); transition: background-color .4s ease; }
     .shero.on { background: var(--kc); }
-    .shero i { width: 44px; height: 44px; display: block; background: var(--hv-pi, #fff); -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat; }
-    .ssg { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; width: 220px; padding: 2px; border-radius: 10px; background: rgba(var(--hv-pk, 255,255,255),0.1); margin-top: 6px; }
-    .ssg button { position: relative; z-index: 1; height: 30px; border: 0; background: none; color: var(--hv-pi, #fff); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; border-radius: 8px; }
-    .ssg button.sel { background: rgba(var(--hv-pk, 255,255,255),0.24); }
+    .shero i { width: 30px; height: 30px; display: block; background: var(--hv-pi, #fff); -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat; }
+    .seg { position: relative; flex: none; align-self: center; display: flex; gap: 3px; padding: 3px; background: rgba(var(--hv-pd, 0,0,0),0.2); border-radius: 999px; margin-top: 6px; }
+    .seg .sth { position: absolute; top: 3px; left: 3px; width: 0; height: calc(100% - 6px); border-radius: 999px; background: var(--hv-seg-th, rgba(var(--hv-pk, 255,255,255),0.22)); box-shadow: var(--hv-seg-sh, none); pointer-events: none; transform-origin: center; }
+    .seg button { position: relative; z-index: 1; border: 0; background: none; color: rgba(var(--hv-pk, 255,255,255),0.72); font: inherit; font-size: 13px; font-weight: 600; padding: 6px 15px; border-radius: 999px; cursor: pointer; transition: color .22s ease; }
+    .seg button[aria-pressed="true"] { color: var(--hv-seg-on, var(--hv-pi, #fff)); }
     .scard { align-self: stretch; border-radius: var(--hemma-pop-tile-r, 20px); background: rgba(var(--hv-pd, 0,0,0),0.2); padding: 14px 16px 12px; }
     .scard .sk { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 13px; font-weight: 600; color: rgba(var(--hv-pk2, 235,235,245),0.6); margin-bottom: 10px; }
     .scard .sk b { font-weight: 600; color: var(--hv-pi, #fff); }
@@ -1473,9 +1481,21 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     setConfig(c) { this._config = c || {}; this._built = false; }
     getCardSize() { return 8; }
     set hass(h) { this._hass = h; if (!this._built) this._build(); else this._paint(); }
-    _st() { return this._hass && this._hass.states[this._config.entity]; }
+    _st() {
+      const st = this._hass && this._hass.states[this._config.entity];
+      if (!st || this._config.entity.indexOf('event.') !== 0) return st;
+      let at = Date.parse(st.state);
+      this._sibs().forEach((x) => { const v = Date.parse((this._hass.states[x] || {}).state); if (Number.isFinite(v) && !(v <= at)) at = v; });
+      const on = Date.now() - at < 60000;
+      return Object.assign({}, st, { state: Number.isFinite(at) ? (on ? 'on' : 'off') : st.state, last_changed: Number.isFinite(at) ? new Date(on ? at : at + 60000).toISOString() : st.last_changed });
+    }
+    _sibs() {
+      const id = this._config.entity, ents = (this._hass && this._hass.entities) || {}, dev = (ents[id] || {}).device_id;
+      if (id.indexOf('event.') !== 0 || !dev) return [];
+      return Object.keys(ents).filter((x) => x.indexOf('sensor.') === 0 && (ents[x] || {}).device_id === dev && /last_(motion|activity)/.test(x));
+    }
     _lang() { return (this._hass.locale && this._hass.locale.language) || this._hass.language || undefined; }
-    _word(s) { const st = this._st(); try { return this._hass.formatEntityState(Object.assign({}, st, { state: s })); } catch (_) { return s; } }
+    _word(s) { if (this._config.entity.indexOf('event.') === 0 && (s === 'on' || s === 'off')) return s === 'on' ? T('motion.detected', 'Detected') : T('motion.clear', 'Clear'); const st = this._st(); try { return this._hass.formatEntityState(Object.assign({}, st, { state: s })); } catch (_) { return s; } }
     _dur(ms) {
       const L = this._lang(), s = Math.max(1, Math.round(ms / 1000)), f = (n, u) => cached(NF, Intl.NumberFormat, L, { style: 'unit', unit: u, unitDisplay: 'short', maximumFractionDigits: 0 }).format(n);
       if (s < 60) return f(s, 'second');
@@ -1491,29 +1511,43 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       this.style.setProperty('--kc', SH_COLOR[k]);
       this.shadowRoot.innerHTML = `<style>${SHEET_CSS}${BIG_CSS}${SHIST_CSS}</style><div class="wrap shp" style="--kc:${SH_COLOR[k]}"><div class="hd"><b></b><span></span></div>`
         + `<div class="sh"><div class="shero"><i></i></div>`
-        + `<div class="ssg"><button type="button" data-h="24">${esc(T('sensor.h24', '24 Hours'))}</button><button type="button" data-h="168">${esc(T('sensor.d7', '7 Days'))}</button></div>`
+        + `<div class="seg ssg" role="group"><button type="button" data-h="24" aria-pressed="true">${esc(T('sensor.h24', '24 Hours'))}</button><button type="button" data-h="168" aria-pressed="false">${esc(T('sensor.d7', '7 Days'))}</button></div>`
         + `<div class="scard"><div class="sk"><span class="skl"></span><b class="sks"></b></div><div class="sband"></div><div class="saxis"></div></div>`
         + `<div class="scard slist"></div></div>`
         + `<button type="button" class="corner gear" aria-label="${esc(T('lights.settings', 'Settings'))}"><i style="--i:url(&quot;${GEAR_SOLID}&quot;)"></i></button></div>`;
       const R = this.shadowRoot;
       R.querySelector('.gear').onclick = () => this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: this._config.entity }, bubbles: true, composed: true }));
-      R.querySelector('.ssg').onclick = (e) => { const b = e.target.closest('button'); if (!b || +b.dataset.h === this._span) return; this._span = +b.dataset.h; this._load(); };
+      const seg = R.querySelector('.ssg');
+      seg.onclick = (e) => { const b = e.target.closest('button'); if (!b || +b.dataset.h === this._span) return; this._span = +b.dataset.h; seg.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); segSlide(seg, true); this._load(); };
+      requestAnimationFrame(() => segSlide(seg, false));
       this._load();
     }
     _load() {
-      const id = this._config.entity, end = Date.now(), start = end - this._span * 3600000, tok = this._tok = {};
-      this._paint();
-      this._hass.callWS({ type: 'history/history_during_period', start_time: new Date(start).toISOString(), end_time: new Date(end).toISOString(), entity_ids: [id], minimal_response: true, no_attributes: true, significant_changes_only: false })
+      const id = this._config.entity, end = Date.now(), start = end - this._span * 3600000, tok = this._tok = {}, sibs = this._sibs();
+      this._was = !!this._hist;
+      if (!this._hist) this._paint();
+      this._hass.callWS({ type: 'history/history_during_period', start_time: new Date(start).toISOString(), end_time: new Date(end).toISOString(), entity_ids: [id].concat(sibs), minimal_response: true, no_attributes: true, significant_changes_only: false })
         .then((r) => {
           if (tok !== this._tok) return;
-          const raw = (r && r[id]) || [];
+          const raw = [].concat(...[id].concat(sibs).map((x) => (r && r[x]) || []));
+          if (id.indexOf('event.') === 0) {
+            const evs = [...new Set(raw.map((x) => Date.parse(x.s)).filter((t) => t >= start && t <= end))].sort((a, b) => a - b), segs = [];
+            evs.forEach((t) => { const last = segs[segs.length - 1]; if (last && last.s === 'on' && t <= last.end) last.end = Math.min(end, t + 60000); else { if (!segs.length && t > start) segs.push({ s: 'off', start, end: t }); else if (last) segs.push({ s: 'off', start: last.end, end: t }); segs.push({ s: 'on', start: t, end: Math.min(end, t + 60000) }); } });
+            const last = segs[segs.length - 1];
+            if (!last) segs.push({ s: 'off', start, end: null });
+            else if (last.end >= end) last.end = null;
+            else segs.push({ s: 'off', start: last.end, end: null });
+            this._hist = { start, end, segs, span: this._span }; this._swap = !!this._was;
+            this._paint();
+            return;
+          }
           const pts = raw.map((x) => ({ s: x.s, t: Math.max(start, (x.lu || x.lc || 0) * 1000) })).filter((x) => x.s !== 'unavailable' && x.s !== 'unknown');
           const segs = [];
           pts.forEach((p) => { if (!segs.length || segs[segs.length - 1].s !== p.s) segs.push({ s: p.s, start: p.t }); });
           segs.forEach((x, i) => { x.end = i + 1 < segs.length ? segs[i + 1].start : null; });
-          this._hist = { start, end, segs };
+          this._hist = { start, end, segs, span: this._span }; this._swap = !!this._was;
           this._paint();
-        }, () => { if (tok === this._tok) { this._hist = { start, end, segs: [] }; this._paint(); } });
+        }, () => { if (tok === this._tok) { this._hist = { start, end, segs: [], span: this._span }; this._swap = !!this._was; this._paint(); } });
     }
     _paint() {
       const R = this.shadowRoot, st = this._st(), box = R.querySelector('.sh');
@@ -1527,17 +1561,17 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       hero.classList.toggle('on', on);
       const ic = iconUrl(on ? (this._config.icon_on || shIcon(st, true)) : (this._config.icon_off || shIcon(st, false)));
       hero.querySelector('i').style.setProperty('--i', `url('${ic}')`);
-      R.querySelectorAll('.ssg button').forEach((b) => b.classList.toggle('sel', +b.dataset.h === this._span));
       const H = this._hist, band = R.querySelector('.sband'), axis = R.querySelector('.saxis'), list = R.querySelector('.slist');
-      R.querySelector('.skl').textContent = this._span === 24 ? T('sensor.last_24', 'Last 24 Hours') : T('sensor.last_7', 'Last 7 Days');
+      const vs = H ? H.span : this._span;
+      R.querySelector('.skl').textContent = vs === 24 ? T('sensor.last_24', 'Last 24 Hours') : T('sensor.last_7', 'Last 7 Days');
       if (!H) { band.innerHTML = ''; list.innerHTML = `<div class="snone">${esc(T('sensor.loading', 'Loading…'))}</div>`; return; }
       const span = H.end - H.start, act = H.segs.filter((x) => x.s === 'on');
       const total = act.reduce((t, x) => t + ((x.end || Date.now()) - x.start), 0);
       band.innerHTML = act.map((x) => `<i style="left:${((x.start - H.start) / span * 100).toFixed(2)}%;width:${(((x.end || H.end) - x.start) / span * 100).toFixed(2)}%"></i>`).join('');
       R.querySelector('.sks').textContent = act.length ? T('sensor.n_times', '{n}× · {d}', { n: act.length, d: this._dur(total) }) : '';
       const ticks = [];
-      if (this._span === 24) { const d = new Date(H.start); d.setMinutes(0, 0, 0); d.setHours(Math.ceil((d.getHours() + 1) / 6) * 6); for (let t = d.getTime(); t < H.end - 3600000; t += 6 * 3600000) ticks.push([t, new Date(t).toLocaleTimeString(L, { hour: 'numeric' })]); }
-      else { const d = new Date(H.start); d.setHours(24, 0, 0, 0); for (let t = d.getTime(); t < H.end - 6 * 3600000; t += 86400000) ticks.push([t, new Date(t).toLocaleDateString(L, { weekday: 'short' })]); }
+      if (vs === 24) { const d = new Date(H.start); d.setMinutes(0, 0, 0); d.setHours(Math.ceil((d.getHours() + 1) / 6) * 6); for (let t = d.getTime(); t < H.end - span * Math.min(0.3, 62 / (axis.clientWidth || 280)); t += 6 * 3600000) ticks.push([t, new Date(t).toLocaleTimeString(L, { hour: 'numeric' })]); }
+      else { const d = new Date(H.start); d.setHours(24, 0, 0, 0); for (let t = d.getTime(); t < H.end - span * Math.min(0.3, 62 / (axis.clientWidth || 280)); t += 86400000) ticks.push([t, new Date(t).toLocaleDateString(L, { weekday: 'short' })]); }
       axis.innerHTML = ticks.map(([t, l]) => `<span style="left:${((t - H.start) / span * 100).toFixed(2)}%">${esc(l)}</span>`).join('') + `<span style="left:100%">${esc(T('sensor.now', 'Now'))}</span>`;
       const rows = H.segs.slice().reverse().slice(0, 40), rel = cached(NF, Intl.RelativeTimeFormat, L, { numeric: 'auto' });
       const dayKey = (t) => new Date(t).toDateString(), today = new Date(); today.setHours(0, 0, 0, 0);
@@ -1549,9 +1583,335 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
         html += `<div class="srow"><span class="d${x.s === 'on' ? '' : ' off'}"></span><b>${esc(this._word(x.s))}</b><time>${esc(new Date(x.start).toLocaleTimeString(L, { hour: 'numeric', minute: '2-digit' }))}</time><small>${esc(sub)}</small></div>`;
       });
       list.innerHTML = html || `<div class="snone">${esc(T('sensor.no_changes', 'No changes in this period'))}</div>`;
+      if (this._swap) { this._swap = false; if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) [band, axis, R.querySelector('.sks'), R.querySelector('.skl'), list].forEach((el) => el && el.animate([{ opacity: 0.35 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' })); }
     }
   }
   if (!customElements.get('hemma-binary-panel')) customElements.define('hemma-binary-panel', HemmaBinaryPanel);
+
+  const CAL_PAL = ['#FF453A', '#0A84FF', '#30D158', '#FF9F0A', '#BF5AF2', '#64D2FF', '#FFD60A', '#AC8E68'];
+  window.hemmaCal = window.hemmaCal || (() => {
+    const cache = new Map();
+    const tz = (h) => (h && h.locale && h.locale.time_zone === 'local' ? Intl.DateTimeFormat().resolvedOptions().timeZone : (h && h.config && h.config.time_zone)) || undefined;
+    const parts = (ts, z, o) => { const p = {}; dtf('en-US', Object.assign({ timeZone: z }, o)).formatToParts(new Date(ts)).forEach((x) => { p[x.type] = x.value; }); return p; };
+    const off = (ts, z) => { const p = parts(ts, z, { hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }); return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute, +p.second) - Math.floor(ts / 1000) * 1000; };
+    const ymd = (ts, z) => { const p = parts(ts, z, { year: 'numeric', month: '2-digit', day: '2-digit' }); return [+p.year, +p.month, +p.day]; };
+    const at = (y, m, d, z) => { const g = Date.UTC(y, m - 1, d); return g - off(g - off(g, z), z); };
+    const dayStart = (h, ts) => { const z = tz(h), [y, m, d] = ymd(ts, z); return at(y, m, d, z); };
+    const addDays = (h, ts, n) => { const z = tz(h), [y, m, d] = ymd(ts, z); return at(y, m, d + n, z); };
+    const all = (h) => Object.keys((h && h.states) || {}).filter((id) => id.indexOf('calendar.') === 0).sort();
+    const ids = (h, V) => { const pick = Array.isArray(V && V.hemma_screensaver_calendars) ? V.hemma_screensaver_calendars.filter((id) => h.states[id]) : []; return pick.length ? pick : all(h); };
+    const color = (h, id) => CAL_PAL[Math.max(0, all(h).indexOf(id)) % CAL_PAL.length];
+    const name = (h, id) => ((h.states[id] || {}).attributes || {}).friendly_name || id;
+    const norm = (h, id, e) => {
+      const z = tz(h), day = !!(e.start && e.start.date && !e.start.dateTime);
+      const t = (x) => { if (!x) return NaN; if (x.dateTime) return Date.parse(x.dateTime); const [y, m, d] = String(x.date).split('-').map(Number); return at(y, m, d, z); };
+      const a = t(e.start), b = t(e.end);
+      return { cal: id, color: color(h, id), title: e.summary || '', day, a, b: Number.isFinite(b) && b > a ? b : a + (day ? 86400000 : 3600000), loc: e.location || '', desc: e.description || '', uid: e.uid || '' };
+    };
+    const get = (h, list, a, b, force) => {
+      const key = list.join(',') + '|' + a + '|' + b, hit = cache.get(key);
+      if (hit && !force && (hit.p || Date.now() - hit.at < 300000)) return hit;
+      const rec = hit || { at: 0, data: null };
+      rec.p = Promise.all(list.map((id) => h.callApi('GET', `calendars/${id}?start=${encodeURIComponent(new Date(a).toISOString())}&end=${encodeURIComponent(new Date(b).toISOString())}`).then((r) => (r || []).map((e) => norm(h, id, e)), () => [])))
+        .then((ls) => { rec.data = [].concat(...ls).filter((e) => Number.isFinite(e.a)).sort((x, y) => (y.day - x.day) || (x.a - y.a) || x.title.localeCompare(y.title)); rec.at = Date.now(); rec.p = null; window.dispatchEvent(new Event('hemma-cal')); return rec.data; }, () => { rec.p = null; return rec.data || []; });
+      cache.set(key, rec);
+      return rec;
+    };
+    const soon = (h, V) => {
+      if (!h || !h.callApi) return null;
+      const list = ids(h, V);
+      if (!list.length) return { list, events: [] };
+      const now = Date.now(), a = dayStart(h, now), b = addDays(h, now, 8);
+      const rec = get(h, list, Math.floor(a / 300000) * 300000, b), key = list.join(',');
+      if (rec.data) {
+        if (rec.saved !== rec.at) { rec.saved = rec.at; try { localStorage.setItem('hemma_cal_soon', JSON.stringify({ key, at: rec.at, events: rec.data })); } catch (_) {} }
+        return { list, events: rec.data };
+      }
+      try { const c = JSON.parse(localStorage.getItem('hemma_cal_soon') || 'null'); if (c && c.key === key && Date.now() - c.at < 6 * 3600000 && Array.isArray(c.events)) return { list, events: c.events }; } catch (_) {}
+      return null;
+    };
+    const clear = () => cache.clear();
+    return { tz, at, dayStart, addDays, ymd, ids, all, color, name, get, soon, clear };
+  })();
+  const calH12 = (h) => { const t = ((h && h.locale) || {}).time_format; return t === '12' ? true : t === '24' ? false : undefined; };
+  const calTime = (h, ts) => { const L = ((h && h.locale) || {}).language || (h && h.language) || undefined; return fmtDT(new Date(ts), L, { hour: 'numeric', minute: '2-digit', hour12: calH12(h), timeZone: window.hemmaCal.tz(h) }); };
+  const calDay = (h, ts, o) => { const L = ((h && h.locale) || {}).language || (h && h.language) || undefined; return fmtDT(new Date(ts), L, Object.assign({ timeZone: window.hemmaCal.tz(h) }, o)); };
+  window.hemmaCalNext = (h, V) => {
+    const C = window.hemmaCal, s = C.soon(h, V);
+    if (!s) return null;
+    const now = Date.now(), today0 = C.dayStart(h, now), tomorrow0 = C.addDays(h, now, 1);
+    const live = s.events.filter((e) => e.b > now);
+    const nowTimed = live.find((e) => !e.day && e.a <= now);
+    const laterToday = live.find((e) => !e.day && e.a > now && e.a < tomorrow0);
+    const allDay = live.filter((e) => e.day && e.a < tomorrow0 && e.b > today0);
+    const nextDay = live.filter((e) => e.a >= tomorrow0).sort((x, y) => x.a - y.a)[0];
+    let text = '', lit = false, ev = null;
+    if (nowTimed) { text = nowTimed.title; lit = true; ev = nowTimed; }
+    else if (laterToday) { text = laterToday.title; lit = true; ev = laterToday; }
+    else if (allDay.length) { text = allDay[0].title; ev = allDay[0]; }
+    else if (nextDay) { text = nextDay.title; ev = nextDay; }
+    else text = T('calendar.no_events', 'No Events');
+    const list = live.slice().sort((x, y) => (x.day && x.a < tomorrow0 ? today0 : x.a) - (y.day && y.a < tomorrow0 ? today0 : y.a)).slice(0, 3).map((e) => ({
+      title: e.title, color: e.color,
+      when: e.a < tomorrow0 ? (e.day ? T('calendar.all_day', 'All Day') : e.a <= now ? T('calendar.now', 'Now') : calTime(h, e.a)) : calDay(h, e.a, { weekday: 'short' }) + (e.day ? '' : ' ' + calTime(h, e.a)),
+    }));
+    return { text, lit, ev, list, day: C.ymd(now, C.tz(h))[2] };
+  };
+
+  const CAL_CSS = `
+    .cal { display: flex; flex-direction: column; gap: 14px; width: 100%; max-width: 440px; margin: 18px auto 0; padding: 0 4px calc(18px + var(--sab, 0px)); box-sizing: border-box; flex: 1 1 auto; min-height: 0; }
+    .ch { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 4px; }
+    .ch .chd { display: flex; flex-direction: column; min-width: 0; }
+    .ch .chd b { font-size: 26px; font-weight: 700; letter-spacing: -0.01em; }
+    .ch .bt { display: flex; gap: 8px; flex: none; }
+    .cb { width: 36px; height: 36px; border: 0; padding: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: var(--hv-pi, #fff); background: rgba(var(--hv-pk, 255,255,255),0.12); -webkit-tap-highlight-color: transparent; }
+    .cb svg { width: 15px; height: 15px; display: block; }
+    .cb.add { background: var(--hemma-color-blue, #0A84FF); color: #fff; }
+    .cb:disabled { opacity: .35; cursor: default; }
+    .cg { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); row-gap: 2px; text-align: center; touch-action: pan-y; }
+    .cg .w { font-size: 11px; font-weight: 600; color: rgba(var(--hv-pk2, 235,235,245),0.55); padding-bottom: 4px; }
+    .cg button { height: 44px; border: 0; padding: 0; background: none; color: var(--hv-pi, #fff); font: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; -webkit-tap-highlight-color: transparent; }
+    .cg button span { width: 30px; height: 30px; border-radius: 15px; display: grid; place-items: center; font-size: 15px; font-variant-numeric: tabular-nums; }
+    .cg button.past span { color: rgba(var(--hv-pk2, 235,235,245),0.45); }
+    .cg button.sel span { background: rgba(var(--hv-pk, 255,255,255),0.9); color: #1c1c1e; font-weight: 700; }
+    .cg button.today span { color: #FF453A; font-weight: 700; }
+    .cg button.today.sel span { background: #FF453A; color: #fff; }
+    .cg button u { display: flex; gap: 2px; height: 5px; text-decoration: none; }
+    .cg button u i { width: 5px; height: 5px; border-radius: 3px; background: var(--c); }
+    .cl { flex: 1 1 auto; min-height: 96px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; border-radius: var(--hemma-pop-tile-r, 20px); background: rgba(var(--hv-pd, 0,0,0),0.2); padding: 12px 16px; }
+    .cl::-webkit-scrollbar { display: none; }
+    .cl .dh { font-size: 13px; font-weight: 600; color: rgba(var(--hv-pk2, 235,235,245),0.6); padding: 2px 0 6px; }
+    .ce { display: grid; grid-template-columns: 4px 1fr auto; gap: 2px 12px; padding: 8px 0; border-top: 0.5px solid rgba(var(--hv-pk, 255,255,255),0.1); }
+    .dh + .ce { border-top: 0; }
+    .ce i { grid-row: 1 / span 2; border-radius: 2px; background: var(--c); }
+    .ce b { font-size: 15px; font-weight: 600; min-width: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.3; }
+    .wrap.calw { padding-top: 26px; }
+    .ce small { grid-column: 2; font-size: 13px; color: rgba(var(--hv-pk2, 235,235,245),0.6); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ce time { grid-row: 1 / span 2; grid-column: 3; align-self: center; text-align: right; font-size: 13px; color: rgba(var(--hv-pk2, 235,235,245),0.65); font-variant-numeric: tabular-nums; white-space: pre-line; }
+    .cn { font-size: 15px; color: rgba(var(--hv-pk2, 235,235,245),0.6); padding: 6px 0; }
+    .ce { cursor: pointer; -webkit-tap-highlight-color: transparent; border-radius: 12px; padding: 8px 10px; margin: 0 -10px; border-top: 0; position: relative; }
+    .ce + .ce::before { content: ""; position: absolute; top: 0; left: 10px; right: 10px; height: .5px; background: rgba(var(--hv-pk, 255,255,255),0.1); }
+    @media (hover: hover) { .ce:hover::before, .ce:hover + .ce::before { opacity: 0; } }
+    @media (hover: hover) { .ce:hover { background: rgba(var(--hv-pk, 255,255,255),0.06); } }
+    .calw { overflow: hidden; }
+    .cdp { position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; gap: 18px; padding: 22px 20px calc(20px + var(--sab, 0px)); box-sizing: border-box; overflow-y: auto; scrollbar-width: none; background: inherit; }
+    .cdp::-webkit-scrollbar { display: none; }
+    .cbk { align-self: flex-start; display: flex; align-items: center; gap: 4px; border: 0; background: rgba(var(--hv-pk, 255,255,255),0.12); color: var(--hv-pi, #fff); font: inherit; font-size: 15px; font-weight: 600; height: 44px; padding: 0 18px 0 12px; border-radius: 22px; cursor: pointer; flex: none; }
+    .cbk svg { width: 15px; height: 15px; }
+    .cdh { display: flex; flex-direction: column; gap: 4px; }
+    .cdh b { font-size: 24px; font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+    .cdh a { font-size: 15px; color: rgba(var(--hv-pk2, 235,235,245),0.65); text-decoration: none; }
+    .cdh a:hover { text-decoration: underline; }
+    .cdt { display: flex; flex-direction: column; gap: 2px; font-size: 15px; white-space: pre-line; color: rgba(var(--hv-pk2, 235,235,245),0.85); }
+    .cdg { border-radius: 14px; background: rgba(var(--hv-pd, 0,0,0),0.2); padding: 0 14px; }
+    .cdr { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 46px; font-size: 15px; }
+    .cdr em { font-style: normal; display: flex; align-items: center; gap: 8px; color: rgba(var(--hv-pk2, 235,235,245),0.7); min-width: 0; }
+    .cdr em i { flex: none; width: 10px; height: 10px; border-radius: 5px; }
+    .cdn { padding: 12px 14px; }
+    .cdn span { font-size: 13px; font-weight: 600; color: rgba(var(--hv-pk2, 235,235,245),0.6); }
+    .cdn p { margin: 6px 0 0; font-size: 15px; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .calw > .calhd { display: none; }
+    @media (max-width: 768px) {
+      .calw > .calhd { display: grid; margin-top: 18px; }
+      .calw .slab { position: relative; overflow: hidden; padding: 20px 16px 16px; }
+      .calw .slab > .cal { margin: 0; padding: 0; max-width: none; flex: 1 1 auto; min-height: 0; }
+      .calw .slab > .cdp, .calw .slab > .cf { border-radius: inherit; background: rgb(32,32,36); }
+    }
+    .cf { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; gap: 12px; padding: 22px 18px calc(18px + var(--sab, 0px)); box-sizing: border-box; background: rgb(28,28,30); border-radius: inherit; overflow-y: auto; }
+    .cf .fh { display: flex; align-items: center; justify-content: space-between; }
+    .cf .fh b { font-size: 17px; font-weight: 700; }
+    .cf .fh button { border: 0; background: none; font: inherit; font-size: 17px; cursor: pointer; color: var(--hemma-color-blue, #0A84FF); padding: 8px 4px; }
+    .cf .fh button.go { font-weight: 600; }
+    .cf .fh button:disabled { opacity: .4; cursor: default; }
+    .cf .fgr { border-radius: 14px; background: rgba(var(--hv-pk, 255,255,255),0.08); overflow: hidden; }
+    .cf .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 46px; padding: 0 14px; border-top: 0.5px solid rgba(var(--hv-pk, 255,255,255),0.1); font-size: 16px; }
+    .cf .row:first-child { border-top: 0; }
+    .cf input, .cf select { font: inherit; font-size: 16px; color: var(--hv-pi, #fff); background: none; border: 0; outline: none; color-scheme: dark; min-width: 0; }
+    .cf input[type=text] { flex: 1; padding: 12px 0; }
+    .cf input[type=text]::placeholder { color: rgba(var(--hv-pk2, 235,235,245),0.45); }
+    .cf .row input:not([type=text]), .cf .row select { text-align: right; }
+    .cf .sw { appearance: none; -webkit-appearance: none; width: 51px; height: 31px; border-radius: 16px; background: rgba(120,120,128,.32); position: relative; cursor: pointer; flex: none; transition: background .2s; }
+    .cf .sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; transition: transform .2s; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+    .cf .sw:checked { background: #34C759; }
+    .cf .sw:checked::after { transform: translateX(20px); }
+    .cf .err { font-size: 13px; color: #FF453A; padding: 0 4px; }
+  `;
+  const CAL_SVG = {
+    prev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
+    next: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
+    add: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+  };
+
+  class HemmaCalendarPanel extends HTMLElement {
+    constructor() { super(); this.attachShadow({ mode: 'open' }); this._onCal = () => this._paint(); }
+    setConfig(c) { this._config = c || {}; }
+    getCardSize() { return 8; }
+    connectedCallback() { window.addEventListener('hemma-cal', this._onCal); }
+    disconnectedCallback() { window.removeEventListener('hemma-cal', this._onCal); }
+    set hass(h) { const first = !this._hass; this._hass = h; if (first) this._build(); else if (!this._form) this._paint(); }
+    _L() { const h = this._hass; return ((h && h.locale) || {}).language || (h && h.language) || undefined; }
+    _ids() { const c = this._config || {}; return Array.isArray(c.calendars) && c.calendars.length ? c.calendars.filter((id) => this._hass.states[id]) : window.hemmaCal.ids(this._hass, {}); }
+    _build() {
+      const h = this._hass, C = window.hemmaCal, now = Date.now(), [y, m, d] = C.ymd(now, C.tz(h));
+      this._y = y; this._m = m; this._sel = [y, m, d];
+      this.shadowRoot.innerHTML = `<style>${SHEET_CSS}${SLAB_CSS}${BIG_CSS}${CAL_CSS}</style><div class="wrap calw"><div class="hd calhd"><b></b><span></span></div><div class="slab"><div class="cal">`
+        + `<div class="ch"><div class="chd"><b></b></div><div class="bt">`
+        + `<button type="button" class="cb pv" aria-label="${esc(T('calendar.prev', 'Previous Month'))}">${CAL_SVG.prev}</button>`
+        + `<button type="button" class="cb nx" aria-label="${esc(T('calendar.next', 'Next Month'))}">${CAL_SVG.next}</button>`
+        + `<button type="button" class="cb add" aria-label="${esc(T('calendar.add', 'Add Event'))}">${CAL_SVG.add}</button></div></div>`
+        + `<div class="cg"></div><div class="cl"></div></div></div></div>`;
+      const R = this.shadowRoot;
+      R.querySelector('.pv').onclick = () => this._shift(-1);
+      R.querySelector('.nx').onclick = () => this._shift(1);
+      R.querySelector('.add').onclick = () => this._addForm();
+      const cl = R.querySelector('.cl'), pick = (e) => { const r = e.target.closest('.ce[data-i]'); if (r && this._dayEvs && this._dayEvs[+r.dataset.i]) this._detail(this._dayEvs[+r.dataset.i]); };
+      cl.addEventListener('click', pick);
+      cl.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(e); } });
+      let sx = null;
+      const g = R.querySelector('.cg');
+      g.addEventListener('pointerdown', (e) => { sx = [e.clientX, e.clientY]; });
+      g.addEventListener('pointerup', (e) => { if (!sx) return; const dx = e.clientX - sx[0], dy = e.clientY - sx[1]; sx = null; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) { this._swiped = Date.now(); this._shift(dx < 0 ? 1 : -1); } });
+      g.addEventListener('click', (e) => { if (this._swiped && Date.now() - this._swiped < 300) return; const b = e.target.closest('button[data-d]'); if (!b) return; this._sel = [this._y, this._m, +b.dataset.d]; this._paint(); });
+      this._paint();
+    }
+    _shift(n) {
+      let m = this._m + n, y = this._y;
+      if (m < 1) { m = 12; y--; } else if (m > 12) { m = 1; y++; }
+      this._y = y; this._m = m;
+      const [ty, tm, td] = window.hemmaCal.ymd(Date.now(), window.hemmaCal.tz(this._hass));
+      this._sel = ty === y && tm === m ? [y, m, td] : [y, m, 1];
+      this._paint();
+    }
+    _paint() {
+      const R = this.shadowRoot, h = this._hass, C = window.hemmaCal;
+      if (!R.querySelector('.cal') || !h) return;
+      const L = this._L(), z = C.tz(h), ids = this._ids();
+      const mid = (y, m, d) => Date.UTC(y, m - 1, d, 12);
+      const dayAt = (y, m, d) => C.at(y, m, d, z);
+      const a = dayAt(this._y, this._m, 1), b = dayAt(this._m === 12 ? this._y + 1 : this._y, this._m === 12 ? 1 : this._m + 1, 1);
+      const rec = C.get(h, ids, a, b);
+      const evs = rec.data || [];
+      R.querySelector('.ch b').textContent = fmtDT(new Date(mid(this._y, this._m, 15)), L, { month: 'long', timeZone: 'UTC' }) + (C.ymd(Date.now(), z)[0] !== this._y ? ' ' + this._y : '');
+      let first = 0;
+      const ws = (this._config || {}).week_start;
+      if (ws === 'sun' || ws === 'mon') first = ws === 'mon' ? 1 : 0;
+      else try { const wi = new Intl.Locale(L || 'en').weekInfo || new Intl.Locale(L || 'en').getWeekInfo(); first = (wi.firstDay || 7) % 7; } catch (_) { first = 0; }
+      const wd = [];
+      for (let i = 0; i < 7; i++) wd.push(fmtDT(new Date(Date.UTC(2023, 0, 1 + ((first + i) % 7), 12)), L, { weekday: 'narrow', timeZone: 'UTC' }));
+      const lead = (new Date(mid(this._y, this._m, 1)).getUTCDay() - first + 7) % 7, n = new Date(Date.UTC(this._y, this._m, 0)).getUTCDate();
+      const [ty, tm, td] = C.ymd(Date.now(), z), todayIdx = ty === this._y && tm === this._m ? td : 0, pastMonth = this._y < ty || (this._y === ty && this._m < tm);
+      let html = wd.map((w) => `<span class="w">${esc(w)}</span>`).join('') + '<span></span>'.repeat(lead);
+      for (let d = 1; d <= n; d++) {
+        const s = dayAt(this._y, this._m, d), e = dayAt(this._y, this._m, d + 1);
+        const cols = [...new Set(evs.filter((x) => x.a < e && x.b > s).map((x) => x.color))].slice(0, 3);
+        const sel = this._sel[0] === this._y && this._sel[1] === this._m && this._sel[2] === d;
+        const cls = [d === todayIdx ? 'today' : '', sel ? 'sel' : '', pastMonth || (todayIdx && d < todayIdx) ? 'past' : ''].filter(Boolean).join(' ');
+        const lab = fmtDT(new Date(mid(this._y, this._m, d)), L, { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' });
+        html += `<button type="button" data-d="${d}" class="${cls}" aria-label="${esc(lab)}"${sel ? ' aria-current="date"' : ''}><span>${d}</span><u>${cols.map((c) => `<i style="--c:${c}"></i>`).join('')}</u></button>`;
+      }
+      R.querySelector('.cg').innerHTML = html;
+      const [sy, sm, sd] = this._sel, s0 = dayAt(sy, sm, sd), s1 = dayAt(sy, sm, sd + 1);
+      const dayEvs = evs.filter((x) => x.a < s1 && x.b > s0);
+      const head = sy === ty && sm === tm && sd === td ? T('saver.today', 'Today') : fmtDT(new Date(mid(sy, sm, sd)), L, { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' });
+      const rows = !rec.data ? `<div class="cn">${esc(T('sensor.loading', 'Loading…'))}</div>`
+        : !dayEvs.length ? `<div class="cn">${esc(T('calendar.no_events', 'No Events'))}</div>`
+        : dayEvs.map((x, i) => {
+          const time = x.day ? T('calendar.all_day', 'All Day') : `${calTime(h, Math.max(x.a, s0))}\n${calTime(h, Math.min(x.b, s1))}`;
+          const sub = [x.loc, ids.length > 1 ? C.name(h, x.cal) : ''].filter(Boolean).join(' · ');
+          return `<div class="ce" role="button" tabindex="0" data-i="${i}" style="--c:${x.color}"><i></i><b>${esc(x.title || T('calendar.untitled', 'New Event'))}</b>${sub ? `<small>${esc(sub)}</small>` : ''}<time>${esc(time)}</time></div>`;
+        }).join('');
+      this._dayEvs = dayEvs;
+      const t0 = dayAt(ty, tm, td), t1 = dayAt(ty, tm, td + 1), nt = rec.data ? evs.filter((x) => x.a < t1 && x.b > t0).length : null;
+      R.querySelector('.calhd b').textContent = (this._config || {}).name || T('calendar.title', 'Calendar');
+      R.querySelector('.calhd span').textContent = nt == null ? '' : nt === 0 ? T('calendar.none_today', 'No Events Today') : nt === 1 ? T('calendar.one_today', '1 Event Today') : T('calendar.n_today', '{n} Events Today', { n: nt });
+      R.querySelector('.cl').innerHTML = `<div class="dh">${esc(head)}</div>${rows}`;
+      R.querySelector('.add').disabled = !this._writable().length;
+    }
+    _detail(x) {
+      const h = this._hass, C = window.hemmaCal, L = this._L(), R = this.shadowRoot, wrap = R.querySelector('.slab');
+      if (!wrap || this._form) return;
+      const z = C.tz(h), d0 = { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric', timeZone: z };
+      const multi = x.day ? x.b - x.a > 86400000 : C.dayStart(h, x.a) !== C.dayStart(h, x.b - 1);
+      const dateLine = x.day ? (multi ? `${fmtDT(new Date(x.a), L, d0)} –\n${fmtDT(new Date(x.b - 1), L, d0)}` : fmtDT(new Date(x.a), L, d0))
+        : multi ? `${fmtDT(new Date(x.a), L, d0)} ${calTime(h, x.a)} –\n${fmtDT(new Date(x.b), L, d0)} ${calTime(h, x.b)}` : fmtDT(new Date(x.a), L, d0);
+      const timeLine = x.day ? T('calendar.all_day_lower', 'all-day') : multi ? '' : T('calendar.from_to', 'from {a} to {b}', { a: calTime(h, x.a), b: calTime(h, x.b) });
+      const map = x.loc ? `https://maps.apple.com/?q=${encodeURIComponent(x.loc)}` : '';
+      const back = fmtDT(new Date(Date.UTC(this._y, this._m - 1, 15)), L, { month: 'long', timeZone: 'UTC' });
+      const pg = document.createElement('div');
+      pg.className = 'cdp';
+      pg.setAttribute('role', 'dialog');
+      pg.setAttribute('aria-label', x.title || T('calendar.untitled', 'New Event'));
+      pg.innerHTML = `<button type="button" class="cbk">${CAL_SVG.prev}<span>${esc(back)}</span></button>`
+        + `<div class="cdh"><b>${esc(x.title || T('calendar.untitled', 'New Event'))}</b>${map ? `<a href="${esc(map)}" target="_blank" rel="noopener">${esc(x.loc)}</a>` : ''}</div>`
+        + `<div class="cdt"><span>${esc(dateLine)}</span>${timeLine ? `<span>${esc(timeLine)}</span>` : ''}</div>`
+        + `<div class="cdg"><div class="cdr"><span>${esc(T('calendar.calendar', 'Calendar'))}</span><em><i style="background:${esc(x.color)}"></i>${esc(C.name(h, x.cal))}</em></div></div>`
+        + (x.desc ? `<div class="cdg cdn"><span>${esc(T('calendar.notes', 'Notes'))}</span><p>${esc(x.desc)}</p></div>` : '');
+      wrap.appendChild(pg);
+      const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches, cal = R.querySelector('.cal');
+      const o = { duration: 380, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' };
+      if (!still) { pg.animate([{ transform: 'translateX(100%)' }, { transform: 'none' }], o); cal.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateX(-30%)', opacity: 0 }], Object.assign({ fill: 'forwards' }, o)); }
+      else cal.style.visibility = 'hidden';
+      const close = () => {
+        document.removeEventListener('keydown', key, true);
+        const done = () => { pg.remove(); cal.getAnimations().forEach((a) => a.cancel()); cal.style.visibility = ''; };
+        if (still) { done(); return; }
+        cal.getAnimations().forEach((a) => a.cancel());
+        cal.animate([{ transform: 'translateX(-30%)', opacity: 0 }, { transform: 'none', opacity: 1 }], o);
+        pg.animate([{ transform: 'none' }, { transform: 'translateX(100%)' }], Object.assign({ fill: 'forwards' }, o)).finished.then(done, done);
+      };
+      const key = (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
+      document.addEventListener('keydown', key, true);
+      pg.querySelector('.cbk').onclick = close;
+      setTimeout(() => pg.querySelector('.cbk').focus(), 50);
+    }
+    _writable() { const h = this._hass, d = (this._config || {}).default_calendar; return this._ids().filter((id) => ((((h.states[id] || {}).attributes || {}).supported_features || 0) & 1)).sort((a, b) => (b === d) - (a === d)); }
+    _addForm() {
+      const h = this._hass, cals = this._writable();
+      if (!cals.length) return;
+      const [y, m, d] = this._sel, pad = (n) => String(n).padStart(2, '0');
+      const nowP = window.hemmaCal.ymd(Date.now(), window.hemmaCal.tz(h));
+      const hr = Number(dtf('en-US', { hour: 'numeric', hourCycle: 'h23', timeZone: window.hemmaCal.tz(h) }).format(new Date())) % 24;
+      const sh = (y === nowP[0] && m === nowP[1] && d === nowP[2]) ? Math.min(23, hr + 1) : 9;
+      const date = `${y}-${pad(m)}-${pad(d)}`;
+      const f = document.createElement('div');
+      f.className = 'cf';
+      f.setAttribute('role', 'dialog');
+      f.setAttribute('aria-label', T('calendar.new_event', 'New Event'));
+      f.innerHTML = `<div class="fh"><button type="button" class="no">${esc(T('native.cancel', 'Cancel'))}</button><b>${esc(T('calendar.new_event', 'New Event'))}</b><button type="button" class="go" disabled>${esc(T('calendar.add_short', 'Add'))}</button></div>`
+        + `<div class="fgr"><div class="row"><input type="text" class="ti" placeholder="${esc(T('calendar.field_title', 'Title'))}" aria-label="${esc(T('calendar.field_title', 'Title'))}" maxlength="200"></div><div class="row"><input type="text" class="lo" placeholder="${esc(T('calendar.location', 'Location'))}" aria-label="${esc(T('calendar.location', 'Location'))}" maxlength="200"></div></div>`
+        + `<div class="fgr"><label class="row">${esc(T('calendar.all_day', 'All Day'))}<input type="checkbox" class="sw ad"></label>`
+        + `<label class="row">${esc(T('calendar.starts', 'Starts'))}<input type="datetime-local" class="st" value="${date}T${pad(sh)}:00"></label>`
+        + `<label class="row">${esc(T('calendar.ends', 'Ends'))}<input type="datetime-local" class="en" value="${date}T${pad(Math.min(23, sh + 1))}:00"></label></div>`
+        + (cals.length > 1 ? `<div class="fgr"><label class="row">${esc(T('calendar.calendar', 'Calendar'))}<select class="ca">${cals.map((id) => `<option value="${esc(id)}">${esc(window.hemmaCal.name(h, id))}</option>`).join('')}</select></label></div>` : '')
+        + `<div class="err" role="alert"></div>`;
+      this.shadowRoot.querySelector('.slab').appendChild(f);
+      this._form = f;
+      const q = (s) => f.querySelector(s), ti = q('.ti'), ad = q('.ad'), st = q('.st'), en = q('.en'), go = q('.go');
+      const valid = () => { go.disabled = !ti.value.trim() || !st.value || !en.value || en.value < st.value; };
+      const flip = () => {
+        const s = st.value, e = en.value;
+        st.type = en.type = ad.checked ? 'date' : 'datetime-local';
+        st.value = ad.checked ? s.slice(0, 10) : `${s.slice(0, 10)}T${pad(sh)}:00`;
+        en.value = ad.checked ? e.slice(0, 10) : `${e.slice(0, 10)}T${pad(Math.min(23, sh + 1))}:00`;
+        valid();
+      };
+      ti.oninput = valid; st.onchange = () => { if (en.value < st.value) en.value = st.value; valid(); }; en.onchange = valid; ad.onchange = flip;
+      const close = () => { f.remove(); this._form = null; this._paint(); };
+      q('.no').onclick = close;
+      go.onclick = async () => {
+        go.disabled = true;
+        const cal = (q('.ca') && q('.ca').value) || cals[0];
+        const data = { entity_id: cal, summary: ti.value.trim() };
+        if (q('.lo').value.trim()) data.location = q('.lo').value.trim();
+        if (ad.checked) { data.start_date = st.value; const [ey, em, ed] = en.value.split('-').map(Number); const nd = new Date(Date.UTC(ey, em - 1, ed + 1)); data.end_date = `${nd.getUTCFullYear()}-${pad(nd.getUTCMonth() + 1)}-${pad(nd.getUTCDate())}`; }
+        else { data.start_date_time = st.value.replace('T', ' ') + ':00'; data.end_date_time = (en.value > st.value ? en.value : st.value).replace('T', ' ') + ':00'; if (data.end_date_time === data.start_date_time) data.end_date_time = st.value.slice(0, 11).replace('T', ' ') + pad(Math.min(23, +st.value.slice(11, 13) + 1)) + ':' + st.value.slice(14, 16) + ':00'; }
+        try { await h.callService('calendar', 'create_event', data); window.hemmaCal.clear(); close(); }
+        catch (e) { q('.err').textContent = (e && e.message) || T('calendar.add_failed', "Couldn't add the event."); go.disabled = false; }
+      };
+      setTimeout(() => ti.focus(), 50);
+    }
+  }
+  if (!customElements.get('hemma-calendar-panel')) customElements.define('hemma-calendar-panel', HemmaCalendarPanel);
 
   const TMW = { prev: {}, ctx: null };
   window._hemmaTimerDone = window._hemmaTimerDone || {};
@@ -2447,6 +2807,14 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       const own = new Set(all.filter((e) => !plus(e)).map(devOf).filter(Boolean));
       return all.filter((e) => !plus(e) || !own.has(devOf(e))).sort((a, b) => parseFloat(a.state) - parseFloat(b.state));
     }
+    _offline() {
+      const c = this._config, S = this._hass.states, pairs = c.pairs || {}, reg = this._hass.entities || {};
+      const filter = c.batteries || c.entity_filter || (Object.keys(pairs).length ? Object.keys(pairs).map((k) => pairs[k]) : null);
+      const seen = new Set();
+      return (Array.isArray(filter) ? filter.map((id) => S[id]) : Object.values(S))
+        .filter((e) => e && e.state === 'unavailable' && (e.attributes || {}).device_class === 'battery' && !(reg[e.entity_id] && (reg[e.entity_id].hidden || reg[e.entity_id].hidden_by || reg[e.entity_id].disabled_by)))
+        .filter((e) => { const d = (reg[e.entity_id] && reg[e.entity_id].device_id) || e.entity_id; if (seen.has(d)) return false; seen.add(d); return true; });
+    }
     _device(id) {
       const c = this._config, S = this._hass.states, reg = this._hass.entities || {}, devReg = this._hass.devices || {};
       const pairs = c.pairs || {}, icons = c.icons || {}, names = c.names || {};
@@ -2498,9 +2866,13 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       const list = this._list();
       const rows = list.map((e) => ({ id: e.entity_id, pct: Math.round(parseFloat(e.state)), ...this._device(e.entity_id) }));
       const low = rows.filter((r) => r.pct <= BAT_LOW);
+      const off = this._offline().map((e) => Object.assign({ id: e.entity_id }, this._device(e.entity_id)));
       if (this._room == null) root.querySelector('.hd b').textContent = this._config.name || T('battery.title', 'Batteries');
-      if (this._room == null) root.querySelector('.hd span').textContent = !rows.length ? T('battery.none_found', 'No battery sensors found')
-        : low.length ? T('battery.n_low', '{n} low', { n: low.length }) : T('battery.all_healthy', 'All healthy');
+      if (this._room == null) root.querySelector('.hd span').textContent = !rows.length && !off.length ? T('battery.none_found', 'No battery sensors found')
+        : low.length ? T('battery.n_low', '{n} low', { n: low.length }) : off.length ? T('battery.n_offline', '{n} Offline', { n: off.length }) : T('battery.all_healthy', 'All healthy');
+      const offRow = (r) => `<button type="button" class="li" data-id="${esc(r.id)}"><span class="ic" style="background:rgb(142,142,147)">${ICO(r.icon, '#fff')}</span>`
+        + `<span class="tx"><b>${esc(r.name)}</b>${r.area ? `<small>${esc(r.area)}</small>` : ''}</span><span class="v bsv">${esc(T('state.offline', 'Offline'))}</span></button>`;
+      const offHtml = off.length && this._room == null ? `<div class="bgt">${esc(T('state.offline', 'Offline'))}</div><div class="list">${off.map(offRow).join('')}</div>` : '';
       const row = (r) => `<button type="button" class="li" data-id="${esc(r.id)}"><span class="ic" style="background:rgb(${batHue(r.icon)})">${ICO(r.icon, '#fff')}</span>`
         + `<span class="tx"><b>${esc(r.name)}</b>${r.sub ? `<small${r.chg ? ' class="chg"' : ''}>${esc(r.sub)}</small>` : ''}</span>`
         + (() => { const bi = window.hemmaBatteryInfo && window.hemmaBatteryInfo(this._hass.states, r.id), chg = !!(r.chg || (bi && bi.charging));
@@ -2528,11 +2900,11 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
         };
         html = `<div class="bgt">${esc(T('battery.lowest', 'Lowest'))}</div><div class="list">${rows.slice(0, 3).map(row).join('')}</div>`
           + `<div class="bgt">${esc(T('battery.by_room', 'By Room'))}</div><div class="list">${rooms.map(roomRow).join('')}</div>`;
-      } else html = rows.length ? `<div class="list">${rows.map(row).join('')}</div>` : '';
-      swapHTML(body, html);
+      } else html = rows.length ? (offHtml ? `<div class="bgt">${esc(T('battery.title', 'Batteries'))}</div>` : '') + `<div class="list">${rows.map(row).join('')}</div>` : '';
+      swapHTML(body, offHtml + html);
       // Late icons are swapped in place: rebuilding the rows mid-morph replaces the row the tile is flying into.
-      needMdi(rows.map((r) => r.icon), () => body.querySelectorAll('.li').forEach((li) => {
-        const r = rows.find((x) => x.id === li.dataset.id), i = li.querySelector('.ic i');
+      needMdi(rows.concat(off).map((r) => r.icon), () => body.querySelectorAll('.li').forEach((li) => {
+        const r = rows.concat(off).find((x) => x.id === li.dataset.id), i = li.querySelector('.ic i');
         if (r && i) i.style.setProperty('--i', `url('${iconUrl(r.icon)}')`);
       }));
     }
@@ -2565,7 +2937,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
           if (await confirmTap(T('updates.restart_confirm', 'Restart Home Assistant now?'), T('updates.restart_now', 'Restart Now'))) this._hass.callService('homeassistant', 'restart', {}).catch(() => {});
           return;
         }
-        if (t.dataset.nav) { history.pushState(null, '', t.dataset.nav); window.dispatchEvent(new CustomEvent('location-changed')); return; }
+        if (t.dataset.nav) { if (window.hemmaPopup && window.hemmaPopup.close) window.hemmaPopup.close(); history.pushState(null, '', t.dataset.nav); window.dispatchEvent(new CustomEvent('location-changed')); return; }
         if (t.dataset.id) moreInfo(this, t.dataset.id);
       };
       if (!this._rxH) { this._rxH = () => { if (this.isConnected) this._paint(); }; window.addEventListener('hemma-restart-owed', this._rxH); }
@@ -4385,6 +4757,7 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
     _hero() {
       const S = this._hass.states, c = this._config, k = this._kind(), st = S[c.entity];
       if (k === 'air') {
+        if (c.word) return [c.word, ''];
         if (!st) return ['—', ''];
         const w = AIR_WORDS[String(st.state).toLowerCase()];
         if (w) return [T(w[0], w[1]), ''];
