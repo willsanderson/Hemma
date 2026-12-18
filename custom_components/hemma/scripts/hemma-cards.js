@@ -1591,7 +1591,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
   const CAL_PAL = ['#FF453A', '#0A84FF', '#30D158', '#FF9F0A', '#BF5AF2', '#64D2FF', '#FFD60A', '#AC8E68'];
   window.hemmaCal = window.hemmaCal || (() => {
     const cache = new Map();
-    const tz = (h) => (h && h.config && h.config.time_zone) || undefined;
+    const tz = (h) => (h && h.locale && h.locale.time_zone === 'local' ? Intl.DateTimeFormat().resolvedOptions().timeZone : (h && h.config && h.config.time_zone)) || undefined;
     const parts = (ts, z, o) => { const p = {}; dtf('en-US', Object.assign({ timeZone: z }, o)).formatToParts(new Date(ts)).forEach((x) => { p[x.type] = x.value; }); return p; };
     const off = (ts, z) => { const p = parts(ts, z, { hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }); return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute, +p.second) - Math.floor(ts / 1000) * 1000; };
     const ymd = (ts, z) => { const p = parts(ts, z, { year: 'numeric', month: '2-digit', day: '2-digit' }); return [+p.year, +p.month, +p.day]; };
