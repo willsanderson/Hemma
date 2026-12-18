@@ -573,9 +573,6 @@ window.hemmaMenuGlass = {
   // A backdrop blur costs a full-screen readback per layer per frame. Nulling the
   // variables reaches every card: a document stylesheet cannot cross a shadow
   // boundary, but custom properties inherit through it.
-  // Performance mode is about what is on screen the whole time. Popups and
-  // dialogs keep their blur: they paint only while open, and the lights
-  // popup has no plate, so its rows rely on that blur to read as a layer.
   var CSS = 'html{'
     + '--app-header-backdrop-filter:none!important;'
     + '--ha-card-backdrop-filter:none!important;'
@@ -599,6 +596,7 @@ window.hemmaMenuGlass = {
     + '--hemma-perf-none:none!important;'
     + '--hemma-perf-scrim:rgba(14,16,20,0.9)!important;'
     + '--hemma-perf-pill:var(--hemma-perf-pill-fill,rgb(38,40,46))!important;'
+    + '--hemma-perf-popup:rgba(30,31,35,0.97);--hemma-perf-popup-bf:none;--hemma-perf-stage:rgba(18,19,22,0.93);--hv-pd:118,118,128;'
     // Entrances stay. Every one of them animates transform and opacity only,
     // which the compositor handles without a repaint, so they cost nothing once
     // the blur above is gone. Suppressing them raced with the delays smart-row
@@ -9770,15 +9768,16 @@ window.hemmaMenuGlass = {
       isolation: isolate;
       box-shadow: var(--hemma-popup-shadow,
         0 12px 32px -16px rgba(0, 0, 0, 0.32));
-      background: var(--hemma-popup-tint,
-        rgba(0, 0, 5, 0.16));
+      background: var(--hemma-perf-popup, var(--hemma-popup-tint,
+        rgba(0, 0, 5, 0.16)));
     }
     :host(:not([flat])) .glass {
-      backdrop-filter: var(--hemma-popup-backdrop,
-        var(--hemma-surface-backdrop, blur(28px) saturate(60%) brightness(0.78)));
-      -webkit-backdrop-filter: var(--hemma-popup-backdrop,
-        var(--hemma-surface-backdrop, blur(28px) saturate(60%) brightness(0.78)));
+      backdrop-filter: var(--hemma-perf-popup-bf, var(--hemma-popup-backdrop,
+        var(--hemma-surface-backdrop, blur(28px) saturate(60%) brightness(0.78))));
+      -webkit-backdrop-filter: var(--hemma-perf-popup-bf, var(--hemma-popup-backdrop,
+        var(--hemma-surface-backdrop, blur(28px) saturate(60%) brightness(0.78))));
     }
+    :host([hv]) { --hemma-perf-popup: initial; --hemma-perf-popup-bf: initial; --hemma-perf-stage: initial; }
     :host([solid]) .glass { background: linear-gradient(180deg, rgba(0,0,0,0) 35%, rgba(0,0,0,0.3) 100%), rgb(var(--hemma-popup-solid)) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
     :host([solid]) .glass::before, :host([solid]) .glass::after { display: none; }
     :host([solid]) .cornerx { background-color: rgba(255,255,255,0.2) !important; background-image: none !important; box-shadow: none !important; color: #fff !important; }
@@ -10903,8 +10902,9 @@ window.hemmaMenuGlass = {
 
     _stageVeil(on) {
       var cs = getComputedStyle(this);
-      var dim = cs.getPropertyValue('--hemma-stage-dim').trim() || 'rgba(0, 0, 0, 0.24)';
-      var bf = cs.getPropertyValue('--hemma-stage-backdrop').trim() || 'blur(34px) saturate(1.5)';
+      var pf = cs.getPropertyValue('--hemma-perf-stage').trim();
+      var dim = pf || cs.getPropertyValue('--hemma-stage-dim').trim() || 'rgba(0, 0, 0, 0.24)';
+      var bf = pf ? 'blur(0px) saturate(1)' : cs.getPropertyValue('--hemma-stage-backdrop').trim() || 'blur(34px) saturate(1.5)';
       return on ? { backgroundColor: dim, backdropFilter: bf, webkitBackdropFilter: bf }
         : { backgroundColor: 'rgba(0, 0, 0, 0)', backdropFilter: 'blur(0px) saturate(1)', webkitBackdropFilter: 'blur(0px) saturate(1)' };
     }
