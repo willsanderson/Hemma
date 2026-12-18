@@ -1766,17 +1766,12 @@ const CSS = `
   .ghost .rsz { display: none; }
   :host(.ph) .t .rm { display: none; }
   :host(.ph) .grid { grid-auto-flow: row dense; }
-  :host(.ph) .t.big { grid-row: span 2; height: auto; flex-direction: column; align-items: flex-start; justify-content: space-between; padding: 14px; }
+  :host(.ph) .t.big { grid-row: span 2; height: auto; flex-direction: column; align-items: flex-start; justify-content: space-between; padding: 12px 12px 13px; }
   :host(:not(.ph)) .main:not(.fx) .grid { grid-auto-flow: row dense; }
-  :host(:not(.ph)) .main:not(.fx) .grid .t.big { grid-row: span 2; height: auto; flex-direction: column; align-items: flex-start; justify-content: space-between; padding: 16px; }
+  :host(:not(.ph)) .main:not(.fx) .grid .t.big { grid-row: span 2; height: auto; flex-direction: column; align-items: flex-start; justify-content: space-between; padding: 12px 8px 12px; }
+  :host(.tab) .main:not(.fx) .grid .t.big { padding: 17px 10px 16px; }
   :host(:not(.ph)) .main:not(.fx) .grid .t.big .tx { align-self: stretch; }
   :host(.ph) .t.big .tx { align-self: stretch; }
-  .t .tx.calx { display: none; }
-  :host(.ph) .t.big .tx.calx, :host(:not(.ph)) .main:not(.fx) .grid .t.big .tx.calx { display: flex; flex-direction: column; gap: 4px; }
-  :host(.ph) .t.big.calb > .tx:not(.calx), :host(:not(.ph)) .main:not(.fx) .grid .t.big.calb > .tx:not(.calx) { display: none; }
-  .t.big .tx.calx > span { display: flex; flex-direction: column; min-width: 0; white-space: normal; overflow: hidden; padding-left: 8px; border-left: 3px solid var(--c); line-height: 1.18; }
-  .t.big .tx.calx b { font-size: 15px; font-weight: 600; overflow: hidden; white-space: normal; overflow-wrap: anywhere; text-overflow: clip; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-  .t.big .tx.calx em { font-size: 13px; font-style: normal; font-weight: 500; opacity: .6; font-variant-numeric: tabular-nums; white-space: nowrap; }
   :host(.tss) .grid > .t[data-e] { animation-play-state: paused; }
   .tshd { position: fixed; inset: 0; z-index: 56; background: rgba(0,0,0,.3); opacity: 0; transition: opacity .32s ease; }
   .tshd.in { opacity: 1; }
@@ -7288,7 +7283,7 @@ class HemmaNativePanel extends HTMLElement {
     const V = c.V || {}, tg = V.show_toggle === true || (V.show_toggle == null && k === "lock");
     const tgOn = st && ["on", "open", "opening", "playing", "unlocked", "unlocking", "cleaning", "returning", "cool", "heat"].concat([].concat((c.V || {}).active_states || []).map((x) => String(x).toLowerCase())).includes(String(st.state).toLowerCase());
     const sz = String(V.size || "").toLowerCase(), big = sz === "large" || (this._host.classList.contains("ph") && k === "entity_actions" && sz !== "small");
-    return `<button type="button" class="t${r.on ? " on" : ""}${r.off ? " off" : ""}${r.hide ? " hide" : ""}${big ? " big" : ""}${big && k === "calendar" && r.list && r.list.length ? " calb" : ""}" data-e="${esc(c.entity)}"${c.id ? ` data-tid="${esc(c.id)}"` : ""} data-d="${esc(String(c.entity || "").split(".")[0])}" data-c="${i}"${r.icon && k !== "thermostat" ? ` data-icon="${esc(r.icon)}"` : ""} style="--c:${r.color}"><span class="ic"></span>${tg ? `<span class="ftg${tgOn ? " on" : ""}" data-tg role="switch" aria-checked="${tgOn ? "true" : "false"}"></span>` : ""}<span class="tx"><b>${esc(name)}</b><span>${esc(r.text)}</span></span>${big && k === "calendar" && r.list && r.list.length ? `<span class="tx calx">${r.list.slice(0, 1).map((e) => `<span style="--c:${esc(e.color)}"><b>${esc(e.title)}</b><em>${esc(e.when)}</em></span>`).join("")}</span>` : ""}</button>`;
+    return `<button type="button" class="t${r.on ? " on" : ""}${r.off ? " off" : ""}${r.hide ? " hide" : ""}${big ? " big" : ""}" data-e="${esc(c.entity)}"${c.id ? ` data-tid="${esc(c.id)}"` : ""} data-d="${esc(String(c.entity || "").split(".")[0])}" data-c="${i}"${r.icon && k !== "thermostat" ? ` data-icon="${esc(r.icon)}"` : ""} style="--c:${r.color}"><span class="ic"></span>${tg ? `<span class="ftg${tgOn ? " on" : ""}" data-tg role="switch" aria-checked="${tgOn ? "true" : "false"}"></span>` : ""}<span class="tx"><b>${esc(name)}</b><span>${esc(big && k === "calendar" && r.list && r.list[0] && r.list[0].title === r.text ? r.list[0].when + " · " + r.text : r.text)}</span></span></button>`;
   }
 
   _subHdr(main, col, hdr) {
