@@ -230,6 +230,7 @@ const BNC = "linear(0, 0.023, 0.081, 0.162, 0.255, 0.355, 0.453, 0.548, 0.634, 0
 const SPR = "linear(0, 0.03, 0.103, 0.195, 0.294, 0.391, 0.482, 0.565, 0.637, 0.7, 0.753, 0.799, 0.837, 0.868, 0.894, 0.915, 0.933, 0.947, 0.958, 0.968, 0.975, 0.981, 0.986, 0.99, 0.993, 0.995, 0.997, 0.999, 1)";
 const CSS = `
   :host { position: fixed; inset: 0; z-index: 50; display: block; color: #fff; font: 15px/1.25 var(--nfont, -apple-system, BlinkMacSystemFont, system-ui, sans-serif); -webkit-font-smoothing: antialiased; }
+  :host(.perf) .page *, :host(.perf) .page *::before, :host(.perf) .page *::after, :host(.perf) .mnav, :host(.perf) .mnav * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
   .page { position: absolute; inset: 0; display: grid; grid-template-columns: var(--sw, 264px) 1fr; }
   .bdl { position: absolute; inset: 0; pointer-events: none; background-color: var(--hvbg); background-image: var(--bd); background-size: 100% 100%; }
   :host(.glass.night) .bdl { filter: contrast(.961) brightness(1.02); }
@@ -2067,6 +2068,7 @@ class HemmaNativePanel extends HTMLElement {
     if (this._avL) { window.removeEventListener("hemma-assist-voice", this._avL); this._avL = null; }
     if (this._calL) { window.removeEventListener("hemma-cal", this._calL); this._calL = null; }
     if (this._dsL) { window.removeEventListener("hemma-device-style", this._dsL); this._dsL = null; }
+    if (this._pfL) { window.removeEventListener("hemma-perf", this._pfL); this._pfL = null; }
     if (this._statUnsub) { this._statUnsub(); this._statUnsub = null; }
     clearTimeout(this._statT);
     document.documentElement.classList.remove("hemma-gl");
@@ -2179,7 +2181,14 @@ class HemmaNativePanel extends HTMLElement {
     return o;
   }
 
+  _perfSync() {
+    const P = window._hemmaPerf;
+    if (P && this._dashV) P.dashboard(this._dashV.performance);
+    this._host.classList.toggle("perf", !!(P && P.on()));
+  }
+
   _hvSet() {
+    this._perfSync();
     this._host.style.setProperty("--twk", String({ wide: 1.15, xwide: 1.3 }[(this._dashV || {}).hemma_tile_width] || 1));
     this._edLight();
     const V = this._bgV(), H = this._hass;
@@ -2330,7 +2339,7 @@ class HemmaNativePanel extends HTMLElement {
     this._root.addEventListener("click", (e) => { const z = e.target.closest && e.target.closest(".t .rsz"); if (z) { e.stopPropagation(); e.preventDefault(); if (this._edit) this._edResize(z.closest(".t")); } }, true);
     this._root.addEventListener("click", (e) => {
       const p = e.composedPath(), has = (c) => p.some((n) => n.classList && n.classList.contains(c));
-      if (!this._edit && !this._root.querySelector(".mnu, .hlift") && !(p.find((n) => n.classList && n.classList.contains("chip")) || {})._holding && (p.some((n) => n.matches && n.matches(".t[data-e], .chip, .sc, .np, .bd, .hdr .pill > button")))) { try { window.dispatchEvent(new CustomEvent("haptic", { detail: "light" })); } catch (x) {} }
+      if (!this._edit && !this._root.querySelector(".mnu, .hlift") && !(p.find((n) => n.classList && n.classList.contains("chip")) || {})._holding && (p.some((n) => n.matches && n.matches(".t[data-e], .chip, .sc, .np, .bd, .hdr .pill > button:not(.nb)")))) { try { window.dispatchEvent(new CustomEvent("haptic", { detail: "light" })); } catch (x) {} }
       if (this._edit) {
         if (this._edSel && !has("t") && !has("tsh") && !has("tshd") && !has("mnu") && !has("ed")) { this._root.querySelectorAll(".t.sel").forEach((n) => n.classList.remove("sel")); this._edSel = null; }
         return;
@@ -8439,6 +8448,7 @@ class HemmaNativePanel extends HTMLElement {
     if (!this._mdiWarm && window.hemmaMdi && window.hemmaMdi.load) { this._mdiWarm = true; ["clock-outline"].forEach((n) => window.hemmaMdi.load(n)); }
     if (this._edit) { const ok = R.querySelector(".hdr .ok"); if (ok) ok.onclick = () => this._edDone(); this._wireEdit(); this._edSyncSoon(how); }
     if (this._pvShown) this._pvSideMark();
+    if (!this._pfL) { this._pfL = () => this._perfSync(); window.addEventListener("hemma-perf", this._pfL); }
     if (!this._dsL) { this._dsL = () => { if (this._layout) { this._hvSet(); this._render(); } }; window.addEventListener("hemma-device-style", this._dsL); }
     if (!this._calL) { this._calL = () => { if (this._layout && !this._edit) this._refresh(); }; window.addEventListener("hemma-cal", this._calL); }
     if (!this._avL) { this._avL = () => this._root && this._root.querySelectorAll(".pill .as").forEach((b) => { b.innerHTML = this._assistGlyph(); }); window.addEventListener("hemma-assist-voice", this._avL); }
