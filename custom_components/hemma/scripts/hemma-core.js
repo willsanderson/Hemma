@@ -650,7 +650,8 @@ window.hemmaMenuGlass = {
     var head = document.head || document.documentElement;
     var el = document.getElementById(ID);
     var want = resolve();
-    document.documentElement.classList.toggle('hemma-perf', want);
+    var cl = document.documentElement && document.documentElement.classList;
+    if (cl && cl.toggle) cl.toggle('hemma-perf', want);
     if (want === !!el) return;
     window.dispatchEvent(new Event('hemma-perf'));
     if (!want) { el.remove(); return; }
