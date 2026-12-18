@@ -3425,7 +3425,11 @@ class HemmaNativePanel extends HTMLElement {
       let head = null;
       ((kids && kids.cards) || []).forEach((c) => {
         const t = [].concat(c.template || []);
-        if (t.includes("hemma_scene_row")) this._sceneV = c.variables || {};
+        if (t.includes("hemma_scene_row")) {
+          const tv = ((cfg.button_card_templates || {}).hemma_scene_row || {}).variables || {}, base = {};
+          ["scenes", "scene_exclude", "scene_order", "scene_colors"].forEach((k) => { if (tv[k] != null && typeof tv[k] !== "string") base[k] = tv[k]; });
+          this._sceneV = Object.assign(base, c.variables || {});
+        }
         if (t.includes("hemma_mobile_header")) { head = c; return; }
         if (head && c.type === "custom:hemma-smart-row") {
           const fav = !!(head.variables && head.variables.favorites) || /^favou?rites$/i.test(String(head.name || "").trim());
