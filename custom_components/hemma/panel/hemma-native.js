@@ -236,8 +236,6 @@ const CSS = `
   :host(.perf.glass.fd:not(.ph)) .page:not(.sideon) .hdr .vwp.bdl { clip-path: inset(0 0 calc(100% - 100px) 0); }
   :host(.perf.glass.tab) .page:not(.sideon) .hdr .vwp.bdl { clip-path: inset(0 0 calc(100% - 92px) 0); }
   :host(.perf.glass:not(.ph)) .col.scrolled .hdr .vwp { opacity: 1; }
-  :host(.perf.glass) :is(.main > :not(.stkp), .stkp > :not(.stkp), .hdr > :not(.vwp), .side, .mnav, .ntop) { transition: opacity var(--stv-d, 300ms) ease-in-out; }
-  :host(.perf.glass.stv) :is(.main > :not(.stkp), .stkp > :not(.stkp), .hdr > :not(.vwp), .side, .mnav, .ntop) { opacity: 0; }
   .page { position: absolute; inset: 0; display: grid; grid-template-columns: var(--sw, 264px) 1fr; }
   .bdl { position: absolute; inset: 0; pointer-events: none; background-color: var(--hvbg); background-image: var(--bd); background-size: 100% 100%; }
   :host(.glass.night) .bdl { filter: contrast(.961) brightness(1.02); }
@@ -2079,7 +2077,6 @@ class HemmaNativePanel extends HTMLElement {
     if (this._calL) { window.removeEventListener("hemma-cal", this._calL); this._calL = null; }
     if (this._dsL) { window.removeEventListener("hemma-device-style", this._dsL); this._dsL = null; }
     if (this._pfL) { window.removeEventListener("hemma-perf", this._pfL); this._pfL = null; }
-    if (this._stvL) { window.removeEventListener("hemma-stage-veil", this._stvL); this._stvL = null; this._stv(false); }
     if (this._root && this._root.querySelector(".dbell.on")) this._bellHide();
     if (this._statUnsub) { this._statUnsub(); this._statUnsub = null; }
     clearTimeout(this._statT);
@@ -2598,7 +2595,7 @@ class HemmaNativePanel extends HTMLElement {
       return el;
     };
     const pick = { "ha-card": (t) => t, "#img-cell": (t) => t.querySelector(".ic"), "#name": (t) => t.querySelector(".tx b"), "#state": (t) => t.querySelector(".tx > span") };
-    return { shadowRoot: { querySelector: (sel) => (pick[sel] ? pick[sel](live()) : null) }, get style() { return live().style; }, get isConnected() { return live().isConnected; }, get tile() { return live(); }, getBoundingClientRect: () => live().getBoundingClientRect() };
+    return { shadowRoot: { querySelector: (sel) => (pick[sel] ? pick[sel](live()) : null) }, get style() { return live().style; }, get isConnected() { return live().isConnected; }, getBoundingClientRect: () => live().getBoundingClientRect() };
   }
 
   _closePanel(now) {
@@ -8461,7 +8458,6 @@ class HemmaNativePanel extends HTMLElement {
     if (this._edit) { const ok = R.querySelector(".hdr .ok"); if (ok) ok.onclick = () => this._edDone(); this._wireEdit(); this._edSyncSoon(how); }
     if (this._pvShown) this._pvSideMark();
     if (!this._pfL) { this._pfL = () => this._perfSync(); window.addEventListener("hemma-perf", this._pfL); }
-    if (!this._stvL) { this._stvL = (e) => this._stv(e.detail.on, e.detail); window.addEventListener("hemma-stage-veil", this._stvL); }
     if (!this._dsL) { this._dsL = () => { if (this._layout) { this._hvSet(); this._render(); } }; window.addEventListener("hemma-device-style", this._dsL); }
     if (!this._calL) { this._calL = () => { if (this._layout && !this._edit) this._refresh(); }; window.addEventListener("hemma-cal", this._calL); }
     if (!this._avL) { this._avL = () => this._root && this._root.querySelectorAll(".pill .as").forEach((b) => { b.innerHTML = this._assistGlyph(); }); window.addEventListener("hemma-assist-voice", this._avL); }
@@ -9083,23 +9079,6 @@ class HemmaNativePanel extends HTMLElement {
     clearTimeout(this._bellT);
     this._bellT = setTimeout(() => this._bellHide(), 30000);
     this._bellLive(cam, b);
-  }
-
-  _stv(on, d) {
-    const R = this._root;
-    clearInterval(this._stvW);
-    clearTimeout(this._stvT);
-    const dur = d && d.dur ? Math.round(d.dur) : 300;
-    this._host.style.setProperty("--stv-d", dur + "ms");
-    const unmark = () => R.querySelectorAll(".stkp, .stk").forEach((n) => n.classList.remove("stkp", "stk"));
-    if (on) unmark(); else this._stvT = setTimeout(unmark, dur + 60);
-    const c = d && d.card && (d.card.nodeType ? d.card : d.card.tile);
-    if (on && c && c.nodeType && R.contains(c)) {
-      c.classList.add("stk");
-      for (let n = c.parentElement; n && !n.classList.contains("main"); n = n.parentElement) n.classList.add("stkp");
-    }
-    this._host.classList.toggle("stv", !!on);
-    if (on && d && d.el) this._stvW = setInterval(() => { if (!d.el.isConnected) this._stv(false); }, 500);
   }
 
   _bellLive(cam, b) {

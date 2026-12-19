@@ -10835,7 +10835,6 @@ window.hemmaMenuGlass = {
         ends.push(() => { landed = true; corners.forEach(function (c) { c.style.translate = ''; }); });
         requestAnimationFrame(() => requestAnimationFrame(() => { if (!landed) pin(); }));
         root.querySelector('.scrim').animate([this._stageVeil(false), this._stageVeil(true)], { duration: G.dur * 0.8, easing: 'ease-out', fill: 'both' });
-        this._stagePage(true, G.dur * 0.8);
         var zoom = hero ? null : this._stageZoom(t);
         var fadeOpts = { duration: G.dur * 0.45, delay: G.dur * (hero ? (hero.card ? 0.45 : 0.35) : 0.15), easing: 'ease-out', fill: 'backwards' };
         var holds = function (n) { return corners.some(function (c) { var x = c; while (x) { if (x === n) return true; x = x.parentNode || x.host; } return false; }); };
@@ -10872,7 +10871,6 @@ window.hemmaMenuGlass = {
       mo.fade = M.tileFade(card, S.dur, true, hero ? (hero.card ? 'card' : 'land') : false);
       root.querySelector('.scrim').style.removeProperty('background-color');
       root.querySelector('.scrim').animate([this._stageVeil(true), this._stageVeil(false)], { duration: S.dur * 0.85, easing: 'ease-in-out', fill: 'forwards' });
-      this._stagePage(false, S.dur * 0.85);
       var holder = document.createElement('div');
       holder.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:2;';
       root.appendChild(holder);
@@ -10901,19 +10899,7 @@ window.hemmaMenuGlass = {
       c.style.removeProperty('overflow-y');
     }
 
-    _stageFlat() {
-      var c = document.documentElement.classList;
-      return c.contains('hemma-perf') && !c.contains('hemma-hv') && !this.hasAttribute('hv');
-    }
-
-    _stagePage(on, dur) {
-      if (!this._stageFlat()) return;
-      window.dispatchEvent(new CustomEvent('hemma-stage-veil', { detail: { on: on, dur: dur, card: this._morph && this._morph.card, el: this } }));
-    }
-
     _stageVeil(on) {
-      if (this._stageFlat()) return on ? { backgroundColor: 'rgba(0, 0, 0, 0.3)', backdropFilter: 'blur(0px) saturate(1)', webkitBackdropFilter: 'blur(0px) saturate(1)' }
-        : { backgroundColor: 'rgba(0, 0, 0, 0)', backdropFilter: 'blur(0px) saturate(1)', webkitBackdropFilter: 'blur(0px) saturate(1)' };
       var cs = getComputedStyle(this);
       var pf = cs.getPropertyValue('--hemma-perf-stage').trim();
       var dim = pf || cs.getPropertyValue('--hemma-stage-dim').trim() || 'rgba(0, 0, 0, 0.24)';
