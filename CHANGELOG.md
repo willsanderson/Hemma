@@ -8,7 +8,7 @@
 
 ### Fixes
 
-- **Performance mode works in the app again:** since 2.7 it only reached the classic dashboards. With it on (Dashboard Settings › General, or `?hemma_perf=on` once on a device), the dashboard draws without live blur, which helps slower tablets. Glass keeps its look: only the blur you can't see goes (tiles, chips and badges already sit on the blurred photo), while the top pill, tab bar and buttons keep theirs.
+- **Performance mode works in the app again:** since 2.7 it only reached the classic dashboards. With it on (Dashboard Settings › General, or `?hemma_perf=on` once on a device), the dashboard draws without live blur, which helps slower tablets. Glass keeps its look: only the blur you can't see goes (tiles, chips and badges already sit on the blurred photo), while the top pill, tab bar and buttons keep theirs. On the phone, popups open over the room photo with the page faded out instead of a live blur.
 - **Only Assist gives tap feedback** in the top pill: the bell no longer does.
 - **Tile icons no longer shrink after loading:** each glyph's optical size is remembered on the device, so it draws at its final size from the first frame.
 - **Doorbell banner shows the live view:** when the doorbell rings, the banner streams the camera instead of the last motion snapshot.
