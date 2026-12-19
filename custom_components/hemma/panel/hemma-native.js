@@ -1320,9 +1320,6 @@ const CSS = `
   .dbell .dp { position: relative; display: block; height: 189px; background: rgba(0,0,0,.35); }
   .dbell .dp img { display: block; width: 100%; height: 100%; object-fit: cover; }
   .dbell .dp img:not([src]) { visibility: hidden; }
-  .dbell .dp .feed { position: absolute; inset: 0; overflow: hidden; opacity: 0; transition: opacity .3s ease; }
-  .dbell .dp .feed.on { opacity: 1; }
-  .dbell .lv { z-index: 1; }
   .dbell .lv { position: absolute; right: 10px; bottom: 10px; padding: 3px 8px; border-radius: 7px; background: #FF9F0A; color: #fff; font: 800 11px/1.1 inherit; letter-spacing: .4px; text-transform: uppercase; font-style: normal; }
   .dbell .db { display: flex; align-items: center; gap: 11px; padding: 10px 14px 11px 11px; }
   .dbell .di { flex: none; width: 34px; height: 34px; border-radius: 50%; background: #0A84FF; display: grid; place-items: center; }
@@ -2072,7 +2069,6 @@ class HemmaNativePanel extends HTMLElement {
     if (this._calL) { window.removeEventListener("hemma-cal", this._calL); this._calL = null; }
     if (this._dsL) { window.removeEventListener("hemma-device-style", this._dsL); this._dsL = null; }
     if (this._pfL) { window.removeEventListener("hemma-perf", this._pfL); this._pfL = null; }
-    if (this._root && this._root.querySelector(".dbell.on")) this._bellHide();
     if (this._statUnsub) { this._statUnsub(); this._statUnsub = null; }
     clearTimeout(this._statT);
     document.documentElement.classList.remove("hemma-gl");
@@ -9073,36 +9069,13 @@ class HemmaNativePanel extends HTMLElement {
     b.classList.add("on");
     clearTimeout(this._bellT);
     this._bellT = setTimeout(() => this._bellHide(), 30000);
-    this._bellLive(cam, b);
-  }
-
-  _bellLive(cam, b) {
-    const C = window.hemmaCams, dp = b.querySelector(".dp"), tok = (this._bellTok = (this._bellTok || 0) + 1);
-    dp.querySelectorAll(".feed").forEach((f) => f.remove());
-    if (!C.live || C.dead(this._hass, cam)) return;
-    C.live(this._hass, cam, true).then((lv) => {
-      if (this._bellTok !== tok || !b.classList.contains("on") || !lv || !lv.el) return;
-      dp.insertBefore(lv.el, dp.querySelector(".lv"));
-      let n = 0;
-      const wait = setInterval(() => {
-        const v = C.videoIn(lv.el);
-        if (this._bellTok !== tok || !lv.el.isConnected || ++n > 120) { clearInterval(wait); return; }
-        if (!(v && v.readyState >= 2 && v.videoWidth)) return;
-        clearInterval(wait);
-        for (let x = v.parentNode; x && x !== lv.el; x = x.host || x.parentNode) if (x.style) Object.assign(x.style, { display: "block", position: "absolute", inset: "0", width: "100%", height: "100%" });
-        Object.assign(v.style, { position: "absolute", inset: "0", width: "100%", height: "100%", objectFit: "cover", maxHeight: "none" });
-        lv.el.classList.add("on");
-        clearInterval(this._bellI);
-      }, 250);
-    });
   }
 
   _bellHide() {
     clearInterval(this._bellI);
     clearTimeout(this._bellT);
-    this._bellTok = (this._bellTok || 0) + 1;
     const b = this._root.querySelector(".dbell");
-    if (b) { b.classList.remove("on"); b.querySelectorAll(".dp .feed").forEach((f) => f.remove()); }
+    if (b) b.classList.remove("on");
   }
 
   _camAll(cam) {
