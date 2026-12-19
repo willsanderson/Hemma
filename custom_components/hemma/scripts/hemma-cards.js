@@ -2343,33 +2343,28 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     }
     const full = mac ? 'inset(0 round 12px)' : 'inset(0 round 26px)';
     // The Mac's menu is there at once; it only fades on the way out.
-    // Touch is liquid glass: the capsule pinches away, a blob of glass swells out of its middle into the menu, and the rows sharpen out of a blur.
+    // Touch, timed off Apple Home's thermostat menu (60 fps): a round blob swells to full size in ~150ms and settles by ~230ms; closing, it pulls into the field, which is whole again by ~250ms.
     const mr = m.getBoundingClientRect();
     const ox = cr.left + cr.width / 2 - mr.left, oy = cr.top + cr.height / 2 - mr.top;
-    // Frame-measured on a humidifier menu (60 fps): the capsule squeezes into a blob, the blob swells tall then wide, the text lands last.
     // Each frame carries its own corner radius: scaling squashes corners, and the blob has to stay round, not turn into a small rectangle.
     const kf = (sx, sy, more) => { const r = Math.min(30, Math.min(w * sx, h * sy) / 2); return { transform: `scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`, borderRadius: `${(r / sx).toFixed(1)}px / ${(r / sy).toFixed(1)}px`, ...more }; };
     const sc = (x, y, more) => kf(Math.min(1, (cr.width * x) / w), Math.min(1, (cr.height * y) / h), more);
-    // A tall menu keeps the blob near the selector's height until it widens, then takes its full height last.
-    const tall = Math.min(1, Math.max(cr.height * 1.6, h * 0.6) / h);
     m.style.transformOrigin = `${ox}px ${oy}px`;
     const rows = () => [...m.querySelectorAll('button')];
     if (!reduce && !mac) {
       // The selector becomes the blob with no gap between them: the glass is already there, faint, as the selector squeezes in.
-      // Frame-measured (120 fps): 81% wide at 33ms, 61% at 50ms, then it is the blob.
-      cap.animate([{ transform: 'none', opacity: 1, filter: 'blur(0px)' }, { transform: 'scale(0.97, 0.99)', offset: 0.25 }, { transform: 'scale(0.81, 0.94)', opacity: 0.95, filter: 'blur(0.5px)', offset: 0.5 },
-        { transform: 'scale(0.61, 0.86)', opacity: 0.55, filter: 'blur(2px)', offset: 0.78 }, { transform: 'scale(0.58, 0.84)', opacity: 0, filter: 'blur(3px)' }], { duration: 64, easing: 'linear', fill: 'forwards' });
+      cap.animate([{ transform: 'none', opacity: 1, filter: 'blur(0px)' }, { transform: 'scale(0.81, 0.94)', opacity: 0.8, filter: 'blur(1px)', offset: 0.5 }, { transform: 'scale(0.6, 0.85)', opacity: 0, filter: 'blur(3px)' }], { duration: 50, easing: 'linear', fill: 'forwards' });
+      m.style.transformOrigin = `${(mr.width / 2).toFixed(1)}px ${((mr.height / 2 + oy) / 2).toFixed(1)}px`;
+      const bl = Math.min(1, (h * 0.55) / w);
       m.animate([
-        sc(0.5, 0.95, { opacity: 0.35, offset: 0 }),
-        sc(0.36, 1.25, { opacity: 1, offset: 0.12 }),
-        sc(0.38, 1.5, { offset: 0.22 }),
-        sc(0.52, 1.45, { offset: 0.32 }),
-        kf(0.74, tall, { offset: 0.45 }),
-        kf(0.95, 0.96, { offset: 0.62 }),
-        kf(1.025, 1.02, { offset: 0.8 }),
+        kf(bl, 0.55, { opacity: 0.5, offset: 0 }),
+        kf(Math.max(bl, 0.62), 0.7, { opacity: 0.9, offset: 0.17 }),
+        kf(0.86, 0.88, { opacity: 1, offset: 0.36 }),
+        kf(1.015, 1.01, { offset: 0.6 }),
+        kf(0.997, 1, { offset: 0.8 }),
         kf(1, 1, { opacity: 1, offset: 1 }),
-      ], { duration: 320, delay: 45, easing: 'cubic-bezier(0.3, 0.7, 0.4, 1)', fill: 'backwards' });
-      rows().forEach((b) => b.animate([{ opacity: 0, filter: 'blur(10px)' }, { opacity: 0.6, filter: 'blur(4px)', offset: 0.4 }, { opacity: 1, filter: 'blur(0px)' }], { duration: 120, delay: 95, easing: 'ease-out', fill: 'backwards' }));
+      ], { duration: 230, easing: 'linear', fill: 'backwards' });
+      rows().forEach((b) => b.animate([{ opacity: 0, filter: 'blur(8px)' }, { opacity: 0.7, filter: 'blur(3px)', offset: 0.45 }, { opacity: 1, filter: 'blur(0px)' }], { duration: 130, delay: 40, easing: 'ease-out', fill: 'backwards' }));
     }
     if (mac) cap.classList.add('held'); else if (reduce) cap.style.opacity = '0';
     let done = false;
@@ -2381,20 +2376,18 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       if (reduce || mac) { if (mac && !reduce) { m.style.pointerEvents = 'none'; m.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: 'ease-out', fill: 'forwards' }).finished.then(fin, fin); } else fin(); return; }
       // Back the way it came: the menu draws into the capsule's middle as the rows blur away, and the capsule comes back out of it.
       m.style.pointerEvents = 'none';
-      rows().forEach((b) => b.animate([{ opacity: 1, filter: 'blur(0px)' }, { opacity: 0, filter: 'blur(8px)' }], { duration: 70, easing: 'ease-in', fill: 'forwards' }));
-      m.animate([kf(1, 1, { opacity: 1 }), kf(0.95, 0.95, { offset: 0.15 }), kf(0.75, tall, { opacity: 0.9, offset: 0.4 }), sc(0.6, 1.3, { opacity: 0.7, offset: 0.7 }), sc(0.45, 1.05, { opacity: 0 })],
-        { duration: 116, easing: 'cubic-bezier(0.4, 0, 0.7, 1)', fill: 'forwards' }).finished.then(fin, fin);
+      rows().forEach((b) => b.animate([{ opacity: 1, filter: 'blur(0px)' }, { opacity: 0, filter: 'blur(8px)' }], { duration: 60, easing: 'ease-in', fill: 'forwards' }));
+      m.style.transformOrigin = `${ox}px ${oy}px`;
+      m.animate([kf(1, 1, { opacity: 1 }), kf(0.86, 0.88, { offset: 0.3 }), kf(0.62, 0.66, { opacity: 0.8, offset: 0.65 }), sc(0.6, 1.1, { opacity: 0 })],
+        { duration: 105, easing: 'cubic-bezier(0.4, 0, 0.8, 1)', fill: 'forwards' }).finished.then(fin, fin);
       cap.getAnimations().forEach((a) => a.cancel());
-      // The field comes back small (61% wide, its words dim), waits a beat, then grows out to full size with a slight overshoot: 116ms to appear, done by 380ms.
       cap.animate([
-        { transform: 'scale(0.61, 0.78)', opacity: 0, offset: 0 },
-        { transform: 'scale(0.61, 0.8)', opacity: 0.55, offset: 0.08 },
-        { transform: 'scale(0.62, 0.82)', opacity: 0.6, offset: 0.25 },
-        { transform: 'scale(0.88, 0.97)', opacity: 0.82, offset: 0.45 },
-        { transform: 'scale(0.97, 1)', opacity: 0.94, offset: 0.62 },
-        { transform: 'scale(1.025, 1)', opacity: 1, offset: 0.85 },
+        { transform: 'scale(0.62, 0.82)', opacity: 0, offset: 0 },
+        { transform: 'scale(0.7, 0.86)', opacity: 0.75, offset: 0.2 },
+        { transform: 'scale(0.95, 0.99)', opacity: 1, offset: 0.55 },
+        { transform: 'scale(1.02, 1)', offset: 0.8 },
         { transform: 'none', opacity: 1 },
-      ], { duration: 270, delay: 110, easing: 'linear', fill: 'backwards' });
+      ], { duration: 170, delay: 75, easing: 'linear', fill: 'backwards' });
     };
     m._close = () => close();
     // The tap that puts the menu away does only that: its click and touchend never reach the popup, which would close too.
@@ -11072,6 +11065,8 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     .tvx .pt strong { font-size: 19px; overflow: hidden; text-overflow: ellipsis; }
     @media (min-width: 769px) { .tvx .lbl:first-of-type { padding-top: 16px; } .wrap.med .tvx > .slab.tslab { display: contents; } }
     .tvx .li .v .ud { flex: none; width: 8px; height: 13px; background: currentColor; -webkit-mask: url("${CHEV_UD}") center / contain no-repeat; mask: url("${CHEV_UD}") center / contain no-repeat; }
+    .tvx .li:not(.tsl) .tx { flex: 0 1 auto; max-width: 62%; }
+    .tvx .li:not(.tsl) .v { flex: 1 1 0; max-width: none; min-width: 0; justify-content: flex-end; }
     .tvx .tsl { cursor: default; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
     .tvx .tsl .trk { position: relative; display: block; height: 6px; border-radius: 3px; margin: 8px 0 2px; overflow: hidden; background: rgba(var(--hv-pk, 255,255,255),0.16); }
     .tvx .tsl .trk i { position: absolute; inset: 0 auto 0 0; width: var(--p, 0%); border-radius: 3px; background: var(--hv-pi, #fff); }
@@ -11223,8 +11218,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       if (!pw || pw.state !== 'on') return head('') + `<div class="slab tslab"><div class="none">${esc(T('tv.off', 'The TV is off. Details show while it is on.'))}</div></div>`;
       const app = st('sensor', 'active_app'), sig = st('sensor', 'video_signal'), dr = st('sensor', 'dynamic_range');
       const res = sig ? this._tvRes(sig.state) : '', hdmi = !!res;
-      const fmtDr = dr ? String(dr.state).split(' · ')[0] : '';
-      const sub = [app && app.state, res, hdmi && fmtDr].filter(Boolean).join(' · ');
+      const sub = app && !['unknown', 'unavailable'].includes(app.state) ? app.state : '';
       const pm = st('sensor', 'picture_mode') || st('select', 'picture_mode'), ol = st('number', 'oled_light');
       const so = st('select', 'sound_output') || st('sensor', 'audio_output'), sm = st('select', 'sound_mode');
       const tile = (key, icon, label, big, small) => `<button type="button" class="pt" data-pick="${esc(key || '')}"><span class="top"><i style="--i:url('${escU(iconUrl('mdi:' + icon))}')"></i><span>${esc(label)}</span></span><strong>${esc(big || '–')}</strong><span class="w">${esc(small || '')}</span></button>`;
