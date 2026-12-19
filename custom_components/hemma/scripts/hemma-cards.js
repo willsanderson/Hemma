@@ -13249,7 +13249,12 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     connectedCallback() { if (window.hemmaIconCardSeen) window.hemmaIconCardSeen(this); }
     hemmaHero() {
       const r = this.shadowRoot, ctl = r.querySelector('.ctl'), one = r.querySelector('.run, .orb');
-      if (ctl) return { el: ctl, icon: ctl.querySelector('.fill > .gin, :scope > .glyph, .knob i'), fill: ctl.querySelector('.fill, .knob') };
+      if (ctl) {
+        const gin = ctl.querySelector('.fill > .gin'), out = ctl.querySelector(':scope > .glyph'), f = ctl.querySelector('.fill');
+        let icon = gin || out || ctl.querySelector('.knob i');
+        if (gin && out && f) { const fr = f.getBoundingClientRect(), gr = out.getBoundingClientRect(); if (fr.top > gr.top + gr.height / 2) icon = out; }
+        return { el: ctl, icon, fill: ctl.querySelector('.fill, .knob') };
+      }
       return one ? { el: one, icon: one.querySelector('i, ha-icon') } : null;
     }
     _st(id) { return this._hass.states[id || this._config.entity]; }
