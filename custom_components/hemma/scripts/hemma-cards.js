@@ -2382,12 +2382,11 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
         { duration: 105, easing: 'cubic-bezier(0.4, 0, 0.8, 1)', fill: 'forwards' }).finished.then(fin, fin);
       cap.getAnimations().forEach((a) => a.cancel());
       cap.animate([
-        { transform: 'scale(0.62, 0.82)', opacity: 0, offset: 0 },
-        { transform: 'scale(0.7, 0.86)', opacity: 0.75, offset: 0.2 },
-        { transform: 'scale(0.95, 0.99)', opacity: 1, offset: 0.55 },
-        { transform: 'scale(1.02, 1)', offset: 0.8 },
+        { transform: 'scale(0.86, 0.9)', opacity: 0, offset: 0 },
+        { transform: 'scale(0.93, 0.96)', opacity: 0.85, offset: 0.3 },
+        { transform: 'scale(1.015, 1)', opacity: 1, offset: 0.7 },
         { transform: 'none', opacity: 1 },
-      ], { duration: 170, delay: 75, easing: 'linear', fill: 'backwards' });
+      ], { duration: 140, delay: 25, easing: 'linear', fill: 'backwards' });
     };
     m._close = () => close();
     // The tap that puts the menu away does only that: its click and touchend never reach the popup, which would close too.
@@ -11066,6 +11065,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     @media (min-width: 769px) { .tvx .lbl:first-of-type { padding-top: 16px; } .wrap.med .tvx > .slab.tslab { display: contents; } }
     .tvx .li .v .ud { flex: none; width: 8px; height: 13px; background: currentColor; -webkit-mask: url("${CHEV_UD}") center / contain no-repeat; mask: url("${CHEV_UD}") center / contain no-repeat; }
     .tvx .li:not(.tsl) .tx { flex: 0 1 auto; max-width: 62%; }
+    .tvx .li[data-sw] .tx { flex: 1; max-width: none; }
     .tvx .li:not(.tsl) .v { flex: 1 1 0; max-width: none; min-width: 0; justify-content: flex-end; }
     .tvx .tsl { cursor: default; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
     .tvx .tsl .trk { position: relative; display: block; height: 6px; border-radius: 3px; margin: 8px 0 2px; overflow: hidden; background: rgba(var(--hv-pk, 255,255,255),0.16); }
