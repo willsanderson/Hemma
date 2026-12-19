@@ -881,7 +881,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       .slab > .list.list:only-child { background: none; border-radius: 0; padding: 0; }
       .slab:not(:has(> :not(:empty):not([hidden]) ~ :not(:empty):not([hidden]))) > .list.list { background: none; border-radius: 0; padding: 0; }
       .page.two .slab > .list.list { background: none; border-radius: 0; padding: 0; }
-      .two .slab { overflow: visible; }
+      .two .slab { overflow: visible; flex: none; }
       .slab .w.fcard { background: var(--hv-slab-group, rgba(var(--hv-pk, 255,255,255),0.07)); border-radius: 20px; padding: 12px 14px 10px; }
       .slab .ftiles > .w + .w { border-left: 0.5px solid rgba(var(--hv-pk, 255,255,255),0.14); padding-left: 14px; }
       .slab .ftiles > .w:not(:last-child) { padding-right: 12px; }
@@ -5285,7 +5285,7 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
       const root = this.shadowRoot;
       if (!this._built) {
         this._built = true;
-        root.innerHTML = `<style>${WIDGET_CSS}${SLAB_CSS}${CAPS_CSS}${SRV_CSS} :host { --accent: var(--hemma-color-blue, #0088FF); } @media (max-width: 768px) { .wrap:has(.slab) { padding-bottom: 64px; } .slab { max-height: calc(100svh - 280px); } }</style>`
+        root.innerHTML = `<style>${WIDGET_CSS}${SLAB_CSS}${CAPS_CSS}${SRV_CSS} :host { --accent: var(--hemma-color-blue, #0088FF); } @media (max-width: 768px) { .wrap:has(.slab) { padding-bottom: 64px; } .one .slab { max-height: calc(100svh - 280px); } }</style>`
           + '<div class="wrap"><div class="page one"><div class="h"><b></b><span class="tier"></span></div><div class="slab"></div></div>'
           + `<div class="page two"><button type="button" class="back" aria-label="${esc(T('ui.back', 'Back'))}">${BACK_SVG}</button><div class="h"><b></b><span class="tier"></span></div><div class="slab"></div></div></div>`;
         const deep = (pg) => { this._pg = pg; this._last = null; this._paint(); root.querySelector('.wrap').classList.toggle('deep', !!pg); this.dispatchEvent(new CustomEvent('hemma-deep', { detail: !!pg, bubbles: true, composed: true })); };
