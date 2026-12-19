@@ -11,7 +11,7 @@
 - **Performance mode works in the app again:** since 2.7 it only reached the classic dashboards. With it on (Dashboard Settings › General, or `?hemma_perf=on` once on a device), Glass keeps all of its glass. With a Gradient or Color background, tiles, chips and badges drop the blur that has nothing to soften there; with a photo nothing changes. For a slower tablet, Minimal on that device is the lighter choice.
 - **Only Assist gives tap feedback** in the top pill: the bell no longer does.
 - **Tile icons no longer shrink after loading:** each glyph's optical size is remembered on the device, so it draws at its final size from the first frame.
-- **Doorbell banner shows the live view:** when the doorbell rings, the banner streams the camera instead of the last motion snapshot.
+- **Doorbell banner shows who is at the door:** it asks the camera itself for fresh pictures while it is up, like Apple Home's notification, instead of the preview picture saved at the last motion.
 - **Spinning fan keeps its hub still:** the fan glyph was a fraction of a pixel off-center, so its center circle wobbled as it turned.
 - **Calendar tile is blue,** with a lighter blue glyph when nothing is coming up so it reads on Glass.
 - **Hidden scenes stay hidden on Home** ([#130](https://github.com/willsanderson/Hemma/issues/130)): scenes hidden under Scene Order still showed in Home's scene row. Thanks to @florentsuc for tracking down the cause.

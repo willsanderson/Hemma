@@ -9060,11 +9060,12 @@ class HemmaNativePanel extends HTMLElement {
     b.querySelector("small").textContent = T("cameras.tap_to_open", "Tap to open");
     b.querySelector("em").textContent = T("cameras.age_now", "now");
     b.setAttribute("aria-label", b.querySelector("b").textContent);
-    const img = b.querySelector("img"), load = () => { const u = C.still(this._hass, cam, Date.now()); if (!u) return; const im = new Image(); im.onload = () => { img.src = u; }; im.src = u; };
+    const img = b.querySelector("img"), tok = (this._bellTok = (this._bellTok || 0) + 1);
+    const shot = (t) => { const p = ((this._hass.states[cam] || {}).attributes || {}).entity_picture; if (!p) return ""; const u = p.startsWith("/") && this._hass.hassUrl ? this._hass.hassUrl(p) : p; return u + (u.indexOf("?") < 0 ? "?" : "&") + "t=" + t; };
+    const load = () => { const u = shot(Date.now()); if (!u || this._bellTok !== tok) return; const im = new Image(); im.onload = () => { if (this._bellTok !== tok) return; img.src = u; this._bellI = setTimeout(load, 1500); }; im.onerror = () => { if (this._bellTok === tok) this._bellI = setTimeout(load, 3000); }; im.src = u; };
     img.removeAttribute("src");
+    clearTimeout(this._bellI);
     load();
-    clearInterval(this._bellI);
-    this._bellI = setInterval(load, 1000);
     b.onclick = () => { this._bellHide(); window.hemmaCameraView.open(cam, [cam]); };
     b.classList.add("on");
     clearTimeout(this._bellT);
@@ -9072,7 +9073,8 @@ class HemmaNativePanel extends HTMLElement {
   }
 
   _bellHide() {
-    clearInterval(this._bellI);
+    clearTimeout(this._bellI);
+    this._bellTok = (this._bellTok || 0) + 1;
     clearTimeout(this._bellT);
     const b = this._root.querySelector(".dbell");
     if (b) b.classList.remove("on");
