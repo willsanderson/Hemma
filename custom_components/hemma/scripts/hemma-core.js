@@ -895,6 +895,20 @@ window.hemmaMenuGlass = {
     var l = Math.pow(o[0] + 0.3963377774 * o[1] + 0.2158037573 * o[2], 3), m = Math.pow(o[0] - 0.1055613458 * o[1] - 0.0638541728 * o[2], 3), s = Math.pow(o[0] - 0.0894841775 * o[1] - 1.291485548 * o[2], 3);
     return [gam(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s), gam(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s), gam(-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s)];
   }
+  function okSetL(c, L) {
+    var lin = function (v) { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+    var gam = function (v) { v = v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055; return v * 255; };
+    var r = lin(c[0]), g = lin(c[1]), b2 = lin(c[2]);
+    var l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b2), m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b2), q = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b2);
+    var A = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * q, B = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * q;
+    for (var k = 1; k > 0.02; k *= 0.85) {
+      var a2 = A * k, b3 = B * k;
+      var L3 = Math.pow(L + 0.3963377774 * a2 + 0.2158037573 * b3, 3), M3 = Math.pow(L - 0.1055613458 * a2 - 0.0638541728 * b3, 3), S3 = Math.pow(L - 0.0894841775 * a2 - 1.291485548 * b3, 3);
+      var o = [gam(4.0767416621 * L3 - 3.3077115913 * M3 + 0.2309699292 * S3), gam(-1.2684380046 * L3 + 2.6097574011 * M3 - 0.3413193965 * S3), gam(-0.0041960863 * L3 - 0.7034186147 * M3 + 1.707614701 * S3)];
+      if (o.every(function (v) { return v >= -0.5 && v <= 255.5; }) || k < 0.03) return o.map(function (v) { return Math.round(Math.max(0, Math.min(255, v))); });
+    }
+    return c;
+  }
   function okCap(c, maxL, cm) {
     var lin = function (v) { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
     var gam = function (v) { v = v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055; return Math.max(0, Math.min(255, Math.round(v * 255))); };
@@ -1180,6 +1194,20 @@ window.hemmaMenuGlass = {
   function okFloor(c, minL) { var L = oklch(c)[0]; return L >= minL ? c : okMix(c, [255, 255, 255], (1 - minL) / (1 - L)); }
   function wdLift(cols) { var F = (window._hemmaPal && window._hemmaPal.wdFloor) || WDF; return cols.map(function (c, j) { return okFloor(c, F[j]); }); }
   function palInk(cols) { var L = [0.72, 0.6, 0.7, 1]; return cols.map(function (c, j) { return okCap(c, L[j], 1.15); }); }
+  var shapeL = {};
+  function palShape(P, mode) {
+    if (!P) return P;
+    var key = mode || 'w', T = shapeL[key];
+    if (!T) {
+      var R = palGet('mist', mode);
+      T = shapeL[key] = ['a', 'b', 'c', 'd'].map(function (k) { return oklch(rgbOf(R[k]))[0]; });
+    }
+    var out = {}, css = function (c) { return 'rgb(' + c.join(',') + ')'; };
+    ['a', 'b', 'c', 'd'].forEach(function (k, j) { out[k] = css(okSetL(rgbOf(P[k]), T[j])); });
+    out.base = rgbOf(out.b); out.top = rgbOf(out.a);
+    return out;
+  }
+  function rgbOf(s) { var m = /rgb\((\d+),\s*(\d+),\s*(\d+)/.exec(s || ''); return m ? [+m[1], +m[2], +m[3]] : [0, 0, 0]; }
   function palDerive(A, mode) {
     var W = [255, 255, 255], C = [251, 248, 243];
     var cols = mode === 'd' ? [okMix(A, W, 0.76), A, okMix(A, [233, 201, 168], 0.86), okMix(A, [0, 0, 0], 0.8)] : mode === 'l' ? [okMix(A, C, 0.4), A, okMix(A, C, 0.6), okMix(A, [58, 53, 48], 0.9)] : [okMix(A, W, 0.6), A, okMix(A, [242, 220, 203], 0.78), okMix(A, [0, 0, 0], 0.84)];
@@ -1187,9 +1215,9 @@ window.hemmaMenuGlass = {
     if (mode === 'w') cols = palInk(cols);
     if (mode === 'wd') cols = wdLift(cols);
     var css = function (c) { return 'rgb(' + c.map(function (v) { return Math.round(Math.max(0, Math.min(255, v))); }).join(',') + ')'; };
-    return { a: css(cols[0]), b: css(cols[1]), c: css(cols[2]), d: css(cols[3]), base: cols[1].map(Math.round), top: cols[0].map(Math.round) };
+    return palShape({ a: css(cols[0]), b: css(cols[1]), c: css(cols[2]), d: css(cols[3]) }, mode);
   }
-  window._hemmaPal = { names: Object.keys(PAL), get: palGet, derive: palDerive, dynamic: palDynamic, phases: DYN, colors: PAL, floor: okFloor, wdFloor: WDF };
+  window._hemmaPal = { names: Object.keys(PAL), get: palGet, derive: palDerive, shape: palShape, dynamic: palDynamic, phases: DYN, colors: PAL, floor: okFloor, wdFloor: WDF };
   setInterval(function () { if (cfg && cfg.on && (cfg.pal === 'dynamic' || (cfg.key === 'album' ? cfg.rest : cfg.key) === 'dynamic')) { try { paint(); } catch (e) {} } window.dispatchEvent(new Event('hemma-dyn-tick')); }, 60000);
   window._hemmaHV = {
     // Called from hemma_room on every render, so a Studio change or a day/night flip lands at once.

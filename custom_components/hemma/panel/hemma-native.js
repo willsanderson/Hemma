@@ -7627,6 +7627,7 @@ class HemmaNativePanel extends HTMLElement {
         const P = window._hemmaPal, soft = window._hemmaSoft || ((c) => c), T = this._gbdTri.map((c) => soft(pm === "wd" ? P.floor(c, P.wdFloor[1]) : c, 0.05)), one = (c) => P.derive(c, pm);
         const A = one(T[0]), B = one(T[1]), C = one(T[2] || T[1]), M = one(T[0].map((x, i) => (x + T[1][i]) / 2));
         PL = Object.assign({}, A, { a: A.a, b: M.b, c: B.b, d: C.c });
+        if (P.shape) PL = P.shape(PL, pm);
         solid = M.b;
       }
       this._regColors();
