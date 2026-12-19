@@ -14148,6 +14148,7 @@ window.hemmaMenuGlass = {
     var HVC = 'html.hemma-hv .hemma-nc :is(.hemma-nc-card, .hemma-nc-x, .hemma-nc-pill, .hemma-nc-ghost, .hemma-nc-clear, .hemma-nc-close)';
     var HVT = ' :is(.hemma-nc-title, .hemma-nc-ghead b, .hemma-nc-t, .hemma-nc-s, .hemma-nc-x, .hemma-nc-pill, .hemma-nc-empty, .hemma-nc-close)';
     st.textContent = ''
+      + 'html.hemma-perf:not(.hemma-hv) .hemma-nc{--hemma-perf-none:initial;--hemma-perf-pill:initial;}'
       + 'html.hemma-hv .hemma-nc{--hv-nc-fill:color-mix(in oklab, var(--hv-bg) 12%, #ffffff);--hv-nc-ink:#1c1c1e;--hv-nc-dim:rgba(60,60,67,0.6);}'
       + 'html.hemma-hv:not(.hv-light) .hemma-nc{--hv-nc-fill:color-mix(in oklab, var(--hv-bg) 45%, rgb(95,95,99));--hv-nc-ink:#fff;--hv-nc-dim:rgba(235,235,245,0.6);}'
       + 'html.hemma-hv.hv-ink-w .hemma-nc{--hv-nc-fill:color-mix(in oklab, var(--hv-bg) 12%, #ffffff);--hv-nc-ink:#1c1c1e;--hv-nc-dim:rgba(60,60,67,0.6);}'
