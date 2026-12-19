@@ -11056,7 +11056,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
   const TV_ICONS = ['palette', 'brightness-6', 'leaf', 'eye-outline', 'television-play', 'video-input-hdmi', 'video-vintage', 'link-variant', 'palette-swatch', 'lock-check', 'speedometer', 'gamepad-variant', 'speaker', 'tune-vertical', 'volume-high', 'volume-mute', 'timer-outline', 'television-shimmer', 'autorenew', 'alert-circle-outline', 'thermometer', 'cpu-64-bit', 'memory', 'harddisk', 'clock-start', 'tag-outline'];
   const TVX_CSS = `
     .tvx { display: none; }
-    .wrap.med.tvd > :not(.tvx) { display: none !important; }
+    .wrap.med.tvd > :not(.tvx):not(.gmenu) { display: none !important; }
     .wrap.med.tvd > .tvx { display: flex; flex-direction: column; align-self: stretch; min-width: 0; }
     .wrap.med.tvd > .tvx { position: relative; }
     .tvx > .back { position: absolute; left: -4px; top: -8px; z-index: 2; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; color: var(--hv-pi, #fff); cursor: pointer;
@@ -11070,7 +11070,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     .tvx > .h span:empty { display: none; }
     .tvx .ptiles { margin-bottom: 2px; }
     .tvx .pt strong { font-size: 19px; overflow: hidden; text-overflow: ellipsis; }
-    @media (min-width: 769px) { .tvx .lbl:first-of-type { padding-top: 16px; } }
+    @media (min-width: 769px) { .tvx .lbl:first-of-type { padding-top: 16px; } .wrap.med .tvx > .slab.tslab { display: contents; } }
     .tvx .li .v .ud { flex: none; width: 8px; height: 13px; background: currentColor; -webkit-mask: url("${CHEV_UD}") center / contain no-repeat; mask: url("${CHEV_UD}") center / contain no-repeat; }
     .tvx .tsl { cursor: default; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
     .tvx .tsl .trk { position: relative; display: block; height: 6px; border-radius: 3px; margin: 8px 0 2px; overflow: hidden; background: rgba(var(--hv-pk, 255,255,255),0.16); }

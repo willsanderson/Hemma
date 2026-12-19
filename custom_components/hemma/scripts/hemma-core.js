@@ -10849,7 +10849,7 @@ window.hemmaMenuGlass = {
           r0.querySelectorAll('.corner').forEach(function (c) { corners.push(c); });
           r0.querySelectorAll('*').forEach(function (n) { if (n.shadowRoot) q.push(n.shadowRoot); });
         }
-        corners.forEach(function (c) { c.style.opacity = '0'; });
+        corners.forEach(function (c) { c.style.transition = 'none'; c.style.opacity = '0'; });
         var landed = false, goal = corners.map(function (c) { return c.getBoundingClientRect(); });
         var pin = () => {
           if (landed) return;
@@ -10860,7 +10860,7 @@ window.hemmaMenuGlass = {
           requestAnimationFrame(pin);
         };
         corners.forEach(function (c) { c.style.opacity = ''; c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: 'ease-out', fill: 'backwards' }); });
-        ends.push(() => { landed = true; corners.forEach(function (c) { c.style.translate = ''; }); });
+        ends.push(() => { landed = true; corners.forEach(function (c) { c.style.translate = ''; c.style.transition = ''; }); });
         requestAnimationFrame(() => requestAnimationFrame(() => { if (!landed) pin(); }));
         root.querySelector('.scrim').animate([this._stageVeil(false), this._stageVeil(true)], { duration: G.dur * 0.8, easing: 'ease-out', fill: 'both' });
         var zoom = hero ? null : this._stageZoom(t);
