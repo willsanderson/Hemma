@@ -11180,9 +11180,14 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       if (this._ghK === k) return this._ghV;
       this._ghK = k;
       const dev = me && D[me.device_id];
-      const all = Object.keys(E).filter((id) => /^sensor\..+_video_signal$/.test(id) && E[id].platform === 'mqtt');
+      const lg = !!me && (me.platform === 'webostv' || /\bLG\b/i.test((dev && dev.manufacturer) || ''));
+      const all = lg ? Object.keys(E).filter((id) => {
+        if (!/^sensor\..+_video_signal$/.test(id) || E[id].platform !== 'mqtt') return false;
+        const p = id.slice(7, -13), dv = E[id].device_id;
+        return ['sensor.' + p + '_active_app', 'sensor.' + p + '_hdmi_link_mode', 'number.' + p + '_oled_light'].every((x) => E[x] && E[x].platform === 'mqtt' && E[x].device_id === dv);
+      }) : [];
       const fit = all.filter((id) => { const d = D[E[id].device_id]; return !!(d && dev && d.model && d.model === dev.model); });
-      const pick = fit[0] || (all.length === 1 && me && me.platform === 'webostv' ? all[0] : null);
+      const pick = fit[0] || (all.length === 1 ? all[0] : null);
       this._ghV = pick ? pick.slice(7, -13) : null;
       return this._ghV;
     }
