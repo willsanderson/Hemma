@@ -5,6 +5,7 @@
 ### New
 
 - **Style per device** ([#126](https://github.com/willsanderson/Hemma/issues/126)): under Dashboard Settings › Appearance, This Device can use Glass or Minimal whatever the dashboard's style is, for example Minimal on a slower wall tablet. The choice stays on that device. For a kiosk app with one start URL, add `?hemma_style=minimal` (or `glass`, or `default` to follow the dashboard again) to the address once.
+- **TV details for LG TVs running Glasshouse:** when Glasshouse publishes the TV over MQTT, the TV popup gets an info button in its bottom-left corner. It opens picture, signal, sound and panel health, with pickers, sliders and switches for the TV's settings.
 
 ### Fixes
 
@@ -14,6 +15,7 @@
 - **Doorbell banner shows who is at the door:** it asks the camera itself for fresh pictures while it is up, like Apple Home's notification, instead of the preview picture saved at the last motion.
 - **Spinning fan keeps its hub still:** the fan glyph was a fraction of a pixel off-center, so its center circle wobbled as it turned.
 - **Gradient keeps its shape with Match Artwork:** artwork colors now take the palette's light and dark areas instead of flattening into a single tint, on the dashboards and the screensaver.
+- **Popup scroll header reaches the top of the screen:** on the phone, the small title band of a scrolling popup now covers the status bar as one veil, like the dashboard's header, and the title no longer jumps when you start to scroll.
 - **Long second pages stay inside their popup:** on the phone, a server's Docker list (and any long second page) ran past the bottom of its panel.
 - **Calendar tile is blue,** with a lighter blue glyph when nothing is coming up so it reads on Glass.
 - **Hidden scenes stay hidden on Home** ([#130](https://github.com/willsanderson/Hemma/issues/130)): scenes hidden under Scene Order still showed in Home's scene row. Thanks to @florentsuc for tracking down the cause.

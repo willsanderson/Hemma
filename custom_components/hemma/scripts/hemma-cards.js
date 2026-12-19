@@ -321,14 +321,14 @@
     /* Scrolling popup: the large title scrolls away with the page, and a small one fades in, centered, in a short band at the top. */
     .hvbar { position: sticky; top: 0; z-index: 7; flex: none; align-self: stretch; height: 0; overflow: visible; pointer-events: none; }
     /* iPad popup: a 58pt band, the name 17pt semibold on a baseline 23.5pt down, the state 17pt regular and gray on one 27pt below it. */
-    .hvbar > div { position: absolute; top: var(--hv-y, 0px); left: var(--hv-l, 0px); right: var(--hv-r, 0px); height: 58px; box-sizing: border-box; padding-top: 6.5px;
+    .hvbar > div { position: absolute; top: var(--hv-y, 0px); left: var(--hv-l, 0px); right: var(--hv-r, 0px); height: calc(58px + var(--hv-ext, 0px)); box-sizing: border-box; padding-top: calc(6.5px + var(--hv-ext, 0px));
       display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; justify-items: center;
       opacity: 0; transition: opacity .2s ease; ${VEIL} }
     .hvbar b { font-size: 17px; font-weight: 600; line-height: 22px; letter-spacing: -0.01em; white-space: nowrap; max-width: 80%; overflow: hidden; text-overflow: ellipsis; }
     .hvbar small { font-size: 17px; font-weight: 500; line-height: 22px; margin-top: 5px; color: var(--hv-sub2, rgba(235,235,245,0.6)); white-space: nowrap; font-variant-numeric: tabular-nums; }
     .hvbar small:empty { display: none; }
     .hvbar > div { box-shadow: inset 0 -0.5px 0 var(--hv-veil-line, rgba(255,255,255,0.32)); }
-    .hvbar > div:has(small:empty) { align-content: center; padding-top: 0; }
+    .hvbar > div:has(small:empty) { align-content: center; padding-top: var(--hv-ext, 0px); }
     .hvbar.on > div { opacity: 1; }
   `;
   const GLASS_FILL = `background-color: var(--hv-btn-c, rgba(255,255,255,0.135)); background-image: var(--hv-btn-img, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Cdefs%3E%3ClinearGradient id='t' x1='0' x2='1'%3E%3Cstop offset='0.000' stop-color='white' stop-opacity='0.000'/%3E%3Cstop offset='0.030' stop-color='white' stop-opacity='0.060'/%3E%3Cstop offset='0.067' stop-color='white' stop-opacity='0.080'/%3E%3Cstop offset='0.117' stop-color='white' stop-opacity='0.085'/%3E%3Cstop offset='0.179' stop-color='white' stop-opacity='0.210'/%3E%3Cstop offset='0.250' stop-color='white' stop-opacity='0.305'/%3E%3Cstop offset='0.329' stop-color='white' stop-opacity='0.330'/%3E%3Cstop offset='0.413' stop-color='white' stop-opacity='0.415'/%3E%3Cstop offset='0.500' stop-color='white' stop-opacity='0.500'/%3E%3Cstop offset='0.587' stop-color='white' stop-opacity='0.415'/%3E%3Cstop offset='0.671' stop-color='white' stop-opacity='0.330'/%3E%3Cstop offset='0.750' stop-color='white' stop-opacity='0.305'/%3E%3Cstop offset='0.821' stop-color='white' stop-opacity='0.210'/%3E%3Cstop offset='0.883' stop-color='white' stop-opacity='0.085'/%3E%3Cstop offset='0.933' stop-color='white' stop-opacity='0.080'/%3E%3Cstop offset='0.970' stop-color='white' stop-opacity='0.060'/%3E%3Cstop offset='1.000' stop-color='white' stop-opacity='0.000'/%3E%3C/linearGradient%3E%3ClinearGradient id='b' x1='0' x2='1'%3E%3Cstop offset='0.000' stop-color='white' stop-opacity='0.000'/%3E%3Cstop offset='0.117' stop-color='white' stop-opacity='0.000'/%3E%3Cstop offset='0.179' stop-color='white' stop-opacity='0.030'/%3E%3Cstop offset='0.250' stop-color='white' stop-opacity='0.305'/%3E%3Cstop offset='0.329' stop-color='white' stop-opacity='0.320'/%3E%3Cstop offset='0.413' stop-color='white' stop-opacity='0.455'/%3E%3Cstop offset='0.500' stop-color='white' stop-opacity='0.450'/%3E%3Cstop offset='0.587' stop-color='white' stop-opacity='0.455'/%3E%3Cstop offset='0.671' stop-color='white' stop-opacity='0.320'/%3E%3Cstop offset='0.750' stop-color='white' stop-opacity='0.305'/%3E%3Cstop offset='0.821' stop-color='white' stop-opacity='0.030'/%3E%3Cstop offset='0.883' stop-color='white' stop-opacity='0.000'/%3E%3Cstop offset='1.000' stop-color='white' stop-opacity='0.000'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M.5 22A21.5 21.5 0 0 1 43.5 22' fill='none' stroke='url(%23t)'/%3E%3Cpath d='M43.5 22A21.5 21.5 0 0 1 .5 22' fill='none' stroke='url(%23b)'/%3E%3C/svg%3E"), linear-gradient(to bottom, rgba(255,255,255,0.15), rgba(255,255,255,0.07) 6%, rgba(255,255,255,0.025) 12%, rgba(255,255,255,0) 18%), linear-gradient(to top, rgba(255,255,255,0.11), rgba(255,255,255,0.05) 6%, rgba(255,255,255,0.015) 12%, rgba(255,255,255,0) 18%)); background-size: 100% 100%;`;
@@ -2464,11 +2464,32 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       if (!wrap || wrap._hv) return;
       wrap._hv = true;
       const hd = wrap.querySelector(':scope > .hd, :scope > .h');
+      const box = e.composedPath().find((n) => n.nodeType === 1 && n.classList && n.classList.contains('content') && n !== wrap && !wrap.contains(n));
+      const SAT = 'var(--hemma-sat, env(safe-area-inset-top, 0px))', outer = wrap.classList.contains('page') && wrap.parentElement && wrap.parentElement.classList.contains('wrap') ? wrap.parentElement : wrap;
+      let ext = outer._hvExt || 0;
+      if (box && outer._hvExt === undefined) {
+        outer._hvExt = 0;
+        const g = parseFloat(getComputedStyle(box).paddingTop) || 0, top = outer.getBoundingClientRect().top - box.getBoundingClientRect().top;
+        if (g > 8 && Math.abs(top - g) < 2) {
+          ext = outer._hvExt = g;
+          const os = getComputedStyle(outer), h0 = outer.getBoundingClientRect().height;
+          outer.style.marginTop = `calc(${os.marginTop} - ${SAT})`;
+          if (outer.getBoundingClientRect().height === h0 && /px$/.test(os.height)) outer.style.height = `calc(${os.height} + ${SAT})`;
+          (outer === wrap ? [wrap] : [...outer.children].filter((c) => c.classList.contains('page'))).forEach((pg) => {
+            pg.style.paddingTop = `calc(${getComputedStyle(pg).paddingTop} + ${SAT})`;
+            const bk = pg.querySelector(':scope > .back');
+            if (bk && getComputedStyle(bk).position === 'absolute') bk.style.top = `calc(${getComputedStyle(bk).top} + ${SAT})`;
+          });
+        }
+      }
       const cs = getComputedStyle(wrap);
       const bar = document.createElement('div');
       bar.className = 'hvbar';
       bar.innerHTML = '<div><b></b><small></small></div>';
       bar.style.setProperty('--hv-y', -(parseFloat(cs.paddingTop) || 0) + 'px');
+      if (ext) bar.style.setProperty('--hv-ext', ext + 'px');
+      const gap = parseFloat(cs.rowGap) || 0;
+      if (gap && /flex|grid/.test(cs.display)) bar.style.marginBottom = -gap + 'px';
       bar.style.setProperty('--hv-l', -(parseFloat(cs.paddingLeft) || 0) + 'px');
       bar.style.setProperty('--hv-r', -(parseFloat(cs.paddingRight) || 0) + 'px');
       wrap.insertBefore(bar, wrap.firstChild);
@@ -2479,11 +2500,11 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       };
       const sync = () => {
         // In once the large title has gone under the band.
-        const on = hd.getBoundingClientRect().bottom <= wrap.getBoundingClientRect().top + 58;
+        const on = hd.getBoundingClientRect().bottom <= wrap.getBoundingClientRect().top + ext + 58;
         if (on && !bar.classList.contains('on')) words();
         bar.classList.toggle('on', on);
         wrap.classList.toggle('scrolled', wrap.scrollTop > 2);
-        wrap.dispatchEvent(new CustomEvent('hemma-veil', { detail: on, bubbles: true, composed: true }));
+        wrap.dispatchEvent(new CustomEvent('hemma-veil', { detail: on && !ext, bubbles: true, composed: true }));
       };
       wrap.addEventListener('scroll', sync, { passive: true });
     };
@@ -11037,14 +11058,19 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     .tvx { display: none; }
     .wrap.med.tvd > :not(.tvx) { display: none !important; }
     .wrap.med.tvd > .tvx { display: flex; flex-direction: column; align-self: stretch; min-width: 0; }
-    .tvx .mhd { display: flex; align-items: center; gap: 12px; margin: 0 0 16px; flex: none; }
-    .tvx .mhd .mt { display: grid; min-width: 0; line-height: 1.2; }
-    .tvx .mhd b { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .tvx .mhd small { font-size: 12.5px; color: rgba(var(--hv-pk2, 235,235,245),0.6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .tvx .mhd small:empty { display: none; }
+    .wrap.med.tvd > .tvx { position: relative; }
+    .tvx > .back { position: absolute; left: -4px; top: -8px; z-index: 2; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; color: var(--hv-pi, #fff); cursor: pointer;
+      ${GLASS_FILL}
+      box-shadow: var(--hv-btn-sh, -1px 0 0 -0.4px rgba(0,0,0,0.28), 1px 0 0 -0.4px rgba(0,0,0,0.28)); }
+    .tvx > .back svg { width: 11px; height: 18px; display: block; transform: translateX(-1px); }
+    @media (hover: hover) { .tvx > .back:hover { filter: brightness(1.12); } }
+    .tvx > .h { flex: none; min-height: 50px; display: grid; gap: 4px; align-content: start; text-align: center; padding: 0 48px; margin-bottom: 16px; }
+    .tvx > .h b { font-size: 22px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tvx > .h span { font-size: 15px; font-weight: 600; color: rgba(var(--hv-pk2, 235,235,245),0.75); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tvx > .h span:empty { display: none; }
     .tvx .ptiles { margin-bottom: 2px; }
     .tvx .pt strong { font-size: 19px; overflow: hidden; text-overflow: ellipsis; }
-    .tvx .lbl:first-of-type { padding-top: 16px; }
+    @media (min-width: 769px) { .tvx .lbl:first-of-type { padding-top: 16px; } }
     .tvx .li .v .ud { flex: none; width: 8px; height: 13px; background: currentColor; -webkit-mask: url("${CHEV_UD}") center / contain no-repeat; mask: url("${CHEV_UD}") center / contain no-repeat; }
     .tvx .tsl { cursor: default; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
     .tvx .tsl .trk { position: relative; display: block; height: 6px; border-radius: 3px; margin: 8px 0 2px; overflow: hidden; background: rgba(var(--hv-pk, 255,255,255),0.16); }
@@ -11060,7 +11086,14 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     .corner.gear.tvc.tl2 { left: 58.5px; }
     @media (max-width: 768px) { .corner.gear.tvc { left: 20px; } .corner.gear.tvc.tl2 { left: 74.5px; } }
     @media (min-width: 769px) and (pointer: coarse) { .corner.gear.tvc { left: 12.5px; } .corner.gear.tvc.tl2 { left: 74.5px; } }
-    @media (max-width: 767px) { .wrap.med.tvd { padding-bottom: 0 !important; } .wrap.med.tvd > .tvx { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; padding-bottom: 16px; box-sizing: border-box; } .wrap.med.tvd > .tvx::-webkit-scrollbar { display: none; } }`;
+    @media (max-width: 768px) {
+      .wrap.med.tvd { padding-bottom: 16px !important; }
+      .wrap.med.tvd > .tvx { flex: 1 1 auto; min-height: 0; }
+      .tvx > .h { margin-bottom: 0; }
+      .tvx > .h b { font-size: 28px; }
+      .tvx > .h span { font-size: 17px; }
+      .wrap.med .tvx > .slab.tslab { margin: 26px var(--slab-x, 11px) 0; padding: 20px; gap: 14px; border-radius: 36px; background: var(--hv-slab, rgba(var(--hv-pd, 0,0,0),0.3)); }
+    }`;
   class HemmaMediaPanel extends HTMLElement {
     constructor() { super(); this.attachShadow({ mode: 'open' }); }
     setConfig(c) { this._config = c || {}; this._sig = null; }
@@ -11186,8 +11219,8 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     _tvxHtml() {
       const K = this._tvKit(), { st, fmt, cap, row, pick, sw, slide, sec } = K;
       const pw = st('binary_sensor', 'power');
-      const head = (sub) => `<div class="mhd"><button type="button" class="back" aria-label="${esc(T('ui.back', 'Back'))}">${BACK_SVG}</button><span class="mt"><b>${esc(this._name())}</b><small>${esc(sub)}</small></span></div>`;
-      if (!pw || pw.state !== 'on') return head('') + `<div class="none">${esc(T('tv.off', 'The TV is off. Details show while it is on.'))}</div>`;
+      const head = (sub) => `<button type="button" class="back" aria-label="${esc(T('ui.back', 'Back'))}">${BACK_SVG}</button><div class="h"><b>${esc(this._name())}</b><span>${esc(sub)}</span></div>`;
+      if (!pw || pw.state !== 'on') return head('') + `<div class="slab tslab"><div class="none">${esc(T('tv.off', 'The TV is off. Details show while it is on.'))}</div></div>`;
       const app = st('sensor', 'active_app'), sig = st('sensor', 'video_signal'), dr = st('sensor', 'dynamic_range');
       const res = sig ? this._tvRes(sig.state) : '', hdmi = !!res;
       const fmtDr = dr ? String(dr.state).split(' · ')[0] : '';
@@ -11196,7 +11229,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       const so = st('select', 'sound_output') || st('sensor', 'audio_output'), sm = st('select', 'sound_mode');
       const tile = (key, icon, label, big, small) => `<button type="button" class="pt" data-pick="${esc(key || '')}"><span class="top"><i style="--i:url('${escU(iconUrl('mdi:' + icon))}')"></i><span>${esc(label)}</span></span><strong>${esc(big || '–')}</strong><span class="w">${esc(small || '')}</span></button>`;
       const pms = st('select', 'picture_mode'), sos = st('select', 'sound_output');
-      let html = head(sub) + `<div class="ptiles">`
+      let html = `<div class="ptiles">`
         + tile(pms && pms.entity_id, 'palette', T('tv.picture', 'Picture'), pm && pm.state, ol ? T('tv.oled_n', 'OLED {n}%', { n: Math.round(Number(ol.state)) }) : '')
         + tile(sos && sos.entity_id, 'speaker', T('tv.sound', 'Sound'), so && so.state, sm && sm.state) + `</div>`;
       html += sec(T('tv.picture', 'Picture'), [
@@ -11240,17 +11273,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
         row(st('sensor', 'app_storage_free'), 'harddisk', T('tv.storage_free', 'Storage Free'), esc(st('sensor', 'app_storage_free') ? fmt(st('sensor', 'app_storage_free')) : '')),
         row(up, 'clock-start', T('tv.uptime', 'Uptime'), esc(upTxt)),
         row(upd || ver, 'tag-outline', T('tv.glasshouse', 'Glasshouse'), upd && upd.state === 'on' ? `<span class="warn">${esc(T('tv.update_n', 'Update {n}', { n: upd.attributes.latest_version || '' }))}</span>` : esc(ver ? ver.state : (upd && upd.attributes.installed_version) || ''))]);
-      return html;
-    }
-    _tvFit(box) {
-      const sp = document.createElement('div');
-      sp.style.cssText = 'position:fixed;top:0;left:0;visibility:hidden;pointer-events:none;padding-bottom:var(--hemma-sab, env(safe-area-inset-bottom, 0px))';
-      document.body.appendChild(sp);
-      const sab = parseFloat(getComputedStyle(sp).paddingBottom) || 0;
-      sp.remove();
-      box.scrollTop = 0;
-      const wb = box.parentElement ? box.parentElement.getBoundingClientRect().bottom : innerHeight;
-      box.style.maxHeight = Math.max(200, Math.min(innerHeight - Math.max(20, sab) - 12, wb) - box.getBoundingClientRect().top) + 'px';
+      return head(sub) + `<div class="slab tslab">${html}</div>`;
     }
     _paintTv() {
       const box = this.shadowRoot.querySelector('.tvx');
@@ -11264,12 +11287,11 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       if (!box || !btn) return;
       if (!window._hemmaTvIcons) window._hemmaTvIcons = Promise.all(TV_ICONS.map((n) => mdi.load(n))).catch(() => {});
       window._hemmaTvIcons.then(() => { if (box.isConnected && this._tvOpen) { box._html = null; this._paintTv(); } });
-      const phone = () => window.matchMedia('(max-width: 767px)').matches;
       const open = (on, quiet) => {
         this._tvOpen = on;
         if (on) { box._html = null; this._paintTv(); }
         wrap.classList.toggle('tvd', on);
-        if (on && phone()) requestAnimationFrame(() => this._tvFit(box));
+        if (on) { const sl = box.querySelector('.slab'); if (sl) sl.scrollTop = 0; }
         if (!quiet) this.dispatchEvent(new CustomEvent('hemma-deep', { detail: on, bubbles: true, composed: true }));
         if (on && !quiet && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) box.animate([{ opacity: 0, transform: 'translateX(24px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' });
         if (!on) requestAnimationFrame(() => this._fit());
