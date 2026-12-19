@@ -1713,6 +1713,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     .calw > .calhd { display: none; }
     @media (max-width: 768px) {
       .calw > .calhd { display: grid; margin-top: 18px; }
+      .calw > .calhd > span:empty::before { content: '\\00a0'; }
       .calw .slab { position: relative; overflow: hidden; padding: 20px 16px 16px; }
       .calw .slab > .cal { margin: 0; padding: 0; max-width: none; flex: 1 1 auto; min-height: 0; }
       .calw .slab > .cdp, .calw .slab > .cf { border-radius: inherit; background: rgb(32,32,36); }
@@ -1746,6 +1747,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     constructor() { super(); this.attachShadow({ mode: 'open' }); this._onCal = () => this._paint(); }
     setConfig(c) { this._config = c || {}; }
     getCardSize() { return 8; }
+    hemmaAnchor() { const el = this.shadowRoot && this.shadowRoot.querySelector('.slab'); return el ? { el, card: true } : null; }
     connectedCallback() { window.addEventListener('hemma-cal', this._onCal); }
     disconnectedCallback() { window.removeEventListener('hemma-cal', this._onCal); }
     set hass(h) { const first = !this._hass; this._hass = h; if (first) this._build(); else if (!this._form) this._paint(); }
