@@ -11070,9 +11070,9 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     .tvx .tsl { cursor: default; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
     .tvx .tsl .trk { position: relative; display: block; height: 6px; border-radius: 3px; margin: 8px 0 2px; overflow: hidden; background: rgba(var(--hv-pk, 255,255,255),0.16); }
     .tvx .tsl .trk i { position: absolute; inset: 0 auto 0 0; width: var(--p, 0%); border-radius: 3px; background: var(--hv-pi, #fff); }
-    .tvx .tsw { flex: none; position: relative; width: 51px; height: 31px; border-radius: 16px; background: rgba(120,120,128,0.32); transition: background-color .2s ease; }
+    .tvx .tsw { flex: none; position: relative; width: 51px; height: 31px; border-radius: 16px; background: rgba(0,0,0,0.26); box-shadow: inset 0 0 0 0.5px rgba(255,255,255,0.14); transition: background-color .2s ease, box-shadow .2s ease; }
     .tvx .tsw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 3px 8px rgba(0,0,0,0.15), 0 1px 1px rgba(0,0,0,0.16); transition: transform .25s cubic-bezier(0.32, 0.72, 0, 1); }
-    .tvx .li.on .tsw { background: #34C759; }
+    .tvx .li.on .tsw { background: #34C759; box-shadow: none; }
     .tvx .li.on .tsw::after { transform: translateX(20px); }
     .tvx .warn { color: var(--hemma-color-orange, #FF9230) !important; }
     .tvx .bad { color: var(--hemma-color-red, #FF4245) !important; }
