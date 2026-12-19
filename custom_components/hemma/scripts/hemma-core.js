@@ -1200,14 +1200,14 @@ window.hemmaMenuGlass = {
     var key = mode || 'w', T = shapeL[key];
     if (!T) {
       var R = palGet('mist', mode);
-      T = shapeL[key] = ['a', 'b', 'c', 'd'].map(function (k) { return oklch(rgbOf(R[k]))[0]; });
+      T = shapeL[key] = ['a', 'b', 'c', 'd'].map(function (k) { return oklch(cssRgb(R[k]))[0]; });
     }
     var out = {}, css = function (c) { return 'rgb(' + c.join(',') + ')'; };
-    ['a', 'b', 'c', 'd'].forEach(function (k, j) { out[k] = css(okSetL(rgbOf(P[k]), T[j])); });
-    out.base = rgbOf(out.b); out.top = rgbOf(out.a);
+    ['a', 'b', 'c', 'd'].forEach(function (k, j) { out[k] = css(okSetL(cssRgb(P[k]), T[j])); });
+    out.base = cssRgb(out.b); out.top = cssRgb(out.a);
     return out;
   }
-  function rgbOf(s) { var m = /rgb\((\d+),\s*(\d+),\s*(\d+)/.exec(s || ''); return m ? [+m[1], +m[2], +m[3]] : [0, 0, 0]; }
+  function cssRgb(s) { var m = /rgb\((\d+),\s*(\d+),\s*(\d+)/.exec(s || ''); return m ? [+m[1], +m[2], +m[3]] : [0, 0, 0]; }
   function palDerive(A, mode) {
     var W = [255, 255, 255], C = [251, 248, 243];
     var cols = mode === 'd' ? [okMix(A, W, 0.76), A, okMix(A, [233, 201, 168], 0.86), okMix(A, [0, 0, 0], 0.8)] : mode === 'l' ? [okMix(A, C, 0.4), A, okMix(A, C, 0.6), okMix(A, [58, 53, 48], 0.9)] : [okMix(A, W, 0.6), A, okMix(A, [242, 220, 203], 0.78), okMix(A, [0, 0, 0], 0.84)];
