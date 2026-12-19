@@ -10,6 +10,8 @@
 
 - **Performance mode works in the app again:** since 2.7 it only reached the classic dashboards. With it on (Dashboard Settings › General, or `?hemma_perf=on` once on a device), the dashboard draws without live blur, which helps slower tablets. Glass keeps its look: only the blur you can't see goes (tiles, chips and badges already sit on the blurred photo), while the top pill, tab bar and buttons keep theirs.
 - **Only Assist gives tap feedback** in the top pill: the bell no longer does.
+- **Tile icons no longer shrink after loading:** each glyph's optical size is remembered on the device, so it draws at its final size from the first frame.
+- **Doorbell banner shows the live view:** when the doorbell rings, the banner streams the camera instead of the last motion snapshot.
 - **Calendar tile is blue,** with a lighter blue glyph when nothing is coming up so it reads on Glass.
 - **Hidden scenes stay hidden on Home** ([#130](https://github.com/willsanderson/Hemma/issues/130)): scenes hidden under Scene Order still showed in Home's scene row. Thanks to @florentsuc for tracking down the cause.
 - **Climate in Simplified Chinese** ([#128](https://github.com/willsanderson/Hemma/pull/128)): now 温控, Home Assistant's own term, instead of 空调 (air conditioner). Thanks to @cuijinlin.

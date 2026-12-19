@@ -9493,7 +9493,13 @@ class HemmaNativePanel extends HTMLElement {
   _glyphFit(i, url) {
     const G = this._glyphs || (this._glyphs = new Map());
     const fan = window.hemmaIconUrl && url === window.hemmaIconUrl("fan");
-    const apply = (s) => { if (s && i.isConnected !== false) i.style.scale = (fan ? 0.88 : s).toFixed(3); };
+    const apply = (s) => { if (i.isConnected === false) return; if (s) i.style.scale = (fan ? 0.88 : s).toFixed(3); i.style.removeProperty("opacity"); };
+    if (fan) { apply(0.88); return; }
+    let key = 5381;
+    for (let k = 0; k < url.length; k++) key = (key * 33 ^ url.charCodeAt(k)) >>> 0;
+    key = key.toString(36) + url.length.toString(36);
+    const P = HemmaNativePanel._fits || (HemmaNativePanel._fits = (() => { try { return JSON.parse(localStorage.getItem("hemma_glyph_fit_v1") || "{}") || {}; } catch (e) { return {}; } })());
+    if (!G.has(url) && typeof P[key] === "number") G.set(url, P[key]);
     if (!G.has(url)) {
       G.set(url, new Promise((done) => {
         const img = new Image();
@@ -9516,10 +9522,14 @@ class HemmaNativePanel extends HTMLElement {
         };
         img.onerror = () => done(0);
         img.src = url;
-      }).then((s) => { G.set(url, s); return s; }));
+      }).then((s) => {
+        G.set(url, s);
+        if (s) { P[key] = +s.toFixed(4); const ks = Object.keys(P); if (ks.length > 400) delete P[ks[0]]; try { localStorage.setItem("hemma_glyph_fit_v1", JSON.stringify(P)); } catch (e) {} }
+        return s;
+      }));
     }
     const v = G.get(url);
-    if (typeof v === "number") apply(v); else v.then(apply);
+    if (typeof v === "number") apply(v); else { i.style.opacity = "0"; v.then(apply); }
   }
 
   _scene(b) {
