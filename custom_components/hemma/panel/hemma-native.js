@@ -230,12 +230,7 @@ const BNC = "linear(0, 0.023, 0.081, 0.162, 0.255, 0.355, 0.453, 0.548, 0.634, 0
 const SPR = "linear(0, 0.03, 0.103, 0.195, 0.294, 0.391, 0.482, 0.565, 0.637, 0.7, 0.753, 0.799, 0.837, 0.868, 0.894, 0.915, 0.933, 0.947, 0.958, 0.968, 0.975, 0.981, 0.986, 0.99, 0.993, 0.995, 0.997, 0.999, 1)";
 const CSS = `
   :host { position: fixed; inset: 0; z-index: 50; display: block; color: #fff; font: 15px/1.25 var(--nfont, -apple-system, BlinkMacSystemFont, system-ui, sans-serif); -webkit-font-smoothing: antialiased; }
-  :host(.perf) .page *:not(.nav, .pill, .tg, .back, .npm, .nav *, .pill *, .back *, .npm *), :host(.perf) .page *:not(.nav, .pill, .tg, .back, .npm, .nav *, .pill *, .back *, .npm *)::before, :host(.perf) .page *:not(.nav, .pill, .tg, .back, .npm, .nav *, .pill *, .back *, .npm *)::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
-  :host(.perf.glass:not(.ph)) .hdr .vwp.bdl { display: block; position: fixed; inset: 0; z-index: auto; pointer-events: none; opacity: 0; transition: opacity .22s ease-in-out; clip-path: inset(0 0 calc(100% - 100px) var(--sw, 264px)); }
-  :host(.perf.glass.tab) .hdr .vwp.bdl { clip-path: inset(0 0 calc(100% - 92px) var(--sw, 264px)); }
-  :host(.perf.glass.fd:not(.ph)) .page:not(.sideon) .hdr .vwp.bdl { clip-path: inset(0 0 calc(100% - 100px) 0); }
-  :host(.perf.glass.tab) .page:not(.sideon) .hdr .vwp.bdl { clip-path: inset(0 0 calc(100% - 92px) 0); }
-  :host(.perf.glass:not(.ph)) .col.scrolled .hdr .vwp { opacity: 1; }
+  :host(.perf.gbd) .page *:not(.nav, .pill, .tg, .back, .npm, .veil, .vb, .nav *, .pill *, .back *, .npm *), :host(.perf.gbd) .page *:not(.nav, .pill, .tg, .back, .npm, .veil, .vb, .nav *, .pill *, .back *, .npm *)::before, :host(.perf.gbd) .page *:not(.nav, .pill, .tg, .back, .npm, .veil, .vb, .nav *, .pill *, .back *, .npm *)::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
   .page { position: absolute; inset: 0; display: grid; grid-template-columns: var(--sw, 264px) 1fr; }
   .bdl { position: absolute; inset: 0; pointer-events: none; background-color: var(--hvbg); background-image: var(--bd); background-size: 100% 100%; }
   :host(.glass.night) .bdl { filter: contrast(.961) brightness(1.02); }
