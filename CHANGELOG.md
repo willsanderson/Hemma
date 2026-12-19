@@ -19,6 +19,7 @@
 - **Long second pages stay inside their popup:** on the phone, a server's Docker list (and any long second page) ran past the bottom of its panel.
 - **Popup corner buttons fade in once:** the buttons in a popup's bottom corners faded in, dropped out and faded in again as it opened.
 - **Touch menus open and close like Apple Home's:** the glass menu swells in from a blob in about 150ms and the field is back within about 180ms of closing, about twice as fast as before.
+- **Balanced top pill on phones:** the space at its ends now matches the space between its buttons.
 - **Calendar tile is blue,** with a lighter blue glyph when nothing is coming up so it reads on Glass.
 - **Hidden scenes stay hidden on Home** ([#130](https://github.com/willsanderson/Hemma/issues/130)): scenes hidden under Scene Order still showed in Home's scene row. Thanks to @florentsuc for tracking down the cause.
 - **Climate in Simplified Chinese** ([#128](https://github.com/willsanderson/Hemma/pull/128)): now 温控, Home Assistant's own term, instead of 空调 (air conditioner). Thanks to @cuijinlin.

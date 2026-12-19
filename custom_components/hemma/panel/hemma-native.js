@@ -1104,7 +1104,7 @@ const CSS = `
     :host(.glass) .hdr .pill.morph.morph > u { display: none !important; }
     :host(.glass) .hdr .pill.morph.morph::before { -webkit-clip-path: none !important; clip-path: none !important; box-shadow: inset .34px 0 0 rgba(255,255,255,.18), inset .67px 0 0 rgba(0,0,0,.62), inset -.34px 0 0 rgba(255,255,255,.18), inset -.67px 0 0 rgba(0,0,0,.62) !important; }
     :host(.glass) .hdr .pill.morph.morph::after { content: "" !important; }
-    :host(.ph) .hdr .pill { top: calc(var(--sat, env(safe-area-inset-top, 0px)) + 4px); right: 16px; height: 40px; padding: 0 8px; background: var(--hv-tab-fill, rgba(40,40,44,.78)); }
+    :host(.ph) .hdr .pill { top: calc(var(--sat, env(safe-area-inset-top, 0px)) + 4px); right: 16px; height: 40px; padding: 0 3px; background: var(--hv-tab-fill, rgba(40,40,44,.78)); }
     :host(.ph) .hdr .pill button { width: 40px; height: 40px; }
     :host(.ph) .hdr .pill s { height: 18px; margin: 0 2px; background: rgba(255,255,255,0.22); }
     :host(.ph) .hdr .pill .bc { left: 21px; top: 8px; }
