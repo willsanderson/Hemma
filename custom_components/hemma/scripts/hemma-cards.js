@@ -11031,6 +11031,36 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     .det span { color: rgba(var(--hv-pk2, 235,235,245),0.6); flex: none; }
     .det b { font-weight: 500; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   `;
+  const TV_INFO = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="#000" fill-rule="evenodd" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 4.4a1.45 1.45 0 1 1 0 2.9 1.45 1.45 0 0 1 0-2.9ZM13.35 17.4h-2.7v-6.9h2.7v6.9Z"/></svg>');
+  const TV_ICONS = ['palette', 'brightness-6', 'leaf', 'eye-outline', 'television-play', 'video-input-hdmi', 'video-vintage', 'link-variant', 'palette-swatch', 'lock-check', 'speedometer', 'gamepad-variant', 'speaker', 'tune-vertical', 'volume-high', 'volume-mute', 'timer-outline', 'television-shimmer', 'autorenew', 'alert-circle-outline', 'thermometer', 'cpu-64-bit', 'memory', 'harddisk', 'clock-start', 'tag-outline'];
+  const TVX_CSS = `
+    .tvx { display: none; }
+    .wrap.med.tvd > :not(.tvx) { display: none !important; }
+    .wrap.med.tvd > .tvx { display: flex; flex-direction: column; align-self: stretch; min-width: 0; }
+    .tvx .mhd { display: flex; align-items: center; gap: 12px; margin: 0 0 16px; flex: none; }
+    .tvx .mhd .mt { display: grid; min-width: 0; line-height: 1.2; }
+    .tvx .mhd b { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tvx .mhd small { font-size: 12.5px; color: rgba(var(--hv-pk2, 235,235,245),0.6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tvx .mhd small:empty { display: none; }
+    .tvx .ptiles { margin-bottom: 2px; }
+    .tvx .pt strong { font-size: 19px; overflow: hidden; text-overflow: ellipsis; }
+    .tvx .lbl:first-of-type { padding-top: 16px; }
+    .tvx .li .v .ud { flex: none; width: 8px; height: 13px; background: currentColor; -webkit-mask: url("${CHEV_UD}") center / contain no-repeat; mask: url("${CHEV_UD}") center / contain no-repeat; }
+    .tvx .tsl { cursor: default; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+    .tvx .tsl .trk { position: relative; display: block; height: 6px; border-radius: 3px; margin: 8px 0 2px; overflow: hidden; background: rgba(var(--hv-pk, 255,255,255),0.16); }
+    .tvx .tsl .trk i { position: absolute; inset: 0 auto 0 0; width: var(--p, 0%); border-radius: 3px; background: var(--hv-pi, #fff); }
+    .tvx .tsw { flex: none; position: relative; width: 51px; height: 31px; border-radius: 16px; background: rgba(120,120,128,0.32); transition: background-color .2s ease; }
+    .tvx .tsw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 3px 8px rgba(0,0,0,0.15), 0 1px 1px rgba(0,0,0,0.16); transition: transform .25s cubic-bezier(0.32, 0.72, 0, 1); }
+    .tvx .li.on .tsw { background: #34C759; }
+    .tvx .li.on .tsw::after { transform: translateX(20px); }
+    .tvx .warn { color: var(--hemma-color-orange, #FF9230) !important; }
+    .tvx .bad { color: var(--hemma-color-red, #FF4245) !important; }
+    .tvx .none { padding: 24px 8px; text-align: center; font-size: 14px; color: rgba(var(--hv-pk, 255,255,255),0.6); }
+    .corner.gear.tvc { right: auto; left: 10.5px; }
+    .corner.gear.tvc.tl2 { left: 58.5px; }
+    @media (max-width: 768px) { .corner.gear.tvc { left: 20px; } .corner.gear.tvc.tl2 { left: 74.5px; } }
+    @media (min-width: 769px) and (pointer: coarse) { .corner.gear.tvc { left: 12.5px; } .corner.gear.tvc.tl2 { left: 74.5px; } }
+    @media (max-width: 767px) { .wrap.med.tvd { padding-bottom: 0 !important; } .wrap.med.tvd > .tvx { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; padding-bottom: 16px; box-sizing: border-box; } .wrap.med.tvd > .tvx::-webkit-scrollbar { display: none; } }`;
   class HemmaMediaPanel extends HTMLElement {
     constructor() { super(); this.attachShadow({ mode: 'open' }); }
     setConfig(c) { this._config = c || {}; this._sig = null; }
@@ -11069,7 +11099,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     disconnectedCallback() { clearInterval(this._tick); if (this._libReclip) this._libReclip(); if (this._solidHost) { this._solidHost.removeAttribute('solid'); this._solidHost.style.removeProperty('--hemma-popup-solid'); this._solidHost = null; } if (this._rlayer) { this._rlayer.remove(); this._rlayer = null; } if (this._inked) { this._inked.style.removeProperty('background-color'); this._inked = null; } if (this._scroller) { this._scroller.style.overflowY = ''; this._scroller = null; } }
     // The player is one card that fits the screen: it never scrolls, the art gives way instead, and a drag up only stretches it.
     _fit() {
-      if (!window.matchMedia('(max-width: 767px)').matches) return;
+      if (!window.matchMedia('(max-width: 767px)').matches || this._tvOpen) return;
       const wrap = this.shadowRoot.querySelector('.wrap');
       if (!wrap) return;
       let n = this, sc = null;
@@ -11090,7 +11120,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       let y0 = null, pull = 0, live = false;
       const parts = () => [wrap.querySelector('.slab'), wrap.querySelector('.hd')].filter(Boolean);
       const put = (v) => { const [slab, hd] = parts(); if (slab) slab.style.transform = v ? `translateY(${v}px)` : ''; if (hd) hd.style.transform = v ? `translateY(${v * 0.55}px)` : ''; };
-      wrap.addEventListener('touchstart', (e) => { if (e.composedPath().some((n) => n.classList && (n.classList.contains('gmenu') || n.classList.contains('wheel') || n.classList.contains('lbp') || n.classList.contains('rpage')))) { y0 = null; return; } y0 = e.touches[0].clientY; live = false; pull = 0; parts().forEach((el) => el.getAnimations().forEach((a) => a.cancel())); }, { passive: true });
+      wrap.addEventListener('touchstart', (e) => { if (e.composedPath().some((n) => n.classList && (n.classList.contains('gmenu') || n.classList.contains('wheel') || n.classList.contains('lbp') || n.classList.contains('rpage') || n.classList.contains('tvx')))) { y0 = null; return; } y0 = e.touches[0].clientY; live = false; pull = 0; parts().forEach((el) => el.getAnimations().forEach((a) => a.cancel())); }, { passive: true });
       wrap.addEventListener('touchmove', (e) => {
         if (y0 == null) return;
         const dy = e.touches[0].clientY - y0;
@@ -11116,6 +11146,171 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       wrap.addEventListener('touchcancel', end, { passive: true });
     }
     _st() { return this._hass && this._hass.states[this._config.entity]; }
+    _gh() {
+      const h = this._hass, E = h.entities || {}, D = h.devices || {}, me = E[this._config.entity];
+      const k = this._config.entity + '|' + Object.keys(E).length;
+      if (this._ghK === k) return this._ghV;
+      this._ghK = k;
+      const dev = me && D[me.device_id];
+      const all = Object.keys(E).filter((id) => /^sensor\..+_video_signal$/.test(id) && E[id].platform === 'mqtt');
+      const fit = all.filter((id) => { const d = D[E[id].device_id]; return !!(d && dev && d.model && d.model === dev.model); });
+      const pick = fit[0] || (all.length === 1 && me && me.platform === 'webostv' ? all[0] : null);
+      this._ghV = pick ? pick.slice(7, -13) : null;
+      return this._ghV;
+    }
+    _tvKit() {
+      const h = this._hass, S = h.states, P = this._gh();
+      const id = (d, k) => `${d}.${P}_${k}`;
+      const st = (d, k) => { const x = S[id(d, k)]; return x && !['unavailable', 'unknown'].includes(x.state) ? x : null; };
+      const fmt = (x) => (h.formatEntityState ? h.formatEntityState(x) : x.state + (x.attributes.unit_of_measurement ? ' ' + x.attributes.unit_of_measurement : ''));
+      const ic = (n) => `<span class="ic"><i style="--i:url('${escU(iconUrl('mdi:' + n))}')"></i></span>`;
+      const cap = (s) => { s = String(s == null ? '' : s); return s.charAt(0).toUpperCase() + s.slice(1); };
+      const row = (x, icon, name, val, sub, cls) => (x ? `<button type="button" class="li${cls ? ' ' + cls : ''}" data-id="${esc(x.entity_id)}">${ic(icon)}<span class="tx"><b>${esc(name)}</b>${sub ? `<small>${sub}</small>` : ''}</span><span class="v">${val}</span></button>` : '');
+      const pick = (x, icon, name) => (x ? `<button type="button" class="li" data-pick="${esc(x.entity_id)}">${ic(icon)}<span class="tx"><b>${esc(name)}</b></span><span class="v">${esc(cap(x.state))}<i class="ud"></i></span></button>` : '');
+      const sw = (x, icon, name) => (x ? `<button type="button" class="li${x.state === 'on' ? ' on' : ''}" data-sw="${esc(x.entity_id)}" role="switch" aria-checked="${x.state === 'on'}">${ic(icon)}<span class="tx"><b>${esc(name)}</b></span><span class="tsw"></span></button>` : '');
+      const slide = (x, icon, name, unit) => {
+        if (!x) return '';
+        const a = x.attributes, lo = Number(a.min) || 0, hi = Number(a.max) || 100, v = Number(x.state), p = Math.max(0, Math.min(100, ((v - lo) / (hi - lo)) * 100));
+        return `<div class="li tsl" data-num="${esc(x.entity_id)}" data-min="${lo}" data-max="${hi}" style="--p:${p}%">${ic(icon)}<span class="tx"><b>${esc(name)}</b><span class="trk"><i></i></span></span><span class="v">${Math.round(v)}${unit}</span></div>`;
+      };
+      const list = (rows) => { const r = rows.filter(Boolean); return r.length ? `<div class="list">${r.join('')}</div>` : ''; };
+      const sec = (t, rows) => { const l = list(rows); return l ? `<div class="lbl"><span>${esc(t)}</span></div>${l}` : ''; };
+      return { S, st, fmt, ic, cap, row, pick, sw, slide, list, sec };
+    }
+    _tvRes(v) {
+      const m = /^(\d+)x(\d+)\s*@\s*(\d+)/.exec(String(v || ''));
+      if (!m) return '';
+      const w = +m[1], hh = +m[2], name = w >= 7680 ? '8K' : w >= 3840 ? '4K' : hh >= 1080 ? '1080p' : hh >= 720 ? '720p' : `${w}×${hh}`;
+      return `${name} · ${m[3]} Hz`;
+    }
+    _tvxHtml() {
+      const K = this._tvKit(), { st, fmt, cap, row, pick, sw, slide, sec } = K;
+      const pw = st('binary_sensor', 'power');
+      const head = (sub) => `<div class="mhd"><button type="button" class="back" aria-label="${esc(T('ui.back', 'Back'))}">${BACK_SVG}</button><span class="mt"><b>${esc(this._name())}</b><small>${esc(sub)}</small></span></div>`;
+      if (!pw || pw.state !== 'on') return head('') + `<div class="none">${esc(T('tv.off', 'The TV is off. Details show while it is on.'))}</div>`;
+      const app = st('sensor', 'active_app'), sig = st('sensor', 'video_signal'), dr = st('sensor', 'dynamic_range');
+      const res = sig ? this._tvRes(sig.state) : '', hdmi = !!res;
+      const fmtDr = dr ? String(dr.state).split(' · ')[0] : '';
+      const sub = [app && app.state, res, hdmi && fmtDr].filter(Boolean).join(' · ');
+      const pm = st('sensor', 'picture_mode') || st('select', 'picture_mode'), ol = st('number', 'oled_light');
+      const so = st('select', 'sound_output') || st('sensor', 'audio_output'), sm = st('select', 'sound_mode');
+      const tile = (key, icon, label, big, small) => `<button type="button" class="pt" data-pick="${esc(key || '')}"><span class="top"><i style="--i:url('${escU(iconUrl('mdi:' + icon))}')"></i><span>${esc(label)}</span></span><strong>${esc(big || '–')}</strong><span class="w">${esc(small || '')}</span></button>`;
+      const pms = st('select', 'picture_mode'), sos = st('select', 'sound_output');
+      let html = head(sub) + `<div class="ptiles">`
+        + tile(pms && pms.entity_id, 'palette', T('tv.picture', 'Picture'), pm && pm.state, ol ? T('tv.oled_n', 'OLED {n}%', { n: Math.round(Number(ol.state)) }) : '')
+        + tile(sos && sos.entity_id, 'speaker', T('tv.sound', 'Sound'), so && so.state, sm && sm.state) + `</div>`;
+      html += sec(T('tv.picture', 'Picture'), [
+        slide(ol, 'brightness-6', T('tv.oled_light', 'OLED Light'), '%'),
+        pick(pms, 'palette', T('tv.picture_mode', 'Picture Mode')),
+        pick(st('select', 'energy_saving'), 'leaf', T('tv.energy_saving', 'Energy Saving')),
+        sw(st('switch', 'reduce_blue_light'), 'eye-outline', T('tv.reduce_blue_light', 'Reduce Blue Light'))]);
+      const onoff = (x) => (x ? (x.state === 'on' ? T('tv.on', 'On') : T('tv.off_short', 'Off')) : '');
+      const vrr = st('binary_sensor', 'hdmi_vrr'), allm = st('binary_sensor', 'hdmi_allm');
+      html += sec(T('tv.signal', 'Signal'), [
+        row(app, 'television-play', T('tv.input', 'Input'), esc(app ? app.state : '')),
+        hdmi ? row(sig, 'video-input-hdmi', T('tv.video', 'Video'), esc(res)) : row(sig, 'video-input-hdmi', T('tv.video', 'Video'), esc(T('tv.no_signal', 'No signal'))),
+        hdmi ? row(dr, 'video-vintage', T('tv.format', 'Format'), esc(dr ? dr.state : '')) : '',
+        hdmi ? row(st('sensor', 'hdmi_link_mode'), 'link-variant', T('tv.hdmi_link', 'HDMI Link'), esc((st('sensor', 'hdmi_link_mode') || {}).state || '')) : '',
+        hdmi ? row(st('sensor', 'hdmi_chroma'), 'palette-swatch', T('tv.color_format', 'Color Format'), esc((st('sensor', 'hdmi_chroma') || {}).state || '')) : '',
+        hdmi ? row(st('sensor', 'hdmi_hdcp'), 'lock-check', T('tv.copy_protection', 'Copy Protection'), esc((st('sensor', 'hdmi_hdcp') || {}).state || '')) : '',
+        hdmi ? row(vrr, 'speedometer', T('tv.vrr', 'Variable Refresh Rate'), esc(onoff(vrr))) : '',
+        hdmi ? row(allm, 'gamepad-variant', T('tv.allm', 'Auto Low Latency'), esc(onoff(allm))) : '']);
+      const vol = st('number', 'volume');
+      html += sec(T('tv.sound', 'Sound'), [
+        pick(sos, 'speaker', T('tv.sound_output', 'Sound Output')),
+        pick(sm && sm.entity_id.indexOf('select.') === 0 ? sm : null, 'tune-vertical', T('tv.sound_mode', 'Sound Mode')),
+        slide(vol, 'volume-high', T('tv.volume', 'Volume'), ''),
+        sw(st('switch', 'mute'), 'volume-mute', T('tv.mute', 'Mute'))]);
+      const n = (k) => { const x = st('sensor', k); return x ? Number(x.state) : null; };
+      const hrs = (v) => T('tv.n_hours', '{n} h', { n: Math.round(v).toLocaleString() });
+      const since = n('oled_hours_since_refresher'), until = n('oled_hours_until_refresher'), fails = n('oled_failure_alerts'), cyc = n('oled_short_cycles');
+      const refr = st('sensor', 'oled_refresher_status'), comp = st('sensor', 'oled_compensation_status');
+      const up = st('sensor', 'uptime'), upd = st('update', 'server_update'), ver = st('sensor', 'tvweb_version');
+      const upTxt = up ? (() => { const s = (Date.now() - Date.parse(up.state)) / 1000; if (!(s >= 0)) return ''; const d = Math.floor(s / 86400), hh = Math.floor((s % 86400) / 3600), mm = Math.floor((s % 3600) / 60); return d ? T('tv.up_dh', '{d} d {h} h', { d, h: hh }) : hh ? T('tv.up_hm', '{h} h {m} min', { h: hh, m: mm }) : T('tv.up_m', '{m} min', { m: mm }); })() : '';
+      const temp = st('sensor', 'soc_temperature');
+      html += sec(T('tv.panel_system', 'Panel & System'), [
+        row(st('sensor', 'oled_panel_hours'), 'timer-outline', T('tv.panel_hours', 'Panel Hours'), esc(n('oled_panel_hours') == null ? '' : hrs(n('oled_panel_hours')))),
+        row(refr || st('sensor', 'oled_hours_since_refresher'), 'television-shimmer', T('tv.pixel_refresher', 'Pixel Refresher'), esc(refr ? cap(refr.state) : ''),
+          esc([since != null ? T('tv.ran_ago', 'Ran {n} ago', { n: hrs(since) }) : '', until != null ? T('tv.due_in', 'due in {n}', { n: hrs(until) }) : ''].filter(Boolean).join(' · '))),
+        row(comp, 'autorenew', T('tv.panel_cleaning', 'Panel Cleaning'), esc(comp ? cap(comp.state) : ''), esc(cyc != null ? T('tv.n_completed', '{n} completed', { n: cyc.toLocaleString() }) : '')),
+        fails ? row(st('sensor', 'oled_failure_alerts'), 'alert-circle-outline', T('tv.cleaning_failures', 'Cleaning Failures'), `<span class="bad">${fails}</span>`) : '',
+        row(temp, 'thermometer', T('tv.temperature', 'Temperature'), esc(temp ? fmt(temp) : '')),
+        row(st('sensor', 'cpu_load'), 'cpu-64-bit', T('tv.cpu', 'CPU'), esc(st('sensor', 'cpu_load') ? fmt(st('sensor', 'cpu_load')) : '')),
+        row(st('sensor', 'memory_usage'), 'memory', T('tv.memory', 'Memory'), esc(st('sensor', 'memory_usage') ? fmt(st('sensor', 'memory_usage')) : '')),
+        row(st('sensor', 'app_storage_free'), 'harddisk', T('tv.storage_free', 'Storage Free'), esc(st('sensor', 'app_storage_free') ? fmt(st('sensor', 'app_storage_free')) : '')),
+        row(up, 'clock-start', T('tv.uptime', 'Uptime'), esc(upTxt)),
+        row(upd || ver, 'tag-outline', T('tv.glasshouse', 'Glasshouse'), upd && upd.state === 'on' ? `<span class="warn">${esc(T('tv.update_n', 'Update {n}', { n: upd.attributes.latest_version || '' }))}</span>` : esc(ver ? ver.state : (upd && upd.attributes.installed_version) || ''))]);
+      return html;
+    }
+    _tvFit(box) {
+      const sp = document.createElement('div');
+      sp.style.cssText = 'position:fixed;top:0;left:0;visibility:hidden;pointer-events:none;padding-bottom:var(--hemma-sab, env(safe-area-inset-bottom, 0px))';
+      document.body.appendChild(sp);
+      const sab = parseFloat(getComputedStyle(sp).paddingBottom) || 0;
+      sp.remove();
+      box.scrollTop = 0;
+      const wb = box.parentElement ? box.parentElement.getBoundingClientRect().bottom : innerHeight;
+      box.style.maxHeight = Math.max(200, Math.min(innerHeight - Math.max(20, sab) - 12, wb) - box.getBoundingClientRect().top) + 'px';
+    }
+    _paintTv() {
+      const box = this.shadowRoot.querySelector('.tvx');
+      if (!box || !this._tvOpen || this._tvDrag) return;
+      const wrap = box.parentElement;
+      if (wrap && (wrap.querySelector('.gmenu') || (wrap._gmenu && wrap._gmenu.isConnected))) return;
+      swapHTML(box, this._tvxHtml());
+    }
+    _bindTv(root) {
+      const box = root.querySelector('.tvx'), wrap = root.querySelector('.wrap'), btn = root.querySelector('.tvc');
+      if (!box || !btn) return;
+      if (!window._hemmaTvIcons) window._hemmaTvIcons = Promise.all(TV_ICONS.map((n) => mdi.load(n))).catch(() => {});
+      window._hemmaTvIcons.then(() => { if (box.isConnected && this._tvOpen) { box._html = null; this._paintTv(); } });
+      const phone = () => window.matchMedia('(max-width: 767px)').matches;
+      const open = (on, quiet) => {
+        this._tvOpen = on;
+        if (on) { box._html = null; this._paintTv(); }
+        wrap.classList.toggle('tvd', on);
+        if (on && phone()) requestAnimationFrame(() => this._tvFit(box));
+        if (!quiet) this.dispatchEvent(new CustomEvent('hemma-deep', { detail: on, bubbles: true, composed: true }));
+        if (on && !quiet && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) box.animate([{ opacity: 0, transform: 'translateX(24px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' });
+        if (!on) requestAnimationFrame(() => this._fit());
+      };
+      btn.onclick = (e) => { e.stopPropagation(); open(true); };
+      if (this._tvOpen) open(true, true);
+      const h = () => this._hass;
+      box.onclick = (e) => {
+        const path = e.composedPath();
+        if (path.some((n) => n.classList && n.classList.contains('back'))) { e.stopPropagation(); return open(false); }
+        const p = path.find((n) => n.dataset && n.dataset.pick !== undefined);
+        if (p) {
+          e.stopPropagation();
+          const x = p.dataset.pick && h().states[p.dataset.pick], opts = (x && x.attributes.options) || [];
+          if (!opts.length) return;
+          const cap = (s) => String(s).charAt(0).toUpperCase() + String(s).slice(1);
+          return capPick(p, opts.map((o) => [o, cap(o), '']), x.state, (v) => h().callService('select', 'select_option', { entity_id: x.entity_id, option: v }).catch(() => {}), wrap);
+        }
+        const s = path.find((n) => n.dataset && n.dataset.sw);
+        if (s) { e.stopPropagation(); s.classList.toggle('on'); return h().callService('switch', 'toggle', { entity_id: s.dataset.sw }).catch(() => {}); }
+        const r = path.find((n) => n.dataset && n.dataset.id);
+        if (r) { e.stopPropagation(); this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: r.dataset.id }, bubbles: true, composed: true })); }
+      };
+      box.addEventListener('pointerdown', (e) => {
+        const row = e.composedPath().find((n) => n.classList && n.classList.contains('tsl'));
+        if (!row || e.button > 0) return;
+        const trk = row.querySelector('.trk'), v = row.querySelector('.v'), lo = +row.dataset.min, hi = +row.dataset.max;
+        const unit = /%$/.test(v.textContent) ? '%' : '';
+        let val = null, x0 = e.clientX, moved = false;
+        const at = (cx) => { const r = trk.getBoundingClientRect(), p = Math.max(0, Math.min(1, (cx - r.left) / r.width)); val = Math.round(lo + p * (hi - lo)); row.style.setProperty('--p', ((val - lo) / (hi - lo)) * 100 + '%'); v.textContent = val + unit; };
+        const move = (ev) => { if (!moved && Math.abs(ev.clientX - x0) < 4) return; moved = true; this._tvDrag = true; at(ev.clientX); };
+        const up = (ev) => {
+          row.removeEventListener('pointermove', move); row.removeEventListener('pointerup', up); row.removeEventListener('pointercancel', up);
+          if (!moved && ev.type === 'pointerup') at(ev.clientX);
+          this._tvDrag = false;
+          if (val != null && ev.type === 'pointerup') h().callService('number', 'set_value', { entity_id: row.dataset.num, value: val }).catch(() => {});
+        };
+        row.setPointerCapture(e.pointerId);
+        row.addEventListener('pointermove', move); row.addEventListener('pointerup', up); row.addEventListener('pointercancel', up);
+      });
+    }
     // A Plex stream sensor's details live on its Tautulli session twin.
     _tau() {
       const S = this._hass.states, id = this._config.entity || '';
@@ -11199,7 +11394,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       const s = this._st();
       if (!this._config || !this._hass) return;
       const mode = this._mode(s), a = (s && s.attributes) || {};
-      const sig = [mode, a.media_content_type === 'game', Number(a.supported_features), (a.source_list || []).length > 1, mode === 'tv' || (mode === 'quiet' || mode === 'media') ? this._sources().length > 1 : '', mode === 'tv' ? this._sources().join('|') : '', (this._config.sources || []).join('|'), !!a.media_duration, Number.isFinite(Number(a.volume_level)) && a.volume_level != null].join('#');
+      const sig = [mode, a.media_content_type === 'game', Number(a.supported_features), (a.source_list || []).length > 1, mode === 'tv' || (mode === 'quiet' || mode === 'media') ? this._sources().length > 1 : '', mode === 'tv' ? this._sources().join('|') : '', (this._config.sources || []).join('|'), !!a.media_duration, Number.isFinite(Number(a.volume_level)) && a.volume_level != null, !!this._gh()].join('#');
       if (sig !== this._sig) {
         const was = this.shadowRoot.querySelector('.wrap.rem');
         this._sig = sig; this._build(mode);
@@ -11210,6 +11405,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       this._paint();
       this._skipGlyphs(this.shadowRoot, this._config.entity, [['.back10', 'b10', 'b10m'], ['.fwd10', 'f10', 'f10m']]);
       this._paintRemote();
+      this._paintTv();
     }
     _video() {
       const a = (this._st() || {}).attributes || {};
@@ -11249,7 +11445,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
         + `<button type="button" class="pp"></button><button type="button" class="next" aria-label="${esc(T('media.next', 'Next'))}"${f(MF.NEXT) ? '' : ' disabled'}>${MD_I.next}</button>${r}</div>`;
     }
     _build(mode) {
-      const root = this.shadowRoot, f = (b) => this._f(b), a = (this._st() || {}).attributes || {};
+      const root = this.shadowRoot, f = (b) => this._f(b), a = (this._st() || {}).attributes || {}, tvg = !this._config.kind && mode !== 'gone' && this._gh();
       const step = f(MF.VOL) || f(1024);
       // A player that claims volume_set but never reports a level (Apple TV) ignores the slider; it gets the step buttons.
       const level = f(MF.VOL) && a.volume_level != null && Number.isFinite(Number(a.volume_level));
@@ -11289,11 +11485,12 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       const rm = mode === 'plex' || mode === 'activity' || mode === 'gone' ? null : this._remoteFor(this._config.entity);
       this._rid = rm;
       this.classList.toggle('fullp', !!this._config.full);
-      root.innerHTML = `<style>${SHEET_CSS}${LIST_CSS}${SLAB_CSS}${MEDIA_CSS}${BIG_CSS}${RM_CSS}${RM_GLASS}${CAPS_CSS}${FULLMED_CSS}${LIB_CSS}</style><div class="wrap multi lst med${hero ? ' wash' : ''}">`
+      root.innerHTML = `<style>${SHEET_CSS}${LIST_CSS}${SLAB_CSS}${MEDIA_CSS}${BIG_CSS}${RM_CSS}${RM_GLASS}${CAPS_CSS}${FULLMED_CSS}${LIB_CSS}${TVX_CSS}</style><div class="wrap multi lst med${hero ? ' wash' : ''}">`
         + `${hero ? '<div class="glow"><i></i></div>' : ''}<div class="hd"><b></b><span></span></div><div class="slab${bare ? ' bare' : ''}">${body}</div>`
         + (rm && mode === 'tv' ? `<button type="button" class="corner gear rmc" aria-label="${esc(T('media.remote', 'Remote'))}">${RM_I.remote}</button>` : '')
         + (!this._config.full && hero && mode !== 'activity' && window.hemmaMediaFull ? `<button type="button" class="corner open fexp" data-notip aria-label="${esc(T('media.full_screen', 'Full screen'))}"><i style="--i:url(&quot;${MF_EXPAND}&quot;)"></i></button>` : '')
         + `<button type="button" class="corner gear" aria-label="${esc(T('lights.settings', 'Settings'))}"><i style="--i:url(&quot;${GEAR_SOLID}&quot;)"></i></button>`
+        + (tvg ? `<button type="button" class="corner gear tvc${(rm && mode === 'tv') || (!this._config.full && hero && mode !== 'activity' && window.hemmaMediaFull) ? ' tl2' : ''}" aria-label="${esc(T('tv.details', 'TV Details'))}"><i style="--i:url(&quot;${TV_INFO}&quot;)"></i></button><div class="tvx" data-hemma-nodismiss></div>` : '')
         + (rm ? this._remotePage() : '') + `</div>`;
       const side = !this._config.full && root.querySelector('.slab > .tp.side'), strk = side && root.querySelector('.slab > .trk:not(.quiet)');
       if (strk) { const row = document.createElement('div'); row.className = 'trow'; strk.replaceWith(row); row.append(strk, ...side.querySelectorAll('button')); side.textContent = ''; }
@@ -11637,6 +11834,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
         window.hemmaMediaFull.open(cfg, art, true);
       };
       this._bindRemote(root);
+      this._bindTv(root);
       const spb = q('.spb');
       if (spb) spb.onclick = (e) => { e.stopPropagation(); this._speakers(this._anchor || spb); };
       const apb = q('.apb:not(.spb)');
