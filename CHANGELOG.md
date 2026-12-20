@@ -4,7 +4,7 @@
 
 ### Changes
 
-- **Room settings open like Apple Home's device settings:** the room's icon and name share one card at the top. Tap the icon to choose another, tap the name to rename it, and clear it with the button on the right. Badges and Tiles come next, with Now Playing below them.
+- **Room settings open like Apple Home's device settings:** the room's icon and name share one card at the top. Tap the icon to choose another, tap the name to rename it, and clear it with the button on the right. Tiles and Badges come next, with Now Playing below them; on Home, Favorites comes first.
 
 ## 2.7.3
 
