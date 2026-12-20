@@ -17620,10 +17620,10 @@ class HemmaPanel extends HTMLElement {
   }
 
   _embedListRows(card, head, sw, title) {
-    const grouped = card.classList.contains("grouped") && !card.classList.contains("bgrp");
+    const grouped = card.classList.contains("grouped"), listy = grouped && !card.classList.contains("bgrp");
     card.querySelectorAll(".row").forEach((r) => {
       const l = r.querySelector(":scope > label");
-      r.classList.toggle("lst", !!(grouped && r.closest(".subcard") && l && /\d+$/.test(l.textContent.trim()) && r.querySelector(":scope > .combo.hasent")));
+      r.classList.toggle("lst", !!(listy && r.closest(".subcard") && l && /\d+$/.test(l.textContent.trim()) && r.querySelector(":scope > .combo.hasent")));
     });
     if (sw) {
       const row = document.createElement("div");
