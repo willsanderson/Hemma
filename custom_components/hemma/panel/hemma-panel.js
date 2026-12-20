@@ -9289,6 +9289,7 @@ class HemmaPanel extends HTMLElement {
         :host(.is-light) .row.camrow > .camchev { border-color:rgba(60,60,67,.3); }
         .camgroup .camcard > .row { padding:0; min-height:52px; }
         .camhero { position:relative; border-radius:16px; overflow:hidden; margin:4px 0 12px; background:rgba(255,255,255,.06); aspect-ratio:16 / 10; }
+        .camhero.solo { margin:0 0 14px; }
         .camhero > img { width:100%; height:100%; object-fit:cover; display:block; }
         .camhero > span { position:absolute; left:12px; bottom:10px; font-size:13px; font-weight:600; color:#fff; background:rgba(0,0,0,.45); padding:3px 8px; border-radius:8px; }
         .row.laddrow { grid-template-columns:minmax(0,1fr) !important; }
@@ -16670,6 +16671,7 @@ class HemmaPanel extends HTMLElement {
       const t = document.createElement("span");
       t.className = "lbl";
       t.textContent = item.label;
+      if (item.sub) { const sb = document.createElement("span"); sb.className = "sub"; sb.textContent = item.sub; t.appendChild(sb); }
       d.appendChild(tick);
       if (item.swatch) {
         const sw = document.createElement("span");
@@ -18212,7 +18214,7 @@ class HemmaPanel extends HTMLElement {
 
     const open = () => {
       const q = fixed ? "" : input.value.trim().toLowerCase();
-      const named = !fixed && !iconMode && isPhone(this);
+      const named = (!fixed && !iconMode && isPhone(this)) || !!(opts && opts.ids);
       shown = list.filter((o) => !q || String(o).toLowerCase().includes(q)
         || (named && String(this._prettyEntity(o)).toLowerCase().includes(q)));
       menu.innerHTML = "";
@@ -18332,7 +18334,7 @@ class HemmaPanel extends HTMLElement {
           if (ev) ev.stopPropagation();
           const dot = (c) => `<span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${c}"></span>`;
           const mh = this.$("overlay") || this.shadowRoot.querySelector(".shell");
-          window.hemmaCapPick(wrap, list.map((o) => [o, show(o), swatches && swatches[o] ? dot(swatches[o]) : ""]), current,
+          window.hemmaCapPick(wrap, list.map((o) => [o, show(o), swatches && swatches[o] ? dot(swatches[o]) : "", opts && opts.ids && String(o).indexOf(".") > 0 ? o : ""]), current,
             (v) => commit(v), mh);
           const gm = mh && mh._gmenu;
           if (gm && this.classList.contains("is-light") && !gm.classList.contains("hv")) gm.classList.add("hv", "hvday");
@@ -18341,7 +18343,7 @@ class HemmaPanel extends HTMLElement {
         }
         if (!isPhone(this)) { open(); return; }
         const dk = (o) => opts && opts.darkSwatch && (typeof opts.darkSwatch === "string" ? opts.darkSwatch : (opts.darkSwatch[o] || opts.darkSwatch[""]));
-        this._menuAt(wrap, list.map((o) => ({ id: o, label: show(o), checked: o === current,
+        this._menuAt(wrap, list.map((o) => ({ id: o, label: show(o), sub: opts && opts.ids && String(o).indexOf(".") > 0 ? o : "", checked: o === current,
           dots: swatches && swatches[o] ? [swatches[o], dk(o)].filter(Boolean) : null })), (v) => commit(v));
       };
       input.onblur = () => { if (!isPhone(this)) setTimeout(close, 120); };
@@ -18585,6 +18587,7 @@ class HemmaPanel extends HTMLElement {
       hero.appendChild(im);
       if (areaName(cam)) { const tag = document.createElement("span"); tag.textContent = areaName(cam); hero.appendChild(tag); }
       fs.appendChild(hero);
+      if (fs.classList.contains("subcard")) { hero.classList.add("solo"); queueMicrotask(() => { if (fs.parentNode) fs.before(hero); }); }
       const swRow = (label, on, set) => {
         const r = document.createElement("div");
         r.className = "row lrow";
@@ -18609,7 +18612,7 @@ class HemmaPanel extends HTMLElement {
           if (v) next[cam] = v; else delete next[cam];
           put("cameras_preview_from", Object.keys(next).length ? next : undefined);
           this._syncPreview();
-        }, { fixed: true, labels });
+        }, { fixed: true, labels, ids: true });
         r.append(l, c.wrap);
         fs.appendChild(r);
       }
@@ -18652,7 +18655,7 @@ class HemmaPanel extends HTMLElement {
         const opts = bells.filter((x) => devOf(x) === devOf(cam) || x === own);
         const labels = { "": _sx("Automatic") };
         opts.forEach((x) => { labels[x] = ((S[x] || {}).attributes || {}).friendly_name || x; });
-        const c2 = this._combo(own && opts.includes(own) ? own : "", [""].concat(opts), _sx("Automatic"), (v) => { put("cameras_doorbell_sensor", v || undefined); this._syncPreview(); }, { fixed: true, labels });
+        const c2 = this._combo(own && opts.includes(own) ? own : "", [""].concat(opts), _sx("Automatic"), (v) => { put("cameras_doorbell_sensor", v || undefined); this._syncPreview(); }, { fixed: true, labels, ids: true });
         r2.append(l2, c2.wrap);
         dbox.appendChild(r2);
       }

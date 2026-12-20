@@ -2233,6 +2233,11 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       box-shadow: 0 0 0 0.5px rgba(0,0,0,0.42), inset 0 -1px 0 rgba(255,255,255,0.2), inset 0 -7px 9px -7px rgba(255,255,255,0.08), inset 0 9px 11px -9px rgba(255,255,255,0.1),
         inset 0 1px 0 rgba(255,255,255,0.1), 0 18px 44px -14px rgba(0,0,0,0.3); }
     .gmenu button { position: relative; height: 44px; border: 0; border-radius: 22px; background: none; color: var(--hv-pi, #fff); font: inherit; font-size: 17px; font-weight: 400; text-align: left; padding: 0 18px 0 38px; cursor: pointer; white-space: nowrap; -webkit-tap-highlight-color: transparent; transition: background-color .18s ease, box-shadow .18s ease; }
+    .gmenu button.two { height: 52px; }
+    .gmenu.mac button.two.two { height: 40px; line-height: 1.2; padding-top: 3px; padding-bottom: 3px; }
+    .gmenu.mac button .g2 > small { font-size: 11px; }
+    .gmenu button .g2 { display: grid; line-height: 1.2; }
+    .gmenu button .g2 > small { font-size: 12.5px; opacity: .55; }
     .gmenu button.hl { background: radial-gradient(130% 160% at 28% 0%, rgba(var(--hv-pk, 255,255,255),0.5), rgba(var(--hv-pk, 255,255,255),0.2) 55%, rgba(var(--hv-pk, 255,255,255),0.1));
       box-shadow: inset 0 0.5px 0 rgba(255,255,255,0.75), inset 0 -0.5px 0 rgba(255,255,255,0.25), 0 6px 16px -8px rgba(0,0,0,0.35); }
     .gmenu button.on::before { content: ""; position: absolute; left: 14px; top: 50%; width: 13px; height: 13px; margin-top: -6.5px; background: #fff;
@@ -2281,7 +2286,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     const m = document.createElement('div');
     const hvc = document.documentElement.classList;
     m.className = 'gmenu' + (mac ? ' mac' : '') + (current == null ? ' act' : '') + (hvc.contains('hemma-hv') ? (hvc.contains('hv-light') ? ' hv hvday' : ' hv') : '');
-    m.innerHTML = items.map(([k, l, ic]) => `<button type="button" data-k="${esc(k)}" class="${k === current ? 'on' : ''}">${esc(l)}${ic ? `<i class="gi">${ic}</i>` : ''}</button>`).join('');
+    m.innerHTML = items.map(([k, l, ic, sub]) => `<button type="button" data-k="${esc(k)}" class="${[k === current ? 'on' : '', sub ? 'two' : ''].join(' ').trim()}">${sub ? `<span class="g2">${esc(l)}<small>${esc(sub)}</small></span>` : esc(l)}${ic ? `<i class="gi">${ic}</i>` : ''}</button>`).join('');
     m.style.visibility = 'hidden';
     wrap.appendChild(m);
     const wr = wrap.getBoundingClientRect(), cr = cap.getBoundingClientRect();
@@ -9531,6 +9536,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     b.onclick = () => onTap(id);
     // A picture that fails (most often an expired access token after the tab slept) never shows Safari's broken-image box; a fresh one is fetched instead.
     const pic = b.querySelector('img');
+    pic.draggable = false;
     pic.onerror = () => {
       pic.removeAttribute('src');
       b.classList.remove('in');
@@ -9593,6 +9599,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     return b;
   };
   const PV_CSS = `
+    .pv, .pv img { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }
     .pv { position: relative; flex: none; border: 0; padding: 0; overflow: hidden; cursor: pointer; color: #fff; font: inherit; text-align: left;
       border-radius: var(--hemma-cam-r, 22px); background: rgba(0,0,0,0.35); -webkit-tap-highlight-color: transparent; }
     .pv img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .35s ease; }

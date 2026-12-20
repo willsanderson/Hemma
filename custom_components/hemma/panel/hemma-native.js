@@ -9232,20 +9232,22 @@ class HemmaNativePanel extends HTMLElement {
   _camHold(pv) {
     const R = this._root, r = pv.getBoundingClientRect(), cs = getComputedStyle(pv), im = pv.querySelector("img");
     if (!r.width || R.querySelector(".hlift")) return;
-    const g = document.createElement("div");
-    g.className = "camghost";
-    g.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;border-radius:${cs.borderTopLeftRadius};overflow:hidden;background:#000;opacity:0;pointer-events:none;`;
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches, w = r.width, h = r.height;
+    const box = (k, dx) => ({ left: r.left + r.width / 2 - (w * (1 + k)) / 2 + (dx || 0) + "px", top: r.top + r.height / 2 - (h * (1 + k)) / 2 + "px", width: w * (1 + k) + "px", height: h * (1 + k) + "px" });
     const src = im && (im.currentSrc || im.getAttribute("src"));
-    g.innerHTML = `${src ? `<img alt="" src="${esc(src)}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block">` : ""}<span style="position:absolute;left:14px;bottom:11px;display:grid;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.6);line-height:1.2"><b style="font-size:15px;font-weight:600">${esc((pv.querySelector(".lb b") || {}).textContent || "")}</b><small style="font-size:13px;opacity:.85">${esc((pv.querySelector(".lb small") || {}).textContent || "")}</small></span>`;
-    R.appendChild(g);
-    const H = this._holdPrep(g, true);
-    if (!H) { g.remove(); return; }
-    H.lift.style.opacity = "1";
-    const li = H.lift.querySelector("img");
-    if (li) for (const [k2, v] of [["position", "absolute"], ["inset", "0"], ["width", "100%"], ["height", "100%"], ["object-fit", "cover"]]) li.style.setProperty(k2, v, "important");
-    const id = pv.dataset.id, k = Math.max(0.0001, Math.min(0.088, (innerWidth - 16) / r.width - 1));
+    const lift = document.createElement("div");
+    lift.className = "hlift camlift";
+    lift.style.cssText = `position:fixed;z-index:70;margin:0;box-sizing:border-box;pointer-events:none;overflow:hidden;border-radius:${cs.borderTopLeftRadius};background:#000 ${src ? `url("${String(src).replace(/"/g, "%22")}")` : ""} center / cover no-repeat;box-shadow:0 14px 34px rgba(0,0,0,.3);`;
+    lift.innerHTML = `<span style="position:absolute;inset:0;background:linear-gradient(to top, rgba(0,0,0,.45), rgba(0,0,0,0) 55%)"></span><span style="position:absolute;left:14px;bottom:11px;display:grid;color:#fff;line-height:1.2;text-align:left"><b style="font-size:15px;font-weight:600">${esc((pv.querySelector(".lb b") || {}).textContent || "")}</b><small style="font-size:13px;opacity:.85">${esc((pv.querySelector(".lb small") || {}).textContent || "")}</small></span>`;
+    Object.assign(lift.style, box(0));
+    R.appendChild(lift);
+    pv.style.opacity = "0";
+    const H = { b: pv, r, w, h, box, lift, calm, popped: false };
+    H.grow = calm ? null : lift.animate([box(0), box(0.02)], { duration: 170, easing: "cubic-bezier(.2,.8,.3,1)", fill: "forwards" });
+    H.cancel = () => { if (!H.popped) { lift.remove(); pv.style.opacity = ""; } };
+    const id = pv.dataset.id, k = Math.max(0.0001, Math.min(0.088, (innerWidth - 16) / w - 1));
     const mask = (name) => `<i style="display:block;width:20px;height:20px;background:currentColor;-webkit-mask:${this._icon(name)} center/contain no-repeat;mask:${this._icon(name)} center/contain no-repeat"></i>`;
-    this._holdMenu(g, H, { pin: true, k, gut: 8, onClose: () => g.remove(), items: [{ label: T("native.camera_settings", "Camera Settings"), icon: mask("settings"), run: () => this._camSettings(id) }] });
+    this._holdMenu(pv, H, { pin: true, k, gut: 8, onClose: () => { pv.style.opacity = ""; }, items: [{ label: T("native.camera_settings", "Camera Settings"), icon: mask("settings"), run: () => this._camSettings(id) }] });
   }
 
   _camSettings(id) {
