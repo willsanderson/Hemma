@@ -12,7 +12,7 @@
 - **Badges settings read like the tiles:** Edit sits in the navigation bar, each badge's settings come in titled groups, and its rules use plain wording: Shows as On When, Any Is On, All Are On. Unset fields read None.
 - **Room settings on the phone:** the room's name is a row you tap to edit, in place of a one-field Appearance page. Room Icon opens a picker of room icons only (Garage and Laundry are new), easy to read in light mode. A section that's switched off, like Now Playing, dims everything under it.
 - **Network popup reads AsusRouter 1.0:** with the AsusRouter integration, the popup finds its own speeds for wired, 5 GHz and 2.4 GHz, counts connected Devices by router and mesh node (with each node's backhaul, and a node that drops off called out on the main page), and offers Restart All Nodes and Restart Router under System Settings, plus Reconnect for nodes linked over Wi-Fi. Buttons that no longer exist are hidden.
-- **Plex Streams find themselves:** with Tautulli's Active Streams sensors, every Plex stream that is playing shows in Now Playing, with no stream sensors to pick. Show Streams From picks whose streams appear: Everyone, or Selected People. The old Stream 1 and 2 fields moved to Advanced and still work without Tautulli's session sensors.
+- **Now Playing sources find themselves:** Plex (with Tautulli's Active Streams sensors), PlayStation, Discord and Steam each have a switch that's on by default and shows every account or stream the integration reports, with nothing to pick. Show Streams From and Show Games From choose whose activity appears: Everyone, or selected people and accounts, with their avatars where the integration has them. The old one-account fields stay for setups without those integrations.
 
 ### Fixes
 

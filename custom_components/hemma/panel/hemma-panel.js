@@ -1387,6 +1387,28 @@ const plexAutoLive = (v) => {
   if ((v || {}).plex_auto === false) return false;
   try { return Object.keys(document.querySelector("home-assistant").hass.states).some((id) => /^sensor\.plex_session_\d+_tautulli$/.test(id)); } catch (e) { return false; }
 };
+const acctAuto = (kind) => {
+  let H = null;
+  try { H = document.querySelector("home-assistant").hass; } catch (e) {}
+  if (!H) return [];
+  const E = H.entities || {}, D = H.devices || {}, S = H.states || {};
+  const at = (e) => (S[e.entity_id] || {}).attributes || {};
+  const pick = kind === "discord" ? (e) => e.platform === "discord_game" && e.entity_id.indexOf("sensor.") === 0 && "game" in at(e) && "activity_state" in at(e)
+    : kind === "steam" ? (e) => e.platform === "steam_online" && e.translation_key === "account"
+      : (e) => e.platform === "playstation_network" && e.translation_key === "now_playing";
+  return Object.values(E).filter((e) => !e.hidden && S[e.entity_id] && pick(e)).map((e) => {
+    const dv = D[e.device_id] || {};
+    let pic = at(e).entity_picture || "";
+    if (kind === "psn") { const av = Object.values(E).find((x) => x.platform === "playstation_network" && x.device_id === e.device_id && x.translation_key === "avatar"); pic = (av && S[av.entity_id] && S[av.entity_id].attributes.entity_picture) || ""; }
+    if (pic && pic.charAt(0) === "/" && H.hassUrl) pic = H.hassUrl(pic);
+    return { id: e.entity_id, name: dv.name_by_user || dv.name || e.entity_id, pic };
+  });
+};
+const acctLive = (kind, v) => (v || {})[kind + "_auto"] !== false && acctAuto(kind).length > 0;
+const acctFields = (kind, label, ord, integ) => [
+  { key: kind + "_auto", label: label + " Games", type: "bool", boolDefault: true, sub: kind, ord, always: true, integ },
+  { ...T(kind + "_hide", "Show Games From"), type: "acctviewers", kind, unit: kind + "_hide", sub: kind, ord: ord + 2, integ, when: (v) => acctLive(kind, v) },
+];
 const mediaRepeats = () => [
   R("player", "Media player", 10, [{ ...E("media_player_%", "Media player %", ["media_player"]),
     sub: "players", ord: 10 }]),
@@ -1394,17 +1416,20 @@ const mediaRepeats = () => [
     sub: "plex", ord: 12, integ: ['tautulli', 'tautulli_active_streams', 'plex'], advanced: true, when: (v) => !plexAutoLive(v),
     hint: "A Tautulli session sensor." }]),
   R("psn", "PlayStation", 2, [{ ...E("psn_%", "PlayStation %", ["sensor"]),
-    sub: "psn", ord: 14, integ: ['playstation_network', 'psn'],
+    sub: "psn", ord: 14, integ: ['playstation_network', 'psn'], when: (v) => !acctLive("psn", v),
     hint: "The account's now playing or session sensor." }]),
 ];
 const mediaSources = () => [
   { key: "plex_auto", label: "Plex Streams", type: "bool", boolDefault: true, sub: "plex", ord: 11, always: true, integ: ['tautulli', 'tautulli_active_streams', 'plex'] },
   { ...T("plex_hide_users", "Show Streams From"), type: "plexviewers", unit: "plex_hide", sub: "plex", ord: 13, integ: ['tautulli', 'tautulli_active_streams', 'plex'] },
-  { ...E("discord_user", "Discord account", ["sensor"]), unit: "discord", unitLabel: "Discord",
+  ...acctFields("psn", "PlayStation", 13, ['playstation_network', 'psn']),
+  ...acctFields("discord", "Discord", 19, ['discord_game']),
+  ...acctFields("steam", "Steam", 29, ['steam_online', 'steam']),
+  { ...E("discord_user", "Discord account", ["sensor"]), unit: "discord", unitLabel: "Discord", when: (v) => !acctLive("discord", v),
     sub: "discord", ord: 20, integ: ['discord_game'],
     hint: "Your Discord Game user sensor. If no game appears, turn on your bot's Presence intent." },
 
-  { ...E("steam_account", "Steam account", ["sensor"]), unit: "steam", unitLabel: "Steam",
+  { ...E("steam_account", "Steam account", ["sensor"]), unit: "steam", unitLabel: "Steam", when: (v) => !acctLive("steam", v),
     sub: "steam", ord: 30, integ: ['steam_online', 'steam'],
     hint: "Your Steam account sensor." },
 ];
@@ -2164,7 +2189,7 @@ const SF_EYE = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vie
 const SF_EYE_OFF = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -0.8 26.6806 22.5494'%3E%3Cpath d='M6.09338 5.96229C3.41845 7.66979 1.70776 9.81483 1.70776 10.4809C1.70776 11.8583 6.91563 17.3035 13.3414 17.3035C14.5835 17.3035 15.7805 17.0992 16.901 16.7562L18.1676 18.0212C16.7053 18.5388 15.0828 18.8496 13.3414 18.8496C5.55276 18.8496-2.22045e-16 12.4681-2.22045e-16 10.4809C-2.22045e-16 9.33347 1.83567 6.74292 4.87883 4.74927ZM26.6806 10.4809C26.6806 11.5911 24.98 14.0726 22.1007 16.0458L20.9072 14.8531C23.3917 13.2207 24.9625 11.2374 24.9625 10.4809C24.9625 9.31874 19.7546 3.65414 13.3414 3.65414C12.237 3.65414 11.1686 3.82145 10.1606 4.11332L8.87737 2.83094C10.2487 2.37934 11.7486 2.11219 13.3414 2.11219C21.2208 2.11219 26.6806 8.48335 26.6806 10.4809ZM15.5936 15.4505C14.9082 15.7657 14.1449 15.9388 13.3414 15.9388C10.3155 15.9388 7.86065 13.484 7.86065 10.4581C7.86065 9.65697 8.03272 8.89587 8.34601 8.21206ZM18.8221 10.4581C18.8221 11.1452 18.6955 11.8029 18.4588 12.4063L11.3898 5.34182C11.9942 5.10443 12.653 4.9774 13.3414 4.9774C16.3672 4.9774 18.8221 7.43221 18.8221 10.4581Z'/%3E%3Cpath d='M20.9758 18.9358C21.27 19.2321 21.7322 19.2528 22.0368 18.9358C22.3559 18.6084 22.3331 18.169 22.0368 17.8748L5.71516 1.56139C5.42303 1.26926 4.94017 1.26504 4.64382 1.56139C4.35782 1.8474 4.35782 2.3385 4.64382 2.6245Z'/%3E%3C/svg%3E";
 const TILE_HIDE = /^(icon_open|icon_closed|icon_locked|icon_unlocked|room_name|progress_entity|sensors|usage_shows|power_icons|action_\d+_icon|action_\d+_enabled)$/;
 const EMBED_HIDE = /^(start_minimized|time_suffix|cameras_refresh|cameras_motion_minutes|security_locks_label|security_cameras_label|security_label_\d+|energy_label_\d+)$/;
-const EMBED_ROWS = new Set(["plex_hide_users", "weather_temp_sensor", "security_door_sensors", "security_lock_batteries"]);
+const EMBED_ROWS = new Set(["plex_hide_users", "psn_hide", "discord_hide", "steam_hide", "weather_temp_sensor", "security_door_sensors", "security_lock_batteries"]);
 
 const EMBED_SUBS = {
   Cameras: [
@@ -15365,6 +15390,7 @@ class HemmaPanel extends HTMLElement {
         if (sec.label === "Cameras" && this._camSel && f.type !== "cams") return;
         if (f.type === "cams") { this._camsField(room, fs, f, setVar, (k) => room.variables[k] ?? anyRoom({ ...f, key: k })); return; }
         if (f.type === "plexviewers") { this._plexViewers(fs, f, setVar, room.variables[f.key] ?? anyRoom(f) ?? ""); return; }
+        if (f.type === "acctviewers") { this._acctViewers(fs, f, setVar, room.variables[f.key] ?? anyRoom(f) ?? ""); return; }
         const row = document.createElement("div");
         row.className = "row" + (f.joined ? " joined" : "");
         const lab = document.createElement("label");
@@ -18752,62 +18778,78 @@ class HemmaPanel extends HTMLElement {
   _plexViewers(fs, f, setVar, raw) {
     const S = (this._hass && this._hass.states) || {};
     const norm = (x) => String(x || "").trim();
-    let hidden = norm(raw).split(",").map(norm).filter(Boolean);
     const users = new Map();
     Object.keys(S).forEach((id) => {
       const m = /^device_tracker\.tautulli_(.+)$/.exec(id);
       if (m) { const fn = String((S[id].attributes || {}).friendly_name || ""), nm = fn.split(":")[0].trim() || m[1].replace(/^active_streams_/, ""); if (!users.has(nm.toLowerCase())) users.set(nm.toLowerCase(), nm); }
       if (/^sensor\.plex_(stream|session)/.test(id)) { const u = norm((S[id].attributes || {}).user); if (u) users.set(u.toLowerCase(), users.get(u.toLowerCase()) || u); }
     });
-    hidden.forEach((h) => { if (!users.has(h.toLowerCase())) users.set(h.toLowerCase(), h); });
-    const list = [...users.values()].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
-    const isHidden = (u) => hidden.some((h) => h.toLowerCase() === u.toLowerCase());
+    this._viewerPicker(fs, f, setVar, raw, { label: "Show Streams From", some: "Selected People", empty: "No Plex viewers found yet", people: [...users.values()].map((u) => ({ id: u, name: u })) });
+  }
+
+  _acctViewers(fs, f, setVar, raw) {
+    const name = { psn: "PlayStation", discord: "Discord", steam: "Steam" }[f.kind] || "";
+    this._viewerPicker(fs, f, setVar, raw, { label: "Show Games From", some: "Selected Accounts", empty: "No accounts found yet", people: acctAuto(f.kind), title: name });
+  }
+
+  _viewerPicker(fs, f, setVar, raw, o) {
+    const norm = (x) => String(x || "").trim();
+    let hidden = norm(raw).split(",").map(norm).filter(Boolean);
+    const people = o.people.slice();
+    hidden.forEach((h) => { if (!people.some((p) => p.id.toLowerCase() === h.toLowerCase())) people.push({ id: h, name: h }); });
+    const list = people.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }));
+    const isHidden = (id) => hidden.some((h) => h.toLowerCase() === id.toLowerCase());
+    const pk = "_pick_" + f.key;
     const save = (next) => { setVar(f.key, next.length ? next.join(", ") : undefined, f); this._syncPreview(); this._renderForm(); };
-    const custom = hidden.length > 0 || this._plexPick;
+    const custom = hidden.length > 0 || this[pk];
     const r = document.createElement("div");
     r.className = "row";
     const l = document.createElement("label");
-    l.textContent = _sx("Show Streams From");
+    l.textContent = _sx(o.label);
     const c = this._combo(custom ? "some" : "all", ["all", "some"], "", (v) => {
-      if (v === "all") { this._plexPick = false; save([]); } else { this._plexPick = true; this._renderForm(); }
-    }, { fixed: true, labels: { all: _sx("Everyone"), some: _sx("Selected People") } });
+      if (v === "all") { this[pk] = false; save([]); } else { this[pk] = true; this._renderForm(); }
+    }, { fixed: true, labels: { all: _sx("Everyone"), some: _sx(o.some) } });
     r.append(l, c.wrap);
     fs.appendChild(r);
     if (!custom) return;
-    if (!list.length) { this._autoRow(fs, null, _sx("No Plex viewers found yet")); return; }
+    if (!list.length) { this._autoRow(fs, null, _sx(o.empty)); return; }
     const rowsBy = new Map();
     const tog = document.createElement("div");
     tog.className = "row lrow plexall";
+    const allOn = () => list.every((p) => !isHidden(p.id));
     const quiet = (next) => {
       hidden = next;
       setVar(f.key, next.length ? next.join(", ") : undefined, f);
-      this._plexPick = true;
-      rowsBy.forEach((row, u) => row.setAttribute("aria-checked", isHidden(u) ? "false" : "true"));
-      tog.textContent = list.every((u) => !isHidden(u)) ? _sx("Deselect All") : _sx("Select All");
+      this[pk] = true;
+      rowsBy.forEach((row, id) => row.setAttribute("aria-checked", isHidden(id) ? "false" : "true"));
+      tog.textContent = allOn() ? _sx("Deselect All") : _sx("Select All");
       this._syncPreview();
     };
-    tog.textContent = list.every((u) => !isHidden(u)) ? _sx("Deselect All") : _sx("Select All");
-    tog.onclick = () => quiet(list.every((u) => !isHidden(u)) ? list.slice() : []);
+    tog.textContent = allOn() ? _sx("Deselect All") : _sx("Select All");
+    tog.onclick = () => quiet(allOn() ? list.map((p) => p.id) : []);
     fs.appendChild(tog);
     const PAL = ["#FF9F0A", "#30D158", "#0A84FF", "#BF5AF2", "#FF375F", "#64D2FF", "#FFD60A", "#5E5CE6", "#AC8E68"];
-    list.forEach((u) => {
+    list.forEach((p) => {
       const row = document.createElement("div");
       row.className = "row lrow plexuser";
       row.setAttribute("role", "checkbox");
-      row.setAttribute("aria-checked", isHidden(u) ? "false" : "true");
-      let h = 0; for (const ch of u.toLowerCase()) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+      row.setAttribute("aria-checked", isHidden(p.id) ? "false" : "true");
       const av = document.createElement("span");
       av.className = "pav";
-      av.style.background = `linear-gradient(180deg, ${PAL[h % PAL.length]}, color-mix(in oklab, ${PAL[h % PAL.length]} 70%, #000))`;
-      const words = u.trim().split(/[\s._-]+/).filter((w) => /[A-Za-z0-9]/.test(w));
-      av.textContent = (words.length > 1 ? words[0].charAt(0) + words[words.length - 1].charAt(0) : (u.match(/[A-Za-z0-9]/) || [u.charAt(0)])[0]).toUpperCase();
+      if (p.pic) av.style.background = `center / cover no-repeat url("${p.pic}"), rgba(127,127,127,.3)`;
+      else {
+        let h = 0; for (const ch of p.name.toLowerCase()) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+        av.style.background = `linear-gradient(180deg, ${PAL[h % PAL.length]}, color-mix(in oklab, ${PAL[h % PAL.length]} 70%, #000))`;
+        const words = p.name.trim().split(/[\s._-]+/).filter((w) => /[A-Za-z0-9]/.test(w));
+        av.textContent = (words.length > 1 ? words[0].charAt(0) + words[words.length - 1].charAt(0) : (p.name.match(/[A-Za-z0-9]/) || [p.name.charAt(0)])[0]).toUpperCase();
+      }
       const nm = document.createElement("label");
-      nm.textContent = u;
+      nm.textContent = p.name;
       const ck = document.createElement("span");
       ck.className = "pck";
       row.append(av, nm, ck);
-      row.onclick = () => quiet(isHidden(u) ? hidden.filter((x) => x.toLowerCase() !== u.toLowerCase()) : hidden.concat([u]));
-      rowsBy.set(u, row);
+      row.onclick = () => quiet(isHidden(p.id) ? hidden.filter((x) => x.toLowerCase() !== p.id.toLowerCase()) : hidden.concat([p.id]));
+      rowsBy.set(p.id, row);
       fs.appendChild(row);
     });
   }

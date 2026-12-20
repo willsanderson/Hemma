@@ -2402,9 +2402,8 @@ window.hemmaMenuGlass = {
         });
       }
 
-      for (let i = 1; i <= 2; i++) {
-        if (!V['show_psn_' + i]) continue;
-        const eid = V['psn_' + i];
+      for (const { i, eid, acct } of window._hemmaPsnSrc(V, states)) {
+        if (window._hemmaAcctHidden('psn', V, eid)) continue;
         const s = eid && states[eid];
         if (!s) continue;
         const st = low(s.state);
@@ -2437,8 +2436,7 @@ window.hemmaMenuGlass = {
             })()),
           title: title,
           subtitle: norm(a.user),
-          // Friendly name ("PS5"), not a.source (verbose "PlayStation Network").
-          source: norm(a.friendly_name) || norm(a.source) || 'PlayStation',
+          source: (acct && /now playing$/i.test(norm(a.friendly_name)) ? 'PlayStation \u00b7 ' + acct : norm(a.friendly_name)) || norm(a.source) || 'PlayStation',
           started: ms(s.last_changed),
           state: stateIsTitle ? 'playing' : st,
           playing: stateIsTitle ? true : st === 'playing',
@@ -2446,6 +2444,9 @@ window.hemmaMenuGlass = {
         });
       }
 
+      window._hemmaAcctSrc('discord', V, states).forEach((acc, n, all) => {
+        if (acc.auto && window._hemmaAcctHidden('discord', V, acc.eid)) return;
+        ((V) => {
       const dcOnline = V.discord_online;
       const dcGame = V.discord_game;
       const dcImage = V.discord_image;
@@ -2464,7 +2465,7 @@ window.hemmaMenuGlass = {
           const ia = (imgS && imgS.attributes) || {};
           const dcSub = dcDetails ? states[dcDetails]?.state : (dcA.game_details || dcA.game_state);
           out.push({
-            key: 'discord',
+            key: n ? 'discord' + (n + 1) : 'discord',
             kind: 'activity',
             entity: dcImage || dcGame || V.discord_user,
             art: window._hemmaGameArt(game, dcImage
@@ -2481,7 +2482,12 @@ window.hemmaMenuGlass = {
           });
         }
       }
+        })(acc.auto ? Object.assign({}, V, { show_discord: true, discord_user: acc.eid, discord_online: '', discord_game: '', discord_image: '', discord_details: '', discord_label: V.discord_label || (all.length > 1 ? 'PC \u00b7 ' + acc.acct : '') }) : V);
+      });
 
+      window._hemmaAcctSrc('steam', V, states).forEach((acc, n, all) => {
+        if (acc.auto && window._hemmaAcctHidden('steam', V, acc.eid)) return;
+        ((V) => {
       if (V.show_steam && (V.steam_account || V.steam_game)) {
         const stU = V.steam_account && states[V.steam_account];
         const stA = (stU && stU.attributes) || {};
@@ -2500,7 +2506,7 @@ window.hemmaMenuGlass = {
             : [stA.game_image_main, stA.game_image_header, stA.game_icon]
                 .find((x) => x && String(x).startsWith('http'));
           out.push({
-            key: 'steam',
+            key: n ? 'steam' + (n + 1) : 'steam',
             kind: 'activity',
             entity: V.steam_image || V.steam_game || V.steam_account,
             art: abs(raw),
@@ -2514,6 +2520,8 @@ window.hemmaMenuGlass = {
           });
         }
       }
+        })(acc.auto ? Object.assign({}, V, { show_steam: true, steam_account: acc.eid, steam_online: '', steam_game: '', steam_image: '', steam_label: V.steam_label || (all.length > 1 ? 'Steam \u00b7 ' + acc.acct : '') }) : V);
+      });
 
       const dcRow = out.find((r) => r.key === 'discord');
       const stRow = out.find((r) => r.key === 'steam');
@@ -2559,6 +2567,32 @@ window.hemmaMenuGlass = {
     };
   }
 
+  window._hemmaAcctSrc = function (kind, V, states) {
+    V = V || {}; states = states || {};
+    if (V[kind + '_auto'] === false) return [];
+    let H = null;
+    try { H = document.querySelector('home-assistant').hass; } catch (e) {}
+    const E = (H && H.entities) || {}, D = (H && H.devices) || {};
+    const at = (e) => (states[e.entity_id] || {}).attributes || {};
+    const pick = kind === 'discord' ? (e) => e.platform === 'discord_game' && e.entity_id.indexOf('sensor.') === 0 && 'game' in at(e) && 'activity_state' in at(e)
+      : kind === 'steam' ? (e) => e.platform === 'steam_online' && e.translation_key === 'account'
+        : (e) => e.platform === 'playstation_network' && e.translation_key === 'now_playing';
+    const auto = Object.values(E).filter((e) => !e.hidden && states[e.entity_id] && pick(e)).sort((a, b) => a.entity_id.localeCompare(b.entity_id));
+    if (auto.length) return auto.map((e) => ({ eid: e.entity_id, auto: true, acct: (D[e.device_id] || {}).name_by_user || (D[e.device_id] || {}).name || '' }));
+    return [{ eid: '', auto: false, acct: '' }];
+  };
+  window._hemmaAcctHidden = function (kind, V, eid) {
+    const raw = String((V || {})[kind + '_hide'] || '');
+    return !!raw.trim() && raw.split(',').map((x) => x.trim().toLowerCase()).indexOf(String(eid || '').toLowerCase()) !== -1;
+  };
+  window._hemmaPsnSrc = function (V, states) {
+    const a = window._hemmaAcctSrc('psn', V, states);
+    if (a.length && a[0].auto) return a.map((x, k) => ({ i: k + 1, eid: x.eid, acct: x.acct }));
+    if (!a.length) return [];
+    const out = [];
+    for (let i = 1; i <= 2; i++) if ((V || {})['show_psn_' + i] && V['psn_' + i]) out.push({ i, eid: V['psn_' + i], acct: '' });
+    return out;
+  };
   // Tautulli Active Streams makes one session sensor per stream; with it, every stream shows on its own.
   window._hemmaPlexSrc = function (V, states) {
     V = V || {}; states = states || {};
@@ -2579,7 +2613,7 @@ window.hemmaMenuGlass = {
       const out = [];
       for (let i = 1; i <= 10; i++) out.push(v['media_player_' + i] || '');
       for (let i = 1; i <= 2; i++) out.push(v['plex_stream_' + i] || '', v['psn_' + i] || '');
-      out.push(v.plex_hide_users || '', v.plex_auto === false ? 'noplex' : '');
+      out.push(v.plex_hide_users || '', v.plex_auto === false ? 'noplex' : '', v.psn_hide || '', v.psn_auto === false ? 'nopsn' : '', v.discord_hide || '', v.discord_auto === false ? 'nodc' : '', v.steam_hide || '', v.steam_auto === false ? 'nost' : '');
       out.push(v.discord_user || '', v.discord_game || '', v.discord_online || '',
         v.discord_image || '', v.steam_account || '', v.steam_game || '',
         v.steam_online || '', v.steam_image || '');
@@ -2644,8 +2678,7 @@ window.hemmaMenuGlass = {
             artSig(ta.image_url || ta.entity_picture_local || ta.entity_picture || ta.media_image_url));
         }
       }
-      for (let i = 1; i <= 2; i++) {
-        const p = V['show_psn_' + i] && V['psn_' + i];
+      for (const { eid: p } of window._hemmaPsnSrc(V, states)) {
         if (p) {
           const pa = states[p]?.attributes || {};
           const pim = states[String(p).replace(/^sensor\./, 'image.')];
@@ -2675,6 +2708,11 @@ window.hemmaMenuGlass = {
           String(states[V.discord_game]?.state) +
           artSig(ia.entity_picture_local || ia.entity_picture || ia.image_url || dcSt));
       }
+      ['discord', 'steam'].forEach((kd) => window._hemmaAcctSrc(kd, V, states).forEach((acc) => {
+        if (!acc.auto) return;
+        const sa = states[acc.eid], saa = (sa && sa.attributes) || {};
+        parts.push(acc.eid + String(sa && sa.state) + String(saa.game || '') + String(saa.game_details || '') + artSig(saa.game_image_main || saa.game_image_large || saa.game_image_header || ''));
+      }));
       parts.push('pin:' + String(V.pinned_key || ''));
       const sig = parts.join('|');
       const c = window._hemmaNPStore(V, 'memo');
