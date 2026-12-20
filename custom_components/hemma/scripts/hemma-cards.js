@@ -9382,8 +9382,9 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     // Every camera unless the section names its own, minus each device's recording twin, which is a clip, not a camera.
     const list = (hass, S, opts) => {
       const st = (hass && hass.states) || {}, reg = (hass && hass.entities) || {};
-      const own = Array.isArray(S && S.cameras) ? S.cameras.filter((id) => st[id]) : [];
-      let ids = own.length ? own : Object.keys(st).filter((id) => id.startsWith('camera.') && !/record|snapshot/.test(id) && !(reg[id] && (reg[id].hidden || reg[id].hidden_by)));
+      const gone = (id) => !st[id] || (st[id].state === 'unavailable' && !!st[id].attributes.restored);
+      const own = Array.isArray(S && S.cameras) ? S.cameras.filter((id) => !gone(id)) : [];
+      let ids = own.length ? own : Object.keys(st).filter((id) => id.startsWith('camera.') && !gone(id) && !/record|snapshot/.test(id) && !(reg[id] && (reg[id].hidden || reg[id].hidden_by)));
       const area = opts && opts.area;
       if (area) ids = ids.filter((id) => norm(areaOf(hass, id)) === norm(area));
       return ids;
