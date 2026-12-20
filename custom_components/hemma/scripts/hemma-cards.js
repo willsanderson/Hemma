@@ -4891,8 +4891,8 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
         .map((d) => ({ name: place(d), conn: on(d, 'connected'), back: on(d, 'backhaul'), devs: on(d, 'connected_devices'), rc: on(d, 'node_reconnect') }));
       const acts = [];
       const rcAll = on(rt, 'reconnect_nodes'), rbAll = on(rt, 'reboot_nodes'), rb = on(rt, 'reboot');
-      if (rcAll) acts.push({ id: rcAll, label: T('network.reconnect_all', 'Reconnect All Nodes') });
-      nodes.forEach((n) => { if (n.rc) acts.push({ id: n.rc, label: T('network.reconnect_node', 'Reconnect {name}', { name: n.name }) }); });
+      if (rcAll) acts.push({ id: rcAll, label: T('network.reconnect_all', 'Reconnect All Nodes'), all: true });
+      nodes.forEach((n) => { if (n.rc) acts.push({ id: n.rc, label: T('network.reconnect_node', 'Reconnect {name}', { name: n.name }), node: n }); });
       if (rbAll) acts.push({ id: rbAll, label: T('network.restart_nodes', 'Restart All Nodes') });
       if (rb) acts.push({ id: rb, label: T('network.restart_router', 'Restart Router') });
       const v = { links: Object.keys(BANDS).filter((k) => links[k]).map((k) => links[k]), total: on(rt, 'total_connected_devices'), guests: on(rt, 'guest_connected_devices'),
@@ -4904,10 +4904,12 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
       const c = this._config, S = this._hass.states, X = this._asus();
       const own = [1, 2].map((i) => ({ id: c['action_' + i + '_entity'], label: c['action_' + i + '_label'], status: c['action_' + i + '_status'],
         confirm: c['action_' + i + '_confirm_helper'] || ('input_boolean.hemma_restart_confirm_' + i), done: c['action_' + i + '_done_helper'] || ('input_boolean.hemma_restart_done_' + i) }));
+      const wired = (n) => !!(n.back && S[n.back] && /^(wired|moca|plc)$/.test(S[n.back].state));
+      const moot = new Set(X ? X.acts.filter((a) => (a.node && wired(a.node)) || (a.all && X.nodes.length && X.nodes.every(wired))).map((a) => a.id) : []);
       const auto = X ? X.acts : [], out = [];
       auto.forEach((a) => { const o = own.find((x) => x.id === a.id); out.push(o ? Object.assign({}, o, { label: o.label || a.label }) : a); });
       own.forEach((o) => { if (!out.some((x) => x.id === o.id)) out.push(o); });
-      return out.filter((a) => a.id && S[a.id] && S[a.id].state !== 'unavailable');
+      return out.filter((a) => a.id && !moot.has(a.id) && S[a.id] && S[a.id].state !== 'unavailable');
     }
     _build() {
       if (!this._config || !this._hass) return;
@@ -5092,7 +5094,7 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
       const key = A.map(nameOf).join('|') + '|' + (this._busy || '');
       if (key === this._actKey) return;
       this._actKey = key;
-      const look = (a) => { const t = (a.id + ' ' + nameOf(a)).toLowerCase(); return /reboot|restart/.test(t) ? [XI.restart, 'var(--hemma-color-red, #FF453A)'] : /mesh|node|reconnect/.test(t) ? [XI.mesh, 'var(--hemma-color-indigo, #5E5CE6)'] : [XI.bolt, 'rgba(142,142,147,1)']; };
+      const look = (a) => { const t = (a.id + ' ' + nameOf(a)).toLowerCase(); const net = /mesh|node|reconnect/.test(t); return /reboot|restart/.test(t) ? [net ? XI.mesh : XI.restart, 'var(--hemma-color-red, #FF453A)'] : net ? [XI.mesh, 'var(--hemma-color-indigo, #5E5CE6)'] : [XI.bolt, 'rgba(142,142,147,1)']; };
       acts.innerHTML = A.map((a, i) => `<button type="button" data-i="${i}" class="li${this._busy === a.id ? ' done' : ''}" style="--c:${look(a)[1]}"><span class="ic"><i style="--i:url('${escU(look(a)[0])}')"></i></span><span class="n"><b>${esc(this._busy === a.id ? (/reconnect/.test(a.id + ' ' + nameOf(a).toLowerCase()) ? T('network.reconnecting', 'Reconnecting…') : T('network.restarting', 'Restarting…')) : nameOf(a))}</b></span>`
         + `<span class="ok" role="button" tabindex="-1">${esc(nameOf(a).split(' ')[0])}</span></button>`).join('');
       // As in Hemma Studio: the first tap slides the red confirm in from the right, the confirm runs it, anywhere else puts it away.
