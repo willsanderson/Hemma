@@ -11105,9 +11105,10 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       const pic = raw && !bad(raw) ? raw : null;
       // The cover box can be wider than its picture; the flight follows the picture itself, or it lands cropped and swaps at the end.
       const im = pop && art && art.querySelector('img');
-      if (im && im.complete && im.naturalWidth && im.getBoundingClientRect().width) return { el: im, icon: im, clone: () => {
+      const imR = im && (parseFloat(getComputedStyle(im).borderTopLeftRadius) ? getComputedStyle(im).borderTopLeftRadius : getComputedStyle(art).borderTopLeftRadius);
+      if (im && im.complete && im.naturalWidth && im.getBoundingClientRect().width) return { el: im, icon: im, radius: imR, clone: () => {
         const r = layoutRect(im), ics = getComputedStyle(im), c = document.createElement('div'), k = document.createElement('img');
-        c.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;margin:0;overflow:hidden;pointer-events:none;border-radius:${ics.borderRadius};box-shadow:${ics.boxShadow !== 'none' ? ics.boxShadow : getComputedStyle(art).boxShadow};`;
+        c.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;margin:0;overflow:hidden;pointer-events:none;border-radius:${imR};box-shadow:${ics.boxShadow !== 'none' ? ics.boxShadow : getComputedStyle(art).boxShadow};`;
         k.src = im.currentSrc || im.src;
         k.style.cssText = `width:100%;height:100%;object-fit:${ics.objectFit === 'fill' ? 'fill' : 'cover'};display:block;border-radius:inherit;`;
         c.appendChild(k);
@@ -14029,7 +14030,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       const cover = hero.icon === hero.el && !hero.cell && !glyph;
       if (cover) {
         // One picture makes the whole trip, its corners easing between the tile's circle and the cover's rounded square.
-        const er = parseFloat(getComputedStyle(hero.el).borderTopLeftRadius) || parseFloat(getComputedStyle(hero.el.querySelector('img') || hero.el).borderTopLeftRadius) || 0;
+        const er = parseFloat(hero.radius) || parseFloat(getComputedStyle(hero.el).borderTopLeftRadius) || parseFloat(getComputedStyle(hero.el.querySelector('img') || hero.el).borderTopLeftRadius) || 0;
         const round = Math.min(ir.width, ir.height) / 2 + 'px', sq = er + 'px';
         theirs.style.overflow = 'hidden';
         [theirs, ...theirs.querySelectorAll('img')].forEach((e) => e.animate(grow ? [{ borderRadius: round }, { borderRadius: sq }] : [{ borderRadius: sq }, { borderRadius: round }], { duration: dur, easing: ease, fill: 'forwards' }));
