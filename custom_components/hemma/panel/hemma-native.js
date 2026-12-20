@@ -1314,7 +1314,7 @@ const CSS = `
   .ccd .ccb .yes:disabled { opacity: .45; cursor: default; }
   .ccd textarea::placeholder { color: rgba(255,255,255,.3); }
   .wfx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; -webkit-mask-image: linear-gradient(transparent 0, #000 12%, #000 58%, transparent 74%); mask-image: linear-gradient(transparent 0, #000 12%, #000 58%, transparent 74%); }
-  .dbell { all: unset; position: fixed; z-index: 80; top: 92px; right: calc(4.5vw - 6px); width: 336px; box-sizing: border-box; border-radius: 20px; overflow: hidden; color: #fff; cursor: pointer; display: grid; grid-template-rows: 0fr; visibility: hidden; background: rgba(118,118,128,.34); -webkit-backdrop-filter: blur(26px) saturate(1.5); backdrop-filter: blur(26px) saturate(1.5); box-shadow: inset 0 .5px 0 rgba(255,255,255,.28), 0 10px 30px rgba(0,0,0,.25); transition: grid-template-rows .28s cubic-bezier(.32,.72,0,1), visibility 0s .28s; -webkit-tap-highlight-color: transparent; }
+  .dbell { all: unset; position: fixed; z-index: 80; top: 92px; right: calc(4.5vw - 6px); width: 336px; box-sizing: border-box; border-radius: 20px; overflow: hidden; color: #fff; cursor: pointer; display: grid; grid-template-rows: 0fr; visibility: hidden; background: rgba(118,118,128,.34); -webkit-backdrop-filter: blur(26px) saturate(1.5); backdrop-filter: blur(26px) saturate(1.5); box-shadow: inset 0 .5px 0 rgba(255,255,255,.28), 0 10px 30px rgba(0,0,0,.25); transition: grid-template-rows .28s cubic-bezier(.32,.72,0,1), visibility 0s .28s; -webkit-tap-highlight-color: transparent; touch-action: none; }
   .dbell.on { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows .38s cubic-bezier(.32,.72,0,1); }
   .dbell .dw { min-height: 0; overflow: hidden; display: block; }
   .dbell .dp { position: relative; display: block; height: 189px; background: rgba(0,0,0,.35); }
@@ -9066,6 +9066,34 @@ class HemmaNativePanel extends HTMLElement {
       b = document.createElement("button");
       b.type = "button";
       b.className = "dbell";
+      let d = null;
+      b.addEventListener("pointerdown", (e) => { if (e.button) return; d = { y: e.clientY, t: performance.now(), dy: 0, moved: false, id: e.pointerId }; });
+      b.addEventListener("pointermove", (e) => {
+        if (!d) return;
+        const dy = e.clientY - d.y;
+        if (!d.moved) { if (Math.abs(dy) < 6) return; d.moved = true; try { b.setPointerCapture(d.id); } catch (_) {} }
+        d.dy = dy;
+        b.style.transform = `translateY(${dy < 0 ? dy : dy * 0.2}px)`;
+      });
+      const end = () => {
+        if (!d) return;
+        const x = d; d = null;
+        if (!x.moved) return;
+        b._dragAt = Date.now();
+        const from = b.style.transform, v = x.dy / Math.max(1, performance.now() - x.t);
+        if (x.dy < -b.offsetHeight / 3 || v < -0.5) {
+          b.animate([{ transform: from }, { transform: `translateY(${-(b.getBoundingClientRect().bottom + 24)}px)` }], { duration: 200, easing: "cubic-bezier(.4,0,1,1)", fill: "forwards" }).finished.then(() => {
+            b.style.visibility = "hidden";
+            this._bellHide();
+            setTimeout(() => { b.getAnimations().forEach((a) => a.cancel()); b.style.transform = b.style.visibility = ""; }, 420);
+          }, () => {});
+        } else {
+          b.style.transform = "";
+          b.animate([{ transform: from }, { transform: "none" }], { duration: 340, easing: "cubic-bezier(.32,.72,0,1)" });
+        }
+      };
+      b.addEventListener("pointerup", end);
+      b.addEventListener("pointercancel", end);
       b.innerHTML = `<span class="dw"><span class="dp"><img alt=""><i class="lv">${esc(T("cameras.live", "Live"))}</i></span><span class="db"><span class="di"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22zm7-6V11a7 7 0 0 0-5.5-6.84V3.5a1.5 1.5 0 0 0-3 0v.66A7 7 0 0 0 5 11v5l-2 2v1h18v-1z"/></svg></span><span class="dt"><b></b><small></small></span><em></em></span></span>`;
       this._root.appendChild(b);
     }
@@ -9083,7 +9111,7 @@ class HemmaNativePanel extends HTMLElement {
     b.querySelectorAll(".dp .feed").forEach((f) => f.remove());
     load();
     this._bellLive(cam, b, tok);
-    b.onclick = () => { this._bellHide(); window.hemmaCameraView.open(cam, [cam]); };
+    b.onclick = () => { if (Date.now() - (b._dragAt || 0) < 400) return; this._bellHide(); window.hemmaCameraView.open(cam, [cam]); };
     b.classList.add("on");
     clearTimeout(this._bellT);
     this._bellT = setTimeout(() => this._bellHide(), 30000);
