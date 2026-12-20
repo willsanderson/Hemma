@@ -22,6 +22,7 @@
 - **Balanced top pill on phones:** the space at its ends now matches the space between its buttons.
 - **Calendar popup grows out of its tile** and shrinks back into it, like the other tiles; its header no longer shifts once the day's events load.
 - **Slider icons keep their shade as a popup opens:** on a low volume, the speaker glyph flew in dark and turned light when it landed.
+- **Media tiles open their popup on phones too:** a playing tile with artwork opened the full-screen player; it now grows into the media popup like every other tile. Now Playing still opens the full-screen player.
 - **Calendar tile is blue,** with a lighter blue glyph when nothing is coming up so it reads on Glass.
 - **Hidden scenes stay hidden on Home** ([#130](https://github.com/willsanderson/Hemma/issues/130)): scenes hidden under Scene Order still showed in Home's scene row. Thanks to @florentsuc for tracking down the cause.
 - **Climate in Simplified Chinese** ([#128](https://github.com/willsanderson/Hemma/pull/128)): now 温控, Home Assistant's own term, instead of 空调 (air conditioner). Thanks to @cuijinlin.

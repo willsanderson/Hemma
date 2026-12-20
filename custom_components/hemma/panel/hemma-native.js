@@ -2552,9 +2552,6 @@ class HemmaNativePanel extends HTMLElement {
       const from = this._tapEl && this._tapEl.isConnected && Date.now() - this._tapAt < 1000 ? this._tapEl : null;
       this._tapEl = null;
       if (kind === "media" && from && from.classList.contains("np") && window.hemmaMediaFull && this._host.classList.contains("ph")) { window.hemmaMediaFull.open(Object.assign({ entity: id, name }, content || {}, { type: undefined }), from.querySelector(".art") || from); return; }
-      // A playing media tile on a phone opens the same full-screen player as Now Playing, its cover growing out of the tile's.
-      const tileArt = kind === "media" && from && from.classList.contains("t") && from.querySelector(".ic.pic img");
-      if (tileArt && window.hemmaMediaFull && this._host.classList.contains("ph")) { window.hemmaMediaFull.open(Object.assign({ entity: id, name }, content || {}, { type: undefined }), tileArt); return; }
       const still = this._focusOn() && !this._host.classList.contains("ph");
       core.open(Object.assign({}, opts || {}, { focus: still, content: Object.assign({ entity: id, name }, content || {}, { type: "custom:" + tag }) }), still ? null : this._origin(from));
       return;
