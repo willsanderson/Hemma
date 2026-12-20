@@ -4938,10 +4938,13 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
           .slab .stats:not(:empty) + .nav { margin-top: -14px; }
           .slab .stats:not(:empty) + .nav .li:first-child::before { content: ""; position: absolute; top: 0; left: 48px; right: 0; height: .5px; background: rgba(var(--hv-pk, 255,255,255),0.12); }
           .slab .stats:not(:empty) + .acts .li:first-child::before { content: ""; position: absolute; top: 0; left: 68px; right: 20px; height: .5px; background: rgba(255,255,255,0.12); }
-          .two .slab { padding: 7px 0; overflow: hidden; clip-path: inset(0 round 36px); }
-          .two .slab > .list { margin-top: 0; margin-bottom: 0; }
+          .two .slab { padding: 0; overflow: hidden; clip-path: inset(0 round 36px); }
+          .two .slab .list .li:first-child { padding-top: 17px; min-height: 63px; }
+          .two .slab .list .li:last-child { padding-bottom: 17px; min-height: 63px; }
+          .two .slab .list .li:first-child:last-child { min-height: 70px; }
+          .two .slab > .list { margin-top: 0 !important; margin-bottom: 0 !important; }
           .two .slab .list .li { padding-left: 20px; padding-right: 20px; }
-          .two .slab .list .li + .li::before { left: 62px; right: 0; }
+          .two .slab .list .li + .li::before { left: 62px; right: 20px; }
         }</style>`
         + `<div class="wrap"><div class="page one"><div class="h"><b>${esc(name)}</b><span class="tier"></span></div>`
         + `<div class="slab"><div class="ftiles c2"><button type="button" class="w ftile dl"></button><button type="button" class="w ftile ul"></button></div>`
