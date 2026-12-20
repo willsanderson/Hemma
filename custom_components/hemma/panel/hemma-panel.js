@@ -16534,10 +16534,10 @@ class HemmaPanel extends HTMLElement {
       card.appendChild(ch);
       slot.appendChild(card);
     }
-    mine.forEach((c) => slot.appendChild(c));
     GROUPS.forEach((g) => {
       if (g.id === "badges" || g.id === "tiles") slot.appendChild(groupRow(g));
     });
+    mine.forEach((c) => slot.appendChild(c));
     if (this._embedDash) {
       const keep = !!(this._sel && this._sel.group === "rooms" && isDash(this._sel.key));
       dash.forEach((c) => (keep ? slot.appendChild(c) : c.remove()));
