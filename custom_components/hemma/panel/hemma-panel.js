@@ -9291,6 +9291,7 @@ class HemmaPanel extends HTMLElement {
         .camgroup .camcard > .row { padding:0; min-height:52px; }
         .camhero { position:relative; border-radius:16px; overflow:hidden; margin:4px 0 12px; background:rgba(255,255,255,.06); aspect-ratio:16 / 10; }
         .camhero.solo { margin:0 0 14px; }
+        .camnote { font-size:13px; line-height:1.35; color:var(--ink-2, rgba(235,235,245,.6)); padding:7px 16px 0; text-align:left; }
         .camhero > img { width:100%; height:100%; object-fit:cover; display:block; }
         .camhero > span { position:absolute; left:12px; bottom:10px; font-size:13px; font-weight:600; color:#fff; background:rgba(0,0,0,.45); padding:3px 8px; border-radius:8px; }
         .row.laddrow { grid-template-columns:minmax(0,1fr) !important; }
@@ -18682,6 +18683,10 @@ class HemmaPanel extends HTMLElement {
       r.onclick = () => { this._camSel = id; this._navDir = 1; this._toLevelTop = true; this._renderForm(); };
       fs.appendChild(r);
     });
+    const note = document.createElement("div");
+    note.className = "camnote";
+    note.textContent = _sx("Cameras from Home Assistant appear here automatically.");
+    if (fs.classList.contains("subcard")) queueMicrotask(() => { if (fs.parentNode) fs.after(note); }); else fs.appendChild(note);
   }
 
   _autoRow(fs, id, empty) {

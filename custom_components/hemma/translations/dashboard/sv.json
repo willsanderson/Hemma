@@ -840,6 +840,7 @@
 	"studio.camera": "Kamera",
 	"studio.camera_group_heading": "Rubrik för kameragrupp",
 	"studio.cameras": "Kameror",
+	"studio.cameras_from_ha_note": "Kameror från Home Assistant visas här automatiskt.",
 	"studio.show_cameras_on_home": "Visa kameror på Hem",
 	"studio.show_on_home": "Visa på Hem",
 	"studio.show_in_room": "Visa i {room}",

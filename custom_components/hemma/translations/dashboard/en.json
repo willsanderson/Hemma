@@ -840,6 +840,7 @@
   "studio.camera": "Camera",
   "studio.camera_group_heading": "Camera group heading",
   "studio.cameras": "Cameras",
+  "studio.cameras_from_ha_note": "Cameras from Home Assistant appear here automatically.",
   "studio.show_cameras_on_home": "Show Cameras on Home",
   "studio.show_on_home": "Show on Home",
   "studio.show_in_room": "Show in {room}",

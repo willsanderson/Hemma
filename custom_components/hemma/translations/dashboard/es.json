@@ -823,6 +823,7 @@
   "studio.camera": "Cámara",
   "studio.camera_group_heading": "Encabezado del grupo de cámaras",
   "studio.cameras": "Cámaras",
+  "studio.cameras_from_ha_note": "Las cámaras de Home Assistant aparecen aquí automáticamente.",
   "studio.show_cameras_on_home": "Mostrar cámaras en Inicio",
   "studio.show_on_home": "Mostrar en Inicio",
   "studio.show_in_room": "Mostrar en {room}",

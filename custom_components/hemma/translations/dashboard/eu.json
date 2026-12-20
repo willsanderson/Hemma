@@ -823,6 +823,7 @@
   "studio.camera": "Kamera",
   "studio.camera_group_heading": "Kamera-taldearen goiburua",
   "studio.cameras": "Kamerak",
+  "studio.cameras_from_ha_note": "Home Assistant-eko kamerak hemen agertzen dira automatikoki.",
   "studio.show_cameras_on_home": "Erakutsi kamerak Hasieran",
   "studio.show_on_home": "Erakutsi Hasieran",
   "studio.show_in_room": "Erakutsi hemen: {room}",

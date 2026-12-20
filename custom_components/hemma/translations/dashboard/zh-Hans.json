@@ -827,6 +827,7 @@
   "studio.camera": "摄像头",
   "studio.camera_group_heading": "摄像头组标题",
   "studio.cameras": "摄像头",
+  "studio.cameras_from_ha_note": "Home Assistant 中的摄像头会自动显示在这里。",
   "studio.show_cameras_on_home": "在“首页”显示摄像头",
   "studio.show_on_home": "在“首页”显示",
   "studio.show_in_room": "在{room}显示",
