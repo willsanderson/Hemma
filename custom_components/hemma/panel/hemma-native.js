@@ -792,6 +792,12 @@ const CSS = `
   :host(.lt) .mnu .ic2:hover, :host(.lt) .mnu .ic2:focus-visible { background: rgba(0,0,0,.1); }
   :host(.lt) .mnu .ic2.on { background: #1c1c1e; }
   :host(.lt) .mnu .ic2.on i { background: #fff; }
+  .mnu.lit { color: #000; background: color-mix(in oklab, var(--hvbg) 10%, #fff); }
+  .mnu.lit .ic2 { background: rgba(0,0,0,.05); }
+  .mnu.lit .ic2 i { background: #3a3a3c; }
+  .mnu.lit .ic2:hover, .mnu.lit .ic2:focus-visible { background: rgba(0,0,0,.1); }
+  .mnu.lit .ic2.on { background: #1c1c1e; }
+  .mnu.lit .ic2.on i { background: #fff; }
   .mnu.dkm.dkm, .mnu.dkm.dkm button, .mnu.dkm.dkm ha-icon { color: #fff; }
   .mnu.dkm.dkm .msep, .mnu.dkm.dkm hr { background: rgba(255,255,255,.18); }
   .mnu.dkm.dkm button:hover, .mnu.dkm.dkm button:focus-visible { background: rgba(255,255,255,.14); }
@@ -6426,6 +6432,7 @@ class HemmaNativePanel extends HTMLElement {
     const info = s._embedRoomIcons(sr), url = (g) => (window.hemmaIconUrl ? window.hemmaIconUrl(g) : "");
     const cell = (id, g, label) => `<button type="button" class="ic2${(info.chosen || "") === id ? " on" : ""}" data-id="${esc(id)}" title="${esc(label)}" aria-label="${esc(label)}"><i style="--g:url('${url(g)}')"></i></button>`;
     const m = this._popAt(anchor, `<b class="pt">${esc(T("native.room_icon_title", "Icon for {name}", { name: sr.name }))}</b><div class="icg">${cell("", info.auto, T("native.automatic", "Automatic"))}${info.choices.map((c) => cell(c.id, c.id, c.label)).join("")}</div>`, "ricp");
+    if (s.classList.contains("is-light")) m.classList.add("lit");
     m.querySelectorAll(".ic2").forEach((b) => { b.onclick = () => m._close(() => { s._embedSetRoomIcon(sr, b.dataset.id); this._edPreview(true); if (after) after(); }); });
   }
 

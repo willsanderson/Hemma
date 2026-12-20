@@ -2688,15 +2688,15 @@ const ROOM_GLYPHS = {
 };
 
 const ROOM_ICON_CHOICES = [
-  "home", "living-room", "kitchen", "dining", "bedroom", "chair", "desktop",
-  "tv", "console", "media", "music", "door-closed", "plant", "fridge",
-  "lamp-table", "lamp-ceiling", "light", "fan", "thermostat", "energy",
-  "network", "vacuum", "person", "favorites", "scenes", "default",
+  "home", "living-room", "kitchen", "dining", "bedroom", "desktop",
+  "tv", "console", "music", "door-closed", "garage-closed", "washer",
+  "plant", "person", "default",
 ];
 
 const ROOM_ICON_LABEL = {
-  "living-room": "Living Room", "dining": "Dining", "door-closed": "Door", "lamp-table": "Lamp", "lamp-ceiling": "Pendant",
-  "desktop": "Desk", "default": "No Icon",
+  "living-room": "Living Room", "dining": "Dining", "lamp-table": "Lamp", "lamp-ceiling": "Pendant",
+  "desktop": "Office", "default": "No Icon", "tv": "TV Room", "console": "Game Room", "music": "Music Room",
+  "garage-closed": "Garage", "washer": "Laundry", "plant": "Garden", "door-closed": "Entry",
 };
 
 const titleCase = (s) => String(s).replace(/-/g, " ")
@@ -7294,6 +7294,8 @@ class HemmaPanel extends HTMLElement {
           -webkit-mask:var(--updown) center/contain no-repeat; mask:var(--updown) center/contain no-repeat;
         }
         :host(.phone.is-light) .row .colorfield::after { background-color:rgba(60,60,67,0.42); }
+        .chead > .updn { grid-column:-2; justify-self:end; margin-right:6px; width:13px; height:18px; background-color:rgba(255,255,255,0.42); -webkit-mask:var(--updown) center/contain no-repeat; mask:var(--updown) center/contain no-repeat; }
+        :host(.is-light) .chead > .updn { background-color:rgba(60,60,67,0.42); }
         /* iOS 27 Settings geometry, measured: 62x27 track, 37x23 capsule knob. */
         :host(.phone) .sw { width:62px; height:27px; flex:0 0 62px; }
         :host(.phone) .sw::after { top:2px; left:2px; width:37px; height:23px; }
@@ -14333,6 +14335,7 @@ class HemmaPanel extends HTMLElement {
     const auto = autoRoomGlyph(r.name);
     this._menuAt(anchor, [
       { id: "", label: _sx("Automatic"), glyph: auto, checked: !chosen, group: null },
+      ...(chosen && !ROOM_ICON_CHOICES.includes(chosen) && !USER_ICONS.includes(chosen) ? [{ id: chosen, label: roomIconLabel(chosen), glyph: chosen, checked: true, group: _sx("Icons"), quiet: true }] : []),
       ...ROOM_ICON_CHOICES.map((g) => ({
         id: g, label: roomIconLabel(g), glyph: g, checked: chosen === g,
         group: _sx("Icons"), quiet: true,
@@ -16426,12 +16429,8 @@ class HemmaPanel extends HTMLElement {
       const h2 = document.createElement("h2");
       h2.textContent = _sx("Room Icon");
       const chev = document.createElement("span");
-      chev.className = "fold";
+      chev.className = "updn";
       chev.setAttribute("aria-hidden", "true");
-      chev.setAttribute("aria-expanded", "false");
-      chev.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"'
-        + ' stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">'
-        + '<path d="m6 9 6 6 6-6"/></svg>';
       ch.append(gi, h2, chev);
       ch.onclick = () => (this._embedRoomIcon ? this._embedRoomIcon(ch, room) : this._roomIconMenu(ch, this._room));
       card.appendChild(ch);
@@ -17807,11 +17806,12 @@ class HemmaPanel extends HTMLElement {
   }
 
   _embedRoomIcons(room) {
-    return {
-      auto: autoRoomGlyph((room && room.name) || ""),
-      chosen: ((room && room.variables) || {}).room_icon || "",
-      choices: ROOM_ICON_CHOICES.map((g) => ({ id: g, label: roomIconLabel(g) })).concat(USER_ICONS.map((g) => ({ id: g, label: g.replace(/[-_]/g, " ") }))),
-    };
+    const auto = autoRoomGlyph((room && room.name) || ""), chosen = ((room && room.variables) || {}).room_icon || "";
+    const seen = new Set([iconUrl(auto)]);
+    const choices = ROOM_ICON_CHOICES.map((g) => ({ id: g, label: roomIconLabel(g) })).concat(USER_ICONS.map((g) => ({ id: g, label: g.replace(/[-_]/g, " ") })))
+      .filter((c) => { const u = iconUrl(c.id); if (c.id !== chosen && seen.has(u)) return false; seen.add(u); return true; })
+      .sort((a, b) => (a.id === "default") - (b.id === "default"));
+    return { auto, chosen, choices };
   }
 
   _embedIconUrl(name) {
