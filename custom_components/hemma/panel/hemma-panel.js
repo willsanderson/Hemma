@@ -7294,6 +7294,11 @@ class HemmaPanel extends HTMLElement {
           -webkit-mask:var(--updown) center/contain no-repeat; mask:var(--updown) center/contain no-repeat;
         }
         :host(.phone.is-light) .row .colorfield::after { background-color:rgba(60,60,67,0.42); }
+        .namerow > .chead { grid-template-columns:auto minmax(0,1fr); column-gap:16px; cursor:text; }
+        .namerow input.roomname { all:unset; grid-column:2 / -1; justify-self:stretch; min-width:0; text-align:right; font-size:17px; color:var(--ink-2, rgba(235,235,245,.6)); }
+        :host(.is-light) .namerow input.roomname { color:rgba(60,60,67,.6); }
+        .namerow input.roomname:focus { color:var(--ink); }
+        .cols.phonelist > .namecol + .col { margin-top:20px; }
         .chead > .updn { grid-column:-2; justify-self:end; margin-right:6px; width:13px; height:18px; background-color:rgba(255,255,255,0.42); -webkit-mask:var(--updown) center/contain no-repeat; mask:var(--updown) center/contain no-repeat; }
         :host(.is-light) .chead > .updn { background-color:rgba(60,60,67,0.42); }
         /* iOS 27 Settings geometry, measured: 62x27 track, 37x23 capsule knob. */
@@ -16408,7 +16413,9 @@ class HemmaPanel extends HTMLElement {
       card.appendChild(ch);
       return card;
     };
-    const mine = cards.filter((c) => !isDash(c.dataset.k));
+    const nameOnly = !!(this._embedDash && room && room !== this._phoneHome());
+    if (nameOnly) cards.filter((c) => c.dataset.k === "Appearance").forEach((c) => c.remove());
+    const mine = cards.filter((c) => c.isConnected && !isDash(c.dataset.k));
     const dash = cards.filter((c) => isDash(c.dataset.k));
     this._phoneBack();
     if (this._phoneTopOn() && !this._sel) return this._phoneTopList(cols, slot, mine, dash, head);
@@ -16417,6 +16424,35 @@ class HemmaPanel extends HTMLElement {
     const gh = slot.querySelector(":scope > .grouphead");
     if (gh) gh.remove();
     cols.insertBefore(head(roomLabelOf(this, room) || _sx("Room")), slot);
+    if (nameOnly) {
+      const nc = document.createElement("div");
+      nc.className = "col phonepanel namecol";
+      const nm = document.createElement("section");
+      nm.className = "card grouprow shut namerow";
+      const nch = document.createElement("div");
+      nch.className = "chead";
+      const nl = document.createElement("h2");
+      nl.textContent = _sx("Name");
+      const ni = document.createElement("input");
+      ni.className = "roomname";
+      ni.value = room.name || "";
+      ni.spellcheck = false;
+      ni.enterKeyHint = "done";
+      ni.setAttribute("aria-label", _sx("Room name"));
+      ni.onkeydown = (e) => { e.stopPropagation(); if (e.key === "Enter") { e.preventDefault(); ni.blur(); } else if (e.key === "Escape") { ni.value = room.name || ""; ni.blur(); } };
+      ni.onblur = () => {
+        const v = ni.value.trim();
+        if (!v) { ni.value = room.name || ""; return; }
+        if (v === room.name) return;
+        this._embedRenameRoom(room, v);
+        if (this._embedHost && this._embedHost._edPreview) this._embedHost._edPreview(true);
+      };
+      nch.onclick = () => ni.focus();
+      nch.append(nl, ni);
+      nm.appendChild(nch);
+      nc.appendChild(nm);
+      cols.insertBefore(nc, slot);
+    }
     if (this._embedDash && room && room !== this._phoneHome()) {
       const card = document.createElement("section");
       card.className = "card grouprow shut";
