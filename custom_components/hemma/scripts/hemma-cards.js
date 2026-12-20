@@ -14060,7 +14060,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
         const sh = getComputedStyle(theirs).boxShadow;
         if (sh && sh !== 'none') {
           const flat = sh.replace(/rgba?\([^)]*\)/g, 'rgba(0, 0, 0, 0)');
-          theirs.animate(grow ? [{ boxShadow: flat }, { boxShadow: flat, offset: 0.4 }, { boxShadow: sh }] : [{ boxShadow: sh }, { boxShadow: flat, offset: 0.45 }, { boxShadow: flat }], { duration: dur, easing: 'ease-out', fill: 'forwards' });
+          theirs.animate(grow ? [{ boxShadow: flat }, { boxShadow: flat, offset: 0.7 }, { boxShadow: sh }] : [{ boxShadow: sh }, { boxShadow: flat, offset: 0.45 }, { boxShadow: flat }], { duration: dur, easing: 'ease-out', fill: 'forwards' });
         }
         if (!grow) theirs.animate(hero.land ? [{ opacity: 1 }, { opacity: 1, offset: LAND }, { opacity: 0, offset: LAND }, { opacity: 0 }] : [{ opacity: 1 }, { opacity: 1, offset: 0.85 }, { opacity: 0 }], { duration: dur, easing: 'linear', fill: 'forwards' });
         return;
