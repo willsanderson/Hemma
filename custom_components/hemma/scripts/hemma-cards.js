@@ -4872,11 +4872,42 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
       if (v < (c.heavy_threshold || 50)) return T('network.active', 'Active');
       return T('network.heavy', 'Heavy');
     }
+    _asus() {
+      const H = this._hass, E = H.entities, c = this._config;
+      const re = E && E[c.entity_download];
+      if (!re || re.platform !== 'asusrouter' || !re.device_id) return null;
+      if (this._asusC && this._asusC.E === E && this._asusC.dl === c.entity_download) return this._asusC.v;
+      const D = H.devices || {}, AR = H.areas || {}, rt = re.device_id;
+      const place = (d) => { const dv = D[d] || {}; return (dv.area_id && AR[dv.area_id] && AR[dv.area_id].name) || dv.name_by_user || dv.name || ''; };
+      const mine = Object.values(E).filter((e) => e.platform === 'asusrouter' && !e.hidden);
+      const on = (d, k) => (mine.find((e) => e.device_id === d && e.translation_key === k) || {}).entity_id;
+      const BANDS = { wired: 'Wired', '6_ghz': '6 GHz', '6_ghz_2': '6 GHz-2', '5_ghz': '5 GHz', '5_ghz_2': '5 GHz-2', '2_4_ghz': '2.4 GHz', '2_4_ghz_2': '2.4 GHz-2' };
+      const links = {};
+      mine.filter((e) => e.device_id === rt && /^traffic_(download|upload)_speed$/.test(e.translation_key || '')).forEach((e) => {
+        const m = /_(wired|2_4_ghz(?:_2)?|5_ghz(?:_2)?|6_ghz(?:_2)?)_(download|upload)_speed$/.exec(e.entity_id);
+        if (m) (links[m[1]] = links[m[1]] || { band: BANDS[m[1]], wifi: m[1] !== 'wired' })[m[2]] = e.entity_id;
+      });
+      const nodes = [...new Set(mine.filter((e) => e.device_id && e.device_id !== rt && ['connected', 'backhaul', 'node_reconnect'].includes(e.translation_key)).map((e) => e.device_id))]
+        .map((d) => ({ name: place(d), conn: on(d, 'connected'), back: on(d, 'backhaul'), devs: on(d, 'connected_devices'), rc: on(d, 'node_reconnect') }));
+      const acts = [];
+      const rcAll = on(rt, 'reconnect_nodes'), rbAll = on(rt, 'reboot_nodes'), rb = on(rt, 'reboot');
+      if (rcAll) acts.push({ id: rcAll, label: T('network.reconnect_all', 'Reconnect All Nodes') });
+      nodes.forEach((n) => { if (n.rc) acts.push({ id: n.rc, label: T('network.reconnect_node', 'Reconnect {name}', { name: n.name }) }); });
+      if (rbAll) acts.push({ id: rbAll, label: T('network.restart_nodes', 'Restart All Nodes') });
+      if (rb) acts.push({ id: rb, label: T('network.restart_router', 'Restart Router') });
+      const v = { links: Object.keys(BANDS).filter((k) => links[k]).map((k) => links[k]), total: on(rt, 'total_connected_devices'), guests: on(rt, 'guest_connected_devices'),
+        places: [{ name: place(rt), id: on(rt, 'connected_devices') }].concat(nodes.map((n) => ({ name: n.name, id: n.devs }))).filter((x) => x.id), nodes, acts };
+      this._asusC = { E, dl: c.entity_download, v };
+      return v;
+    }
     _actions() {
-      const c = this._config, S = this._hass.states;
-      return [1, 2].map((i) => ({ id: c['action_' + i + '_entity'], label: c['action_' + i + '_label'], status: c['action_' + i + '_status'],
-        confirm: c['action_' + i + '_confirm_helper'] || ('input_boolean.hemma_restart_confirm_' + i), done: c['action_' + i + '_done_helper'] || ('input_boolean.hemma_restart_done_' + i) }))
-        .filter((a) => a.id && S[a.id] && S[a.id].state !== 'unavailable');
+      const c = this._config, S = this._hass.states, X = this._asus();
+      const own = [1, 2].map((i) => ({ id: c['action_' + i + '_entity'], label: c['action_' + i + '_label'], status: c['action_' + i + '_status'],
+        confirm: c['action_' + i + '_confirm_helper'] || ('input_boolean.hemma_restart_confirm_' + i), done: c['action_' + i + '_done_helper'] || ('input_boolean.hemma_restart_done_' + i) }));
+      const auto = X ? X.acts : [], out = [];
+      auto.forEach((a) => { const o = own.find((x) => x.id === a.id); out.push(o ? Object.assign({}, o, { label: o.label || a.label }) : a); });
+      own.forEach((o) => { if (!out.some((x) => x.id === o.id)) out.push(o); });
+      return out.filter((a) => a.id && S[a.id] && S[a.id].state !== 'unavailable');
     }
     _build() {
       if (!this._config || !this._hass) return;
@@ -4886,6 +4917,9 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
       root.innerHTML = `<style>${WIDGET_CSS}${SLAB_CSS} :host { --accent: var(--hemma-color-blue, #0088FF); } @media (max-width: 768px) { .wrap:has(.slab) { padding-bottom: 64px; } .slab { max-height: calc(100svh - 280px); } }
         .acts .li.done .n b { color: var(--hemma-color-green, #30D158); }
         .acts .li.done { cursor: default; }
+        .msh { display: grid; gap: 8px; } .msh:empty { display: none; }
+        .msh .sec { margin: 6px 4px 0; font-size: 15px; font-weight: 600; }
+        .msh .li .v, .dv .li .v { margin-left: auto; }
         .acts .li { overflow: hidden; }
         .acts .li > .ic, .acts .li > .n { transition: transform .36s cubic-bezier(.36,0,.16,1); }
         .acts .li.armed > .ic, .acts .li.armed > .n { transform: translateX(-92px); }
@@ -4906,8 +4940,8 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
         + `<div class="wrap"><div class="page one"><div class="h"><b>${esc(name)}</b><span class="tier"></span></div>`
         + `<div class="slab"><div class="ftiles c2"><button type="button" class="w ftile dl"></button><button type="button" class="w ftile ul"></button></div>`
         + `<div class="w fcard"><div class="flg"><span data-s="0"><i style="background:var(--hemma-color-blue, #0088FF)"></i>${esc(T('network.download', 'Download'))}</span><span data-s="1"><i style="background:var(--hemma-color-teal, #00C3D0)"></i>${esc(T('network.upload', 'Upload'))}</span></div><div class="plot"></div><div class="wt axis"></div></div>`
-        + `<div class="list stats"></div><div class="list nav"></div><div class="list acts"></div></div></div>`
-        + `<div class="page two"><button type="button" class="back" aria-label="${esc(T('ui.back', 'Back'))}">${BACK_SVG}</button><div class="h"><b></b><span class="tier"></span></div><div class="slab"><div class="list sp"></div></div></div></div>`;
+        + `<div class="list stats"></div><div class="list nav"></div><div class="msh"></div><div class="list acts"></div></div></div>`
+        + `<div class="page two"><button type="button" class="back" aria-label="${esc(T('ui.back', 'Back'))}">${BACK_SVG}</button><div class="h"><b></b><span class="tier"></span></div><div class="slab"><div class="list sp"></div><div class="list dv"></div></div></div></div>`;
       const info = (id) => id && this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: id }, bubbles: true, composed: true }));
       const wrap = root.querySelector('.wrap');
       const deep = (pg) => { this._pg = pg; wrap.classList.toggle('deep', !!pg); this._navKey = null; this._paint(); this.dispatchEvent(new CustomEvent('hemma-deep', { detail: !!pg, bubbles: true, composed: true })); };
@@ -4951,6 +4985,14 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
       const stats = [[c.entity_ping, T('network.ping', 'Ping'), 'network', 'var(--hemma-color-green, #30D158)'], [c.entity_stat_1, T('network.wired_download', 'Wired download'), 'arrow-down', DN],
         [c.entity_stat_2, T('network.wired_upload', 'Wired upload'), 'arrow-up', UP], [c.entity_stat_3, T('network.wifi_download', 'Wi-Fi download'), 'wifi', DN],
         [c.entity_stat_4, T('network.wifi_upload', 'Wi-Fi upload'), 'wifi', UP]].filter(([id]) => id && S[id] && id !== c.entity_upload && id !== c.entity_download);
+      const X = this._asus();
+      if (X && X.links.length) {
+        stats.splice(0, stats.length, ...stats.filter((x) => x[0] === c.entity_ping));
+        X.links.forEach((l) => {
+          if (l.download && S[l.download]) stats.push([l.download, T('network.band_download', '{band} download', { band: l.wifi ? l.band : T('network.wired', 'Wired') }), l.wifi ? 'wifi' : 'arrow-down', DN]);
+          if (l.upload && S[l.upload]) stats.push([l.upload, T('network.band_upload', '{band} upload', { band: l.wifi ? l.band : T('network.wired', 'Wired') }), l.wifi ? 'wifi' : 'arrow-up', UP]);
+        });
+      }
       const list = root.querySelector('.stats'), sp = root.querySelector('.two .sp');
       const ph = true;
       const ping = stats.filter((x) => x[0] === c.entity_ping), speeds = stats.filter((x) => x[0] !== c.entity_ping);
@@ -4979,8 +5021,11 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
       const A = this._actions(), routerPg = A.length > 0;
       const home = root.querySelector('.one .slab'), away = root.querySelector('.two .slab');
       if (acts.parentNode !== (routerPg ? away : home)) (routerPg ? away : home).appendChild(acts);
-      const row = (page, icon, color, name) => `<button type="button" class="li" data-page="${page}" style="--c:${color}"><span class="ic"><i style="--i:url('${escU(icon)}')"></i></span><span class="n"><b>${esc(name)}</b></span>${CHEV_SVG}</button>`;
-      const html = (split ? row('speeds', iconUrl('wifi'), 'var(--hemma-color-blue, #0088FF)', T('network.speeds', 'Speeds')) : '')
+      const row = (page, icon, color, name, val) => `<button type="button" class="li" data-page="${page}" style="--c:${color}"><span class="ic"><i style="--i:url('${escU(icon)}')"></i></span><span class="n"><b>${esc(name)}</b></span>${val != null ? `<span class="v">${esc(val)}</span>` : ''}${CHEV_SVG}</button>`;
+      const X = this._asus(), fmt = (id) => (S[id] ? (this._hass.formatEntityState ? this._hass.formatEntityState(S[id]) : S[id].state) : '');
+      const total = X && X.total && S[X.total] && S[X.total].state !== 'unavailable' ? S[X.total].state : null, devPg = total != null && X.places.length > 0;
+      const html = (devPg ? row('devices', iconUrl('laptop'), 'var(--hemma-color-green, #30D158)', T('network.devices', 'Devices'), total) : '')
+        + (split ? row('speeds', iconUrl('wifi'), 'var(--hemma-color-blue, #0088FF)', T('network.speeds', 'Speeds')) : '')
         + (routerPg ? row('router', iconUrl('settings'), 'rgba(142,142,147,1)', T('network.system_settings', 'System Settings')) : '');
       const stats = root.querySelector('.one .stats'), into = stats && stats.querySelector('.li') ? stats : nav;
       if (html !== this._navKey || !into.querySelector('[data-page]') === !!html) {
@@ -4990,10 +5035,24 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
         if (into === stats) stats.style.display = '';
       }
       nav.style.display = into === nav && html ? '' : 'none';
-      const pg = (this._pg === 'speeds' && split) || (this._pg === 'router' && routerPg) ? this._pg : null;
+      const msh = root.querySelector('.msh'), nodes = X ? X.nodes.filter((n) => n.conn || n.back) : [];
+      const mshHtml = nodes.length ? `<div class="sec">${esc(T('network.mesh', 'Mesh'))}</div><div class="list">` + nodes.map((n) => {
+        const up = !n.conn || (S[n.conn] && S[n.conn].state === 'on');
+        const sub = [n.back && S[n.back] && S[n.back].state !== 'unavailable' ? fmt(n.back) : '', n.devs && S[n.devs] && S[n.devs].state !== 'unavailable' ? T('network.n_devices', '{n} devices', { n: S[n.devs].state }) : ''].filter(Boolean).join(' · ');
+        return `<button type="button" class="li" data-id="${esc(n.conn || n.back)}" style="--c:var(--hemma-color-indigo, #5E5CE6)"><span class="ic"><i style="--i:url('${escU(XI.mesh)}')"></i></span><span class="n"><b>${esc(n.name)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span><span class="v">${esc(up ? T('network.connected', 'Connected') : T('network.offline', 'Offline'))}</span></button>`;
+      }).join('') + '</div>' : '';
+      if (msh.dataset.key !== mshHtml) { msh.dataset.key = mshHtml; msh.innerHTML = mshHtml; msh.querySelectorAll('.li[data-id]').forEach((b) => { b.onclick = () => this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: b.dataset.id }, bubbles: true, composed: true })); }); }
+      const dv = root.querySelector('.two .dv');
+      if (devPg) {
+        const rowsD = X.places.concat(X.guests && S[X.guests] ? [{ name: T('network.guests', 'Guests'), id: X.guests }] : []).filter((p) => S[p.id] && S[p.id].state !== 'unavailable');
+        const dh = rowsD.map((p) => `<button type="button" class="li" data-id="${esc(p.id)}" style="--c:var(--hemma-color-green, #30D158)"><span class="ic"><i style="--i:url('${escU(iconUrl(p.id === X.guests ? 'person' : 'wifi'))}')"></i></span><span class="n"><b>${esc(p.name)}</b></span><span class="v">${esc(S[p.id].state)}</span></button>`).join('');
+        if (dv.dataset.key !== dh) { dv.dataset.key = dh; dv.innerHTML = dh; dv.querySelectorAll('.li[data-id]').forEach((b) => { b.onclick = () => this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: b.dataset.id }, bubbles: true, composed: true })); }); }
+      }
+      const pg = (this._pg === 'speeds' && split) || (this._pg === 'router' && routerPg) || (this._pg === 'devices' && devPg) ? this._pg : null;
       if (this._pg && !pg) { this._pg = null; root.querySelector('.wrap').classList.remove('deep'); }
-      root.querySelector('.two .h b').textContent = pg === 'router' ? T('network.system_settings', 'System Settings') : T('network.speeds', 'Speeds');
-      root.querySelector('.two .tier').textContent = pg === 'router' ? '' : T('network.wired_and_wifi', 'Wired and Wi-Fi');
+      root.querySelector('.two .h b').textContent = pg === 'router' ? T('network.system_settings', 'System Settings') : pg === 'devices' ? T('network.devices', 'Devices') : T('network.speeds', 'Speeds');
+      root.querySelector('.two .tier').textContent = pg === 'router' ? '' : pg === 'devices' ? T('network.n_connected', '{n} Connected', { n: total }) : T('network.wired_and_wifi', 'Wired and Wi-Fi');
+      dv.style.display = pg === 'devices' ? '' : 'none'; dv.hidden = pg !== 'devices';
       { const sp = root.querySelector('.two .sp'); sp.style.display = pg === 'speeds' ? '' : 'none'; sp.hidden = pg !== 'speeds'; }
       if (routerPg) { acts.style.display = pg === 'router' ? '' : 'none'; acts.hidden = pg !== 'router'; }
     }
@@ -5009,11 +5068,11 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
       if (!this._cleared) { this._cleared = true; this._clearActs(); }
       const A = this._actions();
       acts.style.display = A.length && (this._pg === 'router' || !acts.closest('.two')) ? '' : 'none'; acts.hidden = acts.style.display === 'none';
-      const nameOf = (a) => a.label || (S[a.id].attributes.friendly_name || a.id);
+      const nameOf = (a) => a.label || ((this._hass.entities || {})[a.id] || {}).name || S[a.id].attributes.friendly_name || a.id;
       const key = A.map(nameOf).join('|') + '|' + (this._busy || '');
       if (key === this._actKey) return;
       this._actKey = key;
-      const look = (a) => { const t = (a.id + ' ' + nameOf(a)).toLowerCase(); return /reboot|restart/.test(t) ? [XI.restart, 'var(--hemma-color-red, #FF453A)'] : /mesh|node/.test(t) ? [XI.mesh, 'var(--hemma-color-indigo, #5E5CE6)'] : [XI.bolt, 'rgba(142,142,147,1)']; };
+      const look = (a) => { const t = (a.id + ' ' + nameOf(a)).toLowerCase(); return /reboot|restart/.test(t) ? [XI.restart, 'var(--hemma-color-red, #FF453A)'] : /mesh|node|reconnect/.test(t) ? [XI.mesh, 'var(--hemma-color-indigo, #5E5CE6)'] : [XI.bolt, 'rgba(142,142,147,1)']; };
       acts.innerHTML = A.map((a, i) => `<button type="button" data-i="${i}" class="li${this._busy === a.id ? ' done' : ''}" style="--c:${look(a)[1]}"><span class="ic"><i style="--i:url('${escU(look(a)[0])}')"></i></span><span class="n"><b>${esc(this._busy === a.id ? T('network.restarting', 'Restarting…') : nameOf(a))}</b></span>`
         + `<span class="ok" role="button" tabindex="-1">${esc(nameOf(a).split(' ')[0])}</span></button>`).join('');
       // As in Hemma Studio: the first tap slides the red confirm in from the right, the confirm runs it, anywhere else puts it away.
