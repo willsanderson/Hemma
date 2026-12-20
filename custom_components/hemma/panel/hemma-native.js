@@ -718,6 +718,8 @@ const CSS = `
   .edadd { position: absolute; inset: 0; z-index: 3; overflow-y: auto; padding: 4px 16px 24px; background: var(--edp, var(--solid)); transform: translateX(104%); transition: transform .42s cubic-bezier(.32,.72,0,1); }
   .edadd.in { transform: none; }
   .edadd.out { transform: translateX(104%); }
+  .edadd.sheet { transition: none; transform: none; overflow-x: hidden; }
+  .edadd .adl { position: relative; }
   .adh { position: relative; display: flex; align-items: center; min-height: 44px; padding: 12px 0 0 2px; margin-bottom: 14px; }
   .adh h2 { position: absolute; left: 50%; top: 12px; height: 44px; line-height: 44px; transform: translateX(-50%); max-width: 52%; margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
   .adb { all: unset; display: flex; align-items: center; gap: 4px; height: 44px; padding: 0 17px 0 12px; border-radius: 22px; background: rgba(255,255,255,.12); font-size: 17px; cursor: pointer; }
@@ -5929,7 +5931,7 @@ class HemmaNativePanel extends HTMLElement {
     const types = s._embedTypes(), DEV = ["light", "switch", "fan", "climate", "cover", "lock", "media_player", "humidifier", "vacuum", "camera", "plant", "water_heater", "alarm_control_panel"];
     const supported = new Set(types.flatMap((t) => t.domains));
     const hidden = (id) => { const e = (H.entities || {})[id]; return e && (e.hidden || e.hidden_by || e.disabled_by || e.entity_category); };
-    const all = Object.keys(S).filter((id) => supported.has(domainOf(id)) && !have.has(id) && !hidden(id))
+    const all = Object.keys(S).filter((id) => supported.has(domainOf(id)) && domainOf(id) !== "camera" && !have.has(id) && !hidden(id))
       .map((id) => ({ id, name: String(S[id].attributes.friendly_name || id), area: areaOf(id) })).sort((a, b) => a.name.localeCompare(b.name));
     const live = (e) => !["unavailable", "unknown"].includes(S[e.id].state);
     const sugg = all.filter((e) => live(e) && DEV.includes(domainOf(e.id)) && (fav || !native || !native.area ? e.area && domainOf(e.id) !== "switch" : e.area === native.area))
@@ -5965,7 +5967,6 @@ class HemmaNativePanel extends HTMLElement {
       ["plant", T("notify.group.plants", "Plants"), "plant"],
       ["switch", T("native.cat_switch", "Switches"), "power_on"],
       ["water_heater", T("native.cat_water_heater", "Water Heaters"), "hot_water"],
-      ["camera", T("cameras.title", "Cameras"), "doorbell"],
       ["alarm_control_panel", T("native.cat_alarm_control_panel", "Alarms"), "lock-fill"],
       ["timer", T("native.cat_timer", "Timers"), "timer"],
     ].map(([d, l, i]) => ({ d, l, i, n: all.filter((e) => domainOf(e.id) === d).length })).filter((c) => c.n);
@@ -6021,16 +6022,38 @@ class HemmaNativePanel extends HTMLElement {
           + (sugg.length ? `<div class="gt">${esc(T("native.suggested_for", "Suggested for {name}", { name: title }))}</div><div class="g">${sugg.map((e) => row(e)).join("")}</div>` : "")
           + `<div class="gt">${esc(T("native.all_devices", "All Devices"))}</div><div class="g">${CAT.map((c) => `<button type="button" class="ent ad-c" data-cat="${esc(c.d)}"><span class="ei" style="--i:${icon(c.i)}"></span><span class="tx"><b>${esc(c.l)}</b></span><span class="ad-n">${c.n}</span><span class="ad-ch"></span></button>`).join("")}${buttons ? `<button type="button" class="ent ad-c" data-type="entity_actions"><span class="ei" style="--i:${icon("plug")}"></span><span class="tx"><b>${esc(T("native.custom_buttons", "Custom Buttons"))}</b></span><span class="ad-pl"></span></button>` : ""}</div>`;
       }
-      list.querySelectorAll("[data-cat]").forEach((b) => { b.onclick = () => { view = b.dataset.cat; vt = b.dataset.type || ""; inp.value = ""; draw(""); box.scrollTop = 0; }; });
+      list.querySelectorAll("[data-cat]").forEach((b) => { b.onclick = () => nav(1, () => { view = b.dataset.cat; vt = b.dataset.type || ""; inp.value = ""; draw(""); }); });
       list.querySelectorAll(".ent:not([data-cat]), .ad-t:not([data-cat])").forEach((b) => { b.onclick = () => this._edPlace(room, key, b.dataset.id || "", b.dataset.type || (view ? vt : ""), box); });
+    };
+    const EASE = "cubic-bezier(.32,.72,0,1)", calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches, up = this._host.classList.contains("ph");
+    const nav = (dir, fn) => {
+      const top = box.scrollTop, lr = list.getBoundingClientRect(), br = box.getBoundingClientRect();
+      const ghost = calm ? null : list.cloneNode(true);
+      fn();
+      box.scrollTop = 0;
+      if (!ghost) return;
+      Object.assign(ghost.style, { position: "absolute", left: lr.left - br.left + "px", top: lr.top - br.top + top - box.scrollTop + "px", width: lr.width + "px", margin: "0", pointerEvents: "none" });
+      box.appendChild(ghost);
+      const o = { duration: 420, easing: EASE, fill: "forwards" };
+      const fwd = dir > 0;
+      ghost.style.zIndex = fwd ? "0" : "2";
+      list.style.zIndex = fwd ? "1" : "0";
+      list.animate(fwd ? [{ transform: "translateX(100%)" }, { transform: "none" }] : [{ transform: "translateX(-30%)", opacity: 0.6 }, { transform: "none", opacity: 1 }], { duration: 420, easing: EASE });
+      ghost.animate(fwd ? [{ transform: "none", opacity: 1 }, { transform: "translateX(-30%)", opacity: 0 }] : [{ transform: "none" }, { transform: "translateX(100%)" }], o).finished.then(() => { ghost.remove(); list.style.zIndex = ""; }, () => ghost.remove());
+      h2.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: "ease-out" });
     };
     draw("");
     inp.oninput = (e) => draw(e.target.value);
-    const close = () => { if (solo) { this._phSheet(null); setTimeout(() => box.remove(), 460); return; } box.classList.add("out"); setTimeout(() => box.remove(), 320); };
+    const close = () => {
+      if (solo) { this._phSheet(null); setTimeout(() => box.remove(), 460); return; }
+      if (calm) { box.remove(); return; }
+      box.animate([{ transform: "none" }, { transform: up ? "translateY(100%)" : "translateX(100%)" }], { duration: 340, easing: "cubic-bezier(.4,0,1,1)", fill: "forwards" }).finished.then(() => box.remove(), () => box.remove());
+    };
     box._close = close;
     if (solo) { const tt = ed.querySelector(".edtt"); if (tt) tt.textContent = box.querySelector("h2").textContent; ed.classList.add("addm"); }
-    box.querySelector(".adb").onclick = () => { if (view) { view = null; vt = ""; inp.value = ""; draw(""); box.scrollTop = 0; } else close(); };
-    requestAnimationFrame(() => requestAnimationFrame(() => box.classList.add("in")));
+    box.querySelector(".adb").onclick = () => { if (view) nav(-1, () => { view = null; vt = ""; inp.value = ""; draw(""); }); else close(); };
+    if (solo) requestAnimationFrame(() => requestAnimationFrame(() => box.classList.add("in")));
+    else { box.classList.add("in", "sheet"); if (!calm) box.animate([{ transform: up ? "translateY(100%)" : "translateX(100%)" }, { transform: "none" }], { duration: up ? 460 : 420, easing: EASE }); }
     if (!this._host.classList.contains("pe")) box.querySelector("input").focus({ preventScroll: true });
   }
 
@@ -7252,6 +7275,7 @@ class HemmaNativePanel extends HTMLElement {
       const cams = (V.cameras || [c.entity]).filter((id) => S[id] && !(S[id].state === "unavailable" && S[id].attributes.restored)), dead = cams.filter((id) => ["unavailable", "unknown", ""].includes(S[id].state)).length;
       r.text = !cams.length ? T("cameras.none", "No Cameras") : dead === cams.length ? (cams.length === 1 ? T("cameras.offline", "Offline") : T("cameras.all_offline", "All Offline")) : dead ? T("cameras.n_offline", "{n} Offline", { n: dead }) : T("cameras.no_alerts", "No Alerts");
       r.on = false; r.icon = "doorbell"; r.color = "#00c3d0";
+      if (V.hemma_derived === "cameras") r.hide = true;
     } else if (k === "entity_actions") {
       r.text = (domainOf(c.entity) === "timer" && st && window.hemmaTimerText && window.hemmaTimerText(st)) || fmt(st); r.icon = V.icon || { light: "light", switch: "plug", input_boolean: "plug", fan: "fan", climate: "thermostat", humidifier: "humidifier", media_player: "speaker", lock: "lock-fill", cover: "curtain-open", vacuum: "vacuum", timer: "timer" }[domainOf(c.entity)] || "";
       r.color = ON_COLOR[domainOf(c.entity)] || "#00C3D0";
