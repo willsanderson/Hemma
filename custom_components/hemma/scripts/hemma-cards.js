@@ -881,6 +881,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       .slab > .list.list:only-child { background: none; border-radius: 0; padding: 0; }
       .slab:not(:has(> :not(:empty):not([hidden]) ~ :not(:empty):not([hidden]))) > .list.list { background: none; border-radius: 0; padding: 0; }
       .page.two .slab > .list.list { background: none; border-radius: 0; padding: 0; }
+      .page.two .slab:has(> .sec) > .list.list { background: var(--hv-slab-group, rgba(var(--hv-pk, 255,255,255),0.07)); border-radius: 20px; padding: 2px 14px; }
       .two .slab { overflow: visible; flex: none; }
       .slab .w.fcard { background: var(--hv-slab-group, rgba(var(--hv-pk, 255,255,255),0.07)); border-radius: 20px; padding: 12px 14px 10px; }
       .slab .ftiles > .w + .w { border-left: 0.5px solid rgba(var(--hv-pk, 255,255,255),0.14); padding-left: 14px; }
@@ -4859,6 +4860,19 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
     return /^kbit|^kb/i.test(u) ? n / 1000 : /^gbit|^gb/i.test(u) ? n * 1000 : /B\/s$/.test(u) && !/bit/i.test(u) ? n * 8 : n;
   };
   const mbpsText = (v) => (v == null ? '—' : v >= 100 ? String(Math.round(v)) : v >= 10 ? v.toFixed(1) : v.toFixed(2));
+  const fitPlot = (host) => {
+    const R = host.shadowRoot, els = R ? [R.querySelector('.page.one'), R.querySelector('.one .slab')].filter((e) => e && e.clientHeight) : [];
+    if (!els.length || !host.isConnected) return false;
+    let h = 110;
+    host.style.setProperty('--nch', h + 'px');
+    for (let i = 0; i < 4 && h > 56; i++) {
+      const over = Math.max(0, ...els.map((e) => e.scrollHeight - e.clientHeight));
+      if (!over) break;
+      h = Math.max(56, h - over - 8);
+      host.style.setProperty('--nch', h + 'px');
+    }
+    return true;
+  };
   class HemmaNetworkPanel extends HTMLElement {
     hemmaAnchor() { const el = this.shadowRoot && this.shadowRoot.querySelector('.slab'); return el ? { el, card: true } : null; }
     constructor() { super(); this.attachShadow({ mode: 'open' }); this._series = null; }
@@ -5069,19 +5083,7 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
       { const sp = root.querySelector('.two .sp'); sp.style.display = pg === 'speeds' ? '' : 'none'; sp.hidden = pg !== 'speeds'; }
       if (routerPg) { acts.style.display = pg === 'router' ? '' : 'none'; acts.hidden = pg !== 'router'; }
     }
-    _fitChart() {
-      const R = this.shadowRoot, els = [R.querySelector('.page.one'), R.querySelector('.one .slab')].filter((e) => e && e.clientHeight);
-      if (!els.length || !this.isConnected) return;
-      this._fitOk = true;
-      let h = 110;
-      this.style.setProperty('--nch', h + 'px');
-      for (let i = 0; i < 4 && h > 56; i++) {
-        const over = Math.max(0, ...els.map((e) => e.scrollHeight - e.clientHeight));
-        if (!over) break;
-        h = Math.max(56, h - over - 8);
-        this.style.setProperty('--nch', h + 'px');
-      }
-    }
+    _fitChart() { if (fitPlot(this)) this._fitOk = true; }
     // A restart asks once: Cancel or the red action, and a confirm nobody answers cancels itself.
     _off(id) { if (id && this._hass.states[id] && this._hass.states[id].state === 'on') Promise.resolve(this._hass.callService('input_boolean', 'turn_off', { entity_id: id })).catch(() => {}); }
     _clearActs() { this._actions().forEach((a) => { this._off(a.confirm); this._off(a.done); }); }
@@ -5391,7 +5393,7 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
       const root = this.shadowRoot;
       if (!this._built) {
         this._built = true;
-        root.innerHTML = `<style>${WIDGET_CSS}${SLAB_CSS}${CAPS_CSS}${SRV_CSS} :host { --accent: var(--hemma-color-blue, #0088FF); } @media (max-width: 768px) { .wrap:has(.slab) { padding-bottom: 64px; } .one .slab { max-height: calc(100svh - 280px); } }</style>`
+        root.innerHTML = `<style>${WIDGET_CSS}${SLAB_CSS}${CAPS_CSS}${SRV_CSS} :host { --accent: var(--hemma-color-blue, #0088FF); } @media (max-width: 768px) { .wrap:has(.slab) { padding-bottom: 64px; } .one .slab { max-height: calc(100svh - 280px); } } .one .plot { height: var(--nch, 110px); min-height: var(--nch, 110px); }</style>`
           + '<div class="wrap"><div class="page one"><div class="h"><b></b><span class="tier"></span></div><div class="slab"></div></div>'
           + `<div class="page two"><button type="button" class="back" aria-label="${esc(T('ui.back', 'Back'))}">${BACK_SVG}</button><div class="h"><b></b><span class="tier"></span></div><div class="slab"></div></div></div>`;
         const deep = (pg) => { this._pg = pg; this._last = null; this._paint(); root.querySelector('.wrap').classList.toggle('deep', !!pg); this.dispatchEvent(new CustomEvent('hemma-deep', { detail: !!pg, bubbles: true, composed: true })); };
@@ -5417,6 +5419,7 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
       const key = out.title + '|' + out.tier + '|' + body + '|' + (pg ? this._pg + pg.tier + pg.body : '');
       if (key === this._last) return;
       this._last = key;
+      requestAnimationFrame(() => fitPlot(this)); setTimeout(() => fitPlot(this), 700);
       const put = (sel, v, html) => { const e = root.querySelector(sel); if (html) return swapHTML(e, v); if (e._sv !== v) { e._sv = v; e.textContent = v; } };
       put('.one .h b', c.name || out.title);
       put('.one .tier', out.tier);
