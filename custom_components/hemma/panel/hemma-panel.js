@@ -1406,7 +1406,7 @@ const acctAuto = (kind) => {
 };
 const acctLive = (kind, v) => (v || {})[kind + "_auto"] !== false && acctAuto(kind).length > 0;
 const acctFields = (kind, label, ord, integ) => [
-  { key: kind + "_auto", label: "Show Games", type: "bool", boolDefault: true, sub: kind, ord, always: true, integ },
+  { key: kind + "_auto", label: "Show Games", type: "bool", boolDefault: true, sub: kind, ord, always: true, integ, foot: { psn: "Every game your PlayStation accounts are playing appears in Now Playing.", discord: "Every game your Discord accounts are playing appears in Now Playing.", steam: "Every game your Steam accounts are playing appears in Now Playing." }[kind] },
   { ...T(kind + "_hide", "Show Games From"), type: "acctviewers", kind, unit: kind + "_hide", sub: kind, ord: ord + 2, integ, when: (v) => acctLive(kind, v) },
 ];
 const mediaRepeats = () => [
@@ -1420,7 +1420,7 @@ const mediaRepeats = () => [
     hint: "The account's now playing or session sensor." }]),
 ];
 const mediaSources = () => [
-  { key: "plex_auto", label: "Show Streams", type: "bool", boolDefault: true, sub: "plex", ord: 11, always: true, integ: ['tautulli', 'tautulli_active_streams', 'plex'] },
+  { key: "plex_auto", label: "Show Streams", type: "bool", boolDefault: true, sub: "plex", ord: 11, always: true, integ: ['tautulli', 'tautulli_active_streams', 'plex'], foot: "Every Plex stream that Tautulli reports appears in Now Playing while it plays." },
   { ...T("plex_hide_users", "Show Streams From"), type: "plexviewers", unit: "plex_hide", sub: "plex", ord: 13, integ: ['tautulli', 'tautulli_active_streams', 'plex'] },
   ...acctFields("psn", "PlayStation", 13, ['playstation_network', 'psn']),
   ...acctFields("discord", "Discord", 19, ['discord_game']),
@@ -7325,6 +7325,16 @@ class HemmaPanel extends HTMLElement {
           -webkit-mask:var(--updown) center/contain no-repeat; mask:var(--updown) center/contain no-repeat;
         }
         :host(.phone.is-light) .row .colorfield::after { background-color:rgba(60,60,67,0.42); }
+        .gfoot { font-size:13px; line-height:1.38; color:rgba(235,235,245,.6); padding:7px 16px 0; margin-bottom:6px; }
+        :host(.is-light) .gfoot { color:rgba(60,60,67,.6); }
+        .choicecard > .row.choice { display:flex; align-items:center; min-height:48px; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+        .choicecard > .row.choice > label { flex:1 1 auto; cursor:pointer; }
+        .choicecard > .row.choice.on > label { color:var(--hemma-color-orange, #FF9230) !important; }
+        .choicecard > .row.choice > .ck { flex:none; width:15px; height:9px; margin:0 6px 4px 0; border-left:2.4px solid var(--hemma-color-orange, #FF9230); border-bottom:2.4px solid var(--hemma-color-orange, #FF9230); transform:rotate(-45deg); visibility:hidden; }
+        .choicecard > .row.choice.on > .ck { visibility:visible; }
+        .band.detail .tile.tnew .tbody .subcard.choicecard > .row.choice > label { flex:1 1 auto !important; max-width:none !important; }
+        .band.detail .tile.tnew .tbody .subcard.choicecard > .row.choice.on > label { color:var(--hemma-color-orange, #FF9230) !important; }
+        .choicecard > .row.choice:focus-visible { outline:2px solid var(--hemma-color-orange, #FF9230); outline-offset:-2px; }
         .card.roomhead { display:flex !important; align-items:center; gap:16px; padding:12px 14px 12px 12px !important; }
         .roomhead .rhicon { all:unset; flex:none; width:56px; height:56px; border-radius:16px; display:grid; place-items:center; cursor:pointer; box-sizing:border-box; border:2px solid var(--hemma-color-orange, #FF9230); background:rgba(255,255,255,.06); }
         :host(.is-light) .roomhead .rhicon { background:#fff; }
@@ -16087,6 +16097,7 @@ class HemmaPanel extends HTMLElement {
           const notes = [...box.children].filter((n) => n.classList.contains("hint"));
           notes.forEach((n) => n.remove());
           fs.appendChild(box);
+          if (this._embedDash) mine.filter((f) => f.foot && (!f.when || f.when(room.variables || {}))).forEach((f) => { const ft = document.createElement("div"); ft.className = "gfoot"; ft.textContent = _sx(f.foot); fs.appendChild(ft); });
           requestAnimationFrame(() => requestAnimationFrame(() => { const t = box.previousElementSibling, vis = [...box.children].some((c) => getComputedStyle(c).display !== "none"); box.style.display = vis ? "" : "none"; if (t && t.classList.contains("subtitle")) t.style.display = vis ? "" : "none"; }));
           const said = new Set();
           notes.forEach((n) => {
@@ -18701,6 +18712,22 @@ class HemmaPanel extends HTMLElement {
       vis.forEach((r) => sc.appendChild(r));
       body.append(st, sc);
       body.querySelectorAll(":scope > .subcard").forEach((c) => { if (!c.children.length) { const prev = c.previousElementSibling; c.remove(); if (prev && prev.classList.contains("subtitle")) prev.remove(); } });
+      const ch = vis.find((r) => r._choice);
+      if (ch) ch.remove();
+      let tail = sc;
+      if (vis.some((r) => r !== ch && r.isConnected)) {
+        const ft = document.createElement("div");
+        ft.className = "gfoot";
+        ft.textContent = _sx("Hidden tiles disappear from the room. Favorites also appear in their own section on Home.");
+        sc.after(ft);
+        tail = ft;
+      } else { st.remove(); sc.remove(); tail = body.lastElementChild; }
+      if (ch) {
+        const C = ch._choice, L = C.f.optionLabels || {};
+        const items = C.f.options.map((v) => ({ label: L[v] || v, on: C.cur === v, pick: () => { C.set(v); this._renderForm(); } }));
+        const out = this._choiceGroup(C.f.label, items, C.f.options.includes("available") ? "While available hides the tile whenever its device is offline or unavailable in Home Assistant." : "");
+        if (tail) tail.after(...out); else body.append(...out);
+      }
     }
     body.querySelectorAll(".combo.hasicon").forEach((cb) => {
       const inp = cb.querySelector(":scope > input"), g = cb.querySelector(":scope > .glyph");
@@ -18793,12 +18820,95 @@ class HemmaPanel extends HTMLElement {
       if (m) { const fn = String((S[id].attributes || {}).friendly_name || ""), nm = fn.split(":")[0].trim() || m[1].replace(/^active_streams_/, ""); if (!users.has(nm.toLowerCase())) users.set(nm.toLowerCase(), nm); }
       if (/^sensor\.plex_(stream|session)/.test(id)) { const u = norm((S[id].attributes || {}).user); if (u) users.set(u.toLowerCase(), users.get(u.toLowerCase()) || u); }
     });
-    this._viewerPicker(fs, f, setVar, raw, { label: "Show Streams From", some: "Selected People", empty: "No Plex viewers found yet", people: [...users.values()].map((u) => ({ id: u, name: u })) });
+    this._viewerPicker(fs, f, setVar, raw, { label: "Show Streams From", some: "Selected People", who: "People", offFoot: "Streams from people who are switched off stay off the dashboard.", empty: "No Plex viewers found yet", people: [...users.values()].map((u) => ({ id: u, name: u })) });
   }
 
   _acctViewers(fs, f, setVar, raw) {
     const name = { psn: "PlayStation", discord: "Discord", steam: "Steam" }[f.kind] || "";
-    this._viewerPicker(fs, f, setVar, raw, { label: "Show Games From", some: "Selected Accounts", empty: "No accounts found yet", people: acctAuto(f.kind), title: name });
+    this._viewerPicker(fs, f, setVar, raw, { label: "Show Games From", some: "Selected Accounts", who: "Accounts", offFoot: "Games from accounts that are switched off stay off the dashboard.", empty: "No accounts found yet", people: acctAuto(f.kind), title: name });
+  }
+
+  _choiceGroup(title, items, foot) {
+    const frag = [];
+    if (title) { const t = document.createElement("div"); t.className = "subtitle"; t.textContent = _sx(title); frag.push(t); }
+    const box = document.createElement("div");
+    box.className = "subcard choicecard";
+    items.forEach((it) => {
+      const r = document.createElement("div");
+      r.className = "row choice" + (it.on ? " on" : "");
+      r.setAttribute("role", "radio");
+      r.setAttribute("aria-checked", it.on ? "true" : "false");
+      r.tabIndex = 0;
+      const l = document.createElement("label");
+      l.textContent = _sx(it.label);
+      const ck = document.createElement("span");
+      ck.className = "ck";
+      r.append(l, ck);
+      r.onclick = () => { if (!it.on) it.pick(); };
+      r.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); r.click(); } };
+      box.appendChild(r);
+    });
+    frag.push(box);
+    if (foot) { const ft = document.createElement("div"); ft.className = "gfoot"; ft.textContent = _sx(foot); frag.push(ft); }
+    return frag;
+  }
+
+  _viewerChoice(fs, f, setVar, o, list, hidden, pk, custom) {
+    const save = (next) => { setVar(f.key, next.length ? next.join(", ") : undefined, f); this._syncPreview(); };
+    const out = this._choiceGroup(o.label, [
+      { label: "Everyone", on: !custom, pick: () => { this[pk] = false; save([]); this._renderForm(); } },
+      { label: o.some, on: custom, pick: () => { this[pk] = true; this._renderForm(); } },
+    ]);
+    if (custom) {
+      const t = document.createElement("div"); t.className = "subtitle"; t.textContent = _sx(o.who); out.push(t);
+      const box = document.createElement("div"); box.className = "subcard";
+      if (!list.length) { const r = document.createElement("div"); r.className = "row"; r.textContent = _sx(o.empty); box.appendChild(r); }
+      const PAL = ["#FF9F0A", "#30D158", "#0A84FF", "#BF5AF2", "#FF375F", "#64D2FF", "#FFD60A", "#5E5CE6", "#AC8E68"];
+      let cur = hidden.slice();
+      list.forEach((p) => {
+        const r = document.createElement("div");
+        r.className = "row lrow plexuser";
+        const av = document.createElement("span");
+        av.className = "pav";
+        if (p.pic) av.style.background = `center / cover no-repeat url("${p.pic}"), rgba(127,127,127,.3)`;
+        else {
+          let h = 0; for (const ch of p.name.toLowerCase()) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+          av.style.background = PAL[h % PAL.length];
+          const words = p.name.trim().split(/[\s._-]+/).filter((w) => /[A-Za-z0-9]/.test(w));
+          av.textContent = (words.length > 1 ? words[0].charAt(0) + words[words.length - 1].charAt(0) : (p.name.match(/[A-Za-z0-9]/) || [p.name.charAt(0)])[0]).toUpperCase();
+        }
+        const nm = document.createElement("label");
+        nm.textContent = p.name;
+        const sw = document.createElement("button");
+        sw.type = "button";
+        sw.className = "sw";
+        sw.setAttribute("role", "switch");
+        const on = () => !cur.some((h) => h.toLowerCase() === p.id.toLowerCase());
+        sw.setAttribute("aria-checked", on() ? "true" : "false");
+        sw.setAttribute("aria-label", p.name);
+        sw.onclick = (e) => {
+          e.stopPropagation();
+          cur = on() ? cur.concat([p.id]) : cur.filter((x) => x.toLowerCase() !== p.id.toLowerCase());
+          sw.setAttribute("aria-checked", on() ? "true" : "false");
+          this[pk] = true;
+          save(cur);
+        };
+        r.onclick = () => sw.click();
+        r.append(av, nm, sw);
+        box.appendChild(r);
+      });
+      out.push(box);
+      const ft = document.createElement("div"); ft.className = "gfoot"; ft.textContent = _sx(o.offFoot); out.push(ft);
+    }
+    const place = () => {
+      const box = fs.classList && fs.classList.contains("subcard") ? fs : null;
+      if (!box || !box.parentNode) return false;
+      let at = box;
+      while (at.nextElementSibling && at.nextElementSibling.classList.contains("gfoot")) at = at.nextElementSibling;
+      at.after(...out);
+      return true;
+    };
+    queueMicrotask(() => { if (!place()) out.forEach((n) => fs.appendChild(n)); });
   }
 
   _viewerPicker(fs, f, setVar, raw, o) {
@@ -18811,6 +18921,7 @@ class HemmaPanel extends HTMLElement {
     const pk = "_pick_" + f.key;
     const save = (next) => { setVar(f.key, next.length ? next.join(", ") : undefined, f); this._syncPreview(); this._renderForm(); };
     const custom = hidden.length > 0 || this[pk];
+    if (this._embedDash) { this._viewerChoice(fs, f, setVar, o, list, hidden, pk, custom); return; }
     const r = document.createElement("div");
     r.className = "row";
     const l = document.createElement("label");
@@ -24915,14 +25026,15 @@ class HemmaPanel extends HTMLElement {
         return;
       }
       if (f.type === "select") {
-        put(f.label, this._combo(String(cur === undefined ? "" : cur), f.options, "",
-          (v) => {
-            if (v === "") { if (tile.variables) delete tile.variables[f.key]; }
-            else { if (!tile.variables) tile.variables = {}; tile.variables[f.key] = v; }
-            if (tile.variables && !Object.keys(tile.variables).length) delete tile.variables;
-            after();
-          },
+        const setSel = (v) => {
+          if (v === "") { if (tile.variables) delete tile.variables[f.key]; }
+          else { if (!tile.variables) tile.variables = {}; tile.variables[f.key] = v; }
+          if (tile.variables && !Object.keys(tile.variables).length) delete tile.variables;
+          after();
+        };
+        const sr = put(f.label, this._combo(String(cur === undefined ? "" : cur), f.options, "", setSel,
           { fixed: true, labels: { "": _sx("Default"), ...(f.optionLabels || {}) } }).wrap);
+        if (embT && f.key === "show_when" && sr) sr._choice = { f, cur: String(cur === undefined ? "" : cur), set: setSel };
         hintUnder();
         return;
       }
