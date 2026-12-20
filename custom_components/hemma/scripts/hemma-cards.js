@@ -2807,6 +2807,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
         .bgt { flex: none; font-size: 15px; font-weight: 600; margin: 14px 4px 8px; }
         .bgt:first-child { margin-top: 2px; }
         .body .list + .bgt { margin-top: 18px; }
+        @media (max-width: 768px) { .slab .bgt { margin-bottom: -6px; } }
         .li .chev { width: 7px; height: 12px; flex: none; margin-left: 10px; color: rgba(var(--hv-pk, 255,255,255),0.35); }
         .tx small.lowt { color: #FF453A; }</style><div class="wrap multi lst"><button type="button" class="bback" hidden aria-label="${esc(T('ui.back', 'Back'))}">${BACK_SVG}</button><div class="hd"><b></b><span></span></div><div class="body slab"></div></div>`;
       const body = this.shadowRoot.querySelector('.body');
