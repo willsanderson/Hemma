@@ -13253,9 +13253,17 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       const r = this.shadowRoot, ctl = r.querySelector('.ctl'), one = r.querySelector('.run, .orb');
       if (ctl) {
         const gin = ctl.querySelector('.fill > .gin'), out = ctl.querySelector(':scope > .glyph'), f = ctl.querySelector('.fill');
-        let icon = gin || out || ctl.querySelector('.knob i');
-        if (gin && out && f) { const fr = f.getBoundingClientRect(), gr = out.getBoundingClientRect(); if (fr.top > gr.top + gr.height / 2) icon = out; }
-        return { el: ctl, icon, fill: ctl.querySelector('.fill, .knob') };
+        if (!(gin && out && f)) return { el: ctl, icon: gin || out || ctl.querySelector('.knob i'), fill: ctl.querySelector('.fill, .knob') };
+        const clone = () => {
+          const a = cloneShown(out).el, gr = out.getBoundingClientRect(), dr = gin.getBoundingClientRect(), cut = f.getBoundingClientRect().top - gr.top;
+          if (cut < gr.height) {
+            const d = cloneShown(gin).el;
+            Object.assign(d.style, { position: 'absolute', left: (dr.left - gr.left) + 'px', top: (dr.top - gr.top) + 'px', visibility: 'visible', clipPath: `inset(${Math.max(0, cut - (dr.top - gr.top))}px 0 0 0)` });
+            a.appendChild(d);
+          }
+          return a;
+        };
+        return { el: ctl, icon: out, clone, fill: ctl.querySelector('.fill, .knob') };
       }
       return one ? { el: one, icon: one.querySelector('i, ha-icon') } : null;
     }
