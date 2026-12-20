@@ -34,6 +34,7 @@
 - **Tiles keep their names while Home Assistant starts:** a tile whose device hasn't loaded yet shows the name it had last time instead of its entity ID.
 - **Update notifications open the Updates popup** instead of the update's own Home Assistant dialog.
 - **Plant AI field is now AI Task,** Home Assistant's own name for it.
+- **Edge swipe only goes back:** on phones, swiping in from the left edge returns from a page you pushed into, like a light's member list, as in Apple Home. It no longer closes a popup's main page, which also left a copy of the popup on screen for a moment.
 - **Calendar tile is blue,** with a lighter blue glyph when nothing is coming up so it reads on Glass.
 - **Hidden scenes stay hidden on Home** ([#130](https://github.com/willsanderson/Hemma/issues/130)): scenes hidden under Scene Order still showed in Home's scene row. Thanks to @florentsuc for tracking down the cause.
 - **Climate in Simplified Chinese** ([#128](https://github.com/willsanderson/Hemma/pull/128)): now 温控, Home Assistant's own term, instead of 空调 (air conditioner). Thanks to @cuijinlin.
