@@ -5762,7 +5762,7 @@ class HemmaNativePanel extends HTMLElement {
     if (!H) return;
     H.popped = true;
     const R = this._root, { r, lift, calm } = H, k = opt.k || 0.088;
-    const fw = H.w * (1 + k), gut = Math.min(16, Math.max(0, r.left), Math.max(0, innerWidth - r.right)), c = r.left + r.width / 2;
+    const fw = H.w * (1 + k), gut = opt.gut != null ? opt.gut : Math.min(16, Math.max(0, r.left), Math.max(0, innerWidth - r.right)), c = r.left + r.width / 2;
     const side = c > innerWidth / 2 + 8 ? -1 : c < innerWidth / 2 - 8 ? 1 : 0;
     let dx = this._host.classList.contains("ph") && !b.classList.contains("chip") ? side * H.w * 0.0714 : 0;
     const l0 = c - fw / 2 + dx;
@@ -9230,24 +9230,35 @@ class HemmaNativePanel extends HTMLElement {
   }
 
   _camHold(pv) {
-    const H = this._holdPrep(pv, true);
-    if (!H) return;
-    for (const [k, v] of [["position", "fixed"], ["margin", "0"], ["box-sizing", "border-box"]]) H.lift.style.setProperty(k, v, "important");
-    Object.assign(H.lift.style, H.box(0));
-    const id = pv.dataset.id;
+    const R = this._root, r = pv.getBoundingClientRect(), cs = getComputedStyle(pv), im = pv.querySelector("img");
+    if (!r.width || R.querySelector(".hlift")) return;
+    const g = document.createElement("div");
+    g.className = "camghost";
+    g.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;border-radius:${cs.borderTopLeftRadius};overflow:hidden;background:#000;opacity:0;pointer-events:none;`;
+    const src = im && (im.currentSrc || im.getAttribute("src"));
+    g.innerHTML = `${src ? `<img alt="" src="${esc(src)}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block">` : ""}<span style="position:absolute;left:14px;bottom:11px;display:grid;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.6);line-height:1.2"><b style="font-size:15px;font-weight:600">${esc((pv.querySelector(".lb b") || {}).textContent || "")}</b><small style="font-size:13px;opacity:.85">${esc((pv.querySelector(".lb small") || {}).textContent || "")}</small></span>`;
+    R.appendChild(g);
+    const H = this._holdPrep(g, true);
+    if (!H) { g.remove(); return; }
+    H.lift.style.opacity = "1";
+    const li = H.lift.querySelector("img");
+    if (li) for (const [k2, v] of [["position", "absolute"], ["inset", "0"], ["width", "100%"], ["height", "100%"], ["object-fit", "cover"]]) li.style.setProperty(k2, v, "important");
+    const id = pv.dataset.id, k = Math.max(0.0001, Math.min(0.088, (innerWidth - 16) / r.width - 1));
     const mask = (name) => `<i style="display:block;width:20px;height:20px;background:currentColor;-webkit-mask:${this._icon(name)} center/contain no-repeat;mask:${this._icon(name)} center/contain no-repeat"></i>`;
-    const k = Math.max(0.0001, Math.min(0.088, (innerWidth - 32) / (pv.offsetWidth || H.r.width) - 1));
-    this._holdMenu(pv, H, { pin: true, k, items: [{ label: T("native.camera_settings", "Camera Settings"), icon: mask("settings"), run: () => this._camSettings(id) }] });
+    this._holdMenu(g, H, { pin: true, k, gut: 8, onClose: () => g.remove(), items: [{ label: T("native.camera_settings", "Camera Settings"), icon: mask("settings"), run: () => this._camSettings(id) }] });
   }
 
-  async _camSettings(id) {
-    if (!this._edit) this._setEdit(true);
-    for (let i = 0; i < 60; i++) {
+  _camSettings(id) {
+    this._phSettings();
+    let n = 0;
+    const go = () => {
       const s = this._studio;
-      if (s && this._edReady && s._state && s.shadowRoot && s.shadowRoot.querySelector(".row")) { s._select({ group: "rooms", key: "Cameras", label: "Cameras", cam: id }); return; }
-      await new Promise((r) => setTimeout(r, 150));
-    }
+      if (this._edReady && s && s._state && s.shadowRoot && s.shadowRoot.querySelector(".row")) { setTimeout(() => s._select({ group: "rooms", key: "Cameras", label: "Cameras", cam: id }), 60); return; }
+      if (n++ < 120) setTimeout(go, 100);
+    };
+    go();
   }
+
 
   _npHere(page, room) {
     if (page === "media") return true;
