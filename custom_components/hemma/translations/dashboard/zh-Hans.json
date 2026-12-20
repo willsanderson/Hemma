@@ -1034,7 +1034,7 @@
   "studio.n_favorites": "{n} 个收藏",
   "studio.media_sources": "媒体来源",
   "studio.include_in_favorites": "加入收藏",
-  "studio.open_camera_when_doorbell_rings": "门铃响起时打开摄像头",
+  "studio.open_camera_when_doorbell_rings": "门铃横幅",
   "studio.orchard": "果园",
   "studio.paste_card_yaml": "粘贴卡片的 YAML。卡片将显示为磁贴，轻触即可打开。",
   "studio.rain_and_snow_on_photo": "在照片上显示雨雪效果",

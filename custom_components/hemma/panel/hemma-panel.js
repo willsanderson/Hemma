@@ -1805,7 +1805,7 @@ const SECTIONS = [
     scope: "dashboard", toggleFn: "cameras",
     fields: [
       { key: "cameras_list", label: "Show these cameras", type: "list", domains: ["camera"], always: true, ord: 1, empty: "All cameras", placeholder: "Add Camera" },
-      { key: "cameras_doorbell_front", label: "Open camera when doorbell rings", type: "bool", boolDefault: true, always: true, ord: 2 },
+      { key: "cameras_doorbell_front", label: "Doorbell banner", type: "bool", boolDefault: true, always: true, ord: 2 },
       { ...E("cameras_doorbell_sensor", "Doorbell sensor", ["binary_sensor", "event"]), always: true, ord: 2.5 },
       { ...T("cameras_refresh", "Preview refresh (seconds)"), always: true, ord: 3, placeholder: "10" },
       { ...MAP("cameras_preview_from", "Preview picture from", "cameras_list", ["camera"]), overAll: "camera", always: true, ord: 3.5 },
