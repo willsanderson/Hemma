@@ -9278,6 +9278,14 @@ class HemmaPanel extends HTMLElement {
         .row.camrow > label > span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
         .row.camrow > label > small { font-size:13px; opacity:.6; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
         .camgroup { padding:0 0 2px; }
+        .addrowbar.emptybar:not(:has(> :not(.editbtn))) { display:none; }
+        .detailbar > .editbtn.navedit { all:unset; margin-left:auto; padding:0 4px; height:44px; display:flex; align-items:center; font-size:17px; color:var(--hemma-color-blue, #0a84ff); cursor:pointer; -webkit-tap-highlight-color:transparent; }
+        .detailbar > .editbtn.navedit > * { grid-area:auto; }
+        .detailbar > .editbtn.navedit:active { opacity:.5; }
+        .detailbar > .editbtn.navedit > .tick { display:none !important; }
+        .detailbar > .editbtn.navedit > .lbl { opacity:1 !important; transform:none !important; }
+        .detailbar > .editbtn.navedit.on > .lbl { display:none; }
+        .detailbar > .editbtn.navedit.on::after { content:attr(data-done); font-weight:600; }
         .camgroup + .col.tilespane { margin-top:-14px !important; }
         .camgroup > .subhead.lhead { padding:12px 16px 6px; border-top:0; }
         .camgroup > .camcard { border-radius:var(--card-r, 16px); background:var(--card, rgba(255,255,255,.07)); padding:0 16px; }
@@ -15999,9 +16007,11 @@ class HemmaPanel extends HTMLElement {
           const box = document.createElement("div");
           box.className = "subcard";
           mine.forEach((f) => tracked(f, box));
+          if (!box.children.length && sub.label && fs.lastElementChild && fs.lastElementChild.classList.contains("subtitle")) { fs.lastElementChild.remove(); return; }
           const notes = [...box.children].filter((n) => n.classList.contains("hint"));
           notes.forEach((n) => n.remove());
           fs.appendChild(box);
+          requestAnimationFrame(() => requestAnimationFrame(() => { const t = box.previousElementSibling, vis = [...box.children].some((c) => getComputedStyle(c).display !== "none"); box.style.display = vis ? "" : "none"; if (t && t.classList.contains("subtitle")) t.style.display = vis ? "" : "none"; }));
           const said = new Set();
           notes.forEach((n) => {
             const t = n.textContent;
@@ -23649,6 +23659,15 @@ class HemmaPanel extends HTMLElement {
     if (addRow) fs.appendChild(addRow);
 
     pane.appendChild(fs);
+    if (addRow) requestAnimationFrame(() => {
+      const nb = [...this.shadowRoot.querySelectorAll(".detailbar")].find((d) => d.getBoundingClientRect().width);
+      if (!nb || !eb.isConnected) return;
+      nb.querySelectorAll(":scope > .editbtn").forEach((n) => { if (n !== eb) n.remove(); });
+      eb.classList.add("navedit");
+      eb.dataset.done = _sx("Done");
+      nb.appendChild(eb);
+      bar.classList.add("emptybar");
+    });
     const cams = this._roomCamRows(room);
     if (cams && pane.parentNode) {
       pane.parentNode.querySelectorAll(":scope > .camgroup").forEach((n) => n.remove());
