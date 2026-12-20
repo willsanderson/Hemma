@@ -1406,7 +1406,7 @@ const acctAuto = (kind) => {
 };
 const acctLive = (kind, v) => (v || {})[kind + "_auto"] !== false && acctAuto(kind).length > 0;
 const acctFields = (kind, label, ord, integ) => [
-  { key: kind + "_auto", label: label + " Games", type: "bool", boolDefault: true, sub: kind, ord, always: true, integ },
+  { key: kind + "_auto", label: "Show Games", type: "bool", boolDefault: true, sub: kind, ord, always: true, integ },
   { ...T(kind + "_hide", "Show Games From"), type: "acctviewers", kind, unit: kind + "_hide", sub: kind, ord: ord + 2, integ, when: (v) => acctLive(kind, v) },
 ];
 const mediaRepeats = () => [
@@ -1420,7 +1420,7 @@ const mediaRepeats = () => [
     hint: "The account's now playing or session sensor." }]),
 ];
 const mediaSources = () => [
-  { key: "plex_auto", label: "Plex Streams", type: "bool", boolDefault: true, sub: "plex", ord: 11, always: true, integ: ['tautulli', 'tautulli_active_streams', 'plex'] },
+  { key: "plex_auto", label: "Show Streams", type: "bool", boolDefault: true, sub: "plex", ord: 11, always: true, integ: ['tautulli', 'tautulli_active_streams', 'plex'] },
   { ...T("plex_hide_users", "Show Streams From"), type: "plexviewers", unit: "plex_hide", sub: "plex", ord: 13, integ: ['tautulli', 'tautulli_active_streams', 'plex'] },
   ...acctFields("psn", "PlayStation", 13, ['playstation_network', 'psn']),
   ...acctFields("discord", "Discord", 19, ['discord_game']),
