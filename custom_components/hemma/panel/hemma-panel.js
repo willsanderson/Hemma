@@ -1680,10 +1680,10 @@ const SECTIONS = [
     scope: "dashboard",
     fields: [
       { ...E("weather_entity", "Weather", ["weather"]), always: true },
-      { key: "show_temp_unit", label: "Unit after temperature", type: "bool", boolDefault: false, auto: true },
-      { key: "hemma_weather_fx", label: "Rain and snow on photo", type: "bool", boolDefault: true, auto: true },
+      { key: "show_temp_unit", label: "Show Unit", type: "bool", boolDefault: false, auto: true },
+      { key: "hemma_weather_fx", label: "Weather Animations", type: "bool", boolDefault: true, auto: true },
       { ...E("weather_temp_sensor", "Temperature", ["sensor"]),
-        advanced: true, placeholder: "From weather" },
+        advanced: true, placeholder: "Automatic" },
     ],
   },
   {
