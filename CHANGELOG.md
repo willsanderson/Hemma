@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.7.4
+
+### Fixes
+
+- **No resize button in the tile preview:** with the dashboard in edit mode, the preview at the top of a tile's settings copied the tile's resize handle.
+- **Add Cover, Add Lock and Add Sensor** are full rows under Device in a tile's settings, instead of a small + under the name.
+
+### Changes
+
+- **Room settings open like Apple Home's device settings:** the room's icon and name share one card at the top. Tap the icon to choose another, tap the name to rename it, and clear it with the button on the right. Tiles and Badges come next, with Now Playing below them; on Home, Favorites comes first.
+- **Settings read like Apple Home's:** switches carry a short note underneath saying what they do; Show Streams From, Show Games From and a tile's Show are lists you tick instead of dropdowns; and with Selected Accounts or People, each one gets its own switch.
+
 ## 2.7.3
 
 ### Fixes
