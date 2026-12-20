@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.7.3
+
+### Fixes
+
+- **Lamp icons stay white when on** ([#131](https://github.com/willsanderson/Hemma/issues/131)): on the classic dashboards, a lit tile using the lamp, pendant, fan, light strip or console icons showed the glyph black inside its colored circle. Thanks to @d1nc174 for tracing it to the icon files.
+- **Room name row on desktop and iPad:** the new Name row in a room's settings showed its name on a second line; it sits beside the label again.
+- **Numbers only when there's more than one:** a badge with a single thermostat or temperature sensor shows "Thermostat" or "Temperature sensor", not "Temperature sensor 2" left over after removing the first. Add a second and they read 1 and 2.
+
 ## 2.7.2
 
 ### New

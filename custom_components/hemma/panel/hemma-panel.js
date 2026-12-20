@@ -1,5 +1,5 @@
 
-const PANEL_VERSION = "2.7.2";
+const PANEL_VERSION = "2.7.3";
 const SETUP_KEY = "hemma_panel_setup";
 const TEMPLATES_URL = "/api/hemma/templates";
 const TEMPLATES_URL_STATIC = "/hemma_panel/hemma-templates.json";
@@ -1952,6 +1952,8 @@ function sectionFields(sec) {
           ...f,
           key: f.key.replace("%", n),
           label: f.label.replace("%", n),
+          labelTpl: f.label,
+          slot: n,
           needs: f.needs ? f.needs.replace("%", n) : f.needs,
           unit: rep.id + "#" + n,
           unitLabel: rep.label + " " + n,
@@ -7323,8 +7325,9 @@ class HemmaPanel extends HTMLElement {
           -webkit-mask:var(--updown) center/contain no-repeat; mask:var(--updown) center/contain no-repeat;
         }
         :host(.phone.is-light) .row .colorfield::after { background-color:rgba(60,60,67,0.42); }
-        .namerow > .chead { grid-template-columns:auto minmax(0,1fr); column-gap:16px; cursor:text; }
-        .namerow input.roomname { all:unset; grid-column:2 / -1; justify-self:stretch; min-width:0; text-align:right; font-size:17px; color:var(--ink-2, rgba(235,235,245,.6)); }
+        .namerow > .chead { display:flex !important; align-items:center; gap:16px; cursor:text; }
+        .namerow > .chead > h2 { flex:none; margin:0; }
+        .namerow input.roomname { all:unset; flex:1 1 auto; min-width:0; text-align:right; font-size:17px; color:var(--ink-2, rgba(235,235,245,.6)); }
         :host(.is-light) .namerow input.roomname { color:rgba(60,60,67,.6); }
         .namerow input.roomname:focus { color:var(--ink); }
         .cols.phonelist > .namecol + .col { margin-top:20px; }
@@ -15066,8 +15069,20 @@ class HemmaPanel extends HTMLElement {
       fs.className = "card";
       fs.dataset.k = sec.label;
 
-      const visible = shownFields(sec).filter((f) => !(sec.label === "Cameras" && /^cameras_doorbell_/.test(f.key)));
       const units = unitsOf(sec);
+      const liveSlots = {};
+      units.filter(unitLive).forEach((u) => { const f0 = u.fields[0]; if (f0 && f0.repeatOf) (liveSlots[f0.repeatOf] = liveSlots[f0.repeatOf] || []).push(f0.slot); });
+      const renum = (f) => {
+        if (!f.repeatOf || !f.labelTpl) return f;
+        const live = (liveSlots[f.repeatOf] || []).sort((a, b) => a - b), at = live.indexOf(f.slot);
+        if (at < 0) return f;
+        const num = live.length > 1 ? String(at + 1) : "";
+        const lab = (t) => num ? t.replace("%", num) : t.replace(/\s*%/, "").trim();
+        return { ...f, label: lab(f.labelTpl), unitLabel: lab(f.repeatLabel + " %"), shownNum: num };
+      };
+      const visible0 = shownFields(sec).filter((f) => !(sec.label === "Cameras" && /^cameras_doorbell_/.test(f.key)));
+      const plainLabels = new Set(visible0.filter((f) => !f.repeatOf).map((f) => f.label));
+      const visible = visible0.map(renum).map((f) => (f.shownNum === "" && /%/.test(f.labelTpl || "") && plainLabels.has(f.label) ? { ...f, label: f.repeatLabel } : f));
       const hiddenUnits = units.filter((u) => !unitLive(u) && addable(u) && met(u, units)
         && !u.fields.every((f) => f.noAdd || hid(f)));
 
@@ -15979,7 +15994,7 @@ class HemmaPanel extends HTMLElement {
         if (uh && uh !== headUnit) {
           const h = document.createElement("div");
           h.className = "subhead lhead";
-          h.textContent = f.repeatOf ? _sx(f.repeatLabel) + " " + f.unit.split("#")[1] : _sx(uh);
+          h.textContent = f.repeatOf ? (f.shownNum !== undefined ? (f.shownNum ? _sx(f.repeatLabel) + " " + f.shownNum : _sx(f.repeatLabel)) : _sx(f.repeatLabel) + " " + f.unit.split("#")[1]) : _sx(uh);
           parent.appendChild(h);
         }
         if (uh) headUnit = uh;
