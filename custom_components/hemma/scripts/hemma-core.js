@@ -2643,6 +2643,8 @@ window.hemmaMenuGlass = {
             String((states[t.replace(/^(sensor\.)plex_stream_(\d+)$/, '$1plex_session_$2_tautulli')]?.state) || states[t]?.state || '') +
             artSig(ta.image_url || ta.entity_picture_local || ta.entity_picture || ta.media_image_url));
         }
+      }
+      for (let i = 1; i <= 2; i++) {
         const p = V['show_psn_' + i] && V['psn_' + i];
         if (p) {
           const pa = states[p]?.attributes || {};

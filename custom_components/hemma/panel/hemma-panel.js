@@ -9291,6 +9291,7 @@ class HemmaPanel extends HTMLElement {
         .detailbar > .badgeedit.navedit { all:unset; margin-left:auto; padding:0 4px; height:44px; display:flex; align-items:center; font-size:17px; color:var(--hemma-color-blue, #0a84ff); cursor:pointer; -webkit-tap-highlight-color:transparent; }
         .detailbar > .badgeedit.navedit[aria-pressed="true"] { font-weight:600; }
         .badgebar.emptybar { display:none !important; }
+        .badgebar.emptybar + .card::before, .badgebar.emptybar + .card > .chead::before { display:none !important; }
         .detailbar > .editbtn.navedit > .tick { display:none !important; }
         .detailbar > .editbtn.navedit > .lbl { opacity:1 !important; transform:none !important; }
         .detailbar > .editbtn.navedit.on > .lbl { display:none; }
