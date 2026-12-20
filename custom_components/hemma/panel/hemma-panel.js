@@ -9298,7 +9298,7 @@ class HemmaPanel extends HTMLElement {
         .detailbar > .editbtn.navedit.on::after { content:attr(data-done); font-weight:600; }
         .camgroup + .col.tilespane { margin-top:-14px !important; }
         .camgroup > .subhead.lhead { padding:12px 16px 6px; border-top:0; }
-        .camgroup > .camcard { border-radius:var(--card-r, 16px); background:var(--card, rgba(255,255,255,.07)); padding:0 16px; }
+        .camgroup > .camcard { border-radius:var(--r-group); background-color:var(--card-tint); background-image:var(--pane); box-shadow:var(--g-rim); padding:0 var(--card-pad-h, 16px); }
         .tilegrid > .addrowbar:not(:has(> :not(.editbtn))) { justify-content:flex-end; }
         .tilewrap > .tileadd { all:unset; display:block; box-sizing:border-box; width:100%; padding:14px var(--card-pad-h, 14px); cursor:pointer; font-size:inherit; color:var(--hemma-color-blue, #0a84ff); border-top:.5px solid var(--line, rgba(255,255,255,.12)); }
         .band.detail .camgroup { display:none; }
