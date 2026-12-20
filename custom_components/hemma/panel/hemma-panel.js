@@ -1383,11 +1383,15 @@ const GROUPS = [
 
 const R = (id, label, max, fields, menuGroup, kinds) => ({ id, label, max, fields, menuGroup: menuGroup || null, kinds: kinds || null });
 
+const plexAutoLive = (v) => {
+  if ((v || {}).plex_auto === false) return false;
+  try { return Object.keys(document.querySelector("home-assistant").hass.states).some((id) => /^sensor\.plex_session_\d+_tautulli$/.test(id)); } catch (e) { return false; }
+};
 const mediaRepeats = () => [
   R("player", "Media player", 10, [{ ...E("media_player_%", "Media player %", ["media_player"]),
     sub: "players", ord: 10 }]),
   R("plex", "Plex stream", 2, [{ ...E("plex_stream_%", "Plex stream %", ["sensor"]),
-    sub: "plex", ord: 12, integ: ['tautulli', 'tautulli_active_streams', 'plex'], advanced: true,
+    sub: "plex", ord: 12, integ: ['tautulli', 'tautulli_active_streams', 'plex'], advanced: true, when: (v) => !plexAutoLive(v),
     hint: "A Tautulli session sensor." }]),
   R("psn", "PlayStation", 2, [{ ...E("psn_%", "PlayStation %", ["sensor"]),
     sub: "psn", ord: 14, integ: ['playstation_network', 'psn'],
