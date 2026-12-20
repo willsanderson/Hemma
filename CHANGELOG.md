@@ -8,6 +8,9 @@
 - **TV details for LG TVs running Glasshouse:** when Glasshouse publishes the TV over MQTT, the TV popup gets an info button in its bottom-left corner. It opens picture, signal, sound and panel health, with pickers, sliders and switches for the TV's settings.
 
 - **Cameras in one place, and in their rooms:** Dashboard Settings › Cameras now lists every camera automatically, each with its own page: Show on Home, Show in its room, and its preview picture. Rooms show their cameras at the top as live cards, from each camera's area, and a room's Tiles list shows them as "From Cameras", one tap from their settings. The Security badge no longer keeps its own camera list, and the Cameras tile Studio used to add on phones is gone. Press and hold a camera card for Camera Settings. A doorbell's banner and sensor live on its camera's page, and a camera without an area can be given a room there. Cameras are no longer added by hand as tiles; existing Cameras tiles keep working. Your current camera choices carry over.
+- **Tile settings, redone:** each tile's settings open with a preview of the tile exactly as the dashboard draws it, then Device, Name and When Tapped, the tile's own options, and Visibility. A room's Tiles list groups its tiles, with Add Tile… at the end and Edit in the navigation bar for reordering. Add Tile slides up on phones and in from the right on desktop and iPad.
+- **Badges settings read like the tiles:** Edit sits in the navigation bar, and a badge's rules use plain wording: Shows as On When, Any Is On, All Are On. Unset fields read None.
+- **Plex Streams find themselves:** with Tautulli's Active Streams sensors, every Plex stream that is playing shows in Now Playing, with no stream sensors to pick. Show Streams From picks whose streams appear: Everyone, or Selected People. The old Stream 1 and 2 fields moved to Advanced and still work without Tautulli's session sensors.
 
 ### Fixes
 
