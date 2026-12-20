@@ -18630,7 +18630,7 @@ class HemmaPanel extends HTMLElement {
   _plexViewers(fs, f, setVar, raw) {
     const S = (this._hass && this._hass.states) || {};
     const norm = (x) => String(x || "").trim();
-    const hidden = norm(raw).split(",").map(norm).filter(Boolean);
+    let hidden = norm(raw).split(",").map(norm).filter(Boolean);
     const users = new Map();
     Object.keys(S).forEach((id) => {
       const m = /^device_tracker\.tautulli_(.+)$/.exec(id);
@@ -18653,11 +18653,19 @@ class HemmaPanel extends HTMLElement {
     fs.appendChild(r);
     if (!custom) return;
     if (!list.length) { this._autoRow(fs, null, _sx("No Plex viewers found yet")); return; }
-    const all = list.every((u) => !isHidden(u));
+    const rowsBy = new Map();
     const tog = document.createElement("div");
     tog.className = "row lrow plexall";
-    tog.textContent = all ? _sx("Deselect All") : _sx("Select All");
-    tog.onclick = () => save(all ? list.slice() : []);
+    const quiet = (next) => {
+      hidden = next;
+      setVar(f.key, next.length ? next.join(", ") : undefined, f);
+      this._plexPick = true;
+      rowsBy.forEach((row, u) => row.setAttribute("aria-checked", isHidden(u) ? "false" : "true"));
+      tog.textContent = list.every((u) => !isHidden(u)) ? _sx("Deselect All") : _sx("Select All");
+      this._syncPreview();
+    };
+    tog.textContent = list.every((u) => !isHidden(u)) ? _sx("Deselect All") : _sx("Select All");
+    tog.onclick = () => quiet(list.every((u) => !isHidden(u)) ? list.slice() : []);
     fs.appendChild(tog);
     const PAL = ["#FF9F0A", "#30D158", "#0A84FF", "#BF5AF2", "#FF375F", "#64D2FF", "#FFD60A", "#5E5CE6", "#AC8E68"];
     list.forEach((u) => {
@@ -18676,7 +18684,8 @@ class HemmaPanel extends HTMLElement {
       const ck = document.createElement("span");
       ck.className = "pck";
       row.append(av, nm, ck);
-      row.onclick = () => save(isHidden(u) ? hidden.filter((x) => x.toLowerCase() !== u.toLowerCase()) : hidden.concat([u]));
+      row.onclick = () => quiet(isHidden(u) ? hidden.filter((x) => x.toLowerCase() !== u.toLowerCase()) : hidden.concat([u]));
+      rowsBy.set(u, row);
       fs.appendChild(row);
     });
   }
