@@ -9150,7 +9150,8 @@ class HemmaPanel extends HTMLElement {
           transition:opacity .3s var(--ease), color .3s var(--ease);
         }
         .card.off > .row, .card.off > .hint,
-        .card.off > .empty-note, .card.off > .adv { opacity:.42; }
+        .card.off > .empty-note, .card.off > .adv { opacity:.42; pointer-events:none; }
+        .card.off > .subcard ~ :is(.subcard, .subtitle, .row, .hint, .adv) { opacity:.42; pointer-events:none; transition:opacity .2s; }
         .card.off > .chead .sicon { opacity:.45; }
         .card.off > .chead .plus { pointer-events:none; cursor:default; }
         .card.off > .chead { cursor:default; }
