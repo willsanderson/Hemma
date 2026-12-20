@@ -18610,6 +18610,22 @@ class HemmaPanel extends HTMLElement {
       body.append(st, sc);
       body.querySelectorAll(":scope > .subcard").forEach((c) => { if (!c.children.length) { const prev = c.previousElementSibling; c.remove(); if (prev && prev.classList.contains("subtitle")) prev.remove(); } });
     }
+    body.querySelectorAll(".combo.hasicon").forEach((cb) => {
+      const inp = cb.querySelector(":scope > input"), g = cb.querySelector(":scope > .glyph");
+      if (!inp || !g) return;
+      const cv = document.createElement("canvas").getContext("2d");
+      const place = () => {
+        const cs = getComputedStyle(inp);
+        cv.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+        const w = cv.measureText(inp.value || inp.placeholder || "").width;
+        g.style.left = Math.max(0, cb.clientWidth - (parseFloat(cs.paddingRight) || 0) - w - 10 - g.offsetWidth) + "px";
+      };
+      ["input", "change", "blur"].forEach((e) => inp.addEventListener(e, place));
+      new MutationObserver(place).observe(g, { attributes: true });
+      new MutationObserver(place).observe(inp, { attributes: true });
+      new ResizeObserver(place).observe(cb);
+      requestAnimationFrame(place);
+    });
     const H = this._hass || {}, S = H.states || {}, st = tile.entity && S[tile.entity];
     let state = "";
     try { state = st ? (H.formatEntityState ? H.formatEntityState(st) : st.state) : ""; } catch (e) { state = st ? st.state : ""; }
@@ -24475,7 +24491,7 @@ class HemmaPanel extends HTMLElement {
         if (ais.length) {
           const labels = { "": "Home Assistant default" };
           ais.forEach((k) => { labels[k] = this._hass.states[k].attributes.friendly_name || k; });
-          addRow(_sx("AI for assessments"), this._combo(this._homeData.ai_entity || "", [""].concat(ais), "", (v) => {
+          addRow(_sx("AI Task"), this._combo(this._homeData.ai_entity || "", [""].concat(ais), "", (v) => {
             this._hass.callWS({ type: "hemma/home/set_ai_entity", entity_id: v || "" })
               .catch((e) => this._status(this._plainError(e, _sx("Couldn't save the AI setting.")), "err"));
           }, { fixed: true, labels }).wrap);

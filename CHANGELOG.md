@@ -30,6 +30,9 @@
 - **Media tiles open their popup on phones too:** a playing tile with artwork opened the full-screen player; it now grows into the media popup like every other tile. Now Playing still opens the full-screen player.
 - **Removed cameras stop counting as offline:** a camera taken out of its integration (Home Assistant keeps a placeholder for it) no longer shows as "1 Offline" or in the camera views.
 - **Home Assistant's own dialogs keep their layout** ([#132](https://github.com/willsanderson/Hemma/issues/132)): after visiting a dashboard, Hemma's dialog styling also reached Home Assistant's settings pages, which pushed the Restart button of the Repairs dialog off the bottom of an iPhone. It now applies only on Hemma's own pages, and never pushes a phone dialog down. Thanks to @d1nc174.
+- **Tiles keep their names while Home Assistant starts:** a tile whose device hasn't loaded yet shows the name it had last time instead of its entity ID.
+- **Update notifications open the Updates popup** instead of the update's own Home Assistant dialog.
+- **Plant AI field is now AI Task,** Home Assistant's own name for it.
 - **Calendar tile is blue,** with a lighter blue glyph when nothing is coming up so it reads on Glass.
 - **Hidden scenes stay hidden on Home** ([#130](https://github.com/willsanderson/Hemma/issues/130)): scenes hidden under Scene Order still showed in Home's scene row. Thanks to @florentsuc for tracking down the cause.
 - **Climate in Simplified Chinese** ([#128](https://github.com/willsanderson/Hemma/pull/128)): now 温控, Home Assistant's own term, instead of 空调 (air conditioner). Thanks to @cuijinlin.

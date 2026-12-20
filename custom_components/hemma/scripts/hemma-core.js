@@ -14053,6 +14053,7 @@ window.hemmaMenuGlass = {
       if (fallbackEntity && window.hemmaPopup) window.hemmaPopup.moreInfo(fallbackEntity);
     };
     if (!names.length) return fall();
+    if (names.indexOf('hemma_updates') !== -1 && window.hemmaOpenUpdates && window.hemmaOpenUpdates(fallbackEntity)) return;
     tapCard(cardWithTemplate(names, fallbackEntity), function (hit) {
       if (hit) return;
       cardFromConfig(names, fallbackEntity).then(function (el) {

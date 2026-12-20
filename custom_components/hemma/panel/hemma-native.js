@@ -2061,6 +2061,7 @@ class HemmaNativePanel extends HTMLElement {
     window.addEventListener("keydown", this._onKeyCap, true);
     window.addEventListener("keydown", this._onKey);
     window.hemmaSensorPop = (id) => this.isConnected && !this._miBusy && this._sensorPop(id);
+    window.hemmaOpenUpdates = (id) => { if (!this.isConnected || !customElements.get("hemma-updates-panel")) return false; this._openPanel(id, { type: "custom:hemma-updates-panel" }); return true; };
     window.hemmaPushPeer = () => {
       const m = this.isConnected && this._host.classList.contains("ph") && !this._xing && this._root.querySelector(".main:not(.prev):not(.under)");
       return m ? { els: [...m.children], V: window.innerWidth } : null;
@@ -2697,6 +2698,18 @@ class HemmaNativePanel extends HTMLElement {
     return { on, text };
   }
 
+  _fname(id, st) {
+    const M = this._fnCache || (this._fnCache = (() => { try { return JSON.parse(localStorage.getItem("hemma_native_fn") || "{}"); } catch (e) { return {}; } })());
+    const fn = st && st.attributes && st.attributes.friendly_name;
+    if (fn) {
+      if (M[id] !== fn) { M[id] = fn; clearTimeout(this._fnT); this._fnT = setTimeout(() => { try { localStorage.setItem("hemma_native_fn", JSON.stringify(M)); } catch (e) {} }, 2000); }
+      return fn;
+    }
+    if (M[id]) return M[id];
+    const o = String(id || "").split(".").pop().replace(/_/g, " ").trim();
+    return o ? o.charAt(0).toUpperCase() + o.slice(1) : id;
+  }
+
   _tileHtml(t, room = this._layout.rooms[this._room]) {
     if (t.entity === "__cameras") {
       const cams = ((room.sensors || {}).cameras || []), R = this._roomSensors(room);
@@ -2704,7 +2717,7 @@ class HemmaNativePanel extends HTMLElement {
       return `<button type="button" class="t" data-e="__cameras" data-r="${this._layout.rooms.indexOf(room)}" data-n="${cams.length}"><span class="ic"><i style="--i:${this._icon("doorbell")}"></i></span><span class="tx"><b>${esc(T("cameras.title", "Cameras"))}</b><span>${busy ? esc(T("cameras.motion", "Motion")) : esc(T("cameras.no_alerts", "No Alerts"))}</span></span></button>`;
     }
     const st = this._hass.states[t.entity], s = this._state(t.entity), d = domainOf(t.entity);
-    const name = t.name || (st && st.attributes.friendly_name) || t.entity;
+    const name = t.name || this._fname(t.entity, st);
     const short = t.name ? t.name : this._shortName(t.entity, name, room);
     return `<button type="button" class="t${s.on ? " on" : ""}" data-e="${esc(t.entity)}" style="--c:${ON_COLOR[d] || FALLBACK_C}"><span class="ic"></span><span class="tx"><b>${esc(short)}</b><span>${esc(s.text)}</span></span></button>`;
   }
@@ -7341,7 +7354,7 @@ class HemmaNativePanel extends HTMLElement {
 
   _cardHtml(c, i) {
     const st = this._hass.states[c.entity], r = this._kindState(c), k = this._kind(c);
-    const name = c.name || (st && st.attributes.friendly_name) || c.entity;
+    const name = c.name || (c.entity ? this._fname(c.entity, st) : "");
     const V = c.V || {}, tg = V.show_toggle === true || (V.show_toggle == null && k === "lock");
     const tgOn = st && ["on", "open", "opening", "playing", "unlocked", "unlocking", "cleaning", "returning", "cool", "heat"].concat([].concat((c.V || {}).active_states || []).map((x) => String(x).toLowerCase())).includes(String(st.state).toLowerCase());
     const sz = String(V.size || "").toLowerCase(), big = sz === "large" || (this._host.classList.contains("ph") && k === "entity_actions" && sz !== "small");
