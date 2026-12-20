@@ -9291,6 +9291,29 @@ class HemmaPanel extends HTMLElement {
         .camgroup .camcard > .row { padding:0; min-height:52px; }
         .camhero { position:relative; border-radius:16px; overflow:hidden; margin:4px 0 12px; background:rgba(255,255,255,.06); aspect-ratio:16 / 10; }
         .camhero.solo { margin:0 0 14px; }
+        .tile.tnew .tilehero { height:132px; border-radius:16px; margin:0 0 14px; display:grid; place-items:center; background:radial-gradient(120% 120% at 30% 0%, rgba(150,130,190,.45), rgba(70,60,90,.35) 70%); }
+        .tile.tnew .tpv { width:min(230px, 70%); height:62px; border-radius:20px; display:flex; align-items:center; gap:10px; padding:0 10px; box-sizing:border-box; background:rgba(40,36,48,.85); color:#fff; box-shadow:0 10px 28px rgba(0,0,0,.3); }
+        .tile.tnew .tpv.on { background:#fff; color:#000; }
+        .tile.tnew .tpv .ti { width:42px; height:42px; border-radius:50%; flex:none; display:grid; place-items:center; background:rgba(255,255,255,.12); }
+        .tile.tnew .tpv.on .ti { background:var(--sc); }
+        .tile.tnew .tpv .ti i { width:22px; height:22px; background:var(--sc); -webkit-mask:var(--i) center / contain no-repeat; mask:var(--i) center / contain no-repeat; }
+        .tile.tnew .tpv.on .ti i { background:#fff; }
+        .tile.tnew .tpv .tt { display:grid; min-width:0; line-height:1.2; }
+        .tile.tnew .tpv b { font-size:15px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .tile.tnew .tpv small { font-size:14px; opacity:.6; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .band.detail .tile.tnew .tbody .subcard > .row:not(:has(> .chips, > .members, > textarea)) { display:flex; align-items:center; gap:12px; min-height:50px; padding:4px 0; }
+        .band.detail .tile.tnew .tbody .subcard > .row > label { flex:0 0 auto; max-width:55%; white-space:nowrap; }
+        .band.detail .tile.tnew .tbody .subcard > .row > .combo, .band.detail .tile.tnew .tbody .subcard > .row > input { flex:1 1 auto; min-width:0; }
+        .band.detail .tile.tnew .tbody .subcard > .row > .sw { margin-left:auto; }
+        .band.detail .tile.tnew .tbody .subcard > .row > .combo > .eidline { position:absolute; right:30px; bottom:-1px; font-size:11.5px; color:var(--ink-2); opacity:.75; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:calc(100% - 30px); pointer-events:none; }
+        .band.detail .tile.tnew .tbody .subcard > .row.hasid > .combo > input { padding-bottom:12px !important; }
+        .band.detail .tile.tnew .tbody .subcard > .row > input, .band.detail .tile.tnew .tbody .subcard > .row > .combo > input { background:transparent !important; border:0 !important; box-shadow:none !important; text-align:right; color:var(--ink-2); padding-left:0 !important; }
+        .band.detail .tile.tnew .tbody .subcard > .row > .combo { background:transparent !important; border:0 !important; box-shadow:none !important; }
+        .band.detail .tile.tnew .tbody .subcard > .row > .combo.hasent > .entglyph { display:none; }
+        .band.detail .tile.tnew.grouped .tbody .subcard { background-color:var(--slab-card, rgba(255,255,255,0.085)) !important; border-radius:16px; margin:0; padding:0 16px; }
+        .band.detail .tile.tnew .tbody .subcard + .subcard { margin-top:14px; }
+        .band.detail .tile.tnew .tbody .subcard > .row > label { font-size:inherit !important; color:var(--ink) !important; font-weight:400; }
+        .band.detail .tile.tnew .tbody > .subtitle { padding:18px 16px 7px; font-size:13px; font-weight:400; color:var(--ink-2); }
         .camnote { font-size:13px; line-height:1.35; color:var(--ink-2, rgba(235,235,245,.6)); padding:7px 16px 0; text-align:left; }
         .camhero > img { width:100%; height:100%; object-fit:cover; display:block; }
         .camhero > span { position:absolute; left:12px; bottom:10px; font-size:13px; font-weight:600; color:#fff; background:rgba(0,0,0,.45); padding:3px 8px; border-radius:8px; }
@@ -17434,7 +17457,7 @@ class HemmaPanel extends HTMLElement {
       return {
         icon: TILE_ICON[type.id] || grp.icon,
         color: TILE_COLOR[type.id] || TILE_TINT,
-        label: (tile.name && tile.name.trim()) || type.label,
+        label: (tile.name && tile.name.trim()) || (this._embedDash && this._tileDefaultName(room, tile)) || type.label,
         blurb: type.blurb,
       };
     }
@@ -17454,7 +17477,7 @@ class HemmaPanel extends HTMLElement {
     const tile = ((room && room.tiles) || []).find((t) => this._tileKey(t) === key);
     if (!tile) return key;
     const type = tileTypeAny(tile);
-    return tile.name || (type && _sx(type.label)) || _sx("Tile");
+    return tile.name || (this._embedDash && this._tileDefaultName(room, tile)) || (type && _sx(type.label)) || _sx("Tile");
   }
 
   // Light the same object on both sides. Called with null to clear.
@@ -18511,6 +18534,49 @@ class HemmaPanel extends HTMLElement {
       if (pre && name.toLowerCase().startsWith(String(pre).toLowerCase() + " ") && name.length > pre.length + 1) return name.slice(pre.length + 1);
     }
     return name;
+  }
+
+  _tileRestyle(box, body, tile, type, glyph) {
+    if (!box.isConnected || box._restyled) return;
+    const sel = box.closest(".band.detail") && box.classList.contains("sel");
+    if (!sel) return;
+    box._restyled = true;
+    const lab = (r) => ((r.querySelector(":scope > label") || {}).textContent || "").trim();
+    const rows = [...body.querySelectorAll(".row")];
+    const find = (t) => rows.find((r) => lab(r) === t);
+    const rename = (t, to) => { const r = find(t); if (r) r.querySelector(":scope > label").textContent = to; };
+    rename(_sx("Entity"), _sx("Device"));
+    const dev = find(_sx("Device")), dc = dev && dev.querySelector(":scope > .combo");
+    if (dc && tile.entity) { const e = document.createElement("span"); e.className = "eidline"; e.textContent = tile.entity; dc.style.position = "relative"; dc.appendChild(e); dev.classList.add("hasid"); }
+    rename(_sx("Tap"), _sx("When Tapped"));
+    const GENERIC = ["entity_actions", "custom", "raw"];
+    const typeName = GENERIC.includes(type.id) ? _sx("Options") : _sx(type.label || "Options");
+    body.querySelectorAll(":scope > .subtitle").forEach((t) => { if (t.textContent.trim() === _sx("Options")) t.textContent = typeName; });
+    const vis = [];
+    const nav = (box.parentNode && [...box.parentNode.querySelectorAll(".row.navsw")].find((r) => box.contains(r) || r.closest(".tile") === box)) || box.querySelector(".row.navsw");
+    if (nav) { const holder = nav.parentNode; nav.querySelector(":scope > label").textContent = _sx("Show Tile"); vis.push(nav); if (holder && holder.classList.contains("subcard") && holder.children.length === 1) holder.remove(); }
+    [_sx("Include in Favorites"), _sx("Show")].forEach((t) => { const r = find(t); if (r) vis.push(r); });
+    if (vis.length) {
+      const st = document.createElement("div");
+      st.className = "subtitle";
+      st.textContent = _sx("Visibility");
+      const sc = document.createElement("div");
+      sc.className = "subcard";
+      vis.forEach((r) => sc.appendChild(r));
+      body.append(st, sc);
+      body.querySelectorAll(":scope > .subcard").forEach((c) => { if (!c.children.length) { const prev = c.previousElementSibling; c.remove(); if (prev && prev.classList.contains("subtitle")) prev.remove(); } });
+    }
+    const H = this._hass || {}, S = H.states || {}, st = tile.entity && S[tile.entity];
+    let state = "";
+    try { state = st ? (H.formatEntityState ? H.formatEntityState(st) : st.state) : ""; } catch (e) { state = st ? st.state : ""; }
+    const on = st && !["off", "unavailable", "unknown", "idle", "standby", "closed", "locked", "docked"].includes(st.state);
+    const hero = document.createElement("div");
+    hero.className = "tilehero";
+    const name = (tile.name || "").trim() || this._tileDefaultName({ name: "" }, tile) || (st && st.attributes.friendly_name) || _sx(type.label);
+    hero.innerHTML = `<div class="tpv${on ? " on" : ""}"><span class="ti" style="--sc:${TILE_COLOR[type.id] || TILE_TINT}"><i style="--i:url('${glyph ? iconUrl(glyph) : iconUrl(ICON_DEFAULT)}')"></i></span><span class="tt"><b></b><small></small></span></div>`;
+    hero.querySelector("b").textContent = name;
+    hero.querySelector("small").textContent = state;
+    body.prepend(hero);
   }
 
   _roomCamRows(room) {
@@ -24225,7 +24291,7 @@ class HemmaPanel extends HTMLElement {
           else next[eid] = v || "normal";
           this._tapEdits = next;
           this._markDirty();
-        }, { fixed: true, labels: { normal: _sx("Normal"), confirm: _sx("Ask First"), view: _sx("View Only") } }).wrap);
+        }, { fixed: true, labels: { normal: this._embedDash ? _sx("Open Controls") : _sx("Normal"), confirm: _sx("Ask First"), view: _sx("View Only") } }).wrap);
         const ais = type && type.id === "plant" ? Object.keys(this._hass.states).filter((k) => k.startsWith("ai_task.")).sort() : [];
         if (ais.length) {
           const labels = { "": "Home Assistant default" };
@@ -24702,6 +24768,7 @@ class HemmaPanel extends HTMLElement {
     this._groupTileBody(box, body);
 
     box.appendChild(body);
+    if (this._embedDash) { box.classList.add("tnew"); queueMicrotask(() => this._tileRestyle(box, body, tile, type, rowIcon)); }
     return box;
   }
 }
