@@ -76,7 +76,7 @@ window.hemmaGlassDim = window.hemmaGlassDim || function (root, ms, ease) {
   var CSSF = '.footer, [slot="footer"], ha-dialog-footer { background: var(--hemma-perf-dialog-fill, rgb(26, 28, 34)) !important; box-shadow: 0 -0.5px 0 rgba(255, 255, 255, 0.1) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }';
   var dress = function (root, depth) {
     if (!root || depth > 8 || !root.querySelectorAll) return;
-    if (root.host && !root._hemmaFoot && !document.documentElement.classList.contains('hemma-hv') && root.querySelector('.footer, [slot="footer"], ha-dialog-footer')) {
+    if (root.host && !root._hemmaFoot && !document.documentElement.classList.contains('hemma-hv') && !document.documentElement.classList.contains('hv-ha') && root.querySelector('.footer, [slot="footer"], ha-dialog-footer')) {
       root._hemmaFoot = true;
       var st = document.createElement('style');
       st.textContent = CSSF;
@@ -11568,11 +11568,11 @@ window.hemmaMenuGlass = {
 
   var CSS_BY_HOST = {
     'wa-dialog':
-      'dialog {' +
+      '@media (min-width: 451px) and (min-height: 501px) { dialog {' +
       '  margin-block-start: var(--hemma-popup-top, 112px) !important;' +
       '  max-block-size: calc(100dvh - var(--hemma-popup-top, 112px)' +
       '                  - var(--hemma-dialog-bottom-gap, 16px)) !important;' +
-      '}' + NO_ENTRANCE + STACKED_SCRIM + GRAIN + POPUP_GLASS,
+      '} }' + NO_ENTRANCE + STACKED_SCRIM + GRAIN + POPUP_GLASS,
     'wa-drawer': NO_ENTRANCE + STACKED_SCRIM + DRAWER_SLIDE + SHEET_RADIUS + GRAIN + POPUP_GLASS,
   };
 
@@ -11582,13 +11582,18 @@ window.hemmaMenuGlass = {
     return el.localName !== 'wa-drawer' || el.getAttribute('placement') === 'bottom';
   }
 
+  // Only on Hemma's own pages, or over a Hemma popup: HA's settings dialogs (Repairs, #132) keep their own layout.
+  function ours() {
+    var hp = window.hemmaPopup && window.hemmaPopup.element;
+    return !document.documentElement.classList.contains('hv-ha') || !!(hp && hp.hasAttribute('open'));
+  }
+
   function injectInto(el) {
-    if (!el || el[MARK] || !el.shadowRoot) return false;
-    if (!isDialogHost(el)) return false;
-    el[MARK] = true;
-    var css = CSS_BY_HOST[el.localName];
-    var st = document.createElement('style');
-    st.textContent = css;
+    if (!el || !el.shadowRoot || !isDialogHost(el)) return false;
+    var st = el[MARK];
+    if (!ours()) { if (st && st.isConnected) st.remove(); return false; }
+    if (st && st.isConnected) return true;
+    if (!st) { st = el[MARK] = document.createElement('style'); st.textContent = CSS_BY_HOST[el.localName]; }
     el.shadowRoot.appendChild(st);
     return true;
   }
