@@ -410,6 +410,7 @@
   "network.ping": "延迟",
   "network.restart": "重启",
   "network.restarting": "正在重启…",
+  "network.reconnecting": "正在重新连接…",
   "network.sensor": "传感器",
   "network.title": "网络",
   "network.upload": "上传",

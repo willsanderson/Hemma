@@ -410,6 +410,7 @@
   "network.ping": "Ping",
   "network.restart": "Redémarrer",
   "network.restarting": "Redémarrage…",
+  "network.reconnecting": "Reconnexion…",
   "network.sensor": "Capteur",
   "network.title": "Réseau",
   "network.upload": "Envoi",

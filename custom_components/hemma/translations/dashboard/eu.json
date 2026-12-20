@@ -410,6 +410,7 @@
   "network.ping": "Ping",
   "network.restart": "Berrabiarazi",
   "network.restarting": "Berrabiarazten…",
+  "network.reconnecting": "Birkonektatzen…",
   "network.sensor": "Sentsorea",
   "network.title": "Sarea",
   "network.upload": "Igoera",

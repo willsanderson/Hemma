@@ -410,6 +410,7 @@
   "network.ping": "Ping",
   "network.restart": "Reiniciar",
   "network.restarting": "Reiniciando…",
+  "network.reconnecting": "Reconectando…",
   "network.sensor": "Sensor",
   "network.title": "Red",
   "network.upload": "Subida",

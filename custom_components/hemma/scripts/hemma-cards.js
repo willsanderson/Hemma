@@ -4922,8 +4922,8 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
         .dv small.warn { color: var(--hemma-color-orange, #FF9230); }
         .acts .li { overflow: hidden; }
         .acts .li > .ic, .acts .li > .n { transition: transform .36s cubic-bezier(.36,0,.16,1); }
-        .acts .li.armed > .ic, .acts .li.armed > .n { transform: translateX(-92px); }
-        .acts .ok { position: absolute; top: 0; bottom: 0; right: 0; width: 92px; padding: 0 10px; box-sizing: border-box; display: grid; place-items: center; border: 0; border-radius: 0; background: #FF453A; color: #fff;
+        .acts .li.armed > .ic, .acts .li.armed > .n { transform: translateX(calc(-1 * var(--okw, 92px))); }
+        .acts .ok { position: absolute; top: 0; bottom: 0; right: 0; min-width: 92px; padding: 0 18px; box-sizing: border-box; display: grid; place-items: center; border: 0; border-radius: 0; background: #FF453A; color: #fff;
           font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; transform: translateX(100%); transition: transform .36s cubic-bezier(.36,0,.16,1); }
         .acts .li:not(.armed) .ok { pointer-events: none; }
         .acts .li.armed .ok { transform: none; }
@@ -4936,6 +4936,10 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
           .slab .stats:not(:empty) + .nav { margin-top: -14px; }
           .slab .stats:not(:empty) + .nav .li:first-child::before { content: ""; position: absolute; top: 0; left: 48px; right: 0; height: .5px; background: rgba(var(--hv-pk, 255,255,255),0.12); }
           .slab .stats:not(:empty) + .acts .li:first-child::before { content: ""; position: absolute; top: 0; left: 68px; right: 20px; height: .5px; background: rgba(255,255,255,0.12); }
+          .two .slab:has(> .acts:not([hidden])) { padding: 4px 0; }
+          .two .slab > .acts { margin-top: 0; margin-bottom: 0; }
+          .two .slab .acts .li { padding-left: 20px; padding-right: 20px; }
+          .two .slab .acts .li + .li::before { left: 62px; right: 0; }
         }</style>`
         + `<div class="wrap"><div class="page one"><div class="h"><b>${esc(name)}</b><span class="tier"></span></div>`
         + `<div class="slab"><div class="ftiles c2"><button type="button" class="w ftile dl"></button><button type="button" class="w ftile ul"></button></div>`
@@ -5089,7 +5093,7 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
       if (key === this._actKey) return;
       this._actKey = key;
       const look = (a) => { const t = (a.id + ' ' + nameOf(a)).toLowerCase(); return /reboot|restart/.test(t) ? [XI.restart, 'var(--hemma-color-red, #FF453A)'] : /mesh|node|reconnect/.test(t) ? [XI.mesh, 'var(--hemma-color-indigo, #5E5CE6)'] : [XI.bolt, 'rgba(142,142,147,1)']; };
-      acts.innerHTML = A.map((a, i) => `<button type="button" data-i="${i}" class="li${this._busy === a.id ? ' done' : ''}" style="--c:${look(a)[1]}"><span class="ic"><i style="--i:url('${escU(look(a)[0])}')"></i></span><span class="n"><b>${esc(this._busy === a.id ? T('network.restarting', 'Restarting…') : nameOf(a))}</b></span>`
+      acts.innerHTML = A.map((a, i) => `<button type="button" data-i="${i}" class="li${this._busy === a.id ? ' done' : ''}" style="--c:${look(a)[1]}"><span class="ic"><i style="--i:url('${escU(look(a)[0])}')"></i></span><span class="n"><b>${esc(this._busy === a.id ? (/reconnect/.test(a.id + ' ' + nameOf(a).toLowerCase()) ? T('network.reconnecting', 'Reconnecting…') : T('network.restarting', 'Restarting…')) : nameOf(a))}</b></span>`
         + `<span class="ok" role="button" tabindex="-1">${esc(nameOf(a).split(' ')[0])}</span></button>`).join('');
       // As in Hemma Studio: the first tap slides the red confirm in from the right, the confirm runs it, anywhere else puts it away.
       const disarm = () => { acts.querySelectorAll('.li.armed').forEach((r) => r.classList.remove('armed')); clearTimeout(this._armT); };
@@ -5099,7 +5103,7 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
           ev.stopPropagation();
           if (!bt.classList.contains('armed')) return;
           disarm();
-          Promise.resolve(this._hass.callService('button', 'press', { entity_id: a.id })).catch(() => {});
+          Promise.resolve(this._hass.callService('button', 'press', { entity_id: a.id })).catch(() => { if (this._busy !== a.id) return; clearTimeout(this._doneT); this._busy = null; this._actKey = null; this._paintActs(); });
           this._busy = a.id; this._actKey = null; this._paintActs();
           clearTimeout(this._doneT);
           this._doneT = setTimeout(() => { this._busy = null; this._actKey = null; this._paintActs(); }, 15000);
@@ -5109,6 +5113,7 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
           const was = bt.classList.contains('armed');
           disarm();
           if (was) return;
+          bt.style.setProperty('--okw', bt.querySelector('.ok').offsetWidth + 'px');
           bt.classList.add('armed');
           this._armT = setTimeout(disarm, 6000);
         };

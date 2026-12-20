@@ -410,6 +410,7 @@
 	"network.ping": "Ping",
 	"network.restart": "Starta om",
 	"network.restarting": "Startar om…",
+	"network.reconnecting": "Återansluter…",
 	"network.sensor": "Sensor",
 	"network.title": "Nätverk",
 	"network.upload": "Uppladdning",
