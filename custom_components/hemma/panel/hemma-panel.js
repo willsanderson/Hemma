@@ -9298,6 +9298,7 @@ class HemmaPanel extends HTMLElement {
         .tile.tnew .tpv.on .ti { background:var(--sc); }
         .tile.tnew .tpv .ti i { width:22px; height:22px; background:var(--sc); -webkit-mask:var(--i) center / contain no-repeat; mask:var(--i) center / contain no-repeat; }
         .tile.tnew .tpv.on .ti i { background:#fff; }
+        .tile.tnew .tpv .ti.num { font-size:19px; font-weight:700; color:#fff; letter-spacing:-.02em; }
         .tile.tnew .tpv .tt { display:grid; min-width:0; line-height:1.2; }
         .tile.tnew .tpv b { font-size:15px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
         .tile.tnew .tpv small { font-size:14px; opacity:.6; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -18576,6 +18577,12 @@ class HemmaPanel extends HTMLElement {
     hero.innerHTML = `<div class="tpv${on ? " on" : ""}"><span class="ti" style="--sc:${TILE_COLOR[type.id] || TILE_TINT}"><i style="--i:url('${glyph ? iconUrl(glyph) : iconUrl(ICON_DEFAULT)}')"></i></span><span class="tt"><b></b><small></small></span></div>`;
     hero.querySelector("b").textContent = name;
     hero.querySelector("small").textContent = state;
+    if (type.id === "thermostat" && st) {
+      const ts = (tile.variables || {}).temp_sensor, sv = ts && S[ts] ? parseFloat(S[ts].state) : NaN;
+      const cur = Number.isFinite(sv) ? sv : parseFloat(st.attributes.current_temperature);
+      if (Number.isFinite(cur)) { const ti = hero.querySelector(".ti"); ti.classList.add("num"); ti.textContent = String(Math.round(cur)); }
+      hero.querySelector(".tpv").classList.toggle("on", st.state !== "off" && !["unavailable", "unknown"].includes(st.state));
+    }
     body.prepend(hero);
   }
 
