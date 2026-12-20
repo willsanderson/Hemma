@@ -1707,6 +1707,7 @@
   "presence.home": "Etxean",
   "presence.away": "Kanpoan",
   "native.card_missing_hint": "Hemmak ez du {card} aurkitu. Instalatu HACS bidez, eta kargatu berriro orria.",
+  "native.camera_settings": "Kameraren ezarpenak",
   "native.card_not_installed": "Txartel hau ez dago instalatuta",
   "native.card_not_loaded": "Txartela ez da kargatu",
   "native.hidden": "Ezkutatuta",

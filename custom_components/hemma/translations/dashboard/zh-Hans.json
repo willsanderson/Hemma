@@ -1716,6 +1716,7 @@
   "presence.home": "在家",
   "presence.away": "离家",
   "native.card_missing_hint": "Hemma 找不到 {card}。请通过 HACS 安装，然后重新加载页面。",
+  "native.camera_settings": "摄像头设置",
   "native.card_not_installed": "此卡片尚未安装",
   "native.card_not_loaded": "卡片未加载",
   "native.hidden": "已隐藏",

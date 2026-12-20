@@ -1785,6 +1785,7 @@
 	"presence.home": "Hemma",
 	"presence.away": "Borta",
 	"native.card_missing_hint": "Hemma hittade inte {card}. Installera det via HACS och ladda sedan om sidan.",
+	"native.camera_settings": "Kamerainställningar",
 	"native.card_not_installed": "Kortet är inte installerat",
 	"native.card_not_loaded": "Kortet laddades inte",
 	"native.hidden": "Dold",

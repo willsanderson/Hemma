@@ -1716,6 +1716,7 @@
   "presence.home": "À la maison",
   "presence.away": "Absent",
   "native.card_missing_hint": "Hemma n’a pas trouvé {card}. Installe-la via HACS, puis recharge la page.",
+  "native.camera_settings": "Réglages de la caméra",
   "native.card_not_installed": "Cette carte n'est pas installée",
   "native.card_not_loaded": "Carte non chargée",
   "native.hidden": "Masqué",

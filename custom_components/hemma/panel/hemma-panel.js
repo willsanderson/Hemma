@@ -2165,7 +2165,6 @@ const EMBED_ROWS = new Set(["plex_hide_users", "weather_temp_sensor", "security_
 const EMBED_SUBS = {
   Cameras: [
     { id: "cams", label: "Cameras", keys: ["cameras_hidden"] },
-    { id: "door", label: "Doorbell", keys: ["cameras_doorbell_front", "cameras_doorbell_sensor"] },
   ],
   Appearance: [
     { id: "page", label: "Page", keys: ["__name", "hero_title", "__phone_name"] },
@@ -3894,7 +3893,7 @@ const TILE_TYPES = [
       { key: "hide_spoilers", label: "Hide spoilers", type: "bool", boolDefault: false },
       WHEN_FIELD("When something has been added"),
     ] },
-  { id: "cameras", label: "Cameras", template: "hemma_cameras",
+  { id: "cameras", label: "Cameras", template: "hemma_cameras", hidden: true,
     domains: ["camera"], fields: [
       { ...LIST("cameras", "Cameras", ["camera"]), always: true },
       ICON_FIELD,
@@ -14970,7 +14969,7 @@ class HemmaPanel extends HTMLElement {
       fs.className = "card";
       fs.dataset.k = sec.label;
 
-      const visible = shownFields(sec);
+      const visible = shownFields(sec).filter((f) => !(sec.label === "Cameras" && /^cameras_doorbell_/.test(f.key)));
       const units = unitsOf(sec);
       const hiddenUnits = units.filter((u) => !unitLive(u) && addable(u) && met(u, units)
         && !u.fields.every((f) => f.noAdd || hid(f)));
@@ -18517,8 +18516,8 @@ class HemmaPanel extends HTMLElement {
     if (!area) return null;
     const ids = Object.keys(S).filter((id) => {
       if (!id.startsWith("camera.") || /record|snapshot/.test(id) || (S[id].state === "unavailable" && S[id].attributes.restored)) return false;
-      const e = E[id] || {};
-      return !(e.hidden || e.hidden_by) && (e.area_id || (D[e.device_id] || {}).area_id) === area;
+      const e = E[id] || {}, pin = ((room.variables || {}).cameras_room) || ((((this._state || {}).compact || {}).rooms || [])[0] || { variables: {} }).variables.cameras_room || {};
+      return !(e.hidden || e.hidden_by) && (pin[id] || e.area_id || (D[e.device_id] || {}).area_id) === area;
     });
     if (!ids.length) return null;
     const box = document.createElement("div");
@@ -18554,7 +18553,13 @@ class HemmaPanel extends HTMLElement {
     const H = this._hass || {}, S = H.states || {}, E = H.entities || {}, D = H.devices || {}, A = H.areas || {};
     const gone = (id) => !S[id] || (S[id].state === "unavailable" && !!S[id].attributes.restored);
     const name = (id) => String(((S[id] || {}).attributes || {}).friendly_name || id).replace(/\s+(Live View|Live)$/i, "");
-    const areaId = (id) => { const e = E[id] || {}; return e.area_id || (D[e.device_id] || {}).area_id || null; };
+    const pinMap = (() => { const m = get("cameras_room"); return m && typeof m === "object" && !Array.isArray(m) ? m : {}; })();
+    const haArea = (id) => { const e = E[id] || {}; return e.area_id || (D[e.device_id] || {}).area_id || null; };
+    const areaId = (id) => pinMap[id] || haArea(id);
+    const devOf = (id) => (E[id] || {}).device_id || null;
+    const bells = Object.keys(S).filter((x) => (x.startsWith("event.") || x.startsWith("binary_sensor.")) && (((S[x].attributes || {}).device_class === "doorbell") || /ding|doorbell/.test(x)));
+    const own = get("cameras_doorbell_sensor");
+    const bellOf = (id) => { const d = devOf(id); return (d && bells.find((x) => devOf(x) === d)) || (own && S[own] && (devOf(own) === d || !devOf(own)) ? own : null); };
     const areaName = (id) => { const a = areaId(id); return a ? ((A[a] || {}).name || a) : ""; };
     const all = Object.keys(S).filter((id) => id.startsWith("camera.") && !gone(id) && !/record|snapshot/.test(id) && !(E[id] && (E[id].hidden || E[id].hidden_by))).sort((a, b) => name(a).localeCompare(name(b)));
     const put = (k, v) => setVar(k, v, { ...f, key: k });
@@ -18608,6 +18613,49 @@ class HemmaPanel extends HTMLElement {
         r.append(l, c.wrap);
         fs.appendChild(r);
       }
+      const areas = Object.keys(A).sort((a, b) => String((A[a] || {}).name || a).localeCompare(String((A[b] || {}).name || b)));
+      if (areas.length) {
+        const r = document.createElement("div");
+        r.className = "row";
+        const l = document.createElement("label");
+        l.textContent = _sx("Room");
+        const auto = haArea(cam) ? ((A[haArea(cam)] || {}).name || haArea(cam)) : _sx("None");
+        const labels = { "": auto };
+        areas.forEach((a) => { labels[a] = (A[a] || {}).name || a; });
+        const c = this._combo(pinMap[cam] || "", [""].concat(areas.filter((a) => a !== haArea(cam))), auto, (v) => {
+          const next = { ...pinMap };
+          if (v) next[cam] = v; else delete next[cam];
+          put("cameras_room", Object.keys(next).length ? next : undefined);
+          this._syncPreview();
+          this._renderForm();
+        }, { fixed: true, labels });
+        r.append(l, c.wrap);
+        hero.after(r);
+      }
+      const bell = bellOf(cam);
+      if (bell || bells.some((x) => devOf(x) === devOf(cam))) {
+        const t = document.createElement("div");
+        t.className = fs.classList.contains("subcard") ? "subtitle" : "subhead lhead";
+        t.textContent = _sx("Doorbell");
+        const dbox = fs.classList.contains("subcard") ? document.createElement("div") : fs;
+        if (dbox !== fs) { dbox.className = "subcard"; queueMicrotask(() => { if (fs.parentNode) fs.after(t, dbox); }); } else fs.appendChild(t);
+        const r1 = document.createElement("div");
+        r1.className = "row lrow";
+        const l1 = document.createElement("label");
+        l1.textContent = _sx("Doorbell banner");
+        r1.append(l1, this._boolSwitch(get("cameras_doorbell_front"), true, (v) => { put("cameras_doorbell_front", v === false ? false : undefined); this._syncPreview(); this._renderForm(); }, l1.textContent));
+        dbox.appendChild(r1);
+        const r2 = document.createElement("div");
+        r2.className = "row";
+        const l2 = document.createElement("label");
+        l2.textContent = _sx("Doorbell sensor");
+        const opts = bells.filter((x) => devOf(x) === devOf(cam) || x === own);
+        const labels = { "": _sx("Automatic") };
+        opts.forEach((x) => { labels[x] = ((S[x] || {}).attributes || {}).friendly_name || x; });
+        const c2 = this._combo(own && opts.includes(own) ? own : "", [""].concat(opts), _sx("Automatic"), (v) => { put("cameras_doorbell_sensor", v || undefined); this._syncPreview(); }, { fixed: true, labels });
+        r2.append(l2, c2.wrap);
+        dbox.appendChild(r2);
+      }
       return;
     }
     if (!all.length) { this._autoRow(fs, null, _sx("No cameras in Home Assistant yet")); return; }
@@ -18622,7 +18670,7 @@ class HemmaPanel extends HTMLElement {
       const l = document.createElement("label");
       const b = document.createElement("span"), sub = document.createElement("small");
       b.textContent = name(id);
-      sub.textContent = [areaName(id), hidden.includes(id) ? _sx("Hidden") : ""].filter(Boolean).join(" · ");
+      sub.textContent = [areaName(id), bellOf(id) ? _sx("Doorbell") : "", hidden.includes(id) ? _sx("Hidden") : ""].filter(Boolean).join(" · ");
       l.append(b, sub);
       const ch = document.createElement("span");
       ch.className = "camchev";
@@ -18630,7 +18678,6 @@ class HemmaPanel extends HTMLElement {
       r.onclick = () => { this._camSel = id; this._navDir = 1; this._toLevelTop = true; this._renderForm(); };
       fs.appendChild(r);
     });
-    if (!boxed) head(_sx("Doorbell"));
   }
 
   _autoRow(fs, id, empty) {
