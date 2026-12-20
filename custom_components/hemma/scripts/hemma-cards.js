@@ -1731,9 +1731,9 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     .cf input[type=text] { flex: 1; padding: 12px 0; }
     .cf input[type=text]::placeholder { color: rgba(var(--hv-pk2, 235,235,245),0.45); }
     .cf .row input:not([type=text]), .cf .row select { text-align: right; }
-    .cf .sw { appearance: none; -webkit-appearance: none; width: 51px; height: 31px; border-radius: 16px; background: rgba(120,120,128,.32); position: relative; cursor: pointer; flex: none; transition: background .2s; }
+    .cf .sw { appearance: none; -webkit-appearance: none; width: 51px; height: 31px; border-radius: 16px; background: rgba(0,0,0,0.26); box-shadow: inset 0 0 0 0.5px rgba(255,255,255,0.14); position: relative; cursor: pointer; flex: none; transition: background .2s, box-shadow .2s; }
     .cf .sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; transition: transform .2s; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
-    .cf .sw:checked { background: #34C759; }
+    .cf .sw:checked { background: #34C759; box-shadow: none; }
     .cf .sw:checked::after { transform: translateX(20px); }
     .cf .err { font-size: 13px; color: #FF453A; padding: 0 4px; }
   `;
