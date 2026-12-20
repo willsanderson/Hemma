@@ -792,7 +792,7 @@ const CSS = `
   :host(.lt) .mnu .ic2:hover, :host(.lt) .mnu .ic2:focus-visible { background: rgba(0,0,0,.1); }
   :host(.lt) .mnu .ic2.on { background: #1c1c1e; }
   :host(.lt) .mnu .ic2.on i { background: #fff; }
-  .mnu.lit { color: #000; background: color-mix(in oklab, var(--hvbg) 10%, #fff); }
+  .mnu.lit { color: #000; background: rgba(255,255,255,.97); box-shadow: 0 0 0 .5px rgba(0,0,0,.06), 0 16px 40px rgba(0,0,0,.18); }
   .mnu.lit .ic2 { background: rgba(0,0,0,.05); }
   .mnu.lit .ic2 i { background: #3a3a3c; }
   .mnu.lit .ic2:hover, .mnu.lit .ic2:focus-visible { background: rgba(0,0,0,.1); }
