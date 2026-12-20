@@ -9383,8 +9383,10 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     const list = (hass, S, opts) => {
       const st = (hass && hass.states) || {}, reg = (hass && hass.entities) || {};
       const gone = (id) => !st[id] || (st[id].state === 'unavailable' && !!st[id].attributes.restored);
-      const own = Array.isArray(S && S.cameras) ? S.cameras.filter((id) => !gone(id)) : [];
+      const hid = Array.isArray(S && S.hidden) ? S.hidden : null;
+      const own = !hid && Array.isArray(S && S.cameras) ? S.cameras.filter((id) => !gone(id)) : [];
       let ids = own.length ? own : Object.keys(st).filter((id) => id.startsWith('camera.') && !gone(id) && !/record|snapshot/.test(id) && !(reg[id] && (reg[id].hidden || reg[id].hidden_by)));
+      if (hid) ids = ids.filter((id) => !hid.includes(id));
       const area = opts && opts.area;
       if (area) ids = ids.filter((id) => norm(areaOf(hass, id)) === norm(area));
       return ids;

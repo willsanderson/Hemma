@@ -1461,6 +1461,7 @@ const CSS = `
   :host(.focus:not(.ph)) .fnp.fsec .fcg hemma-camera-strip { --hemma-cam-ox: visible; --hemma-cam-osb: auto; --hemma-cam-snap: none; --hemma-cam-w: var(--fcw); --hemma-cam-h: var(--fsz); --hemma-cam-lbx: 15px; --hemma-cam-lby: 15px; --hemma-cam-fb: 19px; --hemma-cam-fbw: 550; --hemma-cam-fs: 16px; --hemma-cam-lh: 1.15; }
   :host(.focus.tab) .fnp.fsec .fcg hemma-camera-strip { --hemma-cam-lbx: 12px; --hemma-cam-lby: 12px; --hemma-cam-fb: 15px; --hemma-cam-fs: 14px; }
   .onp.pcam { display: block; }
+  :host(.ph) .onp.rcam { margin-top: 26px; }
   :host(.ph) .pcam .ocam { margin: 0 calc(-1 * max(16px, var(--sal, env(safe-area-inset-left, 0px)))); --hemma-cam-pad: max(16px, var(--sal, env(safe-area-inset-left, 0px))); }
   .onp { display: flex; align-items: flex-start; gap: 28px; flex-wrap: wrap; }
   :host(:not(.ph)) .onp:not(.pcam) { margin-top: 46px; }
@@ -6529,6 +6530,10 @@ class HemmaNativePanel extends HTMLElement {
   }
 
   _roomBody(room) {
+    return (this._edit || !this._roomCams(room) ? "" : `<div class="onp rcam${this._host.classList.contains("ph") ? " pcam" : ""}"><div class="ocg"><div class="ocam"></div></div></div>`) + this._roomBody2(room);
+  }
+
+  _roomBody2(room) {
     const RM = window.hemmaRooms, mine = RM && RM.ready() ? RM.room(room.id) || RM.room(room.name) : null;
     const row = (this._rows || []).find((r) => !r.fav && (mine ? RM.room(r.name) === mine : String(r.name).trim().toLowerCase() === String(room.name).trim().toLowerCase()));
     if (row) {
@@ -8471,6 +8476,7 @@ class HemmaNativePanel extends HTMLElement {
     this._bell();
     this._npTick();
     this._ocamMount();
+    this._rcamMount();
     this._npKey = this._npSig();
     this._en = null;
     if (this._sblr && how !== "sheetOut") { if (ph && CATS.some(([k]) => k === page)) main.style.zIndex = "2"; else { this._sblr.remove(); this._sblr = null; R.querySelectorAll(".main.under").forEach((n) => n.remove()); } }
@@ -9174,9 +9180,34 @@ class HemmaNativePanel extends HTMLElement {
     if (V.cameras_section !== true || !window.hemmaCams || !customElements.get("hemma-camera-strip")) return null;
     const num = (v, d) => (Number(v) > 0 ? Number(v) : d), pf = V.cameras_preview_from;
     const S = { enabled: true, cameras: Array.isArray(V.cameras_list) ? V.cameras_list.slice() : [], security: true, refresh: num(V.cameras_refresh, 10), preview: pf && typeof pf === "object" && !Array.isArray(pf) ? { ...pf } : {}, motion: num(V.cameras_motion_minutes, 5) };
+    if (Array.isArray(V.cameras_hidden)) S.hidden = V.cameras_hidden.slice();
     let ids = [];
     try { ids = window.hemmaCams.list(this._hass, S) || []; } catch (e) {}
     return ids.length ? { S, ids } : null;
+  }
+
+  _roomCams(room) {
+    const C = window.hemmaCams, H = this._hass, V = this._dashV || {};
+    if (!C || !H || !room || !room.area || !customElements.get("hemma-camera-strip")) return null;
+    const E = H.entities || {}, D = H.devices || {}, off = Array.isArray(V.cameras_room_off) ? V.cameras_room_off : [];
+    const areaOf = (id) => { const e = E[id] || {}; return e.area_id || (D[e.device_id] || {}).area_id || null; };
+    const pf = V.cameras_preview_from, num = (v, d) => (Number(v) > 0 ? Number(v) : d);
+    const S = { enabled: true, cameras: [], security: true, refresh: num(V.cameras_refresh, 10), preview: pf && typeof pf === "object" && !Array.isArray(pf) ? { ...pf } : {}, motion: num(V.cameras_motion_minutes, 5) };
+    let ids = [];
+    try { ids = (C.list(H, S) || []).filter((id) => areaOf(id) === room.area && !off.includes(id)); } catch (e) {}
+    return ids.length ? { S, ids } : null;
+  }
+
+  _rcamMount() {
+    const box = this._root.querySelector(".main:not(.prev) .rcam .ocam");
+    if (!box || box.firstChild) return;
+    const room = this._layout && this._layout.rooms[this._room], cam = this._roomCams(room);
+    if (!cam) return;
+    const key = cam.ids.join("|") + "|" + JSON.stringify(cam.S);
+    let st = this._rcamEl;
+    if (!st || st._key !== key) { st = this._rcamEl = document.createElement("hemma-camera-strip"); st._key = key; st.setConfig({ cameras: cam.ids, settings: cam.S }); }
+    st.hass = this._hass;
+    box.appendChild(st);
   }
 
   _npHere(page, room) {
