@@ -6032,15 +6032,23 @@ class HemmaNativePanel extends HTMLElement {
       fn();
       box.scrollTop = 0;
       if (!ghost) return;
-      Object.assign(ghost.style, { position: "absolute", left: lr.left - br.left + "px", top: lr.top - br.top + top - box.scrollTop + "px", width: lr.width + "px", margin: "0", pointerEvents: "none" });
+      let bg = getComputedStyle(box).backgroundColor;
+      if (!bg || /rgba\(.*, 0\)$/.test(bg) || bg === "transparent") bg = getComputedStyle(ed).backgroundColor;
+      const fwd = dir > 0, h = Math.max(lr.height, box.clientHeight - (lr.top - br.top));
+      Object.assign(ghost.style, { position: "absolute", left: lr.left - br.left + "px", top: lr.top - br.top + top - box.scrollTop + "px", width: lr.width + "px", minHeight: h + "px", margin: "0", pointerEvents: "none", background: bg, zIndex: fwd ? "0" : "2" });
       box.appendChild(ghost);
-      const o = { duration: 420, easing: EASE, fill: "forwards" };
-      const fwd = dir > 0;
-      ghost.style.zIndex = fwd ? "0" : "2";
-      list.style.zIndex = fwd ? "1" : "0";
-      list.animate(fwd ? [{ transform: "translateX(100%)" }, { transform: "none" }] : [{ transform: "translateX(-30%)", opacity: 0.6 }, { transform: "none", opacity: 1 }], { duration: 420, easing: EASE });
-      ghost.animate(fwd ? [{ transform: "none", opacity: 1 }, { transform: "translateX(-30%)", opacity: 0 }] : [{ transform: "none" }, { transform: "translateX(100%)" }], o).finished.then(() => { ghost.remove(); list.style.zIndex = ""; }, () => ghost.remove());
-      h2.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: "ease-out" });
+      const was = { bg: list.style.background, mh: list.style.minHeight };
+      Object.assign(list.style, { background: bg, minHeight: h + "px", zIndex: fwd ? "1" : "0" });
+      const D = 480, SH = "-10px 0 28px rgba(0,0,0,.28)";
+      const done = () => { ghost.remove(); Object.assign(list.style, { background: was.bg, minHeight: was.mh, zIndex: "" }); };
+      if (fwd) {
+        list.animate([{ transform: "translateX(100%)", boxShadow: SH }, { transform: "none", boxShadow: "0 0 0 rgba(0,0,0,0)" }], { duration: D, easing: EASE });
+        ghost.animate([{ transform: "none", filter: "brightness(1)" }, { transform: "translateX(-30%)", filter: "brightness(.7)" }], { duration: D, easing: EASE, fill: "forwards" }).finished.then(done, done);
+      } else {
+        list.animate([{ transform: "translateX(-30%)", filter: "brightness(.7)" }, { transform: "none", filter: "brightness(1)" }], { duration: D, easing: EASE });
+        ghost.animate([{ transform: "none", boxShadow: SH }, { transform: "translateX(100%)", boxShadow: "0 0 0 rgba(0,0,0,0)" }], { duration: D, easing: EASE, fill: "forwards" }).finished.then(done, done);
+      }
+      h2.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: "ease-out" });
     };
     draw("");
     inp.oninput = (e) => draw(e.target.value);
