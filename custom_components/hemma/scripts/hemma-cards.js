@@ -4896,7 +4896,7 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
       if (rbAll) acts.push({ id: rbAll, label: T('network.restart_nodes', 'Restart All Nodes') });
       if (rb) acts.push({ id: rb, label: T('network.restart_router', 'Restart Router') });
       const v = { links: Object.keys(BANDS).filter((k) => links[k]).map((k) => links[k]), total: on(rt, 'total_connected_devices'), guests: on(rt, 'guest_connected_devices'),
-        places: [{ name: place(rt), id: on(rt, 'connected_devices') }].concat(nodes.map((n) => ({ name: n.name, id: n.devs }))).filter((x) => x.id), nodes, acts };
+        places: [{ name: place(rt), id: on(rt, 'connected_devices'), router: true }].concat(nodes.map((n) => ({ name: n.name, id: n.devs, node: n }))).filter((x) => x.id), nodes, acts };
       this._asusC = { E, dl: c.entity_download, v };
       return v;
     }
@@ -4917,9 +4917,9 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
       root.innerHTML = `<style>${WIDGET_CSS}${SLAB_CSS} :host { --accent: var(--hemma-color-blue, #0088FF); } @media (max-width: 768px) { .wrap:has(.slab) { padding-bottom: 64px; } .slab { max-height: calc(100svh - 280px); } }
         .acts .li.done .n b { color: var(--hemma-color-green, #30D158); }
         .acts .li.done { cursor: default; }
-        .msh { display: grid; gap: 8px; } .msh:empty { display: none; }
-        .msh .sec { margin: 6px 4px 0; font-size: 15px; font-weight: 600; }
-        .msh .li .v, .dv .li .v { margin-left: auto; }
+        .dv .li .v { margin-left: auto; }
+        .one .plot { height: var(--nch, 110px); min-height: var(--nch, 110px); } .one .plot .empty { height: 100%; }
+        .dv small.warn { color: var(--hemma-color-orange, #FF9230); }
         .acts .li { overflow: hidden; }
         .acts .li > .ic, .acts .li > .n { transition: transform .36s cubic-bezier(.36,0,.16,1); }
         .acts .li.armed > .ic, .acts .li.armed > .n { transform: translateX(-92px); }
@@ -4940,12 +4940,13 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
         + `<div class="wrap"><div class="page one"><div class="h"><b>${esc(name)}</b><span class="tier"></span></div>`
         + `<div class="slab"><div class="ftiles c2"><button type="button" class="w ftile dl"></button><button type="button" class="w ftile ul"></button></div>`
         + `<div class="w fcard"><div class="flg"><span data-s="0"><i style="background:var(--hemma-color-blue, #0088FF)"></i>${esc(T('network.download', 'Download'))}</span><span data-s="1"><i style="background:var(--hemma-color-teal, #00C3D0)"></i>${esc(T('network.upload', 'Upload'))}</span></div><div class="plot"></div><div class="wt axis"></div></div>`
-        + `<div class="list stats"></div><div class="list nav"></div><div class="msh"></div><div class="list acts"></div></div></div>`
+        + `<div class="list stats"></div><div class="list nav"></div><div class="list acts"></div></div></div>`
         + `<div class="page two"><button type="button" class="back" aria-label="${esc(T('ui.back', 'Back'))}">${BACK_SVG}</button><div class="h"><b></b><span class="tier"></span></div><div class="slab"><div class="list sp"></div><div class="list dv"></div></div></div></div>`;
       const info = (id) => id && this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: id }, bubbles: true, composed: true }));
       const wrap = root.querySelector('.wrap');
       const deep = (pg) => { this._pg = pg; wrap.classList.toggle('deep', !!pg); this._navKey = null; this._paint(); this.dispatchEvent(new CustomEvent('hemma-deep', { detail: !!pg, bubbles: true, composed: true })); };
       root.querySelector('.two .back').onclick = () => deep(null);
+      if (!this._fitBound) { this._fitBound = true; window.addEventListener('resize', () => { this._fitOk = false; requestAnimationFrame(() => this._fitChart()); }); }
       root.querySelectorAll('.one .flg [data-s]').forEach((b) => { b.onclick = (ev) => { ev.stopPropagation(); const i = +b.dataset.s; this._solo = this._solo === i ? null : i; root.querySelectorAll('.one .flg [data-s]').forEach((x) => x.classList.toggle('dim', this._solo != null && +x.dataset.s !== this._solo)); this._load(); }; });
       root.querySelector('.one .slab').onclick = (ev) => { const b = ev.composedPath().find((n) => n.dataset && n.dataset.page); if (b) deep(b.dataset.page); };
       root.querySelector('.w.dl').onclick = () => info(c.entity_download);
@@ -4969,6 +4970,7 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
       const lang = (this._hass.locale && this._hass.locale.language) || undefined;
       if (svg || svgU) scrub(plot, svg ? series : upS, (v) => mbpsText(v) + ' Mbit/s', (t) => fmtDT(new Date(t), lang, { hour: 'numeric', minute: '2-digit' }));
       this.shadowRoot.querySelector('.axis').innerHTML = `<span>${esc(T('network.hour_ago', '1 hour ago'))}</span><span>${esc(T('energy.now', 'Now'))}</span>`;
+      this._fitOk = false; requestAnimationFrame(() => this._fitChart()); setTimeout(() => { this._fitOk = false; this._fitChart(); }, 700);
     }
     _paint() {
       const c = this._config, S = this._hass.states, root = this.shadowRoot;
@@ -5024,7 +5026,8 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
       const row = (page, icon, color, name, val) => `<button type="button" class="li" data-page="${page}" style="--c:${color}"><span class="ic"><i style="--i:url('${escU(icon)}')"></i></span><span class="n"><b>${esc(name)}</b></span>${val != null ? `<span class="v">${esc(val)}</span>` : ''}${CHEV_SVG}</button>`;
       const X = this._asus(), fmt = (id) => (S[id] ? (this._hass.formatEntityState ? this._hass.formatEntityState(S[id]) : S[id].state) : '');
       const total = X && X.total && S[X.total] && S[X.total].state !== 'unavailable' ? S[X.total].state : null, devPg = total != null && X.places.length > 0;
-      const html = (devPg ? row('devices', iconUrl('laptop'), 'var(--hemma-color-green, #30D158)', T('network.devices', 'Devices'), total) : '')
+      const down = X ? X.nodes.filter((n) => n.conn && S[n.conn] && S[n.conn].state !== 'on') : [];
+      const html = (devPg ? row('devices', iconUrl('laptop'), 'var(--hemma-color-green, #30D158)', T('network.devices', 'Devices'), down.length ? T('network.node_offline', '{name} Offline', { name: down[0].name }) : total) : '')
         + (split ? row('speeds', iconUrl('wifi'), 'var(--hemma-color-blue, #0088FF)', T('network.speeds', 'Speeds')) : '')
         + (routerPg ? row('router', iconUrl('settings'), 'rgba(142,142,147,1)', T('network.system_settings', 'System Settings')) : '');
       const stats = root.querySelector('.one .stats'), into = stats && stats.querySelector('.li') ? stats : nav;
@@ -5033,19 +5036,19 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
         root.querySelectorAll('.one [data-page]').forEach((n) => n.remove());
         into.insertAdjacentHTML('beforeend', html);
         if (into === stats) stats.style.display = '';
+        this._fitOk = false;
       }
+      if (!this._fitOk) requestAnimationFrame(() => this._fitChart());
       nav.style.display = into === nav && html ? '' : 'none';
-      const msh = root.querySelector('.msh'), nodes = X ? X.nodes.filter((n) => n.conn || n.back) : [];
-      const mshHtml = nodes.length ? `<div class="sec">${esc(T('network.mesh', 'Mesh'))}</div><div class="list">` + nodes.map((n) => {
-        const up = !n.conn || (S[n.conn] && S[n.conn].state === 'on');
-        const sub = [n.back && S[n.back] && S[n.back].state !== 'unavailable' ? fmt(n.back) : '', n.devs && S[n.devs] && S[n.devs].state !== 'unavailable' ? T('network.n_devices', '{n} devices', { n: S[n.devs].state }) : ''].filter(Boolean).join(' · ');
-        return `<button type="button" class="li" data-id="${esc(n.conn || n.back)}" style="--c:var(--hemma-color-indigo, #5E5CE6)"><span class="ic"><i style="--i:url('${escU(XI.mesh)}')"></i></span><span class="n"><b>${esc(n.name)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span><span class="v">${esc(up ? T('network.connected', 'Connected') : T('network.offline', 'Offline'))}</span></button>`;
-      }).join('') + '</div>' : '';
-      if (msh.dataset.key !== mshHtml) { msh.dataset.key = mshHtml; msh.innerHTML = mshHtml; msh.querySelectorAll('.li[data-id]').forEach((b) => { b.onclick = () => this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: b.dataset.id }, bubbles: true, composed: true })); }); }
       const dv = root.querySelector('.two .dv');
       if (devPg) {
         const rowsD = X.places.concat(X.guests && S[X.guests] ? [{ name: T('network.guests', 'Guests'), id: X.guests }] : []).filter((p) => S[p.id] && S[p.id].state !== 'unavailable');
-        const dh = rowsD.map((p) => `<button type="button" class="li" data-id="${esc(p.id)}" style="--c:var(--hemma-color-green, #30D158)"><span class="ic"><i style="--i:url('${escU(iconUrl(p.id === X.guests ? 'person' : 'wifi'))}')"></i></span><span class="n"><b>${esc(p.name)}</b></span><span class="v">${esc(S[p.id].state)}</span></button>`).join('');
+        const dh = rowsD.map((p) => {
+          const n = p.node, up = !n || !n.conn || (S[n.conn] && S[n.conn].state === 'on');
+          const sub = p.router ? T('network.router', 'Router') : n ? [n.back && S[n.back] && S[n.back].state !== 'unavailable' ? fmt(n.back) : '', up ? '' : T('network.offline', 'Offline')].filter(Boolean).join(' · ') : '';
+          const ic = p.id === X.guests ? iconUrl('person') : n ? XI.mesh : iconUrl('wifi'), col = n ? 'var(--hemma-color-indigo, #5E5CE6)' : 'var(--hemma-color-green, #30D158)';
+          return `<button type="button" class="li" data-id="${esc(n && n.conn ? n.conn : p.id)}" style="--c:${col}"><span class="ic"><i style="--i:url('${escU(ic)}')"></i></span><span class="n"><b>${esc(p.name)}</b>${sub ? `<small${up ? '' : ' class="warn"'}>${esc(sub)}</small>` : ''}</span><span class="v">${esc(S[p.id].state)}</span></button>`;
+        }).join('');
         if (dv.dataset.key !== dh) { dv.dataset.key = dh; dv.innerHTML = dh; dv.querySelectorAll('.li[data-id]').forEach((b) => { b.onclick = () => this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: b.dataset.id }, bubbles: true, composed: true })); }); }
       }
       const pg = (this._pg === 'speeds' && split) || (this._pg === 'router' && routerPg) || (this._pg === 'devices' && devPg) ? this._pg : null;
@@ -5055,6 +5058,19 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
       dv.style.display = pg === 'devices' ? '' : 'none'; dv.hidden = pg !== 'devices';
       { const sp = root.querySelector('.two .sp'); sp.style.display = pg === 'speeds' ? '' : 'none'; sp.hidden = pg !== 'speeds'; }
       if (routerPg) { acts.style.display = pg === 'router' ? '' : 'none'; acts.hidden = pg !== 'router'; }
+    }
+    _fitChart() {
+      const R = this.shadowRoot, els = [R.querySelector('.page.one'), R.querySelector('.one .slab')].filter((e) => e && e.clientHeight);
+      if (!els.length || !this.isConnected) return;
+      this._fitOk = true;
+      let h = 110;
+      this.style.setProperty('--nch', h + 'px');
+      for (let i = 0; i < 4 && h > 56; i++) {
+        const over = Math.max(0, ...els.map((e) => e.scrollHeight - e.clientHeight));
+        if (!over) break;
+        h = Math.max(56, h - over - 8);
+        this.style.setProperty('--nch', h + 'px');
+      }
     }
     // A restart asks once: Cancel or the red action, and a confirm nobody answers cancels itself.
     _off(id) { if (id && this._hass.states[id] && this._hass.states[id].state === 'on') Promise.resolve(this._hass.callService('input_boolean', 'turn_off', { entity_id: id })).catch(() => {}); }
