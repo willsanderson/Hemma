@@ -9789,7 +9789,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
   // Camera view: a timeline sidebar that folds away, the live picture centered, and a tap that takes it full screen.
   class HemmaCameraView extends HTMLElement {
     constructor() { super(); this.attachShadow({ mode: 'open' }); this._onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); if (this._imm) this._setImm(false); else this.close(); } }; }
-    open(id, ids) {
+    open(id, ids, from) {
       this._id = id; this._ids = ids && ids.length ? ids : [id]; this._clip = false; this._muted = true; this._imm = false;
       this._hass = CAMS.hassNow();
       let side = true;
@@ -9799,7 +9799,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       if (!this.isConnected) camHost().appendChild(this);
       document.addEventListener('keydown', this._onKey, true);
       lockScroll(true);
-      this.animate([{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: 480, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' });
+      if (!this._morphIn(from)) this.animate([{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: 480, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' });
       clearInterval(this._watch);
       this._watch = setInterval(() => { const h = CAMS.hassNow(); if (h !== this._hass) { this._hass = h; this._paint(); } }, 1000);
       this._loadEvents();
@@ -9941,6 +9941,27 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       this._feedFor();
       this._paint();
     }
+    _morphIn(from) {
+      const box = this.shadowRoot.querySelector('.vbox');
+      if (!from || !from.src || !from.rect || !box || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+      if (from.w && from.h) box.parentNode.style.setProperty('--r', (from.w / from.h).toFixed(4));
+      const V = box.getBoundingClientRect();
+      if (!V.width || !V.height) return false;
+      const ar = from.w && from.h ? from.w / from.h : V.width / V.height, w = Math.min(V.width, V.height * ar), h = w / ar;
+      const P = { left: V.left + (V.width - w) / 2, top: V.top + (V.height - h) / 2, width: w, height: h }, F = from.rect;
+      const DUR = window.matchMedia('(max-width: 767px)').matches ? 340 : 400, EASE = 'cubic-bezier(0.32, 0.72, 0, 1)';
+      const g = document.createElement('div'), gi = document.createElement('img');
+      gi.alt = ''; gi.src = from.src; gi.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block'; g.appendChild(gi);
+      Object.assign(g.style, { position: 'fixed', left: F.left + 'px', top: F.top + 'px', width: F.width + 'px', height: F.height + 'px', borderRadius: from.radius || '0', overflow: 'hidden', background: '#000', pointerEvents: 'none', zIndex: String((parseInt(getComputedStyle(this).zIndex, 10) || 0) + 1) });
+      this.parentNode.appendChild(g);
+      box.style.visibility = 'hidden';
+      this.animate([{ opacity: 0 }, { opacity: 1 }], { duration: Math.round(DUR * 0.6), easing: 'ease-out' });
+      const fly = g.animate([{ left: F.left + 'px', top: F.top + 'px', width: F.width + 'px', height: F.height + 'px', borderRadius: from.radius || '0' },
+        { left: P.left + 'px', top: P.top + 'px', width: P.width + 'px', height: P.height + 'px', borderRadius: getComputedStyle(box).borderTopLeftRadius }], { duration: DUR, easing: EASE, fill: 'forwards' });
+      const land = () => { box.style.visibility = ''; g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: 'ease-out', fill: 'forwards' }).finished.then(() => g.remove(), () => g.remove()); };
+      fly.finished.then(land, land);
+      return true;
+    }
     // On the iPhone the whole view folds into its picture, and the picture lands on the tile it came from.
     _morphOut() {
       if (this._imm) return null;
@@ -10011,7 +10032,8 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       }
       // The still sets the frame's shape at once, and stays under the stream while it connects.
       img.removeAttribute('src');
-      const u = CAMS.still(h, show, Date.now());
+      const fr = (window._hemmaCamFrames || {})[show];
+      const u = fr && Date.now() - fr.at < 60000 ? fr.src : CAMS.still(h, show, Date.now());
       if (u) {
         const im = new Image();
         im.onload = () => { if (this._feedTok !== tok) return; img.src = u; if (im.naturalWidth && im.naturalHeight) box.parentNode.style.setProperty('--r', (im.naturalWidth / im.naturalHeight).toFixed(4)); };
@@ -10328,11 +10350,11 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
   const GEAR_MENU = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61zM12 15.6a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2z"/></svg>';
 
   window.hemmaCameraView = {
-    open(id, ids) {
+    open(id, ids, from) {
       if (!id) return;
       let v = camHost().querySelector('hemma-camera-view');
       if (!v) v = document.createElement('hemma-camera-view');
-      v.open(id, ids);
+      v.open(id, ids, from);
     },
     close() {
       const v = camHost().querySelector('hemma-camera-view');

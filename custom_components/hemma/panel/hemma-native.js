@@ -9111,7 +9111,24 @@ class HemmaNativePanel extends HTMLElement {
     b.querySelectorAll(".dp .feed").forEach((f) => f.remove());
     load();
     this._bellLive(cam, b, tok);
-    b.onclick = () => { if (Date.now() - (b._dragAt || 0) < 400) return; this._bellHide(); window.hemmaCameraView.open(cam, [cam]); };
+    b.onclick = () => {
+      if (Date.now() - (b._dragAt || 0) < 400) return;
+      const dp = b.querySelector(".dp"), rect = dp.getBoundingClientRect(), v = C.videoIn && C.videoIn(dp);
+      let src = "", w = 0, h = 0;
+      try {
+        if (v && v.videoWidth && b.classList.contains("live")) {
+          const c = document.createElement("canvas"), k = Math.min(1, 960 / v.videoWidth);
+          c.width = Math.round(v.videoWidth * k); c.height = Math.round(v.videoHeight * k);
+          c.getContext("2d").drawImage(v, 0, 0, c.width, c.height);
+          src = c.toDataURL("image/jpeg", 0.82); w = v.videoWidth; h = v.videoHeight;
+        }
+      } catch (e) { src = ""; }
+      const im = dp.querySelector("img");
+      if (!src && im && im.naturalWidth) { src = im.currentSrc || im.src; w = im.naturalWidth; h = im.naturalHeight; }
+      if (src) (window._hemmaCamFrames = window._hemmaCamFrames || {})[cam] = { src, at: Date.now() };
+      this._bellHide();
+      window.hemmaCameraView.open(cam, [cam], src ? { rect, src, w, h, radius: getComputedStyle(b).borderTopLeftRadius + " " + getComputedStyle(b).borderTopLeftRadius + " 0 0" } : null);
+    };
     b.classList.add("on");
     clearTimeout(this._bellT);
     this._bellT = setTimeout(() => this._bellHide(), 30000);
