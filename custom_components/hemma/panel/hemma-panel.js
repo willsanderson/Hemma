@@ -1387,13 +1387,14 @@ const mediaRepeats = () => [
   R("player", "Media player", 10, [{ ...E("media_player_%", "Media player %", ["media_player"]),
     sub: "players", ord: 10 }]),
   R("plex", "Plex stream", 2, [{ ...E("plex_stream_%", "Plex stream %", ["sensor"]),
-    sub: "plex", ord: 12, integ: ['tautulli', 'tautulli_active_streams', 'plex'],
+    sub: "plex", ord: 12, integ: ['tautulli', 'tautulli_active_streams', 'plex'], advanced: true,
     hint: "A Tautulli session sensor." }]),
   R("psn", "PlayStation", 2, [{ ...E("psn_%", "PlayStation %", ["sensor"]),
     sub: "psn", ord: 14, integ: ['playstation_network', 'psn'],
     hint: "The account's now playing or session sensor." }]),
 ];
 const mediaSources = () => [
+  { key: "plex_auto", label: "Plex Streams", type: "bool", boolDefault: true, sub: "plex", ord: 11, always: true, integ: ['tautulli', 'tautulli_active_streams', 'plex'] },
   { ...T("plex_hide_users", "Show Streams From"), type: "plexviewers", unit: "plex_hide", sub: "plex", ord: 13, integ: ['tautulli', 'tautulli_active_streams', 'plex'] },
   { ...E("discord_user", "Discord account", ["sensor"]), unit: "discord", unitLabel: "Discord",
     sub: "discord", ord: 20, integ: ['discord_game'],

@@ -2376,9 +2376,7 @@ window.hemmaMenuGlass = {
         });
       }
 
-      for (let i = 1; i <= 2; i++) {
-        if (!V['show_plex_' + i]) continue;
-        const sid = V['plex_stream_' + i];
+      for (const { i, sid, tau } of window._hemmaPlexSrc(V, states)) {
         const sState = sid && states[sid];
         if (!sState) continue;
         const sSt = low(sState.state);
@@ -2387,8 +2385,6 @@ window.hemmaMenuGlass = {
         if (window._hemmaPlexHidden(V, a.user)) continue;
         const full = norm(a.full_title || a.title);
         if (!full) continue;
-        // Upstream Tautulli session entity.
-        const tau = sid.replace(/^(sensor\.)plex_stream_(\d+)$/, '$1plex_session_$2_tautulli');
         const pst = low((states[tau]?.state) || sState.state || '');
         if (pst !== 'playing' && pst !== 'buffering') continue;
         out.push({
@@ -2563,13 +2559,27 @@ window.hemmaMenuGlass = {
     };
   }
 
+  // Tautulli Active Streams makes one session sensor per stream; with it, every stream shows on its own.
+  window._hemmaPlexSrc = function (V, states) {
+    V = V || {}; states = states || {};
+    if (V.plex_auto === false) return [];
+    const auto = Object.keys(states).filter((id) => /^sensor\.plex_session_\d+_tautulli$/.test(id))
+      .sort((a, b) => parseInt(a.replace(/\D+/g, ''), 10) - parseInt(b.replace(/\D+/g, ''), 10));
+    if (auto.length) return auto.map((id, k) => ({ i: k + 1, sid: id, tau: id }));
+    const out = [];
+    for (let i = 1; i <= 2; i++) {
+      const sid = V['plex_stream_' + i];
+      if (sid && V['show_plex_' + i] !== false) out.push({ i, sid, tau: sid.replace(/^(sensor\.)plex_stream_(\d+)$/, '$1plex_session_$2_tautulli') });
+    }
+    return out;
+  };
   if (typeof window._hemmaNPCfgKey !== 'function') {
     window._hemmaNPCfgKey = function (V) {
       const v = V || {};
       const out = [];
       for (let i = 1; i <= 10; i++) out.push(v['media_player_' + i] || '');
       for (let i = 1; i <= 2; i++) out.push(v['plex_stream_' + i] || '', v['psn_' + i] || '');
-      out.push(v.plex_hide_users || '');
+      out.push(v.plex_hide_users || '', v.plex_auto === false ? 'noplex' : '');
       out.push(v.discord_user || '', v.discord_game || '', v.discord_online || '',
         v.discord_image || '', v.steam_account || '', v.steam_game || '',
         v.steam_online || '', v.steam_image || '');
@@ -2626,8 +2636,7 @@ window.hemmaMenuGlass = {
             artSig(a.entity_picture || a.media_image_url || a.media_album_cover_url || a.image_url));
         }
       }
-      for (let i = 1; i <= 2; i++) {
-        const t = V['show_plex_' + i] && V['plex_stream_' + i];
+      for (const { sid: t } of window._hemmaPlexSrc(V, states)) {
         if (t) {
           const ta = states[t]?.attributes || {};
           parts.push(t + states[t]?.state + String(ta.full_title || '') +
