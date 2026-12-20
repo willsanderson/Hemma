@@ -7325,11 +7325,15 @@ class HemmaPanel extends HTMLElement {
           -webkit-mask:var(--updown) center/contain no-repeat; mask:var(--updown) center/contain no-repeat;
         }
         :host(.phone.is-light) .row .colorfield::after { background-color:rgba(60,60,67,0.42); }
-        .namerow > .chead { display:flex !important; align-items:center; gap:16px; cursor:text; }
-        .namerow > .chead > h2 { flex:none; margin:0; }
-        .namerow input.roomname { all:unset; flex:1 1 auto; min-width:0; text-align:right; font-size:17px; color:var(--ink-2, rgba(235,235,245,.6)); }
-        :host(.is-light) .namerow input.roomname { color:rgba(60,60,67,.6); }
-        .namerow input.roomname:focus { color:var(--ink); }
+        .card.roomhead { display:flex !important; align-items:center; gap:16px; padding:12px 14px 12px 12px !important; }
+        .roomhead .rhicon { all:unset; flex:none; width:56px; height:56px; border-radius:16px; display:grid; place-items:center; cursor:pointer; box-sizing:border-box; border:2px solid var(--hemma-color-orange, #FF9230); background:rgba(255,255,255,.06); }
+        :host(.is-light) .roomhead .rhicon { background:#fff; }
+        .roomhead .rhicon i { width:28px; height:28px; background:var(--hemma-color-orange, #FF9230); -webkit-mask:var(--i) center/contain no-repeat; mask:var(--i) center/contain no-repeat; }
+        .roomhead .rhicon:active { opacity:.6; }
+        .roomhead input.roomname { all:unset; flex:1 1 auto; min-width:0; font-size:20px; font-weight:700; color:var(--ink); cursor:text; }
+        .roomhead .rhclear { all:unset; flex:none; width:22px; height:22px; border-radius:50%; cursor:pointer; visibility:hidden; background:rgba(235,235,245,.3) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M7.5 7.5l7 7M14.5 7.5l-7 7' stroke='%23fff' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") center/22px no-repeat; }
+        :host(.is-light) .roomhead .rhclear { background-color:rgba(60,60,67,.3); }
+        .roomhead .rhclear.on { visibility:visible; }
         .cols.phonelist > .namecol + .col { margin-top:20px; }
         .chead > .updn { grid-column:-2; justify-self:end; margin-right:6px; width:13px; height:18px; background-color:rgba(255,255,255,0.42); -webkit-mask:var(--updown) center/contain no-repeat; mask:var(--updown) center/contain no-repeat; }
         :host(.is-light) .chead > .updn { background-color:rgba(60,60,67,0.42); }
@@ -16489,50 +16493,42 @@ class HemmaPanel extends HTMLElement {
     if (nameOnly) {
       const nc = document.createElement("div");
       nc.className = "col phonepanel namecol";
-      const nm = document.createElement("section");
-      nm.className = "card grouprow shut namerow";
-      const nch = document.createElement("div");
-      nch.className = "chead";
-      const nl = document.createElement("h2");
-      nl.textContent = _sx("Name");
+      const card = document.createElement("section");
+      card.className = "card roomhead";
+      const ic = document.createElement("button");
+      ic.type = "button";
+      ic.className = "rhicon";
+      ic.setAttribute("aria-label", _sx("Room Icon"));
+      const gi = document.createElement("i");
+      gi.style.setProperty("--i", "url('" + iconUrl(roomGlyph(room.name, room) || "home") + "')");
+      ic.appendChild(gi);
+      ic.onclick = () => (this._embedRoomIcon ? this._embedRoomIcon(ic, room) : this._roomIconMenu(ic, this._room));
       const ni = document.createElement("input");
       ni.className = "roomname";
       ni.value = room.name || "";
       ni.spellcheck = false;
       ni.enterKeyHint = "done";
       ni.setAttribute("aria-label", _sx("Room name"));
-      ni.onkeydown = (e) => { e.stopPropagation(); if (e.key === "Enter") { e.preventDefault(); ni.blur(); } else if (e.key === "Escape") { ni.value = room.name || ""; ni.blur(); } };
+      const clr = document.createElement("button");
+      clr.type = "button";
+      clr.className = "rhclear";
+      clr.setAttribute("aria-label", _sx("Clear"));
+      const sync = () => clr.classList.toggle("on", !!ni.value);
+      sync();
+      ni.oninput = sync;
+      clr.onmousedown = (e) => e.preventDefault();
+      clr.onclick = () => { ni.value = ""; sync(); ni.focus(); };
+      ni.onkeydown = (e) => { e.stopPropagation(); if (e.key === "Enter") { e.preventDefault(); ni.blur(); } else if (e.key === "Escape") { ni.value = room.name || ""; sync(); ni.blur(); } };
       ni.onblur = () => {
         const v = ni.value.trim();
-        if (!v) { ni.value = room.name || ""; return; }
+        if (!v) { ni.value = room.name || ""; sync(); return; }
         if (v === room.name) return;
         this._embedRenameRoom(room, v);
         if (this._embedHost && this._embedHost._edPreview) this._embedHost._edPreview(true);
       };
-      nch.onclick = () => ni.focus();
-      nch.append(nl, ni);
-      nm.appendChild(nch);
-      nc.appendChild(nm);
+      card.append(ic, ni, clr);
+      nc.appendChild(card);
       cols.insertBefore(nc, slot);
-    }
-    if (this._embedDash && room && room !== this._phoneHome()) {
-      const card = document.createElement("section");
-      card.className = "card grouprow shut";
-      const ch = document.createElement("div");
-      ch.className = "chead";
-      const gi = document.createElement("span");
-      gi.className = "sicon";
-      gi.style.setProperty("--i", "url('" + iconUrl(roomGlyph(room.name, room) || "home") + "')");
-      gi.style.setProperty("--sc", "var(--hemma-color-orange, #FF9230)");
-      const h2 = document.createElement("h2");
-      h2.textContent = _sx("Room Icon");
-      const chev = document.createElement("span");
-      chev.className = "updn";
-      chev.setAttribute("aria-hidden", "true");
-      ch.append(gi, h2, chev);
-      ch.onclick = () => (this._embedRoomIcon ? this._embedRoomIcon(ch, room) : this._roomIconMenu(ch, this._room));
-      card.appendChild(ch);
-      slot.appendChild(card);
     }
     GROUPS.forEach((g) => {
       if (g.id === "badges" || g.id === "tiles") slot.appendChild(groupRow(g));
