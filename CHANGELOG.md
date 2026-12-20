@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.7.3
+
+### Fixes
+
+- **Lamp icons stay white when on** ([#131](https://github.com/willsanderson/Hemma/issues/131)): on the classic dashboards, a lit tile using the lamp, pendant, fan, light strip or console icons showed the glyph black inside its colored circle. Thanks to @d1nc174 for tracing it to the icon files.
+
 ## 2.7.2
 
 ### New
