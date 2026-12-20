@@ -962,6 +962,8 @@
   "studio.default_color": "Kolore lehenetsia",
   "studio.default_dashboard": "Aginte-panel lehenetsia",
   "studio.default_f": "Lehenetsia (°F)",
+  "studio.automatic_f": "Automatikoa (°F)",
+  "studio.automatic_c": "Automatikoa (°C)",
   "studio.default_keep_discord": "Lehenetsia (mantendu Discord)",
   "studio.default_theme": "Lehenetsia (gaia)",
   "studio.delete": "Ezabatu",

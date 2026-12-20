@@ -1777,7 +1777,7 @@ const SECTIONS = [
       { ...E("humidity_sensor", "Humidity", ["sensor"]), ord: 3 },
       { ...E("quality_sensor", "Air quality", ["sensor"]), ord: 4 },
       { key: "temp_unit", label: "Unit", type: "select", options: ["", "F", "C"], auto: true, ord: 1,
-        optionLabels: { "": "Default (\u00b0F)", F: "Fahrenheit \u00b0F", C: "Celsius \u00b0C" } },
+        get optionLabels() { let c = false; try { c = /C/.test(document.querySelector("home-assistant").hass.config.unit_system.temperature); } catch (e) {} return { "": c ? "Automatic (\u00b0C)" : "Automatic (\u00b0F)", F: "Fahrenheit \u00b0F", C: "Celsius \u00b0C" }; } },
       { ...E("aqi_entity_pm25", "PM2.5", ["sensor"]), unit: "aqi", unitLabel: "Air quality popup", menuGroup: "Popup detail" },
       { ...E("aqi_entity_pm10", "PM10", ["sensor"]), unit: "aqi" },
       { ...E("aqi_entity_voc", "VOC", ["sensor"]), unit: "aqi" },
@@ -9351,6 +9351,7 @@ class HemmaPanel extends HTMLElement {
         .band.detail .tile.tnew .tbody .subcard > .row > .combo { background:transparent !important; border:0 !important; box-shadow:none !important; }
         .band.detail .tile.tnew .tbody .subcard > .row > .combo.hasent > .entglyph { display:none; }
         .band.detail .tile.tnew.grouped .tbody .subcard { background-color:var(--slab-card, rgba(255,255,255,0.085)) !important; border-radius:16px; margin:0; padding:0 16px; }
+        :host(.phone.is-light) .band.detail .tile.tnew.grouped .tbody .subcard { background-color:#fff !important; }
         .band.detail .tile.tnew .tbody .subcard + .subcard { margin-top:14px; }
         .band.detail .tile.tnew .tbody .subcard > .row > label { font-size:inherit !important; color:var(--ink) !important; font-weight:400; }
         .band.detail .tile.tnew .tbody > .subtitle { padding:18px 16px 7px; font-size:13px; font-weight:400; color:var(--ink-2); }
@@ -16057,7 +16058,7 @@ class HemmaPanel extends HTMLElement {
             if (n.classList.contains("goto")) { open(n); box.appendChild(n); box = null; return; }
             if (n.classList.contains("row")) { if (!box) open(n); box.appendChild(n); }
           });
-          fs.classList.add("grouped");
+          fs.classList.add("grouped", "bgrp");
           requestAnimationFrame(() => fs.querySelectorAll(":scope > .subcard").forEach((b) => {
             const shown = [...b.children].some((c) => getComputedStyle(c).display !== "none");
             b.style.display = shown ? "" : "none";
@@ -17589,7 +17590,7 @@ class HemmaPanel extends HTMLElement {
   }
 
   _embedListRows(card, head, sw, title) {
-    const grouped = card.classList.contains("grouped");
+    const grouped = card.classList.contains("grouped") && !card.classList.contains("bgrp");
     card.querySelectorAll(".row").forEach((r) => {
       const l = r.querySelector(":scope > label");
       r.classList.toggle("lst", !!(grouped && r.closest(".subcard") && l && /\d+$/.test(l.textContent.trim()) && r.querySelector(":scope > .combo.hasent")));

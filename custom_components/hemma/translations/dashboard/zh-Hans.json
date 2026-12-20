@@ -966,6 +966,8 @@
   "studio.default_color": "默认颜色",
   "studio.default_dashboard": "默认仪表盘",
   "studio.default_f": "默认 (°F)",
+  "studio.automatic_f": "自动 (°F)",
+  "studio.automatic_c": "自动 (°C)",
   "studio.default_keep_discord": "默认（保留 Discord）",
   "studio.default_theme": "默认（跟随主题）",
   "studio.delete": "删除",

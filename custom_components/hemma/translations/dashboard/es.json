@@ -962,6 +962,8 @@
   "studio.default_color": "Color predeterminado",
   "studio.default_dashboard": "Panel de control predeterminado",
   "studio.default_f": "Predeterminado (°F)",
+  "studio.automatic_f": "Automático (°F)",
+  "studio.automatic_c": "Automático (°C)",
   "studio.default_keep_discord": "Predeterminado (mantener Discord)",
   "studio.default_theme": "Predeterminado (tema)",
   "studio.delete": "Eliminar",

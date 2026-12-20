@@ -979,6 +979,8 @@
 	"studio.default_color": "Standardfärg",
 	"studio.default_dashboard": "Standardpanel",
 	"studio.default_f": "Standard (°F)",
+	"studio.automatic_f": "Automatisk (°F)",
+	"studio.automatic_c": "Automatisk (°C)",
 	"studio.default_keep_discord": "Standard (behåll Discord)",
 	"studio.default_theme": "Standard (tema)",
 	"studio.delete": "Ta bort",

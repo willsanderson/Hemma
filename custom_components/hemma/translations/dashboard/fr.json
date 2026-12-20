@@ -966,6 +966,8 @@
   "studio.default_color": "Couleur par défaut",
   "studio.default_dashboard": "Tableau de bord par défaut",
   "studio.default_f": "Par défaut (°F)",
+  "studio.automatic_f": "Automatique (°F)",
+  "studio.automatic_c": "Automatique (°C)",
   "studio.default_keep_discord": "Par défaut (conserver Discord)",
   "studio.default_theme": "Par défaut (thème)",
   "studio.delete": "Supprimer",
