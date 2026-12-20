@@ -18656,9 +18656,14 @@ class HemmaPanel extends HTMLElement {
         return b;
       };
       const snap = copy(src), r = src.getBoundingClientRect();
-      Object.assign(snap.style, { width: Math.min(r.width, 260) + "px", height: r.height + "px", position: "relative", margin: "0", transform: "none", opacity: "1", visibility: "visible", boxShadow: "0 10px 28px rgba(0,0,0,.3)", pointerEvents: "none" });
+      const k = Math.min(1, 260 / r.width, 176 / r.height);
+      if (r.height * k > 108) hero.style.height = Math.round(r.height * k + 24) + "px";
+      Object.assign(snap.style, { width: r.width + "px", height: r.height + "px", position: "absolute", left: "0", top: "0", margin: "0", transform: k < 1 ? `scale(${k})` : "none", transformOrigin: "0 0", opacity: "1", visibility: "visible", boxShadow: "0 10px 28px rgba(0,0,0,.3)", pointerEvents: "none" });
       snap.removeAttribute("data-tid"); snap.removeAttribute("data-e");
-      hero.replaceChildren(snap);
+      const fit = document.createElement("div");
+      fit.style.cssText = `position:relative;width:${r.width * k}px;height:${r.height * k}px;`;
+      fit.appendChild(snap);
+      hero.replaceChildren(fit);
       if (scratch) scratch.remove();
       const nm = (src.querySelector(".tx b") || {}).textContent;
       if (nm) {
