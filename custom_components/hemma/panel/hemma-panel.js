@@ -2163,6 +2163,10 @@ const EMBED_HIDE = /^(start_minimized|time_suffix|cameras_refresh|cameras_motion
 const EMBED_ROWS = new Set(["plex_hide_users", "weather_temp_sensor", "security_door_sensors", "security_lock_batteries"]);
 
 const EMBED_SUBS = {
+  Cameras: [
+    { id: "cams", label: "Cameras", keys: ["cameras_hidden"] },
+    { id: "door", label: "Doorbell", keys: ["cameras_doorbell_front", "cameras_doorbell_sensor"] },
+  ],
   Appearance: [
     { id: "page", label: "Page", keys: ["__name", "hero_title", "__phone_name"] },
     { id: "look", label: "Look", keys: ["hemma_style", "__dev_style", "sidebar_icon_color", "__acc_match"] },
@@ -15942,7 +15946,7 @@ class HemmaPanel extends HTMLElement {
       };
 
       const plain = visible.filter((f) => !isAdv(f) && !(autoMode && (f.domains || f.repeatOf || f.needs)));
-      const esub = !sec.subs && this._embedDash ? EMBED_SUBS[sec.label] : null;
+      const esub = !sec.subs && this._embedDash ? (sec.label === "Cameras" && this._camSel ? [{ id: "cams", label: "", keys: ["cameras_hidden"] }] : EMBED_SUBS[sec.label]) : null;
       const subs = sec.subs || esub;
       const subOf = (f) => f.sub || (esub && (esub.find((x) => x.keys.includes(f.key)) || {}).id) || subs[0].id;
       if (subs) {
@@ -18601,7 +18605,8 @@ class HemmaPanel extends HTMLElement {
       return;
     }
     if (!all.length) { this._autoRow(fs, null, _sx("No cameras in Home Assistant yet")); return; }
-    head(_sx("Cameras"));
+    const boxed = fs.classList.contains("subcard");
+    if (!boxed) head(_sx("Cameras"));
     all.forEach((id) => {
       const r = document.createElement("div");
       r.className = "row lrow goto camrow";
@@ -18619,7 +18624,7 @@ class HemmaPanel extends HTMLElement {
       r.onclick = () => { this._camSel = id; this._navDir = 1; this._toLevelTop = true; this._renderForm(); };
       fs.appendChild(r);
     });
-    head(_sx("Doorbell"));
+    if (!boxed) head(_sx("Doorbell"));
   }
 
   _autoRow(fs, id, empty) {
