@@ -731,6 +731,8 @@
   "studio.add_power_sensor": "添加功率传感器。",
   "studio.add_power_sensors_above_first": "请先在上方添加功率传感器。",
   "studio.add_room": "添加房间",
+  "studio.add_room_more": "添加房间…",
+  "studio.add_tile_more": "添加磁贴…",
   "studio.add_room_2": "添加房间",
   "studio.add_room_3": "添加房间…",
   "studio.add_scene": "添加场景",

@@ -9278,12 +9278,17 @@ class HemmaPanel extends HTMLElement {
         .row.camrow > label { display:grid; gap:1px; }
         .row.camrow > label > span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
         .row.camrow > label > small { font-size:13px; opacity:.6; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-        .camgroup { padding:4px 14px 6px; }
+        .camgroup { padding:0 0 2px; }
+        .camgroup + .col.tilespane { margin-top:-14px !important; }
+        .camgroup > .subhead.lhead { padding:12px 16px 6px; border-top:0; }
+        .camgroup > .camcard { border-radius:var(--card-r, 16px); background:var(--card, rgba(255,255,255,.07)); padding:0 16px; }
+        .tilegrid > .addrowbar:not(:has(> :not(.editbtn))) { justify-content:flex-end; }
+        .tilewrap > .tileadd { all:unset; display:block; box-sizing:border-box; width:100%; padding:14px var(--card-pad-h, 14px); cursor:pointer; font-size:inherit; color:var(--hemma-color-blue, #0a84ff); border-top:.5px solid var(--line, rgba(255,255,255,.12)); }
+        .band.detail .camgroup { display:none; }
         :host(.phone) .col.tilespane { margin-top:10px; }
         .row.camrow > .camchev { flex:none; width:8px; height:8px; margin:0 6px 0 auto; border-right:2.2px solid rgba(235,235,245,.3); border-top:2.2px solid rgba(235,235,245,.3); transform:rotate(45deg); }
         :host(.is-light) .row.camrow > .camchev { border-color:rgba(60,60,67,.3); }
         .camgroup .camcard > .row { padding:0; min-height:52px; }
-        .camgroup > .subhead.lhead { padding-left:0; }
         .camhero { position:relative; border-radius:16px; overflow:hidden; margin:4px 0 12px; background:rgba(255,255,255,.06); aspect-ratio:16 / 10; }
         .camhero > img { width:100%; height:100%; object-fit:cover; display:block; }
         .camhero > span { position:absolute; left:12px; bottom:10px; font-size:13px; font-weight:600; color:#fff; background:rgba(0,0,0,.45); padding:3px 8px; border-radius:8px; }
@@ -16080,7 +16085,8 @@ class HemmaPanel extends HTMLElement {
           ? (roomLabelOf(this, room) || _sx("Room")) : home);
         const h3 = document.createElement("h3");
         h3.textContent = _sx((grp && this._headFor(grp, room).label) || this._sel.label) || home;
-        const camPage = this._sel.label === "Cameras" && this._camSel && ((this._hass || {}).states || {})[this._camSel];
+        const camSec = this._sel.group === "rooms" && this._sel.label === "Cameras";
+        const camPage = camSec && this._camSel && ((this._hass || {}).states || {})[this._camSel];
         if (camPage) {
           h3.textContent = String(camPage.attributes.friendly_name || this._camSel).replace(/\s+(Live View|Live)$/i, "");
           back.dataset.prev = backLabel(_sx("Cameras"));
@@ -16093,7 +16099,7 @@ class HemmaPanel extends HTMLElement {
         if (ownHead) {
           const sw = camPage ? null : ownHead.querySelector(".sw");
           if (camPage) ownHead.querySelectorAll(".sw").forEach((x) => x.remove());
-          if (this._embedDash) this._embedListRows(hit, ownHead, sw, this._sel.label === "Cameras" ? _sx("Show Cameras on Home") : h3.textContent);
+          if (this._embedDash) this._embedListRows(hit, ownHead, sw, camSec ? _sx("Show Cameras on Home") : h3.textContent);
           ownHead.querySelectorAll(".plus").forEach((c) => bar.appendChild(c));
           if (sw && !this._embedDash) bar.appendChild(sw);
           ownHead.querySelectorAll(".rowmenu").forEach((c) => bar.appendChild(c));
@@ -16495,7 +16501,7 @@ class HemmaPanel extends HTMLElement {
     const favs = (r) => { const n = (r.tiles || []).length; return n === 1 ? _sx("1 favorite") : _sx("{n} favorites", { n }); };
     if (home) group(null, [mk(_sx("Home"), favs(home), icon("home", "var(--hemma-color-blue, #0088FF)"), () => enter(hi))]);
     group(_sx("Rooms"), rooms.map((r, i) => (r === home ? null : mk(r.name || r.path, count(r), thumb(r), () => enter(i)))).filter(Boolean)
-      .concat(mk(_sx("Add Room"), "", null, async () => {
+      .concat(mk(_sx("Add Room…"), "", null, async () => {
         const n = rooms.length;
         await this._addRoom();
         const now = this._state.compact.rooms;
@@ -23459,14 +23465,13 @@ class HemmaPanel extends HTMLElement {
         if (el) this._scrollTo(el, true);
       });
     };
+    let addRow = null;
     if (this._embedDash && this._embedAddTile) {
-      const ab = document.createElement("button");
-      ab.type = "button";
-      ab.className = "embadd";
-      ab.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
-      ab.appendChild(document.createTextNode(_sx("Add Tile")));
-      ab.onclick = () => this._embedAddTile(room);
-      bar.appendChild(ab);
+      addRow = document.createElement("button");
+      addRow.type = "button";
+      addRow.className = "tileadd";
+      addRow.textContent = _sx("Add Tile…");
+      addRow.onclick = () => this._embedAddTile(room);
     } else {
       bar.appendChild(sel);
       bar.appendChild(add);
@@ -23506,11 +23511,19 @@ class HemmaPanel extends HTMLElement {
       grid.insertBefore(this._tileOptions, bar);
       this._tileOptions = null;
     }
-    const cams = this._roomCamRows(room);
-    if (cams) fs.appendChild(cams);
     fs.appendChild(grid);
+    if (addRow) fs.appendChild(addRow);
 
     pane.appendChild(fs);
+    const cams = this._roomCamRows(room);
+    if (cams && pane.parentNode) {
+      pane.parentNode.querySelectorAll(":scope > .camgroup").forEach((n) => n.remove());
+      const th = document.createElement("div");
+      th.className = "subhead lhead camtiles";
+      th.textContent = _sx("Tiles");
+      cams.appendChild(th);
+      pane.parentNode.insertBefore(cams, pane);
+    } else if (cams) fs.insertBefore(cams, grid);
 
     if ((this._state || {}).surface !== "mobile") {
       const ex = document.createElement("section");
