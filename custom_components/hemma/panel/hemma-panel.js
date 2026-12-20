@@ -15082,7 +15082,7 @@ class HemmaPanel extends HTMLElement {
       };
       const visible0 = shownFields(sec).filter((f) => !(sec.label === "Cameras" && /^cameras_doorbell_/.test(f.key)));
       const plainLabels = new Set(visible0.filter((f) => !f.repeatOf).map((f) => f.label));
-      const visible = visible0.map(renum).map((f) => (f.shownNum === "" && plainLabels.has(f.label) ? { ...f, label: f.repeatLabel } : f));
+      const visible = visible0.map(renum).map((f) => (f.shownNum === "" && /%/.test(f.labelTpl || "") && plainLabels.has(f.label) ? { ...f, label: f.repeatLabel } : f));
       const hiddenUnits = units.filter((u) => !unitLive(u) && addable(u) && met(u, units)
         && !u.fields.every((f) => f.noAdd || hid(f)));
 
