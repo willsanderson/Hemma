@@ -23660,6 +23660,7 @@ class HemmaPanel extends HTMLElement {
 
     pane.appendChild(fs);
     if (addRow) requestAnimationFrame(() => {
+      if (this._group !== "tiles" || this._sel || !pane.getBoundingClientRect().width) return;
       const nb = [...this.shadowRoot.querySelectorAll(".detailbar")].find((d) => d.getBoundingClientRect().width);
       if (!nb || !eb.isConnected) return;
       nb.querySelectorAll(":scope > .editbtn").forEach((n) => { if (n !== eb) n.remove(); });
