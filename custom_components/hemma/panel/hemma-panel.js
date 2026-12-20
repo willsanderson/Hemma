@@ -9275,6 +9275,7 @@ class HemmaPanel extends HTMLElement {
         .row.camrow > label > span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
         .row.camrow > label > small { font-size:13px; opacity:.6; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
         .camgroup { padding:4px 14px 6px; }
+        :host(.phone) .col.tilespane { margin-top:10px; }
         .row.camrow > .camchev { flex:none; width:8px; height:8px; margin:0 6px 0 auto; border-right:2.2px solid rgba(235,235,245,.3); border-top:2.2px solid rgba(235,235,245,.3); transform:rotate(45deg); }
         :host(.is-light) .row.camrow > .camchev { border-color:rgba(60,60,67,.3); }
         .camgroup .camcard > .row { padding:0; min-height:52px; }
@@ -23398,6 +23399,7 @@ class HemmaPanel extends HTMLElement {
 
   _renderTiles(room, pane, head) {
     pane.innerHTML = "";
+    pane.classList.toggle("tilespane", !!this._embedDash);
     const fs = document.createElement("div");
     fs.className = "tilewrap";
     fs.dataset.k = "__tiles";
