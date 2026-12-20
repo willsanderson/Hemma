@@ -124,10 +124,10 @@ const ELIST = `
 .band.detail .card .row > .combo.hasent > .entglyph { left: 0 !important; }
 .band.detail .card .row > .sw { flex: none; margin: 0 !important; }
 .band.detail .card .colorfield { background: transparent !important; box-shadow: none !important; border: 0 !important; color: var(--el-1) !important; font-size: 15px !important; padding-right: 19px !important; }
-.band.detail .card .addrow { all: unset; box-sizing: border-box; position: relative; display: flex !important; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 0 16px; font-size: 15px; color: var(--el-acc); cursor: pointer; }
-.band.detail .card .addrow i { flex: none; width: 20px; height: 20px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 1a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm1 4.5v3.5h3.5v2H11v3.5H9V11H5.5V9H9V5.5z' fill='black'/%3E%3C/svg%3E") center/contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 1a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm1 4.5v3.5h3.5v2H11v3.5H9V11H5.5V9H9V5.5z' fill='black'/%3E%3C/svg%3E") center/contain no-repeat; }
-.band.detail .card .addrow:hover { background: rgba(127,127,127,.08); }
-.band.detail .card .addrow::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; height: .5px; background: var(--el-sep); }
+.band.detail :is(.card, .tile) .addrow { all: unset; box-sizing: border-box; position: relative; display: flex !important; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 0 16px; font-size: 15px; color: var(--el-acc); cursor: pointer; }
+.band.detail :is(.card, .tile) .addrow i { flex: none; width: 20px; height: 20px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 1a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm1 4.5v3.5h3.5v2H11v3.5H9V11H5.5V9H9V5.5z' fill='black'/%3E%3C/svg%3E") center/contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 1a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm1 4.5v3.5h3.5v2H11v3.5H9V11H5.5V9H9V5.5z' fill='black'/%3E%3C/svg%3E") center/contain no-repeat; }
+.band.detail :is(.card, .tile) .addrow:hover { background: rgba(127,127,127,.08); }
+.band.detail :is(.card, .tile) .addrow::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; height: .5px; background: var(--el-sep); }
 .band.detail .card .shots { padding: 14px 16px 6px !important; margin: 0 !important; }
 .band.detail .card .shot .cap { color: var(--el-2) !important; font-size: 12.5px !important; }
 .phonepanel .chead h2, .grouprow .chead h2, .badgecol .card .chead h2 { font-size: 15px !important; font-weight: 400 !important; }
@@ -151,7 +151,7 @@ const ELIST = `
 .band.detail .card.grouped > .subtitle { margin: 20px 10px 8px !important; font-size: 13px !important; font-weight: 700 !important; letter-spacing: 0; text-transform: none; color: var(--el-1) !important; }
 .band.detail .card .row { min-height: 44px; padding: 0 10px !important; gap: 10px; }
 .band.detail .card :is(.empty-note, .cdesc, .subhead) { padding-left: 10px !important; padding-right: 10px !important; }
-.band.detail .card .row + .row::before, .band.detail .card .row + .shots + .row::before, .band.detail .card .addrow::before { left: 10px !important; right: 10px !important; }
+.band.detail .card .row + .row::before, .band.detail .card .row + .shots + .row::before, .band.detail :is(.card, .tile) .addrow::before { left: 10px !important; right: 10px !important; }
 .band.detail .card .row > label, .band.detail .card .colorfield, .band.detail .card .colorfield .clabel { font-size: 14px !important; }
 .band.detail .card .row .combo > input, .band.detail .card .row > input { height: 30px !important; font-size: 14px !important; color: var(--el-1) !important; }
 @media (hover: hover) and (pointer: fine) {
@@ -168,8 +168,8 @@ const ELIST = `
 }
 .band.detail .card .row.lst > .combo.hasent > input { padding-left: 30px !important; }
 .band.detail .card .row > .combo.hasent > .entglyph { top: 50% !important; bottom: auto !important; margin: 0 !important; transform: translateY(-50%) scale(.85) !important; transform-origin: left center; }
-.band.detail .card .addrow { min-height: 44px; padding: 0 10px; font-size: 14px; gap: 13px; }
-.band.detail .card .addrow i { width: 17px; height: 17px; }
+.band.detail :is(.card, .tile) .addrow { min-height: 44px; padding: 0 10px; font-size: 14px; gap: 13px; }
+.band.detail :is(.card, .tile) .addrow i { width: 17px; height: 17px; }
 .band.detail .card .row:has(> .chipwrap) { padding: 11px 10px !important; }
 .band.detail .card .shots { padding: 12px 10px 34px !important; }
 .band.detail .card .sw { width: 38px !important; height: 22px !important; flex: 0 0 38px !important; }
@@ -180,9 +180,9 @@ const ELIST = `
   .col.phonepanel, .band.detail .card.sel:not(.grouped), .band.detail .card.grouped > .subcard { border-radius: 14px !important; }
   .col.phonepanel { clip-path: inset(0 round 14px) !important; }
   .band.detail .col.phonepanel { clip-path: none !important; }
-  .band.detail .card .row, .band.detail .card .addrow { min-height: 44px; padding: 0 14px !important; }
-  .band.detail .card .row + .row::before, .band.detail .card .row + .shots + .row::before, .band.detail .card .addrow::before { left: 14px !important; right: 14px !important; }
-  .band.detail .card .row > label, .band.detail .card .row .combo > input, .band.detail .card .row > input, .band.detail .card .colorfield, .band.detail .card .addrow, .band.detail .card.grouped > .subtitle { font-size: 15px !important; }
+  .band.detail .card .row, .band.detail :is(.card, .tile) .addrow { min-height: 44px; padding: 0 14px !important; }
+  .band.detail .card .row + .row::before, .band.detail .card .row + .shots + .row::before, .band.detail :is(.card, .tile) .addrow::before { left: 14px !important; right: 14px !important; }
+  .band.detail .card .row > label, .band.detail .card .row .combo > input, .band.detail .card .row > input, .band.detail .card .colorfield, .band.detail :is(.card, .tile) .addrow, .band.detail .card.grouped > .subtitle { font-size: 15px !important; }
   .band.detail .card.grouped > .subtitle { margin: 20px 14px 8px !important; }
   .band.detail .card .sw { width: 50px !important; height: 30px !important; flex: 0 0 50px !important; }
   .band.detail .card .sw::after { width: 32px !important; height: 26px !important; }

@@ -3451,7 +3451,7 @@ const MEMBER_ID = /^[a-z_]+\.[a-z0-9_]+$/i;
 
 const TILE_GROUP = {
   lock: {
-    list: "locks", domains: ["lock"], add: "Add lock", noun: "Lock",
+    list: "locks", domains: ["lock"], add: "Add Lock", noun: "Lock",
     single: "hemma_lock", group: ["hemma_lock", "hemma_popup_lock"],
     // Keyed by lock entity_id in hemma_popup_lock_group, not lists.
     perMember: [
@@ -3460,13 +3460,13 @@ const TILE_GROUP = {
     ],
   },
   cover: {
-    list: "covers", domains: ["cover"], add: "Add cover", noun: "Cover",
+    list: "covers", domains: ["cover"], add: "Add Cover", noun: "Cover",
     single: "hemma_cover", group: ["hemma_cover", "hemma_popup_cover"],
     perMember: [],
   },
   battery: {
     list: "batteries", domains: ["sensor"], classes: ["battery"],
-    add: "Add sensor", noun: "Sensor", entityless: true,
+    add: "Add Sensor", noun: "Sensor", entityless: true,
     single: null, group: null,
     perMember: [
       { key: "device_names", label: "Name", kind: "text" },
@@ -18695,6 +18695,17 @@ class HemmaPanel extends HTMLElement {
     rename(_sx("Entity"), _sx("Device"));
     const dev = find(_sx("Device")), dc = dev && dev.querySelector(":scope > .combo");
     if (dc && tile.entity) { const e = document.createElement("span"); e.className = "eidline"; e.textContent = tile.entity; dc.style.position = "relative"; dc.appendChild(e); dev.classList.add("hasid"); }
+    const am = body.querySelector(".addmore");
+    if (am && dev) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "row addrow";
+      b.innerHTML = '<i></i><span></span>';
+      b.querySelector("span").textContent = am.title;
+      b.onclick = () => am.onclick();
+      if (nameRow && nameRow.parentNode === dev.parentNode) nameRow.before(b); else dev.after(b);
+      am.remove();
+    }
     rename(_sx("Tap"), _sx("When Tapped"));
     const GENERIC = ["entity_actions", "custom", "raw"];
     const typeName = GENERIC.includes(type.id) ? _sx("Options") : _sx(type.label || "Options");
@@ -18795,6 +18806,7 @@ class HemmaPanel extends HTMLElement {
       if (r.height * k > 108) hero.style.height = Math.round(r.height * k + 24) + "px";
       Object.assign(snap.style, { width: r.width + "px", height: r.height + "px", position: "absolute", left: "0", top: "0", margin: "0", transform: k < 1 ? `scale(${k})` : "none", transformOrigin: "0 0", opacity: "1", visibility: "visible", boxShadow: "0 10px 28px rgba(0,0,0,.3)", pointerEvents: "none" });
       snap.removeAttribute("data-tid"); snap.removeAttribute("data-e");
+      snap.querySelectorAll(".rsz, .rm, .hb, .edhide, .edeye").forEach((n) => n.remove());
       const fit = document.createElement("div");
       fit.style.cssText = `position:relative;width:${r.width * k}px;height:${r.height * k}px;`;
       fit.appendChild(snap);
