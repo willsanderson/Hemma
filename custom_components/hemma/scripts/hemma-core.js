@@ -76,7 +76,7 @@ window.hemmaGlassDim = window.hemmaGlassDim || function (root, ms, ease) {
   var CSSF = '.footer, [slot="footer"], ha-dialog-footer { background: var(--hemma-perf-dialog-fill, rgb(26, 28, 34)) !important; box-shadow: 0 -0.5px 0 rgba(255, 255, 255, 0.1) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }';
   var dress = function (root, depth) {
     if (!root || depth > 8 || !root.querySelectorAll) return;
-    if (root.host && !root._hemmaFoot && !document.documentElement.classList.contains('hemma-hv') && root.querySelector('.footer, [slot="footer"], ha-dialog-footer')) {
+    if (root.host && !root._hemmaFoot && !document.documentElement.classList.contains('hemma-hv') && !document.documentElement.classList.contains('hv-ha') && root.querySelector('.footer, [slot="footer"], ha-dialog-footer')) {
       root._hemmaFoot = true;
       var st = document.createElement('style');
       st.textContent = CSSF;
@@ -573,9 +573,6 @@ window.hemmaMenuGlass = {
   // A backdrop blur costs a full-screen readback per layer per frame. Nulling the
   // variables reaches every card: a document stylesheet cannot cross a shadow
   // boundary, but custom properties inherit through it.
-  // Performance mode is about what is on screen the whole time. Popups and
-  // dialogs keep their blur: they paint only while open, and the lights
-  // popup has no plate, so its rows rely on that blur to read as a layer.
   var CSS = 'html{'
     + '--app-header-backdrop-filter:none!important;'
     + '--ha-card-backdrop-filter:none!important;'
@@ -650,7 +647,10 @@ window.hemmaMenuGlass = {
     var head = document.head || document.documentElement;
     var el = document.getElementById(ID);
     var want = resolve();
+    var cl = document.documentElement && document.documentElement.classList;
+    if (cl && cl.toggle) cl.toggle('hemma-perf', want);
     if (want === !!el) return;
+    window.dispatchEvent(new Event('hemma-perf'));
     if (!want) { el.remove(); return; }
     el = document.createElement('style');
     el.id = ID;
@@ -894,6 +894,20 @@ window.hemmaMenuGlass = {
     var A = ok(a), B = ok(b), o = [0, 1, 2].map(function (i) { return A[i] * k + B[i] * (1 - k); });
     var l = Math.pow(o[0] + 0.3963377774 * o[1] + 0.2158037573 * o[2], 3), m = Math.pow(o[0] - 0.1055613458 * o[1] - 0.0638541728 * o[2], 3), s = Math.pow(o[0] - 0.0894841775 * o[1] - 1.291485548 * o[2], 3);
     return [gam(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s), gam(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s), gam(-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s)];
+  }
+  function okSetL(c, L) {
+    var lin = function (v) { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+    var gam = function (v) { v = v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055; return v * 255; };
+    var r = lin(c[0]), g = lin(c[1]), b2 = lin(c[2]);
+    var l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b2), m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b2), q = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b2);
+    var A = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * q, B = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * q;
+    for (var k = 1; k > 0.02; k *= 0.85) {
+      var a2 = A * k, b3 = B * k;
+      var L3 = Math.pow(L + 0.3963377774 * a2 + 0.2158037573 * b3, 3), M3 = Math.pow(L - 0.1055613458 * a2 - 0.0638541728 * b3, 3), S3 = Math.pow(L - 0.0894841775 * a2 - 1.291485548 * b3, 3);
+      var o = [gam(4.0767416621 * L3 - 3.3077115913 * M3 + 0.2309699292 * S3), gam(-1.2684380046 * L3 + 2.6097574011 * M3 - 0.3413193965 * S3), gam(-0.0041960863 * L3 - 0.7034186147 * M3 + 1.707614701 * S3)];
+      if (o.every(function (v) { return v >= -0.5 && v <= 255.5; }) || k < 0.03) return o.map(function (v) { return Math.round(Math.max(0, Math.min(255, v))); });
+    }
+    return c;
   }
   function okCap(c, maxL, cm) {
     var lin = function (v) { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
@@ -1180,6 +1194,20 @@ window.hemmaMenuGlass = {
   function okFloor(c, minL) { var L = oklch(c)[0]; return L >= minL ? c : okMix(c, [255, 255, 255], (1 - minL) / (1 - L)); }
   function wdLift(cols) { var F = (window._hemmaPal && window._hemmaPal.wdFloor) || WDF; return cols.map(function (c, j) { return okFloor(c, F[j]); }); }
   function palInk(cols) { var L = [0.72, 0.6, 0.7, 1]; return cols.map(function (c, j) { return okCap(c, L[j], 1.15); }); }
+  var shapeL = {};
+  function palShape(P, mode) {
+    if (!P) return P;
+    var key = mode || 'w', T = shapeL[key];
+    if (!T) {
+      var R = palGet('mist', mode);
+      T = shapeL[key] = ['a', 'b', 'c', 'd'].map(function (k) { return oklch(cssRgb(R[k]))[0]; });
+    }
+    var out = {}, css = function (c) { return 'rgb(' + c.join(',') + ')'; };
+    ['a', 'b', 'c', 'd'].forEach(function (k, j) { out[k] = css(okSetL(cssRgb(P[k]), T[j])); });
+    out.base = cssRgb(out.b); out.top = cssRgb(out.a);
+    return out;
+  }
+  function cssRgb(s) { var m = /rgb\((\d+),\s*(\d+),\s*(\d+)/.exec(s || ''); return m ? [+m[1], +m[2], +m[3]] : [0, 0, 0]; }
   function palDerive(A, mode) {
     var W = [255, 255, 255], C = [251, 248, 243];
     var cols = mode === 'd' ? [okMix(A, W, 0.76), A, okMix(A, [233, 201, 168], 0.86), okMix(A, [0, 0, 0], 0.8)] : mode === 'l' ? [okMix(A, C, 0.4), A, okMix(A, C, 0.6), okMix(A, [58, 53, 48], 0.9)] : [okMix(A, W, 0.6), A, okMix(A, [242, 220, 203], 0.78), okMix(A, [0, 0, 0], 0.84)];
@@ -1187,9 +1215,9 @@ window.hemmaMenuGlass = {
     if (mode === 'w') cols = palInk(cols);
     if (mode === 'wd') cols = wdLift(cols);
     var css = function (c) { return 'rgb(' + c.map(function (v) { return Math.round(Math.max(0, Math.min(255, v))); }).join(',') + ')'; };
-    return { a: css(cols[0]), b: css(cols[1]), c: css(cols[2]), d: css(cols[3]), base: cols[1].map(Math.round), top: cols[0].map(Math.round) };
+    return palShape({ a: css(cols[0]), b: css(cols[1]), c: css(cols[2]), d: css(cols[3]) }, mode);
   }
-  window._hemmaPal = { names: Object.keys(PAL), get: palGet, derive: palDerive, dynamic: palDynamic, phases: DYN, colors: PAL, floor: okFloor, wdFloor: WDF };
+  window._hemmaPal = { names: Object.keys(PAL), get: palGet, derive: palDerive, shape: palShape, dynamic: palDynamic, phases: DYN, colors: PAL, floor: okFloor, wdFloor: WDF };
   setInterval(function () { if (cfg && cfg.on && (cfg.pal === 'dynamic' || (cfg.key === 'album' ? cfg.rest : cfg.key) === 'dynamic')) { try { paint(); } catch (e) {} } window.dispatchEvent(new Event('hemma-dyn-tick')); }, 60000);
   window._hemmaHV = {
     // Called from hemma_room on every render, so a Studio change or a day/night flip lands at once.
@@ -2348,9 +2376,7 @@ window.hemmaMenuGlass = {
         });
       }
 
-      for (let i = 1; i <= 2; i++) {
-        if (!V['show_plex_' + i]) continue;
-        const sid = V['plex_stream_' + i];
+      for (const { i, sid, tau } of window._hemmaPlexSrc(V, states)) {
         const sState = sid && states[sid];
         if (!sState) continue;
         const sSt = low(sState.state);
@@ -2359,8 +2385,6 @@ window.hemmaMenuGlass = {
         if (window._hemmaPlexHidden(V, a.user)) continue;
         const full = norm(a.full_title || a.title);
         if (!full) continue;
-        // Upstream Tautulli session entity.
-        const tau = sid.replace(/^(sensor\.)plex_stream_(\d+)$/, '$1plex_session_$2_tautulli');
         const pst = low((states[tau]?.state) || sState.state || '');
         if (pst !== 'playing' && pst !== 'buffering') continue;
         out.push({
@@ -2378,9 +2402,8 @@ window.hemmaMenuGlass = {
         });
       }
 
-      for (let i = 1; i <= 2; i++) {
-        if (!V['show_psn_' + i]) continue;
-        const eid = V['psn_' + i];
+      for (const { i, eid, acct } of window._hemmaPsnSrc(V, states)) {
+        if (window._hemmaAcctHidden('psn', V, eid)) continue;
         const s = eid && states[eid];
         if (!s) continue;
         const st = low(s.state);
@@ -2413,8 +2436,7 @@ window.hemmaMenuGlass = {
             })()),
           title: title,
           subtitle: norm(a.user),
-          // Friendly name ("PS5"), not a.source (verbose "PlayStation Network").
-          source: norm(a.friendly_name) || norm(a.source) || 'PlayStation',
+          source: (acct && /now playing$/i.test(norm(a.friendly_name)) ? 'PlayStation \u00b7 ' + acct : norm(a.friendly_name)) || norm(a.source) || 'PlayStation',
           started: ms(s.last_changed),
           state: stateIsTitle ? 'playing' : st,
           playing: stateIsTitle ? true : st === 'playing',
@@ -2422,6 +2444,9 @@ window.hemmaMenuGlass = {
         });
       }
 
+      window._hemmaAcctSrc('discord', V, states).forEach((acc, n, all) => {
+        if (acc.auto && window._hemmaAcctHidden('discord', V, acc.eid)) return;
+        ((V) => {
       const dcOnline = V.discord_online;
       const dcGame = V.discord_game;
       const dcImage = V.discord_image;
@@ -2440,7 +2465,7 @@ window.hemmaMenuGlass = {
           const ia = (imgS && imgS.attributes) || {};
           const dcSub = dcDetails ? states[dcDetails]?.state : (dcA.game_details || dcA.game_state);
           out.push({
-            key: 'discord',
+            key: n ? 'discord' + (n + 1) : 'discord',
             kind: 'activity',
             entity: dcImage || dcGame || V.discord_user,
             art: window._hemmaGameArt(game, dcImage
@@ -2457,7 +2482,12 @@ window.hemmaMenuGlass = {
           });
         }
       }
+        })(acc.auto ? Object.assign({}, V, { show_discord: true, discord_user: acc.eid, discord_online: '', discord_game: '', discord_image: '', discord_details: '', discord_label: V.discord_label || (all.length > 1 ? 'PC \u00b7 ' + acc.acct : '') }) : V);
+      });
 
+      window._hemmaAcctSrc('steam', V, states).forEach((acc, n, all) => {
+        if (acc.auto && window._hemmaAcctHidden('steam', V, acc.eid)) return;
+        ((V) => {
       if (V.show_steam && (V.steam_account || V.steam_game)) {
         const stU = V.steam_account && states[V.steam_account];
         const stA = (stU && stU.attributes) || {};
@@ -2476,7 +2506,7 @@ window.hemmaMenuGlass = {
             : [stA.game_image_main, stA.game_image_header, stA.game_icon]
                 .find((x) => x && String(x).startsWith('http'));
           out.push({
-            key: 'steam',
+            key: n ? 'steam' + (n + 1) : 'steam',
             kind: 'activity',
             entity: V.steam_image || V.steam_game || V.steam_account,
             art: abs(raw),
@@ -2490,6 +2520,8 @@ window.hemmaMenuGlass = {
           });
         }
       }
+        })(acc.auto ? Object.assign({}, V, { show_steam: true, steam_account: acc.eid, steam_online: '', steam_game: '', steam_image: '', steam_label: V.steam_label || (all.length > 1 ? 'Steam \u00b7 ' + acc.acct : '') }) : V);
+      });
 
       const dcRow = out.find((r) => r.key === 'discord');
       const stRow = out.find((r) => r.key === 'steam');
@@ -2535,13 +2567,53 @@ window.hemmaMenuGlass = {
     };
   }
 
+  window._hemmaAcctSrc = function (kind, V, states) {
+    V = V || {}; states = states || {};
+    if (V[kind + '_auto'] === false) return [];
+    let H = null;
+    try { H = document.querySelector('home-assistant').hass; } catch (e) {}
+    const E = (H && H.entities) || {}, D = (H && H.devices) || {};
+    const at = (e) => (states[e.entity_id] || {}).attributes || {};
+    const pick = kind === 'discord' ? (e) => e.platform === 'discord_game' && e.entity_id.indexOf('sensor.') === 0 && 'game' in at(e) && 'activity_state' in at(e)
+      : kind === 'steam' ? (e) => e.platform === 'steam_online' && e.translation_key === 'account'
+        : (e) => e.platform === 'playstation_network' && e.translation_key === 'now_playing';
+    const auto = Object.values(E).filter((e) => !e.hidden && states[e.entity_id] && pick(e)).sort((a, b) => a.entity_id.localeCompare(b.entity_id));
+    if (auto.length) return auto.map((e) => ({ eid: e.entity_id, auto: true, acct: (D[e.device_id] || {}).name_by_user || (D[e.device_id] || {}).name || '' }));
+    return [{ eid: '', auto: false, acct: '' }];
+  };
+  window._hemmaAcctHidden = function (kind, V, eid) {
+    const raw = String((V || {})[kind + '_hide'] || '');
+    return !!raw.trim() && raw.split(',').map((x) => x.trim().toLowerCase()).indexOf(String(eid || '').toLowerCase()) !== -1;
+  };
+  window._hemmaPsnSrc = function (V, states) {
+    const a = window._hemmaAcctSrc('psn', V, states);
+    if (a.length && a[0].auto) return a.map((x, k) => ({ i: k + 1, eid: x.eid, acct: x.acct }));
+    if (!a.length) return [];
+    const out = [];
+    for (let i = 1; i <= 2; i++) if ((V || {})['show_psn_' + i] && V['psn_' + i]) out.push({ i, eid: V['psn_' + i], acct: '' });
+    return out;
+  };
+  // Tautulli Active Streams makes one session sensor per stream; with it, every stream shows on its own.
+  window._hemmaPlexSrc = function (V, states) {
+    V = V || {}; states = states || {};
+    if (V.plex_auto === false) return [];
+    const auto = Object.keys(states).filter((id) => /^sensor\.plex_session_\d+_tautulli$/.test(id))
+      .sort((a, b) => parseInt(a.replace(/\D+/g, ''), 10) - parseInt(b.replace(/\D+/g, ''), 10));
+    if (auto.length) return auto.map((id, k) => ({ i: k + 1, sid: id, tau: id }));
+    const out = [];
+    for (let i = 1; i <= 2; i++) {
+      const sid = V['plex_stream_' + i];
+      if (sid && V['show_plex_' + i] !== false) out.push({ i, sid, tau: sid.replace(/^(sensor\.)plex_stream_(\d+)$/, '$1plex_session_$2_tautulli') });
+    }
+    return out;
+  };
   if (typeof window._hemmaNPCfgKey !== 'function') {
     window._hemmaNPCfgKey = function (V) {
       const v = V || {};
       const out = [];
       for (let i = 1; i <= 10; i++) out.push(v['media_player_' + i] || '');
       for (let i = 1; i <= 2; i++) out.push(v['plex_stream_' + i] || '', v['psn_' + i] || '');
-      out.push(v.plex_hide_users || '');
+      out.push(v.plex_hide_users || '', v.plex_auto === false ? 'noplex' : '', v.psn_hide || '', v.psn_auto === false ? 'nopsn' : '', v.discord_hide || '', v.discord_auto === false ? 'nodc' : '', v.steam_hide || '', v.steam_auto === false ? 'nost' : '');
       out.push(v.discord_user || '', v.discord_game || '', v.discord_online || '',
         v.discord_image || '', v.steam_account || '', v.steam_game || '',
         v.steam_online || '', v.steam_image || '');
@@ -2598,15 +2670,15 @@ window.hemmaMenuGlass = {
             artSig(a.entity_picture || a.media_image_url || a.media_album_cover_url || a.image_url));
         }
       }
-      for (let i = 1; i <= 2; i++) {
-        const t = V['show_plex_' + i] && V['plex_stream_' + i];
+      for (const { sid: t } of window._hemmaPlexSrc(V, states)) {
         if (t) {
           const ta = states[t]?.attributes || {};
           parts.push(t + states[t]?.state + String(ta.full_title || '') +
             String((states[t.replace(/^(sensor\.)plex_stream_(\d+)$/, '$1plex_session_$2_tautulli')]?.state) || states[t]?.state || '') +
             artSig(ta.image_url || ta.entity_picture_local || ta.entity_picture || ta.media_image_url));
         }
-        const p = V['show_psn_' + i] && V['psn_' + i];
+      }
+      for (const { eid: p } of window._hemmaPsnSrc(V, states)) {
         if (p) {
           const pa = states[p]?.attributes || {};
           const pim = states[String(p).replace(/^sensor\./, 'image.')];
@@ -2636,6 +2708,11 @@ window.hemmaMenuGlass = {
           String(states[V.discord_game]?.state) +
           artSig(ia.entity_picture_local || ia.entity_picture || ia.image_url || dcSt));
       }
+      ['discord', 'steam'].forEach((kd) => window._hemmaAcctSrc(kd, V, states).forEach((acc) => {
+        if (!acc.auto) return;
+        const sa = states[acc.eid], saa = (sa && sa.attributes) || {};
+        parts.push(acc.eid + String(sa && sa.state) + String(saa.game || '') + String(saa.game_details || '') + artSig(saa.game_image_main || saa.game_image_large || saa.game_image_header || ''));
+      }));
       parts.push('pin:' + String(V.pinned_key || ''));
       const sig = parts.join('|');
       const c = window._hemmaNPStore(V, 'memo');
@@ -9767,15 +9844,16 @@ window.hemmaMenuGlass = {
       isolation: isolate;
       box-shadow: var(--hemma-popup-shadow,
         0 12px 32px -16px rgba(0, 0, 0, 0.32));
-      background: var(--hemma-popup-tint,
-        rgba(0, 0, 5, 0.16));
+      background: var(--hemma-perf-popup, var(--hemma-popup-tint,
+        rgba(0, 0, 5, 0.16)));
     }
     :host(:not([flat])) .glass {
-      backdrop-filter: var(--hemma-popup-backdrop,
-        var(--hemma-surface-backdrop, blur(28px) saturate(60%) brightness(0.78)));
-      -webkit-backdrop-filter: var(--hemma-popup-backdrop,
-        var(--hemma-surface-backdrop, blur(28px) saturate(60%) brightness(0.78)));
+      backdrop-filter: var(--hemma-perf-popup-bf, var(--hemma-popup-backdrop,
+        var(--hemma-surface-backdrop, blur(28px) saturate(60%) brightness(0.78))));
+      -webkit-backdrop-filter: var(--hemma-perf-popup-bf, var(--hemma-popup-backdrop,
+        var(--hemma-surface-backdrop, blur(28px) saturate(60%) brightness(0.78))));
     }
+    :host([hv]) { --hemma-perf-popup: initial; --hemma-perf-popup-bf: initial; --hemma-perf-stage: initial; }
     :host([solid]) .glass { background: linear-gradient(180deg, rgba(0,0,0,0) 35%, rgba(0,0,0,0.3) 100%), rgb(var(--hemma-popup-solid)) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
     :host([solid]) .glass::before, :host([solid]) .glass::after { display: none; }
     :host([solid]) .cornerx { background-color: rgba(255,255,255,0.2) !important; background-image: none !important; box-shadow: none !important; color: #fff !important; }
@@ -10820,7 +10898,7 @@ window.hemmaMenuGlass = {
           r0.querySelectorAll('.corner').forEach(function (c) { corners.push(c); });
           r0.querySelectorAll('*').forEach(function (n) { if (n.shadowRoot) q.push(n.shadowRoot); });
         }
-        corners.forEach(function (c) { c.style.opacity = '0'; });
+        corners.forEach(function (c) { c.style.transition = 'none'; c.style.opacity = '0'; });
         var landed = false, goal = corners.map(function (c) { return c.getBoundingClientRect(); });
         var pin = () => {
           if (landed) return;
@@ -10831,7 +10909,7 @@ window.hemmaMenuGlass = {
           requestAnimationFrame(pin);
         };
         corners.forEach(function (c) { c.style.opacity = ''; c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: 'ease-out', fill: 'backwards' }); });
-        ends.push(() => { landed = true; corners.forEach(function (c) { c.style.translate = ''; }); });
+        ends.push(() => { landed = true; corners.forEach(function (c) { c.style.translate = ''; c.style.transition = ''; }); });
         requestAnimationFrame(() => requestAnimationFrame(() => { if (!landed) pin(); }));
         root.querySelector('.scrim').animate([this._stageVeil(false), this._stageVeil(true)], { duration: G.dur * 0.8, easing: 'ease-out', fill: 'both' });
         var zoom = hero ? null : this._stageZoom(t);
@@ -10900,8 +10978,9 @@ window.hemmaMenuGlass = {
 
     _stageVeil(on) {
       var cs = getComputedStyle(this);
-      var dim = cs.getPropertyValue('--hemma-stage-dim').trim() || 'rgba(0, 0, 0, 0.24)';
-      var bf = cs.getPropertyValue('--hemma-stage-backdrop').trim() || 'blur(34px) saturate(1.5)';
+      var pf = cs.getPropertyValue('--hemma-perf-stage').trim();
+      var dim = pf || cs.getPropertyValue('--hemma-stage-dim').trim() || 'rgba(0, 0, 0, 0.24)';
+      var bf = pf ? 'blur(0px) saturate(1)' : cs.getPropertyValue('--hemma-stage-backdrop').trim() || 'blur(34px) saturate(1.5)';
       return on ? { backgroundColor: dim, backdropFilter: bf, webkitBackdropFilter: bf }
         : { backgroundColor: 'rgba(0, 0, 0, 0)', backdropFilter: 'blur(0px) saturate(1)', webkitBackdropFilter: 'blur(0px) saturate(1)' };
     }
@@ -11538,11 +11617,11 @@ window.hemmaMenuGlass = {
 
   var CSS_BY_HOST = {
     'wa-dialog':
-      'dialog {' +
+      '@media (min-width: 451px) and (min-height: 501px) { dialog {' +
       '  margin-block-start: var(--hemma-popup-top, 112px) !important;' +
       '  max-block-size: calc(100dvh - var(--hemma-popup-top, 112px)' +
       '                  - var(--hemma-dialog-bottom-gap, 16px)) !important;' +
-      '}' + NO_ENTRANCE + STACKED_SCRIM + GRAIN + POPUP_GLASS,
+      '} }' + NO_ENTRANCE + STACKED_SCRIM + GRAIN + POPUP_GLASS,
     'wa-drawer': NO_ENTRANCE + STACKED_SCRIM + DRAWER_SLIDE + SHEET_RADIUS + GRAIN + POPUP_GLASS,
   };
 
@@ -11552,13 +11631,18 @@ window.hemmaMenuGlass = {
     return el.localName !== 'wa-drawer' || el.getAttribute('placement') === 'bottom';
   }
 
+  // Only on Hemma's own pages, or over a Hemma popup: HA's settings dialogs (Repairs, #132) keep their own layout.
+  function ours() {
+    var hp = window.hemmaPopup && window.hemmaPopup.element;
+    return !document.documentElement.classList.contains('hv-ha') || !!(hp && hp.hasAttribute('open'));
+  }
+
   function injectInto(el) {
-    if (!el || el[MARK] || !el.shadowRoot) return false;
-    if (!isDialogHost(el)) return false;
-    el[MARK] = true;
-    var css = CSS_BY_HOST[el.localName];
-    var st = document.createElement('style');
-    st.textContent = css;
+    if (!el || !el.shadowRoot || !isDialogHost(el)) return false;
+    var st = el[MARK];
+    if (!ours()) { if (st && st.isConnected) st.remove(); return false; }
+    if (st && st.isConnected) return true;
+    if (!st) { st = el[MARK] = document.createElement('style'); st.textContent = CSS_BY_HOST[el.localName]; }
     el.shadowRoot.appendChild(st);
     return true;
   }
@@ -14007,6 +14091,7 @@ window.hemmaMenuGlass = {
       if (fallbackEntity && window.hemmaPopup) window.hemmaPopup.moreInfo(fallbackEntity);
     };
     if (!names.length) return fall();
+    if (names.indexOf('hemma_updates') !== -1 && window.hemmaOpenUpdates && window.hemmaOpenUpdates(fallbackEntity)) return;
     tapCard(cardWithTemplate(names, fallbackEntity), function (hit) {
       if (hit) return;
       cardFromConfig(names, fallbackEntity).then(function (el) {
@@ -14146,6 +14231,7 @@ window.hemmaMenuGlass = {
     var HVC = 'html.hemma-hv .hemma-nc :is(.hemma-nc-card, .hemma-nc-x, .hemma-nc-pill, .hemma-nc-ghost, .hemma-nc-clear, .hemma-nc-close)';
     var HVT = ' :is(.hemma-nc-title, .hemma-nc-ghead b, .hemma-nc-t, .hemma-nc-s, .hemma-nc-x, .hemma-nc-pill, .hemma-nc-empty, .hemma-nc-close)';
     st.textContent = ''
+      + 'html.hemma-perf:not(.hemma-hv) .hemma-nc{--hemma-perf-none:initial;--hemma-perf-pill:initial;}'
       + 'html.hemma-hv .hemma-nc{--hv-nc-fill:color-mix(in oklab, var(--hv-bg) 12%, #ffffff);--hv-nc-ink:#1c1c1e;--hv-nc-dim:rgba(60,60,67,0.6);}'
       + 'html.hemma-hv:not(.hv-light) .hemma-nc{--hv-nc-fill:color-mix(in oklab, var(--hv-bg) 45%, rgb(95,95,99));--hv-nc-ink:#fff;--hv-nc-dim:rgba(235,235,245,0.6);}'
       + 'html.hemma-hv.hv-ink-w .hemma-nc{--hv-nc-fill:color-mix(in oklab, var(--hv-bg) 12%, #ffffff);--hv-nc-ink:#1c1c1e;--hv-nc-dim:rgba(60,60,67,0.6);}'

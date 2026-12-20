@@ -1,5 +1,5 @@
 
-const PANEL_VERSION = "2.7.1";
+const PANEL_VERSION = "2.7.2";
 const SETUP_KEY = "hemma_panel_setup";
 const TEMPLATES_URL = "/api/hemma/templates";
 const TEMPLATES_URL_STATIC = "/hemma_panel/hemma-templates.json";
@@ -995,53 +995,12 @@ function tileTwinKey(t) {
   return stable([t.template || t.type, t.entity || ""]);
 }
 
-// Matched by template AND entity, never by position.
-function syncCamerasMobile(pair, hass) {
-  const rooms = ((pair.desktop || {}).compact || {}).rooms || [];
-  const home = rooms.find((r) => r.path === "home") || rooms[0];
-  const V = (home && home.variables) || {};
+function syncCamerasMobile(pair) {
   const sections = ((pair.mobile || {}).compact || {}).rooms || [];
-  if (!sections.length) return 0;
-
-  const cams = (Array.isArray(V.security_cameras) ? V.security_cameras : [])
-    .filter(Boolean);
-
-  let owned = null, ownedSec = null;
   sections.forEach((sec) => {
-    (sec.tiles || []).forEach((t) => {
-      if (t && t.variables && t.variables.hemma_derived === "cameras") {
-        owned = t; ownedSec = sec;
-      }
-    });
+    sec.tiles = (sec.tiles || []).filter((t) => !(t && t.variables && t.variables.hemma_derived === "cameras"));
   });
-  const byHand = sections.some((sec) => (sec.tiles || []).some((t) =>
-    t && t.template === "hemma_cameras"
-    && !(t.variables && t.variables.hemma_derived === "cameras")));
-
-  if (!cams.length || V.show_security === false || byHand) {
-    if (owned && ownedSec) {
-      ownedSec.tiles = (ownedSec.tiles || []).filter((t) => t !== owned);
-    }
-    return 0;
-  }
-
-  if (owned) {
-    owned.entity = cams[0];
-    owned.variables.cameras = cams.slice();
-    return cams.length;
-  }
-
-  const area = hemmaAreaOf(hass, cams[0]);
-  const target = sections.find((sec) => sameRoomName(sec.name, area)) || sections[0];
-  target.tiles = target.tiles || [];
-  target.tiles.push({
-    type: "custom:button-card",
-    template: "hemma_cameras",
-    entity: cams[0],
-    name: "Cameras",
-    variables: { cameras: cams.slice(), hemma_derived: "cameras" },
-  });
-  return cams.length;
+  return 0;
 }
 
 function hemmaAreaOf(hass, id) {
@@ -1424,24 +1383,53 @@ const GROUPS = [
 
 const R = (id, label, max, fields, menuGroup, kinds) => ({ id, label, max, fields, menuGroup: menuGroup || null, kinds: kinds || null });
 
+const plexAutoLive = (v) => {
+  if ((v || {}).plex_auto === false) return false;
+  try { return Object.keys(document.querySelector("home-assistant").hass.states).some((id) => /^sensor\.plex_session_\d+_tautulli$/.test(id)); } catch (e) { return false; }
+};
+const acctAuto = (kind) => {
+  let H = null;
+  try { H = document.querySelector("home-assistant").hass; } catch (e) {}
+  if (!H) return [];
+  const E = H.entities || {}, D = H.devices || {}, S = H.states || {};
+  const at = (e) => (S[e.entity_id] || {}).attributes || {};
+  const pick = kind === "discord" ? (e) => e.platform === "discord_game" && e.entity_id.indexOf("sensor.") === 0 && "game" in at(e) && "activity_state" in at(e)
+    : kind === "steam" ? (e) => e.platform === "steam_online" && e.translation_key === "account"
+      : (e) => e.platform === "playstation_network" && e.translation_key === "now_playing";
+  return Object.values(E).filter((e) => !e.hidden && S[e.entity_id] && pick(e)).map((e) => {
+    const dv = D[e.device_id] || {};
+    let pic = at(e).entity_picture || "";
+    if (kind === "psn") { const av = Object.values(E).find((x) => x.platform === "playstation_network" && x.device_id === e.device_id && x.translation_key === "avatar"); pic = (av && S[av.entity_id] && S[av.entity_id].attributes.entity_picture) || ""; }
+    if (pic && pic.charAt(0) === "/" && H.hassUrl) pic = H.hassUrl(pic);
+    return { id: e.entity_id, name: dv.name_by_user || dv.name || e.entity_id, pic };
+  });
+};
+const acctLive = (kind, v) => (v || {})[kind + "_auto"] !== false && acctAuto(kind).length > 0;
+const acctFields = (kind, label, ord, integ) => [
+  { key: kind + "_auto", label: "Show Games", type: "bool", boolDefault: true, sub: kind, ord, always: true, integ },
+  { ...T(kind + "_hide", "Show Games From"), type: "acctviewers", kind, unit: kind + "_hide", sub: kind, ord: ord + 2, integ, when: (v) => acctLive(kind, v) },
+];
 const mediaRepeats = () => [
   R("player", "Media player", 10, [{ ...E("media_player_%", "Media player %", ["media_player"]),
     sub: "players", ord: 10 }]),
   R("plex", "Plex stream", 2, [{ ...E("plex_stream_%", "Plex stream %", ["sensor"]),
-    sub: "plex", ord: 12, integ: ['tautulli', 'tautulli_active_streams', 'plex'],
+    sub: "plex", ord: 12, integ: ['tautulli', 'tautulli_active_streams', 'plex'], advanced: true, when: (v) => !plexAutoLive(v),
     hint: "A Tautulli session sensor." }]),
   R("psn", "PlayStation", 2, [{ ...E("psn_%", "PlayStation %", ["sensor"]),
-    sub: "psn", ord: 14, integ: ['playstation_network', 'psn'],
+    sub: "psn", ord: 14, integ: ['playstation_network', 'psn'], when: (v) => !acctLive("psn", v),
     hint: "The account's now playing or session sensor." }]),
 ];
 const mediaSources = () => [
-  { ...T("plex_hide_users", "Hide these viewers"), unit: "plex_hide", sub: "plex", ord: 13, integ: ['tautulli', 'tautulli_active_streams', 'plex'],
-    placeholder: "Plex usernames, separated by commas" },
-  { ...E("discord_user", "Discord account", ["sensor"]), unit: "discord", unitLabel: "Discord",
+  { key: "plex_auto", label: "Show Streams", type: "bool", boolDefault: true, sub: "plex", ord: 11, always: true, integ: ['tautulli', 'tautulli_active_streams', 'plex'] },
+  { ...T("plex_hide_users", "Show Streams From"), type: "plexviewers", unit: "plex_hide", sub: "plex", ord: 13, integ: ['tautulli', 'tautulli_active_streams', 'plex'] },
+  ...acctFields("psn", "PlayStation", 13, ['playstation_network', 'psn']),
+  ...acctFields("discord", "Discord", 19, ['discord_game']),
+  ...acctFields("steam", "Steam", 29, ['steam_online', 'steam']),
+  { ...E("discord_user", "Discord account", ["sensor"]), unit: "discord", unitLabel: "Discord", when: (v) => !acctLive("discord", v),
     sub: "discord", ord: 20, integ: ['discord_game'],
     hint: "Your Discord Game user sensor. If no game appears, turn on your bot's Presence intent." },
 
-  { ...E("steam_account", "Steam account", ["sensor"]), unit: "steam", unitLabel: "Steam",
+  { ...E("steam_account", "Steam account", ["sensor"]), unit: "steam", unitLabel: "Steam", when: (v) => !acctLive("steam", v),
     sub: "steam", ord: 30, integ: ['steam_online', 'steam'],
     hint: "Your Steam account sensor." },
 ];
@@ -1480,6 +1468,8 @@ const SECTIONS = [
         phoneName: true, placeholder: MOBILE_FAVORITES },
       { key: "hemma_style", label: "Style", type: "select", auto: true, scope: "dashboard", reveals: true,
         options: ["", "homeview"], optionLabels: { "": "Glass", homeview: "Minimal" } },
+      { key: "__dev_style", label: "This Device", type: "select", auto: true, scope: "dashboard",
+        options: ["", "glass", "homeview"], optionLabels: { "": "Same as Dashboard", glass: "Glass", homeview: "Minimal" } },
       { key: "__bg_dev", label: "Device", type: "select", auto: true, scope: "dashboard", reveals: true,
         options: ["desk", "phone"], optionLabels: { desk: "Desktop & Tablet", phone: "Phone" } },
       { key: "hemma_hv_text", label: "Text in Light Mode", type: "select", auto: true, scope: "dashboard",
@@ -1690,10 +1680,10 @@ const SECTIONS = [
     scope: "dashboard",
     fields: [
       { ...E("weather_entity", "Weather", ["weather"]), always: true },
-      { key: "show_temp_unit", label: "Unit after temperature", type: "bool", boolDefault: false, auto: true },
-      { key: "hemma_weather_fx", label: "Rain and snow on photo", type: "bool", boolDefault: true, auto: true },
+      { key: "show_temp_unit", label: "Show Unit", type: "bool", boolDefault: false, auto: true },
+      { key: "hemma_weather_fx", label: "Weather Animations", type: "bool", boolDefault: true, auto: true },
       { ...E("weather_temp_sensor", "Temperature", ["sensor"]),
-        advanced: true, placeholder: "From weather" },
+        advanced: true, placeholder: "Automatic" },
     ],
   },
   {
@@ -1788,7 +1778,7 @@ const SECTIONS = [
     repeats: mediaRepeats(),
   },
   {
-    label: "Calendars", icon: "calendar", iconColor: "var(--hemma-color-indigo, #5E5CE6)", group: "rooms", scope: "dashboard",
+    label: "Calendars", icon: "calendar", iconColor: "var(--hemma-color-blue, #0A84FF)", group: "rooms", scope: "dashboard",
     fields: [
       { key: "hemma_screensaver_calendars", label: "Calendars", type: "calendars", always: true, ord: 1 },
       { key: "hemma_calendar_default", label: "Default Calendar", type: "select", always: true, ord: 2,
@@ -1802,11 +1792,10 @@ const SECTIONS = [
     label: "Cameras", icon: "doorbell", iconColor: "var(--hemma-color-blue, #0088FF)", group: "rooms",
     scope: "dashboard", toggleFn: "cameras",
     fields: [
-      { key: "cameras_list", label: "Show these cameras", type: "list", domains: ["camera"], always: true, ord: 1, empty: "All cameras", placeholder: "Add Camera" },
-      { key: "cameras_doorbell_front", label: "Open camera when doorbell rings", type: "bool", boolDefault: true, always: true, ord: 2 },
+      { key: "cameras_hidden", label: "Cameras", type: "cams", always: true, ord: 1 },
+      { key: "cameras_doorbell_front", label: "Doorbell banner", type: "bool", boolDefault: true, always: true, ord: 2 },
       { ...E("cameras_doorbell_sensor", "Doorbell sensor", ["binary_sensor", "event"]), always: true, ord: 2.5 },
-      { ...T("cameras_refresh", "Preview refresh (seconds)"), always: true, ord: 3, placeholder: "10" },
-      { ...MAP("cameras_preview_from", "Preview picture from", "cameras_list", ["camera"]), overAll: "camera", always: true, ord: 3.5 },
+      { ...T("cameras_refresh", "Preview refresh (seconds)"), advanced: true, ord: 3, placeholder: "10" },
       { ...T("cameras_motion_minutes", "Motion dot (minutes)"), advanced: true, ord: 4, placeholder: "5" },
     ],
   },
@@ -1817,7 +1806,7 @@ const SECTIONS = [
       { ...E("humidity_sensor", "Humidity", ["sensor"]), ord: 3 },
       { ...E("quality_sensor", "Air quality", ["sensor"]), ord: 4 },
       { key: "temp_unit", label: "Unit", type: "select", options: ["", "F", "C"], auto: true, ord: 1,
-        optionLabels: { "": "Default (\u00b0F)", F: "Fahrenheit \u00b0F", C: "Celsius \u00b0C" } },
+        get optionLabels() { let c = false; try { c = /C/.test(document.querySelector("home-assistant").hass.config.unit_system.temperature); } catch (e) {} return { "": c ? "Automatic (\u00b0C)" : "Automatic (\u00b0F)", F: "Fahrenheit \u00b0F", C: "Celsius \u00b0C" }; } },
       { ...E("aqi_entity_pm25", "PM2.5", ["sensor"]), unit: "aqi", unitLabel: "Air quality popup", menuGroup: "Popup detail" },
       { ...E("aqi_entity_pm10", "PM10", ["sensor"]), unit: "aqi" },
       { ...E("aqi_entity_voc", "VOC", ["sensor"]), unit: "aqi" },
@@ -1869,9 +1858,6 @@ const SECTIONS = [
         unitLabel: "Lock batteries", advanced: true, needs: "security_locks", ord: 5,
         emptyHint: "Add locks to the group first." },
 
-      { ...LIST("security_cameras", "Cameras", ["camera"]), unitLabel: "Cameras", addLabel: "Add Camera", rowIcon: "doorbell", rowTint: "var(--hemma-color-blue, #0088FF)", ord: 6 },
-      { ...T("security_cameras_label", "Heading"), unitLabel: "Camera group heading",
-        advanced: true, needs: "security_cameras", ord: 7 },
     ],
     repeats: [
       R("secbadge", "Badge", 8, [
@@ -2203,12 +2189,15 @@ const SF_EYE = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vie
 const SF_EYE_OFF = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -0.8 26.6806 22.5494'%3E%3Cpath d='M6.09338 5.96229C3.41845 7.66979 1.70776 9.81483 1.70776 10.4809C1.70776 11.8583 6.91563 17.3035 13.3414 17.3035C14.5835 17.3035 15.7805 17.0992 16.901 16.7562L18.1676 18.0212C16.7053 18.5388 15.0828 18.8496 13.3414 18.8496C5.55276 18.8496-2.22045e-16 12.4681-2.22045e-16 10.4809C-2.22045e-16 9.33347 1.83567 6.74292 4.87883 4.74927ZM26.6806 10.4809C26.6806 11.5911 24.98 14.0726 22.1007 16.0458L20.9072 14.8531C23.3917 13.2207 24.9625 11.2374 24.9625 10.4809C24.9625 9.31874 19.7546 3.65414 13.3414 3.65414C12.237 3.65414 11.1686 3.82145 10.1606 4.11332L8.87737 2.83094C10.2487 2.37934 11.7486 2.11219 13.3414 2.11219C21.2208 2.11219 26.6806 8.48335 26.6806 10.4809ZM15.5936 15.4505C14.9082 15.7657 14.1449 15.9388 13.3414 15.9388C10.3155 15.9388 7.86065 13.484 7.86065 10.4581C7.86065 9.65697 8.03272 8.89587 8.34601 8.21206ZM18.8221 10.4581C18.8221 11.1452 18.6955 11.8029 18.4588 12.4063L11.3898 5.34182C11.9942 5.10443 12.653 4.9774 13.3414 4.9774C16.3672 4.9774 18.8221 7.43221 18.8221 10.4581Z'/%3E%3Cpath d='M20.9758 18.9358C21.27 19.2321 21.7322 19.2528 22.0368 18.9358C22.3559 18.6084 22.3331 18.169 22.0368 17.8748L5.71516 1.56139C5.42303 1.26926 4.94017 1.26504 4.64382 1.56139C4.35782 1.8474 4.35782 2.3385 4.64382 2.6245Z'/%3E%3C/svg%3E";
 const TILE_HIDE = /^(icon_open|icon_closed|icon_locked|icon_unlocked|room_name|progress_entity|sensors|usage_shows|power_icons|action_\d+_icon|action_\d+_enabled)$/;
 const EMBED_HIDE = /^(start_minimized|time_suffix|cameras_refresh|cameras_motion_minutes|security_locks_label|security_cameras_label|security_label_\d+|energy_label_\d+)$/;
-const EMBED_ROWS = new Set(["plex_hide_users", "weather_temp_sensor", "security_door_sensors", "security_lock_batteries"]);
+const EMBED_ROWS = new Set(["plex_hide_users", "psn_hide", "discord_hide", "steam_hide", "weather_temp_sensor", "security_door_sensors", "security_lock_batteries"]);
 
 const EMBED_SUBS = {
+  Cameras: [
+    { id: "cams", label: "Cameras", keys: ["cameras_hidden"] },
+  ],
   Appearance: [
     { id: "page", label: "Page", keys: ["__name", "hero_title", "__phone_name"] },
-    { id: "look", label: "Look", keys: ["hemma_style", "sidebar_icon_color", "__acc_match"] },
+    { id: "look", label: "Look", keys: ["hemma_style", "__dev_style", "sidebar_icon_color", "__acc_match"] },
     { id: "bg", label: "Text & Background", keys: ["__bg_dev", "hemma_hv_text", "hemma_glass_text", "hemma_hv_text_phone", "hemma_hv_backdrop", "__bg_tint", "__bg_grad", "__bg_color", "hemma_hv_backdrop_phone", "__bg_pgrad", "__bg_pcolor", "__hv_match", "hemma_hv_art", "hemma_hv_palette", "hemma_bg_color", "image"] },
   ],
   Layout: [
@@ -2387,6 +2376,7 @@ function applyCameras(cfg, rooms) {
     preview: V.cameras_preview_from && typeof V.cameras_preview_from === "object" && !Array.isArray(V.cameras_preview_from) ? { ...V.cameras_preview_from } : {},
     motion: num(V.cameras_motion_minutes, 5),
   };
+  if (Array.isArray(V.cameras_hidden)) cfg.hemma_cameras.hidden = V.cameras_hidden.slice();
 }
 
 // On the phone the section sits right under Now Playing, as on Overview.
@@ -2727,15 +2717,15 @@ const ROOM_GLYPHS = {
 };
 
 const ROOM_ICON_CHOICES = [
-  "home", "living-room", "kitchen", "dining", "bedroom", "chair", "desktop",
-  "tv", "console", "media", "music", "door-closed", "plant", "fridge",
-  "lamp-table", "lamp-ceiling", "light", "fan", "thermostat", "energy",
-  "network", "vacuum", "person", "favorites", "scenes", "default",
+  "home", "living-room", "kitchen", "dining", "bedroom", "desktop",
+  "tv", "console", "music", "door-closed", "garage-closed", "washer",
+  "plant", "person", "default",
 ];
 
 const ROOM_ICON_LABEL = {
-  "living-room": "Living Room", "dining": "Dining", "door-closed": "Door", "lamp-table": "Lamp", "lamp-ceiling": "Pendant",
-  "desktop": "Desk", "default": "No Icon",
+  "living-room": "Living Room", "dining": "Dining", "lamp-table": "Lamp", "lamp-ceiling": "Pendant",
+  "desktop": "Office", "default": "No Icon", "tv": "TV Room", "console": "Game Room", "music": "Music Room",
+  "garage-closed": "Garage", "washer": "Laundry", "plant": "Garden", "door-closed": "Entry",
 };
 
 const titleCase = (s) => String(s).replace(/-/g, " ")
@@ -3414,7 +3404,7 @@ const TILE_COLOR = {
   plex: "var(--hemma-color-yellow, #FFCC00)",
   energy_tile: "var(--hemma-color-green, #30D158)",
   battery: "var(--hemma-color-green, #30D158)",
-  calendar: "var(--hemma-color-indigo, #5E5CE6)",
+  calendar: "var(--hemma-color-blue, #0A84FF)",
   plant: "var(--hemma-color-green, #30D158)",
   entity_actions: "var(--hemma-color-teal, #00C3D0)",
   vacuum: "var(--hemma-badge-vacuum-color, var(--hemma-color-orange, #FF9230))",
@@ -3932,7 +3922,7 @@ const TILE_TYPES = [
       { key: "hide_spoilers", label: "Hide spoilers", type: "bool", boolDefault: false },
       WHEN_FIELD("When something has been added"),
     ] },
-  { id: "cameras", label: "Cameras", template: "hemma_cameras",
+  { id: "cameras", label: "Cameras", template: "hemma_cameras", hidden: true,
     domains: ["camera"], fields: [
       { ...LIST("cameras", "Cameras", ["camera"]), always: true },
       ICON_FIELD,
@@ -3968,11 +3958,11 @@ const TILE_TYPES = [
       ...actionFields(2),
       ...actionFields(3),
       { key: "show_button_names", label: "Button names", type: "bool", boolDefault: true },
-      { key: "active_entities", type: "list", label: "Active when these are on",
+      { key: "active_entities", type: "list", label: "Shows as On When",
         domains: ACTION_DOMAINS, advanced: true },
-      { key: "active_entities_mode", label: "Active when", type: "select",
+      { key: "active_entities_mode", label: "Needs", type: "select",
         advanced: true, options: ["", "all"],
-        optionLabels: { "": "Any of them is on", all: "All of them are on" },
+        optionLabels: { "": "Any Is On", all: "All Are On" },
         when: (vars) => Array.isArray(vars.active_entities)
           && vars.active_entities.length > 1 },
     ] },
@@ -7333,6 +7323,13 @@ class HemmaPanel extends HTMLElement {
           -webkit-mask:var(--updown) center/contain no-repeat; mask:var(--updown) center/contain no-repeat;
         }
         :host(.phone.is-light) .row .colorfield::after { background-color:rgba(60,60,67,0.42); }
+        .namerow > .chead { grid-template-columns:auto minmax(0,1fr); column-gap:16px; cursor:text; }
+        .namerow input.roomname { all:unset; grid-column:2 / -1; justify-self:stretch; min-width:0; text-align:right; font-size:17px; color:var(--ink-2, rgba(235,235,245,.6)); }
+        :host(.is-light) .namerow input.roomname { color:rgba(60,60,67,.6); }
+        .namerow input.roomname:focus { color:var(--ink); }
+        .cols.phonelist > .namecol + .col { margin-top:20px; }
+        .chead > .updn { grid-column:-2; justify-self:end; margin-right:6px; width:13px; height:18px; background-color:rgba(255,255,255,0.42); -webkit-mask:var(--updown) center/contain no-repeat; mask:var(--updown) center/contain no-repeat; }
+        :host(.is-light) .chead > .updn { background-color:rgba(60,60,67,0.42); }
         /* iOS 27 Settings geometry, measured: 62x27 track, 37x23 capsule knob. */
         :host(.phone) .sw { width:62px; height:27px; flex:0 0 62px; }
         :host(.phone) .sw::after { top:2px; left:2px; width:37px; height:23px; }
@@ -9182,7 +9179,8 @@ class HemmaPanel extends HTMLElement {
           transition:opacity .3s var(--ease), color .3s var(--ease);
         }
         .card.off > .row, .card.off > .hint,
-        .card.off > .empty-note, .card.off > .adv { opacity:.42; }
+        .card.off > .empty-note, .card.off > .adv { opacity:.42; pointer-events:none; }
+        .card.off > .subcard ~ :is(.subcard, .subtitle, .row, .hint, .adv) { opacity:.42; pointer-events:none; transition:opacity .2s; }
         .card.off > .chead .sicon { opacity:.45; }
         .card.off > .chead .plus { pointer-events:none; cursor:default; }
         .card.off > .chead { cursor:default; }
@@ -9312,6 +9310,83 @@ class HemmaPanel extends HTMLElement {
         .row.lrow > .drop { flex:none; }
         .row.lsubrow { padding-left:42px; }
         .subhead.lhead { border-top:0; padding-top:18px; }
+        .row.camrow > .camthumb { flex:none; width:48px; height:32px; border-radius:7px; object-fit:cover; background:rgba(255,255,255,.08); }
+        .row.camrow > label { display:grid; gap:1px; }
+        .row.camrow > label > span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .row.camrow > label > small { font-size:13px; opacity:.6; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .camgroup { padding:0 0 2px; }
+        .row.plexall { color:var(--hemma-color-blue, #0a84ff); cursor:pointer; }
+        .row.plexuser { cursor:pointer; }
+        .row.plexuser > .pav { flex:none; width:32px; height:32px; border-radius:50%; display:grid; place-items:center; color:#fff; font-size:15px; font-weight:600; }
+        .row.plexuser > label { flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; cursor:pointer; }
+        .row.plexuser > .pck { flex:none; width:14px; height:8px; margin-right:4px; border-left:2.4px solid var(--hemma-color-blue, #0a84ff); border-bottom:2.4px solid var(--hemma-color-blue, #0a84ff); transform:rotate(-45deg) translate(1px, -2px); }
+        .row.plexuser[aria-checked="false"] > .pck { visibility:hidden; }
+        .addrowbar.emptybar:not(:has(> :not(.editbtn))) { display:none; }
+        .detailbar > .editbtn.navedit { all:unset; margin-left:auto; padding:0 4px; height:44px; display:flex; align-items:center; font-size:17px; color:var(--hemma-color-blue, #0a84ff); cursor:pointer; -webkit-tap-highlight-color:transparent; }
+        .detailbar > .editbtn.navedit > * { grid-area:auto; }
+        .detailbar > .editbtn.navedit:active { opacity:.5; }
+        .detailbar > .badgeedit.navedit { all:unset; margin-left:auto; padding:0 4px; height:44px; display:flex; align-items:center; font-size:17px; color:var(--hemma-color-blue, #0a84ff); cursor:pointer; -webkit-tap-highlight-color:transparent; }
+        .detailbar > .badgeedit.navedit[aria-pressed="true"] { font-weight:600; }
+        .badgebar.emptybar { display:none !important; }
+        .badgebar.emptybar + .card::before, .badgebar.emptybar + .card > .chead::before { display:none !important; }
+        .detailbar > .editbtn.navedit > .tick { display:none !important; }
+        .detailbar > .editbtn.navedit > .lbl { opacity:1 !important; transform:none !important; }
+        .detailbar > .editbtn.navedit.on > .lbl { display:none; }
+        .detailbar > .editbtn.navedit.on::after { content:attr(data-done); font-weight:600; }
+        .camgroup + .col.tilespane { margin-top:-14px !important; }
+        .camgroup > .subhead.lhead { padding:12px 16px 6px; border-top:0; }
+        .camgroup > .camcard { border-radius:var(--r-group); background-color:var(--card-tint); background-image:var(--pane); box-shadow:var(--g-rim); padding:0 var(--card-pad-h, 16px); }
+        .tilegrid > .addrowbar:not(:has(> :not(.editbtn))) { justify-content:flex-end; }
+        .tilewrap > .tileadd { all:unset; display:block; box-sizing:border-box; width:100%; padding:14px var(--card-pad-h, 14px); cursor:pointer; font-size:inherit; color:var(--hemma-color-blue, #0a84ff); border-top:.5px solid var(--line, rgba(255,255,255,.12)); }
+        .band.detail .camgroup { display:none; }
+        .band.detail .tileadd { display:none; }
+        :host(.phone) .col.tilespane { margin-top:10px; }
+        .row.camrow > .camchev { flex:none; width:8px; height:8px; margin:0 6px 0 auto; border-right:2.2px solid rgba(235,235,245,.3); border-top:2.2px solid rgba(235,235,245,.3); transform:rotate(45deg); }
+        :host(.is-light) .row.camrow > .camchev { border-color:rgba(60,60,67,.3); }
+        .camgroup .camcard > .row { padding:0; min-height:52px; }
+        .camhero { position:relative; border-radius:16px; overflow:hidden; margin:4px 0 12px; background:rgba(255,255,255,.06); aspect-ratio:16 / 10; }
+        .camhero.solo { margin:0 0 14px; }
+        .tile.tnew .tilehero { height:132px; border-radius:16px; margin:0 0 14px; display:grid; place-items:center; background:radial-gradient(120% 120% at 30% 0%, rgba(150,130,190,.45), rgba(70,60,90,.35) 70%); }
+        .tile.tnew .tpv { width:min(230px, 70%); height:62px; border-radius:20px; display:flex; align-items:center; gap:10px; padding:0 10px; box-sizing:border-box; background:rgba(40,36,48,.85); color:#fff; box-shadow:0 10px 28px rgba(0,0,0,.3); }
+        .tile.tnew .tpv.on { background:#fff; color:#000; }
+        .tile.tnew .tpv .ti { width:42px; height:42px; border-radius:50%; flex:none; display:grid; place-items:center; background:rgba(255,255,255,.12); }
+        .tile.tnew .tpv.on .ti { background:var(--sc); }
+        .tile.tnew .tpv .ti i { width:22px; height:22px; background:var(--sc); -webkit-mask:var(--i) center / contain no-repeat; mask:var(--i) center / contain no-repeat; }
+        .tile.tnew .tpv.on .ti i { background:#fff; }
+        .tile.tnew .tpv .ti.num { font-size:19px; font-weight:700; color:#fff; letter-spacing:-.02em; }
+        .tile.tnew .tpv .tt { display:grid; min-width:0; line-height:1.2; }
+        .tile.tnew .tpv b { font-size:15px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .tile.tnew .tpv small { font-size:14px; opacity:.6; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .band.detail .tile.tnew .tbody .subcard > .row:not(:has(> .chips, > .members, > textarea)) { display:flex; align-items:center; gap:12px; min-height:50px; padding:4px 0; }
+        .band.detail .tile.tnew .tbody .subcard > .row > label { flex:0 0 auto; max-width:55%; white-space:nowrap; }
+        .band.detail .tile.tnew .tbody .subcard > .row > .combo, .band.detail .tile.tnew .tbody .subcard > .row > input { flex:1 1 auto; min-width:0; }
+        .band.detail .tile.tnew .tbody .subcard > .row > .sw { margin-left:auto; }
+        .band.detail .tile.tnew .tbody .subcard > .row:has(> .chipwrap) { flex-wrap:nowrap !important; align-items:center; }
+        .band.detail .tile.tnew .tbody .subcard > .row > .chipwrap { flex:1 1 auto !important; min-width:0; display:flex; flex-direction:column; align-items:flex-end; }
+        .band.detail .tile.tnew .tbody .subcard > .row > .chipwrap .chips:empty, .band.detail .tile.tnew .tbody .subcard > .row > .chipwrap .none { display:none; }
+        .band.detail .tile.tnew .tbody .subcard > .row > .chipwrap .combo { width:auto !important; background:transparent !important; border:0 !important; box-shadow:none !important; }
+        .band.detail .tile.tnew .tbody .subcard > .row > .chipwrap .combo > input { background:transparent !important; border:0 !important; box-shadow:none !important; text-align:right; padding-right:22px !important; font-size:16px !important; color:var(--ink-2); }
+        .band.detail .tile.tnew .tbody .subcard > .row > .chipwrap .combo::after { right:0 !important; }
+        .band.detail .tile.tnew .tbody .subcard > .row > .chipwrap .chips { flex-basis:100%; }
+        .tilegrid > .addrowbar.emptybar + .tile::before, .tilegrid > .addrowbar.emptybar + .hint::before { display:none !important; }
+        .band.detail .tile.tnew .tbody .subcard > .row > .combo > .eidline { position:absolute; right:30px; bottom:-1px; font-size:11.5px; color:var(--ink-2); opacity:.75; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:calc(100% - 30px); pointer-events:none; }
+        .band.detail .tile.tnew .tbody .subcard > .row > .combo::after { right:0 !important; }
+        .band.detail .tile.tnew .tbody .subcard > .row > .combo > input { padding-right:22px !important; }
+        .band.detail .tile.tnew .tbody .subcard > .row > input { padding-right:0 !important; }
+        .band.detail .tile.tnew .tbody .subcard > .row > label, .band.detail .tile.tnew .tbody .subcard > .row > input, .band.detail .tile.tnew .tbody .subcard > .row > .combo > input { font-size:16px !important; }
+        .band.detail .tile.tnew .tbody .subcard > .row.hasid > .combo > input { transform:translateY(-8px); }
+        .band.detail .tile.tnew .tbody .subcard > .row.hasid > .combo > .eidline { top:calc(50% + 4px); bottom:auto; right:22px; max-width:calc(100% - 22px); }
+        .band.detail .tile.tnew .tbody .subcard > .row > input, .band.detail .tile.tnew .tbody .subcard > .row > .combo > input { background:transparent !important; border:0 !important; box-shadow:none !important; text-align:right; color:var(--ink-2); padding-left:0 !important; }
+        .band.detail .tile.tnew .tbody .subcard > .row > .combo { background:transparent !important; border:0 !important; box-shadow:none !important; }
+        .band.detail .tile.tnew .tbody .subcard > .row > .combo.hasent > .entglyph { display:none; }
+        .band.detail .tile.tnew.grouped .tbody .subcard { background-color:var(--slab-card, rgba(255,255,255,0.085)) !important; border-radius:16px; margin:0; padding:0 16px; }
+        :host(.phone.is-light) .band.detail .tile.tnew.grouped .tbody .subcard { background-color:#fff !important; }
+        .band.detail .tile.tnew .tbody .subcard + .subcard { margin-top:14px; }
+        .band.detail .tile.tnew .tbody .subcard > .row > label { font-size:inherit !important; color:var(--ink) !important; font-weight:400; }
+        .band.detail .tile.tnew .tbody > .subtitle { padding:18px 16px 7px; font-size:13px; font-weight:400; color:var(--ink-2); }
+        .camnote { font-size:13px; line-height:1.35; color:var(--ink-2, rgba(235,235,245,.6)); padding:7px 16px 0; text-align:left; }
+        .camhero > img { width:100%; height:100%; object-fit:cover; display:block; }
+        .camhero > span { position:absolute; left:12px; bottom:10px; font-size:13px; font-weight:600; color:#fff; background:rgba(0,0,0,.45); padding:3px 8px; border-radius:8px; }
         .row.laddrow { grid-template-columns:minmax(0,1fr) !important; }
         .row.laddrow > .combo > input, .row.laddrow > .combo > input::placeholder { color:var(--hemma-color-blue, #0a84ff); opacity:1; text-align:left; }
         .colorcell { display:block; min-width:0; }
@@ -14296,6 +14371,7 @@ class HemmaPanel extends HTMLElement {
     const auto = autoRoomGlyph(r.name);
     this._menuAt(anchor, [
       { id: "", label: _sx("Automatic"), glyph: auto, checked: !chosen, group: null },
+      ...(chosen && !ROOM_ICON_CHOICES.includes(chosen) && !USER_ICONS.includes(chosen) ? [{ id: chosen, label: roomIconLabel(chosen), glyph: chosen, checked: true, group: _sx("Icons"), quiet: true }] : []),
       ...ROOM_ICON_CHOICES.map((g) => ({
         id: g, label: roomIconLabel(g), glyph: g, checked: chosen === g,
         group: _sx("Icons"), quiet: true,
@@ -14764,7 +14840,7 @@ class HemmaPanel extends HTMLElement {
     const isSet = (f) => {
       const v = f.key === "__name" ? room.name
         : f.key === "__phone_name" ? (this._favSection(room) || {}).name
-        : f.key === "__bg_dev" ? true
+        : f.key === "__bg_dev" || f.key === "__dev_style" ? true
         : f._bg ? (bgFieldValue(f, room.variables || {}) || undefined)
         : f.key === "__hv_match" ? ((room.variables || {}).hemma_hv_color === "album" || undefined)
         : f.key === "__acc_match" ? (accMatch(room.variables || {}) || undefined)
@@ -14990,7 +15066,7 @@ class HemmaPanel extends HTMLElement {
       fs.className = "card";
       fs.dataset.k = sec.label;
 
-      const visible = shownFields(sec);
+      const visible = shownFields(sec).filter((f) => !(sec.label === "Cameras" && /^cameras_doorbell_/.test(f.key)));
       const units = unitsOf(sec);
       const hiddenUnits = units.filter((u) => !unitLive(u) && addable(u) && met(u, units)
         && !u.fields.every((f) => f.noAdd || hid(f)));
@@ -15240,6 +15316,7 @@ class HemmaPanel extends HTMLElement {
           return;
         }
         if (key === "__bg_dev") { BG_DEV = value === "phone" ? "phone" : "desk"; return; }
+        if (key === "__dev_style") { try { if (value) localStorage.setItem("hemma_device_style", value); else localStorage.removeItem("hemma_device_style"); } catch (e) {} window.dispatchEvent(new Event("hemma-device-style")); return; }
         if (f && f._bg) {
           const v0 = ((targets(f)[0] || {}).variables) || {}, match = v0.hemma_hv_color === "album";
           const put = (k, val) => setVar(k, val, { ...f, key: k, _bg: undefined });
@@ -15310,6 +15387,10 @@ class HemmaPanel extends HTMLElement {
       };
 
       const renderField = (f, fs) => {
+        if (sec.label === "Cameras" && this._camSel && f.type !== "cams") return;
+        if (f.type === "cams") { this._camsField(room, fs, f, setVar, (k) => room.variables[k] ?? anyRoom({ ...f, key: k })); return; }
+        if (f.type === "plexviewers") { this._plexViewers(fs, f, setVar, room.variables[f.key] ?? anyRoom(f) ?? ""); return; }
+        if (f.type === "acctviewers") { this._acctViewers(fs, f, setVar, room.variables[f.key] ?? anyRoom(f) ?? ""); return; }
         const row = document.createElement("div");
         row.className = "row" + (f.joined ? " joined" : "");
         const lab = document.createElement("label");
@@ -15324,12 +15405,10 @@ class HemmaPanel extends HTMLElement {
         }
         row.appendChild(lab);
         if (f.type === "goto") {
-          row.classList.add("goto");
+          row.classList.add("goto", "camrow");
           row.style.cursor = "pointer";
           const ch = document.createElement("span");
-          ch.className = "count";
-          ch.textContent = "\u203a";
-          ch.style.marginLeft = "auto";
+          ch.className = "camchev";
           row.appendChild(ch);
           row.onclick = () => { this._sel = null; if (f.group) { this._group = f.group; this._navDir = 1; this._toPageTop = true; this._renderForm(); return; } this._select({ group: "rooms", key: f.target, label: f.target }); };
           fs.appendChild(row);
@@ -15340,6 +15419,7 @@ class HemmaPanel extends HTMLElement {
         const cur = f.key === "__name" ? (room.name ?? "")
           : f.key === "__phone_name" ? ((this._favSection(room) || {}).name ?? "")
           : f.key === "__bg_dev" ? BG_DEV
+          : f.key === "__dev_style" ? (() => { try { return localStorage.getItem("hemma_device_style") || ""; } catch (e) { return ""; } })()
           : f.key === "hemma_hv_backdrop_phone" ? phoneBd(hvv)
           : f.key === "hemma_hv_text_phone" ? (hvv.hemma_hv_text_phone || (hvv.hemma_style === "homeview" ? (hvv.hemma_hv_text === "white" ? "white" : "dark") : (hvv.hemma_glass_text === "dark" ? "dark" : "white")))
           : f._bg ? bgFieldValue(f, hvv)
@@ -15967,7 +16047,7 @@ class HemmaPanel extends HTMLElement {
       };
 
       const plain = visible.filter((f) => !isAdv(f) && !(autoMode && (f.domains || f.repeatOf || f.needs)));
-      const esub = !sec.subs && this._embedDash ? EMBED_SUBS[sec.label] : null;
+      const esub = !sec.subs && this._embedDash ? (sec.label === "Cameras" && this._camSel ? [{ id: "cams", label: "", keys: ["cameras_hidden"] }] : EMBED_SUBS[sec.label]) : null;
       const subs = sec.subs || esub;
       const subOf = (f) => f.sub || (esub && (esub.find((x) => x.keys.includes(f.key)) || {}).id) || subs[0].id;
       if (subs) {
@@ -15984,9 +16064,11 @@ class HemmaPanel extends HTMLElement {
           const box = document.createElement("div");
           box.className = "subcard";
           mine.forEach((f) => tracked(f, box));
+          if (!box.children.length && sub.label && fs.lastElementChild && fs.lastElementChild.classList.contains("subtitle")) { fs.lastElementChild.remove(); return; }
           const notes = [...box.children].filter((n) => n.classList.contains("hint"));
           notes.forEach((n) => n.remove());
           fs.appendChild(box);
+          requestAnimationFrame(() => requestAnimationFrame(() => { const t = box.previousElementSibling, vis = [...box.children].some((c) => getComputedStyle(c).display !== "none"); box.style.display = vis ? "" : "none"; if (t && t.classList.contains("subtitle")) t.style.display = vis ? "" : "none"; }));
           const said = new Set();
           notes.forEach((n) => {
             const t = n.textContent;
@@ -15997,6 +16079,23 @@ class HemmaPanel extends HTMLElement {
         });
       } else {
         plain.forEach((f) => tracked(f, fs));
+        if (this._embedDash && sec.group === "badges") {
+          let box = null;
+          const open = (n) => { box = document.createElement("div"); box.className = "subcard"; n.before(box); };
+          [...fs.children].forEach((n) => {
+            if (n.classList.contains("chead") || n.classList.contains("adv")) return;
+            if (n.classList.contains("lhead")) { n.className = "subtitle"; box = null; return; }
+            if (n.classList.contains("goto")) { open(n); box.appendChild(n); box = null; return; }
+            if (n.classList.contains("row")) { if (!box) open(n); box.appendChild(n); }
+          });
+          fs.classList.add("grouped", "bgrp");
+          requestAnimationFrame(() => fs.querySelectorAll(":scope > .subcard").forEach((b) => {
+            const shown = [...b.children].some((c) => getComputedStyle(c).display !== "none");
+            b.style.display = shown ? "" : "none";
+            const t = b.previousElementSibling;
+            if (t && t.classList.contains("subtitle")) t.style.display = shown ? "" : "none";
+          }));
+        }
       }
 
       const advanced = visible.filter((f) => isAdv(f) && !(autoMode && (f.domains || f.repeatOf || f.needs)));
@@ -16101,12 +16200,21 @@ class HemmaPanel extends HTMLElement {
           ? (roomLabelOf(this, room) || _sx("Room")) : home);
         const h3 = document.createElement("h3");
         h3.textContent = _sx((grp && this._headFor(grp, room).label) || this._sel.label) || home;
+        const camSec = this._sel.group === "rooms" && this._sel.label === "Cameras";
+        const camPage = camSec && this._camSel && ((this._hass || {}).states || {})[this._camSel];
+        if (camPage) {
+          h3.textContent = String(camPage.attributes.friendly_name || this._camSel).replace(/\s+(Live View|Live)$/i, "");
+          back.dataset.prev = backLabel(_sx("Cameras"));
+          back.title = _sx("Back to {name}", { name: _sx("Cameras") });
+          back.setAttribute("aria-label", back.title);
+        }
         bar.appendChild(back);
         bar.appendChild(h3);
         const ownHead = hit.querySelector(".chead, .thead");
         if (ownHead) {
-          const sw = ownHead.querySelector(".sw");
-          if (this._embedDash) this._embedListRows(hit, ownHead, sw, h3.textContent);
+          const sw = camPage ? null : ownHead.querySelector(".sw");
+          if (camPage) ownHead.querySelectorAll(".sw").forEach((x) => x.remove());
+          if (this._embedDash) this._embedListRows(hit, ownHead, sw, camSec ? _sx("Show Cameras on Home") : h3.textContent);
           ownHead.querySelectorAll(".plus").forEach((c) => bar.appendChild(c));
           if (sw && !this._embedDash) bar.appendChild(sw);
           ownHead.querySelectorAll(".rowmenu").forEach((c) => bar.appendChild(c));
@@ -16352,7 +16460,9 @@ class HemmaPanel extends HTMLElement {
       card.appendChild(ch);
       return card;
     };
-    const mine = cards.filter((c) => !isDash(c.dataset.k));
+    const nameOnly = !!(this._embedDash && room && room !== this._phoneHome());
+    if (nameOnly) cards.filter((c) => c.dataset.k === "Appearance").forEach((c) => c.remove());
+    const mine = cards.filter((c) => c.isConnected && !isDash(c.dataset.k));
     const dash = cards.filter((c) => isDash(c.dataset.k));
     this._phoneBack();
     if (this._phoneTopOn() && !this._sel) return this._phoneTopList(cols, slot, mine, dash, head);
@@ -16361,6 +16471,35 @@ class HemmaPanel extends HTMLElement {
     const gh = slot.querySelector(":scope > .grouphead");
     if (gh) gh.remove();
     cols.insertBefore(head(roomLabelOf(this, room) || _sx("Room")), slot);
+    if (nameOnly) {
+      const nc = document.createElement("div");
+      nc.className = "col phonepanel namecol";
+      const nm = document.createElement("section");
+      nm.className = "card grouprow shut namerow";
+      const nch = document.createElement("div");
+      nch.className = "chead";
+      const nl = document.createElement("h2");
+      nl.textContent = _sx("Name");
+      const ni = document.createElement("input");
+      ni.className = "roomname";
+      ni.value = room.name || "";
+      ni.spellcheck = false;
+      ni.enterKeyHint = "done";
+      ni.setAttribute("aria-label", _sx("Room name"));
+      ni.onkeydown = (e) => { e.stopPropagation(); if (e.key === "Enter") { e.preventDefault(); ni.blur(); } else if (e.key === "Escape") { ni.value = room.name || ""; ni.blur(); } };
+      ni.onblur = () => {
+        const v = ni.value.trim();
+        if (!v) { ni.value = room.name || ""; return; }
+        if (v === room.name) return;
+        this._embedRenameRoom(room, v);
+        if (this._embedHost && this._embedHost._edPreview) this._embedHost._edPreview(true);
+      };
+      nch.onclick = () => ni.focus();
+      nch.append(nl, ni);
+      nm.appendChild(nch);
+      nc.appendChild(nm);
+      cols.insertBefore(nc, slot);
+    }
     if (this._embedDash && room && room !== this._phoneHome()) {
       const card = document.createElement("section");
       card.className = "card grouprow shut";
@@ -16373,12 +16512,8 @@ class HemmaPanel extends HTMLElement {
       const h2 = document.createElement("h2");
       h2.textContent = _sx("Room Icon");
       const chev = document.createElement("span");
-      chev.className = "fold";
+      chev.className = "updn";
       chev.setAttribute("aria-hidden", "true");
-      chev.setAttribute("aria-expanded", "false");
-      chev.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"'
-        + ' stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">'
-        + '<path d="m6 9 6 6 6-6"/></svg>';
       ch.append(gi, h2, chev);
       ch.onclick = () => (this._embedRoomIcon ? this._embedRoomIcon(ch, room) : this._roomIconMenu(ch, this._room));
       card.appendChild(ch);
@@ -16508,7 +16643,7 @@ class HemmaPanel extends HTMLElement {
     const favs = (r) => { const n = (r.tiles || []).length; return n === 1 ? _sx("1 favorite") : _sx("{n} favorites", { n }); };
     if (home) group(null, [mk(_sx("Home"), favs(home), icon("home", "var(--hemma-color-blue, #0088FF)"), () => enter(hi))]);
     group(_sx("Rooms"), rooms.map((r, i) => (r === home ? null : mk(r.name || r.path, count(r), thumb(r), () => enter(i)))).filter(Boolean)
-      .concat(mk(_sx("Add Room"), "", null, async () => {
+      .concat(mk(_sx("Add Room…"), "", null, async () => {
         const n = rooms.length;
         await this._addRoom();
         const now = this._state.compact.rooms;
@@ -16678,6 +16813,7 @@ class HemmaPanel extends HTMLElement {
       const t = document.createElement("span");
       t.className = "lbl";
       t.textContent = item.label;
+      if (item.sub) { const sb = document.createElement("span"); sb.className = "sub"; sb.textContent = item.sub; t.appendChild(sb); }
       d.appendChild(tick);
       if (item.swatch) {
         const sw = document.createElement("span");
@@ -17419,6 +17555,7 @@ class HemmaPanel extends HTMLElement {
       pick = { group: pick.group, key: pick.key, label: this._tileLabelFor(pick.key) };
     }
     this._navDir = this._sel ? 0 : 1;
+    this._camSel = pick.cam || null;
     this._sel = pick;
     this._group = pick.group;
     this._toLevelTop = true;
@@ -17437,7 +17574,7 @@ class HemmaPanel extends HTMLElement {
       return {
         icon: TILE_ICON[type.id] || grp.icon,
         color: TILE_COLOR[type.id] || TILE_TINT,
-        label: (tile.name && tile.name.trim()) || type.label,
+        label: (tile.name && tile.name.trim()) || (this._embedDash && this._tileDefaultName(room, tile)) || type.label,
         blurb: type.blurb,
       };
     }
@@ -17457,7 +17594,7 @@ class HemmaPanel extends HTMLElement {
     const tile = ((room && room.tiles) || []).find((t) => this._tileKey(t) === key);
     if (!tile) return key;
     const type = tileTypeAny(tile);
-    return tile.name || (type && _sx(type.label)) || _sx("Tile");
+    return tile.name || (this._embedDash && this._tileDefaultName(room, tile)) || (type && _sx(type.label)) || _sx("Tile");
   }
 
   // Light the same object on both sides. Called with null to clear.
@@ -17483,10 +17620,10 @@ class HemmaPanel extends HTMLElement {
   }
 
   _embedListRows(card, head, sw, title) {
-    const grouped = card.classList.contains("grouped");
+    const grouped = card.classList.contains("grouped"), listy = grouped && !card.classList.contains("bgrp");
     card.querySelectorAll(".row").forEach((r) => {
       const l = r.querySelector(":scope > label");
-      r.classList.toggle("lst", !!(grouped && r.closest(".subcard") && l && /\d+$/.test(l.textContent.trim()) && r.querySelector(":scope > .combo.hasent")));
+      r.classList.toggle("lst", !!(listy && r.closest(".subcard") && l && /\d+$/.test(l.textContent.trim()) && r.querySelector(":scope > .combo.hasent")));
     });
     if (sw) {
       const row = document.createElement("div");
@@ -17752,11 +17889,12 @@ class HemmaPanel extends HTMLElement {
   }
 
   _embedRoomIcons(room) {
-    return {
-      auto: autoRoomGlyph((room && room.name) || ""),
-      chosen: ((room && room.variables) || {}).room_icon || "",
-      choices: ROOM_ICON_CHOICES.map((g) => ({ id: g, label: roomIconLabel(g) })).concat(USER_ICONS.map((g) => ({ id: g, label: g.replace(/[-_]/g, " ") }))),
-    };
+    const auto = autoRoomGlyph((room && room.name) || ""), chosen = ((room && room.variables) || {}).room_icon || "";
+    const seen = new Set([iconUrl(auto)]);
+    const choices = ROOM_ICON_CHOICES.map((g) => ({ id: g, label: roomIconLabel(g) })).concat(USER_ICONS.map((g) => ({ id: g, label: g.replace(/[-_]/g, " ") })))
+      .filter((c) => { const u = iconUrl(c.id); if (c.id !== chosen && seen.has(u)) return false; seen.add(u); return true; })
+      .sort((a, b) => (a.id === "default") - (b.id === "default"));
+    return { auto, chosen, choices };
   }
 
   _embedIconUrl(name) {
@@ -17847,6 +17985,7 @@ class HemmaPanel extends HTMLElement {
   _popRow() {
     if (this.classList.contains("tileonly")) return;
     if (!this._sel) return;
+    if (this._camSel) { this._camSel = null; this._navDir = -1; this._renderForm(); return; }
     this._sel = null;
     this._navDir = -1;
     this._toListScroll = true;
@@ -18218,7 +18357,7 @@ class HemmaPanel extends HTMLElement {
 
     const open = () => {
       const q = fixed ? "" : input.value.trim().toLowerCase();
-      const named = !fixed && !iconMode && isPhone(this);
+      const named = (!fixed && !iconMode && isPhone(this)) || !!(opts && opts.ids);
       shown = list.filter((o) => !q || String(o).toLowerCase().includes(q)
         || (named && String(this._prettyEntity(o)).toLowerCase().includes(q)));
       menu.innerHTML = "";
@@ -18338,7 +18477,7 @@ class HemmaPanel extends HTMLElement {
           if (ev) ev.stopPropagation();
           const dot = (c) => `<span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${c}"></span>`;
           const mh = this.$("overlay") || this.shadowRoot.querySelector(".shell");
-          window.hemmaCapPick(wrap, list.map((o) => [o, show(o), swatches && swatches[o] ? dot(swatches[o]) : ""]), current,
+          window.hemmaCapPick(wrap, list.map((o) => [o, show(o), swatches && swatches[o] ? dot(swatches[o]) : "", opts && opts.ids && String(o).indexOf(".") > 0 ? o : ""]), current,
             (v) => commit(v), mh);
           const gm = mh && mh._gmenu;
           if (gm && this.classList.contains("is-light") && !gm.classList.contains("hv")) gm.classList.add("hv", "hvday");
@@ -18347,7 +18486,7 @@ class HemmaPanel extends HTMLElement {
         }
         if (!isPhone(this)) { open(); return; }
         const dk = (o) => opts && opts.darkSwatch && (typeof opts.darkSwatch === "string" ? opts.darkSwatch : (opts.darkSwatch[o] || opts.darkSwatch[""]));
-        this._menuAt(wrap, list.map((o) => ({ id: o, label: show(o), checked: o === current,
+        this._menuAt(wrap, list.map((o) => ({ id: o, label: show(o), sub: opts && opts.ids && String(o).indexOf(".") > 0 ? o : "", checked: o === current,
           dots: swatches && swatches[o] ? [swatches[o], dk(o)].filter(Boolean) : null })), (v) => commit(v));
       };
       input.onblur = () => { if (!isPhone(this)) setTimeout(close, 120); };
@@ -18513,6 +18652,382 @@ class HemmaPanel extends HTMLElement {
       if (pre && name.toLowerCase().startsWith(String(pre).toLowerCase() + " ") && name.length > pre.length + 1) return name.slice(pre.length + 1);
     }
     return name;
+  }
+
+  _tileRestyle(box, body, tile, type, glyph) {
+    if (!box.isConnected || box._restyled) return;
+    const sel = box.closest(".band.detail") && box.classList.contains("sel");
+    if (!sel) return;
+    box._restyled = true;
+    const lab = (r) => ((r.querySelector(":scope > label") || {}).textContent || "").trim();
+    const nameRow = [...body.querySelectorAll(".row")].find((r) => lab(r) === _sx("Name"));
+    body.querySelectorAll(".combo > input").forEach((i) => { if ((i.placeholder || "").length > 12 && i.closest(".combo.hasent")) i.placeholder = _sx("None"); });
+    if (type.id === "entity_actions" && tile.entity && tile.name && [type.label, _sx(type.label)].includes(tile.name.trim())) {
+      delete tile.name;
+      const ni = nameRow && nameRow.querySelector(":scope > input");
+      if (ni) { ni.value = ""; ni.placeholder = this._tileDefaultName(null, tile) || ni.placeholder; }
+      const hd = [...this.shadowRoot.querySelectorAll(".detailbar h3")].find((h) => h.getBoundingClientRect().width);
+      if (hd && hd.textContent === _sx(type.label)) hd.textContent = this._tileDefaultName(null, tile) || hd.textContent;
+    }
+    const rows = [...body.querySelectorAll(".row")];
+    const find = (t) => rows.find((r) => lab(r) === t);
+    const rename = (t, to) => { const r = find(t); if (r) r.querySelector(":scope > label").textContent = to; };
+    rename(_sx("Entity"), _sx("Device"));
+    const dev = find(_sx("Device")), dc = dev && dev.querySelector(":scope > .combo");
+    if (dc && tile.entity) { const e = document.createElement("span"); e.className = "eidline"; e.textContent = tile.entity; dc.style.position = "relative"; dc.appendChild(e); dev.classList.add("hasid"); }
+    rename(_sx("Tap"), _sx("When Tapped"));
+    const GENERIC = ["entity_actions", "custom", "raw"];
+    const typeName = GENERIC.includes(type.id) ? _sx("Options") : _sx(type.label || "Options");
+    body.querySelectorAll(":scope > .subtitle").forEach((t) => { if (t.textContent.trim() === _sx("Options")) t.textContent = typeName; });
+    const vis = [];
+    const nav = (box.parentNode && [...box.parentNode.querySelectorAll(".row.navsw")].find((r) => box.contains(r) || r.closest(".tile") === box)) || box.querySelector(".row.navsw");
+    if (nav) { const holder = nav.parentNode; nav.querySelector(":scope > label").textContent = _sx("Show Tile"); vis.push(nav); if (holder && holder.classList.contains("subcard") && holder.children.length === 1) holder.remove(); }
+    [_sx("Include in Favorites"), _sx("Show")].forEach((t) => { const r = find(t); if (r) vis.push(r); });
+    if (vis.length) {
+      const st = document.createElement("div");
+      st.className = "subtitle";
+      st.textContent = _sx("Visibility");
+      const sc = document.createElement("div");
+      sc.className = "subcard";
+      vis.forEach((r) => sc.appendChild(r));
+      body.append(st, sc);
+      body.querySelectorAll(":scope > .subcard").forEach((c) => { if (!c.children.length) { const prev = c.previousElementSibling; c.remove(); if (prev && prev.classList.contains("subtitle")) prev.remove(); } });
+    }
+    body.querySelectorAll(".combo.hasicon").forEach((cb) => {
+      const inp = cb.querySelector(":scope > input"), g = cb.querySelector(":scope > .glyph");
+      if (!inp || !g) return;
+      const cv = document.createElement("canvas").getContext("2d");
+      const place = () => {
+        const cs = getComputedStyle(inp);
+        cv.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+        const w = cv.measureText(inp.value || inp.placeholder || "").width;
+        g.style.left = Math.max(0, cb.clientWidth - (parseFloat(cs.paddingRight) || 0) - w - 10 - g.offsetWidth) + "px";
+      };
+      ["input", "change", "blur"].forEach((e) => inp.addEventListener(e, place));
+      new MutationObserver(place).observe(g, { attributes: true });
+      new MutationObserver(place).observe(inp, { attributes: true });
+      new ResizeObserver(place).observe(cb);
+      requestAnimationFrame(place);
+    });
+    const H = this._hass || {}, S = H.states || {}, st = tile.entity && S[tile.entity];
+    let state = "";
+    try { state = st ? (H.formatEntityState ? H.formatEntityState(st) : st.state) : ""; } catch (e) { state = st ? st.state : ""; }
+    const on = st && !["off", "unavailable", "unknown", "idle", "standby", "closed", "locked", "docked"].includes(st.state);
+    const hero = document.createElement("div");
+    hero.className = "tilehero";
+    const name = (tile.name || "").trim() || this._tileDefaultName({ name: "" }, tile) || (st && st.attributes.friendly_name) || _sx(type.label);
+    hero.innerHTML = `<div class="tpv${on ? " on" : ""}"><span class="ti" style="--sc:${TILE_COLOR[type.id] || TILE_TINT}"><i style="--i:url('${glyph ? iconUrl(glyph) : iconUrl(ICON_DEFAULT)}')"></i></span><span class="tt"><b></b><small></small></span></div>`;
+    hero.querySelector("b").textContent = name;
+    hero.querySelector("small").textContent = state;
+    if (type.id === "thermostat" && st) {
+      const ts = (tile.variables || {}).temp_sensor, sv = ts && S[ts] ? parseFloat(S[ts].state) : NaN;
+      const cur = Number.isFinite(sv) ? sv : parseFloat(st.attributes.current_temperature);
+      if (Number.isFinite(cur)) { const ti = hero.querySelector(".ti"); ti.classList.add("num"); ti.textContent = String(Math.round(cur)); }
+      hero.querySelector(".tpv").classList.toggle("on", st.state !== "off" && !["unavailable", "unknown"].includes(st.state));
+    }
+    const N = this._embedHost, host = N && N._root;
+    let src = host && tile.hemma_id && host.querySelector(`.main:not(.prev) .t[data-tid="${CSS.escape(tile.hemma_id)}"]`), scratch = null;
+    if (!(src && src.getBoundingClientRect().width) && N && N._cardHtml && host) {
+      try {
+        const grid = host.querySelector(".main:not(.prev) .grid") || host.querySelector(".grid");
+        scratch = document.createElement("div");
+        scratch.className = "grid";
+        scratch.style.cssText = "position:fixed;left:-4000px;top:0;width:" + ((grid && grid.getBoundingClientRect().width) || 760) + "px;pointer-events:none;";
+        (grid ? grid.parentNode : host).appendChild(scratch);
+        const was = N._cards, card = { tpl: [].concat(tile.template || []), entity: tile.entity || "", V: Object.assign({}, tile.variables || {}, { size: undefined }), name: tile.name || "", id: tile.hemma_id };
+        N._cards = (was || []).slice();
+        scratch.innerHTML = N._cardHtml(card, N._cards.length);
+        N._cards.push(card);
+        src = scratch.querySelector(".t");
+        if (src) src.querySelectorAll(".ic").forEach((ic) => { try { N._iconOf(ic); } catch (e) {} });
+        N._cards = was;
+      } catch (e) { src = null; }
+    }
+    if (src && src.getBoundingClientRect().width) {
+      const SKIP = /^(position|left|top|right|bottom|inset|margin|z-index|transform|rotate|translate|scale|animation|transition|pointer-events|visibility|opacity|will-change|contain)/;
+      const copy = (a) => {
+        const b = a.cloneNode(false);
+        if (b.nodeType !== 1) return b;
+        const cs = getComputedStyle(a);
+        for (let k = 0; k < cs.length; k++) { const n = cs[k]; if (!SKIP.test(n)) b.style.setProperty(n, cs.getPropertyValue(n)); }
+        ["::before", "::after"].forEach(() => {});
+        [...a.childNodes].forEach((c) => b.appendChild(c.nodeType === 1 ? copy(c) : c.cloneNode(true)));
+        return b;
+      };
+      const snap = copy(src), r = src.getBoundingClientRect();
+      const k = Math.min(1, 260 / r.width, 176 / r.height);
+      if (r.height * k > 108) hero.style.height = Math.round(r.height * k + 24) + "px";
+      Object.assign(snap.style, { width: r.width + "px", height: r.height + "px", position: "absolute", left: "0", top: "0", margin: "0", transform: k < 1 ? `scale(${k})` : "none", transformOrigin: "0 0", opacity: "1", visibility: "visible", boxShadow: "0 10px 28px rgba(0,0,0,.3)", pointerEvents: "none" });
+      snap.removeAttribute("data-tid"); snap.removeAttribute("data-e");
+      const fit = document.createElement("div");
+      fit.style.cssText = `position:relative;width:${r.width * k}px;height:${r.height * k}px;`;
+      fit.appendChild(snap);
+      hero.replaceChildren(fit);
+      if (scratch) scratch.remove();
+      const nm = (src.querySelector(".tx b") || {}).textContent;
+      if (nm) {
+        if (!tile.name) { const ni = nameRow && nameRow.querySelector(":scope > input"); if (ni) ni.placeholder = nm; }
+        const hd = [...this.shadowRoot.querySelectorAll(".detailbar h3")].find((h) => h.getBoundingClientRect().width);
+        if (hd && !tile.name) hd.textContent = nm;
+      }
+    }
+    if (scratch && scratch.isConnected) scratch.remove();
+    body.prepend(hero);
+  }
+
+  _plexViewers(fs, f, setVar, raw) {
+    const S = (this._hass && this._hass.states) || {};
+    const norm = (x) => String(x || "").trim();
+    const users = new Map();
+    Object.keys(S).forEach((id) => {
+      const m = /^device_tracker\.tautulli_(.+)$/.exec(id);
+      if (m) { const fn = String((S[id].attributes || {}).friendly_name || ""), nm = fn.split(":")[0].trim() || m[1].replace(/^active_streams_/, ""); if (!users.has(nm.toLowerCase())) users.set(nm.toLowerCase(), nm); }
+      if (/^sensor\.plex_(stream|session)/.test(id)) { const u = norm((S[id].attributes || {}).user); if (u) users.set(u.toLowerCase(), users.get(u.toLowerCase()) || u); }
+    });
+    this._viewerPicker(fs, f, setVar, raw, { label: "Show Streams From", some: "Selected People", empty: "No Plex viewers found yet", people: [...users.values()].map((u) => ({ id: u, name: u })) });
+  }
+
+  _acctViewers(fs, f, setVar, raw) {
+    const name = { psn: "PlayStation", discord: "Discord", steam: "Steam" }[f.kind] || "";
+    this._viewerPicker(fs, f, setVar, raw, { label: "Show Games From", some: "Selected Accounts", empty: "No accounts found yet", people: acctAuto(f.kind), title: name });
+  }
+
+  _viewerPicker(fs, f, setVar, raw, o) {
+    const norm = (x) => String(x || "").trim();
+    let hidden = norm(raw).split(",").map(norm).filter(Boolean);
+    const people = o.people.slice();
+    hidden.forEach((h) => { if (!people.some((p) => p.id.toLowerCase() === h.toLowerCase())) people.push({ id: h, name: h }); });
+    const list = people.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }));
+    const isHidden = (id) => hidden.some((h) => h.toLowerCase() === id.toLowerCase());
+    const pk = "_pick_" + f.key;
+    const save = (next) => { setVar(f.key, next.length ? next.join(", ") : undefined, f); this._syncPreview(); this._renderForm(); };
+    const custom = hidden.length > 0 || this[pk];
+    const r = document.createElement("div");
+    r.className = "row";
+    const l = document.createElement("label");
+    l.textContent = _sx(o.label);
+    const c = this._combo(custom ? "some" : "all", ["all", "some"], "", (v) => {
+      if (v === "all") { this[pk] = false; save([]); } else { this[pk] = true; this._renderForm(); }
+    }, { fixed: true, labels: { all: _sx("Everyone"), some: _sx(o.some) } });
+    r.append(l, c.wrap);
+    fs.appendChild(r);
+    if (!custom) return;
+    if (!list.length) { this._autoRow(fs, null, _sx(o.empty)); return; }
+    const rowsBy = new Map();
+    const tog = document.createElement("div");
+    tog.className = "row lrow plexall";
+    const allOn = () => list.every((p) => !isHidden(p.id));
+    const quiet = (next) => {
+      hidden = next;
+      setVar(f.key, next.length ? next.join(", ") : undefined, f);
+      this[pk] = true;
+      rowsBy.forEach((row, id) => row.setAttribute("aria-checked", isHidden(id) ? "false" : "true"));
+      tog.textContent = allOn() ? _sx("Deselect All") : _sx("Select All");
+      this._syncPreview();
+    };
+    tog.textContent = allOn() ? _sx("Deselect All") : _sx("Select All");
+    tog.onclick = () => quiet(allOn() ? list.map((p) => p.id) : []);
+    fs.appendChild(tog);
+    const PAL = ["#FF9F0A", "#30D158", "#0A84FF", "#BF5AF2", "#FF375F", "#64D2FF", "#FFD60A", "#5E5CE6", "#AC8E68"];
+    list.forEach((p) => {
+      const row = document.createElement("div");
+      row.className = "row lrow plexuser";
+      row.setAttribute("role", "checkbox");
+      row.setAttribute("aria-checked", isHidden(p.id) ? "false" : "true");
+      const av = document.createElement("span");
+      av.className = "pav";
+      if (p.pic) av.style.background = `center / cover no-repeat url("${p.pic}"), rgba(127,127,127,.3)`;
+      else {
+        let h = 0; for (const ch of p.name.toLowerCase()) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+        av.style.background = `linear-gradient(180deg, ${PAL[h % PAL.length]}, color-mix(in oklab, ${PAL[h % PAL.length]} 70%, #000))`;
+        const words = p.name.trim().split(/[\s._-]+/).filter((w) => /[A-Za-z0-9]/.test(w));
+        av.textContent = (words.length > 1 ? words[0].charAt(0) + words[words.length - 1].charAt(0) : (p.name.match(/[A-Za-z0-9]/) || [p.name.charAt(0)])[0]).toUpperCase();
+      }
+      const nm = document.createElement("label");
+      nm.textContent = p.name;
+      const ck = document.createElement("span");
+      ck.className = "pck";
+      row.append(av, nm, ck);
+      row.onclick = () => quiet(isHidden(p.id) ? hidden.filter((x) => x.toLowerCase() !== p.id.toLowerCase()) : hidden.concat([p.id]));
+      rowsBy.set(p.id, row);
+      fs.appendChild(row);
+    });
+  }
+
+  _roomCamRows(room) {
+    const H = this._hass || {}, S = H.states || {}, E = H.entities || {}, D = H.devices || {}, A = H.areas || {};
+    if (!room || !room.name) return null;
+    const area = Object.keys(A).find((a) => sameRoomName((A[a] || {}).name || "", room.name));
+    if (!area) return null;
+    const ids = Object.keys(S).filter((id) => {
+      if (!id.startsWith("camera.") || /record|snapshot/.test(id) || (S[id].state === "unavailable" && S[id].attributes.restored)) return false;
+      const e = E[id] || {}, pin = ((room.variables || {}).cameras_room) || ((((this._state || {}).compact || {}).rooms || [])[0] || { variables: {} }).variables.cameras_room || {};
+      return !(e.hidden || e.hidden_by) && (pin[id] || e.area_id || (D[e.device_id] || {}).area_id) === area;
+    });
+    if (!ids.length) return null;
+    const box = document.createElement("div");
+    box.className = "camgroup";
+    const h = document.createElement("div");
+    h.className = "subhead lhead";
+    h.textContent = _sx("Cameras");
+    box.appendChild(h);
+    const card = document.createElement("div");
+    card.className = "camcard";
+    ids.forEach((id) => {
+      const r = document.createElement("div");
+      r.className = "row lrow goto camrow";
+      r.style.cursor = "pointer";
+      const im = document.createElement("img");
+      const p = S[id].attributes.entity_picture;
+      im.className = "camthumb"; im.alt = ""; im.src = p ? (p.startsWith("/") && H.hassUrl ? H.hassUrl(p) : p) : "";
+      const l = document.createElement("label"), b = document.createElement("span"), sub = document.createElement("small");
+      b.textContent = String(S[id].attributes.friendly_name || id).replace(/\s+(Live View|Live)$/i, "");
+      sub.textContent = _sx("From Cameras");
+      l.append(b, sub);
+      const ch = document.createElement("span");
+      ch.className = "camchev";
+      r.append(im, l, ch);
+      r.onclick = () => this._select({ group: "rooms", key: "Cameras", label: "Cameras", cam: id });
+      card.appendChild(r);
+    });
+    box.appendChild(card);
+    return box;
+  }
+
+  _camsField(room, fs, f, setVar, get) {
+    const H = this._hass || {}, S = H.states || {}, E = H.entities || {}, D = H.devices || {}, A = H.areas || {};
+    const gone = (id) => !S[id] || (S[id].state === "unavailable" && !!S[id].attributes.restored);
+    const name = (id) => String(((S[id] || {}).attributes || {}).friendly_name || id).replace(/\s+(Live View|Live)$/i, "");
+    const pinMap = (() => { const m = get("cameras_room"); return m && typeof m === "object" && !Array.isArray(m) ? m : {}; })();
+    const haArea = (id) => { const e = E[id] || {}; return e.area_id || (D[e.device_id] || {}).area_id || null; };
+    const areaId = (id) => pinMap[id] || haArea(id);
+    const devOf = (id) => (E[id] || {}).device_id || null;
+    const bells = Object.keys(S).filter((x) => (x.startsWith("event.") || x.startsWith("binary_sensor.")) && (((S[x].attributes || {}).device_class === "doorbell") || /ding|doorbell/.test(x)));
+    const own = get("cameras_doorbell_sensor");
+    const bellOf = (id) => { const d = devOf(id); return (d && bells.find((x) => devOf(x) === d)) || (own && S[own] && (devOf(own) === d || !devOf(own)) ? own : null); };
+    const areaName = (id) => { const a = areaId(id); return a ? ((A[a] || {}).name || a) : ""; };
+    const all = Object.keys(S).filter((id) => id.startsWith("camera.") && !gone(id) && !/record|snapshot/.test(id) && !(E[id] && (E[id].hidden || E[id].hidden_by))).sort((a, b) => name(a).localeCompare(name(b)));
+    const put = (k, v) => setVar(k, v, { ...f, key: k });
+    let hidden = get("cameras_hidden");
+    if (!Array.isArray(hidden)) {
+      const list = get("cameras_list"), secCams = get("security_cameras");
+      const keep = new Set([].concat(Array.isArray(list) ? list : [], Array.isArray(secCams) ? secCams : []));
+      hidden = Array.isArray(list) && list.length ? all.filter((id) => !keep.has(id)) : [];
+      if (hidden.length) put("cameras_hidden", hidden);
+      if (Array.isArray(list) && list.length) put("cameras_list", undefined);
+    }
+    const off = Array.isArray(get("cameras_room_off")) ? get("cameras_room_off") : [];
+    const pic = (id) => { const p = ((S[id] || {}).attributes || {}).entity_picture; return p ? (p.startsWith("/") && H.hassUrl ? H.hassUrl(p) : p) : ""; };
+    const head = (t) => { const h = document.createElement("div"); h.className = "subhead lhead"; h.textContent = t; fs.appendChild(h); };
+    const toggle = (arr, id, on) => { const set = new Set(arr); if (on) set.delete(id); else set.add(id); return [...set].filter((x) => S[x]); };
+    const cam = this._camSel && all.includes(this._camSel) ? this._camSel : null;
+    if (this._camSel && !cam) this._camSel = null;
+    if (cam) {
+      const hero = document.createElement("div");
+      hero.className = "camhero";
+      const im = document.createElement("img");
+      im.alt = ""; im.src = pic(cam);
+      hero.appendChild(im);
+      if (areaName(cam)) { const tag = document.createElement("span"); tag.textContent = areaName(cam); hero.appendChild(tag); }
+      fs.appendChild(hero);
+      if (fs.classList.contains("subcard")) { hero.classList.add("solo"); queueMicrotask(() => { if (fs.parentNode) fs.before(hero); }); }
+      const swRow = (label, on, set) => {
+        const r = document.createElement("div");
+        r.className = "row lrow";
+        const l = document.createElement("label");
+        l.textContent = label;
+        r.append(l, this._boolSwitch(on, true, (v) => { set(v !== false); this._syncPreview(); this._renderForm(); }, label));
+        fs.appendChild(r);
+      };
+      swRow(_sx("Show on Home"), !hidden.includes(cam), (on) => put("cameras_hidden", toggle(hidden, cam, on)));
+      if (areaName(cam)) swRow(_sx("Show in {room}", { room: areaName(cam) }), !off.includes(cam), (on) => put("cameras_room_off", toggle(off, cam, on)));
+      const pf = get("cameras_preview_from"), map = pf && typeof pf === "object" && !Array.isArray(pf) ? pf : {};
+      const srcs = Object.keys(S).filter((id) => id.startsWith("camera.") && id !== cam && !gone(id)).sort((a, b) => name(a).localeCompare(name(b)));
+      if (srcs.length) {
+        const r = document.createElement("div");
+        r.className = "row";
+        const l = document.createElement("label");
+        l.textContent = _sx("Preview picture");
+        const labels = { "": _sx("This camera") };
+        srcs.forEach((id) => { labels[id] = name(id); });
+        const c = this._combo(map[cam] || "", [""].concat(srcs), _sx("This camera"), (v) => {
+          const next = { ...map };
+          if (v) next[cam] = v; else delete next[cam];
+          put("cameras_preview_from", Object.keys(next).length ? next : undefined);
+          this._syncPreview();
+        }, { fixed: true, labels, ids: true });
+        r.append(l, c.wrap);
+        fs.appendChild(r);
+      }
+      const areas = Object.keys(A).sort((a, b) => String((A[a] || {}).name || a).localeCompare(String((A[b] || {}).name || b)));
+      if (areas.length) {
+        const r = document.createElement("div");
+        r.className = "row";
+        const l = document.createElement("label");
+        l.textContent = _sx("Room");
+        const auto = haArea(cam) ? ((A[haArea(cam)] || {}).name || haArea(cam)) : _sx("None");
+        const labels = { "": auto };
+        areas.forEach((a) => { labels[a] = (A[a] || {}).name || a; });
+        const c = this._combo(pinMap[cam] || "", [""].concat(areas.filter((a) => a !== haArea(cam))), auto, (v) => {
+          const next = { ...pinMap };
+          if (v) next[cam] = v; else delete next[cam];
+          put("cameras_room", Object.keys(next).length ? next : undefined);
+          this._syncPreview();
+          this._renderForm();
+        }, { fixed: true, labels });
+        r.append(l, c.wrap);
+        hero.after(r);
+      }
+      const bell = bellOf(cam);
+      if (bell || bells.some((x) => devOf(x) === devOf(cam))) {
+        const t = document.createElement("div");
+        t.className = fs.classList.contains("subcard") ? "subtitle" : "subhead lhead";
+        t.textContent = _sx("Doorbell");
+        const dbox = fs.classList.contains("subcard") ? document.createElement("div") : fs;
+        if (dbox !== fs) { dbox.className = "subcard"; queueMicrotask(() => { if (fs.parentNode) fs.after(t, dbox); }); } else fs.appendChild(t);
+        const r1 = document.createElement("div");
+        r1.className = "row lrow";
+        const l1 = document.createElement("label");
+        l1.textContent = _sx("Doorbell banner");
+        r1.append(l1, this._boolSwitch(get("cameras_doorbell_front"), true, (v) => { put("cameras_doorbell_front", v === false ? false : undefined); this._syncPreview(); this._renderForm(); }, l1.textContent));
+        dbox.appendChild(r1);
+        const r2 = document.createElement("div");
+        r2.className = "row";
+        const l2 = document.createElement("label");
+        l2.textContent = _sx("Doorbell sensor");
+        const opts = bells.filter((x) => devOf(x) === devOf(cam) || x === own);
+        const labels = { "": _sx("Automatic") };
+        opts.forEach((x) => { labels[x] = ((S[x] || {}).attributes || {}).friendly_name || x; });
+        const c2 = this._combo(own && opts.includes(own) ? own : "", [""].concat(opts), _sx("Automatic"), (v) => { put("cameras_doorbell_sensor", v || undefined); this._syncPreview(); }, { fixed: true, labels, ids: true });
+        r2.append(l2, c2.wrap);
+        dbox.appendChild(r2);
+      }
+      return;
+    }
+    if (!all.length) { this._autoRow(fs, null, _sx("No cameras in Home Assistant yet")); return; }
+    const boxed = fs.classList.contains("subcard");
+    if (!boxed) head(_sx("Cameras"));
+    all.forEach((id) => {
+      const r = document.createElement("div");
+      r.className = "row lrow goto camrow";
+      r.style.cursor = "pointer";
+      const im = document.createElement("img");
+      im.className = "camthumb"; im.alt = ""; im.src = pic(id);
+      const l = document.createElement("label");
+      const b = document.createElement("span"), sub = document.createElement("small");
+      b.textContent = name(id);
+      sub.textContent = [areaName(id), bellOf(id) ? _sx("Doorbell") : "", hidden.includes(id) ? _sx("Hidden") : ""].filter(Boolean).join(" · ");
+      l.append(b, sub);
+      const ch = document.createElement("span");
+      ch.className = "camchev";
+      r.append(im, l, ch);
+      r.onclick = () => { this._camSel = id; this._navDir = 1; this._toLevelTop = true; this._renderForm(); };
+      fs.appendChild(r);
+    });
+    const note = document.createElement("div");
+    note.className = "camnote";
+    note.textContent = _sx("Cameras from Home Assistant appear here automatically.");
+    if (fs.classList.contains("subcard")) queueMicrotask(() => { if (fs.parentNode) fs.after(note); }); else fs.appendChild(note);
   }
 
   _autoRow(fs, id, empty) {
@@ -23190,6 +23705,15 @@ class HemmaPanel extends HTMLElement {
       bar.appendChild(eb);
       const gh = col.querySelector(".grouphead");
       col.insertBefore(bar, gh ? gh.nextSibling : col.firstChild);
+      if (this._embedDash) requestAnimationFrame(() => {
+        if (this._group !== "badges" || this._sel || !col.getBoundingClientRect().width) return;
+        const nb = [...this.shadowRoot.querySelectorAll(".detailbar")].find((d) => d.getBoundingClientRect().width);
+        if (!nb || !eb.isConnected) return;
+        nb.querySelectorAll(":scope > .navedit").forEach((n) => { if (n !== eb) n.remove(); });
+        eb.classList.add("navedit");
+        nb.appendChild(eb);
+        bar.classList.add("emptybar");
+      });
     }
     const cards = [...col.children].filter((c) => c.dataset && c.dataset.bid);
     if (cards.length < 2) return;
@@ -23292,6 +23816,7 @@ class HemmaPanel extends HTMLElement {
 
   _renderTiles(room, pane, head) {
     pane.innerHTML = "";
+    pane.classList.toggle("tilespane", !!this._embedDash);
     const fs = document.createElement("div");
     fs.className = "tilewrap";
     fs.dataset.k = "__tiles";
@@ -23346,14 +23871,13 @@ class HemmaPanel extends HTMLElement {
         if (el) this._scrollTo(el, true);
       });
     };
+    let addRow = null;
     if (this._embedDash && this._embedAddTile) {
-      const ab = document.createElement("button");
-      ab.type = "button";
-      ab.className = "embadd";
-      ab.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
-      ab.appendChild(document.createTextNode(_sx("Add Tile")));
-      ab.onclick = () => this._embedAddTile(room);
-      bar.appendChild(ab);
+      addRow = document.createElement("button");
+      addRow.type = "button";
+      addRow.className = "tileadd";
+      addRow.textContent = _sx("Add Tile…");
+      addRow.onclick = () => this._embedAddTile(room);
     } else {
       bar.appendChild(sel);
       bar.appendChild(add);
@@ -23394,8 +23918,28 @@ class HemmaPanel extends HTMLElement {
       this._tileOptions = null;
     }
     fs.appendChild(grid);
+    if (addRow) fs.appendChild(addRow);
 
     pane.appendChild(fs);
+    if (addRow) requestAnimationFrame(() => {
+      if (this._group !== "tiles" || this._sel || !pane.getBoundingClientRect().width) return;
+      const nb = [...this.shadowRoot.querySelectorAll(".detailbar")].find((d) => d.getBoundingClientRect().width);
+      if (!nb || !eb.isConnected) return;
+      nb.querySelectorAll(":scope > .editbtn").forEach((n) => { if (n !== eb) n.remove(); });
+      eb.classList.add("navedit");
+      eb.dataset.done = _sx("Done");
+      nb.appendChild(eb);
+      bar.classList.add("emptybar");
+    });
+    const cams = this._roomCamRows(room);
+    if (cams && pane.parentNode) {
+      pane.parentNode.querySelectorAll(":scope > .camgroup").forEach((n) => n.remove());
+      const th = document.createElement("div");
+      th.className = "subhead lhead camtiles";
+      th.textContent = _sx("Tiles");
+      cams.appendChild(th);
+      pane.parentNode.insertBefore(cams, pane);
+    } else if (cams) fs.insertBefore(cams, grid);
 
     if ((this._state || {}).surface !== "mobile") {
       const ex = document.createElement("section");
@@ -24041,12 +24585,12 @@ class HemmaPanel extends HTMLElement {
           else next[eid] = v || "normal";
           this._tapEdits = next;
           this._markDirty();
-        }, { fixed: true, labels: { normal: _sx("Normal"), confirm: _sx("Ask First"), view: _sx("View Only") } }).wrap);
+        }, { fixed: true, labels: { normal: this._embedDash ? _sx("Open Controls") : _sx("Normal"), confirm: _sx("Ask First"), view: _sx("View Only") } }).wrap);
         const ais = type && type.id === "plant" ? Object.keys(this._hass.states).filter((k) => k.startsWith("ai_task.")).sort() : [];
         if (ais.length) {
           const labels = { "": "Home Assistant default" };
           ais.forEach((k) => { labels[k] = this._hass.states[k].attributes.friendly_name || k; });
-          addRow(_sx("AI for assessments"), this._combo(this._homeData.ai_entity || "", [""].concat(ais), "", (v) => {
+          addRow(_sx("AI Task"), this._combo(this._homeData.ai_entity || "", [""].concat(ais), "", (v) => {
             this._hass.callWS({ type: "hemma/home/set_ai_entity", entity_id: v || "" })
               .catch((e) => this._status(this._plainError(e, _sx("Couldn't save the AI setting.")), "err"));
           }, { fixed: true, labels }).wrap);
@@ -24518,6 +25062,7 @@ class HemmaPanel extends HTMLElement {
     this._groupTileBody(box, body);
 
     box.appendChild(body);
+    if (this._embedDash) { box.classList.add("tnew"); queueMicrotask(() => this._tileRestyle(box, body, tile, type, rowIcon)); }
     return box;
   }
 }

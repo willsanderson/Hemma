@@ -1,5 +1,45 @@
 # Changelog
 
+## 2.7.2
+
+### New
+
+- **Style per device** ([#126](https://github.com/willsanderson/Hemma/issues/126)): under Dashboard Settings › Appearance, This Device can use Glass or Minimal whatever the dashboard's style is, for example Minimal on a slower wall tablet. The choice stays on that device. For a kiosk app with one start URL, add `?hemma_style=minimal` (or `glass`, or `default` to follow the dashboard again) to the address once.
+- **TV details for LG TVs running Glasshouse:** when Glasshouse publishes the TV over MQTT, the TV popup gets an info button in its bottom-left corner. It opens picture, signal, sound and panel health, with pickers, sliders and switches for the TV's settings.
+
+- **Cameras in one place, and in their rooms:** Dashboard Settings › Cameras now lists every camera automatically, each with its own page: Show on Home, Show in its room, and its preview picture. Rooms show their cameras at the top as live cards, from each camera's area, and a room's Tiles list shows them as "From Cameras", one tap from their settings. The Security badge no longer keeps its own camera list, and the Cameras tile Studio used to add on phones is gone. Press and hold a camera card for Camera Settings. A doorbell's banner and sensor live on its camera's page, and a camera without an area can be given a room there. Cameras are no longer added by hand as tiles; existing Cameras tiles keep working. Your current camera choices carry over.
+- **Tile settings, redone:** each tile's settings open with a preview of the tile exactly as the dashboard draws it, then Device, Name and When Tapped, the tile's own options, and Visibility. A room's Tiles list groups its tiles, with Add Tile… at the end and Edit in the navigation bar for reordering. Add Tile slides up on phones and in from the right on desktop and iPad.
+- **Badges settings read like the tiles:** Edit sits in the navigation bar, each badge's settings come in titled groups, and its rules use plain wording: Shows as On When, Any Is On, All Are On. Unset fields read None.
+- **Room settings on the phone:** the room's name is a row you tap to edit, in place of a one-field Appearance page. Room Icon opens a picker of room icons only (Garage and Laundry are new), easy to read in light mode. A section that's switched off, like Now Playing, dims everything under it.
+- **Network popup reads AsusRouter 1.0:** with the AsusRouter integration, the popup finds its own speeds for wired, 5 GHz and 2.4 GHz, counts connected Devices by router and mesh node (with each node's backhaul, and a node that drops off called out on the main page), and offers Restart All Nodes and Restart Router under System Settings, plus Reconnect for nodes linked over Wi-Fi. Buttons that no longer exist are hidden.
+- **Now Playing sources find themselves:** Plex (with Tautulli's Active Streams sensors), PlayStation, Discord and Steam each have a Show Streams or Show Games switch that's on by default and shows every account or stream the integration reports, with nothing to pick. Show Streams From and Show Games From choose whose activity appears: Everyone, or selected people and accounts, with their avatars where the integration has them. The old one-account fields stay for setups without those integrations.
+
+### Fixes
+
+- **Performance mode works in the app again:** since 2.7 it only reached the classic dashboards. With it on (Dashboard Settings › General, or `?hemma_perf=on` once on a device), Glass keeps all of its glass. With a Gradient or Color background, tiles, chips and badges drop the blur that has nothing to soften there; with a photo nothing changes. For a slower tablet, Minimal on that device is the lighter choice.
+- **Only Assist gives tap feedback** in the top pill: the bell no longer does.
+- **Tile icons no longer shrink after loading:** each glyph's optical size is remembered on the device, so it draws at its final size from the first frame.
+- **Doorbell banner is live:** it plays the camera's live stream within a few seconds, showing fresh pictures from the camera until then, and says Live only once video is playing. Swipe it up to dismiss it, as on iOS. Tap it and its picture grows into the full camera view, which picks up from that frame while its own stream connects. Home Assistant's camera player could not connect from the dashboard, so it never drew a frame before.
+- **Spinning fan keeps its hub still:** the fan glyph was a fraction of a pixel off-center, so its center circle wobbled as it turned.
+- **Gradient keeps its shape with Match Artwork:** artwork colors now take the palette's light and dark areas instead of flattening into a single tint, on the dashboards and the screensaver.
+- **Popup scroll header reaches the top of the screen:** on the phone, the small title band of a scrolling popup now covers the status bar as one veil, like the dashboard's header, and the title no longer jumps when you start to scroll.
+- **Long second pages stay inside their popup:** on the phone, a server's Docker list (and any long second page) ran past the bottom of its panel.
+- **Popup corner buttons fade in once:** the buttons in a popup's bottom corners faded in, dropped out and faded in again as it opened.
+- **Touch menus open and close like Apple Home's:** the glass menu swells in from a blob in about 150ms and the field is back within about 180ms of closing, about twice as fast as before.
+- **Balanced top pill on phones:** the space at its ends now matches the space between its buttons.
+- **Calendar popup grows out of its tile** and shrinks back into it, like the other tiles; its header no longer shifts once the day's events load.
+- **Slider icons keep their shade as a popup opens:** on a low volume, the speaker glyph flew in dark and turned light when it landed.
+- **Media tiles open their popup on phones too:** a playing tile with artwork opened the full-screen player; it now grows into the media popup like every other tile. Now Playing still opens the full-screen player.
+- **Removed cameras stop counting as offline:** a camera taken out of its integration (Home Assistant keeps a placeholder for it) no longer shows as "1 Offline" or in the camera views.
+- **Home Assistant's own dialogs keep their layout** ([#132](https://github.com/willsanderson/Hemma/issues/132)): after visiting a dashboard, Hemma's dialog styling also reached Home Assistant's settings pages, which pushed the Restart button of the Repairs dialog off the bottom of an iPhone. It now applies only on Hemma's own pages, and never pushes a phone dialog down. Thanks to @d1nc174.
+- **Tiles keep their names while Home Assistant starts:** a tile whose device hasn't loaded yet shows the name it had last time instead of its entity ID.
+- **Update notifications open the Updates popup** instead of the update's own Home Assistant dialog.
+- **Plant AI field is now AI Task,** Home Assistant's own name for it.
+- **Edge swipe only goes back:** on phones, swiping in from the left edge returns from a page you pushed into, like a light's member list, as in Apple Home. It no longer closes a popup's main page, which also left a copy of the popup on screen for a moment.
+- **Calendar tile is blue,** with a lighter blue glyph when nothing is coming up so it reads on Glass.
+- **Hidden scenes stay hidden on Home** ([#130](https://github.com/willsanderson/Hemma/issues/130)): scenes hidden under Scene Order still showed in Home's scene row. Thanks to @florentsuc for tracking down the cause.
+- **Climate in Simplified Chinese** ([#128](https://github.com/willsanderson/Hemma/pull/128)): now 温控, Home Assistant's own term, instead of 空调 (air conditioner). Thanks to @cuijinlin.
+
 ## 2.7
 
 ### New

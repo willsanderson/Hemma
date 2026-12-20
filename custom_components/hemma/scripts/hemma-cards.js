@@ -321,14 +321,14 @@
     /* Scrolling popup: the large title scrolls away with the page, and a small one fades in, centered, in a short band at the top. */
     .hvbar { position: sticky; top: 0; z-index: 7; flex: none; align-self: stretch; height: 0; overflow: visible; pointer-events: none; }
     /* iPad popup: a 58pt band, the name 17pt semibold on a baseline 23.5pt down, the state 17pt regular and gray on one 27pt below it. */
-    .hvbar > div { position: absolute; top: var(--hv-y, 0px); left: var(--hv-l, 0px); right: var(--hv-r, 0px); height: 58px; box-sizing: border-box; padding-top: 6.5px;
+    .hvbar > div { position: absolute; top: var(--hv-y, 0px); left: var(--hv-l, 0px); right: var(--hv-r, 0px); height: calc(58px + var(--hv-ext, 0px)); box-sizing: border-box; padding-top: calc(6.5px + var(--hv-ext, 0px));
       display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; justify-items: center;
       opacity: 0; transition: opacity .2s ease; ${VEIL} }
     .hvbar b { font-size: 17px; font-weight: 600; line-height: 22px; letter-spacing: -0.01em; white-space: nowrap; max-width: 80%; overflow: hidden; text-overflow: ellipsis; }
     .hvbar small { font-size: 17px; font-weight: 500; line-height: 22px; margin-top: 5px; color: var(--hv-sub2, rgba(235,235,245,0.6)); white-space: nowrap; font-variant-numeric: tabular-nums; }
     .hvbar small:empty { display: none; }
     .hvbar > div { box-shadow: inset 0 -0.5px 0 var(--hv-veil-line, rgba(255,255,255,0.32)); }
-    .hvbar > div:has(small:empty) { align-content: center; padding-top: 0; }
+    .hvbar > div:has(small:empty) { align-content: center; padding-top: var(--hv-ext, 0px); }
     .hvbar.on > div { opacity: 1; }
   `;
   const GLASS_FILL = `background-color: var(--hv-btn-c, rgba(255,255,255,0.135)); background-image: var(--hv-btn-img, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Cdefs%3E%3ClinearGradient id='t' x1='0' x2='1'%3E%3Cstop offset='0.000' stop-color='white' stop-opacity='0.000'/%3E%3Cstop offset='0.030' stop-color='white' stop-opacity='0.060'/%3E%3Cstop offset='0.067' stop-color='white' stop-opacity='0.080'/%3E%3Cstop offset='0.117' stop-color='white' stop-opacity='0.085'/%3E%3Cstop offset='0.179' stop-color='white' stop-opacity='0.210'/%3E%3Cstop offset='0.250' stop-color='white' stop-opacity='0.305'/%3E%3Cstop offset='0.329' stop-color='white' stop-opacity='0.330'/%3E%3Cstop offset='0.413' stop-color='white' stop-opacity='0.415'/%3E%3Cstop offset='0.500' stop-color='white' stop-opacity='0.500'/%3E%3Cstop offset='0.587' stop-color='white' stop-opacity='0.415'/%3E%3Cstop offset='0.671' stop-color='white' stop-opacity='0.330'/%3E%3Cstop offset='0.750' stop-color='white' stop-opacity='0.305'/%3E%3Cstop offset='0.821' stop-color='white' stop-opacity='0.210'/%3E%3Cstop offset='0.883' stop-color='white' stop-opacity='0.085'/%3E%3Cstop offset='0.933' stop-color='white' stop-opacity='0.080'/%3E%3Cstop offset='0.970' stop-color='white' stop-opacity='0.060'/%3E%3Cstop offset='1.000' stop-color='white' stop-opacity='0.000'/%3E%3C/linearGradient%3E%3ClinearGradient id='b' x1='0' x2='1'%3E%3Cstop offset='0.000' stop-color='white' stop-opacity='0.000'/%3E%3Cstop offset='0.117' stop-color='white' stop-opacity='0.000'/%3E%3Cstop offset='0.179' stop-color='white' stop-opacity='0.030'/%3E%3Cstop offset='0.250' stop-color='white' stop-opacity='0.305'/%3E%3Cstop offset='0.329' stop-color='white' stop-opacity='0.320'/%3E%3Cstop offset='0.413' stop-color='white' stop-opacity='0.455'/%3E%3Cstop offset='0.500' stop-color='white' stop-opacity='0.450'/%3E%3Cstop offset='0.587' stop-color='white' stop-opacity='0.455'/%3E%3Cstop offset='0.671' stop-color='white' stop-opacity='0.320'/%3E%3Cstop offset='0.750' stop-color='white' stop-opacity='0.305'/%3E%3Cstop offset='0.821' stop-color='white' stop-opacity='0.030'/%3E%3Cstop offset='0.883' stop-color='white' stop-opacity='0.000'/%3E%3Cstop offset='1.000' stop-color='white' stop-opacity='0.000'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M.5 22A21.5 21.5 0 0 1 43.5 22' fill='none' stroke='url(%23t)'/%3E%3Cpath d='M43.5 22A21.5 21.5 0 0 1 .5 22' fill='none' stroke='url(%23b)'/%3E%3C/svg%3E"), linear-gradient(to bottom, rgba(255,255,255,0.15), rgba(255,255,255,0.07) 6%, rgba(255,255,255,0.025) 12%, rgba(255,255,255,0) 18%), linear-gradient(to top, rgba(255,255,255,0.11), rgba(255,255,255,0.05) 6%, rgba(255,255,255,0.015) 12%, rgba(255,255,255,0) 18%)); background-size: 100% 100%;`;
@@ -881,7 +881,8 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       .slab > .list.list:only-child { background: none; border-radius: 0; padding: 0; }
       .slab:not(:has(> :not(:empty):not([hidden]) ~ :not(:empty):not([hidden]))) > .list.list { background: none; border-radius: 0; padding: 0; }
       .page.two .slab > .list.list { background: none; border-radius: 0; padding: 0; }
-      .two .slab { overflow: visible; }
+      .page.two .slab:has(> .sec) > .list.list { background: var(--hv-slab-group, rgba(var(--hv-pk, 255,255,255),0.07)); border-radius: 20px; padding: 2px 14px; }
+      .two .slab { overflow: visible; flex: none; }
       .slab .w.fcard { background: var(--hv-slab-group, rgba(var(--hv-pk, 255,255,255),0.07)); border-radius: 20px; padding: 12px 14px 10px; }
       .slab .ftiles > .w + .w { border-left: 0.5px solid rgba(var(--hv-pk, 255,255,255),0.14); padding-left: 14px; }
       .slab .ftiles > .w:not(:last-child) { padding-right: 12px; }
@@ -1713,6 +1714,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     .calw > .calhd { display: none; }
     @media (max-width: 768px) {
       .calw > .calhd { display: grid; margin-top: 18px; }
+      .calw > .calhd > span:empty::before { content: '\\00a0'; }
       .calw .slab { position: relative; overflow: hidden; padding: 20px 16px 16px; }
       .calw .slab > .cal { margin: 0; padding: 0; max-width: none; flex: 1 1 auto; min-height: 0; }
       .calw .slab > .cdp, .calw .slab > .cf { border-radius: inherit; background: rgb(32,32,36); }
@@ -1730,9 +1732,9 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     .cf input[type=text] { flex: 1; padding: 12px 0; }
     .cf input[type=text]::placeholder { color: rgba(var(--hv-pk2, 235,235,245),0.45); }
     .cf .row input:not([type=text]), .cf .row select { text-align: right; }
-    .cf .sw { appearance: none; -webkit-appearance: none; width: 51px; height: 31px; border-radius: 16px; background: rgba(120,120,128,.32); position: relative; cursor: pointer; flex: none; transition: background .2s; }
+    .cf .sw { appearance: none; -webkit-appearance: none; width: 51px; height: 31px; border-radius: 16px; background: rgba(0,0,0,0.26); box-shadow: inset 0 0 0 0.5px rgba(255,255,255,0.14); position: relative; cursor: pointer; flex: none; transition: background .2s, box-shadow .2s; }
     .cf .sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; transition: transform .2s; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
-    .cf .sw:checked { background: #34C759; }
+    .cf .sw:checked { background: #34C759; box-shadow: none; }
     .cf .sw:checked::after { transform: translateX(20px); }
     .cf .err { font-size: 13px; color: #FF453A; padding: 0 4px; }
   `;
@@ -1746,6 +1748,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     constructor() { super(); this.attachShadow({ mode: 'open' }); this._onCal = () => this._paint(); }
     setConfig(c) { this._config = c || {}; }
     getCardSize() { return 8; }
+    hemmaAnchor() { const el = this.shadowRoot && this.shadowRoot.querySelector('.slab'); return el ? { el, card: true } : null; }
     connectedCallback() { window.addEventListener('hemma-cal', this._onCal); }
     disconnectedCallback() { window.removeEventListener('hemma-cal', this._onCal); }
     set hass(h) { const first = !this._hass; this._hass = h; if (first) this._build(); else if (!this._form) this._paint(); }
@@ -2231,6 +2234,11 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       box-shadow: 0 0 0 0.5px rgba(0,0,0,0.42), inset 0 -1px 0 rgba(255,255,255,0.2), inset 0 -7px 9px -7px rgba(255,255,255,0.08), inset 0 9px 11px -9px rgba(255,255,255,0.1),
         inset 0 1px 0 rgba(255,255,255,0.1), 0 18px 44px -14px rgba(0,0,0,0.3); }
     .gmenu button { position: relative; height: 44px; border: 0; border-radius: 22px; background: none; color: var(--hv-pi, #fff); font: inherit; font-size: 17px; font-weight: 400; text-align: left; padding: 0 18px 0 38px; cursor: pointer; white-space: nowrap; -webkit-tap-highlight-color: transparent; transition: background-color .18s ease, box-shadow .18s ease; }
+    .gmenu button.two { height: 52px; }
+    .gmenu.mac button.two.two { height: 40px; line-height: 1.2; padding-top: 3px; padding-bottom: 3px; }
+    .gmenu.mac button .g2 > small { font-size: 11px; }
+    .gmenu button .g2 { display: grid; line-height: 1.2; }
+    .gmenu button .g2 > small { font-size: 12.5px; opacity: .55; }
     .gmenu button.hl { background: radial-gradient(130% 160% at 28% 0%, rgba(var(--hv-pk, 255,255,255),0.5), rgba(var(--hv-pk, 255,255,255),0.2) 55%, rgba(var(--hv-pk, 255,255,255),0.1));
       box-shadow: inset 0 0.5px 0 rgba(255,255,255,0.75), inset 0 -0.5px 0 rgba(255,255,255,0.25), 0 6px 16px -8px rgba(0,0,0,0.35); }
     .gmenu button.on::before { content: ""; position: absolute; left: 14px; top: 50%; width: 13px; height: 13px; margin-top: -6.5px; background: #fff;
@@ -2279,7 +2287,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     const m = document.createElement('div');
     const hvc = document.documentElement.classList;
     m.className = 'gmenu' + (mac ? ' mac' : '') + (current == null ? ' act' : '') + (hvc.contains('hemma-hv') ? (hvc.contains('hv-light') ? ' hv hvday' : ' hv') : '');
-    m.innerHTML = items.map(([k, l, ic]) => `<button type="button" data-k="${esc(k)}" class="${k === current ? 'on' : ''}">${esc(l)}${ic ? `<i class="gi">${ic}</i>` : ''}</button>`).join('');
+    m.innerHTML = items.map(([k, l, ic, sub]) => `<button type="button" data-k="${esc(k)}" class="${[k === current ? 'on' : '', sub ? 'two' : ''].join(' ').trim()}">${sub ? `<span class="g2">${esc(l)}<small>${esc(sub)}</small></span>` : esc(l)}${ic ? `<i class="gi">${ic}</i>` : ''}</button>`).join('');
     m.style.visibility = 'hidden';
     wrap.appendChild(m);
     const wr = wrap.getBoundingClientRect(), cr = cap.getBoundingClientRect();
@@ -2343,33 +2351,28 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     }
     const full = mac ? 'inset(0 round 12px)' : 'inset(0 round 26px)';
     // The Mac's menu is there at once; it only fades on the way out.
-    // Touch is liquid glass: the capsule pinches away, a blob of glass swells out of its middle into the menu, and the rows sharpen out of a blur.
+    // Touch, timed off Apple Home's thermostat menu (60 fps): a round blob swells to full size in ~150ms and settles by ~230ms; closing, it pulls into the field, which is whole again by ~250ms.
     const mr = m.getBoundingClientRect();
     const ox = cr.left + cr.width / 2 - mr.left, oy = cr.top + cr.height / 2 - mr.top;
-    // Frame-measured on a humidifier menu (60 fps): the capsule squeezes into a blob, the blob swells tall then wide, the text lands last.
     // Each frame carries its own corner radius: scaling squashes corners, and the blob has to stay round, not turn into a small rectangle.
     const kf = (sx, sy, more) => { const r = Math.min(30, Math.min(w * sx, h * sy) / 2); return { transform: `scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`, borderRadius: `${(r / sx).toFixed(1)}px / ${(r / sy).toFixed(1)}px`, ...more }; };
     const sc = (x, y, more) => kf(Math.min(1, (cr.width * x) / w), Math.min(1, (cr.height * y) / h), more);
-    // A tall menu keeps the blob near the selector's height until it widens, then takes its full height last.
-    const tall = Math.min(1, Math.max(cr.height * 1.6, h * 0.6) / h);
     m.style.transformOrigin = `${ox}px ${oy}px`;
     const rows = () => [...m.querySelectorAll('button')];
     if (!reduce && !mac) {
       // The selector becomes the blob with no gap between them: the glass is already there, faint, as the selector squeezes in.
-      // Frame-measured (120 fps): 81% wide at 33ms, 61% at 50ms, then it is the blob.
-      cap.animate([{ transform: 'none', opacity: 1, filter: 'blur(0px)' }, { transform: 'scale(0.97, 0.99)', offset: 0.25 }, { transform: 'scale(0.81, 0.94)', opacity: 0.95, filter: 'blur(0.5px)', offset: 0.5 },
-        { transform: 'scale(0.61, 0.86)', opacity: 0.55, filter: 'blur(2px)', offset: 0.78 }, { transform: 'scale(0.58, 0.84)', opacity: 0, filter: 'blur(3px)' }], { duration: 64, easing: 'linear', fill: 'forwards' });
+      cap.animate([{ transform: 'none', opacity: 1, filter: 'blur(0px)' }, { transform: 'scale(0.81, 0.94)', opacity: 0.8, filter: 'blur(1px)', offset: 0.5 }, { transform: 'scale(0.6, 0.85)', opacity: 0, filter: 'blur(3px)' }], { duration: 50, easing: 'linear', fill: 'forwards' });
+      m.style.transformOrigin = `${(mr.width / 2).toFixed(1)}px ${((mr.height / 2 + oy) / 2).toFixed(1)}px`;
+      const bl = Math.min(1, (h * 0.55) / w);
       m.animate([
-        sc(0.5, 0.95, { opacity: 0.35, offset: 0 }),
-        sc(0.36, 1.25, { opacity: 1, offset: 0.12 }),
-        sc(0.38, 1.5, { offset: 0.22 }),
-        sc(0.52, 1.45, { offset: 0.32 }),
-        kf(0.74, tall, { offset: 0.45 }),
-        kf(0.95, 0.96, { offset: 0.62 }),
-        kf(1.025, 1.02, { offset: 0.8 }),
+        kf(bl, 0.55, { opacity: 0.5, offset: 0 }),
+        kf(Math.max(bl, 0.62), 0.7, { opacity: 0.9, offset: 0.17 }),
+        kf(0.86, 0.88, { opacity: 1, offset: 0.36 }),
+        kf(1.015, 1.01, { offset: 0.6 }),
+        kf(0.997, 1, { offset: 0.8 }),
         kf(1, 1, { opacity: 1, offset: 1 }),
-      ], { duration: 320, delay: 45, easing: 'cubic-bezier(0.3, 0.7, 0.4, 1)', fill: 'backwards' });
-      rows().forEach((b) => b.animate([{ opacity: 0, filter: 'blur(10px)' }, { opacity: 0.6, filter: 'blur(4px)', offset: 0.4 }, { opacity: 1, filter: 'blur(0px)' }], { duration: 120, delay: 95, easing: 'ease-out', fill: 'backwards' }));
+      ], { duration: 230, easing: 'linear', fill: 'backwards' });
+      rows().forEach((b) => b.animate([{ opacity: 0, filter: 'blur(8px)' }, { opacity: 0.7, filter: 'blur(3px)', offset: 0.45 }, { opacity: 1, filter: 'blur(0px)' }], { duration: 130, delay: 40, easing: 'ease-out', fill: 'backwards' }));
     }
     if (mac) cap.classList.add('held'); else if (reduce) cap.style.opacity = '0';
     let done = false;
@@ -2381,20 +2384,17 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       if (reduce || mac) { if (mac && !reduce) { m.style.pointerEvents = 'none'; m.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: 'ease-out', fill: 'forwards' }).finished.then(fin, fin); } else fin(); return; }
       // Back the way it came: the menu draws into the capsule's middle as the rows blur away, and the capsule comes back out of it.
       m.style.pointerEvents = 'none';
-      rows().forEach((b) => b.animate([{ opacity: 1, filter: 'blur(0px)' }, { opacity: 0, filter: 'blur(8px)' }], { duration: 70, easing: 'ease-in', fill: 'forwards' }));
-      m.animate([kf(1, 1, { opacity: 1 }), kf(0.95, 0.95, { offset: 0.15 }), kf(0.75, tall, { opacity: 0.9, offset: 0.4 }), sc(0.6, 1.3, { opacity: 0.7, offset: 0.7 }), sc(0.45, 1.05, { opacity: 0 })],
-        { duration: 116, easing: 'cubic-bezier(0.4, 0, 0.7, 1)', fill: 'forwards' }).finished.then(fin, fin);
+      rows().forEach((b) => b.animate([{ opacity: 1, filter: 'blur(0px)' }, { opacity: 0, filter: 'blur(8px)' }], { duration: 60, easing: 'ease-in', fill: 'forwards' }));
+      m.style.transformOrigin = `${ox}px ${oy}px`;
+      m.animate([kf(1, 1, { opacity: 1 }), kf(0.86, 0.88, { offset: 0.3 }), kf(0.62, 0.66, { opacity: 0.8, offset: 0.65 }), sc(0.6, 1.1, { opacity: 0 })],
+        { duration: 105, easing: 'cubic-bezier(0.4, 0, 0.8, 1)', fill: 'forwards' }).finished.then(fin, fin);
       cap.getAnimations().forEach((a) => a.cancel());
-      // The field comes back small (61% wide, its words dim), waits a beat, then grows out to full size with a slight overshoot: 116ms to appear, done by 380ms.
       cap.animate([
-        { transform: 'scale(0.61, 0.78)', opacity: 0, offset: 0 },
-        { transform: 'scale(0.61, 0.8)', opacity: 0.55, offset: 0.08 },
-        { transform: 'scale(0.62, 0.82)', opacity: 0.6, offset: 0.25 },
-        { transform: 'scale(0.88, 0.97)', opacity: 0.82, offset: 0.45 },
-        { transform: 'scale(0.97, 1)', opacity: 0.94, offset: 0.62 },
-        { transform: 'scale(1.025, 1)', opacity: 1, offset: 0.85 },
+        { transform: 'scale(0.86, 0.9)', opacity: 0, offset: 0 },
+        { transform: 'scale(0.93, 0.96)', opacity: 0.85, offset: 0.3 },
+        { transform: 'scale(1.015, 1)', opacity: 1, offset: 0.7 },
         { transform: 'none', opacity: 1 },
-      ], { duration: 270, delay: 110, easing: 'linear', fill: 'backwards' });
+      ], { duration: 140, delay: 25, easing: 'linear', fill: 'backwards' });
     };
     m._close = () => close();
     // The tap that puts the menu away does only that: its click and touchend never reach the popup, which would close too.
@@ -2464,11 +2464,32 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       if (!wrap || wrap._hv) return;
       wrap._hv = true;
       const hd = wrap.querySelector(':scope > .hd, :scope > .h');
+      const box = e.composedPath().find((n) => n.nodeType === 1 && n.classList && n.classList.contains('content') && n !== wrap && !wrap.contains(n));
+      const SAT = 'var(--hemma-sat, env(safe-area-inset-top, 0px))', outer = wrap.classList.contains('page') && wrap.parentElement && wrap.parentElement.classList.contains('wrap') ? wrap.parentElement : wrap;
+      let ext = outer._hvExt || 0;
+      if (box && outer._hvExt === undefined) {
+        outer._hvExt = 0;
+        const g = parseFloat(getComputedStyle(box).paddingTop) || 0, top = outer.getBoundingClientRect().top - box.getBoundingClientRect().top;
+        if (g > 8 && Math.abs(top - g) < 2) {
+          ext = outer._hvExt = g;
+          const os = getComputedStyle(outer), h0 = outer.getBoundingClientRect().height;
+          outer.style.marginTop = `calc(${os.marginTop} - ${SAT})`;
+          if (outer.getBoundingClientRect().height === h0 && /px$/.test(os.height)) outer.style.height = `calc(${os.height} + ${SAT})`;
+          (outer === wrap ? [wrap] : [...outer.children].filter((c) => c.classList.contains('page'))).forEach((pg) => {
+            pg.style.paddingTop = `calc(${getComputedStyle(pg).paddingTop} + ${SAT})`;
+            const bk = pg.querySelector(':scope > .back');
+            if (bk && getComputedStyle(bk).position === 'absolute') bk.style.top = `calc(${getComputedStyle(bk).top} + ${SAT})`;
+          });
+        }
+      }
       const cs = getComputedStyle(wrap);
       const bar = document.createElement('div');
       bar.className = 'hvbar';
       bar.innerHTML = '<div><b></b><small></small></div>';
       bar.style.setProperty('--hv-y', -(parseFloat(cs.paddingTop) || 0) + 'px');
+      if (ext) bar.style.setProperty('--hv-ext', ext + 'px');
+      const gap = parseFloat(cs.rowGap) || 0;
+      if (gap && /flex|grid/.test(cs.display)) bar.style.marginBottom = -gap + 'px';
       bar.style.setProperty('--hv-l', -(parseFloat(cs.paddingLeft) || 0) + 'px');
       bar.style.setProperty('--hv-r', -(parseFloat(cs.paddingRight) || 0) + 'px');
       wrap.insertBefore(bar, wrap.firstChild);
@@ -2479,11 +2500,11 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       };
       const sync = () => {
         // In once the large title has gone under the band.
-        const on = hd.getBoundingClientRect().bottom <= wrap.getBoundingClientRect().top + 58;
+        const on = hd.getBoundingClientRect().bottom <= wrap.getBoundingClientRect().top + ext + 58;
         if (on && !bar.classList.contains('on')) words();
         bar.classList.toggle('on', on);
         wrap.classList.toggle('scrolled', wrap.scrollTop > 2);
-        wrap.dispatchEvent(new CustomEvent('hemma-veil', { detail: on, bubbles: true, composed: true }));
+        wrap.dispatchEvent(new CustomEvent('hemma-veil', { detail: on && !ext, bubbles: true, composed: true }));
       };
       wrap.addEventListener('scroll', sync, { passive: true });
     };
@@ -2787,6 +2808,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
         .bgt { flex: none; font-size: 15px; font-weight: 600; margin: 14px 4px 8px; }
         .bgt:first-child { margin-top: 2px; }
         .body .list + .bgt { margin-top: 18px; }
+        @media (max-width: 768px) { .slab .bgt { margin-bottom: -6px; } }
         .li .chev { width: 7px; height: 12px; flex: none; margin-left: 10px; color: rgba(var(--hv-pk, 255,255,255),0.35); }
         .tx small.lowt { color: #FF453A; }</style><div class="wrap multi lst"><button type="button" class="bback" hidden aria-label="${esc(T('ui.back', 'Back'))}">${BACK_SVG}</button><div class="hd"><b></b><span></span></div><div class="body slab"></div></div>`;
       const body = this.shadowRoot.querySelector('.body');
@@ -4838,6 +4860,19 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
     return /^kbit|^kb/i.test(u) ? n / 1000 : /^gbit|^gb/i.test(u) ? n * 1000 : /B\/s$/.test(u) && !/bit/i.test(u) ? n * 8 : n;
   };
   const mbpsText = (v) => (v == null ? '—' : v >= 100 ? String(Math.round(v)) : v >= 10 ? v.toFixed(1) : v.toFixed(2));
+  const fitPlot = (host) => {
+    const R = host.shadowRoot, els = R ? [R.querySelector('.page.one'), R.querySelector('.one .slab')].filter((e) => e && e.clientHeight) : [];
+    if (!els.length || !host.isConnected) return false;
+    let h = 110;
+    host.style.setProperty('--nch', h + 'px');
+    for (let i = 0; i < 4 && h > 56; i++) {
+      const over = Math.max(0, ...els.map((e) => e.scrollHeight - e.clientHeight));
+      if (!over) break;
+      h = Math.max(56, h - over - 8);
+      host.style.setProperty('--nch', h + 'px');
+    }
+    return true;
+  };
   class HemmaNetworkPanel extends HTMLElement {
     hemmaAnchor() { const el = this.shadowRoot && this.shadowRoot.querySelector('.slab'); return el ? { el, card: true } : null; }
     constructor() { super(); this.attachShadow({ mode: 'open' }); this._series = null; }
@@ -4852,11 +4887,44 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
       if (v < (c.heavy_threshold || 50)) return T('network.active', 'Active');
       return T('network.heavy', 'Heavy');
     }
+    _asus() {
+      const H = this._hass, E = H.entities, c = this._config;
+      const re = E && E[c.entity_download];
+      if (!re || re.platform !== 'asusrouter' || !re.device_id) return null;
+      if (this._asusC && this._asusC.E === E && this._asusC.dl === c.entity_download) return this._asusC.v;
+      const D = H.devices || {}, AR = H.areas || {}, rt = re.device_id;
+      const place = (d) => { const dv = D[d] || {}; return (dv.area_id && AR[dv.area_id] && AR[dv.area_id].name) || dv.name_by_user || dv.name || ''; };
+      const mine = Object.values(E).filter((e) => e.platform === 'asusrouter' && !e.hidden);
+      const on = (d, k) => (mine.find((e) => e.device_id === d && e.translation_key === k) || {}).entity_id;
+      const BANDS = { wired: 'Wired', '6_ghz': '6 GHz', '6_ghz_2': '6 GHz-2', '5_ghz': '5 GHz', '5_ghz_2': '5 GHz-2', '2_4_ghz': '2.4 GHz', '2_4_ghz_2': '2.4 GHz-2' };
+      const links = {};
+      mine.filter((e) => e.device_id === rt && /^traffic_(download|upload)_speed$/.test(e.translation_key || '')).forEach((e) => {
+        const m = /_(wired|2_4_ghz(?:_2)?|5_ghz(?:_2)?|6_ghz(?:_2)?)_(download|upload)_speed$/.exec(e.entity_id);
+        if (m) (links[m[1]] = links[m[1]] || { band: BANDS[m[1]], wifi: m[1] !== 'wired' })[m[2]] = e.entity_id;
+      });
+      const nodes = [...new Set(mine.filter((e) => e.device_id && e.device_id !== rt && ['connected', 'backhaul', 'node_reconnect'].includes(e.translation_key)).map((e) => e.device_id))]
+        .map((d) => ({ name: place(d), conn: on(d, 'connected'), back: on(d, 'backhaul'), devs: on(d, 'connected_devices'), rc: on(d, 'node_reconnect') }));
+      const acts = [];
+      const rcAll = on(rt, 'reconnect_nodes'), rbAll = on(rt, 'reboot_nodes'), rb = on(rt, 'reboot');
+      if (rcAll) acts.push({ id: rcAll, label: T('network.reconnect_all', 'Reconnect All Nodes'), all: true });
+      nodes.forEach((n) => { if (n.rc) acts.push({ id: n.rc, label: T('network.reconnect_node', 'Reconnect {name}', { name: n.name }), node: n }); });
+      if (rbAll) acts.push({ id: rbAll, label: T('network.restart_nodes', 'Restart All Nodes') });
+      if (rb) acts.push({ id: rb, label: T('network.restart_router', 'Restart Router') });
+      const v = { links: Object.keys(BANDS).filter((k) => links[k]).map((k) => links[k]), total: on(rt, 'total_connected_devices'), guests: on(rt, 'guest_connected_devices'),
+        places: [{ name: place(rt), id: on(rt, 'connected_devices'), router: true }].concat(nodes.map((n) => ({ name: n.name, id: n.devs, node: n }))).filter((x) => x.id), nodes, acts };
+      this._asusC = { E, dl: c.entity_download, v };
+      return v;
+    }
     _actions() {
-      const c = this._config, S = this._hass.states;
-      return [1, 2].map((i) => ({ id: c['action_' + i + '_entity'], label: c['action_' + i + '_label'], status: c['action_' + i + '_status'],
-        confirm: c['action_' + i + '_confirm_helper'] || ('input_boolean.hemma_restart_confirm_' + i), done: c['action_' + i + '_done_helper'] || ('input_boolean.hemma_restart_done_' + i) }))
-        .filter((a) => a.id && S[a.id]);
+      const c = this._config, S = this._hass.states, X = this._asus();
+      const own = [1, 2].map((i) => ({ id: c['action_' + i + '_entity'], label: c['action_' + i + '_label'], status: c['action_' + i + '_status'],
+        confirm: c['action_' + i + '_confirm_helper'] || ('input_boolean.hemma_restart_confirm_' + i), done: c['action_' + i + '_done_helper'] || ('input_boolean.hemma_restart_done_' + i) }));
+      const wired = (n) => !!(n.back && S[n.back] && /^(wired|moca|plc)$/.test(S[n.back].state));
+      const moot = new Set(X ? X.acts.filter((a) => (a.node && wired(a.node)) || (a.all && X.nodes.length && X.nodes.every(wired))).map((a) => a.id) : []);
+      const auto = X ? X.acts : [], out = [];
+      auto.forEach((a) => { const o = own.find((x) => x.id === a.id); out.push(o ? Object.assign({}, o, { label: o.label || a.label }) : a); });
+      own.forEach((o) => { if (!out.some((x) => x.id === o.id)) out.push(o); });
+      return out.filter((a) => a.id && !moot.has(a.id) && S[a.id] && S[a.id].state !== 'unavailable');
     }
     _build() {
       if (!this._config || !this._hass) return;
@@ -4866,10 +4934,13 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
       root.innerHTML = `<style>${WIDGET_CSS}${SLAB_CSS} :host { --accent: var(--hemma-color-blue, #0088FF); } @media (max-width: 768px) { .wrap:has(.slab) { padding-bottom: 64px; } .slab { max-height: calc(100svh - 280px); } }
         .acts .li.done .n b { color: var(--hemma-color-green, #30D158); }
         .acts .li.done { cursor: default; }
+        .dv .li .v { margin-left: auto; }
+        .one .plot { height: var(--nch, 110px); min-height: var(--nch, 110px); } .one .plot .empty { height: 100%; }
+        .dv small.warn { color: var(--hemma-color-orange, #FF9230); }
         .acts .li { overflow: hidden; }
         .acts .li > .ic, .acts .li > .n { transition: transform .36s cubic-bezier(.36,0,.16,1); }
-        .acts .li.armed > .ic, .acts .li.armed > .n { transform: translateX(-92px); }
-        .acts .ok { position: absolute; top: 0; bottom: 0; right: 0; width: 92px; padding: 0 10px; box-sizing: border-box; display: grid; place-items: center; border: 0; border-radius: 0; background: #FF453A; color: #fff;
+        .acts .li.armed > .ic, .acts .li.armed > .n { transform: translateX(calc(-1 * var(--okw, 92px))); }
+        .acts .ok { position: absolute; top: 0; bottom: 0; right: 0; min-width: 92px; padding: 0 18px; box-sizing: border-box; display: grid; place-items: center; border: 0; border-radius: 0; background: #FF453A; color: #fff;
           font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; transform: translateX(100%); transition: transform .36s cubic-bezier(.36,0,.16,1); }
         .acts .li:not(.armed) .ok { pointer-events: none; }
         .acts .li.armed .ok { transform: none; }
@@ -4882,16 +4953,24 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
           .slab .stats:not(:empty) + .nav { margin-top: -14px; }
           .slab .stats:not(:empty) + .nav .li:first-child::before { content: ""; position: absolute; top: 0; left: 48px; right: 0; height: .5px; background: rgba(var(--hv-pk, 255,255,255),0.12); }
           .slab .stats:not(:empty) + .acts .li:first-child::before { content: ""; position: absolute; top: 0; left: 68px; right: 20px; height: .5px; background: rgba(255,255,255,0.12); }
+          .two .slab { padding: 0; overflow: hidden; clip-path: inset(0 round 36px); }
+          .two .slab .list .li:first-child { padding-top: 17px; min-height: 63px; }
+          .two .slab .list .li:last-child { padding-bottom: 17px; min-height: 63px; }
+          .two .slab .list .li:first-child:last-child { min-height: 70px; }
+          .two .slab > .list { margin-top: 0 !important; margin-bottom: 0 !important; }
+          .two .slab .list .li { padding-left: 20px; padding-right: 20px; }
+          .two .slab .list .li + .li::before { left: 62px; right: 20px; }
         }</style>`
         + `<div class="wrap"><div class="page one"><div class="h"><b>${esc(name)}</b><span class="tier"></span></div>`
         + `<div class="slab"><div class="ftiles c2"><button type="button" class="w ftile dl"></button><button type="button" class="w ftile ul"></button></div>`
         + `<div class="w fcard"><div class="flg"><span data-s="0"><i style="background:var(--hemma-color-blue, #0088FF)"></i>${esc(T('network.download', 'Download'))}</span><span data-s="1"><i style="background:var(--hemma-color-teal, #00C3D0)"></i>${esc(T('network.upload', 'Upload'))}</span></div><div class="plot"></div><div class="wt axis"></div></div>`
         + `<div class="list stats"></div><div class="list nav"></div><div class="list acts"></div></div></div>`
-        + `<div class="page two"><button type="button" class="back" aria-label="${esc(T('ui.back', 'Back'))}">${BACK_SVG}</button><div class="h"><b></b><span class="tier"></span></div><div class="slab"><div class="list sp"></div></div></div></div>`;
+        + `<div class="page two"><button type="button" class="back" aria-label="${esc(T('ui.back', 'Back'))}">${BACK_SVG}</button><div class="h"><b></b><span class="tier"></span></div><div class="slab"><div class="list sp"></div><div class="list dv"></div></div></div></div>`;
       const info = (id) => id && this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: id }, bubbles: true, composed: true }));
       const wrap = root.querySelector('.wrap');
       const deep = (pg) => { this._pg = pg; wrap.classList.toggle('deep', !!pg); this._navKey = null; this._paint(); this.dispatchEvent(new CustomEvent('hemma-deep', { detail: !!pg, bubbles: true, composed: true })); };
       root.querySelector('.two .back').onclick = () => deep(null);
+      if (!this._fitBound) { this._fitBound = true; window.addEventListener('resize', () => { this._fitOk = false; requestAnimationFrame(() => this._fitChart()); }); }
       root.querySelectorAll('.one .flg [data-s]').forEach((b) => { b.onclick = (ev) => { ev.stopPropagation(); const i = +b.dataset.s; this._solo = this._solo === i ? null : i; root.querySelectorAll('.one .flg [data-s]').forEach((x) => x.classList.toggle('dim', this._solo != null && +x.dataset.s !== this._solo)); this._load(); }; });
       root.querySelector('.one .slab').onclick = (ev) => { const b = ev.composedPath().find((n) => n.dataset && n.dataset.page); if (b) deep(b.dataset.page); };
       root.querySelector('.w.dl').onclick = () => info(c.entity_download);
@@ -4915,6 +4994,7 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
       const lang = (this._hass.locale && this._hass.locale.language) || undefined;
       if (svg || svgU) scrub(plot, svg ? series : upS, (v) => mbpsText(v) + ' Mbit/s', (t) => fmtDT(new Date(t), lang, { hour: 'numeric', minute: '2-digit' }));
       this.shadowRoot.querySelector('.axis').innerHTML = `<span>${esc(T('network.hour_ago', '1 hour ago'))}</span><span>${esc(T('energy.now', 'Now'))}</span>`;
+      this._fitOk = false; requestAnimationFrame(() => this._fitChart()); setTimeout(() => { this._fitOk = false; this._fitChart(); }, 700);
     }
     _paint() {
       const c = this._config, S = this._hass.states, root = this.shadowRoot;
@@ -4931,6 +5011,14 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
       const stats = [[c.entity_ping, T('network.ping', 'Ping'), 'network', 'var(--hemma-color-green, #30D158)'], [c.entity_stat_1, T('network.wired_download', 'Wired download'), 'arrow-down', DN],
         [c.entity_stat_2, T('network.wired_upload', 'Wired upload'), 'arrow-up', UP], [c.entity_stat_3, T('network.wifi_download', 'Wi-Fi download'), 'wifi', DN],
         [c.entity_stat_4, T('network.wifi_upload', 'Wi-Fi upload'), 'wifi', UP]].filter(([id]) => id && S[id] && id !== c.entity_upload && id !== c.entity_download);
+      const X = this._asus();
+      if (X && X.links.length) {
+        stats.splice(0, stats.length, ...stats.filter((x) => x[0] === c.entity_ping));
+        X.links.forEach((l) => {
+          if (l.download && S[l.download]) stats.push([l.download, T('network.band_download', '{band} download', { band: l.wifi ? l.band : T('network.wired', 'Wired') }), l.wifi ? 'wifi' : 'arrow-down', DN]);
+          if (l.upload && S[l.upload]) stats.push([l.upload, T('network.band_upload', '{band} upload', { band: l.wifi ? l.band : T('network.wired', 'Wired') }), l.wifi ? 'wifi' : 'arrow-up', UP]);
+        });
+      }
       const list = root.querySelector('.stats'), sp = root.querySelector('.two .sp');
       const ph = true;
       const ping = stats.filter((x) => x[0] === c.entity_ping), speeds = stats.filter((x) => x[0] !== c.entity_ping);
@@ -4959,8 +5047,12 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
       const A = this._actions(), routerPg = A.length > 0;
       const home = root.querySelector('.one .slab'), away = root.querySelector('.two .slab');
       if (acts.parentNode !== (routerPg ? away : home)) (routerPg ? away : home).appendChild(acts);
-      const row = (page, icon, color, name) => `<button type="button" class="li" data-page="${page}" style="--c:${color}"><span class="ic"><i style="--i:url('${escU(icon)}')"></i></span><span class="n"><b>${esc(name)}</b></span>${CHEV_SVG}</button>`;
-      const html = (split ? row('speeds', iconUrl('wifi'), 'var(--hemma-color-blue, #0088FF)', T('network.speeds', 'Speeds')) : '')
+      const row = (page, icon, color, name, val) => `<button type="button" class="li" data-page="${page}" style="--c:${color}"><span class="ic"><i style="--i:url('${escU(icon)}')"></i></span><span class="n"><b>${esc(name)}</b></span>${val != null ? `<span class="v">${esc(val)}</span>` : ''}${CHEV_SVG}</button>`;
+      const X = this._asus(), fmt = (id) => (S[id] ? (this._hass.formatEntityState ? this._hass.formatEntityState(S[id]) : S[id].state) : '');
+      const total = X && X.total && S[X.total] && S[X.total].state !== 'unavailable' ? S[X.total].state : null, devPg = total != null && X.places.length > 0;
+      const down = X ? X.nodes.filter((n) => n.conn && S[n.conn] && S[n.conn].state !== 'on') : [];
+      const html = (devPg ? row('devices', iconUrl('laptop'), 'var(--hemma-color-green, #30D158)', T('network.devices', 'Devices'), down.length ? T('network.node_offline', '{name} Offline', { name: down[0].name }) : total) : '')
+        + (split ? row('speeds', iconUrl('wifi'), 'var(--hemma-color-blue, #0088FF)', T('network.speeds', 'Speeds')) : '')
         + (routerPg ? row('router', iconUrl('settings'), 'rgba(142,142,147,1)', T('network.system_settings', 'System Settings')) : '');
       const stats = root.querySelector('.one .stats'), into = stats && stats.querySelector('.li') ? stats : nav;
       if (html !== this._navKey || !into.querySelector('[data-page]') === !!html) {
@@ -4968,15 +5060,30 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
         root.querySelectorAll('.one [data-page]').forEach((n) => n.remove());
         into.insertAdjacentHTML('beforeend', html);
         if (into === stats) stats.style.display = '';
+        this._fitOk = false;
       }
+      if (!this._fitOk) requestAnimationFrame(() => this._fitChart());
       nav.style.display = into === nav && html ? '' : 'none';
-      const pg = (this._pg === 'speeds' && split) || (this._pg === 'router' && routerPg) ? this._pg : null;
+      const dv = root.querySelector('.two .dv');
+      if (devPg) {
+        const rowsD = X.places.concat(X.guests && S[X.guests] ? [{ name: T('network.guests', 'Guests'), id: X.guests }] : []).filter((p) => S[p.id] && S[p.id].state !== 'unavailable');
+        const dh = rowsD.map((p) => {
+          const n = p.node, up = !n || !n.conn || (S[n.conn] && S[n.conn].state === 'on');
+          const sub = p.router ? T('network.router', 'Router') : n ? [n.back && S[n.back] && S[n.back].state !== 'unavailable' ? fmt(n.back) : '', up ? '' : T('network.offline', 'Offline')].filter(Boolean).join(' · ') : '';
+          const ic = p.id === X.guests ? iconUrl('person') : n ? XI.mesh : iconUrl('wifi'), col = n ? 'var(--hemma-color-indigo, #5E5CE6)' : 'var(--hemma-color-green, #30D158)';
+          return `<button type="button" class="li" data-id="${esc(n && n.conn ? n.conn : p.id)}" style="--c:${col}"><span class="ic"><i style="--i:url('${escU(ic)}')"></i></span><span class="n"><b>${esc(p.name)}</b>${sub ? `<small${up ? '' : ' class="warn"'}>${esc(sub)}</small>` : ''}</span><span class="v">${esc(S[p.id].state)}</span></button>`;
+        }).join('');
+        if (dv.dataset.key !== dh) { dv.dataset.key = dh; dv.innerHTML = dh; dv.querySelectorAll('.li[data-id]').forEach((b) => { b.onclick = () => this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: b.dataset.id }, bubbles: true, composed: true })); }); }
+      }
+      const pg = (this._pg === 'speeds' && split) || (this._pg === 'router' && routerPg) || (this._pg === 'devices' && devPg) ? this._pg : null;
       if (this._pg && !pg) { this._pg = null; root.querySelector('.wrap').classList.remove('deep'); }
-      root.querySelector('.two .h b').textContent = pg === 'router' ? T('network.system_settings', 'System Settings') : T('network.speeds', 'Speeds');
-      root.querySelector('.two .tier').textContent = pg === 'router' ? '' : T('network.wired_and_wifi', 'Wired and Wi-Fi');
+      root.querySelector('.two .h b').textContent = pg === 'router' ? T('network.system_settings', 'System Settings') : pg === 'devices' ? T('network.devices', 'Devices') : T('network.speeds', 'Speeds');
+      root.querySelector('.two .tier').textContent = pg === 'router' ? '' : pg === 'devices' ? T('network.n_connected', '{n} Connected', { n: total }) : T('network.wired_and_wifi', 'Wired and Wi-Fi');
+      dv.style.display = pg === 'devices' ? '' : 'none'; dv.hidden = pg !== 'devices';
       { const sp = root.querySelector('.two .sp'); sp.style.display = pg === 'speeds' ? '' : 'none'; sp.hidden = pg !== 'speeds'; }
       if (routerPg) { acts.style.display = pg === 'router' ? '' : 'none'; acts.hidden = pg !== 'router'; }
     }
+    _fitChart() { if (fitPlot(this)) this._fitOk = true; }
     // A restart asks once: Cancel or the red action, and a confirm nobody answers cancels itself.
     _off(id) { if (id && this._hass.states[id] && this._hass.states[id].state === 'on') Promise.resolve(this._hass.callService('input_boolean', 'turn_off', { entity_id: id })).catch(() => {}); }
     _clearActs() { this._actions().forEach((a) => { this._off(a.confirm); this._off(a.done); }); }
@@ -4989,12 +5096,12 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
       if (!this._cleared) { this._cleared = true; this._clearActs(); }
       const A = this._actions();
       acts.style.display = A.length && (this._pg === 'router' || !acts.closest('.two')) ? '' : 'none'; acts.hidden = acts.style.display === 'none';
-      const nameOf = (a) => a.label || (S[a.id].attributes.friendly_name || a.id);
+      const nameOf = (a) => a.label || ((this._hass.entities || {})[a.id] || {}).name || S[a.id].attributes.friendly_name || a.id;
       const key = A.map(nameOf).join('|') + '|' + (this._busy || '');
       if (key === this._actKey) return;
       this._actKey = key;
-      const look = (a) => { const t = (a.id + ' ' + nameOf(a)).toLowerCase(); return /reboot|restart/.test(t) ? [XI.restart, 'var(--hemma-color-red, #FF453A)'] : /mesh/.test(t) ? [XI.mesh, 'var(--hemma-color-indigo, #5E5CE6)'] : [XI.bolt, 'rgba(142,142,147,1)']; };
-      acts.innerHTML = A.map((a, i) => `<button type="button" data-i="${i}" class="li${this._busy === a.id ? ' done' : ''}" style="--c:${look(a)[1]}"><span class="ic"><i style="--i:url('${escU(look(a)[0])}')"></i></span><span class="n"><b>${esc(this._busy === a.id ? T('network.restarting', 'Restarting…') : nameOf(a))}</b></span>`
+      const look = (a) => { const t = (a.id + ' ' + nameOf(a)).toLowerCase(); const net = /mesh|node|reconnect/.test(t); return /reboot|restart/.test(t) ? [net ? XI.mesh : XI.restart, 'var(--hemma-color-red, #FF453A)'] : net ? [XI.mesh, 'var(--hemma-color-indigo, #5E5CE6)'] : [XI.bolt, 'rgba(142,142,147,1)']; };
+      acts.innerHTML = A.map((a, i) => `<button type="button" data-i="${i}" class="li${this._busy === a.id ? ' done' : ''}" style="--c:${look(a)[1]}"><span class="ic"><i style="--i:url('${escU(look(a)[0])}')"></i></span><span class="n"><b>${esc(this._busy === a.id ? (/reconnect/.test(a.id + ' ' + nameOf(a).toLowerCase()) ? T('network.reconnecting', 'Reconnecting…') : T('network.restarting', 'Restarting…')) : nameOf(a))}</b></span>`
         + `<span class="ok" role="button" tabindex="-1">${esc(nameOf(a).split(' ')[0])}</span></button>`).join('');
       // As in Hemma Studio: the first tap slides the red confirm in from the right, the confirm runs it, anywhere else puts it away.
       const disarm = () => { acts.querySelectorAll('.li.armed').forEach((r) => r.classList.remove('armed')); clearTimeout(this._armT); };
@@ -5004,7 +5111,7 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
           ev.stopPropagation();
           if (!bt.classList.contains('armed')) return;
           disarm();
-          Promise.resolve(this._hass.callService('button', 'press', { entity_id: a.id })).catch(() => {});
+          Promise.resolve(this._hass.callService('button', 'press', { entity_id: a.id })).catch(() => { if (this._busy !== a.id) return; clearTimeout(this._doneT); this._busy = null; this._actKey = null; this._paintActs(); });
           this._busy = a.id; this._actKey = null; this._paintActs();
           clearTimeout(this._doneT);
           this._doneT = setTimeout(() => { this._busy = null; this._actKey = null; this._paintActs(); }, 15000);
@@ -5014,6 +5121,7 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
           const was = bt.classList.contains('armed');
           disarm();
           if (was) return;
+          bt.style.setProperty('--okw', bt.querySelector('.ok').offsetWidth + 'px');
           bt.classList.add('armed');
           this._armT = setTimeout(disarm, 6000);
         };
@@ -5285,7 +5393,7 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
       const root = this.shadowRoot;
       if (!this._built) {
         this._built = true;
-        root.innerHTML = `<style>${WIDGET_CSS}${SLAB_CSS}${CAPS_CSS}${SRV_CSS} :host { --accent: var(--hemma-color-blue, #0088FF); } @media (max-width: 768px) { .wrap:has(.slab) { padding-bottom: 64px; } .slab { max-height: calc(100svh - 280px); } }</style>`
+        root.innerHTML = `<style>${WIDGET_CSS}${SLAB_CSS}${CAPS_CSS}${SRV_CSS} :host { --accent: var(--hemma-color-blue, #0088FF); } @media (max-width: 768px) { .wrap:has(.slab) { padding-bottom: 64px; } .one .slab { max-height: calc(100svh - 280px); } } .one .plot { height: var(--nch, 110px); min-height: var(--nch, 110px); }</style>`
           + '<div class="wrap"><div class="page one"><div class="h"><b></b><span class="tier"></span></div><div class="slab"></div></div>'
           + `<div class="page two"><button type="button" class="back" aria-label="${esc(T('ui.back', 'Back'))}">${BACK_SVG}</button><div class="h"><b></b><span class="tier"></span></div><div class="slab"></div></div></div>`;
         const deep = (pg) => { this._pg = pg; this._last = null; this._paint(); root.querySelector('.wrap').classList.toggle('deep', !!pg); this.dispatchEvent(new CustomEvent('hemma-deep', { detail: !!pg, bubbles: true, composed: true })); };
@@ -5311,6 +5419,7 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
       const key = out.title + '|' + out.tier + '|' + body + '|' + (pg ? this._pg + pg.tier + pg.body : '');
       if (key === this._last) return;
       this._last = key;
+      requestAnimationFrame(() => fitPlot(this)); setTimeout(() => fitPlot(this), 700);
       const put = (sel, v, html) => { const e = root.querySelector(sel); if (html) return swapHTML(e, v); if (e._sv !== v) { e._sv = v; e.textContent = v; } };
       put('.one .h b', c.name || out.title);
       put('.one .tier', out.tier);
@@ -9367,8 +9476,11 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     // Every camera unless the section names its own, minus each device's recording twin, which is a clip, not a camera.
     const list = (hass, S, opts) => {
       const st = (hass && hass.states) || {}, reg = (hass && hass.entities) || {};
-      const own = Array.isArray(S && S.cameras) ? S.cameras.filter((id) => st[id]) : [];
-      let ids = own.length ? own : Object.keys(st).filter((id) => id.startsWith('camera.') && !/record|snapshot/.test(id) && !(reg[id] && (reg[id].hidden || reg[id].hidden_by)));
+      const gone = (id) => !st[id] || (st[id].state === 'unavailable' && !!st[id].attributes.restored);
+      const hid = Array.isArray(S && S.hidden) ? S.hidden : null;
+      const own = !hid && Array.isArray(S && S.cameras) ? S.cameras.filter((id) => !gone(id)) : [];
+      let ids = own.length ? own : Object.keys(st).filter((id) => id.startsWith('camera.') && !gone(id) && !/record|snapshot/.test(id) && !(reg[id] && (reg[id].hidden || reg[id].hidden_by)));
+      if (hid) ids = ids.filter((id) => !hid.includes(id));
       const area = opts && opts.area;
       if (area) ids = ids.filter((id) => norm(areaOf(hass, id)) === norm(area));
       return ids;
@@ -9513,6 +9625,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     b.onclick = () => onTap(id);
     // A picture that fails (most often an expired access token after the tab slept) never shows Safari's broken-image box; a fresh one is fetched instead.
     const pic = b.querySelector('img');
+    pic.draggable = false;
     pic.onerror = () => {
       pic.removeAttribute('src');
       b.classList.remove('in');
@@ -9575,6 +9688,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     return b;
   };
   const PV_CSS = `
+    .pv, .pv img { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }
     .pv { position: relative; flex: none; border: 0; padding: 0; overflow: hidden; cursor: pointer; color: #fff; font: inherit; text-align: left;
       border-radius: var(--hemma-cam-r, 22px); background: rgba(0,0,0,0.35); -webkit-tap-highlight-color: transparent; }
     .pv img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .35s ease; }
@@ -9774,7 +9888,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
   // Camera view: a timeline sidebar that folds away, the live picture centered, and a tap that takes it full screen.
   class HemmaCameraView extends HTMLElement {
     constructor() { super(); this.attachShadow({ mode: 'open' }); this._onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); if (this._imm) this._setImm(false); else this.close(); } }; }
-    open(id, ids) {
+    open(id, ids, from) {
       this._id = id; this._ids = ids && ids.length ? ids : [id]; this._clip = false; this._muted = true; this._imm = false;
       this._hass = CAMS.hassNow();
       let side = true;
@@ -9784,7 +9898,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       if (!this.isConnected) camHost().appendChild(this);
       document.addEventListener('keydown', this._onKey, true);
       lockScroll(true);
-      this.animate([{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: 480, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' });
+      if (!this._morphIn(from)) this.animate([{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: 480, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' });
       clearInterval(this._watch);
       this._watch = setInterval(() => { const h = CAMS.hassNow(); if (h !== this._hass) { this._hass = h; this._paint(); } }, 1000);
       this._loadEvents();
@@ -9926,6 +10040,27 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       this._feedFor();
       this._paint();
     }
+    _morphIn(from) {
+      const box = this.shadowRoot.querySelector('.vbox');
+      if (!from || !from.src || !from.rect || !box || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+      if (from.w && from.h) box.parentNode.style.setProperty('--r', (from.w / from.h).toFixed(4));
+      const V = box.getBoundingClientRect();
+      if (!V.width || !V.height) return false;
+      const ar = from.w && from.h ? from.w / from.h : V.width / V.height, w = Math.min(V.width, V.height * ar), h = w / ar;
+      const P = { left: V.left + (V.width - w) / 2, top: V.top + (V.height - h) / 2, width: w, height: h }, F = from.rect;
+      const DUR = window.matchMedia('(max-width: 767px)').matches ? 340 : 400, EASE = 'cubic-bezier(0.32, 0.72, 0, 1)';
+      const g = document.createElement('div'), gi = document.createElement('img');
+      gi.alt = ''; gi.src = from.src; gi.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block'; g.appendChild(gi);
+      Object.assign(g.style, { position: 'fixed', left: F.left + 'px', top: F.top + 'px', width: F.width + 'px', height: F.height + 'px', borderRadius: from.radius || '0', overflow: 'hidden', background: '#000', pointerEvents: 'none', zIndex: String((parseInt(getComputedStyle(this).zIndex, 10) || 0) + 1) });
+      this.parentNode.appendChild(g);
+      box.style.visibility = 'hidden';
+      this.animate([{ opacity: 0 }, { opacity: 1 }], { duration: Math.round(DUR * 0.6), easing: 'ease-out' });
+      const fly = g.animate([{ left: F.left + 'px', top: F.top + 'px', width: F.width + 'px', height: F.height + 'px', borderRadius: from.radius || '0' },
+        { left: P.left + 'px', top: P.top + 'px', width: P.width + 'px', height: P.height + 'px', borderRadius: getComputedStyle(box).borderTopLeftRadius }], { duration: DUR, easing: EASE, fill: 'forwards' });
+      const land = () => { box.style.visibility = ''; g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: 'ease-out', fill: 'forwards' }).finished.then(() => g.remove(), () => g.remove()); };
+      fly.finished.then(land, land);
+      return true;
+    }
     // On the iPhone the whole view folds into its picture, and the picture lands on the tile it came from.
     _morphOut() {
       if (this._imm) return null;
@@ -9996,7 +10131,8 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       }
       // The still sets the frame's shape at once, and stays under the stream while it connects.
       img.removeAttribute('src');
-      const u = CAMS.still(h, show, Date.now());
+      const fr = (window._hemmaCamFrames || {})[show];
+      const u = fr && Date.now() - fr.at < 60000 ? fr.src : CAMS.still(h, show, Date.now());
       if (u) {
         const im = new Image();
         im.onload = () => { if (this._feedTok !== tok) return; img.src = u; if (im.naturalWidth && im.naturalHeight) box.parentNode.style.setProperty('--r', (im.naturalWidth / im.naturalHeight).toFixed(4)); };
@@ -10313,11 +10449,11 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
   const GEAR_MENU = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61zM12 15.6a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2z"/></svg>';
 
   window.hemmaCameraView = {
-    open(id, ids) {
+    open(id, ids, from) {
       if (!id) return;
       let v = camHost().querySelector('hemma-camera-view');
       if (!v) v = document.createElement('hemma-camera-view');
-      v.open(id, ids);
+      v.open(id, ids, from);
     },
     close() {
       const v = camHost().querySelector('hemma-camera-view');
@@ -11031,6 +11167,51 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     .det span { color: rgba(var(--hv-pk2, 235,235,245),0.6); flex: none; }
     .det b { font-weight: 500; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   `;
+  const TV_INFO = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="#000" fill-rule="evenodd" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 4.4a1.45 1.45 0 1 1 0 2.9 1.45 1.45 0 0 1 0-2.9ZM13.35 17.4h-2.7v-6.9h2.7v6.9Z"/></svg>');
+  const TV_ICONS = ['palette', 'brightness-6', 'leaf', 'eye-outline', 'television-play', 'video-input-hdmi', 'video-vintage', 'link-variant', 'palette-swatch', 'lock-check', 'speedometer', 'gamepad-variant', 'speaker', 'tune-vertical', 'volume-high', 'volume-mute', 'timer-outline', 'television-shimmer', 'autorenew', 'alert-circle-outline', 'thermometer', 'cpu-64-bit', 'memory', 'harddisk', 'clock-start', 'tag-outline'];
+  const TVX_CSS = `
+    .tvx { display: none; }
+    .wrap.med.tvd > :not(.tvx):not(.gmenu) { display: none !important; }
+    .wrap.med.tvd > .tvx { display: flex; flex-direction: column; align-self: stretch; min-width: 0; }
+    .wrap.med.tvd > .tvx { position: relative; }
+    .tvx > .back { position: absolute; left: -4px; top: -8px; z-index: 2; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; color: var(--hv-pi, #fff); cursor: pointer;
+      ${GLASS_FILL}
+      box-shadow: var(--hv-btn-sh, -1px 0 0 -0.4px rgba(0,0,0,0.28), 1px 0 0 -0.4px rgba(0,0,0,0.28)); }
+    .tvx > .back svg { width: 11px; height: 18px; display: block; transform: translateX(-1px); }
+    @media (hover: hover) { .tvx > .back:hover { filter: brightness(1.12); } }
+    .tvx > .h { flex: none; min-height: 50px; display: grid; gap: 4px; align-content: start; text-align: center; padding: 0 48px; margin-bottom: 16px; }
+    .tvx > .h b { font-size: 22px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tvx > .h span { font-size: 15px; font-weight: 600; color: rgba(var(--hv-pk2, 235,235,245),0.75); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tvx > .h span:empty { display: none; }
+    .tvx .ptiles { margin-bottom: 2px; }
+    .tvx .pt strong { font-size: 19px; overflow: hidden; text-overflow: ellipsis; }
+    @media (min-width: 769px) { .tvx .lbl:first-of-type { padding-top: 16px; } .wrap.med .tvx > .slab.tslab { display: contents; } }
+    .tvx .li .v .ud { flex: none; width: 8px; height: 13px; background: currentColor; -webkit-mask: url("${CHEV_UD}") center / contain no-repeat; mask: url("${CHEV_UD}") center / contain no-repeat; }
+    .tvx .li:not(.tsl) .tx { flex: 0 1 auto; max-width: 62%; }
+    .tvx .li[data-sw] .tx { flex: 1; max-width: none; }
+    .tvx .li:not(.tsl) .v { flex: 1 1 0; max-width: none; min-width: 0; justify-content: flex-end; }
+    .tvx .tsl { cursor: default; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+    .tvx .tsl .trk { position: relative; display: block; height: 6px; border-radius: 3px; margin: 8px 0 2px; overflow: hidden; background: rgba(var(--hv-pk, 255,255,255),0.16); }
+    .tvx .tsl .trk i { position: absolute; inset: 0 auto 0 0; width: var(--p, 0%); border-radius: 3px; background: var(--hv-pi, #fff); }
+    .tvx .tsw { flex: none; position: relative; width: 51px; height: 31px; border-radius: 16px; background: rgba(0,0,0,0.26); box-shadow: inset 0 0 0 0.5px rgba(255,255,255,0.14); transition: background-color .2s ease, box-shadow .2s ease; }
+    .tvx .tsw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 3px 8px rgba(0,0,0,0.15), 0 1px 1px rgba(0,0,0,0.16); transition: transform .25s cubic-bezier(0.32, 0.72, 0, 1); }
+    .tvx .li.on .tsw { background: #34C759; box-shadow: none; }
+    .tvx .li.on .tsw::after { transform: translateX(20px); }
+    .tvx .warn { color: var(--hemma-color-orange, #FF9230) !important; }
+    .tvx .bad { color: var(--hemma-color-red, #FF4245) !important; }
+    .tvx .none { padding: 24px 8px; text-align: center; font-size: 14px; color: rgba(var(--hv-pk, 255,255,255),0.6); }
+    .corner.gear.tvc { right: auto; left: 10.5px; }
+    .corner.gear.tvc.tl2 { left: 58.5px; }
+    @media (max-width: 768px) { .corner.gear.tvc { left: 20px; } .corner.gear.tvc.tl2 { left: 74.5px; } }
+    @media (min-width: 769px) and (pointer: coarse) { .corner.gear.tvc { left: 12.5px; } .corner.gear.tvc.tl2 { left: 74.5px; } }
+    @media (max-width: 768px) {
+      .wrap.med.tvd { padding-bottom: 16px !important; }
+      .wrap.med.tvd > .tvx { flex: 1 1 auto; min-height: 0; }
+      .tvx > .h { margin-bottom: 0; }
+      .tvx > .h b { font-size: 28px; }
+      .tvx > .h span { font-size: 17px; }
+      .wrap.med .tvx > .slab.tslab { margin: 26px var(--slab-x, 11px) 0; padding: 20px; gap: 14px; border-radius: 36px; background: var(--hv-slab, rgba(var(--hv-pd, 0,0,0),0.3)); }
+    }`;
   class HemmaMediaPanel extends HTMLElement {
     constructor() { super(); this.attachShadow({ mode: 'open' }); }
     setConfig(c) { this._config = c || {}; this._sig = null; }
@@ -11045,9 +11226,10 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       const pic = raw && !bad(raw) ? raw : null;
       // The cover box can be wider than its picture; the flight follows the picture itself, or it lands cropped and swaps at the end.
       const im = pop && art && art.querySelector('img');
-      if (im && im.complete && im.naturalWidth && im.getBoundingClientRect().width) return { el: im, icon: im, clone: () => {
+      const imR = im && (parseFloat(getComputedStyle(im).borderTopLeftRadius) ? getComputedStyle(im).borderTopLeftRadius : getComputedStyle(art).borderTopLeftRadius);
+      if (im && im.complete && im.naturalWidth && im.getBoundingClientRect().width) return { el: im, icon: im, radius: imR, clone: () => {
         const r = layoutRect(im), ics = getComputedStyle(im), c = document.createElement('div'), k = document.createElement('img');
-        c.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;margin:0;overflow:hidden;pointer-events:none;border-radius:${ics.borderRadius};box-shadow:${ics.boxShadow !== 'none' ? ics.boxShadow : getComputedStyle(art).boxShadow};`;
+        c.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;margin:0;overflow:hidden;pointer-events:none;border-radius:${imR};box-shadow:${ics.boxShadow !== 'none' ? ics.boxShadow : getComputedStyle(art).boxShadow};`;
         k.src = im.currentSrc || im.src;
         k.style.cssText = `width:100%;height:100%;object-fit:${ics.objectFit === 'fill' ? 'fill' : 'cover'};display:block;border-radius:inherit;`;
         c.appendChild(k);
@@ -11069,7 +11251,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     disconnectedCallback() { clearInterval(this._tick); if (this._libReclip) this._libReclip(); if (this._solidHost) { this._solidHost.removeAttribute('solid'); this._solidHost.style.removeProperty('--hemma-popup-solid'); this._solidHost = null; } if (this._rlayer) { this._rlayer.remove(); this._rlayer = null; } if (this._inked) { this._inked.style.removeProperty('background-color'); this._inked = null; } if (this._scroller) { this._scroller.style.overflowY = ''; this._scroller = null; } }
     // The player is one card that fits the screen: it never scrolls, the art gives way instead, and a drag up only stretches it.
     _fit() {
-      if (!window.matchMedia('(max-width: 767px)').matches) return;
+      if (!window.matchMedia('(max-width: 767px)').matches || this._tvOpen) return;
       const wrap = this.shadowRoot.querySelector('.wrap');
       if (!wrap) return;
       let n = this, sc = null;
@@ -11090,7 +11272,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       let y0 = null, pull = 0, live = false;
       const parts = () => [wrap.querySelector('.slab'), wrap.querySelector('.hd')].filter(Boolean);
       const put = (v) => { const [slab, hd] = parts(); if (slab) slab.style.transform = v ? `translateY(${v}px)` : ''; if (hd) hd.style.transform = v ? `translateY(${v * 0.55}px)` : ''; };
-      wrap.addEventListener('touchstart', (e) => { if (e.composedPath().some((n) => n.classList && (n.classList.contains('gmenu') || n.classList.contains('wheel') || n.classList.contains('lbp') || n.classList.contains('rpage')))) { y0 = null; return; } y0 = e.touches[0].clientY; live = false; pull = 0; parts().forEach((el) => el.getAnimations().forEach((a) => a.cancel())); }, { passive: true });
+      wrap.addEventListener('touchstart', (e) => { if (e.composedPath().some((n) => n.classList && (n.classList.contains('gmenu') || n.classList.contains('wheel') || n.classList.contains('lbp') || n.classList.contains('rpage') || n.classList.contains('tvx')))) { y0 = null; return; } y0 = e.touches[0].clientY; live = false; pull = 0; parts().forEach((el) => el.getAnimations().forEach((a) => a.cancel())); }, { passive: true });
       wrap.addEventListener('touchmove', (e) => {
         if (y0 == null) return;
         const dy = e.touches[0].clientY - y0;
@@ -11116,6 +11298,164 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       wrap.addEventListener('touchcancel', end, { passive: true });
     }
     _st() { return this._hass && this._hass.states[this._config.entity]; }
+    _gh() {
+      const h = this._hass, E = h.entities || {}, D = h.devices || {}, me = E[this._config.entity];
+      const k = this._config.entity + '|' + Object.keys(E).length;
+      if (this._ghK === k) return this._ghV;
+      this._ghK = k;
+      const dev = me && D[me.device_id];
+      const lg = !!me && (me.platform === 'webostv' || /\bLG\b/i.test((dev && dev.manufacturer) || ''));
+      const all = lg ? Object.keys(E).filter((id) => {
+        if (!/^sensor\..+_video_signal$/.test(id) || E[id].platform !== 'mqtt') return false;
+        const p = id.slice(7, -13), dv = E[id].device_id;
+        return ['sensor.' + p + '_active_app', 'sensor.' + p + '_hdmi_link_mode', 'number.' + p + '_oled_light'].every((x) => E[x] && E[x].platform === 'mqtt' && E[x].device_id === dv);
+      }) : [];
+      const fit = all.filter((id) => { const d = D[E[id].device_id]; return !!(d && dev && d.model && d.model === dev.model); });
+      const pick = fit[0] || (all.length === 1 ? all[0] : null);
+      this._ghV = pick ? pick.slice(7, -13) : null;
+      return this._ghV;
+    }
+    _tvKit() {
+      const h = this._hass, S = h.states, P = this._gh();
+      const id = (d, k) => `${d}.${P}_${k}`;
+      const st = (d, k) => { const x = S[id(d, k)]; return x && !['unavailable', 'unknown'].includes(x.state) ? x : null; };
+      const fmt = (x) => (h.formatEntityState ? h.formatEntityState(x) : x.state + (x.attributes.unit_of_measurement ? ' ' + x.attributes.unit_of_measurement : ''));
+      const ic = (n) => `<span class="ic"><i style="--i:url('${escU(iconUrl('mdi:' + n))}')"></i></span>`;
+      const cap = (s) => { s = String(s == null ? '' : s); return s.charAt(0).toUpperCase() + s.slice(1); };
+      const row = (x, icon, name, val, sub, cls) => (x ? `<button type="button" class="li${cls ? ' ' + cls : ''}" data-id="${esc(x.entity_id)}">${ic(icon)}<span class="tx"><b>${esc(name)}</b>${sub ? `<small>${sub}</small>` : ''}</span><span class="v">${val}</span></button>` : '');
+      const pick = (x, icon, name) => (x ? `<button type="button" class="li" data-pick="${esc(x.entity_id)}">${ic(icon)}<span class="tx"><b>${esc(name)}</b></span><span class="v">${esc(cap(x.state))}<i class="ud"></i></span></button>` : '');
+      const sw = (x, icon, name) => (x ? `<button type="button" class="li${x.state === 'on' ? ' on' : ''}" data-sw="${esc(x.entity_id)}" role="switch" aria-checked="${x.state === 'on'}">${ic(icon)}<span class="tx"><b>${esc(name)}</b></span><span class="tsw"></span></button>` : '');
+      const slide = (x, icon, name, unit) => {
+        if (!x) return '';
+        const a = x.attributes, lo = Number(a.min) || 0, hi = Number(a.max) || 100, v = Number(x.state), p = Math.max(0, Math.min(100, ((v - lo) / (hi - lo)) * 100));
+        return `<div class="li tsl" data-num="${esc(x.entity_id)}" data-min="${lo}" data-max="${hi}" style="--p:${p}%">${ic(icon)}<span class="tx"><b>${esc(name)}</b><span class="trk"><i></i></span></span><span class="v">${Math.round(v)}${unit}</span></div>`;
+      };
+      const list = (rows) => { const r = rows.filter(Boolean); return r.length ? `<div class="list">${r.join('')}</div>` : ''; };
+      const sec = (t, rows) => { const l = list(rows); return l ? `<div class="lbl"><span>${esc(t)}</span></div>${l}` : ''; };
+      return { S, st, fmt, ic, cap, row, pick, sw, slide, list, sec };
+    }
+    _tvRes(v) {
+      const m = /^(\d+)x(\d+)\s*@\s*(\d+)/.exec(String(v || ''));
+      if (!m) return '';
+      const w = +m[1], hh = +m[2], name = w >= 7680 ? '8K' : w >= 3840 ? '4K' : hh >= 1080 ? '1080p' : hh >= 720 ? '720p' : `${w}×${hh}`;
+      return `${name} · ${m[3]} Hz`;
+    }
+    _tvxHtml() {
+      const K = this._tvKit(), { st, fmt, cap, row, pick, sw, slide, sec } = K;
+      const pw = st('binary_sensor', 'power');
+      const head = (sub) => `<button type="button" class="back" aria-label="${esc(T('ui.back', 'Back'))}">${BACK_SVG}</button><div class="h"><b>${esc(this._name())}</b><span>${esc(sub)}</span></div>`;
+      if (!pw || pw.state !== 'on') return head('') + `<div class="slab tslab"><div class="none">${esc(T('tv.off', 'The TV is off. Details show while it is on.'))}</div></div>`;
+      const app = st('sensor', 'active_app'), sig = st('sensor', 'video_signal'), dr = st('sensor', 'dynamic_range');
+      const res = sig ? this._tvRes(sig.state) : '', hdmi = !!res;
+      const sub = app && !['unknown', 'unavailable'].includes(app.state) ? app.state : '';
+      const pm = st('sensor', 'picture_mode') || st('select', 'picture_mode'), ol = st('number', 'oled_light');
+      const so = st('select', 'sound_output') || st('sensor', 'audio_output'), sm = st('select', 'sound_mode');
+      const tile = (key, icon, label, big, small) => `<button type="button" class="pt" data-pick="${esc(key || '')}"><span class="top"><i style="--i:url('${escU(iconUrl('mdi:' + icon))}')"></i><span>${esc(label)}</span></span><strong>${esc(big || '–')}</strong><span class="w">${esc(small || '')}</span></button>`;
+      const pms = st('select', 'picture_mode'), sos = st('select', 'sound_output');
+      let html = `<div class="ptiles">`
+        + tile(pms && pms.entity_id, 'palette', T('tv.picture', 'Picture'), pm && pm.state, ol ? T('tv.oled_n', 'OLED {n}%', { n: Math.round(Number(ol.state)) }) : '')
+        + tile(sos && sos.entity_id, 'speaker', T('tv.sound', 'Sound'), so && so.state, sm && sm.state) + `</div>`;
+      html += sec(T('tv.picture', 'Picture'), [
+        slide(ol, 'brightness-6', T('tv.oled_light', 'OLED Light'), '%'),
+        pick(pms, 'palette', T('tv.picture_mode', 'Picture Mode')),
+        pick(st('select', 'energy_saving'), 'leaf', T('tv.energy_saving', 'Energy Saving')),
+        sw(st('switch', 'reduce_blue_light'), 'eye-outline', T('tv.reduce_blue_light', 'Reduce Blue Light'))]);
+      const onoff = (x) => (x ? (x.state === 'on' ? T('tv.on', 'On') : T('tv.off_short', 'Off')) : '');
+      const vrr = st('binary_sensor', 'hdmi_vrr'), allm = st('binary_sensor', 'hdmi_allm');
+      html += sec(T('tv.signal', 'Signal'), [
+        row(app, 'television-play', T('tv.input', 'Input'), esc(app ? app.state : '')),
+        hdmi ? row(sig, 'video-input-hdmi', T('tv.video', 'Video'), esc(res)) : row(sig, 'video-input-hdmi', T('tv.video', 'Video'), esc(T('tv.no_signal', 'No signal'))),
+        hdmi ? row(dr, 'video-vintage', T('tv.format', 'Format'), esc(dr ? dr.state : '')) : '',
+        hdmi ? row(st('sensor', 'hdmi_link_mode'), 'link-variant', T('tv.hdmi_link', 'HDMI Link'), esc((st('sensor', 'hdmi_link_mode') || {}).state || '')) : '',
+        hdmi ? row(st('sensor', 'hdmi_chroma'), 'palette-swatch', T('tv.color_format', 'Color Format'), esc((st('sensor', 'hdmi_chroma') || {}).state || '')) : '',
+        hdmi ? row(st('sensor', 'hdmi_hdcp'), 'lock-check', T('tv.copy_protection', 'Copy Protection'), esc((st('sensor', 'hdmi_hdcp') || {}).state || '')) : '',
+        hdmi ? row(vrr, 'speedometer', T('tv.vrr', 'Variable Refresh Rate'), esc(onoff(vrr))) : '',
+        hdmi ? row(allm, 'gamepad-variant', T('tv.allm', 'Auto Low Latency'), esc(onoff(allm))) : '']);
+      const vol = st('number', 'volume');
+      html += sec(T('tv.sound', 'Sound'), [
+        pick(sos, 'speaker', T('tv.sound_output', 'Sound Output')),
+        pick(sm && sm.entity_id.indexOf('select.') === 0 ? sm : null, 'tune-vertical', T('tv.sound_mode', 'Sound Mode')),
+        slide(vol, 'volume-high', T('tv.volume', 'Volume'), ''),
+        sw(st('switch', 'mute'), 'volume-mute', T('tv.mute', 'Mute'))]);
+      const n = (k) => { const x = st('sensor', k); return x ? Number(x.state) : null; };
+      const hrs = (v) => T('tv.n_hours', '{n} h', { n: Math.round(v).toLocaleString() });
+      const since = n('oled_hours_since_refresher'), until = n('oled_hours_until_refresher'), fails = n('oled_failure_alerts'), cyc = n('oled_short_cycles');
+      const refr = st('sensor', 'oled_refresher_status'), comp = st('sensor', 'oled_compensation_status');
+      const up = st('sensor', 'uptime'), upd = st('update', 'server_update'), ver = st('sensor', 'tvweb_version');
+      const upTxt = up ? (() => { const s = (Date.now() - Date.parse(up.state)) / 1000; if (!(s >= 0)) return ''; const d = Math.floor(s / 86400), hh = Math.floor((s % 86400) / 3600), mm = Math.floor((s % 3600) / 60); return d ? T('tv.up_dh', '{d} d {h} h', { d, h: hh }) : hh ? T('tv.up_hm', '{h} h {m} min', { h: hh, m: mm }) : T('tv.up_m', '{m} min', { m: mm }); })() : '';
+      const temp = st('sensor', 'soc_temperature');
+      html += sec(T('tv.panel_system', 'Panel & System'), [
+        row(st('sensor', 'oled_panel_hours'), 'timer-outline', T('tv.panel_hours', 'Panel Hours'), esc(n('oled_panel_hours') == null ? '' : hrs(n('oled_panel_hours')))),
+        row(refr || st('sensor', 'oled_hours_since_refresher'), 'television-shimmer', T('tv.pixel_refresher', 'Pixel Refresher'), esc(refr ? cap(refr.state) : ''),
+          esc([since != null ? T('tv.ran_ago', 'Ran {n} ago', { n: hrs(since) }) : '', until != null ? T('tv.due_in', 'due in {n}', { n: hrs(until) }) : ''].filter(Boolean).join(' · '))),
+        row(comp, 'autorenew', T('tv.panel_cleaning', 'Panel Cleaning'), esc(comp ? cap(comp.state) : ''), esc(cyc != null ? T('tv.n_completed', '{n} completed', { n: cyc.toLocaleString() }) : '')),
+        fails ? row(st('sensor', 'oled_failure_alerts'), 'alert-circle-outline', T('tv.cleaning_failures', 'Cleaning Failures'), `<span class="bad">${fails}</span>`) : '',
+        row(temp, 'thermometer', T('tv.temperature', 'Temperature'), esc(temp ? fmt(temp) : '')),
+        row(st('sensor', 'cpu_load'), 'cpu-64-bit', T('tv.cpu', 'CPU'), esc(st('sensor', 'cpu_load') ? fmt(st('sensor', 'cpu_load')) : '')),
+        row(st('sensor', 'memory_usage'), 'memory', T('tv.memory', 'Memory'), esc(st('sensor', 'memory_usage') ? fmt(st('sensor', 'memory_usage')) : '')),
+        row(st('sensor', 'app_storage_free'), 'harddisk', T('tv.storage_free', 'Storage Free'), esc(st('sensor', 'app_storage_free') ? fmt(st('sensor', 'app_storage_free')) : '')),
+        row(up, 'clock-start', T('tv.uptime', 'Uptime'), esc(upTxt)),
+        row(upd || ver, 'tag-outline', T('tv.glasshouse', 'Glasshouse'), upd && upd.state === 'on' ? `<span class="warn">${esc(T('tv.update_n', 'Update {n}', { n: upd.attributes.latest_version || '' }))}</span>` : esc(ver ? ver.state : (upd && upd.attributes.installed_version) || ''))]);
+      return head(sub) + `<div class="slab tslab">${html}</div>`;
+    }
+    _paintTv() {
+      const box = this.shadowRoot.querySelector('.tvx');
+      if (!box || !this._tvOpen || this._tvDrag) return;
+      const wrap = box.parentElement;
+      if (wrap && (wrap.querySelector('.gmenu') || (wrap._gmenu && wrap._gmenu.isConnected))) return;
+      swapHTML(box, this._tvxHtml());
+    }
+    _bindTv(root) {
+      const box = root.querySelector('.tvx'), wrap = root.querySelector('.wrap'), btn = root.querySelector('.tvc');
+      if (!box || !btn) return;
+      if (!window._hemmaTvIcons) window._hemmaTvIcons = Promise.all(TV_ICONS.map((n) => mdi.load(n))).catch(() => {});
+      window._hemmaTvIcons.then(() => { if (box.isConnected && this._tvOpen) { box._html = null; this._paintTv(); } });
+      const open = (on, quiet) => {
+        this._tvOpen = on;
+        if (on) { box._html = null; this._paintTv(); }
+        wrap.classList.toggle('tvd', on);
+        if (on) { const sl = box.querySelector('.slab'); if (sl) sl.scrollTop = 0; }
+        if (!quiet) this.dispatchEvent(new CustomEvent('hemma-deep', { detail: on, bubbles: true, composed: true }));
+        if (on && !quiet && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) box.animate([{ opacity: 0, transform: 'translateX(24px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' });
+        if (!on) requestAnimationFrame(() => this._fit());
+      };
+      btn.onclick = (e) => { e.stopPropagation(); open(true); };
+      if (this._tvOpen) open(true, true);
+      const h = () => this._hass;
+      box.onclick = (e) => {
+        const path = e.composedPath();
+        if (path.some((n) => n.classList && n.classList.contains('back'))) { e.stopPropagation(); return open(false); }
+        const p = path.find((n) => n.dataset && n.dataset.pick !== undefined);
+        if (p) {
+          e.stopPropagation();
+          const x = p.dataset.pick && h().states[p.dataset.pick], opts = (x && x.attributes.options) || [];
+          if (!opts.length) return;
+          const cap = (s) => String(s).charAt(0).toUpperCase() + String(s).slice(1);
+          return capPick(p, opts.map((o) => [o, cap(o), '']), x.state, (v) => h().callService('select', 'select_option', { entity_id: x.entity_id, option: v }).catch(() => {}), wrap);
+        }
+        const s = path.find((n) => n.dataset && n.dataset.sw);
+        if (s) { e.stopPropagation(); s.classList.toggle('on'); return h().callService('switch', 'toggle', { entity_id: s.dataset.sw }).catch(() => {}); }
+        const r = path.find((n) => n.dataset && n.dataset.id);
+        if (r) { e.stopPropagation(); this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: r.dataset.id }, bubbles: true, composed: true })); }
+      };
+      box.addEventListener('pointerdown', (e) => {
+        const row = e.composedPath().find((n) => n.classList && n.classList.contains('tsl'));
+        if (!row || e.button > 0) return;
+        const trk = row.querySelector('.trk'), v = row.querySelector('.v'), lo = +row.dataset.min, hi = +row.dataset.max;
+        const unit = /%$/.test(v.textContent) ? '%' : '';
+        let val = null, x0 = e.clientX, moved = false;
+        const at = (cx) => { const r = trk.getBoundingClientRect(), p = Math.max(0, Math.min(1, (cx - r.left) / r.width)); val = Math.round(lo + p * (hi - lo)); row.style.setProperty('--p', ((val - lo) / (hi - lo)) * 100 + '%'); v.textContent = val + unit; };
+        const move = (ev) => { if (!moved && Math.abs(ev.clientX - x0) < 4) return; moved = true; this._tvDrag = true; at(ev.clientX); };
+        const up = (ev) => {
+          row.removeEventListener('pointermove', move); row.removeEventListener('pointerup', up); row.removeEventListener('pointercancel', up);
+          if (!moved && ev.type === 'pointerup') at(ev.clientX);
+          this._tvDrag = false;
+          if (val != null && ev.type === 'pointerup') h().callService('number', 'set_value', { entity_id: row.dataset.num, value: val }).catch(() => {});
+        };
+        row.setPointerCapture(e.pointerId);
+        row.addEventListener('pointermove', move); row.addEventListener('pointerup', up); row.addEventListener('pointercancel', up);
+      });
+    }
     // A Plex stream sensor's details live on its Tautulli session twin.
     _tau() {
       const S = this._hass.states, id = this._config.entity || '';
@@ -11199,7 +11539,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       const s = this._st();
       if (!this._config || !this._hass) return;
       const mode = this._mode(s), a = (s && s.attributes) || {};
-      const sig = [mode, a.media_content_type === 'game', Number(a.supported_features), (a.source_list || []).length > 1, mode === 'tv' || (mode === 'quiet' || mode === 'media') ? this._sources().length > 1 : '', mode === 'tv' ? this._sources().join('|') : '', (this._config.sources || []).join('|'), !!a.media_duration, Number.isFinite(Number(a.volume_level)) && a.volume_level != null].join('#');
+      const sig = [mode, a.media_content_type === 'game', Number(a.supported_features), (a.source_list || []).length > 1, mode === 'tv' || (mode === 'quiet' || mode === 'media') ? this._sources().length > 1 : '', mode === 'tv' ? this._sources().join('|') : '', (this._config.sources || []).join('|'), !!a.media_duration, Number.isFinite(Number(a.volume_level)) && a.volume_level != null, !!this._gh()].join('#');
       if (sig !== this._sig) {
         const was = this.shadowRoot.querySelector('.wrap.rem');
         this._sig = sig; this._build(mode);
@@ -11210,6 +11550,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       this._paint();
       this._skipGlyphs(this.shadowRoot, this._config.entity, [['.back10', 'b10', 'b10m'], ['.fwd10', 'f10', 'f10m']]);
       this._paintRemote();
+      this._paintTv();
     }
     _video() {
       const a = (this._st() || {}).attributes || {};
@@ -11249,7 +11590,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
         + `<button type="button" class="pp"></button><button type="button" class="next" aria-label="${esc(T('media.next', 'Next'))}"${f(MF.NEXT) ? '' : ' disabled'}>${MD_I.next}</button>${r}</div>`;
     }
     _build(mode) {
-      const root = this.shadowRoot, f = (b) => this._f(b), a = (this._st() || {}).attributes || {};
+      const root = this.shadowRoot, f = (b) => this._f(b), a = (this._st() || {}).attributes || {}, tvg = !this._config.kind && mode !== 'gone' && this._gh();
       const step = f(MF.VOL) || f(1024);
       // A player that claims volume_set but never reports a level (Apple TV) ignores the slider; it gets the step buttons.
       const level = f(MF.VOL) && a.volume_level != null && Number.isFinite(Number(a.volume_level));
@@ -11289,11 +11630,12 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       const rm = mode === 'plex' || mode === 'activity' || mode === 'gone' ? null : this._remoteFor(this._config.entity);
       this._rid = rm;
       this.classList.toggle('fullp', !!this._config.full);
-      root.innerHTML = `<style>${SHEET_CSS}${LIST_CSS}${SLAB_CSS}${MEDIA_CSS}${BIG_CSS}${RM_CSS}${RM_GLASS}${CAPS_CSS}${FULLMED_CSS}${LIB_CSS}</style><div class="wrap multi lst med${hero ? ' wash' : ''}">`
+      root.innerHTML = `<style>${SHEET_CSS}${LIST_CSS}${SLAB_CSS}${MEDIA_CSS}${BIG_CSS}${RM_CSS}${RM_GLASS}${CAPS_CSS}${FULLMED_CSS}${LIB_CSS}${TVX_CSS}</style><div class="wrap multi lst med${hero ? ' wash' : ''}">`
         + `${hero ? '<div class="glow"><i></i></div>' : ''}<div class="hd"><b></b><span></span></div><div class="slab${bare ? ' bare' : ''}">${body}</div>`
         + (rm && mode === 'tv' ? `<button type="button" class="corner gear rmc" aria-label="${esc(T('media.remote', 'Remote'))}">${RM_I.remote}</button>` : '')
         + (!this._config.full && hero && mode !== 'activity' && window.hemmaMediaFull ? `<button type="button" class="corner open fexp" data-notip aria-label="${esc(T('media.full_screen', 'Full screen'))}"><i style="--i:url(&quot;${MF_EXPAND}&quot;)"></i></button>` : '')
         + `<button type="button" class="corner gear" aria-label="${esc(T('lights.settings', 'Settings'))}"><i style="--i:url(&quot;${GEAR_SOLID}&quot;)"></i></button>`
+        + (tvg ? `<button type="button" class="corner gear tvc${(rm && mode === 'tv') || (!this._config.full && hero && mode !== 'activity' && window.hemmaMediaFull) ? ' tl2' : ''}" aria-label="${esc(T('tv.details', 'TV Details'))}"><i style="--i:url(&quot;${TV_INFO}&quot;)"></i></button><div class="tvx" data-hemma-nodismiss></div>` : '')
         + (rm ? this._remotePage() : '') + `</div>`;
       const side = !this._config.full && root.querySelector('.slab > .tp.side'), strk = side && root.querySelector('.slab > .trk:not(.quiet)');
       if (strk) { const row = document.createElement('div'); row.className = 'trow'; strk.replaceWith(row); row.append(strk, ...side.querySelectorAll('button')); side.textContent = ''; }
@@ -11637,6 +11979,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
         window.hemmaMediaFull.open(cfg, art, true);
       };
       this._bindRemote(root);
+      this._bindTv(root);
       const spb = q('.spb');
       if (spb) spb.onclick = (e) => { e.stopPropagation(); this._speakers(this._anchor || spb); };
       const apb = q('.apb:not(.spb)');
@@ -13030,7 +13373,20 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     connectedCallback() { if (window.hemmaIconCardSeen) window.hemmaIconCardSeen(this); }
     hemmaHero() {
       const r = this.shadowRoot, ctl = r.querySelector('.ctl'), one = r.querySelector('.run, .orb');
-      if (ctl) return { el: ctl, icon: ctl.querySelector('.fill > .gin, :scope > .glyph, .knob i'), fill: ctl.querySelector('.fill, .knob') };
+      if (ctl) {
+        const gin = ctl.querySelector('.fill > .gin'), out = ctl.querySelector(':scope > .glyph'), f = ctl.querySelector('.fill');
+        if (!(gin && out && f)) return { el: ctl, icon: gin || out || ctl.querySelector('.knob i'), fill: ctl.querySelector('.fill, .knob') };
+        const clone = () => {
+          const a = cloneShown(out).el, gr = out.getBoundingClientRect(), dr = gin.getBoundingClientRect(), cut = f.getBoundingClientRect().top - gr.top;
+          if (cut < gr.height) {
+            const d = cloneShown(gin).el;
+            Object.assign(d.style, { position: 'absolute', left: (dr.left - gr.left) + 'px', top: (dr.top - gr.top) + 'px', visibility: 'visible', clipPath: `inset(${Math.max(0, cut - (dr.top - gr.top))}px 0 0 0)` });
+            a.appendChild(d);
+          }
+          return a;
+        };
+        return { el: ctl, icon: out, clone, fill: ctl.querySelector('.fill, .knob') };
+      }
       return one ? { el: one, icon: one.querySelector('i, ha-icon') } : null;
     }
     _st(id) { return this._hass.states[id || this._config.entity]; }
@@ -13795,7 +14151,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       const cover = hero.icon === hero.el && !hero.cell && !glyph;
       if (cover) {
         // One picture makes the whole trip, its corners easing between the tile's circle and the cover's rounded square.
-        const er = parseFloat(getComputedStyle(hero.el).borderTopLeftRadius) || parseFloat(getComputedStyle(hero.el.querySelector('img') || hero.el).borderTopLeftRadius) || 0;
+        const er = parseFloat(hero.radius) || parseFloat(getComputedStyle(hero.el).borderTopLeftRadius) || parseFloat(getComputedStyle(hero.el.querySelector('img') || hero.el).borderTopLeftRadius) || 0;
         const round = Math.min(ir.width, ir.height) / 2 + 'px', sq = er + 'px';
         theirs.style.overflow = 'hidden';
         [theirs, ...theirs.querySelectorAll('img')].forEach((e) => e.animate(grow ? [{ borderRadius: round }, { borderRadius: sq }] : [{ borderRadius: sq }, { borderRadius: round }], { duration: dur, easing: ease, fill: 'forwards' }));
@@ -13803,7 +14159,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
         const sh = getComputedStyle(theirs).boxShadow;
         if (sh && sh !== 'none') {
           const flat = sh.replace(/rgba?\([^)]*\)/g, 'rgba(0, 0, 0, 0)');
-          theirs.animate(grow ? [{ boxShadow: flat }, { boxShadow: flat, offset: 0.4 }, { boxShadow: sh }] : [{ boxShadow: sh }, { boxShadow: flat, offset: 0.45 }, { boxShadow: flat }], { duration: dur, easing: 'ease-out', fill: 'forwards' });
+          theirs.animate(grow ? [{ boxShadow: flat }, { boxShadow: flat, offset: 0.7 }, { boxShadow: sh }] : [{ boxShadow: sh }, { boxShadow: flat, offset: 0.45 }, { boxShadow: flat }], { duration: dur, easing: 'ease-out', fill: 'forwards' });
         }
         if (!grow) theirs.animate(hero.land ? [{ opacity: 1 }, { opacity: 1, offset: LAND }, { opacity: 0, offset: LAND }, { opacity: 0 }] : [{ opacity: 1 }, { opacity: 1, offset: 0.85 }, { opacity: 0 }], { duration: dur, easing: 'linear', fill: 'forwards' });
         return;
