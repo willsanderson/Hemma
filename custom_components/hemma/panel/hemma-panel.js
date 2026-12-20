@@ -1394,8 +1394,7 @@ const mediaRepeats = () => [
     hint: "The account's now playing or session sensor." }]),
 ];
 const mediaSources = () => [
-  { ...T("plex_hide_users", "Hide these viewers"), unit: "plex_hide", sub: "plex", ord: 13, integ: ['tautulli', 'tautulli_active_streams', 'plex'],
-    placeholder: "Plex usernames, separated by commas" },
+  { ...T("plex_hide_users", "Show Streams From"), type: "plexviewers", unit: "plex_hide", sub: "plex", ord: 13, integ: ['tautulli', 'tautulli_active_streams', 'plex'] },
   { ...E("discord_user", "Discord account", ["sensor"]), unit: "discord", unitLabel: "Discord",
     sub: "discord", ord: 20, integ: ['discord_game'],
     hint: "Your Discord Game user sensor. If no game appears, turn on your bot's Presence intent." },
@@ -9278,6 +9277,12 @@ class HemmaPanel extends HTMLElement {
         .row.camrow > label > span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
         .row.camrow > label > small { font-size:13px; opacity:.6; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
         .camgroup { padding:0 0 2px; }
+        .row.plexall { color:var(--hemma-color-blue, #0a84ff); cursor:pointer; }
+        .row.plexuser { cursor:pointer; }
+        .row.plexuser > .pav { flex:none; width:32px; height:32px; border-radius:50%; display:grid; place-items:center; color:#fff; font-size:15px; font-weight:600; }
+        .row.plexuser > label { flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; cursor:pointer; }
+        .row.plexuser > .pck { flex:none; width:14px; height:8px; margin-right:4px; border-left:2.4px solid var(--hemma-color-blue, #0a84ff); border-bottom:2.4px solid var(--hemma-color-blue, #0a84ff); transform:rotate(-45deg) translate(1px, -2px); }
+        .row.plexuser[aria-checked="false"] > .pck { visibility:hidden; }
         .addrowbar.emptybar:not(:has(> :not(.editbtn))) { display:none; }
         .detailbar > .editbtn.navedit { all:unset; margin-left:auto; padding:0 4px; height:44px; display:flex; align-items:center; font-size:17px; color:var(--hemma-color-blue, #0a84ff); cursor:pointer; -webkit-tap-highlight-color:transparent; }
         .detailbar > .editbtn.navedit > * { grid-area:auto; }
@@ -15343,6 +15348,7 @@ class HemmaPanel extends HTMLElement {
       const renderField = (f, fs) => {
         if (sec.label === "Cameras" && this._camSel && f.type !== "cams") return;
         if (f.type === "cams") { this._camsField(room, fs, f, setVar, (k) => room.variables[k] ?? anyRoom({ ...f, key: k })); return; }
+        if (f.type === "plexviewers") { this._plexViewers(fs, f, setVar, room.variables[f.key] ?? anyRoom(f) ?? ""); return; }
         const row = document.createElement("div");
         row.className = "row" + (f.joined ? " joined" : "");
         const lab = document.createElement("label");
@@ -18619,6 +18625,60 @@ class HemmaPanel extends HTMLElement {
       hero.querySelector(".tpv").classList.toggle("on", st.state !== "off" && !["unavailable", "unknown"].includes(st.state));
     }
     body.prepend(hero);
+  }
+
+  _plexViewers(fs, f, setVar, raw) {
+    const S = (this._hass && this._hass.states) || {};
+    const norm = (x) => String(x || "").trim();
+    const hidden = norm(raw).split(",").map(norm).filter(Boolean);
+    const users = new Map();
+    Object.keys(S).forEach((id) => {
+      const m = /^device_tracker\.tautulli_(.+)$/.exec(id);
+      if (m) { const fn = String((S[id].attributes || {}).friendly_name || ""), nm = fn.split(":")[0].trim() || m[1].replace(/^active_streams_/, ""); if (!users.has(nm.toLowerCase())) users.set(nm.toLowerCase(), nm); }
+      if (/^sensor\.plex_(stream|session)/.test(id)) { const u = norm((S[id].attributes || {}).user); if (u) users.set(u.toLowerCase(), users.get(u.toLowerCase()) || u); }
+    });
+    hidden.forEach((h) => { if (!users.has(h.toLowerCase())) users.set(h.toLowerCase(), h); });
+    const list = [...users.values()].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
+    const isHidden = (u) => hidden.some((h) => h.toLowerCase() === u.toLowerCase());
+    const save = (next) => { setVar(f.key, next.length ? next.join(", ") : undefined, f); this._syncPreview(); this._renderForm(); };
+    const custom = hidden.length > 0 || this._plexPick;
+    const r = document.createElement("div");
+    r.className = "row";
+    const l = document.createElement("label");
+    l.textContent = _sx("Show Streams From");
+    const c = this._combo(custom ? "some" : "all", ["all", "some"], "", (v) => {
+      if (v === "all") { this._plexPick = false; save([]); } else { this._plexPick = true; this._renderForm(); }
+    }, { fixed: true, labels: { all: _sx("Everyone"), some: _sx("Selected People") } });
+    r.append(l, c.wrap);
+    fs.appendChild(r);
+    if (!custom) return;
+    if (!list.length) { this._autoRow(fs, null, _sx("No Plex viewers found yet")); return; }
+    const all = list.every((u) => !isHidden(u));
+    const tog = document.createElement("div");
+    tog.className = "row lrow plexall";
+    tog.textContent = all ? _sx("Deselect All") : _sx("Select All");
+    tog.onclick = () => save(all ? list.slice() : []);
+    fs.appendChild(tog);
+    const PAL = ["#FF9F0A", "#30D158", "#0A84FF", "#BF5AF2", "#FF375F", "#64D2FF", "#FFD60A", "#5E5CE6", "#AC8E68"];
+    list.forEach((u) => {
+      const row = document.createElement("div");
+      row.className = "row lrow plexuser";
+      row.setAttribute("role", "checkbox");
+      row.setAttribute("aria-checked", isHidden(u) ? "false" : "true");
+      let h = 0; for (const ch of u.toLowerCase()) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+      const av = document.createElement("span");
+      av.className = "pav";
+      av.style.background = `linear-gradient(180deg, ${PAL[h % PAL.length]}, color-mix(in oklab, ${PAL[h % PAL.length]} 70%, #000))`;
+      const words = u.trim().split(/[\s._-]+/).filter((w) => /[A-Za-z0-9]/.test(w));
+      av.textContent = (words.length > 1 ? words[0].charAt(0) + words[words.length - 1].charAt(0) : (u.match(/[A-Za-z0-9]/) || [u.charAt(0)])[0]).toUpperCase();
+      const nm = document.createElement("label");
+      nm.textContent = u;
+      const ck = document.createElement("span");
+      ck.className = "pck";
+      row.append(av, nm, ck);
+      row.onclick = () => save(isHidden(u) ? hidden.filter((x) => x.toLowerCase() !== u.toLowerCase()) : hidden.concat([u]));
+      fs.appendChild(row);
+    });
   }
 
   _roomCamRows(room) {
