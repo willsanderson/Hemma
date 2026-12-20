@@ -7,6 +7,8 @@
 - **Style per device** ([#126](https://github.com/willsanderson/Hemma/issues/126)): under Dashboard Settings › Appearance, This Device can use Glass or Minimal whatever the dashboard's style is, for example Minimal on a slower wall tablet. The choice stays on that device. For a kiosk app with one start URL, add `?hemma_style=minimal` (or `glass`, or `default` to follow the dashboard again) to the address once.
 - **TV details for LG TVs running Glasshouse:** when Glasshouse publishes the TV over MQTT, the TV popup gets an info button in its bottom-left corner. It opens picture, signal, sound and panel health, with pickers, sliders and switches for the TV's settings.
 
+- **Cameras in one place, and in their rooms:** Dashboard Settings › Cameras now lists every camera automatically, each with its own page: Show on Home, Show in its room, and its preview picture. Rooms show their cameras at the top as live cards, from each camera's area, and a room's Tiles list shows them as "From Cameras", one tap from their settings. The Security badge no longer keeps its own camera list, and the Cameras tile Studio used to add on phones is gone. Your current camera choices carry over.
+
 ### Fixes
 
 - **Performance mode works in the app again:** since 2.7 it only reached the classic dashboards. With it on (Dashboard Settings › General, or `?hemma_perf=on` once on a device), Glass keeps all of its glass. With a Gradient or Color background, tiles, chips and badges drop the blur that has nothing to soften there; with a photo nothing changes. For a slower tablet, Minimal on that device is the lighter choice.

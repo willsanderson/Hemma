@@ -995,53 +995,12 @@ function tileTwinKey(t) {
   return stable([t.template || t.type, t.entity || ""]);
 }
 
-// Matched by template AND entity, never by position.
-function syncCamerasMobile(pair, hass) {
-  const rooms = ((pair.desktop || {}).compact || {}).rooms || [];
-  const home = rooms.find((r) => r.path === "home") || rooms[0];
-  const V = (home && home.variables) || {};
+function syncCamerasMobile(pair) {
   const sections = ((pair.mobile || {}).compact || {}).rooms || [];
-  if (!sections.length) return 0;
-
-  const cams = (Array.isArray(V.security_cameras) ? V.security_cameras : [])
-    .filter(Boolean);
-
-  let owned = null, ownedSec = null;
   sections.forEach((sec) => {
-    (sec.tiles || []).forEach((t) => {
-      if (t && t.variables && t.variables.hemma_derived === "cameras") {
-        owned = t; ownedSec = sec;
-      }
-    });
+    sec.tiles = (sec.tiles || []).filter((t) => !(t && t.variables && t.variables.hemma_derived === "cameras"));
   });
-  const byHand = sections.some((sec) => (sec.tiles || []).some((t) =>
-    t && t.template === "hemma_cameras"
-    && !(t.variables && t.variables.hemma_derived === "cameras")));
-
-  if (!cams.length || V.show_security === false || byHand) {
-    if (owned && ownedSec) {
-      ownedSec.tiles = (ownedSec.tiles || []).filter((t) => t !== owned);
-    }
-    return 0;
-  }
-
-  if (owned) {
-    owned.entity = cams[0];
-    owned.variables.cameras = cams.slice();
-    return cams.length;
-  }
-
-  const area = hemmaAreaOf(hass, cams[0]);
-  const target = sections.find((sec) => sameRoomName(sec.name, area)) || sections[0];
-  target.tiles = target.tiles || [];
-  target.tiles.push({
-    type: "custom:button-card",
-    template: "hemma_cameras",
-    entity: cams[0],
-    name: "Cameras",
-    variables: { cameras: cams.slice(), hemma_derived: "cameras" },
-  });
-  return cams.length;
+  return 0;
 }
 
 function hemmaAreaOf(hass, id) {
@@ -1804,11 +1763,10 @@ const SECTIONS = [
     label: "Cameras", icon: "doorbell", iconColor: "var(--hemma-color-blue, #0088FF)", group: "rooms",
     scope: "dashboard", toggleFn: "cameras",
     fields: [
-      { key: "cameras_list", label: "Show these cameras", type: "list", domains: ["camera"], always: true, ord: 1, empty: "All cameras", placeholder: "Add Camera" },
+      { key: "cameras_hidden", label: "Cameras", type: "cams", always: true, ord: 1 },
       { key: "cameras_doorbell_front", label: "Doorbell banner", type: "bool", boolDefault: true, always: true, ord: 2 },
       { ...E("cameras_doorbell_sensor", "Doorbell sensor", ["binary_sensor", "event"]), always: true, ord: 2.5 },
-      { ...T("cameras_refresh", "Preview refresh (seconds)"), always: true, ord: 3, placeholder: "10" },
-      { ...MAP("cameras_preview_from", "Preview picture from", "cameras_list", ["camera"]), overAll: "camera", always: true, ord: 3.5 },
+      { ...T("cameras_refresh", "Preview refresh (seconds)"), advanced: true, ord: 3, placeholder: "10" },
       { ...T("cameras_motion_minutes", "Motion dot (minutes)"), advanced: true, ord: 4, placeholder: "5" },
     ],
   },
@@ -1871,9 +1829,6 @@ const SECTIONS = [
         unitLabel: "Lock batteries", advanced: true, needs: "security_locks", ord: 5,
         emptyHint: "Add locks to the group first." },
 
-      { ...LIST("security_cameras", "Cameras", ["camera"]), unitLabel: "Cameras", addLabel: "Add Camera", rowIcon: "doorbell", rowTint: "var(--hemma-color-blue, #0088FF)", ord: 6 },
-      { ...T("security_cameras_label", "Heading"), unitLabel: "Camera group heading",
-        advanced: true, needs: "security_cameras", ord: 7 },
     ],
     repeats: [
       R("secbadge", "Badge", 8, [
@@ -2389,6 +2344,7 @@ function applyCameras(cfg, rooms) {
     preview: V.cameras_preview_from && typeof V.cameras_preview_from === "object" && !Array.isArray(V.cameras_preview_from) ? { ...V.cameras_preview_from } : {},
     motion: num(V.cameras_motion_minutes, 5),
   };
+  if (Array.isArray(V.cameras_hidden)) cfg.hemma_cameras.hidden = V.cameras_hidden.slice();
 }
 
 // On the phone the section sits right under Now Playing, as on Overview.
@@ -9314,6 +9270,18 @@ class HemmaPanel extends HTMLElement {
         .row.lrow > .drop { flex:none; }
         .row.lsubrow { padding-left:42px; }
         .subhead.lhead { border-top:0; padding-top:18px; }
+        .row.camrow > .camthumb { flex:none; width:48px; height:32px; border-radius:7px; object-fit:cover; background:rgba(255,255,255,.08); }
+        .row.camrow > label { display:grid; gap:1px; }
+        .row.camrow > label > span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .row.camrow > label > small { font-size:13px; opacity:.6; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .camgroup { padding:4px 14px 6px; }
+        .row.camrow > .camchev { flex:none; width:8px; height:8px; margin:0 6px 0 auto; border-right:2.2px solid rgba(235,235,245,.3); border-top:2.2px solid rgba(235,235,245,.3); transform:rotate(45deg); }
+        :host(.is-light) .row.camrow > .camchev { border-color:rgba(60,60,67,.3); }
+        .camgroup .camcard > .row { padding:0; min-height:52px; }
+        .camgroup > .subhead.lhead { padding-left:0; }
+        .camhero { position:relative; border-radius:16px; overflow:hidden; margin:4px 0 12px; background:rgba(255,255,255,.06); aspect-ratio:16 / 10; }
+        .camhero > img { width:100%; height:100%; object-fit:cover; display:block; }
+        .camhero > span { position:absolute; left:12px; bottom:10px; font-size:13px; font-weight:600; color:#fff; background:rgba(0,0,0,.45); padding:3px 8px; border-radius:8px; }
         .row.laddrow { grid-template-columns:minmax(0,1fr) !important; }
         .row.laddrow > .combo > input, .row.laddrow > .combo > input::placeholder { color:var(--hemma-color-blue, #0a84ff); opacity:1; text-align:left; }
         .colorcell { display:block; min-width:0; }
@@ -15313,6 +15281,8 @@ class HemmaPanel extends HTMLElement {
       };
 
       const renderField = (f, fs) => {
+        if (sec.label === "Cameras" && this._camSel && f.type !== "cams") return;
+        if (f.type === "cams") { this._camsField(room, fs, f, setVar, (k) => room.variables[k] ?? anyRoom({ ...f, key: k })); return; }
         const row = document.createElement("div");
         row.className = "row" + (f.joined ? " joined" : "");
         const lab = document.createElement("label");
@@ -16105,12 +16075,20 @@ class HemmaPanel extends HTMLElement {
           ? (roomLabelOf(this, room) || _sx("Room")) : home);
         const h3 = document.createElement("h3");
         h3.textContent = _sx((grp && this._headFor(grp, room).label) || this._sel.label) || home;
+        const camPage = this._sel.label === "Cameras" && this._camSel && ((this._hass || {}).states || {})[this._camSel];
+        if (camPage) {
+          h3.textContent = String(camPage.attributes.friendly_name || this._camSel).replace(/\s+(Live View|Live)$/i, "");
+          back.dataset.prev = backLabel(_sx("Cameras"));
+          back.title = _sx("Back to {name}", { name: _sx("Cameras") });
+          back.setAttribute("aria-label", back.title);
+        }
         bar.appendChild(back);
         bar.appendChild(h3);
         const ownHead = hit.querySelector(".chead, .thead");
         if (ownHead) {
-          const sw = ownHead.querySelector(".sw");
-          if (this._embedDash) this._embedListRows(hit, ownHead, sw, h3.textContent);
+          const sw = camPage ? null : ownHead.querySelector(".sw");
+          if (camPage) ownHead.querySelectorAll(".sw").forEach((x) => x.remove());
+          if (this._embedDash) this._embedListRows(hit, ownHead, sw, this._sel.label === "Cameras" ? _sx("Show Cameras on Home") : h3.textContent);
           ownHead.querySelectorAll(".plus").forEach((c) => bar.appendChild(c));
           if (sw && !this._embedDash) bar.appendChild(sw);
           ownHead.querySelectorAll(".rowmenu").forEach((c) => bar.appendChild(c));
@@ -17423,6 +17401,7 @@ class HemmaPanel extends HTMLElement {
       pick = { group: pick.group, key: pick.key, label: this._tileLabelFor(pick.key) };
     }
     this._navDir = this._sel ? 0 : 1;
+    this._camSel = pick.cam || null;
     this._sel = pick;
     this._group = pick.group;
     this._toLevelTop = true;
@@ -17851,6 +17830,7 @@ class HemmaPanel extends HTMLElement {
   _popRow() {
     if (this.classList.contains("tileonly")) return;
     if (!this._sel) return;
+    if (this._camSel) { this._camSel = null; this._navDir = -1; this._renderForm(); return; }
     this._sel = null;
     this._navDir = -1;
     this._toListScroll = true;
@@ -18517,6 +18497,128 @@ class HemmaPanel extends HTMLElement {
       if (pre && name.toLowerCase().startsWith(String(pre).toLowerCase() + " ") && name.length > pre.length + 1) return name.slice(pre.length + 1);
     }
     return name;
+  }
+
+  _roomCamRows(room) {
+    const H = this._hass || {}, S = H.states || {}, E = H.entities || {}, D = H.devices || {}, A = H.areas || {};
+    if (!room || !room.name) return null;
+    const area = Object.keys(A).find((a) => sameRoomName((A[a] || {}).name || "", room.name));
+    if (!area) return null;
+    const ids = Object.keys(S).filter((id) => {
+      if (!id.startsWith("camera.") || /record|snapshot/.test(id) || (S[id].state === "unavailable" && S[id].attributes.restored)) return false;
+      const e = E[id] || {};
+      return !(e.hidden || e.hidden_by) && (e.area_id || (D[e.device_id] || {}).area_id) === area;
+    });
+    if (!ids.length) return null;
+    const box = document.createElement("div");
+    box.className = "camgroup";
+    const h = document.createElement("div");
+    h.className = "subhead lhead";
+    h.textContent = _sx("Cameras");
+    box.appendChild(h);
+    const card = document.createElement("div");
+    card.className = "camcard";
+    ids.forEach((id) => {
+      const r = document.createElement("div");
+      r.className = "row lrow goto camrow";
+      r.style.cursor = "pointer";
+      const im = document.createElement("img");
+      const p = S[id].attributes.entity_picture;
+      im.className = "camthumb"; im.alt = ""; im.src = p ? (p.startsWith("/") && H.hassUrl ? H.hassUrl(p) : p) : "";
+      const l = document.createElement("label"), b = document.createElement("span"), sub = document.createElement("small");
+      b.textContent = String(S[id].attributes.friendly_name || id).replace(/\s+(Live View|Live)$/i, "");
+      sub.textContent = _sx("From Cameras");
+      l.append(b, sub);
+      const ch = document.createElement("span");
+      ch.className = "camchev";
+      r.append(im, l, ch);
+      r.onclick = () => this._select({ group: "rooms", key: "Cameras", label: "Cameras", cam: id });
+      card.appendChild(r);
+    });
+    box.appendChild(card);
+    return box;
+  }
+
+  _camsField(room, fs, f, setVar, get) {
+    const H = this._hass || {}, S = H.states || {}, E = H.entities || {}, D = H.devices || {}, A = H.areas || {};
+    const gone = (id) => !S[id] || (S[id].state === "unavailable" && !!S[id].attributes.restored);
+    const name = (id) => String(((S[id] || {}).attributes || {}).friendly_name || id).replace(/\s+(Live View|Live)$/i, "");
+    const areaId = (id) => { const e = E[id] || {}; return e.area_id || (D[e.device_id] || {}).area_id || null; };
+    const areaName = (id) => { const a = areaId(id); return a ? ((A[a] || {}).name || a) : ""; };
+    const all = Object.keys(S).filter((id) => id.startsWith("camera.") && !gone(id) && !/record|snapshot/.test(id) && !(E[id] && (E[id].hidden || E[id].hidden_by))).sort((a, b) => name(a).localeCompare(name(b)));
+    const put = (k, v) => setVar(k, v, { ...f, key: k });
+    let hidden = get("cameras_hidden");
+    if (!Array.isArray(hidden)) {
+      const list = get("cameras_list"), secCams = get("security_cameras");
+      const keep = new Set([].concat(Array.isArray(list) ? list : [], Array.isArray(secCams) ? secCams : []));
+      hidden = Array.isArray(list) && list.length ? all.filter((id) => !keep.has(id)) : [];
+      if (hidden.length) put("cameras_hidden", hidden);
+      if (Array.isArray(list) && list.length) put("cameras_list", undefined);
+    }
+    const off = Array.isArray(get("cameras_room_off")) ? get("cameras_room_off") : [];
+    const pic = (id) => { const p = ((S[id] || {}).attributes || {}).entity_picture; return p ? (p.startsWith("/") && H.hassUrl ? H.hassUrl(p) : p) : ""; };
+    const head = (t) => { const h = document.createElement("div"); h.className = "subhead lhead"; h.textContent = t; fs.appendChild(h); };
+    const toggle = (arr, id, on) => { const set = new Set(arr); if (on) set.delete(id); else set.add(id); return [...set].filter((x) => S[x]); };
+    const cam = this._camSel && all.includes(this._camSel) ? this._camSel : null;
+    if (this._camSel && !cam) this._camSel = null;
+    if (cam) {
+      const hero = document.createElement("div");
+      hero.className = "camhero";
+      const im = document.createElement("img");
+      im.alt = ""; im.src = pic(cam);
+      hero.appendChild(im);
+      if (areaName(cam)) { const tag = document.createElement("span"); tag.textContent = areaName(cam); hero.appendChild(tag); }
+      fs.appendChild(hero);
+      const swRow = (label, on, set) => {
+        const r = document.createElement("div");
+        r.className = "row lrow";
+        const l = document.createElement("label");
+        l.textContent = label;
+        r.append(l, this._boolSwitch(on, true, (v) => { set(v !== false); this._syncPreview(); this._renderForm(); }, label));
+        fs.appendChild(r);
+      };
+      swRow(_sx("Show on Home"), !hidden.includes(cam), (on) => put("cameras_hidden", toggle(hidden, cam, on)));
+      if (areaName(cam)) swRow(_sx("Show in {room}", { room: areaName(cam) }), !off.includes(cam), (on) => put("cameras_room_off", toggle(off, cam, on)));
+      const pf = get("cameras_preview_from"), map = pf && typeof pf === "object" && !Array.isArray(pf) ? pf : {};
+      const srcs = Object.keys(S).filter((id) => id.startsWith("camera.") && id !== cam && !gone(id)).sort((a, b) => name(a).localeCompare(name(b)));
+      if (srcs.length) {
+        const r = document.createElement("div");
+        r.className = "row";
+        const l = document.createElement("label");
+        l.textContent = _sx("Preview picture");
+        const labels = { "": _sx("This camera") };
+        srcs.forEach((id) => { labels[id] = name(id); });
+        const c = this._combo(map[cam] || "", [""].concat(srcs), _sx("This camera"), (v) => {
+          const next = { ...map };
+          if (v) next[cam] = v; else delete next[cam];
+          put("cameras_preview_from", Object.keys(next).length ? next : undefined);
+          this._syncPreview();
+        }, { fixed: true, labels });
+        r.append(l, c.wrap);
+        fs.appendChild(r);
+      }
+      return;
+    }
+    if (!all.length) { this._autoRow(fs, null, _sx("No cameras in Home Assistant yet")); return; }
+    head(_sx("Cameras"));
+    all.forEach((id) => {
+      const r = document.createElement("div");
+      r.className = "row lrow goto camrow";
+      r.style.cursor = "pointer";
+      const im = document.createElement("img");
+      im.className = "camthumb"; im.alt = ""; im.src = pic(id);
+      const l = document.createElement("label");
+      const b = document.createElement("span"), sub = document.createElement("small");
+      b.textContent = name(id);
+      sub.textContent = [areaName(id), hidden.includes(id) ? _sx("Hidden") : ""].filter(Boolean).join(" · ");
+      l.append(b, sub);
+      const ch = document.createElement("span");
+      ch.className = "camchev";
+      r.append(im, l, ch);
+      r.onclick = () => { this._camSel = id; this._navDir = 1; this._toLevelTop = true; this._renderForm(); };
+      fs.appendChild(r);
+    });
+    head(_sx("Doorbell"));
   }
 
   _autoRow(fs, id, empty) {
@@ -23397,6 +23499,8 @@ class HemmaPanel extends HTMLElement {
       grid.insertBefore(this._tileOptions, bar);
       this._tileOptions = null;
     }
+    const cams = this._roomCamRows(room);
+    if (cams) fs.appendChild(cams);
     fs.appendChild(grid);
 
     pane.appendChild(fs);

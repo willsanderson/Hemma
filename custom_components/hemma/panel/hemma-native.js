@@ -9023,7 +9023,7 @@ class HemmaNativePanel extends HTMLElement {
   _doorbell() {
     const H = this._hass, V = this._dashV || {};
     if (!H || V.cameras_doorbell_front === false || !window.hemmaCameraView) return;
-    const cs = this._camSet();
+    const cs = this._camSet(true);
     if (!cs) return;
     const now = Date.now(), seen = (this._dbSeen = this._dbSeen || {});
     if (!this._dbMap || now - this._dbMapAt > 60000) {
@@ -9103,7 +9103,7 @@ class HemmaNativePanel extends HTMLElement {
       b.innerHTML = `<span class="dw"><span class="dp"><img alt=""><i class="lv">${esc(T("cameras.live", "Live"))}</i></span><span class="db"><span class="di"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22zm7-6V11a7 7 0 0 0-5.5-6.84V3.5a1.5 1.5 0 0 0-3 0v.66A7 7 0 0 0 5 11v5l-2 2v1h18v-1z"/></svg></span><span class="dt"><b></b><small></small></span><em></em></span></span>`;
       this._root.appendChild(b);
     }
-    const S = (this._camSet() || {}).S, nm = C.nameOf(this._hass, cam, S);
+    const S = (this._camSet(true) || {}).S, nm = C.nameOf(this._hass, cam, S);
     b.querySelector("b").textContent = T("cameras.rang", "{name} rang", { name: nm });
     b.querySelector("small").textContent = T("cameras.tap_to_open", "Tap to open");
     b.querySelector("em").textContent = T("cameras.age_now", "now");
@@ -9175,12 +9175,12 @@ class HemmaNativePanel extends HTMLElement {
     return cam.ids.concat(all.filter((id) => !cam.ids.includes(id)));
   }
 
-  _camSet() {
+  _camSet(any) {
     const V = this._dashV || {};
-    if (V.cameras_section !== true || !window.hemmaCams || !customElements.get("hemma-camera-strip")) return null;
+    if ((!any && V.cameras_section !== true) || !window.hemmaCams || !customElements.get("hemma-camera-strip")) return null;
     const num = (v, d) => (Number(v) > 0 ? Number(v) : d), pf = V.cameras_preview_from;
     const S = { enabled: true, cameras: Array.isArray(V.cameras_list) ? V.cameras_list.slice() : [], security: true, refresh: num(V.cameras_refresh, 10), preview: pf && typeof pf === "object" && !Array.isArray(pf) ? { ...pf } : {}, motion: num(V.cameras_motion_minutes, 5) };
-    if (Array.isArray(V.cameras_hidden)) S.hidden = V.cameras_hidden.slice();
+    if (Array.isArray(V.cameras_hidden) && !any) S.hidden = V.cameras_hidden.slice();
     let ids = [];
     try { ids = window.hemmaCams.list(this._hass, S) || []; } catch (e) {}
     return ids.length ? { S, ids } : null;
