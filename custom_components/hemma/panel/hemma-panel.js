@@ -15374,12 +15374,10 @@ class HemmaPanel extends HTMLElement {
         }
         row.appendChild(lab);
         if (f.type === "goto") {
-          row.classList.add("goto");
+          row.classList.add("goto", "camrow");
           row.style.cursor = "pointer";
           const ch = document.createElement("span");
-          ch.className = "count";
-          ch.textContent = "\u203a";
-          ch.style.marginLeft = "auto";
+          ch.className = "camchev";
           row.appendChild(ch);
           row.onclick = () => { this._sel = null; if (f.group) { this._group = f.group; this._navDir = 1; this._toPageTop = true; this._renderForm(); return; } this._select({ group: "rooms", key: f.target, label: f.target }); };
           fs.appendChild(row);
@@ -16050,6 +16048,23 @@ class HemmaPanel extends HTMLElement {
         });
       } else {
         plain.forEach((f) => tracked(f, fs));
+        if (this._embedDash && sec.group === "badges") {
+          let box = null;
+          const open = (n) => { box = document.createElement("div"); box.className = "subcard"; n.before(box); };
+          [...fs.children].forEach((n) => {
+            if (n.classList.contains("chead") || n.classList.contains("adv")) return;
+            if (n.classList.contains("lhead")) { n.className = "subtitle"; box = null; return; }
+            if (n.classList.contains("goto")) { open(n); box.appendChild(n); box = null; return; }
+            if (n.classList.contains("row")) { if (!box) open(n); box.appendChild(n); }
+          });
+          fs.classList.add("grouped");
+          requestAnimationFrame(() => fs.querySelectorAll(":scope > .subcard").forEach((b) => {
+            const shown = [...b.children].some((c) => getComputedStyle(c).display !== "none");
+            b.style.display = shown ? "" : "none";
+            const t = b.previousElementSibling;
+            if (t && t.classList.contains("subtitle")) t.style.display = shown ? "" : "none";
+          }));
+        }
       }
 
       const advanced = visible.filter((f) => isAdv(f) && !(autoMode && (f.domains || f.repeatOf || f.needs)));
