@@ -9307,7 +9307,12 @@ class HemmaPanel extends HTMLElement {
         .band.detail .tile.tnew .tbody .subcard > .row > .combo, .band.detail .tile.tnew .tbody .subcard > .row > input { flex:1 1 auto; min-width:0; }
         .band.detail .tile.tnew .tbody .subcard > .row > .sw { margin-left:auto; }
         .band.detail .tile.tnew .tbody .subcard > .row > .combo > .eidline { position:absolute; right:30px; bottom:-1px; font-size:11.5px; color:var(--ink-2); opacity:.75; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:calc(100% - 30px); pointer-events:none; }
-        .band.detail .tile.tnew .tbody .subcard > .row.hasid > .combo > input { padding-bottom:12px !important; }
+        .band.detail .tile.tnew .tbody .subcard > .row > .combo::after { right:0 !important; }
+        .band.detail .tile.tnew .tbody .subcard > .row > .combo > input { padding-right:22px !important; }
+        .band.detail .tile.tnew .tbody .subcard > .row > input { padding-right:0 !important; }
+        .band.detail .tile.tnew .tbody .subcard > .row > label, .band.detail .tile.tnew .tbody .subcard > .row > input, .band.detail .tile.tnew .tbody .subcard > .row > .combo > input { font-size:16px !important; }
+        .band.detail .tile.tnew .tbody .subcard > .row.hasid > .combo > input { transform:translateY(-8px); }
+        .band.detail .tile.tnew .tbody .subcard > .row.hasid > .combo > .eidline { top:calc(50% + 4px); bottom:auto; right:22px; max-width:calc(100% - 22px); }
         .band.detail .tile.tnew .tbody .subcard > .row > input, .band.detail .tile.tnew .tbody .subcard > .row > .combo > input { background:transparent !important; border:0 !important; box-shadow:none !important; text-align:right; color:var(--ink-2); padding-left:0 !important; }
         .band.detail .tile.tnew .tbody .subcard > .row > .combo { background:transparent !important; border:0 !important; box-shadow:none !important; }
         .band.detail .tile.tnew .tbody .subcard > .row > .combo.hasent > .entglyph { display:none; }
