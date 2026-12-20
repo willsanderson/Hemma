@@ -3929,11 +3929,11 @@ const TILE_TYPES = [
       ...actionFields(2),
       ...actionFields(3),
       { key: "show_button_names", label: "Button names", type: "bool", boolDefault: true },
-      { key: "active_entities", type: "list", label: "Active when these are on",
+      { key: "active_entities", type: "list", label: "Shows as On When",
         domains: ACTION_DOMAINS, advanced: true },
-      { key: "active_entities_mode", label: "Active when", type: "select",
+      { key: "active_entities_mode", label: "Needs", type: "select",
         advanced: true, options: ["", "all"],
-        optionLabels: { "": "Any of them is on", all: "All of them are on" },
+        optionLabels: { "": "Any Is On", all: "All Are On" },
         when: (vars) => Array.isArray(vars.active_entities)
           && vars.active_entities.length > 1 },
     ] },
@@ -9282,6 +9282,9 @@ class HemmaPanel extends HTMLElement {
         .detailbar > .editbtn.navedit { all:unset; margin-left:auto; padding:0 4px; height:44px; display:flex; align-items:center; font-size:17px; color:var(--hemma-color-blue, #0a84ff); cursor:pointer; -webkit-tap-highlight-color:transparent; }
         .detailbar > .editbtn.navedit > * { grid-area:auto; }
         .detailbar > .editbtn.navedit:active { opacity:.5; }
+        .detailbar > .badgeedit.navedit { all:unset; margin-left:auto; padding:0 4px; height:44px; display:flex; align-items:center; font-size:17px; color:var(--hemma-color-blue, #0a84ff); cursor:pointer; -webkit-tap-highlight-color:transparent; }
+        .detailbar > .badgeedit.navedit[aria-pressed="true"] { font-weight:600; }
+        .badgebar.emptybar { display:none !important; }
         .detailbar > .editbtn.navedit > .tick { display:none !important; }
         .detailbar > .editbtn.navedit > .lbl { opacity:1 !important; transform:none !important; }
         .detailbar > .editbtn.navedit.on > .lbl { display:none; }
@@ -9314,6 +9317,14 @@ class HemmaPanel extends HTMLElement {
         .band.detail .tile.tnew .tbody .subcard > .row > label { flex:0 0 auto; max-width:55%; white-space:nowrap; }
         .band.detail .tile.tnew .tbody .subcard > .row > .combo, .band.detail .tile.tnew .tbody .subcard > .row > input { flex:1 1 auto; min-width:0; }
         .band.detail .tile.tnew .tbody .subcard > .row > .sw { margin-left:auto; }
+        .band.detail .tile.tnew .tbody .subcard > .row:has(> .chipwrap) { flex-wrap:nowrap !important; align-items:center; }
+        .band.detail .tile.tnew .tbody .subcard > .row > .chipwrap { flex:1 1 auto !important; min-width:0; display:flex; flex-direction:column; align-items:flex-end; }
+        .band.detail .tile.tnew .tbody .subcard > .row > .chipwrap .chips:empty, .band.detail .tile.tnew .tbody .subcard > .row > .chipwrap .none { display:none; }
+        .band.detail .tile.tnew .tbody .subcard > .row > .chipwrap .combo { width:auto !important; background:transparent !important; border:0 !important; box-shadow:none !important; }
+        .band.detail .tile.tnew .tbody .subcard > .row > .chipwrap .combo > input { background:transparent !important; border:0 !important; box-shadow:none !important; text-align:right; padding-right:22px !important; font-size:16px !important; color:var(--ink-2); }
+        .band.detail .tile.tnew .tbody .subcard > .row > .chipwrap .combo::after { right:0 !important; }
+        .band.detail .tile.tnew .tbody .subcard > .row > .chipwrap .chips { flex-basis:100%; }
+        .tilegrid > .addrowbar.emptybar + .tile::before, .tilegrid > .addrowbar.emptybar + .hint::before { display:none !important; }
         .band.detail .tile.tnew .tbody .subcard > .row > .combo > .eidline { position:absolute; right:30px; bottom:-1px; font-size:11.5px; color:var(--ink-2); opacity:.75; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:calc(100% - 30px); pointer-events:none; }
         .band.detail .tile.tnew .tbody .subcard > .row > .combo::after { right:0 !important; }
         .band.detail .tile.tnew .tbody .subcard > .row > .combo > input { padding-right:22px !important; }
@@ -18558,6 +18569,15 @@ class HemmaPanel extends HTMLElement {
     if (!sel) return;
     box._restyled = true;
     const lab = (r) => ((r.querySelector(":scope > label") || {}).textContent || "").trim();
+    const nameRow = [...body.querySelectorAll(".row")].find((r) => lab(r) === _sx("Name"));
+    body.querySelectorAll(".combo > input").forEach((i) => { if ((i.placeholder || "").length > 12 && i.closest(".combo.hasent")) i.placeholder = _sx("None"); });
+    if (tile.entity && tile.name && [type.label, _sx(type.label)].includes(tile.name.trim())) {
+      delete tile.name;
+      const ni = nameRow && nameRow.querySelector(":scope > input");
+      if (ni) { ni.value = ""; ni.placeholder = this._tileDefaultName(null, tile) || ni.placeholder; }
+      const hd = [...this.shadowRoot.querySelectorAll(".detailbar h3")].find((h) => h.getBoundingClientRect().width);
+      if (hd && hd.textContent === _sx(type.label)) hd.textContent = this._tileDefaultName(null, tile) || hd.textContent;
+    }
     const rows = [...body.querySelectorAll(".row")];
     const find = (t) => rows.find((r) => lab(r) === t);
     const rename = (t, to) => { const r = find(t); if (r) r.querySelector(":scope > label").textContent = to; };
@@ -23452,6 +23472,15 @@ class HemmaPanel extends HTMLElement {
       bar.appendChild(eb);
       const gh = col.querySelector(".grouphead");
       col.insertBefore(bar, gh ? gh.nextSibling : col.firstChild);
+      if (this._embedDash) requestAnimationFrame(() => {
+        if (this._group !== "badges" || this._sel || !col.getBoundingClientRect().width) return;
+        const nb = [...this.shadowRoot.querySelectorAll(".detailbar")].find((d) => d.getBoundingClientRect().width);
+        if (!nb || !eb.isConnected) return;
+        nb.querySelectorAll(":scope > .navedit").forEach((n) => { if (n !== eb) n.remove(); });
+        eb.classList.add("navedit");
+        nb.appendChild(eb);
+        bar.classList.add("emptybar");
+      });
     }
     const cards = [...col.children].filter((c) => c.dataset && c.dataset.bid);
     if (cards.length < 2) return;
