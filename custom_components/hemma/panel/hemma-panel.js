@@ -18577,7 +18577,7 @@ class HemmaPanel extends HTMLElement {
     const lab = (r) => ((r.querySelector(":scope > label") || {}).textContent || "").trim();
     const nameRow = [...body.querySelectorAll(".row")].find((r) => lab(r) === _sx("Name"));
     body.querySelectorAll(".combo > input").forEach((i) => { if ((i.placeholder || "").length > 12 && i.closest(".combo.hasent")) i.placeholder = _sx("None"); });
-    if (tile.entity && tile.name && [type.label, _sx(type.label)].includes(tile.name.trim())) {
+    if (type.id === "entity_actions" && tile.entity && tile.name && [type.label, _sx(type.label)].includes(tile.name.trim())) {
       delete tile.name;
       const ni = nameRow && nameRow.querySelector(":scope > input");
       if (ni) { ni.value = ""; ni.placeholder = this._tileDefaultName(null, tile) || ni.placeholder; }
@@ -18624,6 +18624,48 @@ class HemmaPanel extends HTMLElement {
       if (Number.isFinite(cur)) { const ti = hero.querySelector(".ti"); ti.classList.add("num"); ti.textContent = String(Math.round(cur)); }
       hero.querySelector(".tpv").classList.toggle("on", st.state !== "off" && !["unavailable", "unknown"].includes(st.state));
     }
+    const N = this._embedHost, host = N && N._root;
+    let src = host && tile.hemma_id && host.querySelector(`.main:not(.prev) .t[data-tid="${CSS.escape(tile.hemma_id)}"]`), scratch = null;
+    if (!(src && src.getBoundingClientRect().width) && N && N._cardHtml && host) {
+      try {
+        const grid = host.querySelector(".main:not(.prev) .grid") || host.querySelector(".grid");
+        scratch = document.createElement("div");
+        scratch.className = "grid";
+        scratch.style.cssText = "position:fixed;left:-4000px;top:0;width:" + ((grid && grid.getBoundingClientRect().width) || 760) + "px;pointer-events:none;";
+        (grid ? grid.parentNode : host).appendChild(scratch);
+        const was = N._cards, card = { tpl: [].concat(tile.template || []), entity: tile.entity || "", V: Object.assign({}, tile.variables || {}, { size: undefined }), name: tile.name || "", id: tile.hemma_id };
+        N._cards = (was || []).slice();
+        scratch.innerHTML = N._cardHtml(card, N._cards.length);
+        N._cards.push(card);
+        src = scratch.querySelector(".t");
+        if (src) src.querySelectorAll(".ic").forEach((ic) => { try { N._iconOf(ic); } catch (e) {} });
+        N._cards = was;
+      } catch (e) { src = null; }
+    }
+    if (src && src.getBoundingClientRect().width) {
+      const SKIP = /^(position|left|top|right|bottom|inset|margin|z-index|transform|rotate|translate|scale|animation|transition|pointer-events|visibility|opacity|will-change|contain)/;
+      const copy = (a) => {
+        const b = a.cloneNode(false);
+        if (b.nodeType !== 1) return b;
+        const cs = getComputedStyle(a);
+        for (let k = 0; k < cs.length; k++) { const n = cs[k]; if (!SKIP.test(n)) b.style.setProperty(n, cs.getPropertyValue(n)); }
+        ["::before", "::after"].forEach(() => {});
+        [...a.childNodes].forEach((c) => b.appendChild(c.nodeType === 1 ? copy(c) : c.cloneNode(true)));
+        return b;
+      };
+      const snap = copy(src), r = src.getBoundingClientRect();
+      Object.assign(snap.style, { width: Math.min(r.width, 260) + "px", height: r.height + "px", position: "relative", margin: "0", transform: "none", opacity: "1", visibility: "visible", boxShadow: "0 10px 28px rgba(0,0,0,.3)", pointerEvents: "none" });
+      snap.removeAttribute("data-tid"); snap.removeAttribute("data-e");
+      hero.replaceChildren(snap);
+      if (scratch) scratch.remove();
+      const nm = (src.querySelector(".tx b") || {}).textContent;
+      if (nm) {
+        if (!tile.name) { const ni = nameRow && nameRow.querySelector(":scope > input"); if (ni) ni.placeholder = nm; }
+        const hd = [...this.shadowRoot.querySelectorAll(".detailbar h3")].find((h) => h.getBoundingClientRect().width);
+        if (hd && !tile.name) hd.textContent = nm;
+      }
+    }
+    if (scratch && scratch.isConnected) scratch.remove();
     body.prepend(hero);
   }
 
