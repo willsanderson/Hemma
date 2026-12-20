@@ -1321,6 +1321,10 @@ const CSS = `
   .dbell .dp img { display: block; width: 100%; height: 100%; object-fit: cover; }
   .dbell .dp img:not([src]) { visibility: hidden; }
   .dbell .lv { position: absolute; right: 10px; bottom: 10px; padding: 3px 8px; border-radius: 7px; background: #FF9F0A; color: #fff; font: 800 11px/1.1 inherit; letter-spacing: .4px; text-transform: uppercase; font-style: normal; }
+  .dbell .lv { z-index: 1; opacity: 0; transition: opacity .3s ease; }
+  .dbell.live .lv { opacity: 1; }
+  .dbell .dp .feed { position: absolute; inset: 0; overflow: hidden; opacity: 0; transition: opacity .3s ease; }
+  .dbell .dp .feed.on { opacity: 1; }
   .dbell .db { display: flex; align-items: center; gap: 11px; padding: 10px 14px 11px 11px; }
   .dbell .di { flex: none; width: 34px; height: 34px; border-radius: 50%; background: #0A84FF; display: grid; place-items: center; }
   .dbell .di svg { width: 18px; height: 18px; fill: #fff; }
@@ -8447,6 +8451,18 @@ class HemmaNativePanel extends HTMLElement {
     if (this._edit) { const ok = R.querySelector(".hdr .ok"); if (ok) ok.onclick = () => this._edDone(); this._wireEdit(); this._edSyncSoon(how); }
     if (this._pvShown) this._pvSideMark();
     if (!this._pfL) { this._pfL = () => this._perfSync(); window.addEventListener("hemma-perf", this._pfL); }
+    if (!this._ctxL) {
+      // HA's own elements here (the camera player) take their connection from context, which only answers inside home-assistant's tree.
+      this._ctxL = (e) => {
+        const ha = document.querySelector("home-assistant");
+        if (!ha || e.composedPath().includes(ha)) return;
+        e.stopPropagation();
+        const ev = new Event("context-request", { bubbles: true, composed: true });
+        Object.assign(ev, { context: e.context, contextTarget: e.contextTarget || e.composedPath()[0], callback: e.callback, subscribe: e.subscribe });
+        ((ha.shadowRoot && ha.shadowRoot.firstElementChild) || ha).dispatchEvent(ev);
+      };
+      this._host.addEventListener("context-request", this._ctxL);
+    }
     if (!this._dsL) { this._dsL = () => { if (this._layout) { this._hvSet(); this._render(); } }; window.addEventListener("hemma-device-style", this._dsL); }
     if (!this._calL) { this._calL = () => { if (this._layout && !this._edit) this._refresh(); }; window.addEventListener("hemma-cal", this._calL); }
     if (!this._avL) { this._avL = () => this._root && this._root.querySelectorAll(".pill .as").forEach((b) => { b.innerHTML = this._assistGlyph(); }); window.addEventListener("hemma-assist-voice", this._avL); }
@@ -9060,14 +9076,38 @@ class HemmaNativePanel extends HTMLElement {
     b.setAttribute("aria-label", b.querySelector("b").textContent);
     const img = b.querySelector("img"), tok = (this._bellTok = (this._bellTok || 0) + 1);
     const shot = (t) => { const p = ((this._hass.states[cam] || {}).attributes || {}).entity_picture; if (!p) return ""; const u = p.startsWith("/") && this._hass.hassUrl ? this._hass.hassUrl(p) : p; return u + (u.indexOf("?") < 0 ? "?" : "&") + "t=" + t; };
-    const load = () => { const u = shot(Date.now()); if (!u || this._bellTok !== tok) return; const im = new Image(); im.onload = () => { if (this._bellTok !== tok) return; img.src = u; this._bellI = setTimeout(load, 1500); }; im.onerror = () => { if (this._bellTok === tok) this._bellI = setTimeout(load, 3000); }; im.src = u; };
+    const load = () => { const u = shot(Date.now()); if (!u || this._bellTok !== tok) return; const im = new Image(); im.onload = () => { if (this._bellTok !== tok || b.classList.contains("live")) return; img.src = u; this._bellI = setTimeout(load, 1500); }; im.onerror = () => { if (this._bellTok === tok) this._bellI = setTimeout(load, 3000); }; im.src = u; };
     img.removeAttribute("src");
     clearTimeout(this._bellI);
+    b.classList.remove("live");
+    b.querySelectorAll(".dp .feed").forEach((f) => f.remove());
     load();
+    this._bellLive(cam, b, tok);
     b.onclick = () => { this._bellHide(); window.hemmaCameraView.open(cam, [cam]); };
     b.classList.add("on");
     clearTimeout(this._bellT);
     this._bellT = setTimeout(() => this._bellHide(), 30000);
+  }
+
+  _bellLive(cam, b, tok) {
+    const C = window.hemmaCams, dp = b.querySelector(".dp");
+    if (!C.live || !C.videoIn || C.dead(this._hass, cam)) return;
+    C.live(this._hass, cam, true).then((lv) => {
+      if (this._bellTok !== tok || !b.classList.contains("on") || !lv || !lv.el) return;
+      dp.insertBefore(lv.el, dp.querySelector(".lv"));
+      let n = 0;
+      const wait = setInterval(() => {
+        const v = C.videoIn(lv.el);
+        if (this._bellTok !== tok || !lv.el.isConnected || ++n > 120) { clearInterval(wait); return; }
+        if (!(v && v.readyState >= 2 && v.videoWidth)) return;
+        clearInterval(wait);
+        for (let x = v.parentNode; x && x !== lv.el; x = x.host || x.parentNode) if (x.style) Object.assign(x.style, { display: "block", position: "absolute", inset: "0", width: "100%", height: "100%" });
+        Object.assign(v.style, { position: "absolute", inset: "0", width: "100%", height: "100%", objectFit: "cover", maxHeight: "none" });
+        lv.el.classList.add("on");
+        b.classList.add("live");
+        clearTimeout(this._bellI);
+      }, 250);
+    });
   }
 
   _bellHide() {
@@ -9075,7 +9115,7 @@ class HemmaNativePanel extends HTMLElement {
     this._bellTok = (this._bellTok || 0) + 1;
     clearTimeout(this._bellT);
     const b = this._root.querySelector(".dbell");
-    if (b) b.classList.remove("on");
+    if (b) { b.classList.remove("on", "live"); b.querySelectorAll(".dp .feed").forEach((f) => f.remove()); }
   }
 
   _camAll(cam) {
