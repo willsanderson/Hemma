@@ -6073,7 +6073,7 @@ class HemmaNativePanel extends HTMLElement {
     const has = (k) => t.some((x) => String(x).indexOf(k) === 0);
     for (const x of t) if (this._sysSeen && this._sysSeen[x] && S[this._sysSeen[x]]) return this._sysSeen[x];
     const dc = (d) => ids.find((id) => id.indexOf("sensor.") === 0 && (S[id].attributes || {}).device_class === d);
-    if (has("hemma_network")) return v.entity_download || ids.find((id) => /^sensor\..*download_speed$/.test(id)) || "";
+    if (has("hemma_network")) { const dl = ids.filter((id) => /^sensor\..*download_speed$/.test(id)); return v.entity_download || dl.find((id) => /[._]wan_download_speed$/.test(id)) || dl.find((id) => !/_(wired|\d(_\d)?_ghz(_\d)?)_download_speed$/.test(id)) || dl[0] || ""; }
     if (has("hemma_plex")) return S["sensor.plex_recently_added"] ? "sensor.plex_recently_added" : ids.find((id) => /^sensor\.plex.*recently/.test(id)) || "";
     if (has("hemma_energy")) return v.entity_power || dc("power") || "";
     if (has("hemma_updates")) return S["sensor.pending_updates"] ? "sensor.pending_updates" : ids.find((id) => id.indexOf("update.") === 0) || "";
@@ -6102,6 +6102,7 @@ class HemmaNativePanel extends HTMLElement {
     const tile = s._embedNewTile(id, name, typeId || undefined);
     if (!tile) return;
     if (!tile.entity) { const e = this._sysEntity(tile.template, tile.variables); if (e) tile.entity = e; }
+    if (tile.template === "hemma_network" && tile.entity && !(tile.variables || {}).entity_upload) { const up = s._twinOf(tile.entity, "download", "upload"); if (up) tile.variables = Object.assign({}, tile.variables, { entity_upload: up }); }
     room.tiles.push(tile);
     const snap = this._edSnap();
     s._markDirty();
@@ -8553,13 +8554,19 @@ class HemmaNativePanel extends HTMLElement {
     if (t) c.style.setProperty("--ctw", t.offsetWidth + 9 + "px");
   }
 
+  _clkNow() {
+    const h = this._hass || {}, lc = h.locale || {}, tf = lc.time_format, o = { hour: "numeric", minute: "2-digit" };
+    if (tf === "12" || tf === "24") o.hour12 = tf === "12";
+    return fmtDT(new Date(), tf === "system" ? [] : lc.language || h.language || [], o);
+  }
+
   _clkHtml() {
-    const now = fmtDT(new Date(), [], { hour: "numeric", minute: "2-digit" });
+    const now = this._clkNow();
     return `<span class="fct">${esc(now)}</span><span class="fcd">${esc(window.hemmaDate ? window.hemmaDate(this._hass, "short") : new Date().toDateString().slice(0, 10))}</span>`;
   }
 
   _tick() {
-    const now = fmtDT(new Date(), [], { hour: "numeric", minute: "2-digit" });
+    const now = this._clkNow();
     this._root.querySelectorAll(".side .clock").forEach((c) => { c.textContent = now; });
     this._root.querySelectorAll(".hdr .fclk").forEach((c) => { c.innerHTML = this._clkHtml(); this._clkFit(c); });
     const st = this._root.querySelector(".status");

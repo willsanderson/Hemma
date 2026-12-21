@@ -2523,17 +2523,18 @@ window.hemmaMenuGlass = {
         })(acc.auto ? Object.assign({}, V, { show_steam: true, steam_account: acc.eid, steam_online: '', steam_game: '', steam_image: '', steam_label: V.steam_label || (all.length > 1 ? 'Steam \u00b7 ' + acc.acct : '') }) : V);
       });
 
-      const dcRow = out.find((r) => r.key === 'discord');
-      const stRow = out.find((r) => r.key === 'steam');
-      if (dcRow && stRow && sameGame(dcRow.title, stRow.title)) {
-        const policy = low(V.duplicate_game) || 'discord';
-        if (policy !== 'both') {
-          const win = policy === 'steam' ? stRow : dcRow;
+      const dupPolicy = low(V.duplicate_game) || 'discord';
+      if (dupPolicy !== 'both') {
+        const stRows = out.filter((r) => /^steam\d*$/.test(r.key));
+        out.filter((r) => /^discord\d*$/.test(r.key)).forEach((dcRow) => {
+          const stRow = stRows.find((r) => out.includes(r) && sameGame(dcRow.title, r.title));
+          if (!stRow) return;
+          const win = dupPolicy === 'steam' ? stRow : dcRow;
           const lose = win === dcRow ? stRow : dcRow;
           if (!win.art) win.art = lose.art;
           if (!win.subtitle) win.subtitle = lose.subtitle;
           out.splice(out.indexOf(lose), 1);
-        }
+        });
       }
 
       const tnorm = (t) => String(t || '').trim().toLowerCase();
