@@ -37,6 +37,8 @@ const CAT_ORDER = ["climate", "lights", "people", "media", "security", "energy",
 const CATS = [["climate", "Climate", "fan"], ["lights", "Lights", "light"], ["people", "People", "person"], ["media", "Media", "media"], ["security", "Security", "lock-fill"], ["energy", "Energy", "energy"]];
 const T = (k, en, v) => window._hemmaT ? window._hemmaT(k, en, v) : String(en).replace(/\{(\w+)\}/g, (m, p) => (v && p in v ? String(v[p]) : m));
 const categoryLabel = (key, label) => key === "people" ? T("filter.presence", "People") : T("filter." + key, label);
+// Focus sizes the camera row from a tile, so a row without one gets an invisible stand-in.
+const FGHOST = '<div class="fgrp" style="visibility:hidden;pointer-events:none" aria-hidden="true"><div class="fgl">&nbsp;</div><div class="grid"><div class="t"></div></div></div>';
 const DTF = new Map();
 const dtf = (lang, o) => {
   const k = JSON.stringify(lang) + "|" + JSON.stringify(o);
@@ -6550,7 +6552,7 @@ class HemmaNativePanel extends HTMLElement {
   }
 
   _roomBody(room) {
-    return (this._edit || !this._roomCams(room) ? "" : `<div class="onp rcam${this._host.classList.contains("ph") ? " pcam" : ""}"><div class="ocg"><div class="ocam"></div></div></div>`) + this._roomBody2(room);
+    return (this._edit || !this._roomCams(room) ? "" : `<div class="onp rcam${this._host.classList.contains("ph") ? " pcam" : ""}"><div class="ocg">${this._camHead()}<div class="ocam"></div></div></div>`) + this._roomBody2(room);
   }
 
   _roomBody2(room) {
@@ -7905,6 +7907,7 @@ class HemmaNativePanel extends HTMLElement {
       this._cards = [];
       row = this._grid("room|" + room.name + "|", (room.cards || []).filter((c) => c.entity), true);
     }
+    if (!/class="t[ "]/.test(row) && this._pageCams()) row += FGHOST;
     const chips = page === "home" ? this._chips(null) : this._roomChips(room);
     return `<div class="fhero">${this._fwxHtml()}<h1>${esc(title)}</h1>${chips}</div><div class="frow${page === "home" && row ? " fgs" : ""}">${row}</div>`;
   }
@@ -7933,7 +7936,7 @@ class HemmaNativePanel extends HTMLElement {
     const en = k === "energy" && customElements.get("hemma-energy-card");
     const rows = groups.map((g, i) => `<div class="fgrp" data-g="${i}"><div class="fgl">${esc(g.name)}</div>${this._grid("cat|" + k + "|" + (g.key || g.name), g.list, true)}</div>`).join("");
     const cams = k === "security" && !!this._pageCams();
-    const ghost = cams && !groups.length ? '<div class="fgrp" style="visibility:hidden;pointer-events:none" aria-hidden="true"><div class="fgl">&nbsp;</div><div class="grid"><div class="t"></div></div></div>' : "";
+    const ghost = cams && !groups.length ? FGHOST : "";
     let slot = "";
     if (gauges) slot = `<div class="bds cbds fsum">${gauges}</div>`;
     else if (groups.length > 1 && k !== "media" && groups.reduce((n, g) => n + g.list.length, 0) > 6) slot = `<div class="chips frooms" data-k="${esc(k)}">${groups.map((g, i) => `<button type="button" class="chip" data-fg="${i}" data-gn="${esc(g.name)}"${k === "lights" ? ' style="--c:var(--hemma-badge-light-color, #FFCC00)"' : ""}><i style="--i:${k === "lights" ? this._icon("light") : g.key === "Favorites" ? this._icon("favorites") : this._roomIconAt(g.name)}"></i><span><b>${esc(g.name)}</b><span></span></span></button>`).join("")}</div>`;
@@ -8889,6 +8892,7 @@ class HemmaNativePanel extends HTMLElement {
 
   _pageCams() {
     if (this._page === "home") return this._camSet();
+    if (this._page === "room") return this._layout ? this._roomCams(this._layout.rooms[this._room]) : null;
     if (this._page !== "security") return null;
     const room = this._catRoom != null && this._layout ? this._layout.rooms[this._catRoom] : null;
     return room ? this._roomCams(room) : this._camSet();
@@ -8896,7 +8900,7 @@ class HemmaNativePanel extends HTMLElement {
 
   _camHead() { return `<h3 class="lk" data-cams>${esc(T("cameras.title", "Cameras"))}<i style="--i:${CHEV}"></i></h3>`; }
 
-  _camOpen(cam) { if (window.hemmaCameraView) window.hemmaCameraView.openAll(this._page === "security" && this._catRoom != null ? cam.ids : this._camAll(cam)); }
+  _camOpen(cam) { if (window.hemmaCameraView) window.hemmaCameraView.openAll(this._page === "room" || (this._page === "security" && this._catRoom != null) ? cam.ids : this._camAll(cam)); }
 
   _cardDialog(o) {
     return new Promise((done) => {
@@ -9239,17 +9243,21 @@ class HemmaNativePanel extends HTMLElement {
     return ids.length ? { S, ids } : null;
   }
 
+  // The same footprint as a Now Playing card, so a camera is one size on every page.
+  _camSize(box) {
+    const tab = this._host.classList.contains("tab");
+    for (const [k, v] of [["--hemma-cam-w", tab ? "312px" : "352px"], ["--hemma-cam-h", tab ? "96px" : "112px"], ["--hemma-cam-r", "26px"]]) box.style.setProperty(k, v);
+  }
+
   _rcamMount() {
     const box = this._root.querySelector(".main:not(.prev) .rcam .ocam");
     if (!box || box.firstChild) return;
     const room = this._layout && this._layout.rooms[this._room], cam = this._roomCams(room);
     if (!cam) return;
     const onp = box.closest(".onp");
-    if (onp && !onp.classList.contains("pcam")) {
-      const tile = this._root.querySelector(".main:not(.prev) .grid > *");
-      const w = tile ? tile.getBoundingClientRect().width : 300;
-      for (const [k, v] of [["--hemma-cam-w", Math.round(w) + "px"], ["--hemma-cam-h", "112px"], ["--hemma-cam-r", "22px"]]) box.style.setProperty(k, v);
-    }
+    if (onp && !onp.classList.contains("pcam")) this._camSize(box);
+    const hd = onp && onp.querySelector("[data-cams]");
+    if (hd) hd.onclick = () => this._camOpen(cam);
     const key = cam.ids.join("|") + "|" + JSON.stringify(cam.S);
     let st = this._rcamEl;
     if (!st || st._key !== key) { st = this._rcamEl = document.createElement("hemma-camera-strip"); st._key = key; st.setConfig({ cameras: cam.ids, settings: cam.S }); }
@@ -9473,7 +9481,7 @@ class HemmaNativePanel extends HTMLElement {
 
   _camStrip(cam) {
     const key = cam.ids.join("|") + "|" + JSON.stringify(cam.S);
-    const slot = this._page === "home" ? "_camEl" : "_ccamEl";
+    const slot = this._page === "home" ? "_camEl" : this._page === "room" ? "_rcamEl" : "_ccamEl";
     let st = this[slot];
     if (!st || st._key !== key) { st = this[slot] = document.createElement("hemma-camera-strip"); st._key = key; st.setConfig({ cameras: cam.ids, settings: cam.S }); }
     st.hass = this._hass;
@@ -9483,7 +9491,7 @@ class HemmaNativePanel extends HTMLElement {
   _ocamMount() {
     const box = this._root.querySelector(".main:not(.prev) .onp:not(.rcam) .ocam"), cam = box && this._pageCams();
     if (!box || !cam) return;
-    const onp = box.closest(".onp"), np = onp.querySelector(".np"), tile = this._root.querySelector(".main:not(.prev) .grid > *");
+    const onp = box.closest(".onp");
     if (onp.classList.contains("pcam")) {
       box.appendChild(this._camStrip(cam));
       this._camHoldOn(box);
@@ -9491,9 +9499,7 @@ class HemmaNativePanel extends HTMLElement {
       if (hd) hd.onclick = () => this._camOpen(cam);
       return;
     }
-    const w = np ? np.getBoundingClientRect().width : tile ? tile.getBoundingClientRect().width : 300, h = np ? np.getBoundingClientRect().height : 112;
-    const r = np ? getComputedStyle(np).borderTopLeftRadius : "22px";
-    for (const [k, v] of [["--hemma-cam-w", Math.round(w) + "px"], ["--hemma-cam-h", Math.round(h) + "px"], ["--hemma-cam-r", r]]) box.style.setProperty(k, v);
+    this._camSize(box);
     box.appendChild(this._camStrip(cam));
     this._camHoldOn(box);
     const hd = onp.querySelector("[data-cams]");
