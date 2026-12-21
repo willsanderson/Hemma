@@ -2158,5 +2158,20 @@
   "studio.save_conflict": "Home was changed on another device after you opened Settings. Close Settings, open it again to get the latest, and make your change again.",
   "studio.save_mismatch": "This change couldn't be saved, so nothing was changed. Please report it on GitHub.",
   "studio.save_too_large": "Your layout is too large to save. Remove some tiles and try again.",
-  "studio.save_error": "Something went wrong while saving, so nothing was changed. {error}"
+  "studio.save_error": "Something went wrong while saving, so nothing was changed. {error}",
+  "studio.text_in_light_mode": "Text in Light Mode",
+  "studio.artwork_blended": "Blended",
+  "studio.light_text": "Light text",
+  "studio.accent_follows_artwork": "Accent Follows Artwork",
+  "studio.setting_turned_on": "Turned on {name}",
+  "studio.setting_turned_off": "Turned off {name}",
+  "studio.artwork_tinted": "Tinted",
+  "studio.text_and_background": "Text & Background",
+  "studio.desktop_and_tablet_option": "Desktop & Tablet",
+  "studio.clear": "Clear",
+  "studio.motion": "Motion",
+  "studio.occupancy": "Occupancy",
+  "studio.timer": "Timer",
+  "studio.active_states": "Active when",
+  "studio.illuminance": "Illuminance"
 }

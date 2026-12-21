@@ -1,5 +1,5 @@
 
-const PANEL_VERSION = "2.7.4";
+const PANEL_VERSION = "2.7.5";
 const SETUP_KEY = "hemma_panel_setup";
 const TEMPLATES_URL = "/api/hemma/templates";
 const TEMPLATES_URL_STATIC = "/hemma_panel/hemma-templates.json";
@@ -130,6 +130,8 @@ const hvRing = (el) => {
 let _sxTable = null;
 let _sxAll = null;
 function _sx(en, v) {
+  // Keep the original label in locales without context-specific translations.
+  if ((en === "Light text" || en === "Illuminance") && !_sxTable?.[en]) en = "Light";
   let s = en;
   if (_sxTable && typeof en === "string" && en) {
     const hit = _sxTable[en];
@@ -1474,13 +1476,13 @@ const SECTIONS = [
         options: ["desk", "phone"], optionLabels: { desk: "Desktop & Tablet", phone: "Phone" } },
       { key: "hemma_hv_text", label: "Text in Light Mode", type: "select", auto: true, scope: "dashboard",
         when: (vars) => BG_DEV !== "phone" && vars.hemma_style === "homeview",
-        options: ["", "white"], optionLabels: { "": "Dark", white: "Light" } },
+        options: ["", "white"], optionLabels: { "": "Dark", white: "Light text" } },
       { key: "hemma_glass_text", label: "Text in Light Mode", type: "select", auto: true, scope: "dashboard",
         when: (vars) => BG_DEV !== "phone" && vars.hemma_style !== "homeview",
-        options: ["", "dark"], optionLabels: { "": "Light", dark: "Dark" } },
+        options: ["", "dark"], optionLabels: { "": "Light text", dark: "Dark" } },
       { key: "hemma_hv_text_phone", label: "Text in Light Mode", type: "select", auto: true, scope: "dashboard",
         when: () => BG_DEV === "phone",
-        options: ["dark", "white"], optionLabels: { dark: "Dark", white: "Light" } },
+        options: ["dark", "white"], optionLabels: { dark: "Dark", white: "Light text" } },
       { key: "hemma_hv_backdrop", label: "Background", type: "select", auto: true, scope: "dashboard", reveals: true, when: () => BG_DEV !== "phone",
         options: ["", "gradient", "color"], optionLabels: { "": "Photo", gradient: "Gradient", color: "Color" } },
       { key: "image", label: "Wallpaper", type: "image", always: true, when: (v) => BG_DEV !== "phone" && !v.hemma_hv_backdrop },
@@ -3544,7 +3546,7 @@ const ICON_UNLOCKED_FIELD = { key: "icon_unlocked", label: "Unlocked icon", type
 
 const PLANT_SLOTS = [
   { type: "moisture", label: "Moisture", match: (id) => id.includes("moisture") },
-  { type: "illuminance", label: "Light", match: (id) => id.includes("illumin") || id.includes("lux") },
+  { type: "illuminance", label: "Illuminance", match: (id) => id.includes("illumin") || id.includes("lux") },
   { type: "temperature", label: "Temperature", match: (id) => id.includes("temp") },
   { type: "conductivity", label: "Fertility", match: (id) => id.includes("conductiv") },
   { type: "humidity", label: "Air humidity", match: (id) => id.includes("humid") },
@@ -15967,7 +15969,7 @@ class HemmaPanel extends HTMLElement {
           return;
         } else {
           input = document.createElement("input");
-          input.value = String(cur);
+          input.value = f.phoneName && cur === MOBILE_FAVORITES ? "" : String(cur);
           if (f.placeholder) input.placeholder = _sx(f.placeholder);
         }
 
@@ -15979,7 +15981,7 @@ class HemmaPanel extends HTMLElement {
               sec.name = v || MOBILE_FAVORITES;
               sec.favorites = true;
               sec.variables = { ...(sec.variables || {}), favorites: true, hide_caret: true };
-              input.value = sec.name;
+              input.value = sec.name === MOBILE_FAVORITES ? "" : sec.name;
             }
             this._syncPreview();
             return;

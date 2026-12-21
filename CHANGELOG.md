@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.7.5
+
+### Fixes
+
+- **Rooms show only their own cameras** ([#134](https://github.com/willsanderson/Hemma/issues/134)): with the Cameras section on Home, a room's camera row showed every camera instead of the ones in that room. Thanks to @Tyraenor for the report and @yuga-hashimoto for the fix ([#135](https://github.com/willsanderson/Hemma/pull/135)).
+- **Simplified Chinese is complete** ([#133](https://github.com/willsanderson/Hemma/pull/133)): every dashboard, settings and integration string is now translated, with wording that follows Home Assistant's own Chinese terms. Thanks to @fgprodigal.
+
 ## 2.7.4
 
 ### Fixes
@@ -9,8 +16,8 @@
 
 ### Changes
 
-- **Room settings open like Apple Home's device settings:** the room's icon and name share one card at the top. Tap the icon to choose another, tap the name to rename it, and clear it with the button on the right. Tiles and Badges come next, with Now Playing below them; on Home, Favorites comes first.
-- **Settings read like Apple Home's:** switches carry a short note underneath saying what they do; Show Streams From, Show Games From and a tile's Show are lists you tick instead of dropdowns; and with Selected Accounts or People, each one gets its own switch.
+- **Room settings start with the room itself:** the room's icon and name share one card at the top. Tap the icon to choose another, tap the name to rename it, and clear it with the button on the right. Tiles and Badges come next, with Now Playing below them; on Home, Favorites comes first.
+- **Clearer settings:** switches carry a short note underneath saying what they do; Show Streams From, Show Games From and a tile's Show are lists you tick instead of dropdowns; and with Selected Accounts or People, each one gets its own switch.
 
 ## 2.7.3
 
@@ -45,7 +52,7 @@
 - **Popup scroll header reaches the top of the screen:** on the phone, the small title band of a scrolling popup now covers the status bar as one veil, like the dashboard's header, and the title no longer jumps when you start to scroll.
 - **Long second pages stay inside their popup:** on the phone, a server's Docker list (and any long second page) ran past the bottom of its panel.
 - **Popup corner buttons fade in once:** the buttons in a popup's bottom corners faded in, dropped out and faded in again as it opened.
-- **Touch menus open and close like Apple Home's:** the glass menu swells in from a blob in about 150ms and the field is back within about 180ms of closing, about twice as fast as before.
+- **Touch menus open and close quickly:** the glass menu swells in from a blob in about 150ms and the field is back within about 180ms of closing, about twice as fast as before.
 - **Balanced top pill on phones:** the space at its ends now matches the space between its buttons.
 - **Calendar popup grows out of its tile** and shrinks back into it, like the other tiles; its header no longer shifts once the day's events load.
 - **Slider icons keep their shade as a popup opens:** on a low volume, the speaker glyph flew in dark and turned light when it landed.
@@ -55,7 +62,7 @@
 - **Tiles keep their names while Home Assistant starts:** a tile whose device hasn't loaded yet shows the name it had last time instead of its entity ID.
 - **Update notifications open the Updates popup** instead of the update's own Home Assistant dialog.
 - **Plant AI field is now AI Task,** Home Assistant's own name for it.
-- **Edge swipe only goes back:** on phones, swiping in from the left edge returns from a page you pushed into, like a light's member list, as in Apple Home. It no longer closes a popup's main page, which also left a copy of the popup on screen for a moment.
+- **Edge swipe only goes back:** on phones, swiping in from the left edge returns from a page you pushed into, like a light's member list. It no longer closes a popup's main page, which also left a copy of the popup on screen for a moment.
 - **Calendar tile is blue,** with a lighter blue glyph when nothing is coming up so it reads on Glass.
 - **Hidden scenes stay hidden on Home** ([#130](https://github.com/willsanderson/Hemma/issues/130)): scenes hidden under Scene Order still showed in Home's scene row. Thanks to @florentsuc for tracking down the cause.
 - **Climate in Simplified Chinese** ([#128](https://github.com/willsanderson/Hemma/pull/128)): now 温控, Home Assistant's own term, instead of 空调 (air conditioner). Thanks to @cuijinlin.

@@ -38,7 +38,11 @@
       "fields": {
         "light_entity": {
           "name": "灯光",
-          "description": "要控制的灯光或灯光组。"
+          "description": "选择一盏灯、一个灯光组或多盏灯，一起关闭并恢复之前的开启状态。"
+        },
+        "key": {
+          "name": "标识符",
+          "description": "可选。为记住的灯光组合指定名称，以便下次恢复同一组灯光。"
         }
       }
     }

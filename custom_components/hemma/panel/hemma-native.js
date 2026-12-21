@@ -9223,6 +9223,12 @@ class HemmaNativePanel extends HTMLElement {
     if (!box || box.firstChild) return;
     const room = this._layout && this._layout.rooms[this._room], cam = this._roomCams(room);
     if (!cam) return;
+    const onp = box.closest(".onp");
+    if (onp && !onp.classList.contains("pcam")) {
+      const tile = this._root.querySelector(".main:not(.prev) .grid > *");
+      const w = tile ? tile.getBoundingClientRect().width : 300;
+      for (const [k, v] of [["--hemma-cam-w", Math.round(w) + "px"], ["--hemma-cam-h", "112px"], ["--hemma-cam-r", "22px"]]) box.style.setProperty(k, v);
+    }
     const key = cam.ids.join("|") + "|" + JSON.stringify(cam.S);
     let st = this._rcamEl;
     if (!st || st._key !== key) { st = this._rcamEl = document.createElement("hemma-camera-strip"); st._key = key; st.setConfig({ cameras: cam.ids, settings: cam.S }); }
@@ -9453,7 +9459,7 @@ class HemmaNativePanel extends HTMLElement {
   }
 
   _ocamMount() {
-    const box = this._root.querySelector(".main:not(.prev) .ocam"), cam = box && this._camSet();
+    const box = this._root.querySelector(".main:not(.prev) .onp:not(.rcam) .ocam"), cam = box && this._camSet();
     if (!box || !cam) return;
     const onp = box.closest(".onp"), np = onp.querySelector(".np"), tile = this._root.querySelector(".main:not(.prev) .grid > *");
     if (onp.classList.contains("pcam")) {
