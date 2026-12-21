@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.7.5
+
+### Fixes
+
+- **Rooms show only their own cameras** ([#134](https://github.com/willsanderson/Hemma/issues/134)): with the Cameras section on Home, a room's camera row showed every camera instead of the ones in that room. Thanks to @Tyraenor for the report and @yuga-hashimoto for the fix ([#135](https://github.com/willsanderson/Hemma/pull/135)).
+- **Simplified Chinese is complete** ([#133](https://github.com/willsanderson/Hemma/pull/133)): every dashboard, settings and integration string is now translated, with wording that follows Home Assistant's own Chinese terms. Thanks to @fgprodigal.
+
 ## 2.7.4
 
 ### Fixes
