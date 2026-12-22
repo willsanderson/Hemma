@@ -2071,7 +2071,7 @@ class HemmaNativePanel extends HTMLElement {
     window.addEventListener("keydown", this._onKeyCap, true);
     window.addEventListener("keydown", this._onKey);
     window.hemmaSensorPop = (id) => this.isConnected && !this._miBusy && this._sensorPop(id);
-    window.hemmaOpenUpdates = (id) => { if (!this.isConnected || !customElements.get("hemma-updates-panel")) return false; this._openPanel(id, { type: "custom:hemma-updates-panel" }); return true; };
+    window.hemmaOpenUpdates = (id, repair) => { if (!this.isConnected || !customElements.get("hemma-updates-panel")) return false; this._openPanel(id || "update.repairs", Object.assign({ type: "custom:hemma-updates-panel" }, id ? {} : { name: T("updates.title", "Software Updates") }, repair ? { repair } : {})); return true; };
     window.hemmaPushPeer = () => {
       const m = this.isConnected && this._host.classList.contains("ph") && !this._xing && this._root.querySelector(".main:not(.prev):not(.under)");
       return m ? { els: [...m.children], V: window.innerWidth } : null;

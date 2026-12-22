@@ -2995,10 +2995,15 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
         .udet .nt.pl { white-space: pre-wrap; }
         .udet .nt.msg { margin-top: 12px; background: rgba(10,132,255,0.22); } .udet .nt.msg.warning { background: rgba(255,159,10,0.22); } .udet .nt.msg.error { background: rgba(255,69,58,0.24); }
         .udet .nt.wait { color: rgba(var(--hv-pk2, 235,235,245),0.6); }
+        @media (min-width: 769px) { .rep > .lbl { padding-top: 18px; } }
+        .urep .li b { -webkit-line-clamp: none; } .urep .li small { white-space: normal; } .urep .nt { margin-top: 12px; } .urep .nt + .list { margin-top: 12px; }
+        .udet .li:not(.upd) + .li::before { left: 0; } @media (min-width: 769px) { .udet .li:not(.upd) { padding-left: 16px; } .udet .li:not(.upd) + .li::before { left: 16px; } }
+        .upill.lpill.warn:not(.hv) { color: #FF9F0A; }
+        .hd span.sevw { color: #FF9F0A; } .hd span.seve { color: #FF453A; }
         .udet .lbl { padding-top: 18px; } .udet .nt + .list { margin-top: 12px; }
-        .udet .chev { width: 7px; height: 12px; flex: none; color: rgba(var(--hv-pk, 255,255,255),0.35); }
+        .udet .chev, .rep .chev { width: 7px; height: 12px; flex: none; color: rgba(var(--hv-pk, 255,255,255),0.35); }
         @media (min-width: 769px) { :host .wrap.det { overflow: hidden; } .wrap.det .body { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; margin: -14px 0 calc(-1 * var(--ub, 0px)); padding: 14px 0 var(--ub, 0px); -webkit-mask-image: linear-gradient(transparent, #000 14px); mask-image: linear-gradient(transparent, #000 14px); } .wrap.det .body::-webkit-scrollbar { display: none; } }</style><div class="wrap multi lst"><button type="button" class="bback" hidden aria-label="${esc(T('ui.back', 'Back'))}">${BACK_SVG}</button><div class="hd"><b></b><span></span></div><div class="body slab"></div><div class="ufoot"></div></div>`;
-      this._det = null;
+      this._det = this._rep = null;
       this.shadowRoot.querySelector('.bback').onclick = () => this._open(null);
       const body = this.shadowRoot.querySelector('.body');
       body.style.cssText = 'align-self:stretch;display:flex;flex-direction:column;align-items:center';
@@ -3015,24 +3020,31 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
           if (await confirmTap(T('updates.restart_confirm', 'Restart Home Assistant now?'), T('updates.restart_now', 'Restart Now'))) this._hass.callService('homeassistant', 'restart', {}).catch(() => {});
           return;
         }
+        if (t.dataset.repair) return this._open(null, t.dataset.repair);
+        if (t.dataset.fix) return this._fixSend(t.dataset.fix === '1' ? {} : { next_step_id: t.dataset.fix });
+        if (t.dataset.ignore) return this._ignore();
         if (t.dataset.nav) { if (window.hemmaPopup && window.hemmaPopup.close) window.hemmaPopup.close(); history.pushState(null, '', t.dataset.nav); window.dispatchEvent(new CustomEvent('location-changed')); return; }
         if (t.dataset.more) return moreInfo(this, t.dataset.more);
         if (!t.dataset.id) return;
         const st = this._hass.states[t.dataset.id];
         if (st && st.state === 'on') this._open(t.dataset.id); else moreInfo(this, t.dataset.id);
       };
-      if (!this._rxH) { this._rxH = () => { if (this.isConnected) this._paint(); }; window.addEventListener('hemma-restart-owed', this._rxH); }
+      if (!this._rxH) { this._rxH = () => { if (this.isConnected) this._paint(); }; window.addEventListener('hemma-restart-owed', this._rxH); window.addEventListener('hemma-repairs', this._rxH); }
+      if (window._hemmaRepairs) window._hemmaRepairs.load();
       this._paint();
+      if (this._config.repair && this._config.repair !== 'all') this._open(null, this._config.repair, true);
     }
     // One update's own page: what changes, before installing it.
-    _open(id) {
+    _open(id, rep, still) {
       const body = this.shadowRoot.querySelector('.body');
-      this._det = id; body._html = null; body.classList.remove('done');
+      this._fixEnd();
+      this._det = id; this._rep = rep || null; body._html = null; body.classList.remove('done');
       if (id && !(this._notes = this._notes || {})[id]) this._load(id);
+      if (rep) this._fixStart(rep);
       this._paint();
       body.scrollTop = 0; this.shadowRoot.querySelector('.wrap').scrollTop = 0;
-      this.dispatchEvent(new CustomEvent('hemma-deep', { detail: !!id, bubbles: true, composed: true }));
-      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) body.animate([{ opacity: 0, transform: `translateX(${id ? 24 : -24}px)` }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.32,.72,0,1)' });
+      this.dispatchEvent(new CustomEvent('hemma-deep', { detail: !!(id || rep), bubbles: true, composed: true }));
+      if (!still && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) body.animate([{ opacity: 0, transform: `translateX(${id || rep ? 24 : -24}px)` }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.32,.72,0,1)' });
     }
     async _load(id) {
       const a = this._hass.states[id].attributes, own = /^Home Assistant (Core|Supervisor|Operating System)$/.test(a.title || '');
@@ -3064,11 +3076,89 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       body._html = html; body.innerHTML = html;
       body.querySelectorAll('.nt[data-k], .nt[data-m]').forEach((d) => {
         const text = String(d.dataset.k ? n[d.dataset.k] : n.msgs[+d.dataset.m].message);
-        if (!customElements.get('ha-markdown')) { d.classList.add('pl'); d.textContent = text; return; }
-        const m = document.createElement('ha-markdown'); m.breaks = false; m.content = text; d.appendChild(m);
-        Promise.resolve(m.updateComplete).then(() => { if (!m.shadowRoot) return; const s = document.createElement('style'); s.textContent = 'ha-markdown-element :is(p, li, strong, b, em, i, a, span, blockquote) { font-size: inherit !important; } img { max-width: 100%; height: auto; border-radius: 10px; } hr { border: 0; height: 1px; background: currentColor; opacity: .15; margin: 16px 0; } ul, ol { padding-inline-start: 18px !important; margin: 6px 0 !important; } li { margin: 5px 0 !important; } li::marker { opacity: .5; } h1, h2, h3 { font-size: 17px !important; font-weight: 600 !important; margin: 20px 0 6px !important; } h4, h5, h6 { font-size: 15px !important; font-weight: 600 !important; margin: 14px 0 4px !important; } p { margin: 8px 0 !important; } blockquote { margin: 8px 0 !important; padding-inline-start: 12px !important; } ha-markdown-element > :first-child { margin-top: 0 !important; } ha-markdown-element > :last-child { margin-bottom: 0 !important; }'; m.shadowRoot.appendChild(s); });
+        this._md(d, text);
       });
       body.scrollTop = at;
+    }
+    _md(d, text) {
+      if (!customElements.get('ha-markdown')) { d.classList.add('pl'); d.textContent = text; return; }
+      const m = document.createElement('ha-markdown'); m.breaks = false; m.content = text; d.appendChild(m);
+      Promise.resolve(m.updateComplete).then(() => { if (!m.shadowRoot) return; const s = document.createElement('style'); s.textContent = 'ha-markdown-element :is(p, li, strong, b, em, i, a, span, blockquote) { font-size: inherit !important; } img { max-width: 100%; height: auto; border-radius: 10px; } hr { border: 0; height: 1px; background: currentColor; opacity: .15; margin: 16px 0; } ul, ol { padding-inline-start: 18px !important; margin: 6px 0 !important; } li { margin: 5px 0 !important; } li::marker { opacity: .5; } h1, h2, h3 { font-size: 17px !important; font-weight: 600 !important; margin: 20px 0 6px !important; } h4, h5, h6 { font-size: 15px !important; font-weight: 600 !important; margin: 14px 0 4px !important; } p { margin: 8px 0 !important; } blockquote { margin: 8px 0 !important; padding-inline-start: 12px !important; } ha-markdown-element > :first-child { margin-top: 0 !important; } ha-markdown-element > :last-child { margin-bottom: 0 !important; }'; m.shadowRoot.appendChild(s); });
+    }
+    // Home Assistant's own fix flow, run here instead of on its Repairs page.
+    _fixOf(id) { return (window._hemmaRepairs ? window._hemmaRepairs() : []).find((r) => r.id === id); }
+    async _fixStart(id) {
+      const r = this._fixOf(id), fix = this._fix = { id, r, step: null, busy: false, err: false };
+      if (!r || !r.issue.is_fixable) return;
+      let step = null;
+      try { step = await this._hass.callApi('POST', 'repairs/issues/fix', { handler: r.issue.domain, issue_id: r.issue.issue_id }); } catch (_) {}
+      if (this._fix !== fix) { this._fixDrop(step); return; }
+      fix.step = step; fix.err = !step;
+      this._paint();
+    }
+    _fixDrop(step) { if (step && step.flow_id && step.type !== 'abort' && step.type !== 'create_entry') this._hass.callApi('DELETE', 'repairs/issues/fix/' + step.flow_id).catch(() => {}); }
+    _fixEnd() { const f = this._fix; this._fix = null; if (f && !f.busy) this._fixDrop(f.step); }
+    async _fixSend(data) {
+      const fix = this._fix;
+      if (!fix || !fix.step || fix.busy) return;
+      fix.busy = true; fix.err = false; this._paint();
+      let step = null;
+      try { step = await this._hass.callApi('POST', 'repairs/issues/fix/' + fix.step.flow_id, data); } catch (_) {}
+      if (this._fix !== fix) return;
+      if (!step) {
+        // A restart cuts the request off: stay busy until the repair is gone from the list.
+        await new Promise((r) => setTimeout(r, 4000));
+        const h = document.querySelector('home-assistant');
+        if (this._fix !== fix || (h && h.hass && h.hass.connected === false)) return;
+        fix.busy = false; fix.err = true; return this._paint();
+      }
+      if (step.type === 'create_entry') {
+        if (/restart|reboot/.test(fix.step.step_id || '')) { fix.boot = Date.now(); setTimeout(() => this._paint(), 181000); } else this._open(null);
+        if (window._hemmaRepairs) window._hemmaRepairs.load();
+        return;
+      }
+      fix.busy = false; fix.step = step; this._paint();
+    }
+    async _ignore() {
+      const r = this._fixOf(this._rep);
+      if (!r) return;
+      await this._hass.callWS({ type: 'repairs/ignore_issue', domain: r.issue.domain, issue_id: r.issue.issue_id, ignore: true }).catch(() => {});
+      if (window._hemmaRepairs) await window._hemmaRepairs.load();
+      if (this._rep === r.id) this._open(null);
+    }
+    disconnectedCallback() { setTimeout(() => { if (!this.isConnected) this._fixEnd(); }, 1500); }
+    _repair(r) {
+      const root = this.shadowRoot, body = root.querySelector('.body'), i = r.issue, fix = this._fix || {}, s = fix.step;
+      const ph = Object.assign({}, i.translation_placeholders, s && s.description_placeholders), base = `component.${i.domain}.issues.${i.translation_key || i.issue_id}.`;
+      const L = (k) => { try { return this._hass.localize(k, ph) || ''; } catch (_) { return ''; } };
+      const from = L(`component.${i.issue_domain && !i.is_fixable ? i.issue_domain : i.domain}.title`) || i.domain.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+      const bad = i.severity === 'critical' || i.severity === 'error', at = s && s.step_id ? base + 'fix_flow.step.' + s.step_id + '.' : '';
+      const fields = s && s.type === 'form' && (s.data_schema || []).length, form = s && s.type === 'form' && !fields, menu = s && s.type === 'menu';
+      const away = i.is_fixable && (fix.err || (s && !form && !menu && s.type !== 'abort'));
+      const err = s && s.errors && s.errors.base ? L(base + 'fix_flow.error.' + s.errors.base) || s.errors.base : fix.err ? T('updates.repair_failed', "That didn't work.") : '';
+      const text = s && s.type === 'abort' ? L(base + 'fix_flow.abort.' + s.reason) || s.reason : (at && L(at + 'description')) || L(base + 'description') || '';
+      const notes = [text, i.breaks_in_ha_version ? T('updates.breaks_in', 'This stops working in Home Assistant {v}.', { v: i.breaks_in_ha_version }) : ''].filter(Boolean).join('\n\n');
+      root.querySelector('.hd b').textContent = T('updates.repair', 'Repair');
+      const sev = root.querySelector('.hd span');
+      sev.textContent = i.severity === 'critical' ? T('updates.sev_critical', 'Critical') : bad ? T('updates.sev_error', 'Error') : T('updates.sev_warning', 'Warning');
+      sev.className = bad ? 'seve' : 'sevw';
+      const go = (attr, label, act) => `<div class="li" role="button" tabindex="0" ${attr}><span class="tx"><b>${esc(label)}</b></span>${act ? '' : CHEV_SVG}</div>`;
+      const learn = String(i.learn_more_url || ''), rows = [];
+      if (menu && !fix.busy) (Array.isArray(s.menu_options) ? s.menu_options.map((o) => [o, L(at + 'menu_options.' + o) || o.replace(/_/g, ' ')]) : Object.entries(s.menu_options || {})).forEach(([o, l]) => rows.push(go(`data-fix="${esc(o)}"`, l)));
+      if (fields || away) rows.push(go('data-nav="/config/repairs"', T('updates.open_in_ha', 'Open in Home Assistant')));
+      if (/^homeassistant:\/\//.test(learn)) rows.push(go(`data-nav="${esc(learn.replace('homeassistant://', '/'))}"`, T('updates.learn_more', 'Learn More')));
+      else if (/^https?:/.test(learn)) rows.push(`<a class="li" href="${esc(learn)}" target="_blank" rel="noreferrer noopener"><span class="tx"><b>${esc(T('updates.learn_more', 'Learn More'))}</b></span>${CHEV_SVG}</a>`);
+      if (!i.is_fixable) rows.push(go('data-ignore="1"', T('updates.ignore', 'Ignore'), 1));
+      const html = `<div class="udet urep" style="display:contents"><div class="list"><div class="li upd"><span class="ic">${ICX(XI.wrench, bad ? '#FF453A' : '#FF9F0A')}</span><span class="tx"><b>${esc(r.title)}</b><small>${esc(T('updates.reported_by', 'Reported by {name}', { name: from }))}</small></span></div></div>`
+        + (err ? `<div class="nt msg error">${esc(err)}</div>` : '') + (notes ? '<div class="nt" data-t></div>' : '') + (rows.length ? `<div class="list">${rows.join('')}</div>` : '') + '</div>';
+      const boot = /restart|reboot/.test((s && s.step_id) || '');
+      const label = fix.busy ? (boot ? T('updates.restarting', 'Restarting') : T('updates.working', 'Working')) + '…' : form ? L(at + 'submit') || L('ui.panel.config.integrations.config_flow.submit') || T('updates.submit', 'Submit') : '';
+      const foot = label ? `<button type="button" class="lpill upill${document.documentElement.classList.contains('hemma-hv') ? ' hv' : ''}${boot ? ' warn' : ''}"${fix.busy ? ' disabled' : ' data-fix="1"'}>${esc(label)}</button>` : '', uf = root.querySelector('.ufoot');
+      if (uf._html !== foot) { uf._html = foot; uf.innerHTML = foot; }
+      const sig = html + notes;
+      if (body._html === sig) return;
+      body._html = sig; body.innerHTML = html;
+      body.querySelectorAll('.nt[data-t]').forEach((d) => this._md(d, notes));
     }
     _logo(e) {
       let pic = e.attributes.entity_picture || null;
@@ -3082,7 +3172,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       const old = body.querySelector(':scope > .lbl');
       if (lbl) { const nl = make(lbl); if (!old) body.insertBefore(nl, list); else if (old._h !== lbl && old.outerHTML !== nl.outerHTML) old.replaceWith(nl); }
       else if (old) old.remove();
-      const have = new Map([...list.children].map((li) => [li.dataset.id, li])), want = new Set(rows.map((r) => r[0]));
+      const keyOf = (li) => li.dataset.id || li.dataset.x, have = new Map([...list.children].map((li) => [keyOf(li), li])), want = new Set(rows.map((r) => r[0]));
       const before = new Map([...have].map(([id, li]) => [id, li.getBoundingClientRect().top]));
       const order = [];
       rows.forEach(([id, h]) => {
@@ -3123,20 +3213,29 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
           a.finished.then(() => { li.style.overflow = ''; }, () => {});
           return;
         }
-        const t0 = before.get(li.dataset.id), dy = t0 == null ? 0 : t0 - li.getBoundingClientRect().top;
+        const t0 = before.get(keyOf(li)), dy = t0 == null ? 0 : t0 - li.getBoundingClientRect().top;
         if (Math.abs(dy) > 1) li.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 420, easing: E });
       });
     }
     _paint() {
       const root = this.shadowRoot, body = root.querySelector('.body');
       if (!body) return;
+      const fix = this._fix;
+      if (fix && fix.boot) { if (this._hass.connected === false) fix.down = true; else if (fix.down || Date.now() - fix.boot > 180000) this._fix = null; }
+      const rep = this._rep && (this._fixOf(this._rep) || (this._fix && this._fix.boot && this._fix.r));
+      if (this._rep && !rep) { this._fixEnd(); this._rep = null; body._html = null; this.dispatchEvent(new CustomEvent('hemma-deep', { detail: false, bubbles: true, composed: true })); }
+      if (!rep) root.querySelector('.hd span').className = '';
       const S = this._hass.states;
       const nameOf = (e) => { const f = e.attributes.friendly_name, t = e.attributes.title, n = String((/^(server|app|client|firmware|software|system)$/i.test(t || '') ? f : t) || f || e.entity_id).replace(/\s+(Update|Firmware)$/i, ''); return UPD_MAIN.indexOf(e.entity_id) > 0 ? n.replace(/^Home Assistant\s+/i, '') : n; };
       const back = root.querySelector('.bback'), dst = this._det && S[this._det];
       if (this._det && (!dst || dst.state !== 'on')) { this._det = null; body._html = null; this.dispatchEvent(new CustomEvent('hemma-deep', { detail: false, bubbles: true, composed: true })); }
-      back.hidden = !this._det;
+      back.hidden = !this._det && !rep;
       const wrap = root.querySelector('.wrap'); wrap.classList.toggle('det', !!this._det);
       if (this._det) requestAnimationFrame(() => wrap.style.setProperty('--ub', getComputedStyle(wrap).paddingBottom));
+      if (rep) {
+        requestAnimationFrame(() => { const hd = root.querySelector('.hd'); back.style.top = Math.round(hd.offsetTop + hd.offsetHeight / 2 - 22) + 'px'; });
+        return this._repair(rep);
+      }
       if (this._det) {
         root.querySelector('.hd b').textContent = nameOf(dst);
         const f = root.querySelector('.ufoot'); if (f._html) { f._html = ''; f.innerHTML = ''; }
@@ -3166,7 +3265,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
             return [id, row(id, a.latest_version || '',
               a.in_progress ? `<span class="pillb busy">${esc(T('updates.updating', 'Updating'))}…</span>` : `<button type="button" class="pillb" data-install="${esc(id)}">${esc(T('updates.update', 'Update'))}</button>`)]; })
           .concat(restart.map((id) => [id, row(id, T('updates.restart_required', 'Restart required'), `<button type="button" class="pillb warn" data-restart="1">${esc(T('updates.restart', 'Restart'))}</button>`)]))
-          .concat(extra.map((nm) => ['restart:' + nm, `<div class="li upd"><span class="ic">${ICX(XI.box)}</span><span class="tx"><b>${esc(nm)}</b><small>${esc(T('updates.restart_required', 'Restart required'))}</small></span><button type="button" class="pillb warn" data-restart="1">${esc(T('updates.restart', 'Restart'))}</button></div>`]));
+          .concat(extra.map((nm) => ['restart:' + nm, `<div class="li upd" data-x="${esc('restart:' + nm)}"><span class="ic">${ICX(XI.box)}</span><span class="tx"><b>${esc(nm)}</b><small>${esc(T('updates.restart_required', 'Restart required'))}</small></span><button type="button" class="pillb warn" data-restart="1">${esc(T('updates.restart', 'Restart'))}</button></div>`]));
         html += lbl + `<div class="list">` + rows.map((r) => r[1]).join('') + `</div>`;
         foot = (ready.length > 1 ? `<button type="button" class="lpill upill${document.documentElement.classList.contains('hemma-hv') ? ' hv' : ''}" data-all="${esc(ready.join(','))}">${esc(T('updates.update_all', 'Update All'))}</button>` : '');
       } else {
@@ -3174,7 +3273,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
         html += `<span class="hero ok"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.2 12.4l3.9 3.9 7.7-8.3" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg></span><div class="note">${ver ? esc(T('updates.ha_version', 'Home Assistant {v}', { v: ver })) + '<br>' : ''}${esc(T('updates.n_checked', '{n} items checked', { n: ids.length }))}</div>`;
       }
       const reps = window._hemmaRepairs ? window._hemmaRepairs() : [];
-      const repH = reps.length ? `<div class="rep" style="display:contents"><div class="lbl"><span>${esc(T('updates.repairs', 'Repairs'))}</span></div><div class="list">` + reps.map((r) => `<div class="li upd" role="button" tabindex="0" data-nav="/config/repairs"><span class="ic">${ICX(XI.wrench, r.severity === 'critical' || r.severity === 'error' ? '#FF453A' : '#FF9F0A')}</span><span class="tx"><b>${esc(r.title)}</b></span></div>`).join('') + `</div></div>` : '';
+      const repH = reps.length ? `<div class="rep" style="display:contents"><div class="lbl"><span>${esc(T('updates.repairs', 'Repairs'))}</span></div><div class="list">` + reps.map((r) => `<div class="li upd" role="button" tabindex="0" data-repair="${esc(r.id)}"><span class="ic">${ICX(XI.wrench, r.severity === 'critical' || r.severity === 'error' ? '#FF453A' : '#FF9F0A')}</span><span class="tx"><b>${esc(r.title)}</b></span>${CHEV_SVG}</div>`).join('') + `</div></div>` : '';
       html += repH;
       const uf = root.querySelector('.ufoot');
       if (uf._html !== foot) { uf._html = foot; uf.innerHTML = foot; }

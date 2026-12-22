@@ -1281,7 +1281,7 @@ window.hemmaMenuGlass = {
       owed = next;
       if (changed) window.dispatchEvent(new CustomEvent('hemma-restart-owed'));
     }, function () {}).then(function () { busy = false; });
-    if (!subbed) { subbed = true; try { h.connection.subscribeEvents(function () { setTimeout(load, 300); }, 'repairs_issue_registry_updated').catch(function () { subbed = false; }); } catch (e) { subbed = false; } }
+    if (!subbed) { subbed = true; try { h.connection.subscribeEvents(function () { setTimeout(load, 300); if (window._hemmaRepairs) setTimeout(window._hemmaRepairs.load, 300); }, 'repairs_issue_registry_updated').catch(function () { subbed = false; }); } catch (e) { subbed = false; } }
   }
   window.hemmaRestartOwed = function () { if (Date.now() - at > 60000) load(); return owed; };
 })();
@@ -13471,14 +13471,14 @@ window.hemmaMenuGlass = {
       var list = ((res && res.issues) || []).filter(function (i) { return !i.ignored && i.active !== false && !i.dismissed_version; });
       list.sort(function (a, b) { return (rank[a.severity] == null ? 3 : rank[a.severity]) - (rank[b.severity] == null ? 3 : rank[b.severity]) || String(b.created || '').localeCompare(String(a.created || '')); });
       var doms = [].concat.apply([], list.map(function (i) { return [i.domain, i.issue_domain]; })).filter(function (d) { return d; }).filter(function (d, k, all) { return all.indexOf(d) === k; });
-      var load = doms.length && hass.loadBackendTranslation ? Promise.resolve(hass.loadBackendTranslation('issues', doms)).catch(function () {}) : Promise.resolve();
+      var load = doms.length && hass.loadBackendTranslation ? Promise.all(['issues', 'title'].map(function (c) { return Promise.resolve(hass.loadBackendTranslation(c, doms)).catch(function () {}); })) : Promise.resolve();
       return load.then(function () {
         var H = hassOf() || hass;
         REPAIRS = list.map(function (i) {
           var t = '';
           [i.domain, i.issue_domain].forEach(function (dom) { if (!t && dom) try { t = H.localize('component.' + dom + '.issues.' + i.translation_key + '.title', i.translation_placeholders || {}); } catch (e) {} });
           if (!t) { t = String(i.translation_key || i.issue_id).replace(/_/g, ' '); t = t.charAt(0).toUpperCase() + t.slice(1); }
-          return { id: i.domain + '/' + i.issue_id, severity: i.severity, title: t, when: Date.parse(i.created || '') || Date.now() };
+          return { id: i.domain + '/' + i.issue_id, severity: i.severity, title: t, when: Date.parse(i.created || '') || Date.now(), issue: i };
         });
         var sig = REPAIRS.map(function (r) { return r.id; }).join('|');
         var changed = sig !== repairsSig;
@@ -13488,6 +13488,10 @@ window.hemmaMenuGlass = {
     }).catch(function () { return false; });
   }
   window._hemmaRepairs = function () { return REPAIRS.slice(); };
+  window._hemmaRepairs.load = function () {
+    var h = hassOf();
+    return h ? fetchRepairs(h).then(function (changed) { if (changed) { window.dispatchEvent(new CustomEvent('hemma-repairs')); collect(); } }) : Promise.resolve();
+  };
 
   function standing(hass) {
     var rows = [];
@@ -13539,6 +13543,7 @@ window.hemmaMenuGlass = {
         sub: REPAIRS[0].title,
         icon: 'exclamation',
         tone: 'warn',
+        repair: REPAIRS.length === 1 ? REPAIRS[0].id : 'all',
         nav: '/config/repairs',
       });
     }
@@ -14756,6 +14761,7 @@ window.hemmaMenuGlass = {
 
     var activate = function (row) {
       nc._close();
+      if (row.repair && window.hemmaOpenUpdates && window.hemmaOpenUpdates(null, row.repair)) return;
       if (row.nav) { history.pushState(null, '', row.nav); window.dispatchEvent(new CustomEvent('location-changed', { detail: { replace: false } })); return; }
       if (row.opens) { openTarget(row.opens, row.entity); return; }
       if (!row.entity) return;
@@ -15551,6 +15557,7 @@ window.hemmaMenuGlass = {
     activate: function (row) {
       if (!row) return;
       if (_center) _center._close();
+      if (row.repair && window.hemmaOpenUpdates && window.hemmaOpenUpdates(null, row.repair)) return;
       if (row.nav) { history.pushState(null, '', row.nav); window.dispatchEvent(new CustomEvent('location-changed', { detail: { replace: false } })); return; }
       if (row.opens) { openTarget(row.opens, row.entity); return; }
       if (!row.entity) return;
