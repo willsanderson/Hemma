@@ -2283,12 +2283,111 @@ class HemmaNativePanel extends HTMLElement {
   }
 
   _storeCfgs() {
-    if (!this._scP) this._scP = this._hass.callWS({ type: "hemma/layout/dashboards" }).then((r) => (r && r.desktop ? r : null), () => null).finally(() => setTimeout(() => { this._scP = null; }, 1000));
+    if (!this._scP) {
+      const type = "hemma/layout/dashboards", H = this._hass;
+      this._scP = (this._boardsOff ? H.callWS({ type }) : H.callWS({ type, board: this._boardWant() }).catch((e) => { if (!e || e.code !== "invalid_format") throw e; this._boardsOff = true; return H.callWS({ type }); }))
+        .then((r) => { if (r && r.board) this._boardTook(r); return r && r.desktop ? r : null; }, (e) => { if (this._board) throw e; return null; })
+        .finally(() => setTimeout(() => { this._scP = null; }, 1000));
+      this._scP.catch(() => {});
+    }
     return this._scP;
   }
 
+  _boardPinned() { try { return localStorage.getItem("hemma_board") || ""; } catch (e) { return ""; } }
+
+  _boardVisit() { try { return sessionStorage.getItem("hemma_board_visit") || ""; } catch (e) { return ""; } }
+
+  _boardWant() {
+    if (PV) { const o = (window.frameElement || {})._pvOwner; return (o && o._board) || "main"; }
+    return (this._edit && (this._board || "main")) || this._boardVisit() || this._boardPinned() || "auto";
+  }
+
+  _boardHome() { const pin = this._boardPinned(); return pin && (this._boards || []).some((b) => b.id === pin) ? pin : this._mine || "main"; }
+
+  _boardSet(r) {
+    if (!r || !r.boards) return;
+    this._boards = r.boards;
+    this._mine = r.mine;
+  }
+
+  _boardTook(r) {
+    this._boardSet(r);
+    this._board = r.board === "main" ? null : r.board;
+    if (PV) return;
+    const has = (id) => r.boards.some((b) => b.id === id);
+    try {
+      if (this._boardVisit() && !has(this._boardVisit())) sessionStorage.removeItem("hemma_board_visit");
+      const pin = this._boardPinned();
+      if (pin && !has(pin)) localStorage.removeItem("hemma_board");
+      else if (pin && Date.now() - (+localStorage.getItem("hemma_board_seen") || 0) > 864e5) this._boardTell(pin);
+    } catch (e) {}
+  }
+
+  async _boardTell(id) {
+    let dev = "";
+    try {
+      dev = localStorage.getItem("hemma_device_id") || "";
+      if (!dev) { dev = [...crypto.getRandomValues(new Uint8Array(9))].map((n) => n.toString(16).padStart(2, "0")).join(""); localStorage.setItem("hemma_device_id", dev); }
+      localStorage.setItem("hemma_board_seen", String(Date.now()));
+    } catch (e) { return; }
+    try { this._boardSet(await this._hass.callWS({ type: "hemma/boards/device", device: dev, board: id || null })); } catch (e) {}
+  }
+
+  async _boardPin(id) {
+    try { if (id) localStorage.setItem("hemma_board", id); else localStorage.removeItem("hemma_board"); } catch (e) {}
+    await this._boardTell(id);
+  }
+
+  _boardName(b) { return (b && b.name) || (b && b.id !== "main" ? T("boards.one", "Dashboard") : T("boards.main", "Main")); }
+
+  async _boardGo(id, settings) {
+    if (this._edit) {
+      if (this._setm) await this._setmEnd(false); else await this._edCancel();
+      if (this._edit) return false;
+    }
+    try { if (id === this._boardHome()) sessionStorage.removeItem("hemma_board_visit"); else sessionStorage.setItem("hemma_board_visit", id); } catch (e) {}
+    if (id !== (this._board || "main")) await this._boardLoad();
+    if (settings) this._phSettings();
+    return true;
+  }
+
+  async _boardLoad() {
+    const pg = this._root.querySelector(".page:not(.snapv)"), still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    this._closePanel(true);
+    const out = pg && !still ? pg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, easing: "ease-out", fill: "forwards" }) : null;
+    this._scP = null;
+    await Promise.all([this._edReload(), out && out.finished.catch(() => {})]);
+    this._catRoom = null;
+    this._page = "home";
+    this._room = 0;
+    history.replaceState(null, "", "/hemma/home");
+    this._render();
+    if (out) { pg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 280, easing: "ease-out" }); out.cancel(); }
+  }
+
+  async _boardSync() {
+    if (PV || this._boardsOff || this._edit || !this._layout) return;
+    let r = null;
+    try { r = await this._hass.callWS({ type: "hemma/boards/list" }); } catch (e) { return; }
+    if (this._edit) return;
+    this._boardSet(r);
+    const visit = this._boardVisit(), want = visit && r.boards.some((b) => b.id === visit) ? visit : this._boardHome();
+    if (want !== (this._board || "main")) await this._boardLoad();
+  }
+
+  async _boardStudio(s) {
+    const b = this._board || null;
+    if ((s._board || null) === b) return;
+    s._board = b;
+    Object.assign(s, { _lyP: null, _undoStack: [], _redoStack: [], _sel: null, _brdSel: null, _room: 0, _state: null, _clean: "" });
+    try { await s._load(); } catch (e) {}
+  }
+
+  _edDash(s) { return this._board ? "board:" + this._board : s._embedDash; }
+
   async _lcfg(kind) {
     const r = await this._storeCfgs();
+    if (this._board) { if (r && r[kind]) return r[kind]; throw new Error("This dashboard has no " + kind + " layout"); }
     if (r && r[kind] && (r.owned || this._useStore())) return r[kind];
     return this._hass.callWS({ type: "lovelace/config", url_path: (await this._dashGet())[kind] });
   }
@@ -3740,6 +3839,7 @@ class HemmaNativePanel extends HTMLElement {
     s.classList.add("pending");
     this._studio = s;
     s._askCard = (o) => this._cardDialog(o);
+    await this._boardStudio(s);
     const ready = () => s._state && s._clean && !s.classList.contains("booting") && s.shadowRoot && s.shadowRoot.querySelector("#save");
     if (s._edUsed && ready() && (s._isDirty() || Date.now() - (s._edAt || 0) > 60000)) { try { await s._load(); } catch (e) {} }
     for (let i = 0; i < 200 && !ready(); i++) await new Promise((r) => setTimeout(r, 50));
@@ -3777,6 +3877,7 @@ class HemmaNativePanel extends HTMLElement {
       const s = document.createElement("hemma-panel");
       s._embedDash = (this._dash && this._dash.desktop) || "hemma-dashboard";
       s._embedHost = this;
+      s._board = this._board || null;
       s.className = "studio";
       const css = ".top, .bgwrap, #bigtitle, .curtain { display: none !important; } .shell { position: absolute !important; inset: 0 !important; } .body { padding-top: 6px !important; } .hint:not(.tilegrid > .hint), .shothint { display: none !important; } :host(.hvbg) { --studio-hv: var(--hv-bg) !important; } :host(.phone.hvbg:not(.is-light)) { --hv-panel: color-mix(in oklab, var(--hv-bg) 74%, #fff) !important; } :host(.is-light) .detailbar h3 { color: #000 !important; } :host(:not(.hvbg)) { --card-tint: rgba(255,255,255,.09); --pane: none; --g-blur: none; --g-rim: none; --hemma-pill-fill: rgba(255,255,255,.12); --hemma-pill-backdrop: none; --hemma-pill-rim: none; --hemma-pill-edge: transparent; --hemma-pill-highlight: none; } :host(:not(.hvbg).is-light) { --card-tint: rgba(255,255,255,.6); --hemma-pill-fill: rgba(255,255,255,.72); } :host(:not(.hvbg)) .detailbar .plus { background-color: rgba(255,255,255,.16) !important; background-image: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: none !important; } :host(:not(.hvbg)) .detailbar .plus::before, :host(:not(.hvbg)) .detailbar .plus::after { display: none !important; } :host(:not(.hvbg).is-light) .detailbar .plus { background-color: rgba(118,118,128,.14) !important; color: #000 !important; } .embadd { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px 0 12px; border-radius: 20px; background: var(--chip, rgba(255,255,255,.14)); color: var(--ink, #fff); font-size: 16px; font-weight: 500; cursor: pointer; } .embadd:hover { filter: brightness(1.08); } .embadd svg { width: 18px; height: 18px; } .psheet-panel { left: calc(50% - min(280px, 50vw - 16px)) !important; right: auto !important; bottom: auto !important; width: min(560px, calc(100vw - 32px)) !important; top: max(48px, 9vh) !important; max-height: min(640px, 78vh) !important; border-radius: 20px !important; } .phonelist > h2.sidehead:first-of-type { font-size: 28px !important; font-weight: 700 !important; color: inherit !important; letter-spacing: -.4px !important; line-height: 1.15 !important; padding: 0 4px !important; margin: -2px 0 16px !important; } .shell { overflow-x: hidden !important; touch-action: pan-y; } .navrow:has(> .detailbar) { height: auto !important; min-height: 0 !important; margin-bottom: 10px !important; } .navrow > .detailbar { position: relative !important; inset: auto !important; flex-wrap: nowrap !important; column-gap: 8px !important; min-height: 44px; margin-top: -8px !important; padding-top: 0 !important; } .detailbar .back { order: 0; flex: none !important; width: auto !important; min-width: 0 !important; height: 44px !important; padding: 0 17px 0 12px !important; gap: 4px; display: inline-flex !important; align-items: center; border-radius: 22px !important; font-size: 17px; font-weight: 400; color: inherit !important; background-color: rgba(255,255,255,.12) !important; background-image: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: none !important; margin-left: 0 !important; } .detailbar .back::before { display: none !important; } .detailbar .back::after { display: inline !important; content: attr(data-prev) !important; position: static !important; inset: auto !important; padding: 0 !important; background: none !important; -webkit-mask: none !important; mask: none !important; border-radius: 0 !important; } .detailbar .back { white-space: nowrap !important; max-width: none !important; } .detailbar .back::after { white-space: nowrap; flex: none; } .detailbar .back svg { width: 18px !important; height: 18px !important; flex: none; } .detailbar > :not(.back):not(h3) { order: 1; } .detailbar > h3 + * { margin-left: auto !important; } .detailbar .plus { width: 36px !important; height: 36px !important; flex-basis: 36px !important; } .detailbar .plus svg { width: 18px !important; height: 18px !important; } .row.extrarow > .rowmenu { width: 30px !important; height: 30px !important; box-shadow: none !important; } .detailbar > h3 { position: absolute !important; left: 50% !important; top: 50% !important; transform: translate(-50%,-50%); flex: none !important; width: auto !important; max-width: 52%; margin: 0 !important; font-size: 17px !important; font-weight: 600 !important; letter-spacing: -.2px !important; line-height: 1.2 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; } :host(.is-light) .detailbar .back { background-color: rgba(118,118,128,.14) !important; color: #000 !important; } :host(.is-light) .detailbar .plus { background-color: rgba(118,118,128,.14) !important; color: #000 !important; } .detailbar .back { background: none !important; padding: 0 6px 0 2px !important; gap: 6px; color: #fff !important; font-size: 17px !important; font-weight: 400; } .detailbar .back::after { opacity: 1 !important; color: inherit !important; font-size: 17px !important; } .detailbar .back svg { width: 12px !important; height: 20px !important; } :host(.is-light) .detailbar .back { background: none !important; color: #000 !important; } .detailbar .back { -webkit-tap-highlight-color: transparent; transition: opacity .2s ease; } .detailbar .back:active:not(:disabled) { opacity: .35; transform: none !important; transition: none; }" + ELIST + (window.hemmaCapsCss || "");
       try { const sh = new CSSStyleSheet(), sc = new CSSStyleSheet(); sh.replaceSync(css); sc.replaceSync(EMBED_C); s.shadowRoot.adoptedStyleSheets = [...s.shadowRoot.adoptedStyleSheets, sh, sc]; }
@@ -3858,7 +3959,7 @@ class HemmaNativePanel extends HTMLElement {
     if (!s || !s._state || !this._edReady || !s._clean) return;
     try {
       if (!s._isDirty()) { localStorage.removeItem(this._edDraftKey()); return; }
-      localStorage.setItem(this._edDraftKey(), JSON.stringify({ v: 1, dash: s._embedDash, base: this._edHash(s._clean), at: Date.now(), n: s._embedCount(), snap: s._snap() }));
+      localStorage.setItem(this._edDraftKey(), JSON.stringify({ v: 1, dash: this._edDash(s), base: this._edHash(s._clean), at: Date.now(), n: s._embedCount(), snap: s._snap() }));
     } catch (e) {}
   }
 
@@ -3870,7 +3971,7 @@ class HemmaNativePanel extends HTMLElement {
   async _edDraftOffer(s) {
     let d = null;
     try { d = JSON.parse(localStorage.getItem(this._edDraftKey()) || "null"); } catch (e) { d = null; }
-    if (!d || !d.snap || d.dash !== s._embedDash) return;
+    if (!d || !d.snap || d.dash !== this._edDash(s)) return;
     if (s._isDirty() || d.base !== this._edHash(s._clean || "")) { this._edDraftDrop(); return; }
     const when = fmtDT(new Date(d.at), (this._hass && this._hass.language) || undefined, { weekday: "short", hour: "numeric", minute: "2-digit" });
     const n = d.n || 1;
@@ -4022,7 +4123,7 @@ class HemmaNativePanel extends HTMLElement {
     if (!box) return;
     box.innerHTML = `<div class="msg">${esc(T("native.loading", "Loading…"))}</div>`;
     let items = null;
-    try { items = (await this._edHistWs({ op: "list", args: { dash: s._embedDash } })).items || []; }
+    try { items = (await this._edHistWs({ op: "list", args: { dash: this._edDash(s) } })).items || []; }
     catch (e) { box.innerHTML = `<div class="msg">${esc(T("native.hist_restart", "Version history starts after Home Assistant restarts once."))}</div>`; return; }
     if (!box.isConnected) return;
     if (!items.length) { box.innerHTML = `<div class="msg">${esc(T("native.hist_empty", "No versions yet. Each time you save, a version is kept so you can go back to it."))}</div>`; return; }
@@ -4111,7 +4212,7 @@ class HemmaNativePanel extends HTMLElement {
   async _edHistSave(s, base, lines) {
     if (!s || !this._hass) return;
     try {
-      const dash = s._embedDash, list = (await this._edHistWs({ op: "list", args: { dash } })).items || [];
+      const dash = this._edDash(s), list = (await this._edHistWs({ op: "list", args: { dash } })).items || [];
       if (!list.length && base) await this._edHistWs({ op: "add", args: { dash, snap: JSON.parse(JSON.stringify(base)), name: T("native.hist_original", "Before First Edit") } });
       await this._edHistWs({ op: "add", args: { dash, snap: JSON.parse(JSON.stringify(s._snap())), lines: lines.slice(0, 8), n: lines.length } });
     } catch (e) {}
@@ -5531,6 +5632,7 @@ class HemmaNativePanel extends HTMLElement {
   async _quickStudio() {
     const s = await this._edStudio();
     if (!s) return null;
+    await this._boardStudio(s);
     const ready = () => s._state && s._clean && !s.classList.contains("booting") && s.shadowRoot && s.shadowRoot.querySelector("#save");
     if (s._edUsed && ready() && (s._isDirty() || Date.now() - (s._edAt || 0) > 60000)) { try { await s._load(); } catch (e) {} }
     for (let i = 0; i < 200 && !ready(); i++) await new Promise((r) => setTimeout(r, 50));
@@ -6147,6 +6249,7 @@ class HemmaNativePanel extends HTMLElement {
     this._edDraftDrop();
     await this._edReload();
     this._setEdit(false);
+    this._boardSync();
   }
 
   async _edCancel() {
@@ -6155,6 +6258,7 @@ class HemmaNativePanel extends HTMLElement {
     this._edDraftDrop();
     this._setEdit(false);
     if (dirty) { await Promise.all([this._edReload(), new Promise((r) => setTimeout(r, 500))]); if (!this._edit) this._renderKeep(); }
+    this._boardSync();
   }
 
   _followDash() {
@@ -6162,7 +6266,7 @@ class HemmaNativePanel extends HTMLElement {
     if (PV || this._llSub || !C) return;
     this._llSub = C.subscribeEvents((ev) => {
       const u = (ev.data || {}).url_path, d = this._dash || {};
-      if (!u || (u !== d.desktop && u !== d.mobile)) return;
+      if (!u || this._board || (u !== d.desktop && u !== d.mobile)) return;
       clearTimeout(this._llT);
       this._llT = setTimeout(async () => {
         if (this._edit || !this._layout || !this._host.isConnected || Date.now() - (this._reloadAt || 0) < 3000) return;
@@ -6170,7 +6274,9 @@ class HemmaNativePanel extends HTMLElement {
         if (!this._edit) this._renderKeep();
       }, 1500);
     }, "lovelace_updated").catch(() => { this._llSub = null; });
-    if (!this._lySub) this._lySub = C.subscribeMessage(() => {
+    if (!this._lySub) this._lySub = C.subscribeMessage((ev) => {
+      if (ev && ev.boards) { this._boardSync(); return; }
+      if (ev && ev.board && ev.board !== (this._board || "main")) return;
       this._scP = null;
       clearTimeout(this._lyT);
       this._lyT = setTimeout(async () => {
@@ -7502,7 +7608,7 @@ class HemmaNativePanel extends HTMLElement {
   _snapKey() { return "hemma_native_snap"; }
 
   _snapSave() {
-    if (!this._layout || this._edit || !this._root) return;
+    if (!this._layout || this._edit || !this._root || (this._board || "main") !== this._boardHome()) return;
     const P = this._root.querySelector(".page:not(.snapv)");
     if (!P || !P.querySelector(".main *")) return;
     const c = this._host.className.split(/\s+/).filter((k) => k && !/^(nboot|edit|edmv|edcl|nco|phs|cat)$/.test(k)).join(" ");
@@ -10039,7 +10145,10 @@ class HemmaNativePanel extends HTMLElement {
     const admin = !!(this._hass.user && this._hass.user.is_admin);
     const items = [
       { key: "refresh", label: T("ui.common.refresh", "Refresh"), icon: mask("refresh"), run: () => window.location.reload() },
-    ].concat(admin ? [{ key: "edit", label: this._editLabel(), icon: GRID4, away: true, run: () => { this._edPanel = false; this._setEdit(true); } }] : []);
+    ];
+    const boards = this._boards || [], now = this._board || "main";
+    if (boards.length > 1) { items[0].sep = true; items.unshift(...boards.map((b) => ({ key: "b:" + b.id, label: this._boardName(b), icon: mask(b.icon || (b.id === "main" ? "home" : "person")), check: b.id === now, run: () => { if (b.id !== now) this._boardGo(b.id); } }))); }
+    if (admin) items.push({ key: "edit", label: this._editLabel(), icon: GRID4, away: true, run: () => { this._edPanel = false; this._setEdit(true); } });
     if (ph && admin) items.push({ key: "reorder", label: T("native.reorder_sections", "Reorder Sections"), icon: '<i style="display:block;width:20px;height:20px;background:currentColor;-webkit-mask:url(&quot;data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 12.5542 20.6878%27%3E%3Cpath d=%27M0 18.1341C0 19.6564 1.06029 20.6671 2.65509 20.6671L9.88878 20.6671C11.4815 20.6671 12.5542 19.6564 12.5542 18.1341L12.5542 2.53299C12.5542 1.01064 11.4815 0 9.88878 0L2.65509 0C1.06029 0 0 1.01064 0 2.53299ZM1.57069 17.8753L1.57069 2.79176C1.57069 2.00512 2.03828 1.57069 2.85597 1.57069L9.68789 1.57069C10.5159 1.57069 10.9732 2.00512 10.9732 2.79176L10.9732 17.8753C10.9732 18.662 10.5159 19.0985 9.68789 19.0985L2.85597 19.0985C2.03828 19.0985 1.57069 18.662 1.57069 17.8753Z%27/%3E%3Cpath d=%27M3.68292 8.28432L8.87129 8.28432C9.39063 8.28432 9.73743 7.93752 9.73743 7.39748L9.73743 5.57698C9.73743 5.03694 9.39063 4.69015 8.87129 4.69015L3.68292 4.69015C3.16358 4.69015 2.81679 5.03694 2.81679 5.57698L2.81679 7.39748C2.81679 7.93752 3.16358 8.28432 3.68292 8.28432ZM3.68292 15.9579L8.87129 15.9579C9.39063 15.9579 9.73743 15.6112 9.73743 15.0711L9.73743 13.2485C9.73743 12.7085 9.39063 12.3617 8.87129 12.3617L3.68292 12.3617C3.16358 12.3617 2.81679 12.7085 2.81679 13.2485L2.81679 15.0711C2.81679 15.6112 3.16358 15.9579 3.68292 15.9579Z%27/%3E%3C/svg%3E&quot;) center/contain no-repeat;mask:url(&quot;data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 12.5542 20.6878%27%3E%3Cpath d=%27M0 18.1341C0 19.6564 1.06029 20.6671 2.65509 20.6671L9.88878 20.6671C11.4815 20.6671 12.5542 19.6564 12.5542 18.1341L12.5542 2.53299C12.5542 1.01064 11.4815 0 9.88878 0L2.65509 0C1.06029 0 0 1.01064 0 2.53299ZM1.57069 17.8753L1.57069 2.79176C1.57069 2.00512 2.03828 1.57069 2.85597 1.57069L9.68789 1.57069C10.5159 1.57069 10.9732 2.00512 10.9732 2.79176L10.9732 17.8753C10.9732 18.662 10.5159 19.0985 9.68789 19.0985L2.85597 19.0985C2.03828 19.0985 1.57069 18.662 1.57069 17.8753Z%27/%3E%3Cpath d=%27M3.68292 8.28432L8.87129 8.28432C9.39063 8.28432 9.73743 7.93752 9.73743 7.39748L9.73743 5.57698C9.73743 5.03694 9.39063 4.69015 8.87129 4.69015L3.68292 4.69015C3.16358 4.69015 2.81679 5.03694 2.81679 5.57698L2.81679 7.39748C2.81679 7.93752 3.16358 8.28432 3.68292 8.28432ZM3.68292 15.9579L8.87129 15.9579C9.39063 15.9579 9.73743 15.6112 9.73743 15.0711L9.73743 13.2485C9.73743 12.7085 9.39063 12.3617 8.87129 12.3617L3.68292 12.3617C3.16358 12.3617 2.81679 12.7085 2.81679 13.2485L2.81679 15.0711C2.81679 15.6112 3.16358 15.9579 3.68292 15.9579Z%27/%3E%3C/svg%3E&quot;) center/contain no-repeat"></i>', run: () => this._reorderSheet() });
     if (admin) items.push({ key: "settings", label: T("native.dash_settings", "Dashboard Settings"), icon: mask("settings"), run: () => this._phSettings() });
     if (!ph && window._hemmaSaverSet && window._hemmaSaverSet()) items.push({ key: "saver", label: T("menu.screensaver", "Start Screensaver"), icon: mdi("mdi:clock-outline"), run: () => { if (window._hemmaSaverNow) window._hemmaSaverNow(); } });
@@ -10053,7 +10162,7 @@ class HemmaNativePanel extends HTMLElement {
       wrap.innerHTML = `<style>${window.hemmaCapsCss || ""} .mwrap .gmenu { pointer-events: auto; }</style>`;
       this._root.appendChild(wrap);
     }
-    P(anchor.closest(".pill") || anchor, items.map((it) => [it.key, it.label, it.icon]), null, (k) => { const it = items.find((x) => x.key === k); if (it) it.run(); }, wrap);
+    P(anchor.closest(".pill") || anchor, items.map((it) => [it.key, it.label, it.icon, null, it.sep]), boards.length > 1 ? "b:" + now : null, (k) => { const it = items.find((x) => x.key === k); if (it) it.run(); }, wrap);
   }
 
 

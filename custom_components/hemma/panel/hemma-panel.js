@@ -1465,6 +1465,8 @@ const bgFieldValue = (f, v) => { const pal = f._ph ? v.hemma_hv_palette_phone ||
 const hvBgValue = (v) => (hvGradient(v) && HV_PALS.includes(v.hemma_hv_palette) ? "pal:" + v.hemma_hv_palette : ((v.hemma_hv_color === "album" ? v.hemma_hv_rest : v.hemma_hv_color) || ""));
 const SW_LIGHT = { "": "#97a9ae", sand: "#c8b9a2", sage: "#a3b29a", blue: "#93a7c2", rose: "#c6a9ad", lavender: "#afa9c9", sea: "#90b7b6", clay: "#cea796", plum: "#c0a0b4", honey: "#cab992", sky: "#4073b5" };
 const SECTIONS = [
+  { label: "Dashboards", icon: "person", iconColor: "var(--hemma-color-indigo, #6155F5)", group: "rooms", scope: "dashboard", boards: true,
+    fields: [{ key: "__boards", label: "Dashboards", type: "boards", always: true }] },
   {
     label: "Appearance", icon: "home", iconColor: "var(--hemma-color-blue, #0088FF)", group: "rooms",
     fields: [
@@ -9386,6 +9388,18 @@ class HemmaPanel extends HTMLElement {
         .band.detail .tileadd { display:none; }
         :host(.phone) .col.tilespane { margin-top:10px; }
         .row.camrow > .camchev { flex:none; width:8px; height:8px; margin:0 6px 0 auto; border-right:2.2px solid rgba(235,235,245,.3); border-top:2.2px solid rgba(235,235,245,.3); transform:rotate(45deg); }
+        .brdface { flex:none; width:var(--fs); height:var(--fs); border-radius:50%; background:center/cover; display:grid; place-items:center; color:#fff; font-size:calc(var(--fs) * .46); font-weight:600; }
+        .brdfaces { display:flex; flex:none; margin-left:auto; }
+        .brdfaces .brdface + .brdface { margin-left:-7px; }
+        .row.brdrow > .camchev { margin-left:4px !important; }
+        .row.brdpick { cursor:pointer; }
+        :host .band.detail .card.card.card .row > input.brdname { color:var(--el-1) !important; -webkit-text-fill-color:currentColor; }
+        .brdtick { flex:none; width:15px; height:13px; margin-left:auto; background:var(--hemma-color-blue, #0a84ff); -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 12' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 6.5 5 10l7.5-8.5'/%3E%3C/svg%3E") center/contain no-repeat; opacity:0; }
+        .brdpick[aria-checked="true"] > .brdtick { opacity:1; }
+        :host .band.detail .card .addrow.brdact { color:var(--hemma-color-blue, #0a84ff); }
+        :host .band.detail .card .addrow.brdact.red { color:var(--hemma-color-red, #ff453a); }
+        :host .band.detail .card .addrow.brdact:disabled { opacity:.4; pointer-events:none; }
+        :host .band.detail .card .subcard > .addrow.brdact:first-child::before { display:none !important; }
         :host(.is-light) .row.camrow > .camchev { border-color:rgba(60,60,67,.3); }
         .camgroup .camcard > .row { padding:0; min-height:52px; }
         .camhero { position:relative; border-radius:16px; overflow:hidden; margin:4px 0 12px; background:rgba(255,255,255,.06); aspect-ratio:16 / 10; }
@@ -11271,20 +11285,27 @@ class HemmaPanel extends HTMLElement {
 
   _layoutCfgs() {
     if (!this._lyP) {
-      this._lyP = this._hass.callWS({ type: "hemma/layout/dashboards" }).then((r) => { this._lyKnown = !!(r && r.desktop); return r && r.desktop ? r : null; }, () => null);
+      const msg = { type: "hemma/layout/dashboards" }, brd = this._board, desk = this._embedDash;
+      if (brd) msg.board = brd;
+      this._lyP = this._hass.callWS(msg).then((r) => {
+        this._lyKnown = !!(r && r.desktop);
+        if (!this._lyKnown) return null;
+        return brd ? { ...r, owned: true, source: { desktop: desk, mobile: r.mobile ? mobilePathOf(desk) : null } } : r;
+      }, () => null);
       setTimeout(() => { this._lyP = null; }, 1500);
     }
     return this._lyP;
   }
 
   async _layoutSave(url, cfg, mcfg, pair) {
-    const ly = await this._layoutCfgs(), src = (ly && ly.source) || {};
+    const ly = await this._layoutCfgs(), src = (ly && ly.source) || {}, brd = this._board;
+    if (brd && (!ly || url !== src.desktop)) throw Object.assign(new Error("This dashboard could not be read"), { code: "not_found" });
     if (!ly || url !== src.desktop || (pair && pair.mobileUrl && pair.mobileUrl !== src.mobile)) return false;
     try {
-      await this._hass.callWS({ type: "hemma/layout/save_dashboards", desktop: cfg, mobile: mcfg || ly.mobile || null, base_rev: ly.rev, note: "Saved in Studio" });
+      await this._hass.callWS({ type: "hemma/layout/save_dashboards", desktop: cfg, mobile: mcfg || ly.mobile || null, base_rev: ly.rev, note: "Saved in Studio", ...(brd ? { board: brd } : {}) });
     } catch (e) {
       this._lyP = null;
-      if (e && e.code === "mismatch") { this._log("Hemma's layout can't hold this save exactly; saving to the dashboards", "warn"); return false; }
+      if (!brd && e && e.code === "mismatch") { this._log("Hemma's layout can't hold this save exactly; saving to the dashboards", "warn"); return false; }
       throw e;
     }
     this._lyP = null;
@@ -11304,6 +11325,7 @@ class HemmaPanel extends HTMLElement {
   async _ws(msg) {
     if (msg && msg.type === "lovelace/config" && msg.url_path) {
       const ly = await this._layoutCfgs(), src = (ly && ly.source) || {};
+      if (this._board && (msg.url_path === this._embedDash || msg.url_path === mobilePathOf(this._embedDash)) && !(ly && (msg.url_path === src.desktop || msg.url_path === src.mobile))) throw Object.assign(new Error("No such dashboard"), { code: "not_found" });
       if (ly && ly.owned && (msg.url_path === src.desktop || (msg.url_path === src.mobile && ly.mobile))) return clone(msg.url_path === src.desktop ? ly.desktop : ly.mobile);
     }
     for (let attempt = 0; ; attempt++) {
@@ -12100,7 +12122,14 @@ class HemmaPanel extends HTMLElement {
     return this._create(url_path, title, picked, null, true);
   }
 
-  async _create(url_path, title, picked, prep, quiet) {
+  async _createConfigs(url_path) {
+    const areas = await this._hass.callWS({ type: "config/area_registry/list" }), sink = {};
+    const picked = (areas || []).map((a) => String(a.name || "").trim()).filter(Boolean).sort((a, b) => a.localeCompare(b));
+    await this._create(url_path, "", picked, null, true, sink);
+    return sink;
+  }
+
+  async _create(url_path, title, picked, prep, quiet, sink) {
     const s = quiet ? null : this._flowScreen({
       icon: "rooms",
       title: _sx("Creating Your Dashboard"),
@@ -12161,6 +12190,12 @@ class HemmaPanel extends HTMLElement {
       this._log(`rewrote ${fixed.rewritten} navigation route list(s)`);
       if (!fixed.rewritten) this._log("no routes list found - nav links may point elsewhere", "warn");
       prog.at(2);
+      if (sink) {
+        sink.desktop = config;
+        await this._createMobileSibling(url_path, title, picked, bundle, rooms, sink);
+        await this._syncFilterOptions(rooms.filter((r) => r.path !== "home"), true);
+        return sink;
+      }
 
       try {
         await this._hass.callWS({
@@ -12266,13 +12301,13 @@ class HemmaPanel extends HTMLElement {
     }
   }
 
-  async _createMobileSibling(url_path, title, picked, bundle, rooms) {
+  async _createMobileSibling(url_path, title, picked, bundle, rooms, sink) {
     if (!bundle.mobile) {
       this._log("bundle has no mobile scaffold - phone layout skipped", "warn");
       return false;
     }
     const mpath = url_path + "-mobile";
-    if ((this._dashList || []).some((d) => d.url_path === mpath)) {
+    if (!sink && (this._dashList || []).some((d) => d.url_path === mpath)) {
       this._log(`"${mpath}" already exists - left alone`);
       return false;
     }
@@ -12285,6 +12320,7 @@ class HemmaPanel extends HTMLElement {
       const cfg = expandAny(st, { extras, templates: bundle.templates });
       if (rooms) { applyScenePick(cfg, rooms); applyKiosk(cfg, rooms); applyStyle(cfg, rooms); }
       markPhoneManaged(cfg);
+      if (sink) { sink.mobile = cfg; return true; }
 
       await this._hass.callWS({
         type: "lovelace/dashboards/create",
@@ -13620,6 +13656,7 @@ class HemmaPanel extends HTMLElement {
       this._ask({ title: _sx("Couldn't Save"), confirmLabel: _sx("OK"), noCancel: true,
         message: code === "conflict" ? _sx("Home was changed on another device after you opened Settings. Close Settings, open it again to get the latest, and make your change again.")
           : code === "mismatch" || code === "unstorable" ? _sx("This change couldn't be saved, so nothing was changed. Please report it on GitHub.")
+          : code === "not_found" ? _sx("This dashboard was deleted on another device.")
           : code === "too_large" ? _sx("Your layout is too large to save. Remove some tiles and try again.")
           : _sx("Something went wrong while saving, so nothing was changed. {error}", { error: e.message || "" }).trim() });
       this._log("save failed: " + e.message, "err");
@@ -13641,6 +13678,7 @@ class HemmaPanel extends HTMLElement {
       .filter((r) => r && r.name && !isFav(r))
       .map((r) => r.name)
       .map(roomKeyOf);
+    add = add || !!(this._embedHost && (this._embedHost._boards || []).length > 1);
     // room_scenes is a category that happens to share the prefix, never a room.
     const kept = add ? have.slice() : have.filter((o) => o === "room_scenes" || !/^room_/.test(o));
     const next = kept.concat(keys.filter((k) => kept.indexOf(k) < 0));
@@ -13733,7 +13771,7 @@ class HemmaPanel extends HTMLElement {
 
   async _versionsMenu() {
     let list = [];
-    try { list = ((await this._hass.callWS({ type: "hemma/layout/versions" })) || {}).versions || []; }
+    try { list = ((await this._hass.callWS({ type: "hemma/layout/versions", ...(this._board ? { board: this._board } : {}) })) || {}).versions || []; }
     catch (e) { this._status(_sx("Couldn't load Version History. {error}", { error: e.message || "" }).trim(), "err"); return; }
     if (!list.length) { this._status(_sx("No earlier versions yet. Each save keeps the one it replaces."), "ok"); return; }
     const items = [{ id: "cur", label: _sx("Current Version"), checked: true, group: _sx("Now") }];
@@ -13754,7 +13792,7 @@ class HemmaPanel extends HTMLElement {
       });
       if (!ok) return;
       try {
-        await this._hass.callWS({ type: "hemma/layout/restore", version_id: v.id });
+        await this._hass.callWS({ type: "hemma/layout/restore", version_id: v.id, ...(this._board ? { board: this._board } : {}) });
       } catch (e) {
         this._ask({ title: _sx("Couldn't Restore"), confirmLabel: _sx("OK"), noCancel: true,
           message: _sx("Something went wrong, so nothing was changed. {error}", { error: e.message || "" }).trim() });
@@ -13987,7 +14025,7 @@ class HemmaPanel extends HTMLElement {
 
 
   _embedSections() {
-    return SECTIONS.map((sec) => ({ group: sec.group || "rooms", key: sec.label, label: _sx(sec.label), icon: sec.icon || null }));
+    return SECTIONS.filter((sec) => !sec.boards || this._brdOn()).map((sec) => ({ group: sec.group || "rooms", key: sec.label, label: _sx(sec.label), icon: sec.icon || null }));
   }
 
   _applySnap(snap) {
@@ -15105,6 +15143,7 @@ class HemmaPanel extends HTMLElement {
 
     if (room.variables && splitMotionPick(this._hass, room.variables)) ["motion_entity", "motion_badge_entity", "occupancy_entity"].forEach((k) => this._mirrorToPair(k, room.variables[k], [room]));
     SECTIONS.forEach((sec) => {
+      if (sec.boards && !this._brdOn()) return;
       if (sec.roomOnly && (room.path === "home" || this._statusRoomKey(room) === "home")) return;
       const fs = document.createElement("section");
       fs.className = "card";
@@ -15451,6 +15490,7 @@ class HemmaPanel extends HTMLElement {
 
       const renderField = (f, fs) => {
         if (sec.label === "Cameras" && this._camSel && f.type !== "cams") return;
+        if (f.type === "boards") { this._boardsField(fs); return; }
         if (f.type === "cams") { this._camsField(room, fs, f, setVar, (k) => room.variables[k] ?? anyRoom({ ...f, key: k })); return; }
         if (f.type === "plexviewers") { this._plexViewers(fs, f, setVar, room.variables[f.key] ?? anyRoom(f) ?? ""); return; }
         if (f.type === "acctviewers") { this._acctViewers(fs, f, setVar, room.variables[f.key] ?? anyRoom(f) ?? ""); return; }
@@ -16253,6 +16293,13 @@ class HemmaPanel extends HTMLElement {
         h3.textContent = _sx((grp && this._headFor(grp, room).label) || this._sel.label) || home;
         const camSec = this._sel.group === "rooms" && this._sel.label === "Cameras";
         const camPage = camSec && this._camSel && ((this._hass || {}).states || {})[this._camSel];
+        const brdPage = this._sel.label === "Dashboards" && this._brdSel;
+        if (brdPage) {
+          h3.textContent = brdPage === "new" ? _sx("New Dashboard") : this._brdLabel(this._brdOf(brdPage));
+          back.dataset.prev = backLabel(_sx("Dashboards"));
+          back.title = _sx("Back to {name}", { name: _sx("Dashboards") });
+          back.setAttribute("aria-label", back.title);
+        }
         if (camPage) {
           h3.textContent = String(camPage.attributes.friendly_name || this._camSel).replace(/\s+(Live View|Live)$/i, "");
           back.dataset.prev = backLabel(_sx("Cameras"));
@@ -16683,7 +16730,15 @@ class HemmaPanel extends HTMLElement {
     slot.style.display = "none";
     const hi = rooms.indexOf(home);
     const favs = (r) => { const n = (r.tiles || []).length; return n === 1 ? _sx("1 favorite") : _sx("{n} favorites", { n }); };
-    if (home) group(null, [mk(_sx("Home"), favs(home), icon("home", "var(--hemma-color-blue, #0088FF)"), () => enter(hi))]);
+    const brd = dash.find((c) => c.dataset.k === "Dashboards");
+    if (brd) {
+      this._brdSel = null;
+      const c = document.createElement("span");
+      c.className = "count";
+      c.textContent = this._brdLabel(this._brdOf(this._board || "main"));
+      brd.querySelector(".chead h2").after(c);
+    }
+    if (home) group(null, (brd ? [brd] : []).concat(mk(_sx("Home"), favs(home), icon("home", "var(--hemma-color-blue, #0088FF)"), () => enter(hi))));
     group(_sx("Rooms"), rooms.map((r, i) => (r === home ? null : mk(r.name || r.path, count(r), thumb(r), () => enter(i)))).filter(Boolean)
       .concat(mk(_sx("Add Room…"), "", null, async () => {
         const n = rooms.length;
@@ -16695,7 +16750,7 @@ class HemmaPanel extends HTMLElement {
     const look = ["Layout", "Weather", "Time", "Screensaver", "Phone Screensaver"].map(by).filter(Boolean);
     const style = home ? [mk(_sx("Style and Background"), "", icon("mdi:palette", "var(--hemma-color-green, #30d158)"), () => enter(hi, { group: "rooms", key: "Appearance", label: "Appearance" }))] : [];
     group(_sx("Appearance"), style.concat(look));
-    group(_sx("Dashboard"), dash.filter((c) => look.indexOf(c) < 0));
+    group(_sx("Dashboard"), dash.filter((c) => c !== brd && look.indexOf(c) < 0));
   }
 
   // The tablet preview follows its own layout unless it is left on "Same as desktop".
@@ -17598,6 +17653,7 @@ class HemmaPanel extends HTMLElement {
     }
     this._navDir = this._sel ? 0 : 1;
     this._camSel = pick.cam || null;
+    this._brdSel = null;
     this._sel = pick;
     this._group = pick.group;
     this._toLevelTop = true;
@@ -18071,6 +18127,7 @@ class HemmaPanel extends HTMLElement {
     if (this.classList.contains("tileonly")) return;
     if (!this._sel) return;
     if (this._camSel) { this._camSel = null; this._navDir = -1; this._renderForm(); return; }
+    if (this._brdSel) { this._brdSel = null; this._navDir = -1; this._renderForm(); return; }
     this._sel = null;
     this._navDir = -1;
     this._toListScroll = true;
@@ -19227,6 +19284,180 @@ class HemmaPanel extends HTMLElement {
     if (fs.classList.contains("subcard")) queueMicrotask(() => { if (fs.parentNode) fs.after(note); }); else fs.appendChild(note);
   }
 
+  _brdOn() {
+    const h = this._embedHost;
+    return !!(this._embedDash && h && h._boards && !h._boardsOff);
+  }
+
+  _brdOf(id) { return ((this._embedHost && this._embedHost._boards) || []).find((b) => b.id === id) || null; }
+
+  _brdLabel(b) { return (b && b.name) || (b && b.id !== "main" ? _sx("Dashboard") : _sx("Main")); }
+
+  async _brdDo(msg) {
+    try {
+      const r = await this._hass.callWS(msg);
+      this._embedHost._boardSet(r);
+      return r;
+    } catch (e) {
+      const code = e && e.code;
+      this._ask({ title: _sx("Couldn't Update Dashboards"), confirmLabel: _sx("OK"), noCancel: true,
+        message: code === "not_found" ? _sx("This dashboard was deleted on another device.")
+          : code === "too_many" ? _sx("You've reached the most dashboards you can add. Delete one to make room.")
+          : code === "unstorable" ? _sx("This dashboard can't be copied exactly, so nothing was created. Please report it on GitHub.")
+          : _sx("Something went wrong, so nothing was changed. {error}", { error: (e && e.message) || "" }).trim() });
+      return null;
+    }
+  }
+
+  async _brdMake(o) {
+    if (this._brdBusy) return;
+    this._brdBusy = true;
+    this._renderForm();
+    let r = null;
+    try {
+      const msg = { type: "hemma/boards/create", name: o.name, icon: o.icon || "", users: [...(o.users || [])] };
+      if (o.from === "areas") Object.assign(msg, { mobile: null }, await this._createConfigs(this._embedDash));
+      else msg.source = o.from || "main";
+      r = await this._brdDo(msg);
+    } catch (e) {
+      this._ask({ title: _sx("Couldn't Update Dashboards"), confirmLabel: _sx("OK"), noCancel: true,
+        message: _sx("Something went wrong, so nothing was changed. {error}", { error: (e && e.message) || "" }).trim() });
+    } finally { this._brdBusy = false; }
+    if (r) { this._brdNew = null; this._brdSel = r.id; this._navDir = 0; this._toLevelTop = true; }
+    this._renderForm();
+  }
+
+  _boardsField(fs) {
+    const host = this._embedHost, boards = host._boards || [], many = boards.length > 1;
+    if (this._brdSel && this._brdSel !== "new" && !this._brdOf(this._brdSel)) this._brdSel = null;
+    const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
+    const box = (title, rows, foot) => {
+      if (title) fs.appendChild(el("div", "subtitle", title));
+      const b = el("div", "subcard");
+      rows.forEach((x) => b.appendChild(x));
+      fs.appendChild(b);
+      if (foot) fs.appendChild(el("div", "gfoot", foot));
+    };
+    const row = (label, ...end) => { const x = el("div", "row"); x.append(el("label", "", label), ...end); return x; };
+    const act = (label, fn, red) => {
+      const b = el("button", "row addrow brdact" + (red ? " red" : ""), label);
+      b.type = "button";
+      b.onclick = fn;
+      return b;
+    };
+    const go = (id) => { this._brdSel = id; this._navDir = 1; this._toLevelTop = true; this._renderForm(); };
+    const TONES = ["#5E9BFF,#2F5BE0", "#FF9A62,#E5533D", "#BC82FF,#7A41D8", "#5AD1B0,#1F9A83", "#FF8FB3,#DB3F77", "#FFCB5C,#E08E1B"];
+    const people = this._brdPeople || [];
+    const face = (p, size) => {
+      const f = el("span", "brdface");
+      f.style.setProperty("--fs", size + "px");
+      const pic = p.picture;
+      if (pic) f.style.backgroundImage = `url("${String(pic.startsWith("/") && this._hass.hassUrl ? this._hass.hassUrl(pic) : pic).replace(/["\\\n]/g, "")}")`;
+      else { f.textContent = (p.name || "?").trim().charAt(0).toUpperCase(); f.style.backgroundImage = `linear-gradient(${TONES[Math.max(0, people.indexOf(p)) % TONES.length]})`; }
+      return f;
+    };
+    if (!this._brdPeople && !this._brdPeopleP) {
+      this._brdPeopleP = this._hass.callWS({ type: "hemma/boards/people" }).then((r) => { this._brdPeople = r.people || []; }, () => { this._brdPeople = []; }).then(() => { this._brdPeopleP = null; if (this._sel && this._sel.label === "Dashboards") this._renderForm(); });
+    }
+    const who = (b) => (b.users || []).map((id) => people.find((p) => p.id === id)).filter(Boolean);
+    const names = (list) => { try { return new Intl.ListFormat((this._hass && this._hass.language) || "en", { type: "conjunction" }).format(list); } catch (e) { return list.join(", "); } };
+    const iconRow = (cur, auto, set) => {
+      const list = ROOM_ICON_CHOICES.filter((x) => x !== "default").concat("ipad-landscape", "iphone", USER_ICONS), labels = { "ipad-landscape": _sx("Tablet"), iphone: _sx("Phone") };
+      list.forEach((x) => { if (!labels[x]) labels[x] = USER_ICONS.includes(x) ? x.replace(/[-_]/g, " ") : x === "person" ? _sx("Person") : x === "home" ? _sx("Home") : roomIconLabel(x); });
+      return row(_sx("Icon"), this._combo(cur || auto, list, "", (v) => set(v || ""), { fixed: true, labels }).wrap);
+    };
+    const nameRow = (cur, ph, set, live) => {
+      const i = el("input");
+      i.type = "text";
+      i.maxLength = 40;
+      i.className = "brdname";
+      i.value = cur || "";
+      i.placeholder = ph;
+      i.setAttribute("aria-label", _sx("Name"));
+      if (live) i.oninput = () => live(i.value);
+      i.onchange = () => set(i.value.trim(), i);
+      i.onkeydown = (e) => { if (e.key === "Enter") i.blur(); };
+      return row(_sx("Name"), i);
+    };
+    const opensFor = (on, set) => {
+      if (!people.length) return;
+      box(_sx("Opens For"), people.map((p) => {
+        const x = el("div", "row lrow");
+        x.append(face(p, 30), el("label", "", p.name || _sx("Person")), this._boolSwitch(on.has(p.id), false, (v) => set(p, !!v), p.name));
+        return x;
+      }), _sx("Everyone else sees {name}.", { name: this._brdLabel(this._brdOf("main")) }));
+    };
+
+    if (this._brdSel === "new") {
+      const o = this._brdNew || (this._brdNew = { name: "", icon: "", from: "main", users: new Set() });
+      const make = act(this._brdBusy ? _sx("Creating…") : _sx("Create Dashboard"), () => { if (o.name.trim()) this._brdMake({ ...o, name: o.name.trim() }); });
+      const sync = () => { make.disabled = this._brdBusy || !o.name.trim(); };
+      box(_sx("Dashboard"), [nameRow(o.name, _sx("Name"), (v) => { o.name = v; }, (v) => { o.name = v; sync(); }), iconRow(o.icon, "person", (v) => { o.icon = v; })]);
+      box(_sx("Start From"), [["main", _sx("Copy of {name}", { name: this._brdLabel(this._brdOf("main")) }), _sx("Same rooms, tiles and look to begin with")], ["areas", _sx("Your Rooms"), _sx("Built fresh from your areas")]].map(([id, t, sub]) => {
+        const x = el("div", "row lrow camrow brdpick"), l = el("label");
+        l.append(el("span", "", t), el("small", "", sub));
+        x.append(l, el("span", "brdtick"));
+        x.setAttribute("role", "radio");
+        x.setAttribute("aria-checked", String(o.from === id));
+        x.onclick = () => { o.from = id; x.parentElement.querySelectorAll(".brdpick").forEach((n) => n.setAttribute("aria-checked", String(n === x))); };
+        return x;
+      }));
+      opensFor(o.users, (p, v) => {
+        if (v) o.users.add(p.id); else o.users.delete(p.id);
+        if (v && !o.name.trim()) { o.name = String(p.name || "").slice(0, 40); this._renderForm(); }
+      });
+      box(null, [make]);
+      sync();
+      return;
+    }
+
+    if (this._brdSel) {
+      const b = this._brdOf(this._brdSel), main = b.id === "main", now = this._board || "main";
+      const put = async (o) => { await this._brdDo({ type: "hemma/boards/update", board: b.id, ...o }); this._renderForm(); };
+      box(_sx("Dashboard"), [
+        nameRow(b.name, main ? _sx("Main") : _sx("Dashboard"), (v, i) => { if (!v) { i.value = b.name; return; } if (v !== b.name) put({ name: v }); }),
+        iconRow(b.icon, main ? "home" : "person", (v) => put({ icon: v })),
+      ]);
+      if (!main) opensFor(new Set(b.users || []), (p, v) => { const set = new Set((this._brdOf(b.id) || b).users || []); if (v) set.add(p.id); else set.delete(p.id); put({ users: [...set] }); });
+      const acts = [];
+      if (b.id !== now) acts.push(act(_sx("Edit This Dashboard"), () => host._boardGo(b.id, true)));
+      acts.push(act(this._brdBusy ? _sx("Creating…") : _sx("Duplicate Dashboard"), () => this._brdMake({ name: _sx("{name} Copy", { name: this._brdLabel(b) }).slice(0, 40), icon: b.icon || (main ? "home" : ""), from: b.id })));
+      if (!main) acts.push(act(_sx("Delete Dashboard…"), async () => {
+        const ok = await this._ask({ title: _sx("Delete “{name}”?", { name: this._brdLabel(b) }), confirmLabel: _sx("Delete"), destructive: true,
+          message: _sx("Everyone who uses it goes back to {name}. A copy is kept in the hemma_backups folder.", { name: this._brdLabel(this._brdOf("main")) }) });
+        if (!ok) return;
+        if (b.id === (this._board || "main") && !(await host._boardGo("main"))) return;
+        const r = await this._brdDo({ type: "hemma/boards/delete", board: b.id });
+        if (r && this._sel && this._brdSel === b.id) { this._brdSel = null; this._navDir = -1; this._renderForm(); }
+      }, true));
+      box(null, acts);
+      return;
+    }
+
+    const COLORS = ["orange", "indigo", "green", "pink", "teal", "purple"], HEX = { orange: "#FF9230", indigo: "#6155F5", green: "#30d158", pink: "#FF375F", teal: "#00C3D0", purple: "#CB30E0" };
+    box(null, boards.map((b, i) => {
+      const x = el("div", "row lrow goto camrow brdrow"), si = el("span", "sicon"), l = el("label"), main = b.id === "main", u = who(b);
+      x.style.cursor = "pointer";
+      si.style.setProperty("--i", "url('" + iconUrl(b.icon || (main ? "home" : "person")) + "')");
+      const c = COLORS[(i - 1 + COLORS.length) % COLORS.length];
+      si.style.setProperty("--sc", main ? "var(--hemma-color-blue, #0088FF)" : `var(--hemma-color-${c}, ${HEX[c]})`);
+      const n = b.devices || 0, dev = n === 1 ? _sx("Opens on 1 device") : n ? _sx("Opens on {n} devices", { n }) : "";
+      l.append(el("span", "", this._brdLabel(b)), el("small", "", main ? (many ? _sx("Everyone else") : _sx("Everyone"))
+        : u.length ? _sx("Opens for {names}", { names: names(u.map((p) => p.name)) }) : dev || _sx("Doesn't open on its own")));
+      const faces = el("span", "brdfaces");
+      u.slice(0, 3).forEach((p) => faces.appendChild(face(p, 24)));
+      x.append(si, l, faces, el("span", "camchev"));
+      x.onclick = () => go(b.id);
+      return x;
+    }).concat(act(_sx("Add Dashboard…"), () => { this._brdNew = null; go("new"); })));
+    if (many) {
+      const labels = { "": _sx("Automatic") };
+      boards.forEach((b) => { labels[b.id] = this._brdLabel(b); });
+      box(_sx("This Device"), [row(_sx("Opens"), this._combo(host._boardPinned(), [""].concat(boards.map((b) => b.id)), "", async (v) => { await host._boardPin(v || null); this._renderForm(); }, { fixed: true, labels }).wrap)],
+        host._boardPinned() ? _sx("This device always opens {name}, whoever is signed in.", { name: labels[host._boardPinned()] || "" }) : _sx("Automatic opens the dashboard of whoever is signed in."));
+    } else fs.appendChild(el("div", "gfoot", _sx("Add a dashboard for someone at home, or for a wall tablet. Each one has its own rooms, tiles and background.")));
+  }
+
   _autoRow(fs, id, empty) {
     const r = document.createElement("div");
     r.className = "row";
@@ -19554,7 +19785,8 @@ class HemmaPanel extends HTMLElement {
     const send = async (blob, variantValue) => {
       const cur = room.variables.image || "";
       const imgs = await this._images().catch(() => this._imgs || []);
-      const own = !/-demo$/.test(cur) && imgs.some((i) => i.name === cur && i.day);
+      const tag = this._board ? "-" + (slug(this._brdLabel(this._brdOf(this._board))) || this._board.slice(2, 6)) : "";
+      const own = !/-demo$/.test(cur) && imgs.some((i) => i.name === cur && i.day) && (!tag || cur.endsWith(tag));
       let name = cur;
       if (variantValue === "night") {
         if (!own) {
@@ -19565,7 +19797,7 @@ class HemmaPanel extends HTMLElement {
         name = await this._ask({
           title: _sx("Image name"),
           message: _sx("Lowercase letters, digits and hyphens. Uploading the same name replaces it."),
-          value: own ? cur : slug(room.name),
+          value: own ? cur : slug(room.name) + tag,
           confirmLabel: _sx("Upload"),
         });
         if (!name) return;

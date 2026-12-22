@@ -2294,6 +2294,8 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     .gmenu.mac button.hl { background: #0a84ff; background: AccentColor; box-shadow: none; }
     .capsel.held, .grp.held, .ct.held, .btn.held { opacity: 0.55; transition: none; }
     .gmenu.act button { padding-left: 18px; }
+    .gmenu button.dv { margin-top: 11px; }
+    .gmenu button.dv::after { content: ''; position: absolute; left: 14px; right: 14px; top: -6px; height: 0.5px; background: currentColor; opacity: 0.22; }
     .gmenu button:has(.gi) { padding-right: 50px; }
     .gmenu.mac.act button { padding-left: 12px; }
     .gmenu.mac button:has(.gi) { padding-right: 40px; }
@@ -2322,7 +2324,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     const m = document.createElement('div');
     const hvc = document.documentElement.classList;
     m.className = 'gmenu' + (mac ? ' mac' : '') + (current == null ? ' act' : '') + (hvc.contains('hemma-hv') ? (hvc.contains('hv-light') ? ' hv hvday' : ' hv') : '');
-    m.innerHTML = items.map(([k, l, ic, sub]) => `<button type="button" data-k="${esc(k)}" class="${[k === current ? 'on' : '', sub ? 'two' : ''].join(' ').trim()}">${sub ? `<span class="g2">${esc(l)}<small>${esc(sub)}</small></span>` : esc(l)}${ic ? `<i class="gi">${ic}</i>` : ''}</button>`).join('');
+    m.innerHTML = items.map(([k, l, ic, sub, dv]) => `<button type="button" data-k="${esc(k)}" class="${[k === current ? 'on' : '', sub ? 'two' : '', dv ? 'dv' : ''].join(' ').trim()}">${sub ? `<span class="g2">${esc(l)}<small>${esc(sub)}</small></span>` : esc(l)}${ic ? `<i class="gi">${ic}</i>` : ''}</button>`).join('');
     m.style.visibility = 'hidden';
     wrap.appendChild(m);
     const wr = wrap.getBoundingClientRect(), cr = cap.getBoundingClientRect();

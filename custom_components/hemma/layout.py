@@ -31,6 +31,8 @@ EVENT = f"{DOMAIN}_layout_updated"
 BACKUP_DIR = "hemma_backups"
 _ID = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 ID_KEY = "hemma_id"
+MAIN = "main"
+BOARD_ID = vol.All(str, vol.Match(_ID))
 
 
 def _bare(card: Any) -> Any:
@@ -135,27 +137,29 @@ def add_version(versions: list, snap: dict) -> list:
     return pinned[-KEEP_PINNED:] + loose[-KEEP:]
 
 
-def _store(hass: HomeAssistant) -> Store[dict]:
-    key = f"{DOMAIN}_layout_store"
-    if key not in hass.data:
-        hass.data[key] = Store(hass, STORE_VERSION, STORE_KEY, atomic_writes=True)
-    return hass.data[key]
+def _side_store(hass: HomeAssistant, base: str, board: str | None) -> Store[dict]:
+    name = f"{base}.{board}" if board else base
+    stores = hass.data.setdefault(f"{DOMAIN}_layout_stores", {})
+    if name not in stores:
+        stores[name] = Store(hass, STORE_VERSION, name, atomic_writes=True)
+    return stores[name]
 
 
-def _vstore(hass: HomeAssistant) -> Store[dict]:
-    key = f"{DOMAIN}_layout_vstore"
-    if key not in hass.data:
-        hass.data[key] = Store(hass, STORE_VERSION, VERSIONS_KEY, atomic_writes=True)
-    return hass.data[key]
+def _store(hass: HomeAssistant, board: str | None = None) -> Store[dict]:
+    return _side_store(hass, STORE_KEY, board)
 
 
-async def _data(hass: HomeAssistant) -> dict:
-    d = await _store(hass).async_load()
+def _vstore(hass: HomeAssistant, board: str | None = None) -> Store[dict]:
+    return _side_store(hass, VERSIONS_KEY, board)
+
+
+async def _data(hass: HomeAssistant, board: str | None = None) -> dict:
+    d = await _store(hass, board).async_load()
     return d if isinstance(d, dict) else {"rev": 0, "layout": None}
 
 
-async def _versions(hass: HomeAssistant) -> list:
-    d = await _vstore(hass).async_load()
+async def _versions(hass: HomeAssistant, board: str | None = None) -> list:
+    d = await _vstore(hass, board).async_load()
     return list((d or {}).get("items") or [])
 
 
@@ -168,15 +172,18 @@ def _lock(hass: HomeAssistant):
     return hass.data[key]
 
 
-async def _commit(hass: HomeAssistant, layout: dict, base_rev: int | None, force: bool, note: str, by: str | None) -> dict:
+async def _commit(hass: HomeAssistant, layout: dict, base_rev: int | None, force: bool, note: str, by: str | None, board: str | None = None) -> dict:
     async with _lock(hass):
-        data = await _data(hass)
+        data = await _data(hass, board)
+        if board and data.get("layout") is None:
+            raise LayoutError("not_found", "This dashboard was deleted")
         new, snap = apply_save(data, layout, base_rev, force, note, by)
         if snap is not None:
-            await _vstore(hass).async_save({"items": add_version(await _versions(hass), snap)})
-        await _store(hass).async_save(new)
-    hass.bus.async_fire(EVENT, {"rev": new["rev"]})
-    await _keep_boards_current(hass, new["layout"])
+            await _vstore(hass, board).async_save({"items": add_version(await _versions(hass, board), snap)})
+        await _store(hass, board).async_save(new)
+    hass.bus.async_fire(EVENT, {"rev": new["rev"], "board": board or MAIN})
+    if not board:
+        await _keep_boards_current(hass, new["layout"])
     return new
 
 
@@ -207,6 +214,11 @@ async def _keep_boards_current(hass: HomeAssistant, layout: dict) -> None:
         _LOGGER.debug("Hemma: couldn't update the old dashboards from the layout", exc_info=True)
 
 
+def _side(msg: dict) -> str | None:
+    b = msg.get("board")
+    return None if not b or b == MAIN else b
+
+
 @websocket_api.websocket_command({vol.Required("type"): "hemma/layout/get"})
 @websocket_api.async_response
 async def _ws_get(hass: HomeAssistant, connection, msg: dict) -> None:
@@ -232,32 +244,32 @@ async def _ws_save(hass: HomeAssistant, connection, msg: dict) -> None:
     connection.send_result(msg["id"], {"rev": new["rev"], "at": new["at"]})
 
 
-@websocket_api.websocket_command({vol.Required("type"): "hemma/layout/versions"})
+@websocket_api.websocket_command({vol.Required("type"): "hemma/layout/versions", vol.Optional("board"): BOARD_ID})
 @websocket_api.require_admin
 @websocket_api.async_response
 async def _ws_versions(hass: HomeAssistant, connection, msg: dict) -> None:
-    items = await _versions(hass)
+    items = await _versions(hass, _side(msg))
     out = [{k: v.get(k) for k in ("id", "at", "rev", "note", "by", "pinned")} for v in reversed(items)]
     connection.send_result(msg["id"], {"versions": out})
 
 
-@websocket_api.websocket_command({vol.Required("type"): "hemma/layout/version/get", vol.Required("version_id"): str})
+@websocket_api.websocket_command({vol.Required("type"): "hemma/layout/version/get", vol.Required("version_id"): str, vol.Optional("board"): BOARD_ID})
 @websocket_api.require_admin
 @websocket_api.async_response
 async def _ws_version_get(hass: HomeAssistant, connection, msg: dict) -> None:
-    hit = next((v for v in await _versions(hass) if v.get("id") == msg["version_id"]), None)
+    hit = next((v for v in await _versions(hass, _side(msg)) if v.get("id") == msg["version_id"]), None)
     if hit is None:
         connection.send_error(msg["id"], "not_found", "No such version")
         return
     connection.send_result(msg["id"], hit)
 
 
-@websocket_api.websocket_command({vol.Required("type"): "hemma/layout/version/pin", vol.Required("version_id"): str, vol.Required("pinned"): bool})
+@websocket_api.websocket_command({vol.Required("type"): "hemma/layout/version/pin", vol.Required("version_id"): str, vol.Required("pinned"): bool, vol.Optional("board"): BOARD_ID})
 @websocket_api.require_admin
 @websocket_api.async_response
 async def _ws_version_pin(hass: HomeAssistant, connection, msg: dict) -> None:
     async with _lock(hass):
-        items = await _versions(hass)
+        items = await _versions(hass, _side(msg))
         hit = next((v for v in items if v.get("id") == msg["version_id"]), None)
         if hit is None:
             connection.send_error(msg["id"], "not_found", "No such version")
@@ -266,23 +278,24 @@ async def _ws_version_pin(hass: HomeAssistant, connection, msg: dict) -> None:
             connection.send_error(msg["id"], "too_many_pinned", f"At most {KEEP_PINNED} versions can be pinned")
             return
         hit["pinned"] = msg["pinned"]
-        await _vstore(hass).async_save({"items": items})
+        await _vstore(hass, _side(msg)).async_save({"items": items})
     connection.send_result(msg["id"], {"ok": True})
 
 
-@websocket_api.websocket_command({vol.Required("type"): "hemma/layout/restore", vol.Required("version_id"): str})
+@websocket_api.websocket_command({vol.Required("type"): "hemma/layout/restore", vol.Required("version_id"): str, vol.Optional("board"): BOARD_ID})
 @websocket_api.require_admin
 @websocket_api.async_response
 async def _ws_restore(hass: HomeAssistant, connection, msg: dict) -> None:
-    hit = next((v for v in await _versions(hass) if v.get("id") == msg["version_id"]), None)
+    hit = next((v for v in await _versions(hass, _side(msg)) if v.get("id") == msg["version_id"]), None)
     if hit is None:
         connection.send_error(msg["id"], "not_found", "No such version")
         return
     lay = json.loads(json.dumps(hit["layout"]))
-    cur = (await _data(hass)).get("layout") or {}
+    board = _side(msg)
+    cur = (await _data(hass, board)).get("layout") or {}
     lay["source"] = {**(cur.get("source") or lay.get("source") or {}), "mirror": False}
     try:
-        new = await _commit(hass, lay, None, True, "Restored", connection.user.id if connection.user else None)
+        new = await _commit(hass, lay, None, True, "Restored", connection.user.id if connection.user else None, board)
     except LayoutError as err:
         connection.send_error(msg["id"], err.code, str(err))
         return
@@ -634,17 +647,24 @@ async def _ws_migrate(hass: HomeAssistant, connection, msg: dict) -> None:
     connection.send_result(msg["id"], out)
 
 
-@websocket_api.websocket_command({vol.Required("type"): "hemma/layout/dashboards"})
+@websocket_api.websocket_command({vol.Required("type"): "hemma/layout/dashboards", vol.Optional("board"): BOARD_ID})
 @websocket_api.async_response
 async def _ws_dashboards(hass: HomeAssistant, connection, msg: dict) -> None:
-    data = await _data(hass)
+    from .boards import brief, pick_board
+
+    extra: dict = {}
+    board = None
+    if "board" in msg:
+        board = await pick_board(hass, connection.user.id if connection.user else None, msg["board"])
+        extra = {"board": board or MAIN, **await brief(hass, connection.user)}
+    data = await _data(hass, board)
     layout = data.get("layout")
     if not layout:
-        connection.send_result(msg["id"], {"rev": 0, "desktop": None, "mobile": None})
+        connection.send_result(msg["id"], {"rev": 0, "desktop": None, "mobile": None, **extra})
         return
     ship = await _bundle(hass)
     desk, mob = to_dashboards(layout, {**ship, **((layout.get("desktop") or {}).get("templates") or {})}, {**ship, **((layout.get("phone") or {}).get("templates") or {})} if layout.get("phone") else None, ids=True)
-    connection.send_result(msg["id"], {"rev": int(data.get("rev") or 0), "owned": not ((layout.get("source") or {}).get("mirror", True)), "source": layout.get("source"), "desktop": desk, "mobile": mob})
+    connection.send_result(msg["id"], {"rev": int(data.get("rev") or 0), "owned": not ((layout.get("source") or {}).get("mirror", True)), "source": layout.get("source"), "desktop": desk, "mobile": mob, **extra})
 
 
 @websocket_api.websocket_command({vol.Required("type"): "hemma/layout/subscribe"})
@@ -654,7 +674,7 @@ async def _ws_subscribe(hass: HomeAssistant, connection, msg: dict) -> None:
 
     @callback
     def fwd(ev: Event) -> None:
-        connection.send_message(websocket_api.event_message(msg["id"], {"rev": (ev.data or {}).get("rev")}))
+        connection.send_message(websocket_api.event_message(msg["id"], {k: v for k, v in (ev.data or {}).items() if k in ("rev", "board", "boards")}))
 
     connection.subscriptions[msg["id"]] = hass.bus.async_listen(EVENT, fwd)
     connection.send_result(msg["id"])
@@ -718,12 +738,15 @@ def _mirror(hass: HomeAssistant) -> None:
     hass.data[f"{DOMAIN}_layout_mirror"] = hass.bus.async_listen("lovelace_updated", on)
 
 
-async def save_from_dashboards(hass: HomeAssistant, desk: dict, mob: dict | None, base_rev: int | None, force: bool, note: str, by: str | None) -> tuple[dict, list]:
-    data = await _data(hass)
+async def save_from_dashboards(hass: HomeAssistant, desk: dict, mob: dict | None, base_rev: int | None, force: bool, note: str, by: str | None, board: str | None = None) -> tuple[dict, list]:
+    data = await _data(hass, board)
     prev = data.get("layout")
     layout, notes = from_dashboards(desk, mob, prev, await _bundle(hass))
     same = _check(layout, desk, mob)
     if not all(same.values()):
+        if board:
+            _LOGGER.warning("Hemma: a save to dashboard %s couldn't be stored exactly (%s); nothing was changed", board, same)
+            raise LayoutError("unstorable", "This change can't be stored yet; nothing was changed")
         if prev is not None and not ((prev.get("source") or {}).get("mirror", True)):
             db, mb = _boards(hass, prev.get("source") or {})
             if db is None or (mob is not None and mb is None):
@@ -738,7 +761,7 @@ async def save_from_dashboards(hass: HomeAssistant, desk: dict, mob: dict | None
     src = dict((prev or {}).get("source") or {})
     src["mirror"] = False
     layout["source"] = src
-    return await _commit(hass, layout, base_rev, force, note, by), notes
+    return await _commit(hass, layout, base_rev, force, note, by, board), notes
 
 
 @websocket_api.websocket_command({
@@ -748,12 +771,13 @@ async def save_from_dashboards(hass: HomeAssistant, desk: dict, mob: dict | None
     vol.Optional("base_rev"): vol.Any(int, None),
     vol.Optional("force", default=False): bool,
     vol.Optional("note", default="Saved in Studio"): vol.All(str, vol.Length(max=200)),
+    vol.Optional("board"): BOARD_ID,
 })
 @websocket_api.require_admin
 @websocket_api.async_response
 async def _ws_save_dashboards(hass: HomeAssistant, connection, msg: dict) -> None:
     try:
-        new, notes = await save_from_dashboards(hass, msg["desktop"], msg.get("mobile"), msg.get("base_rev"), msg["force"], msg["note"], connection.user.id if connection.user else None)
+        new, notes = await save_from_dashboards(hass, msg["desktop"], msg.get("mobile"), msg.get("base_rev"), msg["force"], msg["note"], connection.user.id if connection.user else None, _side(msg))
     except LayoutError as err:
         connection.send_error(msg["id"], err.code, str(err))
         return
@@ -799,24 +823,32 @@ def refresh_layout_templates(layout: dict, ship: dict) -> bool:
 
 
 async def async_follow_renames(hass: HomeAssistant, mapping: dict, hits: Any, keep) -> bool:
-    data = await _data(hass)
-    layout = data.get("layout")
-    if not layout:
-        return False
-    nxt = rename_layout(layout, mapping, hits)
-    if nxt == layout:
-        return False
-    await keep("hemma.layout", data)
-    await _commit(hass, nxt, None, True, "Entity IDs renamed", None)
-    return True
+    from .boards import board_ids
+
+    moved = False
+    for board in (None, *await board_ids(hass)):
+        data = await _data(hass, board)
+        layout = data.get("layout")
+        if not layout:
+            continue
+        nxt = rename_layout(layout, mapping, hits)
+        if nxt == layout:
+            continue
+        await keep(f"hemma.layout.{board}" if board else "hemma.layout", data)
+        await _commit(hass, nxt, None, True, "Entity IDs renamed", None, board)
+        moved = True
+    return moved
 
 
 async def _refresh_on_start(hass: HomeAssistant) -> None:
+    from .boards import board_ids
+
     await auto_migrate(hass)
-    data = await _data(hass)
-    layout = data.get("layout")
-    if not layout or (layout.get("source") or {}).get("mirror", True):
-        return
-    nxt = json.loads(json.dumps(layout))
-    if refresh_layout_templates(nxt, await _bundle(hass)):
-        await _commit(hass, nxt, int(data.get("rev") or 0), False, "Hemma templates updated", None)
+    for board in (None, *await board_ids(hass)):
+        data = await _data(hass, board)
+        layout = data.get("layout")
+        if not layout or (layout.get("source") or {}).get("mirror", True):
+            continue
+        nxt = json.loads(json.dumps(layout))
+        if refresh_layout_templates(nxt, await _bundle(hass)):
+            await _commit(hass, nxt, int(data.get("rev") or 0), False, "Hemma templates updated", None, board)
