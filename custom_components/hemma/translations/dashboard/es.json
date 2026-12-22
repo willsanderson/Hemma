@@ -492,6 +492,7 @@
   "notify.safety.moisture": "Agua detectada",
   "notify.safety.safety": "Alerta de seguridad",
   "notify.safety.smoke": "Humo detectado",
+  "notify.safety.tamper": "Manipulación detectada",
   "notify.show_less": "Mostrar menos",
   "notify.soil_at": "Tierra al {n} %",
   "notify.time_sensitive": "Urgente",
@@ -2181,5 +2182,7 @@
   "studio.24_hours": "24 horas",
   "studio.ignored_devices": "Dispositivos ignorados",
   "studio.add_device": "Añadir dispositivo",
-  "studio.system_tv_note": "Los televisores y altavoces nunca aparecen, porque muchos se desconectan al apagarlos."
+  "studio.system_tv_note": "Los televisores y altavoces nunca aparecen, porque muchos se desconectan al apagarlos.",
+  "studio.tampering": "Manipulación",
+  "studio.hazard_phones_note": "El humo, el gas, las fugas y la alarma emiten un aviso sonoro, incluso en silencio. La manipulación envía un aviso normal."
 }

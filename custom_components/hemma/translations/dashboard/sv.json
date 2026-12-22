@@ -496,6 +496,7 @@
 	"notify.safety.moisture": "Vatten upptäckt",
 	"notify.safety.safety": "Säkerhetsvarning",
 	"notify.safety.smoke": "Rök upptäckt",
+	"notify.safety.tamper": "Manipulation upptäckt",
 	"notify.show_less": "Visa mindre",
 	"notify.soil_at": "Jordfuktighet {n}%",
 	"notify.time_sensitive": "Tidskänslig",
@@ -2253,5 +2254,7 @@
 	"studio.24_hours": "24 timmar",
 	"studio.ignored_devices": "Ignorerade enheter",
 	"studio.add_device": "Lägg till enhet",
-	"studio.system_tv_note": "TV-apparater och högtalare visas aldrig, eftersom många går offline när de stängs av."
+	"studio.system_tv_note": "TV-apparater och högtalare visas aldrig, eftersom många går offline när de stängs av.",
+	"studio.tampering": "Manipulation",
+	"studio.hazard_phones_note": "Rök, gas, läckor och larmet ger en hög ljudsignal, även i tyst läge. Manipulation skickar en vanlig notis."
 }

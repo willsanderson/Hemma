@@ -8,8 +8,10 @@
 - **A dashboard for a device:** a wall tablet or a shared phone can always open the same dashboard, whoever is signed in. Switch between dashboards from the … menu.
 - **System tile:** one place for everything about your home that needs a look. It shows repairs, devices that have gone offline, low batteries and updates, and its popup adds your Home Assistant version, the last backup and how busy the server is. It stays off the dashboard until something needs attention. The Updates tile is still there if you prefer it.
 - **System settings:** choose what the tile watches, how long a device has to be offline before it counts, and which devices to ignore. You can also show System as a badge on Home.
+- **Tamper alerts:** when a lock, doorbell or sensor reports tampering, it shows in the notification center. Phones chosen under Dashboard Settings › Notifications › Alarm on Phones get a normal notification. You can turn it off there too.
+- **Calendar changes show right away:** new, moved and deleted events appear on the Calendar tile, in the popup and on screensavers as soon as Home Assistant has them. Before, it could take five minutes.
 
-Restart Home Assistant once after updating to turn on dashboards for each person.
+Restart Home Assistant once after updating to turn on dashboards for each person and tamper alerts on phones.
 
 ### Fixes
 
@@ -17,6 +19,9 @@ Restart Home Assistant once after updating to turn on dashboards for each person
 - **Complete notes instead of a cut-off summary:** when an integration only supplies a short summary and links to GitHub, the full notes are read from there. Restart Home Assistant once after updating to turn this on.
 - **Easier to read:** links to contributors and pull requests are left out, and an update that only calls itself "Server" or "Firmware" shows its full name.
 - **Repairs open inside the dashboard:** tapping a repair in the Updates popup or the notification center shows what's wrong and the button to fix it, such as Restart, which asks before it restarts. Before, it took you to Home Assistant's settings.
+- **Days follow your home's time zone:** energy charts start the day at midnight at home, even on a phone or tablet set to another time zone. Sensor history, camera activity and "Yesterday" follow the time zone in your Home Assistant profile.
+- **Alarm history in Spanish and Basque:** alerts sent to phones are now in those languages too.
+- **Tile settings preview:** the preview could show an empty circle the first time an icon was used.
 - **Updates popup spacing:** on tablets and desktops, the Repairs heading no longer touches the updates above it.
 
 ## 2.7.6

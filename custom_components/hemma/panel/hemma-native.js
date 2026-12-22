@@ -353,6 +353,7 @@ const CSS = `
   .mnu button.red { color: #FF6961; }
   .mnu.pop2 { position: fixed; z-index: 75; }
   .mnu.ricp { width: 292px; padding: 12px; }
+  .mnu.inpane { background: rgba(62,62,65,.97); }
   .mnu.ricp .pt { display: block; margin: 0 2px 10px; font-size: 14px; font-weight: 600; }
   .mnu .icg { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; max-height: 260px; overflow-y: auto; }
   .mnu .ic2 { all: unset; box-sizing: border-box; aspect-ratio: 1; border-radius: 10px; display: grid; place-items: center; background: rgba(255,255,255,.1); cursor: pointer; }
@@ -3894,6 +3895,7 @@ class HemmaNativePanel extends HTMLElement {
       const host = this, rt = s._renderTabs;
       s._renderTabs = function (...a) { const r = rt.apply(this, a); if (host._studio === s && host._edReady) { s._markDirty(); host._edFollow(); host._edHead(); } return r; };
       s._embedLight = false;
+      s._embedIconPop = (anchor, o) => (this._studio === s ? this._iconPop(anchor, o) : null);
       s._embedRoomIcon = (anchor, sr) => (this._studio === s ? this._roomIconPop(anchor, sr, () => { try { s._renderForm(); } catch (e) {} }) : null);
       s._embedReveal = () => (this._studio === s && this._edit && this._edHomeStyle(s) !== this._edStyle ? this._edPreview(true, true) : null);
       s._embedAddTile = (room) => { const k = this._edKeyFor(room); if (k) this._edAdd(k); };
@@ -4092,14 +4094,14 @@ class HemmaNativePanel extends HTMLElement {
   }
 
   _edWhen(at, withDay) {
-    const d = new Date(at * 1000), L = (this._hass && this._hass.language) || undefined;
+    const d = (window.hemmaHere || ((x) => new Date(x)))(at * 1000), L = (this._hass && this._hass.language) || undefined;
     const t = fmtDT(d, L, { hour: "numeric", minute: "2-digit" });
     if (!withDay) return t;
     return this._edDay(at) + ", " + t;
   }
 
   _edDay(at) {
-    const d = new Date(at * 1000), now = new Date(), L = (this._hass && this._hass.language) || undefined;
+    const here = window.hemmaHere || ((x) => new Date(x)), d = here(at * 1000), now = here(Date.now()), L = (this._hass && this._hass.language) || undefined;
     const day = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
     const diff = Math.round((day(now) - day(d)) / 86400000);
     if (diff === 0) return T("native.today", "Today");
@@ -6514,8 +6516,10 @@ class HemmaNativePanel extends HTMLElement {
     m.innerHTML = html;
     R.appendChild(m);
     const a = anchor.getBoundingClientRect(), w = m.offsetWidth, h = m.offsetHeight;
-    m.style.left = Math.max(8, Math.min(innerWidth - w - 8, a.right - w + 8)) + "px";
+    const pane = this._studio && anchor.getRootNode() === this._studio.shadowRoot && anchor.closest(".card");
+    m.style.left = Math.max(8, Math.min(innerWidth - w - 8, pane ? pane.getBoundingClientRect().left : a.right - w + 8)) + "px";
     m.style.top = (a.bottom + 6 + h < innerHeight - 8 ? a.bottom + 6 : Math.max(8, a.top - h - 6)) + "px";
+    if (pane) m.classList.add("inpane");
     anchor.classList.add("open");
     let done = false;
     const close = (after) => {
@@ -6550,11 +6554,16 @@ class HemmaNativePanel extends HTMLElement {
   _roomIconPop(anchor, sr, after) {
     const s = this._studio;
     if (!s || !sr) return;
-    const info = s._embedRoomIcons(sr), url = (g) => (window.hemmaIconUrl ? window.hemmaIconUrl(g) : "");
-    const cell = (id, g, label) => `<button type="button" class="ic2${(info.chosen || "") === id ? " on" : ""}" data-id="${esc(id)}" title="${esc(label)}" aria-label="${esc(label)}"><i style="--g:url('${url(g)}')"></i></button>`;
-    const m = this._popAt(anchor, `<b class="pt">${esc(T("native.room_icon_title", "Icon for {name}", { name: sr.name }))}</b><div class="icg">${cell("", info.auto, T("native.automatic", "Automatic"))}${info.choices.map((c) => cell(c.id, c.id, c.label)).join("")}</div>`, "ricp");
-    if (s.classList.contains("is-light")) m.classList.add("lit");
-    m.querySelectorAll(".ic2").forEach((b) => { b.onclick = () => m._close(() => { s._embedSetRoomIcon(sr, b.dataset.id); this._edPreview(true); if (after) after(); }); });
+    const info = s._embedRoomIcons(sr);
+    this._iconPop(anchor, { name: sr.name, on: info.chosen || "", list: [{ id: "", icon: info.auto, label: T("native.automatic", "Automatic") }].concat(info.choices),
+      pick: (id) => { s._embedSetRoomIcon(sr, id); this._edPreview(true); if (after) after(); } });
+  }
+
+  _iconPop(anchor, o) {
+    const url = (g) => (window.hemmaIconUrl ? window.hemmaIconUrl(g) : "");
+    const m = this._popAt(anchor, `<b class="pt">${esc(o.name ? T("native.room_icon_title", "Icon for {name}", { name: o.name }) : T("native.choose_icon", "Choose Icon"))}</b><div class="icg">${o.list.map((c) => `<button type="button" class="ic2${o.on === c.id ? " on" : ""}" data-id="${esc(c.id)}" title="${esc(c.label)}" aria-label="${esc(c.label)}"><i style="--g:url('${url(c.icon || c.id)}')"></i></button>`).join("")}</div>`, "ricp");
+    if (this._studio && this._studio.classList.contains("is-light")) m.classList.add("lit");
+    m.querySelectorAll(".ic2").forEach((b) => { b.onclick = () => m._close(() => o.pick(b.dataset.id)); });
   }
 
   async _sbDelete(i) {
@@ -7378,7 +7387,7 @@ class HemmaNativePanel extends HTMLElement {
       r.on = n > 0; r.hide = n <= 0; r.icon = "plex"; r.color = "#FFCC00";
     } else if (k === "calendar") {
       let nx = window.hemmaCalNext ? window.hemmaCalNext(this._hass, this._dashV || {}) : null;
-      if (!nx) { try { const cc = JSON.parse(localStorage.getItem("hemma_cal_soon") || "null"), now = Date.now(), end = new Date(); end.setHours(24, 0, 0, 0); const live = ((cc && cc.events) || []).filter((e) => e.b > now); const lit = live.find((e) => !e.day && e.a < end.getTime()); const ev = lit || live.find((e) => e.day && e.a < end.getTime()) || live[0]; if (ev) nx = { text: ev.title, lit: !!lit, ev, list: [], day: new Date().getDate() }; } catch (e) {} }
+      if (!nx) { try { const cc = JSON.parse(localStorage.getItem("hemma_cal_soon") || "null"), now = Date.now(), end = new Date(); if (window.hemmaCal) end.setTime(window.hemmaCal.addDays(this._hass, now, 1)); else end.setHours(24, 0, 0, 0); const live = ((cc && cc.events) || []).filter((e) => e.b > now); const lit = live.find((e) => !e.day && e.a < end.getTime()); const ev = lit || live.find((e) => e.day && e.a < end.getTime()) || live[0]; if (ev) nx = { text: ev.title, lit: !!lit, ev, list: [], day: (window.hemmaHere ? window.hemmaHere(now) : new Date()).getDate() }; } catch (e) {} }
       r.text = nx ? nx.text : "";
       r.on = !!(nx && nx.lit);
       if (nx && nx.soon && !this._edit && String(V.size || "").toLowerCase() !== "large") { r.name = nx.text; r.text = nx.soon; }

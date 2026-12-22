@@ -1583,18 +1583,18 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       const total = act.reduce((t, x) => t + ((x.end || Date.now()) - x.start), 0);
       band.innerHTML = act.map((x) => `<i style="left:${((x.start - H.start) / span * 100).toFixed(2)}%;width:${(((x.end || H.end) - x.start) / span * 100).toFixed(2)}%"></i>`).join('');
       R.querySelector('.sks').textContent = act.length ? T('sensor.n_times', '{n}× · {d}', { n: act.length, d: this._dur(total) }) : '';
-      const ticks = [];
-      if (vs === 24) { const d = new Date(H.start); d.setMinutes(0, 0, 0); d.setHours(Math.ceil((d.getHours() + 1) / 6) * 6); for (let t = d.getTime(); t < H.end - span * Math.min(0.3, 62 / (axis.clientWidth || 280)); t += 6 * 3600000) ticks.push([t, fmtDT(new Date(t), L, { hour: 'numeric' })]); }
-      else { const d = new Date(H.start); d.setHours(24, 0, 0, 0); for (let t = d.getTime(); t < H.end - span * Math.min(0.3, 62 / (axis.clientWidth || 280)); t += 86400000) ticks.push([t, new Date(t).toLocaleDateString(L, { weekday: 'short' })]); }
+      const ticks = [], CC = window.hemmaCal, W = (t) => CC.wall(this._hass, t);
+      if (vs === 24) { for (let t = CC.dayStart(this._hass, H.start); t < H.end - span * Math.min(0.3, 62 / (axis.clientWidth || 280)); t += 6 * 3600000) if (t > H.start) ticks.push([t, fmtDT(W(t), L, { hour: 'numeric' })]); }
+      else { for (let t = CC.addDays(this._hass, H.start, 1); t < H.end - span * Math.min(0.3, 62 / (axis.clientWidth || 280)); t = CC.addDays(this._hass, t, 1)) ticks.push([t, W(t).toLocaleDateString(L, { weekday: 'short' })]); }
       axis.innerHTML = ticks.map(([t, l]) => `<span style="left:${((t - H.start) / span * 100).toFixed(2)}%">${esc(l)}</span>`).join('') + `<span style="left:100%">${esc(T('sensor.now', 'Now'))}</span>`;
       const rows = H.segs.slice().reverse().slice(0, 40), rel = cached(NF, Intl.RelativeTimeFormat, L, { numeric: 'auto' });
-      const dayKey = (t) => new Date(t).toDateString(), today = new Date(); today.setHours(0, 0, 0, 0);
-      const dayName = (t) => { const d = new Date(t); d.setHours(0, 0, 0, 0); const n = Math.round((d - today) / 86400000); const w = n >= -1 ? rel.format(n, 'day') : d.toLocaleDateString(L, { weekday: 'long', month: 'short', day: 'numeric' }); return w.charAt(0).toUpperCase() + w.slice(1); };
+      const dayKey = (t) => W(t).toDateString(), today = W(Date.now()); today.setHours(0, 0, 0, 0);
+      const dayName = (t) => { const d = W(t); d.setHours(0, 0, 0, 0); const n = Math.round((d - today) / 86400000); const w = n >= -1 ? rel.format(n, 'day') : d.toLocaleDateString(L, { weekday: 'long', month: 'short', day: 'numeric' }); return w.charAt(0).toUpperCase() + w.slice(1); };
       let last = '', html = '';
       rows.forEach((x) => {
         if (dayKey(x.start) !== last) { last = dayKey(x.start); html += `<div class="sday">${esc(dayName(x.start))}</div>`; }
         const sub = x.end ? T('sensor.for', 'for {d}', { d: this._dur(x.end - x.start) }) : T('sensor.since_now', 'until now');
-        html += `<div class="srow"><span class="d${x.s === 'on' ? '' : ' off'}"></span><b>${esc(this._word(x.s))}</b><time>${esc(fmtDT(new Date(x.start), L, { hour: 'numeric', minute: '2-digit' }))}</time><small>${esc(sub)}</small></div>`;
+        html += `<div class="srow"><span class="d${x.s === 'on' ? '' : ' off'}"></span><b>${esc(this._word(x.s))}</b><time>${esc(fmtDT(W(x.start), L, { hour: 'numeric', minute: '2-digit' }))}</time><small>${esc(sub)}</small></div>`;
       });
       list.innerHTML = html || `<div class="snone">${esc(T('sensor.no_changes', 'No changes in this period'))}</div>`;
       if (this._swap) { this._swap = false; if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) [band, axis, R.querySelector('.sks'), R.querySelector('.skl'), list].forEach((el) => el && el.animate([{ opacity: 0.35 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' })); }
@@ -1610,8 +1610,8 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     const off = (ts, z) => { const p = parts(ts, z, { hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }); return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute, +p.second) - Math.floor(ts / 1000) * 1000; };
     const ymd = (ts, z) => { const p = parts(ts, z, { year: 'numeric', month: '2-digit', day: '2-digit' }); return [+p.year, +p.month, +p.day]; };
     const at = (y, m, d, z) => { const g = Date.UTC(y, m - 1, d); return g - off(g - off(g, z), z); };
-    const dayStart = (h, ts) => { const z = tz(h), [y, m, d] = ymd(ts, z); return at(y, m, d, z); };
-    const addDays = (h, ts, n) => { const z = tz(h), [y, m, d] = ymd(ts, z); return at(y, m, d + n, z); };
+    const dayStart = (h, ts, z = tz(h)) => { const [y, m, d] = ymd(ts, z); return at(y, m, d, z); };
+    const addDays = (h, ts, n, z = tz(h)) => { const [y, m, d] = ymd(ts, z); return at(y, m, d + n, z); };
     const all = (h) => Object.keys((h && h.states) || {}).filter((id) => id.indexOf('calendar.') === 0).sort();
     const ids = (h, V) => { const pick = Array.isArray(V && V.hemma_screensaver_calendars) ? V.hemma_screensaver_calendars.filter((id) => h.states[id]) : []; return pick.length ? pick : all(h); };
     const color = (h, id) => CAL_PAL[Math.max(0, all(h).indexOf(id)) % CAL_PAL.length];
@@ -1622,12 +1622,39 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       const a = t(e.start), b = t(e.end);
       return { cal: id, color: color(h, id), title: e.summary || '', day, a, b: Number.isFinite(b) && b > a ? b : a + (day ? 86400000 : 3600000), loc: e.location || '', desc: e.description || '', uid: e.uid || '' };
     };
+    // Home Assistant pushes a calendar's events whenever they change; a changed push marks what is on screen as old.
+    const live = new Map();
+    let conn = null, tell = 0;
+    const listen = (h, list) => {
+      const c = h.connection;
+      if (!c || !c.subscribeMessage) return;
+      if (c !== conn) { live.clear(); conn = c; }
+      const from = dayStart(h, Date.now()), to = addDays(h, from, 42);
+      list.forEach((id) => {
+        const old = live.get(id);
+        if (old && old.from === from) return;
+        const sub = { from, sig: null };
+        live.set(id, sub);
+        const off = c.subscribeMessage((m) => {
+          if (live.get(id) !== sub || !m || !Array.isArray(m.events)) return;
+          const sig = JSON.stringify(m.events), was = sub.sig;
+          sub.sig = sig;
+          if (was === null || was === sig) return;
+          cache.forEach((r, k) => { if (k.split('|')[0].split(',').includes(id)) { r.at = 0; if (r.p) r.redo = true; } });
+          clearTimeout(tell);
+          tell = setTimeout(() => { window.dispatchEvent(new Event('hemma-cal')); window.dispatchEvent(new Event('hemma-cal-live')); }, 60);
+        }, { type: 'calendar/event/subscribe', entity_id: id, start: new Date(from).toISOString(), end: new Date(to).toISOString() });
+        sub.off = Promise.resolve(off).catch(() => { setTimeout(() => { if (live.get(id) === sub) live.delete(id); }, 300000); return null; });
+        if (old) old.off.then((u) => u && u());
+      });
+    };
     const get = (h, list, a, b, force) => {
+      listen(h, list);
       const key = list.join(',') + '|' + a + '|' + b, hit = cache.get(key);
       if (hit && !force && (hit.p || Date.now() - hit.at < 300000)) return hit;
       const rec = hit || { at: 0, data: null };
       rec.p = Promise.all(list.map((id) => h.callApi('GET', `calendars/${id}?start=${encodeURIComponent(new Date(a).toISOString())}&end=${encodeURIComponent(new Date(b).toISOString())}`).then((r) => (r || []).map((e) => norm(h, id, e)), () => [])))
-        .then((ls) => { rec.data = [].concat(...ls).filter((e) => Number.isFinite(e.a)).sort((x, y) => (y.day - x.day) || (x.a - y.a) || x.title.localeCompare(y.title)); rec.at = Date.now(); rec.p = null; window.dispatchEvent(new Event('hemma-cal')); return rec.data; }, () => { rec.p = null; return rec.data || []; });
+        .then((ls) => { rec.data = [].concat(...ls).filter((e) => Number.isFinite(e.a)).sort((x, y) => (y.day - x.day) || (x.a - y.a) || x.title.localeCompare(y.title)); rec.at = rec.redo ? 0 : Date.now(); rec.redo = false; rec.p = null; window.dispatchEvent(new Event('hemma-cal')); return rec.data; }, () => { rec.p = null; return rec.data || []; });
       cache.set(key, rec);
       return rec;
     };
@@ -1646,8 +1673,8 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     };
     const clear = () => cache.clear();
     // The dashboard's wall time as a plain Date, so its own hours and days read right on a device in another zone.
-    const wall = (h, ts) => {
-      const z = tz(h), d = new Date(ts);
+    const wall = (h, ts, z = tz(h)) => {
+      const d = new Date(ts);
       if (!z || isNaN(d) || z === dtf().resolvedOptions().timeZone) return d;
       const p = parts(ts, z, { hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
       return new Date(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute, +p.second, d.getMilliseconds());
@@ -1656,8 +1683,14 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       const now = Date.now(), rec = get(h, list, dayStart(h, now), addDays(h, now, 7));
       return Promise.resolve(rec.p).then(() => (rec.data || []).map((e) => ({ name: e.title, day: e.day, a: wall(h, e.a), b: wall(h, e.b), c: e.color })).sort((x, y) => x.a - y.a));
     };
-    return { tz, at, dayStart, addDays, ymd, ids, all, color, name, get, soon, clear, wall, week };
+    const home = (h) => (h && h.config && h.config.time_zone) || undefined;
+    return { tz, home, at, dayStart, addDays, ymd, ids, all, color, name, get, soon, clear, wall, week };
   })();
+  // A moment as a wall clock Date: the profile's time zone, or the home's own where Home Assistant sums up days itself.
+  window.hemmaHere = window.hemmaHere || ((ts, home) => {
+    const h = (document.querySelector('home-assistant') || {}).hass, C = window.hemmaCal;
+    return C.wall(h, ts, home ? C.home(h) : C.tz(h));
+  });
   const calH12 = (h) => { const t = ((h && h.locale) || {}).time_format; return t === '12' ? true : t === '24' ? false : undefined; };
   const calTime = (h, ts) => { const L = ((h && h.locale) || {}).language || (h && h.language) || undefined; return fmtDT(new Date(ts), L, { hour: 'numeric', minute: '2-digit', hour12: calH12(h), timeZone: window.hemmaCal.tz(h) }); };
   const calDay = (h, ts, o) => { const L = ((h && h.locale) || {}).language || (h && h.language) || undefined; return fmtDT(new Date(ts), L, Object.assign({ timeZone: window.hemmaCal.tz(h) }, o)); };
@@ -4223,7 +4256,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       const zone = Object.values(h.states).find((z) => z.entity_id.startsWith('zone.') && z.attributes.friendly_name === s);
       const fmt = h.formatEntityState ? h.formatEntityState(st) : s;
       const where = s === 'home' || s === 'not_home' || !zone ? fmt : T('presence.at', 'At {zone}', { zone: s });
-      const t = new Date(st.last_changed), today = new Date().toDateString() === t.toDateString();
+      const t = window.hemmaHere(st.last_changed), today = window.hemmaHere(Date.now()).toDateString() === t.toDateString();
       const lang = (h.locale && h.locale.language) || undefined;
       const when = today ? fmtDT(t, lang, { hour: 'numeric', minute: '2-digit' }) : fmtDT(t, lang, { weekday: 'short', hour: 'numeric', minute: '2-digit' });
       root.querySelector('.hd b').textContent = name;
@@ -4831,14 +4864,15 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
       if (!id || !this._hass.callWS) { plot.innerHTML = `<div class="empty">—</div>`; return; }
       const r = this._range;
       const now = new Date();
-      const start = r === 'day' ? new Date(now.getFullYear(), now.getMonth(), now.getDate())
+      const CC = window.hemmaCal, hz = CC.home(this._hass), W = (t) => CC.wall(this._hass, t, hz);
+      const start = r === 'day' ? new Date(CC.dayStart(this._hass, now.getTime(), hz))
         : new Date(now.getTime() - (r === 'week' ? 7 : 30) * 864e5);
-      const key = r + start.toDateString();
+      const key = r + W(start).toDateString();
       const stats = (from, period) => this._hass.callWS({ type: 'recorder/statistics_during_period', start_time: from.toISOString(), statistic_ids: [id], period, types: ['mean'] })
         .then((res) => ((res && res[id]) || []).filter((p) => p.mean != null).map((p) => ({ t: p.start, v: p.mean }))).catch(() => []);
       if (!this._series[key]) this._series[key] = stats(start, r === 'month' ? 'day' : 'hour');
       // HA writes an hour's mean only once the hour ends, so the hour in progress comes from the five-minute table.
-      const hour = new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours());
+      const hour = new Date(Math.floor(now.getTime() / 36e5) * 36e5);
       const [done, fresh] = await Promise.all([this._series[key], r === 'day' ? stats(hour, '5minute') : Promise.resolve([])]);
       if (this._range !== r) return;
       const live = watts(this._hass.states[id]);
@@ -4849,11 +4883,11 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
       plot.innerHTML = svg || `<div class="empty">${esc(T('energy.no_history', 'No history yet'))}</div>`;
       axis.style.display = svg ? '' : 'none';
       const fmt = (d, o) => fmtDT(d, this._hass.locale && this._hass.locale.language || undefined, o);
-      if (svg) scrub(plot, series, (v) => powerParts(v).join(' '), (t) => fmt(new Date(t), r === 'month' ? { month: 'short', day: 'numeric' } : r === 'week' ? { weekday: 'short', hour: 'numeric' } : { hour: 'numeric', minute: '2-digit' }), false, top);
+      if (svg) scrub(plot, series, (v) => powerParts(v).join(' '), (t) => fmt(W(t), r === 'month' ? { month: 'short', day: 'numeric' } : r === 'week' ? { weekday: 'short', hour: 'numeric' } : { hour: 'numeric', minute: '2-digit' }), false, top);
       this._fitOk = false; requestAnimationFrame(() => this._fitChart()); setTimeout(() => { this._fitOk = false; this._fitChart(); }, 700);
       axis.innerHTML = r === 'day'
-        ? `<span>${fmt(start, { hour: 'numeric' })}</span><span>${esc(T('energy.now', 'Now'))}</span>`
-        : `<span>${fmt(start, { month: 'short', day: 'numeric' })}</span><span>${esc(T('energy.now', 'Now'))}</span>`;
+        ? `<span>${fmt(W(start), { hour: 'numeric' })}</span><span>${esc(T('energy.now', 'Now'))}</span>`
+        : `<span>${fmt(W(start), { month: 'short', day: 'numeric' })}</span><span>${esc(T('energy.now', 'Now'))}</span>`;
     }
     _paint() {
       const c = this._config, S = this._hass.states, root = this.shadowRoot;
@@ -6724,7 +6758,7 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
         const l2 = grp ? F.first(it) : it.tv ? [F.clean(it.number), F.second(it)].filter(Boolean).join(' \u00b7 ') : [g1, yr].filter(Boolean).join(' \u00b7 ');
         const rt = Number(it.runtime) || 0, h = Math.floor(rt / 60), m = rt % 60;
         const run = grp || !rt ? '' : !h ? T('plex.runtime_m', '{m} min', { m }) : !m ? T('plex.runtime_h', '{h} hr', { h }) : T('plex.runtime_hm', '{h} hr {m} min', { h, m });
-        const at = new Date(it.airdate), d0 = new Date(); d0.setHours(0, 0, 0, 0);
+        const at = window.hemmaHere(it.airdate), d0 = window.hemmaHere(Date.now()); d0.setHours(0, 0, 0, 0);
         const a0 = new Date(at); a0.setHours(0, 0, 0, 0);
         const n = Math.round((d0 - a0) / 864e5), lang = (this._hass && this._hass.language) || undefined;
         const day = isNaN(at) ? '' : n <= 0 ? T('saver.today', 'Today').toLocaleLowerCase(lang) : n === 1 ? T('time.yesterday', 'Yesterday').toLocaleLowerCase(lang) : n < 7 ? fmtDT(at, lang, { weekday: 'long' }) : fmtDT(at, lang, { month: 'short', day: 'numeric' });
@@ -6799,6 +6833,8 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
   // Recently Added as a screensaver: full screen, moving on by itself, the time in the corner. Tapping a poster opens its details as in the popup; any other tap goes back to the dashboard.
   const SAVER = { layer: null, last: Date.now() };
   const wallNow = () => window.hemmaCal.wall(CAMS.hassNow(), Date.now());
+  const saverCalEvery = (fn, layer, min) => { SAVER.cal = setInterval(fn, min * 60000); SAVER.calNow = () => { if (SAVER.layer === layer) fn(); }; };
+  window.addEventListener('hemma-cal-live', () => { if (SAVER.calNow) SAVER.calNow(); });
   try { window.CSS.registerProperty({ name: '--agk', syntax: '<number>', inherits: true, initialValue: '0' }); } catch (_) {}
   // Kept on the device too, so a reloaded dashboard paints the artwork's color at once instead of the default first.
   const keptMap = (key, max) => {
@@ -7898,14 +7934,14 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       if (!wid || !hs.connection) return;
       hs.connection.sendMessagePromise({ type: 'call_service', domain: 'weather', service: 'get_forecasts', service_data: { type: 'daily' }, target: { entity_id: wid }, return_response: true }).then((r) => {
         fc = (((r && r.response) || {})[wid] || {}).forecast || null;
-        if (fc) $('.fc').innerHTML = fc.slice(1, 6).map((d) => `<div><span>${esc(fmtDT(new Date(d.datetime), lang, { weekday: 'short' }))}</span><i style="--i:url('${wxIcon(d.condition)}')"></i><span>${Math.round(d.temperature)}° / ${Math.round(d.templow != null ? d.templow : d.temperature)}°</span></div>`).join('');
+        if (fc) $('.fc').innerHTML = fc.slice(1, 6).map((d) => `<div><span>${esc(fmtDT(window.hemmaHere(d.datetime), lang, { weekday: 'short' }))}</span><i style="--i:url('${wxIcon(d.condition)}')"></i><span>${Math.round(d.temperature)}° / ${Math.round(d.templow != null ? d.templow : d.temperature)}°</span></div>`).join('');
         wx(); media();
       }).catch(() => {});
     };
     setTimeout(() => { const g = $('.stg'); if (g) g.classList.remove('still'); }, 2500);
     wx(); forecast(); calendar();
     SAVER.wx = setInterval(() => { wx(); }, 60000);
-    SAVER.cal = setInterval(calendar, 5 * 60000);
+    saverCalEvery(calendar, layer, 5);
     SAVER.fc = setInterval(forecast, 30 * 60000);
     saverDrift([['.dt', '.ck'], ['.md'], ['.wx', '.fc'], ['.cal', '.gl']].map((g) => g.map((q) => $(q))));
     if (keep) saverMini(sr, 'pill');
@@ -8609,7 +8645,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     const x0 = (fr.left - sb.left) / k, y0 = (fr.top - sb.top) / k, y1 = (fr.bottom - sb.top) / k;
     const H = y1 - y0, n = Math.max(2, Math.min(5, Math.floor((H - 74) / 61)));
     const now = (from.querySelector('.cd') || {}).textContent || '', tp = (from.querySelector('.tp') || {}).textContent || '';
-    const day = (d, i) => i ? fmtDT(new Date(d.datetime), lang, { weekday: 'short' }) : T('saver.today', 'Today');
+    const day = (d, i) => i ? fmtDT(window.hemmaHere(d.datetime), lang, { weekday: 'short' }) : T('saver.today', 'Today');
     const dim = Object.assign(document.createElement('div'), { className: 'sn-dim' }), box = Object.assign(document.createElement('div'), { className: 'sn sw' });
     Object.assign(box.style, { left: x0 + 'px', top: y0 + 'px', width: Math.max(300, stg.offsetWidth - x0 - 24) + 'px', bottom: 'auto' });
     const ico = (c) => `<b style="--i:url(&quot;${wxIcon(c)}&quot;)"></b>`;
@@ -8999,7 +9035,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       SAVER.clock = setInterval(draw, 10000);
       forecast(); SAVER.fc = setInterval(forecast, 30 * 60000);
       if (kind === 'week') {
-        calendar(); SAVER.cal = setInterval(calendar, 5 * 60000);
+        calendar(); saverCalEvery(calendar, layer, 5);
         let artFor = null;
         const artwork = () => {
           if (o.bg !== 'artwork' && o.bg !== 'album') return;
@@ -9335,7 +9371,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
           const cl = (t) => String(t || '').replace(/\s+/g, ' ').trim(), se = /S(\d+)E(\d+)/i.exec(cl(it.number));
           const sub = it.eps && it.eps.length > 1 ? T('plex.n_new_episodes', '{n} new episodes', { n: it.eps.length }) : it.tv ? [se ? `S${Number(se[1])}, E${Number(se[2])}` : cl(it.number), cl(it.episode)].filter(Boolean).join(' · ') : [T('plex.movie', 'Movie'), (String(it.aired || '').match(/^(\d{4})/) || [])[1] || ''].filter(Boolean).join(' · ');
           $('.mp .sub2').textContent = sub;
-          const at = new Date(it.airdate), days = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(at.getFullYear(), at.getMonth(), at.getDate())) / 864e5);
+          const at = window.hemmaHere(it.airdate), days = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(at.getFullYear(), at.getMonth(), at.getDate())) / 864e5);
           $('.mp .wh').textContent = !isFinite(days) ? '' : days <= 0 ? T('plex.added_today', 'Added today') : days === 1 ? T('plex.added_yesterday', 'Added yesterday') : days < 7 ? T('plex.added_on', 'Added {day}', { day: fmtDT(at, lang, { weekday: 'long' }) }) : T('plex.added_on', 'Added {day}', { day: fmtDT(at, lang, { month: 'short', day: 'numeric' }) });
           sr.querySelectorAll('.mp .dots i').forEach((x, k) => x.classList.toggle('on', k === raIdx));
         }
@@ -9361,7 +9397,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     forecast(); upNext();
     SAVER.clock = setInterval(paint, 1000);
     SAVER.fc = setInterval(forecast, 30 * 60000);
-    SAVER.cal = setInterval(upNext, 10 * 60000);
+    saverCalEvery(upNext, layer, 10);
     const onRs = () => { if (SAVER.layer === layer) build(); };
     window.addEventListener('resize', onRs);
     SAVER.unfit = () => window.removeEventListener('resize', onRs);
@@ -9476,9 +9512,9 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       };
       // Under New Media, the day the poster in front arrived: Today, Yesterday, a weekday this week, then the date.
       const dayOf = (t) => {
-        const at = new Date(typeof t === 'number' && t < 1e12 ? t * 1000 : t);
+        const at = window.hemmaHere(typeof t === 'number' && t < 1e12 ? t * 1000 : t);
         if (isNaN(at)) return '';
-        const d0 = new Date(); d0.setHours(0, 0, 0, 0);
+        const d0 = window.hemmaHere(Date.now()); d0.setHours(0, 0, 0, 0);
         const a0 = new Date(at); a0.setHours(0, 0, 0, 0);
         const n = Math.round((d0 - a0) / 86400000);
         if (n <= 0) return T('saver.today', 'Today');
@@ -9835,7 +9871,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       const S = this._hass.states;
       const logs = sib.filter((k) => k.startsWith('sensor.') && S[k] && S[k].attributes.device_class === 'timestamp' && 'category' in S[k].attributes);
       const evs = sib.filter((k) => k.startsWith('event.'));
-      const start = new Date(); start.setHours(0, 0, 0, 0);
+      const start = new Date(window.hemmaCal.dayStart(this._hass, Date.now()));
       const out = [];
       try {
         if (logs.length) {
@@ -9855,7 +9891,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       this._acts = out.filter((a) => { const k = a.id + a.at.getTime(); if (seen.has(k)) return false; seen.add(k); return true; }).sort((a, b) => b.at - a.at).slice(0, 6);
       this._paint();
     }
-    _time(d) { return fmtDT(d, (this._hass.locale && this._hass.locale.language) || undefined, { hour: 'numeric', minute: '2-digit' }); }
+    _time(d) { return fmtDT(window.hemmaHere(d), (this._hass.locale && this._hass.locale.language) || undefined, { hour: 'numeric', minute: '2-digit' }); }
     _paint() {
       const root = this.shadowRoot, wrap = root.querySelector('.wrap');
       if (!wrap || !this._hass) return;
@@ -9989,7 +10025,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       const sib = sibs(hass, id), S = hass.states;
       const logs = sib.filter((k) => k.startsWith('sensor.') && S[k] && S[k].attributes.device_class === 'timestamp' && 'category' in S[k].attributes);
       const evs = sib.filter((k) => k.startsWith('event.'));
-      const start = new Date(); start.setHours(0, 0, 0, 0);
+      const start = new Date(window.hemmaCal.dayStart(hass, Date.now()));
       const out = [];
       try {
         if (logs.length) {

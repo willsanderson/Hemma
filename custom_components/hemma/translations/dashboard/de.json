@@ -494,6 +494,7 @@
 	"notify.safety.moisture": "Wasser erkannt",
 	"notify.safety.safety": "Sicherheitswarnung",
 	"notify.safety.smoke": "Rauch erkannt",
+	"notify.safety.tamper": "Manipulation erkannt",
 	"notify.show_less": "Weniger anzeigen",
 	"notify.soil_at": "Boden bei {n} %",
 	"notify.time_sensitive": "Zeitkritisch",
@@ -2154,5 +2155,7 @@
 	"studio.24_hours": "24 Stunden",
 	"studio.ignored_devices": "Ignorierte Geräte",
 	"studio.add_device": "Gerät hinzufügen",
-	"studio.system_tv_note": "Fernseher und Lautsprecher werden nie aufgeführt, da viele offline gehen, wenn sie ausgeschaltet werden."
+	"studio.system_tv_note": "Fernseher und Lautsprecher werden nie aufgeführt, da viele offline gehen, wenn sie ausgeschaltet werden.",
+	"studio.tampering": "Manipulation",
+	"studio.hazard_phones_note": "Rauch, Gas, Lecks und die Alarmanlage lösen einen lauten Alarm aus, auch im Lautlosmodus. Bei Manipulation kommt eine normale Mitteilung."
 }

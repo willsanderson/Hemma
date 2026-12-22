@@ -492,6 +492,7 @@
   "notify.safety.moisture": "Ura detektatu da",
   "notify.safety.safety": "Segurtasun-alerta",
   "notify.safety.smoke": "Kea detektatu da",
+  "notify.safety.tamper": "Manipulazioa detektatu da",
   "notify.show_less": "Erakutsi gutxiago",
   "notify.soil_at": "Lurra: %{n}",
   "notify.time_sensitive": "Presazkoa",
@@ -2181,5 +2182,7 @@
   "studio.24_hours": "24 ordu",
   "studio.ignored_devices": "Ez ikusitako gailuak",
   "studio.add_device": "Gehitu gailua",
-  "studio.system_tv_note": "Telebistak eta bozgorailuak ez dira inoiz agertzen, asko deskonektatu egiten direlako itzaltzean."
+  "studio.system_tv_note": "Telebistak eta bozgorailuak ez dira inoiz agertzen, asko deskonektatu egiten direlako itzaltzean.",
+  "studio.tampering": "Manipulazioa",
+  "studio.hazard_phones_note": "Keak, gasak, ihesek eta alarmak abisu ozena ematen dute, isilik egonda ere. Manipulazioak abisu arrunta bidaltzen du."
 }

@@ -494,6 +494,7 @@
   "notify.safety.moisture": "检测到漏水",
   "notify.safety.safety": "安全警报",
   "notify.safety.smoke": "检测到烟雾",
+  "notify.safety.tamper": "检测到拆动",
   "notify.show_less": "收起",
   "notify.soil_at": "土壤湿度 {n}%",
   "notify.time_sensitive": "紧急",
@@ -2268,5 +2269,7 @@
   "studio.24_hours": "24 小时",
   "studio.ignored_devices": "忽略的设备",
   "studio.add_device": "添加设备",
-  "studio.system_tv_note": "电视和音箱不会列出，因为许多设备关机后会离线。"
+  "studio.system_tv_note": "电视和音箱不会列出，因为许多设备关机后会离线。",
+  "studio.tampering": "拆动",
+  "studio.hazard_phones_note": "烟雾、燃气、漏水和警报会发出响亮的提醒，静音时也会响。拆动只发送普通通知。"
 }

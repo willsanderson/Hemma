@@ -6049,18 +6049,20 @@ window.hemmaMenuGlass = {
       const COLORS = ['#00C3D0', '#FFCC00', '#0A84FF', '#FF453A', '#BF5AF2', '#30D158', '#FF9F0A', '#64D2FF', '#FF375F', '#5E5CE6', '#AC8E68', '#66D4CF'];
       const range = this._enRange || 'day';
       const days = range === 'week' ? 7 : range === 'month' ? 30 : 1, n = range === 'day' ? 24 : days;
-      const day = new Date(); day.setHours(0, 0, 0, 0);
+      const CC = window.hemmaCal, W = (t) => (window.hemmaHere ? window.hemmaHere(t, true) : new Date(t));
+      const day = W(Date.now()); day.setHours(0, 0, 0, 0);
       const start = new Date(day); start.setDate(start.getDate() - (days - 1));
+      const from = CC ? new Date(CC.addDays(this._hass, Date.now(), 1 - days, CC.home(this._hass))) : start;
       let stats = {};
       try {
-        stats = await this._hass.callWS({ type: 'recorder/statistics_during_period', start_time: start.toISOString(),
+        stats = await this._hass.callWS({ type: 'recorder/statistics_during_period', start_time: from.toISOString(),
           period: range === 'day' ? 'hour' : 'day', statistic_ids: devices.map((d) => d.stat_consumption), types: ['change'], units: { energy: 'kWh' } });
       } catch (_) { stats = {}; }
       if (!row.isConnected || (this._enRange || 'day') !== range) return;
       const st = (this._hass && this._hass.states) || {};
       const lang = this._hass && this._hass.language;
       const slotOf = (t) => {
-        const d = new Date(typeof t === 'number' ? t : Date.parse(t));
+        const d = W(typeof t === 'number' ? t : Date.parse(t));
         if (range === 'day') return d.getHours();
         const m = new Date(d); m.setHours(0, 0, 0, 0);
         return Math.round((m - start) / 86400000);
@@ -6081,7 +6083,7 @@ window.hemmaMenuGlass = {
       const sum = devs.reduce((a, d) => a + d.total, 0);
       const keep = row._en && row._en.range === range && row._en.n === n && row._en.count === devs.length;
       const E = row._en = { range, n, count: devs.length, sel: keep ? row._en.sel : null, cur: keep ? row._en.cur : null, shown: row._en ? row._en.shown : 0, raf: 0, nraf: 0 };
-      const past = range === 'day' ? new Date().getHours() + 1 : n;
+      const past = range === 'day' ? W(Date.now()).getHours() + 1 : n;
       const sub = range === 'day' ? _hemmaT('nav.energy_today', 'Today') : range === 'week' ? _hemmaT('nav.energy_past_week', 'Past 7 Days') : _hemmaT('nav.energy_past_month', 'Past 30 Days');
       const seg = [['day', _hemmaT('nav.energy_day', 'Day')], ['week', _hemmaT('nav.energy_week', 'Week')], ['month', _hemmaT('nav.energy_month', 'Month')]]
         .map(([k, l]) => '<button type="button" data-r="' + k + '" aria-pressed="' + (k === range) + '">' + esc(l) + '</button>').join('');
@@ -12980,8 +12982,9 @@ window.hemmaMenuGlass = {
     }
     var bits = [];
     if (watered) {
-      var d0 = new Date(); d0.setHours(0, 0, 0, 0);
-      var dw = new Date(ms(watered)); dw.setHours(0, 0, 0, 0);
+      var here = window.hemmaHere || function (t) { return new Date(t); };
+      var d0 = here(Date.now()); d0.setHours(0, 0, 0, 0);
+      var dw = here(ms(watered)); dw.setHours(0, 0, 0, 0);
       var days = Math.round((d0 - dw) / 86400000);
       bits.push(days <= 0 ? _hemmaT('plant.watered_today', 'Watered today')
         : days === 1 ? _hemmaT('plant.watered_yesterday', 'Watered yesterday') : _hemmaT('plant.watered_days_ago', 'Watered {n} days ago', { n: days }));
@@ -13159,8 +13162,9 @@ window.hemmaMenuGlass = {
     var loc = (h && h.locale) || {};
     var lang = loc.language || (h && h.language) || undefined;
     var hour12 = loc.time_format === '12' ? true : loc.time_format === '24' ? false : undefined;
-    var d = new Date(ms);
-    var now = new Date();
+    var here = window.hemmaHere || function (t) { return new Date(t); };
+    var d = here(ms);
+    var now = here(Date.now());
     var day = function (x) { return new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(); };
     var days = Math.round((day(now) - day(d)) / 864e5);
     try {
@@ -13625,39 +13629,40 @@ window.hemmaMenuGlass = {
       gas: { word: _hemmaT('notify.safety.gas', 'Gas detected'), icon: 'gas' },
       carbon_monoxide: { word: _hemmaT('notify.safety.carbon_monoxide', 'Carbon monoxide detected'), icon: 'exclamation' },
       safety: { word: _hemmaT('notify.safety.safety', 'Safety alert'), icon: 'exclamation' },
+      tamper: { word: _hemmaT('notify.safety.tamper', 'Tampering detected'), icon: 'exclamation' },
     };
-    if (on('safety')) {
+    if (on('safety') || on('tamper')) {
       ids.forEach(function (id) {
         if (id.indexOf('binary_sensor.') !== 0) return;
         var st = S[id];
         if (st.state !== 'on') return;
-        var kind = SAFETY[dc(st)];
-        if (!kind) return;
+        var cls = dc(st), kind = SAFETY[cls], tam = cls === 'tamper';
+        if (!kind || !on(tam ? 'tamper' : 'safety')) return;
         var ep = HAZ.open[id];
         rows.push({
           id: 'hemma:safety:' + id,
           when: (ep && ep.start) || Date.parse(st.last_changed || '') || Date.now(),
           label: kind.word,
-          sub: roomOf(id) || nameOf(st),
+          sub: tam ? nameOf(st).replace(/\s+tamper(ing)?( detection| alarm)?$/i, '') : roomOf(id) || nameOf(st),
           icon: kind.icon,
           tone: 'bad',
           entity: id,
           rank: 1,
-          urgent: true,
+          urgent: !tam,
         });
       });
     }
 
-    var clock = function (ms) { return new Date(ms).toLocaleTimeString((hass.locale && hass.locale.language) || undefined, { hour: 'numeric', minute: '2-digit' }); };
+    var clock = function (ms) { return (window.hemmaHere ? window.hemmaHere(ms) : new Date(ms)).toLocaleTimeString((hass.locale && hass.locale.language) || undefined, { hour: 'numeric', minute: '2-digit' }); };
     HAZ.ended.forEach(function (e) {
-      if (HAZ.open[e.entity] || !(e.kind === 'alarm' ? on('alarm') : on('safety'))) return;
+      if (HAZ.open[e.entity] || !on(e.kind === 'alarm' || e.kind === 'tamper' ? e.kind : 'safety')) return;
       var kind = e.kind === 'alarm' ? { word: _hemmaT('notify.safety.alarm', 'Alarm triggered'), icon: 'alarm-fill' } : SAFETY[e.kind];
       if (!kind) return;
       rows.push({
         id: 'hemma:hazard:' + e.id,
         when: e.end,
         label: kind.word,
-        sub: (e.room || e.name || '') + ' · ' + _hemmaT('notify.hazard_span', '{a} to {b}', { a: clock(e.start), b: clock(e.end) }),
+        sub: (e.kind === 'tamper' ? e.name || e.room || '' : e.room || e.name || '') + ' · ' + _hemmaT('notify.hazard_span', '{a} to {b}', { a: clock(e.start), b: clock(e.end) }),
         icon: kind.icon,
         tone: 'accent',
         entity: S[e.entity] ? e.entity : null,
@@ -13735,7 +13740,7 @@ window.hemmaMenuGlass = {
 
     if (on('plants')) {
       var midnight = new Date();
-      midnight.setHours(0, 0, 0, 0);
+      if (window.hemmaCal) midnight = new Date(window.hemmaCal.dayStart(hass, Date.now())); else midnight.setHours(0, 0, 0, 0);
       ids.forEach(function (id) {
         if (id.indexOf('plant.') !== 0) return;
         var st = S[id];
@@ -15503,7 +15508,7 @@ window.hemmaMenuGlass = {
   }
 
   // The categories a dashboard can switch off, as the panel writes them.
-  var TYPES = ['safety', 'air', 'locks', 'alarm', 'doorbell', 'doors', 'people', 'people_mine',
+  var TYPES = ['safety', 'tamper', 'air', 'locks', 'alarm', 'doorbell', 'doors', 'people', 'people_mine',
     'vacuum', 'appliances', 'plants', 'battery', 'updates', 'restart', 'plex'];
 
   function configureFrom(V) {

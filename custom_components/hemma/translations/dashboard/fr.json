@@ -494,6 +494,7 @@
   "notify.safety.moisture": "Fuite d'eau détectée",
   "notify.safety.safety": "Alerte de sécurité",
   "notify.safety.smoke": "Fumée détectée",
+  "notify.safety.tamper": "Tentative de manipulation détectée",
   "notify.show_less": "Afficher moins",
   "notify.soil_at": "Sol à {n} %",
   "notify.time_sensitive": "Urgent",
@@ -2154,5 +2155,7 @@
   "studio.24_hours": "24 heures",
   "studio.ignored_devices": "Appareils ignorés",
   "studio.add_device": "Ajouter un appareil",
-  "studio.system_tv_note": "Les téléviseurs et les enceintes n’apparaissent jamais, car beaucoup passent hors ligne une fois éteints."
+  "studio.system_tv_note": "Les téléviseurs et les enceintes n’apparaissent jamais, car beaucoup passent hors ligne une fois éteints.",
+  "studio.tampering": "Manipulation",
+  "studio.hazard_phones_note": "La fumée, le gaz, les fuites et l’alarme déclenchent une alerte sonore, même en silencieux. Une manipulation envoie une notification normale."
 }

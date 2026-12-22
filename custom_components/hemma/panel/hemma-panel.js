@@ -1718,6 +1718,8 @@ const SECTIONS = [
     fields: [
       { key: "notify_safety", glyph: "exclamation", tone: "var(--hemma-popup-ui-bad, #FF453A)", label: "Leaks, smoke and CO", type: "bool", boolDefault: true,
         always: true, ord: 0, abc: true },
+      { key: "notify_tamper", glyph: "lock-open-fill", tone: "var(--hemma-popup-ui-bad, #FF453A)", label: "Tampering", type: "bool", boolDefault: true,
+        always: true, ord: 0, abc: true },
       { key: "notify_air", glyph: "co2-fill", tone: "var(--hemma-popup-ui-warn, #FF9F0A)", label: "High carbon dioxide", type: "bool", boolDefault: true,
         always: true, ord: 0, abc: true },
       { key: "notify_locks", glyph: "lock-fill", tone: "var(--hemma-popup-ui-good, #30D158)", label: "Locks", type: "bool", boolDefault: true,
@@ -2262,7 +2264,7 @@ const EMBED_SUBS = {
     { id: "night", label: "Night", keys: ["hemma_phone_night", "hemma_phone_night_sensor", "hemma_phone_night_below", "hemma_phone_night_hours", "hemma_phone_night_on", "hemma_phone_night_off"] },
   ],
   Notifications: [
-    { id: "safe", label: "Safety and Security", keys: ["notify_safety", "notify_air", "notify_locks", "notify_alarm", "notify_doorbell", "notify_doors"] },
+    { id: "safe", label: "Safety and Security", keys: ["notify_safety", "notify_tamper", "notify_air", "notify_locks", "notify_alarm", "notify_doorbell", "notify_doors"] },
     { id: "home", label: "Around the Home", keys: ["notify_people", "notify_vacuum", "notify_appliances", "notify_plex", "notify_plants", "notify_battery", "notify_updates", "notify_restart", "notify_people_mine"] },
     { id: "push", label: "Alarm on Phones", keys: ["_hemma_hazard_phones"] },
     { id: "watch", label: "Appliances", keys: ["notification_appliances", "notification_appliance_timers"] },
@@ -7394,7 +7396,8 @@ class HemmaPanel extends HTMLElement {
         .band.detail .tile.tnew .tbody .subcard.choicecard > .row.choice > label { flex:1 1 auto !important; max-width:none !important; }
         .band.detail .tile.tnew .tbody .subcard.choicecard > .row.choice.on > label { color:var(--hemma-color-orange, #FF9230) !important; }
         .choicecard > .row.choice:focus-visible { outline:2px solid var(--hemma-color-orange, #FF9230); outline-offset:-2px; }
-        .card.roomhead { display:flex !important; align-items:center; gap:16px; padding:12px 14px 12px 12px !important; }
+        :host .band.detail .card.card .subcard.roomhead { padding:12px 14px 12px 12px !important; }
+        .card.roomhead, .card .subcard.roomhead { display:flex !important; align-items:center; gap:16px; padding:12px 14px 12px 12px !important; }
         .roomhead .rhicon { all:unset; flex:none; width:56px; height:56px; border-radius:16px; display:grid; place-items:center; cursor:pointer; box-sizing:border-box; border:2px solid var(--hemma-color-orange, #FF9230); background:rgba(255,255,255,.06); }
         :host(.is-light) .roomhead .rhicon { background:#fff; }
         .roomhead .rhicon i { width:28px; height:28px; background:var(--hemma-color-orange, #FF9230); -webkit-mask:var(--i) center/contain no-repeat; mask:var(--i) center/contain no-repeat; }
@@ -9423,7 +9426,6 @@ class HemmaPanel extends HTMLElement {
         .brdfaces .brdface + .brdface { margin-left:-7px; }
         .row.brdrow > .camchev { margin-left:4px !important; }
         .row.brdpick { cursor:pointer; }
-        :host .band.detail .card.card.card .row > input.brdname { color:var(--el-1) !important; -webkit-text-fill-color:currentColor; }
         .brdtick { flex:none; width:15px; height:13px; margin-left:auto; background:var(--hemma-color-blue, #0a84ff); -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 12' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 6.5 5 10l7.5-8.5'/%3E%3C/svg%3E") center/contain no-repeat; opacity:0; }
         .brdpick[aria-checked="true"] > .brdtick { opacity:1; }
         :host .band.detail .card .addrow.brdact { color:var(--hemma-color-blue, #0a84ff); }
@@ -15859,11 +15861,13 @@ class HemmaPanel extends HTMLElement {
 
         if (f.type === "hazardphones") {
           row.remove();
-          const box = document.createElement("div");
+          const box = document.createElement("div"), note = document.createElement("div");
+          note.className = "gfoot";
           const sel = () => (this._hazEdit ? this._hazEdit : new Set((this._haz && this._haz.selected) || []));
           const paint = () => {
             box.replaceChildren();
             const list = (this._haz && this._haz.phones) || [];
+            note.hidden = !list.length;
             if (this._haz && !list.length) { const r = document.createElement("div"); r.className = "row"; const l = document.createElement("label"); l.textContent = _sx("No phones with the Home Assistant app"); r.appendChild(l); box.appendChild(r); return; }
             list.forEach((ph) => {
               const r = document.createElement("div"); r.className = "row";
@@ -15899,8 +15903,9 @@ class HemmaPanel extends HTMLElement {
             const hd = document.createElement("div"); hd.className = "subtitle"; hd.textContent = _sx(f.label); fs.appendChild(hd);
           }
           paint();
+          note.textContent = _sx("Smoke, gas, leaks and the alarm make a loud alert, even on silent. Tampering sends a normal one.");
           if (!this._haz && this._hass && this._hass.callWS) this._hass.callWS({ type: "hemma/hazard/get" }).then((r) => { this._haz = r || { phones: [], selected: [] }; paint(); }).catch(() => { this._haz = { phones: [], selected: [] }; paint(); });
-          fs.appendChild(box);
+          fs.append(box, note);
           return;
         }
 
@@ -19353,6 +19358,13 @@ class HemmaPanel extends HTMLElement {
     }
   }
 
+  _brdIcons() {
+    const seen = new Set(), named = { "ipad-landscape": _sx("Tablet"), iphone: _sx("Phone"), person: _sx("Person"), home: _sx("Home") };
+    return ROOM_ICON_CHOICES.filter((x) => x !== "default").concat("ipad-landscape", "iphone", USER_ICONS)
+      .filter((x) => { const u = iconUrl(x); return seen.has(u) ? false : seen.add(u); })
+      .map((x) => ({ id: x, label: named[x] || roomIconLabel(x) }));
+  }
+
   async _brdMake(o) {
     if (this._brdBusy) return;
     this._brdBusy = true;
@@ -19405,23 +19417,32 @@ class HemmaPanel extends HTMLElement {
     }
     const who = (b) => (b.users || []).map((id) => people.find((p) => p.id === id)).filter(Boolean);
     const names = (list) => { try { return new Intl.ListFormat((this._hass && this._hass.language) || "en", { type: "conjunction" }).format(list); } catch (e) { return list.join(", "); } };
-    const iconRow = (cur, auto, set) => {
-      const list = ROOM_ICON_CHOICES.filter((x) => x !== "default").concat("ipad-landscape", "iphone", USER_ICONS), labels = { "ipad-landscape": _sx("Tablet"), iphone: _sx("Phone") };
-      list.forEach((x) => { if (!labels[x]) labels[x] = USER_ICONS.includes(x) ? x.replace(/[-_]/g, " ") : x === "person" ? _sx("Person") : x === "home" ? _sx("Home") : roomIconLabel(x); });
-      return row(_sx("Icon"), this._combo(cur || auto, list, "", (v) => set(v || ""), { fixed: true, labels }).wrap);
-    };
-    const nameRow = (cur, ph, set, live) => {
-      const i = el("input");
-      i.type = "text";
-      i.maxLength = 40;
-      i.className = "brdname";
-      i.value = cur || "";
-      i.placeholder = ph;
-      i.setAttribute("aria-label", _sx("Name"));
-      if (live) i.oninput = () => live(i.value);
-      i.onchange = () => set(i.value.trim(), i);
-      i.onkeydown = (e) => { if (e.key === "Enter") i.blur(); };
-      return row(_sx("Name"), i);
+    const headCard = (o) => {
+      const c = el("div", "subcard roomhead"), ic = el("button", "rhicon"), gi = el("i"), ni = el("input", "roomname"), clr = el("button", "rhclear");
+      let cur = o.icon || o.auto;
+      const paint = () => gi.style.setProperty("--i", "url('" + iconUrl(cur) + "')");
+      paint();
+      ic.type = clr.type = "button";
+      ic.setAttribute("aria-label", _sx("Icon"));
+      ic.appendChild(gi);
+      ic.onclick = () => this._embedIconPop && this._embedIconPop(ic, { name: ni.value.trim(), on: cur, list: this._brdIcons(), pick: (v) => { cur = v; paint(); o.setIcon(v); } });
+      ni.type = "text";
+      ni.maxLength = 40;
+      ni.value = o.name;
+      ni.placeholder = _sx("Name");
+      ni.spellcheck = false;
+      ni.enterKeyHint = "done";
+      ni.setAttribute("aria-label", _sx("Name"));
+      clr.setAttribute("aria-label", _sx("Clear"));
+      const sync = () => { clr.classList.toggle("on", !!ni.value); if (o.live) o.live(ni.value); };
+      sync();
+      ni.oninput = sync;
+      clr.onmousedown = (e) => e.preventDefault();
+      clr.onclick = () => { ni.value = ""; sync(); ni.focus(); };
+      ni.onkeydown = (e) => { e.stopPropagation(); if (e.key === "Enter") { e.preventDefault(); ni.blur(); } else if (e.key === "Escape") { ni.value = o.name; sync(); ni.blur(); } };
+      ni.onblur = () => { const v = ni.value.trim(); if (!v && !o.live) { ni.value = o.name; sync(); } else if (v !== o.name) o.setName(v); };
+      c.append(ic, ni, clr);
+      fs.appendChild(c);
     };
     const opensFor = (on, set) => {
       if (!people.length) return;
@@ -19436,7 +19457,7 @@ class HemmaPanel extends HTMLElement {
       const o = this._brdNew || (this._brdNew = { name: "", icon: "", from: "main", users: new Set() });
       const make = act(this._brdBusy ? _sx("Creating…") : _sx("Create Dashboard"), () => { if (o.name.trim()) this._brdMake({ ...o, name: o.name.trim() }); });
       const sync = () => { make.disabled = this._brdBusy || !o.name.trim(); };
-      box(_sx("Dashboard"), [nameRow(o.name, _sx("Name"), (v) => { o.name = v; }, (v) => { o.name = v; sync(); }), iconRow(o.icon, "person", (v) => { o.icon = v; })]);
+      headCard({ name: o.name, icon: o.icon, auto: "person", setName: (v) => { o.name = v; }, live: (v) => { o.name = v; sync(); }, setIcon: (v) => { o.icon = v; } });
       box(_sx("Start From"), [["main", _sx("Copy of {name}", { name: this._brdLabel(this._brdOf("main")) }), _sx("Same rooms, tiles and look to begin with")], ["areas", _sx("Your Rooms"), _sx("Built fresh from your areas")]].map(([id, t, sub]) => {
         const x = el("div", "row lrow camrow brdpick"), l = el("label");
         l.append(el("span", "", t), el("small", "", sub));
@@ -19458,10 +19479,7 @@ class HemmaPanel extends HTMLElement {
     if (this._brdSel) {
       const b = this._brdOf(this._brdSel), main = b.id === "main", now = this._board || "main";
       const put = async (o) => { await this._brdDo({ type: "hemma/boards/update", board: b.id, ...o }); this._renderForm(); };
-      box(_sx("Dashboard"), [
-        nameRow(b.name, main ? _sx("Main") : _sx("Dashboard"), (v, i) => { if (!v) { i.value = b.name; return; } if (v !== b.name) put({ name: v }); }),
-        iconRow(b.icon, main ? "home" : "person", (v) => put({ icon: v })),
-      ]);
+      headCard({ name: this._brdLabel(b), icon: b.icon, auto: main ? "home" : "person", setName: (v) => put({ name: v }), setIcon: (v) => put({ icon: v }) });
       if (!main) opensFor(new Set(b.users || []), (p, v) => { const set = new Set((this._brdOf(b.id) || b).users || []); if (v) set.add(p.id); else set.delete(p.id); put({ users: [...set] }); });
       const acts = [];
       if (b.id !== now) acts.push(act(_sx("Edit This Dashboard"), () => host._boardGo(b.id, true)));
