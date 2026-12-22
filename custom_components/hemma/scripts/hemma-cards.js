@@ -2969,6 +2969,12 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
   if (!customElements.get('hemma-battery-panel')) customElements.define('hemma-battery-panel', HemmaBatteryPanel);
 
   const UPD_MAIN = ['update.home_assistant_core_update', 'update.home_assistant_operating_system_update', 'update.home_assistant_supervisor_update'];
+  const UPD_CREDIT = / \(by (?:\[@[^\]]+\]\([^)]*\)|@[\w-]+)(?: in \[#\d+\]\([^)]*\))?\)| \[[\w./-]+#\d+\]\([^)]*\) by \[@[^\]]+\]\([^)]*\)| by @[\w-]+(?:\[bot\])? in https:\/\/github\.com\/\S+\/pull\/\d+/g;
+  // Plain text before Home Assistant 2026.12, { release_notes, messages } since.
+  const updNotes = (r) => {
+    const o = r && typeof r === 'object' ? r : { release_notes: r }, t = typeof o.release_notes === 'string' ? o.release_notes.trim() : '';
+    return { more: /^No changelog found/.test(t) ? '' : t.replace(UPD_CREDIT, ''), msgs: (Array.isArray(o.messages) ? o.messages : []).filter((m) => m && typeof m.message === 'string' && m.message).map((m) => ({ severity: ['warning', 'error'].includes(m.severity) ? m.severity : 'info', message: m.message })) };
+  };
   class HemmaUpdatesPanel extends HTMLElement {
     hemmaAnchor() { const el = this.shadowRoot && this.shadowRoot.querySelector('.slab'); return el ? { el, card: true } : null; }
     constructor() { super(); this.attachShadow({ mode: 'open' }); }
@@ -2987,6 +2993,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
         .udet .nt { flex: none; align-self: stretch; box-sizing: border-box; border-radius: var(--hemma-pop-tile-r, 20px); background: rgba(var(--hv-pd, 0,0,0),0.2); padding: 14px 16px; font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; -webkit-user-select: text; user-select: text;
           --markdown-link-color: var(--hemma-color-teal, #00C3D0); --primary-color: var(--hemma-color-teal, #00C3D0); --primary-text-color: var(--hv-pi, #fff); --markdown-code-background-color: rgba(var(--hv-pk, 255,255,255),0.12); }
         .udet .nt.pl { white-space: pre-wrap; }
+        .udet .nt.msg { margin-top: 12px; background: rgba(10,132,255,0.22); } .udet .nt.msg.warning { background: rgba(255,159,10,0.22); } .udet .nt.msg.error { background: rgba(255,69,58,0.24); }
         .udet .nt.wait { color: rgba(var(--hv-pk2, 235,235,245),0.6); }
         .udet .lbl { padding-top: 18px; } .udet .nt + .list { margin-top: 12px; }
         .udet .chev { width: 7px; height: 12px; flex: none; color: rgba(var(--hv-pk, 255,255,255),0.35); }
@@ -3029,13 +3036,12 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     }
     async _load(id) {
       const a = this._hass.states[id].attributes, own = /^Home Assistant (Core|Supervisor|Operating System)$/.test(a.title || '');
-      let n = null;
-      try {
-        if (own) n = await this._hass.callWS({ type: 'hemma/updates/notes', entity_id: id });
-        else if ((a.supported_features || 0) & 16) n = { more: await this._hass.callWS({ type: 'update/release_notes', entity_id: id }) };
-      } catch (_) {}
-      n = Object.assign({ mine: '', more: '' }, n);
-      if (!n.mine && !n.more) n.more = a.release_summary || '';
+      const ws = (type) => this._hass.callWS({ type, entity_id: id }).catch(() => null), git = () => ws('hemma/updates/notes');
+      const n = { mine: '', more: '', msgs: [] }, take = (r) => { if (r && (r.mine || r.more)) Object.assign(n, r); };
+      if (own) take(await git());
+      if (!n.mine && !n.more && (a.supported_features || 0) & 16) Object.assign(n, updNotes(await ws('update/release_notes')));
+      if (!n.more && !own && /^https:\/\/github\.com\//.test(a.release_url || '')) take(await git());
+      if (!n.mine && !n.more) n.more = String(a.release_summary || '');
       if (!customElements.get('ha-markdown')) {
         try { if (!window.loadCardHelpers && window.hemmaLovelaceLoad) await window.hemmaLovelaceLoad(); (await window.loadCardHelpers()).createCardElement({ type: 'markdown', content: ' ' }); await Promise.race([customElements.whenDefined('ha-markdown'), new Promise((r) => setTimeout(r, 4000))]); } catch (_) {}
       }
@@ -3049,17 +3055,18 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       const url = /^https?:/.test(a.release_url || '') ? a.release_url : n && n.url;
       const box = (k) => `<div class="nt" data-k="${k}"></div>`, lbl = (t) => `<div class="lbl"><span>${esc(t)}</span></div>`;
       const html = `<div class="udet" style="display:contents"><div class="list"><div class="li upd">${this._logo(e)}<span class="tx"><b>${esc(a.latest_version || '')}</b><small>${esc(T('updates.installed_n', '{v} installed', { v: a.installed_version || '—' }))}</small></span>${act}</div></div>`
+        + (n ? n.msgs.map((m, i) => `<div class="nt msg ${esc(m.severity)}" data-m="${i}"></div>`).join('') : '')
         + (!n ? lbl(T('updates.whats_new', "What's New")) + `<div class="nt wait">${esc(T('native.loading', 'Loading…'))}</div>`
           : (n.mine ? lbl(T('updates.for_yours', 'For Your Integrations')) + box('mine') : '') + (n.more ? lbl(n.mine ? T('updates.everything_else', 'Everything Else') : T('updates.whats_new', "What's New")) + box('more') : '') + (!n.mine && !n.more ? lbl(T('updates.whats_new', "What's New")) + `<div class="nt wait">${esc(T('updates.no_notes', 'No release notes for this update.'))}</div>` : ''))
         + `<div class="list">${url ? `<a class="li" href="${esc(url)}" target="_blank" rel="noreferrer noopener"><span class="tx"><b>${esc(T('updates.read_online', 'Full Release Notes'))}</b></span>${CHEV_SVG}</a>` : ''}<div class="li" role="button" tabindex="0" data-more="${esc(id)}"><span class="tx"><b>${esc(T('updates.more_options', 'More Options'))}</b></span>${CHEV_SVG}</div></div></div>`;
       if (body._html === html) return;
       const at = body.scrollTop;
       body._html = html; body.innerHTML = html;
-      body.querySelectorAll('.nt[data-k]').forEach((d) => {
-        const text = String(n[d.dataset.k]);
+      body.querySelectorAll('.nt[data-k], .nt[data-m]').forEach((d) => {
+        const text = String(d.dataset.k ? n[d.dataset.k] : n.msgs[+d.dataset.m].message);
         if (!customElements.get('ha-markdown')) { d.classList.add('pl'); d.textContent = text; return; }
         const m = document.createElement('ha-markdown'); m.breaks = false; m.content = text; d.appendChild(m);
-        Promise.resolve(m.updateComplete).then(() => { if (!m.shadowRoot) return; const s = document.createElement('style'); s.textContent = 'ul, ol { padding-inline-start: 18px !important; margin: 6px 0 !important; } li { margin: 5px 0 !important; } li::marker { opacity: .5; } h1, h2, h3 { font-size: 17px !important; font-weight: 600 !important; margin: 20px 0 6px !important; } h4, h5, h6 { font-size: 15px !important; font-weight: 600 !important; margin: 14px 0 4px !important; } p { margin: 8px 0 !important; } blockquote { margin: 8px 0 !important; padding-inline-start: 12px !important; } ha-markdown-element > :first-child { margin-top: 0 !important; } ha-markdown-element > :last-child { margin-bottom: 0 !important; }'; m.shadowRoot.appendChild(s); });
+        Promise.resolve(m.updateComplete).then(() => { if (!m.shadowRoot) return; const s = document.createElement('style'); s.textContent = 'ha-markdown-element :is(p, li, strong, b, em, i, a, span, blockquote) { font-size: inherit !important; } img { max-width: 100%; height: auto; border-radius: 10px; } hr { border: 0; height: 1px; background: currentColor; opacity: .15; margin: 16px 0; } ul, ol { padding-inline-start: 18px !important; margin: 6px 0 !important; } li { margin: 5px 0 !important; } li::marker { opacity: .5; } h1, h2, h3 { font-size: 17px !important; font-weight: 600 !important; margin: 20px 0 6px !important; } h4, h5, h6 { font-size: 15px !important; font-weight: 600 !important; margin: 14px 0 4px !important; } p { margin: 8px 0 !important; } blockquote { margin: 8px 0 !important; padding-inline-start: 12px !important; } ha-markdown-element > :first-child { margin-top: 0 !important; } ha-markdown-element > :last-child { margin-bottom: 0 !important; }'; m.shadowRoot.appendChild(s); });
       });
       body.scrollTop = at;
     }
@@ -3124,7 +3131,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       const root = this.shadowRoot, body = root.querySelector('.body');
       if (!body) return;
       const S = this._hass.states;
-      const nameOf = (e) => { const n = String(e.attributes.title || e.attributes.friendly_name || e.entity_id).replace(/\s+(Update|Firmware)$/i, ''); return UPD_MAIN.indexOf(e.entity_id) > 0 ? n.replace(/^Home Assistant\s+/i, '') : n; };
+      const nameOf = (e) => { const f = e.attributes.friendly_name, t = e.attributes.title, n = String((/^(server|app|client|firmware|software|system)$/i.test(t || '') ? f : t) || f || e.entity_id).replace(/\s+(Update|Firmware)$/i, ''); return UPD_MAIN.indexOf(e.entity_id) > 0 ? n.replace(/^Home Assistant\s+/i, '') : n; };
       const back = root.querySelector('.bback'), dst = this._det && S[this._det];
       if (this._det && (!dst || dst.state !== 'on')) { this._det = null; body._html = null; this.dispatchEvent(new CustomEvent('hemma-deep', { detail: false, bubbles: true, composed: true })); }
       back.hidden = !this._det;

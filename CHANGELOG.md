@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.7.7
+
+### Fixes
+
+- **Release notes on Home Assistant 2026.12:** many updates showed "[object Object]" in place of their release notes. They now show the full notes, along with any warning Home Assistant adds to an update.
+- **Complete notes instead of a cut-off summary:** when an integration only supplies a short summary and links to GitHub, the full notes are read from there. Restart Home Assistant once after updating to turn this on.
+- **Easier to read:** links to contributors and pull requests are left out, and an update that only calls itself "Server" or "Firmware" shows its full name.
+
 ## 2.7.6
 
 ### New
