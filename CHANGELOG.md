@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.7.6
+
+### Fixes
+
+- **Security keeps your cameras:** tapping the Security badge showed only locks and sensors and dropped the Cameras row. It now stays, on every layout and on phones. Opened from a room, it shows that room's cameras.
+- **Cameras in rooms:** a room's camera row has its Cameras header, and cameras are the same size on Home, in rooms and on Security. In the Focus layout, a room's cameras now show at the start of its tile row.
+- **Several Discord and Steam accounts:** when more than one person was playing, only the first Discord and Steam pair was merged and the rest showed twice in Now Playing. Every account playing the same game is now paired.
+- **Clock format:** the time in the header follows each user's 12 or 24 hour setting in Home Assistant.
+- **New network tiles:** adding a Network tile picks the internet connection's speed over a single Wi-Fi band's, and fills in the upload sensor.
+- **Popup tiles show their full text:** in the server, network and energy popups, a line such as "746 MB free" was cut short. The text now gets slightly smaller to fit first.
+
+### Changes
+
+- **Every settings page follows one layout:** Calendars, Scenes, Weather, Climate, Lights, People, Motion, Occupancy and the other badge pages now have the page's own options first, then each list in its own titled box, with notes underneath.
+- **Energy popup:** it fills its height and is laid out like the network popup, with usage now and today at the top, a graph of the same size, then this month's total and the devices using the most power.
+
 ## 2.7.5
 
 ### Fixes

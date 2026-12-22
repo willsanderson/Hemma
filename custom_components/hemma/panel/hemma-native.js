@@ -149,7 +149,8 @@ const ELIST = `
 .col.phonepanel, .band.detail .card.sel:not(.grouped), .band.detail .card.grouped > .subcard { border-radius: 12px !important; }
 .col.phonepanel { clip-path: inset(0 round 12px) !important; }
 .band.detail .col.phonepanel { clip-path: none !important; }
-.band.detail .card.grouped > .subcard + .subcard { margin-top: 10px !important; }
+.band.detail .card.grouped > :is(.subcard, .gfoot, .camnote) + .subcard { margin-top: 20px !important; }
+.band.detail .card.grouped > :is(.gfoot, .camnote) { padding-left: 10px !important; padding-right: 10px !important; }
 .band.detail .card.grouped > .subtitle { margin: 20px 10px 8px !important; font-size: 13px !important; font-weight: 700 !important; letter-spacing: 0; text-transform: none; color: var(--el-1) !important; }
 .band.detail .card .row { min-height: 44px; padding: 0 10px !important; gap: 10px; }
 .band.detail .card :is(.empty-note, .cdesc, .subhead) { padding-left: 10px !important; padding-right: 10px !important; }
@@ -186,6 +187,7 @@ const ELIST = `
   .band.detail .card .row + .row::before, .band.detail .card .row + .shots + .row::before, .band.detail :is(.card, .tile) .addrow::before { left: 14px !important; right: 14px !important; }
   .band.detail .card .row > label, .band.detail .card .row .combo > input, .band.detail .card .row > input, .band.detail .card .colorfield, .band.detail :is(.card, .tile) .addrow, .band.detail .card.grouped > .subtitle { font-size: 15px !important; }
   .band.detail .card.grouped > .subtitle { margin: 20px 14px 8px !important; }
+  .band.detail .card.grouped > :is(.gfoot, .camnote) { padding-left: 14px !important; padding-right: 14px !important; }
   .band.detail .card .sw { width: 50px !important; height: 30px !important; flex: 0 0 50px !important; }
   .band.detail .card .sw::after { width: 32px !important; height: 26px !important; }
   .band.detail .card .sw[aria-checked="true"]::after { transform: translateX(14px) !important; }

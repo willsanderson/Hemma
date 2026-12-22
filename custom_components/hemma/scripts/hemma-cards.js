@@ -4302,9 +4302,9 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     if (!th) { th = document.createElement('i'); th.className = 'sth'; seg.prepend(th); }
     const on = seg.querySelector('button[aria-pressed="true"]');
     if (!on || !on.offsetWidth) return;
-    const toX = on.offsetLeft - 3, toW = on.offsetWidth;
+    const pad = th.offsetLeft, toX = on.offsetLeft - pad, toW = on.offsetWidth;
     let fromX = th._x, fromW = th._w;
-    if (th.getAnimations().length) { const tr = th.getBoundingClientRect(), sr = seg.getBoundingClientRect(); fromX = tr.left - sr.left - 3; fromW = tr.width; th.getAnimations().forEach((x) => x.cancel()); }
+    if (th.getAnimations().length) { const tr = th.getBoundingClientRect(), sr = seg.getBoundingClientRect(); fromX = tr.left - sr.left - pad; fromW = tr.width; th.getAnimations().forEach((x) => x.cancel()); }
     th.style.transform = `translateX(${toX}px)`;
     th.style.width = toW + 'px';
     th._x = toX; th._w = toW;
@@ -4405,15 +4405,18 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
     }
     _build() {
       if (!this._config || !this._hass) return;
-      this._built = true;
+      this._built = true; watchTiles(this);
       const root = this.shadowRoot;
-      root.innerHTML = `<style>${WIDGET_CSS}${SLAB_CSS}</style><div class="wrap"><div class="page one">`
+      root.innerHTML = `<style>${WIDGET_CSS}${SLAB_CSS} @media (max-width: 768px) { .wrap:has(.slab) { padding-bottom: 64px; } .one .slab { max-height: calc(100svh - 280px); } }
+        .one .plot { height: var(--nch, 110px); min-height: var(--nch, 110px); } .one .plot svg.chart, .one .plot .empty { height: 100%; }
+        .one .fcard .seg { height: 28px; box-sizing: border-box; padding: 2px; } .one .fcard .seg .sth { top: 2px; left: 2px; height: calc(100% - 4px); }
+        .one .fcard .seg button { padding: 0 13px; } .one .fcard .seg button::after { content: ""; position: absolute; inset: -8px 0; }</style><div class="wrap"><div class="page one">`
         + `<div class="h"><b>${esc(this._config.name || T('filter.energy', 'Energy'))}</b><span class="tier"></span></div>`
-        + `<div class="slab"><div class="ftiles c3"><button type="button" class="w ftile pw"><div class="wt">${esc(T('energy.current_draw', 'In use'))}</div><div class="wv pwv"></div></button><button type="button" class="w ftile a"></button><button type="button" class="w ftile b"></button></div>`
+        + `<div class="slab"><div class="ftiles c2"><button type="button" class="w ftile pw"><div class="wt">${esc(T('energy.current_draw', 'In use'))}</div><div class="wv pwv"></div></button><button type="button" class="w ftile a"></button></div>`
         + `<div class="w fcard"><div class="seg" role="group">${[['day', T('energy.today', 'Today')], ['week', T('energy.week', 'Week')], ['month', T('energy.month', 'Month')]]
           .map(([k, l]) => `<button type="button" data-r="${k}" aria-pressed="${k === this._range}">${esc(l)}</button>`).join('')}</div>`
         + `<div class="plot"></div><div class="wt axis"></div></div>`
-        + `<div class="list"><button type="button" class="li top" style="--c:var(--hemma-color-green, #30D158)"><span class="ic"><i style="--i:url('${escU(iconUrl('plug'))}')"></i></span><span class="n"><b>${esc(T('energy.top_devices', 'Usage by Device'))}</b></span><span class="v cnt"></span>${CHEV_SVG}</button></div></div>`
+        + `<div class="list rowsx"></div></div>`
         + `</div><div class="page two"><button type="button" class="back" aria-label="${esc(T('ui.back', 'Back'))}">${BACK_SVG}</button>`
         + `<div class="h"><b>${esc(T('energy.top_devices', 'Usage by Device'))}</b><span class="tot"></span></div><div class="slab"><div class="list devs"></div></div></div></div>`;
       const seg = root.querySelector('.seg');
@@ -4426,14 +4429,13 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
         this._load();
       }; });
       const wrap = root.querySelector('.wrap');
-      root.querySelector('.top').onclick = () => { this._devices(); wrap.classList.add('deep'); this.dispatchEvent(new CustomEvent('hemma-deep', { detail: true, bubbles: true, composed: true })); };
+      this._deep = () => { this._devices(); wrap.classList.add('deep'); this.dispatchEvent(new CustomEvent('hemma-deep', { detail: true, bubbles: true, composed: true })); };
       root.querySelector('.back').onclick = () => { wrap.classList.remove('deep'); this.dispatchEvent(new CustomEvent('hemma-deep', { detail: false, bubbles: true, composed: true })); };
       const info = (id) => id && this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: id }, bubbles: true, composed: true }));
       const cc = this._config;
       root.querySelector('.w.a').onclick = () => info(cc.entity_usage_today || cc.entity_cost_today);
-      root.querySelector('.w.b').onclick = () => info(cc.entity_cost_month || cc.entity_usage_month);
       root.querySelector('.pw').onclick = () => info(cc.entity_power);
-      if (!(this._config.power_entities || []).length) root.querySelector('.list').style.display = 'none';
+      root.querySelector('.rowsx').onclick = (ev) => { const b = ev.target.closest('.li'); if (b) { if (b.dataset.id) info(b.dataset.id); else this._deep(); } };
       this._paint();
       this._load();
     }
@@ -4462,6 +4464,7 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
       axis.style.display = svg ? '' : 'none';
       const fmt = (d, o) => fmtDT(d, this._hass.locale && this._hass.locale.language || undefined, o);
       if (svg) scrub(plot, series, (v) => powerParts(v).join(' '), (t) => fmt(new Date(t), r === 'month' ? { month: 'short', day: 'numeric' } : r === 'week' ? { weekday: 'short', hour: 'numeric' } : { hour: 'numeric', minute: '2-digit' }), false, top);
+      this._fitOk = false; requestAnimationFrame(() => this._fitChart()); setTimeout(() => { this._fitOk = false; this._fitChart(); }, 700);
       axis.innerHTML = r === 'day'
         ? `<span>${fmt(start, { hour: 'numeric' })}</span><span>${esc(T('energy.now', 'Now'))}</span>`
         : `<span>${fmt(start, { month: 'short', day: 'numeric' })}</span><span>${esc(T('energy.now', 'Now'))}</span>`;
@@ -4485,23 +4488,37 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
         const whole = Number(w).toLocaleString();
         return sym ? `${esc(sym)}${esc(whole)}.${f}` : `${esc(whole)}.${f}<small>${esc(u)}</small>`;
       };
-      const a = root.querySelector('.w.a'), b = root.querySelector('.w.b');
+      const a = root.querySelector('.w.a');
       const today = S[c.entity_usage_today], costToday = S[c.entity_cost_today];
       const costMonth = S[c.entity_cost_month], month = S[c.entity_usage_month];
       const cost = c.usage_shows !== 'energy' && (c.usage_shows === 'cost' || (costToday && costMonth));
       const kwh = (st, d) => esc(val(st, d)) + `<small>${esc(unit(st, 'kWh'))}</small>`;
       a.innerHTML = `<div class="wt">${esc(T('energy.today', 'Today'))}</div><div class="wv">${cost && costToday ? money(costToday) : today ? kwh(today, 1) : costToday ? money(costToday) : '—'}</div>`;
-      b.innerHTML = `<div class="wt">${esc(T('energy.this_month', 'This month'))}</div><div class="wv">${cost && costMonth ? money(costMonth) : month ? kwh(month, 0) : costMonth ? money(costMonth) : '—'}</div>`;
-      const cnt = root.querySelector('.cnt');
-      if (cnt) cnt.textContent = String((c.power_entities || []).filter((id) => S[id]).length);
+      const monthId = cost && costMonth ? c.entity_cost_month : month ? c.entity_usage_month : costMonth ? c.entity_cost_month : null;
+      const devs = (c.power_entities || []).filter((id) => S[id]), room = 4 - (monthId ? 1 : 0);
+      // Picked once per opening, so rows don't trade places as readings change.
+      if (!this._top || this._top.some((id) => !S[id])) this._top = devs.slice().sort((x, y) => (watts(S[y]) || 0) - (watts(S[x]) || 0)).slice(0, devs.length > room ? room - 1 : room);
+      const row = (id, icon, color, name, v) => `<button type="button" class="li"${id ? ` data-id="${esc(id)}"` : ''} style="--c:${color}"><span class="ic"><i style="--i:url('${escU(iconUrl(icon))}')"></i></span><span class="n"><b>${esc(name)}</b></span><span class="v">${v}</span>${CHEV_SVG}</button>`;
+      const rows = monthId ? [row(monthId, 'calendar', 'var(--hemma-color-blue, #0088FF)', T('energy.this_month', 'This Month'), monthId === c.entity_cost_month ? money(costMonth) : esc(val(month, 0) + ' ' + unit(month, 'kWh')))] : [];
+      this._top.forEach((id) => {
+        const [dv, du] = ['unavailable', 'unknown'].includes(S[id].state) ? [T('energy.no_response', 'No Response'), ''] : powerParts(watts(S[id]) || 0), nm = this._nameOf(id);
+        rows.push(row(id, (c.power_icons || {})[id] || energyGlyph(nm), 'var(--hemma-color-orange, #FF9230)', nm, esc(du ? dv + ' ' + du : dv)));
+      });
+      if (devs.length > this._top.length) rows.push(row('', 'plug', 'var(--hemma-color-green, #30D158)', T('energy.top_devices', 'Usage by Device'), String(devs.length)));
+      const list = root.querySelector('.rowsx');
+      swapHTML(list, rows.join(''));
+      list.style.display = rows.length ? '' : 'none';
+      if (!this._fitOk) requestAnimationFrame(() => this._fitChart());
       if (root.querySelector('.wrap.deep')) this._devices();
     }
+    _fitChart() { if (fitPlot(this)) this._fitOk = true; }
+    _nameOf(id) { const S = this._hass.states, nm = (this._hass.entities && this._hass.entities[id] && this._hass.entities[id].name) || S[id].attributes.friendly_name || id; return String(nm).replace(/\s*power$/i, '').trim() || nm; }
     _devices() {
       const c = this._config, S = this._hass.states;
       const total = watts(S[c.entity_power]);
       const dead = (id) => ['unavailable', 'unknown'].includes(S[id].state);
       const rows = (c.power_entities || []).filter((id) => S[id]).map((id) => ({ id, w: watts(S[id]) || 0, off: dead(id) })).sort((x, y) => (x.off - y.off) || (y.w - x.w));
-      const nameOf = (id) => { const nm = (this._hass.entities && this._hass.entities[id] && this._hass.entities[id].name) || S[id].attributes.friendly_name || id; return String(nm).replace(/\s*power$/i, '').trim() || nm; };
+      const nameOf = (id) => this._nameOf(id);
       const icons = c.power_icons || {};
       const [tv, tu] = powerParts(total || 0);
       this.shadowRoot.querySelector('.tot').textContent = total ? T('energy.total_in_use', '{w} in use', { w: tv + ' ' + tu }) : '';
@@ -4873,6 +4890,33 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
     }
     return true;
   };
+  // Small popup tiles shrink a line that almost fits, down to 80%, and the whole row shares the size.
+  const fitTiles = (host) => {
+    host.shadowRoot.querySelectorAll('.ftiles').forEach((row) => {
+      if (!row.clientWidth) return;
+      ['.wt', '.wv', '.gs'].forEach((c) => {
+        const els = [...row.querySelectorAll(c)];
+        els.forEach((e) => { e.style.zoom = ''; e.style.textOverflow = 'clip'; });
+        let z = 1;
+        // Small text is spaced wider, so one step can miss: measure again after each.
+        for (let i = 0; i < 4 && z > 0.8; i++) {
+          const k = Math.min(1, ...els.map((e) => { const g = document.createRange(); g.selectNodeContents(e); const w = g.getBoundingClientRect().width, room = e.getBoundingClientRect().width; return w > room - 0.2 && w > 0 ? (room - 0.5) / w : 1; }));
+          if (k >= 1) break;
+          z = Math.max(0.8, z * Math.min(k, 0.985));
+          els.forEach((e) => { e.style.zoom = z.toFixed(3); });
+        }
+        els.forEach((e) => { e.style.textOverflow = ''; });
+      });
+    });
+  };
+  const watchTiles = (host) => {
+    if (host._tilesMO) return;
+    const fit = () => { if (host.isConnected) fitTiles(host); }, soon = () => { fit(); clearTimeout(host._tilesT); host._tilesT = setTimeout(fit, 700); };
+    host._tilesMO = new MutationObserver(soon);
+    host._tilesMO.observe(host.shadowRoot, { childList: true, characterData: true, subtree: true });
+    new ResizeObserver(fit).observe(host);
+    soon();
+  };
   class HemmaNetworkPanel extends HTMLElement {
     hemmaAnchor() { const el = this.shadowRoot && this.shadowRoot.querySelector('.slab'); return el ? { el, card: true } : null; }
     constructor() { super(); this.attachShadow({ mode: 'open' }); this._series = null; }
@@ -4928,7 +4972,7 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
     }
     _build() {
       if (!this._config || !this._hass) return;
-      this._built = true;
+      this._built = true; watchTiles(this);
       const root = this.shadowRoot, c = this._config;
       const name = c.name || T('network.title', 'Network');
       root.innerHTML = `<style>${WIDGET_CSS}${SLAB_CSS} :host { --accent: var(--hemma-color-blue, #0088FF); } @media (max-width: 768px) { .wrap:has(.slab) { padding-bottom: 64px; } .slab { max-height: calc(100svh - 280px); } }
@@ -5392,7 +5436,7 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
       if (!h || !c) return;
       const root = this.shadowRoot;
       if (!this._built) {
-        this._built = true;
+        this._built = true; watchTiles(this);
         root.innerHTML = `<style>${WIDGET_CSS}${SLAB_CSS}${CAPS_CSS}${SRV_CSS} :host { --accent: var(--hemma-color-blue, #0088FF); } @media (max-width: 768px) { .wrap:has(.slab) { padding-bottom: 64px; } .one .slab { max-height: calc(100svh - 280px); } } .one .plot { height: var(--nch, 110px); min-height: var(--nch, 110px); }</style>`
           + '<div class="wrap"><div class="page one"><div class="h"><b></b><span class="tier"></span></div><div class="slab"></div></div>'
           + `<div class="page two"><button type="button" class="back" aria-label="${esc(T('ui.back', 'Back'))}">${BACK_SVG}</button><div class="h"><b></b><span class="tier"></span></div><div class="slab"></div></div></div>`;
