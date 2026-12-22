@@ -559,7 +559,7 @@ function badgeAutoIds(self, room, bid) {
   if (bid === "security") return [...new Set(tiles("security", ["lock", "cover", "binary_sensor", "alarm_control_panel"]).concat(oneEach(inArea((id, st) => id.indexOf("binary_sensor.") === 0 && OPEN.includes((st.attributes || {}).device_class)))))];
   if (bid === "people") { const seen = new Set(); return home ? Object.keys(S).filter((id) => id.indexOf("person.") === 0 && ((S[id].attributes || {}).device_trackers || []).length > 0).sort().filter((id) => { const k = [...S[id].attributes.device_trackers].sort().join(","); if (seen.has(k)) return false; seen.add(k); return true; }) : []; }
   if (bid === "energy") return tiles("energy", ["sensor"]);
-  if (bid === "motion" || bid === "occupancy") return [...new Set(rooms.flatMap((r) => roomSensors(H, roomKeyOf((r && (r.name || r.title)) || ""), {})[bid]))];
+  if (bid === "motion" || bid === "occupancy") return [...new Set(rooms.flatMap((r) => roomSensors(H, roomKeyExact((r && (r.name || r.title)) || ""), {})[bid]))];
   return [];
 }
 
@@ -585,6 +585,11 @@ const tileCategory = (tile) => {
   return null;
 };
 
+// Saved phone dashboards use roomKeyOf; roomKeyExact also tells apart names in other scripts that share a digit.
+const roomKeyExact = (name) => {
+  const s = String(name || "").trim().toLowerCase();
+  return "room_" + ((/(?!\p{Script=Latin})\p{L}/u.test(s) ? "" : s.replace(/[^a-z0-9]+/g, "")) || s.replace(/[^\p{L}\p{N}]+/gu, ""));
+};
 const roomKeyOf = (name) => {
   const s = String(name || "").trim().toLowerCase();
   return "room_" + (s.replace(/[^a-z0-9]+/g, "") || s.replace(/[^\p{L}\p{N}]+/gu, ""));
@@ -1603,8 +1608,16 @@ const SECTIONS = [
       { key: "hemma_screensaver_on", label: "Show on", type: "select", auto: true, scope: "dashboard",
         when: (vars) => !!vars.hemma_screensaver,
         options: ["", "all"], optionLabels: { "": "Tablets", all: "Tablets and desktops" } },
-      { ...E("hemma_screensaver_wake", "Wake on", ["binary_sensor"]), classes: ["motion", "occupancy", "presence"], auto: true, scope: "dashboard",
+      { ...E("hemma_screensaver_wake", "Wake on", ["binary_sensor"]), classes: ["motion", "occupancy", "presence"], auto: true, scope: "dashboard", reveals: true,
         when: (vars) => !!vars.hemma_screensaver },
+      { key: "hemma_screensaver_wake_shows", label: "When someone is there", type: "select", auto: true, scope: "dashboard", reveals: true,
+        when: (vars) => !!vars.hemma_screensaver && !!vars.hemma_screensaver_wake,
+        options: ["", "saver"], optionLabels: { "": "Show Dashboard", saver: "Show Screensaver" } },
+      { key: "hemma_screensaver_empty", label: "Turn dark when empty", type: "select", auto: true, scope: "dashboard",
+        when: (vars) => !!vars.hemma_screensaver && !!vars.hemma_screensaver_wake && vars.hemma_screensaver_wake_shows === "saver",
+        options: ["1", "", "10", "30"], optionLabels: { "1": "After 1 minute", "": "After 5 minutes", "10": "After 10 minutes", "30": "After 30 minutes" } },
+      { ...E("hemma_screensaver_wake_not", "Don't wake during", ["media_player", "input_boolean", "switch"]), auto: true, scope: "dashboard",
+        when: (vars) => !!vars.hemma_screensaver && !!vars.hemma_screensaver_wake },
       { key: "hemma_screensaver_swipe", label: "Swipe between screensavers", type: "bool", boolDefault: false, auto: true, scope: "dashboard",
         when: (vars) => !!vars.hemma_screensaver },
       { key: "hemma_screensaver_rotate", label: "Rotate screensavers", type: "select", auto: true, scope: "dashboard",
@@ -1636,7 +1649,7 @@ const SECTIONS = [
         when: (vars) => !!vars.hemma_screensaver && !saverIsClock(vars.hemma_screensaver_style) && vars.hemma_screensaver_style !== "face",
         options: ["", "10", "15"], optionLabels: { "": "6 seconds", "10": "10 seconds", "15": "15 seconds" } },
       { key: "hemma_screensaver_dark", label: "Turn dark after", type: "select", auto: true, scope: "dashboard",
-        when: (vars) => !!vars.hemma_screensaver,
+        when: (vars) => !!vars.hemma_screensaver && !(vars.hemma_screensaver_wake && vars.hemma_screensaver_wake_shows === "saver"),
         options: ["", "30", "120", "0"], optionLabels: { "": "1 hour", "30": "30 minutes", "120": "2 hours", "0": "Never" } },
     ],
   },
@@ -2216,6 +2229,7 @@ const EMBED_SUBS = {
   Screensaver: [
     { id: "look", label: "Look", keys: ["hemma_screensaver_style", "hemma_screensaver_face", "__sv_bg", "__sv_match", "__sv_np", "hemma_screensaver_ra_bg", "hemma_screensaver_idle", "hemma_screensaver_np", "hemma_screensaver_week_days", "hemma_screensaver_cameras", "hemma_screensaver_calendars"] },
     { id: "when", label: "Behavior", keys: ["hemma_screensaver", "hemma_screensaver_on", "hemma_screensaver_swipe", "hemma_screensaver_rotate", "hemma_screensaver_cycle", "hemma_screensaver_transition", "hemma_screensaver_every", "hemma_screensaver_dark"] },
+    { id: "wake", label: "Room Sensor", keys: ["hemma_screensaver_wake", "hemma_screensaver_wake_shows", "hemma_screensaver_empty", "hemma_screensaver_wake_not"] },
     { id: "night", label: "Night", keys: ["hemma_screensaver_night", "hemma_screensaver_night_sensor", "hemma_screensaver_night_below", "hemma_screensaver_night_hours", "hemma_screensaver_night_on", "hemma_screensaver_night_off"] },
   ],
   "Phone Screensaver": [
@@ -2918,7 +2932,9 @@ const roomSensors = (hass, key, chips) => {
   const areas = (hass && hass.areas) || {};
   const ents = (hass && hass.entities) || {};
   const devs = (hass && hass.devices) || {};
-  const aids = new Set(Object.keys(areas).filter((a) => slug((areas[a] || {}).name) === want));
+  const named = (f) => Object.keys(areas).filter((a) => f((areas[a] || {}).name) === want);
+  const exact = named((x) => roomKeyExact(x).slice(5));
+  const aids = new Set(exact.length ? exact : named(slug));
   const cams = new Set(Object.keys(ents).filter((id) => id.indexOf("camera.") === 0).map((id) => (ents[id] || {}).device_id).filter(Boolean));
   const isCam = (id) => cams.has((ents[id] || {}).device_id);
   const own = (ok) => Object.keys(ents).filter((id) => {
@@ -15970,7 +15986,7 @@ class HemmaPanel extends HTMLElement {
           }
           row.classList.add("entrow");
           const c = this._combo(cur, f.autoPick ? [AUTO_ENTITY].concat(elist) : elist,
-            f.placeholder || (sec.group === "badges" ? _sx(f.auto ? "Automatic" : "None") : doms.map((d) => d + ".").join(" / ")),
+            f.placeholder || (sec.group === "badges" ? _sx(f.auto ? "Automatic" : "None") : _sx("None")),
             (v) => {
               if (v === AUTO_ENTITY) v = "";
               setVar(f.key, v, f);

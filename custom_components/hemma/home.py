@@ -33,7 +33,7 @@ BADGE_SCHEMA = vol.Schema(
         vol.Required("entity"): vol.All(str, vol.Match(r"^[a-z0-9_]+\.[a-z0-9_]+$")),
         vol.Optional("name", default=""): str,
         vol.Optional("time_entity"): vol.Any(None, vol.All(str, vol.Match(r"^[a-z0-9_]+\.[a-z0-9_]+$"))),
-        vol.Optional("rooms", default=["home"]): [vol.All(str, vol.Match(r"^(home|room_[a-z0-9]+)$"))],
+        vol.Optional("rooms", default=["home"]): [vol.All(str, vol.Match(r"^(home|room_\w{1,80})$"))],
         vol.Optional("states", default={}): {str: STATE_SCHEMA},
     }
 )

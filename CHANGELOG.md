@@ -2,12 +2,21 @@
 
 ## 2.7.6
 
+### New
+
+- **What's in an update, before you install it:** tap an update in the Updates popup to read its release notes. For Home Assistant Core, the changes to integrations you use come first, and every version between yours and the new one is included. Restart Home Assistant once after updating to turn this on.
+- **Calendar tile countdown:** within two hours of an event, the tile shows the event with "In 40 min", then "25 min left" once it has started.
+- **Screensaver while someone is in the room:** with a motion or presence sensor under Dashboard Settings › Screensaver › Room Sensor, choose Show Screensaver to keep it up while someone is there and turn the screen dark once the room has been empty for a while. A touch still opens the dashboard.
+- **Don't wake during:** pick a TV, a switch or a helper, and the room sensor leaves the screen alone while it's on, for example during a film.
+
 ### Fixes
 
 - **Security keeps your cameras:** tapping the Security badge showed only locks and sensors and dropped the Cameras row. It now stays, on every layout and on phones. Opened from a room, it shows that room's cameras.
 - **Cameras in rooms:** a room's camera row has its Cameras header, and cameras are the same size on Home, in rooms and on Security. In the Focus layout, a room's cameras now show at the start of its tile row.
 - **Several Discord and Steam accounts:** when more than one person was playing, only the first Discord and Steam pair was merged and the rest showed twice in Now Playing. Every account playing the same game is now paired.
-- **Clock format:** the time in the header follows each user's 12 or 24 hour setting in Home Assistant.
+- **Clock format:** the time in the header, on the screensavers and in popups follows each user's 12 or 24 hour setting in Home Assistant.
+- **Screensaver calendars and clocks:** events have the same colors as in the Calendar popup, and the time follows the Home Assistant time zone when your profile is set to use the server's.
+- **Room names in Chinese, Russian and other scripts:** two rooms sharing a digit or a Latin word, such as 卧室1 and 书房1, could show each other's motion and occupancy, and a status badge could not be saved for a room without Latin letters. Badges for those rooms need one Home Assistant restart after updating.
 - **New network tiles:** adding a Network tile picks the internet connection's speed over a single Wi-Fi band's, and fills in the upload sensor.
 - **Popup tiles show their full text:** in the server, network and energy popups, a line such as "746 MB free" was cut short. The text now gets slightly smaller to fit first.
 

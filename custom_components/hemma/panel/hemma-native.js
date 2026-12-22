@@ -2642,7 +2642,7 @@ class HemmaNativePanel extends HTMLElement {
         ["cards", "card"].forEach((k) => c[k] && walk(c[k]));
       };
       walk(cards);
-      const slug = (x) => { const s = String(x || "").trim().toLowerCase(); return s.replace(/[^a-z0-9]+/g, "") || s.replace(/[^\p{L}\p{N}]+/gu, ""); };
+      const slug = (x) => { const s = String(x || "").trim().toLowerCase(); return (/(?!\p{Script=Latin})\p{L}/u.test(s) ? "" : s.replace(/[^a-z0-9]+/g, "")) || s.replace(/[^\p{L}\p{N}]+/gu, ""); };
       const area = Object.values(this._hass.areas || {}).find((a) => slug(a.name) === slug(v.title || v.path) || slug(a.area_id) === slug(v.path));
       const name = (typeof room.name === "string" && room.name.indexOf("[[[") < 0 && room.name.trim()) || (area && area.name) || v.title || String(v.path).replace(/[-_]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
       rooms.push({ id: v.path, name, area: area ? area.area_id : null, image: (room.variables || {}).image || "", icon: (room.variables || {}).room_icon || null, sensors: this._sensorsOf(room.variables || {}), V: room.variables || {}, tiles, cards: raw });
@@ -7265,6 +7265,7 @@ class HemmaNativePanel extends HTMLElement {
       if (!nx) { try { const cc = JSON.parse(localStorage.getItem("hemma_cal_soon") || "null"), now = Date.now(), end = new Date(); end.setHours(24, 0, 0, 0); const live = ((cc && cc.events) || []).filter((e) => e.b > now); const lit = live.find((e) => !e.day && e.a < end.getTime()); const ev = lit || live.find((e) => e.day && e.a < end.getTime()) || live[0]; if (ev) nx = { text: ev.title, lit: !!lit, ev, list: [], day: new Date().getDate() }; } catch (e) {} }
       r.text = nx ? nx.text : "";
       r.on = !!(nx && nx.lit);
+      if (nx && nx.soon && !this._edit && String(V.size || "").toLowerCase() !== "large") { r.name = nx.text; r.text = nx.soon; }
       r.icon = nx && (window.HEMMA_ICONS || {})["calendar-" + nx.day] ? "calendar-" + nx.day : "calendar";
       r.color = "#0A84FF"; r.colorOff = "#70B5FF";
       r.list = (nx && nx.list) || [];
@@ -7333,13 +7334,15 @@ class HemmaNativePanel extends HTMLElement {
     return r;
   }
 
+  _tileText(r, big) { return big && r.list && r.list[0] && r.list[0].title === r.text ? r.list[0].when + " · " + r.text : r.text; }
+
   _cardHtml(c, i) {
     const st = this._hass.states[c.entity], r = this._kindState(c), k = this._kind(c);
-    const name = c.name || (c.entity ? this._fname(c.entity, st) : "");
+    const name = r.name || c.name || (c.entity ? this._fname(c.entity, st) : "");
     const V = c.V || {}, tg = V.show_toggle === true || (V.show_toggle == null && k === "lock");
     const tgOn = st && ["on", "open", "opening", "playing", "unlocked", "unlocking", "cleaning", "returning", "cool", "heat"].concat([].concat((c.V || {}).active_states || []).map((x) => String(x).toLowerCase())).includes(String(st.state).toLowerCase());
     const sz = String(V.size || "").toLowerCase(), big = sz === "large" || (this._host.classList.contains("ph") && k === "entity_actions" && sz !== "small");
-    return `<button type="button" class="t${r.on ? " on" : ""}${r.off ? " off" : ""}${r.hide ? " hide" : ""}${big ? " big" : ""}" data-e="${esc(c.entity)}"${c.id ? ` data-tid="${esc(c.id)}"` : ""} data-d="${esc(String(c.entity || "").split(".")[0])}" data-c="${i}"${r.icon && k !== "thermostat" ? ` data-icon="${esc(r.icon)}"` : ""} style="--c:${r.color}${r.colorOff ? `;--co:${r.colorOff}` : ""}"><span class="ic"></span>${tg ? `<span class="ftg${tgOn ? " on" : ""}" data-tg role="switch" aria-checked="${tgOn ? "true" : "false"}"></span>` : ""}<span class="tx"><b>${esc(name)}</b><span>${esc(big && k === "calendar" && r.list && r.list[0] && r.list[0].title === r.text ? r.list[0].when + " · " + r.text : r.text)}</span></span></button>`;
+    return `<button type="button" class="t${r.on ? " on" : ""}${r.off ? " off" : ""}${r.hide ? " hide" : ""}${big ? " big" : ""}" data-e="${esc(c.entity)}"${c.id ? ` data-tid="${esc(c.id)}"` : ""} data-d="${esc(String(c.entity || "").split(".")[0])}" data-c="${i}"${r.icon && k !== "thermostat" ? ` data-icon="${esc(r.icon)}"` : ""} style="--c:${r.color}${r.colorOff ? `;--co:${r.colorOff}` : ""}"><span class="ic"></span>${tg ? `<span class="ftg${tgOn ? " on" : ""}" data-tg role="switch" aria-checked="${tgOn ? "true" : "false"}"></span>` : ""}<span class="tx"><b>${esc(name)}</b><span>${esc(this._tileText(r, big))}</span></span></button>`;
   }
 
   _subHdr(main, col, hdr) {
@@ -8564,7 +8567,7 @@ class HemmaNativePanel extends HTMLElement {
 
   _clkNow() {
     const h = this._hass || {}, lc = h.locale || {}, tf = lc.time_format, o = { hour: "numeric", minute: "2-digit" };
-    if (tf === "12" || tf === "24") o.hour12 = tf === "12";
+    if (tf === "12" || tf === "24") o.hourCycle = tf === "12" ? "h12" : "h23";
     return fmtDT(new Date(), tf === "system" ? [] : lc.language || h.language || [], o);
   }
 
@@ -8878,7 +8881,7 @@ class HemmaNativePanel extends HTMLElement {
       let on = !!(m && S[m] && S[m].state === "on");
       if (!m && r.area) on = this._roomSensors(r).occupancy.some((id) => S[id] && S[id].state === "on");
       else if (!m && window.hemmaRoomSensors) {
-        const R = window.hemmaRoomSensors(this._hass, "room_" + ((s) => s.replace(/[^a-z0-9]+/g, "") || s.replace(/[^\p{L}\p{N}]+/gu, ""))(String(r.name || "").trim().toLowerCase()), null);
+        const R = window.hemmaRoomSensors(this._hass, window.hemmaRoomKey(r.name), null);
         on = R.occupancy.some((id) => S[id] && S[id].state === "on");
       }
       const mute = S["input_boolean.hemma_motion_badges"];
@@ -9618,8 +9621,9 @@ class HemmaNativePanel extends HTMLElement {
       b.classList.toggle("on", r.on);
       b.classList.toggle("hide", r.hide);
       b.style.setProperty("--c", r.color);
-      const sp = b.querySelector(".tx > span");
-      if (sp.textContent !== r.text) sp.textContent = r.text;
+      const sp = b.querySelector(".tx > span"), tx = this._tileText(r, b.classList.contains("big"));
+      if (sp.textContent !== tx) sp.textContent = tx;
+      if (this._kind(c) === "calendar") { const nb = b.querySelector(".tx > b"), nm = r.name || c.name || this._fname(c.entity, this._hass.states[c.entity]); if (nb.textContent !== nm) nb.textContent = nm; }
       if (r.icon && this._kind(c) !== "thermostat") b.dataset.icon = r.icon;
       this._iconOf(b.querySelector(".ic"));
     });
