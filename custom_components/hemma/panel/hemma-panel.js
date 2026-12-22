@@ -1,5 +1,5 @@
 
-const PANEL_VERSION = "2.7.7";
+const PANEL_VERSION = "2.8.0";
 const SETUP_KEY = "hemma_panel_setup";
 const TEMPLATES_URL = "/api/hemma/templates";
 const TEMPLATES_URL_STATIC = "/hemma_panel/hemma-templates.json";
@@ -3896,7 +3896,7 @@ const TILE_TYPES = [
   { id: "system", label: "System", template: "hemma_system",
     domains: ["zone", "sun"], noEntity: true, whenDefault: "active", fields: [
       ICON_FIELD,
-      WHEN_FIELD("When Needed"),
+      { ...WHEN_FIELD("When Needed"), options: ["", "always"] },
     ] },
   { id: "plant", label: "Plant", template: "hemma_plant",
     domains: ["plant"], fields: [
@@ -18977,6 +18977,7 @@ class HemmaPanel extends HTMLElement {
       fit.appendChild(snap);
       hero.replaceChildren(fit);
       if (scratch) scratch.remove();
+      requestAnimationFrame(() => snap.querySelectorAll(".ic[data-n] > i").forEach((i) => { if (i.style.opacity === "0" && window.hemmaIconUrl) N._glyphFit(i, window.hemmaIconUrl(i.parentNode.dataset.n)); }));
       const nm = (src.querySelector(".tx b") || {}).textContent;
       if (nm) {
         if (!tile.name) { const ni = nameRow && nameRow.querySelector(":scope > input"); if (ni) ni.placeholder = nm; }
