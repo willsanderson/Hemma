@@ -20,6 +20,7 @@ from .templates import HemmaTemplatesView, rebuild_if_stale
 from .scripts_view import panel_view, scripts_view
 from .i18n import rebuild_if_stale as rebuild_translations_if_stale
 from .home import async_setup_home
+from .update_notes import async_setup_update_notes
 from .notify import async_setup_notify
 from .hazard import async_setup_hazard
 from .plant_ai import async_setup_plant_ai
@@ -197,6 +198,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     await async_setup_notify(hass)
     await async_setup_hazard(hass)
     await async_setup_home(hass)
+    await async_setup_update_notes(hass)
     await async_setup_plant_ai(hass)
     await async_setup_renames(hass, entry)
 

@@ -1,5 +1,5 @@
 
-const PANEL_VERSION = "2.7.5";
+const PANEL_VERSION = "2.7.6";
 const SETUP_KEY = "hemma_panel_setup";
 const TEMPLATES_URL = "/api/hemma/templates";
 const TEMPLATES_URL_STATIC = "/hemma_panel/hemma-templates.json";
@@ -559,7 +559,7 @@ function badgeAutoIds(self, room, bid) {
   if (bid === "security") return [...new Set(tiles("security", ["lock", "cover", "binary_sensor", "alarm_control_panel"]).concat(oneEach(inArea((id, st) => id.indexOf("binary_sensor.") === 0 && OPEN.includes((st.attributes || {}).device_class)))))];
   if (bid === "people") { const seen = new Set(); return home ? Object.keys(S).filter((id) => id.indexOf("person.") === 0 && ((S[id].attributes || {}).device_trackers || []).length > 0).sort().filter((id) => { const k = [...S[id].attributes.device_trackers].sort().join(","); if (seen.has(k)) return false; seen.add(k); return true; }) : []; }
   if (bid === "energy") return tiles("energy", ["sensor"]);
-  if (bid === "motion" || bid === "occupancy") return [...new Set(rooms.flatMap((r) => roomSensors(H, roomKeyOf((r && (r.name || r.title)) || ""), {})[bid]))];
+  if (bid === "motion" || bid === "occupancy") return [...new Set(rooms.flatMap((r) => roomSensors(H, roomKeyExact((r && (r.name || r.title)) || ""), {})[bid]))];
   return [];
 }
 
@@ -585,6 +585,11 @@ const tileCategory = (tile) => {
   return null;
 };
 
+// Saved phone dashboards use roomKeyOf; roomKeyExact also tells apart names in other scripts that share a digit.
+const roomKeyExact = (name) => {
+  const s = String(name || "").trim().toLowerCase();
+  return "room_" + ((/(?!\p{Script=Latin})\p{L}/u.test(s) ? "" : s.replace(/[^a-z0-9]+/g, "")) || s.replace(/[^\p{L}\p{N}]+/gu, ""));
+};
 const roomKeyOf = (name) => {
   const s = String(name || "").trim().toLowerCase();
   return "room_" + (s.replace(/[^a-z0-9]+/g, "") || s.replace(/[^\p{L}\p{N}]+/gu, ""));
@@ -1603,8 +1608,16 @@ const SECTIONS = [
       { key: "hemma_screensaver_on", label: "Show on", type: "select", auto: true, scope: "dashboard",
         when: (vars) => !!vars.hemma_screensaver,
         options: ["", "all"], optionLabels: { "": "Tablets", all: "Tablets and desktops" } },
-      { ...E("hemma_screensaver_wake", "Wake on", ["binary_sensor"]), classes: ["motion", "occupancy", "presence"], auto: true, scope: "dashboard",
+      { ...E("hemma_screensaver_wake", "Wake on", ["binary_sensor"]), classes: ["motion", "occupancy", "presence"], auto: true, scope: "dashboard", reveals: true,
         when: (vars) => !!vars.hemma_screensaver },
+      { key: "hemma_screensaver_wake_shows", label: "When someone is there", type: "select", auto: true, scope: "dashboard", reveals: true,
+        when: (vars) => !!vars.hemma_screensaver && !!vars.hemma_screensaver_wake,
+        options: ["", "saver"], optionLabels: { "": "Show Dashboard", saver: "Show Screensaver" } },
+      { key: "hemma_screensaver_empty", label: "Turn dark when empty", type: "select", auto: true, scope: "dashboard",
+        when: (vars) => !!vars.hemma_screensaver && !!vars.hemma_screensaver_wake && vars.hemma_screensaver_wake_shows === "saver",
+        options: ["1", "", "10", "30"], optionLabels: { "1": "After 1 minute", "": "After 5 minutes", "10": "After 10 minutes", "30": "After 30 minutes" } },
+      { ...E("hemma_screensaver_wake_not", "Don't wake during", ["media_player", "input_boolean", "switch"]), auto: true, scope: "dashboard",
+        when: (vars) => !!vars.hemma_screensaver && !!vars.hemma_screensaver_wake },
       { key: "hemma_screensaver_swipe", label: "Swipe between screensavers", type: "bool", boolDefault: false, auto: true, scope: "dashboard",
         when: (vars) => !!vars.hemma_screensaver },
       { key: "hemma_screensaver_rotate", label: "Rotate screensavers", type: "select", auto: true, scope: "dashboard",
@@ -1636,7 +1649,7 @@ const SECTIONS = [
         when: (vars) => !!vars.hemma_screensaver && !saverIsClock(vars.hemma_screensaver_style) && vars.hemma_screensaver_style !== "face",
         options: ["", "10", "15"], optionLabels: { "": "6 seconds", "10": "10 seconds", "15": "15 seconds" } },
       { key: "hemma_screensaver_dark", label: "Turn dark after", type: "select", auto: true, scope: "dashboard",
-        when: (vars) => !!vars.hemma_screensaver,
+        when: (vars) => !!vars.hemma_screensaver && !(vars.hemma_screensaver_wake && vars.hemma_screensaver_wake_shows === "saver"),
         options: ["", "30", "120", "0"], optionLabels: { "": "1 hour", "30": "30 minutes", "120": "2 hours", "0": "Never" } },
     ],
   },
@@ -1681,10 +1694,10 @@ const SECTIONS = [
     label: "Weather", icon: "weather", iconColor: "var(--hemma-color-blue, #0088FF)", iconRaw: true, group: "rooms",
     scope: "dashboard",
     fields: [
-      { ...E("weather_entity", "Weather", ["weather"]), always: true },
-      { key: "show_temp_unit", label: "Show Unit", type: "bool", boolDefault: false, auto: true },
-      { key: "hemma_weather_fx", label: "Weather Animations", type: "bool", boolDefault: true, auto: true },
-      { ...E("weather_temp_sensor", "Temperature", ["sensor"]),
+      { ...E("weather_entity", "Weather", ["weather"]), always: true, lead: true },
+      { key: "show_temp_unit", label: "Show Unit", type: "bool", boolDefault: false, auto: true, box: "Display" },
+      { key: "hemma_weather_fx", label: "Weather Animations", type: "bool", boolDefault: true, auto: true, box: "Display" },
+      { ...E("weather_temp_sensor", "Temperature", ["sensor"]), lead: true,
         advanced: true, placeholder: "Automatic" },
     ],
   },
@@ -1783,10 +1796,11 @@ const SECTIONS = [
     label: "Calendars", icon: "calendar", iconColor: "var(--hemma-color-blue, #0A84FF)", group: "rooms", scope: "dashboard",
     fields: [
       { key: "hemma_screensaver_calendars", label: "Calendars", type: "calendars", always: true, ord: 1 },
-      { key: "hemma_calendar_default", label: "Default Calendar", type: "select", always: true, ord: 2,
+      { key: "hemma_calendar_default", label: "Default Calendar", type: "select", always: true, ord: 2, lead: true,
+        foot: "New events go to the default calendar unless you pick another.",
         options: () => ["", ...calWritable()], optionLabels: () => Object.assign({ "": "First available" }, ...calWritable().map((id) => ({ [id]: calName(id) }))),
         when: () => calWritable().length > 1 },
-      { key: "hemma_week_start", label: "Start Week On", type: "select", always: true, ord: 3,
+      { key: "hemma_week_start", label: "Start Week On", type: "select", always: true, ord: 3, lead: true,
         options: ["", "sun", "mon"], optionLabels: { "": "System Setting", sun: "Sunday", mon: "Monday" } },
     ],
   },
@@ -1805,20 +1819,20 @@ const SECTIONS = [
     label: "Climate", bid: "climate", icon: "fan", toggle: "show_climate",
     iconColor: "var(--hemma-badge-climate-color, var(--hemma-color-teal, #00C3D0))", group: "badges",
     fields: [
-      { ...E("humidity_sensor", "Humidity", ["sensor"]), ord: 3 },
-      { ...E("quality_sensor", "Air quality", ["sensor"]), ord: 4 },
-      { key: "temp_unit", label: "Unit", type: "select", options: ["", "F", "C"], auto: true, ord: 1,
+      { ...E("humidity_sensor", "Humidity", ["sensor"]), ord: 3, box: "Sensors" },
+      { ...E("quality_sensor", "Air quality", ["sensor"]), ord: 4, box: "Sensors" },
+      { key: "temp_unit", label: "Unit", lead: true, type: "select", options: ["", "F", "C"], auto: true, ord: 1,
         get optionLabels() { let c = false; try { c = /C/.test(document.querySelector("home-assistant").hass.config.unit_system.temperature); } catch (e) {} return { "": c ? "Automatic (\u00b0C)" : "Automatic (\u00b0F)", F: "Fahrenheit \u00b0F", C: "Celsius \u00b0C" }; } },
-      { ...E("aqi_entity_pm25", "PM2.5", ["sensor"]), unit: "aqi", unitLabel: "Air quality popup", menuGroup: "Popup detail" },
-      { ...E("aqi_entity_pm10", "PM10", ["sensor"]), unit: "aqi" },
-      { ...E("aqi_entity_voc", "VOC", ["sensor"]), unit: "aqi" },
-      { ...E("aqi_entity_co2", "CO2", ["sensor"]), unit: "aqi" },
-      { ...E("aqi_entity_temp", "Temperature", ["sensor"]), unit: "aqi" },
-      { ...E("aqi_entity_humidity", "Humidity reading", ["sensor"]), unit: "aqi" },
+      { ...E("aqi_entity_pm25", "PM2.5", ["sensor"]), box: "Air quality popup", unit: "aqi", unitLabel: "Air quality popup", menuGroup: "Popup detail" },
+      { ...E("aqi_entity_pm10", "PM10", ["sensor"]), box: "Air quality popup", unit: "aqi" },
+      { ...E("aqi_entity_voc", "VOC", ["sensor"]), box: "Air quality popup", unit: "aqi" },
+      { ...E("aqi_entity_co2", "CO2", ["sensor"]), box: "Air quality popup", unit: "aqi" },
+      { ...E("aqi_entity_temp", "Temperature", ["sensor"]), box: "Air quality popup", unit: "aqi" },
+      { ...E("aqi_entity_humidity", "Humidity reading", ["sensor"]), box: "Air quality popup", unit: "aqi" },
     ],
     repeats: [
-      R("thermostat", "Thermostat", 3, [{ ...E("climate_entity_%", "Thermostat %", ["climate"]), ord: 0 }]),
-      R("temp", "Temperature sensor", 5, [{ ...E("temp_sensor_%", "Temperature %", ["sensor"]), ord: 2 }]),
+      R("thermostat", "Thermostat", 3, [{ ...E("climate_entity_%", "Thermostat %", ["climate"]), ord: 0, box: "Thermostats" }]),
+      R("temp", "Temperature sensor", 5, [{ ...E("temp_sensor_%", "Temperature %", ["sensor"]), ord: 2, box: "Sensors" }]),
     ],
   },
   {
@@ -1827,14 +1841,14 @@ const SECTIONS = [
     fields: [],
     repeats: [
       R("light", "Light", 10, [
-        { ...E("light_entity_%", "Light %", ["light"]), ord: 2 },
+        { ...E("light_entity_%", "Light %", ["light"]), ord: 2, box: "Lights" },
       ]),
     ],
   },
   {
     label: "People", bid: "people", icon: "person", toggle: "show_people", iconColor: "var(--hemma-color-green, #30D158)", group: "badges",
     fields: [],
-    repeats: [R("person", "Person", 4, [E("presence_entity_%", "Person %", ["sensor", "person"])])],
+    repeats: [R("person", "Person", 4, [{ ...E("presence_entity_%", "Person %", ["sensor", "person"]), box: "People" }])],
   },
   {
     label: "Media", bid: "media", icon: "media", toggle: "show_media", iconColor: "var(--hemma-color-pink, #ff4d70)", group: "badges",
@@ -1911,12 +1925,12 @@ const SECTIONS = [
   {
     label: "Motion", bid: "motion", icon: "motion", toggle: "show_motion", roomOnly: true,
     iconColor: "var(--hemma-color-orange, #FF9230)", group: "badges",
-    fields: [{ ...E("motion_badge_entity", "Sensor", ["binary_sensor", "event"]), always: true, single: true, classes: ["motion"] }],
+    fields: [{ ...E("motion_badge_entity", "Sensor", ["binary_sensor", "event"]), box: "Sensors", always: true, single: true, classes: ["motion"] }],
   },
   {
     label: "Occupancy", bid: "occupancy", icon: "person-walking", toggle: "show_occupancy", roomOnly: true,
     iconColor: "var(--hemma-color-orange, #FF9230)", group: "badges",
-    fields: [{ ...E("occupancy_entity", "Sensor", ["binary_sensor"]), always: true, single: true, classes: ["motion", "occupancy", "presence"] }],
+    fields: [{ ...E("occupancy_entity", "Sensor", ["binary_sensor"]), box: "Sensors", always: true, single: true, classes: ["motion", "occupancy", "presence"] }],
   },
   {
     label: "Vacuum", bid: "vacuum", icon: "vacuum", toggle: "show_vacuum", roomOnly: true,
@@ -2195,6 +2209,9 @@ const TILE_HIDE = /^(icon_open|icon_closed|icon_locked|icon_unlocked|room_name|p
 const EMBED_HIDE = /^(start_minimized|time_suffix|cameras_refresh|cameras_motion_minutes|security_locks_label|security_cameras_label|security_label_\d+|energy_label_\d+)$/;
 const EMBED_ROWS = new Set(["plex_hide_users", "psn_hide", "discord_hide", "steam_hide", "weather_temp_sensor", "security_door_sensors", "security_lock_batteries"]);
 
+// Titles for the devices a badge finds on its own.
+const AUTO_BOX = { climate: (id) => (id.indexOf("climate.") === 0 ? "Thermostats" : "Sensors"), lights: () => "Lights", people: () => "People", media: () => "Media players", motion: () => "Sensors", occupancy: () => "Sensors", energy: () => "Sensors", security: (id) => (id.indexOf("lock.") === 0 ? "Locks" : "Sensors") };
+
 const EMBED_SUBS = {
   Cameras: [
     { id: "cams", label: "Cameras", keys: ["cameras_hidden"] },
@@ -2212,6 +2229,7 @@ const EMBED_SUBS = {
   Screensaver: [
     { id: "look", label: "Look", keys: ["hemma_screensaver_style", "hemma_screensaver_face", "__sv_bg", "__sv_match", "__sv_np", "hemma_screensaver_ra_bg", "hemma_screensaver_idle", "hemma_screensaver_np", "hemma_screensaver_week_days", "hemma_screensaver_cameras", "hemma_screensaver_calendars"] },
     { id: "when", label: "Behavior", keys: ["hemma_screensaver", "hemma_screensaver_on", "hemma_screensaver_swipe", "hemma_screensaver_rotate", "hemma_screensaver_cycle", "hemma_screensaver_transition", "hemma_screensaver_every", "hemma_screensaver_dark"] },
+    { id: "wake", label: "Room Sensor", keys: ["hemma_screensaver_wake", "hemma_screensaver_wake_shows", "hemma_screensaver_empty", "hemma_screensaver_wake_not"] },
     { id: "night", label: "Night", keys: ["hemma_screensaver_night", "hemma_screensaver_night_sensor", "hemma_screensaver_night_below", "hemma_screensaver_night_hours", "hemma_screensaver_night_on", "hemma_screensaver_night_off"] },
   ],
   "Phone Screensaver": [
@@ -2914,7 +2932,9 @@ const roomSensors = (hass, key, chips) => {
   const areas = (hass && hass.areas) || {};
   const ents = (hass && hass.entities) || {};
   const devs = (hass && hass.devices) || {};
-  const aids = new Set(Object.keys(areas).filter((a) => slug((areas[a] || {}).name) === want));
+  const named = (f) => Object.keys(areas).filter((a) => f((areas[a] || {}).name) === want);
+  const exact = named((x) => roomKeyExact(x).slice(5));
+  const aids = new Set(exact.length ? exact : named(slug));
   const cams = new Set(Object.keys(ents).filter((id) => id.indexOf("camera.") === 0).map((id) => (ents[id] || {}).device_id).filter(Boolean));
   const isCam = (id) => cams.has((ents[id] || {}).device_id);
   const own = (ok) => Object.keys(ents).filter((id) => {
@@ -7327,6 +7347,11 @@ class HemmaPanel extends HTMLElement {
           -webkit-mask:var(--updown) center/contain no-repeat; mask:var(--updown) center/contain no-repeat;
         }
         :host(.phone.is-light) .row .colorfield::after { background-color:rgba(60,60,67,0.42); }
+        .subtitle.sctitle { display:flex; align-items:center; gap:10px; }
+        .subtitle.sctitle > .sccount { margin-left:auto; font-weight:400; opacity:.7; }
+        .subtitle.sctitle > .scedit { all:unset; margin-left:auto; cursor:pointer; font-size:15px; font-weight:400; color:var(--hemma-color-blue, #0a84ff); -webkit-tap-highlight-color:transparent; }
+        .subtitle.sctitle > .sccount + .scedit { margin-left:0; }
+        .subtitle.sctitle > .scedit[aria-pressed="true"] { font-weight:600; }
         .gfoot { font-size:13px; line-height:1.38; color:rgba(235,235,245,.6); padding:7px 16px 0; margin-bottom:6px; }
         :host(.is-light) .gfoot { color:rgba(60,60,67,.6); }
         .choicecard > .row.choice { display:flex; align-items:center; min-height:48px; cursor:pointer; -webkit-tap-highlight-color:transparent; }
@@ -9199,7 +9224,7 @@ class HemmaPanel extends HTMLElement {
         }
         .card.off > .row, .card.off > .hint,
         .card.off > .empty-note, .card.off > .adv { opacity:.42; pointer-events:none; }
-        .card.off > .subcard ~ :is(.subcard, .subtitle, .row, .hint, .adv) { opacity:.42; pointer-events:none; transition:opacity .2s; }
+        .card.off > .subcard > .navsw ~ .row, .card.off > .subcard ~ :is(.subcard, .subtitle, .row, .hint, .adv, .gfoot, .camnote) { opacity:.42; pointer-events:none; transition:opacity .2s; }
         .card.off > .chead .sicon { opacity:.45; }
         .card.off > .chead .plus { pointer-events:none; cursor:default; }
         .card.off > .chead { cursor:default; }
@@ -15253,6 +15278,7 @@ class HemmaPanel extends HTMLElement {
 
       const autoKind = BADGE_AUTO.includes(sec.bid) && sec.group === "badges";
       const autoMode = autoKind && !badgeCustom(sec.bid, room.variables);
+      let autoList = null;
       if (autoKind) {
         if (autoMode) { const plus = head.querySelector(".plus"); if (plus) plus.remove(); }
         const crow = document.createElement("div");
@@ -15273,7 +15299,7 @@ class HemmaPanel extends HTMLElement {
         fs.appendChild(crow);
         if (autoMode) {
           const ids = badgeAutoIds(this, room, sec.bid);
-          if (!ids.length) {
+          if (!ids.length && !this._embedDash) {
             const r = document.createElement("div");
             r.className = "row";
             const l = document.createElement("label");
@@ -15281,7 +15307,13 @@ class HemmaPanel extends HTMLElement {
             r.appendChild(l);
             fs.appendChild(r);
           }
-          ids.forEach((id) => this._autoRow(fs, id));
+          if (!this._embedDash) ids.forEach((id) => this._autoRow(fs, id));
+          else autoList = () => {
+            const by = new Map();
+            ids.forEach((id) => { const t = (AUTO_BOX[sec.bid] || (() => "Sensors"))(id); by.set(t, (by.get(t) || []).concat(id)); });
+            if (!ids.length) { this._boxTitle(fs, (AUTO_BOX[sec.bid] || (() => "Sensors"))("")); this._autoRow(fs, null, _sx("Nothing in this room yet")); }
+            by.forEach((list, t) => { this._boxTitle(fs, t); list.forEach((id) => this._autoRow(fs, id)); });
+          };
         }
       }
 
@@ -15501,7 +15533,7 @@ class HemmaPanel extends HTMLElement {
           const all = Object.keys(S).filter((id) => id.indexOf("calendar.") === 0).sort();
           const picked = (Array.isArray(cur) ? cur : []).filter((id) => S[id]);
           const isOn = (id) => !picked.length || picked.includes(id);
-          if (!all.length) { this._autoRow(fs, null, _sx("No calendars in Home Assistant yet")); addHint(); return; }
+          if (!all.length) { if (this._embedDash) this._boxTitle(fs, "Calendars"); this._autoRow(fs, null, _sx("No calendars in Home Assistant yet")); addHint(); return; }
           const groups = {};
           all.forEach((id) => { const pl = String((ents[id] || {}).platform || ""); const g = CAL_SOURCES[pl] || (pl ? titleCase(pl.replace(/_/g, "-")) : _sx("Other")); (groups[g] = groups[g] || []).push(id); });
           Object.keys(groups).sort((a, b) => a.localeCompare(b)).forEach((g) => {
@@ -15954,7 +15986,7 @@ class HemmaPanel extends HTMLElement {
           }
           row.classList.add("entrow");
           const c = this._combo(cur, f.autoPick ? [AUTO_ENTITY].concat(elist) : elist,
-            f.placeholder || (sec.group === "badges" ? _sx(f.auto ? "Automatic" : "None") : doms.map((d) => d + ".").join(" / ")),
+            f.placeholder || (sec.group === "badges" ? _sx(f.auto ? "Automatic" : "None") : _sx("None")),
             (v) => {
               if (v === AUTO_ENTITY) v = "";
               setVar(f.key, v, f);
@@ -16006,8 +16038,10 @@ class HemmaPanel extends HTMLElement {
       const whenRows = [];
       let headUnit = null;
       const tracked = (f, parent) => {
-        const uh = sec.group === "badges" ? (f.repeatOf ? f.unitLabel : f.head) : null;
-        if (uh && uh !== headUnit) {
+        const bx = this._embedDash && !sec.subs && f.box;
+        const uh = bx || (sec.group === "badges" ? (f.repeatOf ? f.unitLabel : f.head) : null);
+        if (bx && bx !== headUnit) this._boxTitle(parent, bx);
+        else if (uh && uh !== headUnit) {
           const h = document.createElement("div");
           h.className = "subhead lhead";
           h.textContent = f.repeatOf ? (f.shownNum !== undefined ? (f.shownNum ? _sx(f.repeatLabel) + " " + f.shownNum : _sx(f.repeatLabel)) : _sx(f.repeatLabel) + " " + f.unit.split("#")[1]) : _sx(uh);
@@ -16110,24 +16144,9 @@ class HemmaPanel extends HTMLElement {
           });
         });
       } else {
-        plain.forEach((f) => tracked(f, fs));
-        if (this._embedDash && sec.group === "badges") {
-          let box = null;
-          const open = (n) => { box = document.createElement("div"); box.className = "subcard"; n.before(box); };
-          [...fs.children].forEach((n) => {
-            if (n.classList.contains("chead") || n.classList.contains("adv")) return;
-            if (n.classList.contains("lhead")) { n.className = "subtitle"; box = null; return; }
-            if (n.classList.contains("goto")) { open(n); box.appendChild(n); box = null; return; }
-            if (n.classList.contains("row")) { if (!box) open(n); box.appendChild(n); }
-          });
-          fs.classList.add("grouped", "bgrp");
-          requestAnimationFrame(() => fs.querySelectorAll(":scope > .subcard").forEach((b) => {
-            const shown = [...b.children].some((c) => getComputedStyle(c).display !== "none");
-            b.style.display = shown ? "" : "none";
-            const t = b.previousElementSibling;
-            if (t && t.classList.contains("subtitle")) t.style.display = shown ? "" : "none";
-          }));
-        }
+        const foot = (f) => { if (this._embedDash && f.foot && (!f.when || f.when(room.variables || {}))) { const n = document.createElement("div"); n.className = "gfoot"; n.textContent = _sx(f.foot); fs.appendChild(n); } };
+        const lead = this._embedDash ? plain.filter((f) => f.lead) : [];
+        lead.concat(null, plain.filter((f) => !lead.includes(f))).forEach((f) => { if (!f) { if (autoList) autoList(); return; } tracked(f, fs); foot(f); });
       }
 
       const advanced = visible.filter((f) => isAdv(f) && !(autoMode && (f.domains || f.repeatOf || f.needs)));
@@ -16246,6 +16265,7 @@ class HemmaPanel extends HTMLElement {
         if (ownHead) {
           const sw = camPage ? null : ownHead.querySelector(".sw");
           if (camPage) ownHead.querySelectorAll(".sw").forEach((x) => x.remove());
+          if (this._embedDash && hit.classList.contains("card")) this._boxSettings(hit);
           if (this._embedDash) this._embedListRows(hit, ownHead, sw, camSec ? _sx("Show Cameras on Home") : h3.textContent);
           ownHead.querySelectorAll(".plus").forEach((c) => bar.appendChild(c));
           if (sw && !this._embedDash) bar.appendChild(sw);
@@ -17639,6 +17659,49 @@ class HemmaPanel extends HTMLElement {
       this.shadowRoot.querySelectorAll('[data-mk="' + CSS.escape(mk) + '"]')
         .forEach((n) => n.classList.add("linked"));
     }
+  }
+
+  _boxTitle(parent, text) {
+    const h = document.createElement("div");
+    h.className = "subhead lhead";
+    h.textContent = _sx(text);
+    parent.appendChild(h);
+  }
+
+  // Every settings page passes through here: no row stays outside a box, titles sit above theirs and notes below.
+  _boxSettings(card) {
+    const has = (n, ...c) => c.some((x) => n.classList.contains(x));
+    const make = (c) => { const d = document.createElement("div"); d.className = c; return d; };
+    const kids = [...card.children], flat = !has(card, "grouped");
+    let box = null, notes = [];
+    const close = () => { let at = box; notes.forEach((n) => { if (at) { at.after(n); at = n; } }); box = null; notes = []; };
+    kids.forEach((n) => {
+      if (has(n, "subcard")) {
+        close();
+        if (![...n.children].some((c) => has(c, "lhead"))) return;
+        let into = n;
+        [...n.children].forEach((c) => {
+          if (has(c, "lhead")) { c.classList.remove("subhead", "lhead"); c.classList.add("subtitle"); into.after(c); into = make("subcard"); c.after(into); } else if (into !== n) into.appendChild(c);
+        });
+        if (!n.children.length) n.remove();
+        return;
+      }
+      if (has(n, "chead", "thead", "adv", "subtitle", "cdesc", "camhero")) { close(); return; }
+      if (has(n, "lhead")) { close(); n.classList.remove("subhead", "lhead"); n.classList.add("subtitle"); return; }
+      if (has(n, "gfoot", "camnote", "hint")) { if (box) notes.push(n); return; }
+      if (has(n, "goto", "empty-note")) close();
+      if (!box) { box = make("subcard"); n.before(box); }
+      box.appendChild(n);
+      if (has(n, "goto")) close();
+    });
+    close();
+    card.classList.add("grouped");
+    if (flat) card.classList.add("bgrp");
+    requestAnimationFrame(() => card.querySelectorAll(":scope > .subcard").forEach((b) => {
+      const shown = [...b.children].some((c) => getComputedStyle(c).display !== "none"), t = b.previousElementSibling;
+      b.style.display = shown ? "" : "none";
+      if (t && has(t, "subtitle")) t.style.display = shown ? "" : "none";
+    }));
   }
 
   _embedListRows(card, head, sw, title) {
@@ -22883,8 +22946,9 @@ class HemmaPanel extends HTMLElement {
     const hiddenIds = () => hidden.map((s) => s.id);
 
     const rebuild = () => {
-      card.querySelectorAll(".scenecolors").forEach((n) => n.remove());
+      card.querySelectorAll(".scenecolors, .sctitle").forEach((n) => { const b = n.parentNode; n.remove(); if (b !== card && !b.children.length) b.remove(); });
       this._renderSceneColors(room, card);
+      if (this._embedDash && card.classList.contains("sel")) this._boxSettings(card);
     };
     const write = (patch) => {
       const rooms = this._state.compact.rooms;
@@ -23091,6 +23155,13 @@ class HemmaPanel extends HTMLElement {
       hidden.forEach((sc) => hg.appendChild(makeRow(sc, false)));
       wrap.appendChild(hg);
     }
+    if (this._embedDash) {
+      this._boxTitle(card, "Scene Order");
+      const t = card.lastElementChild;
+      t.classList.add("sctitle");
+      [...head.children].forEach((n) => { if (n !== lab) t.appendChild(n); });
+      head.remove();
+    }
     card.appendChild(wrap);
   }
 
@@ -23200,6 +23271,7 @@ class HemmaPanel extends HTMLElement {
         n.textContent = offline ? _sx("Restart Home Assistant to finish updating Hemma, then Status badges can be added here.")
           : _sx("Nothing set. Use + to add.");
         body.appendChild(n);
+        if (this._embedDash && fs.classList.contains("sel")) this._boxSettings(fs);
         return;
       }
       mine.forEach((b) => {
@@ -23242,6 +23314,7 @@ class HemmaPanel extends HTMLElement {
         row.appendChild(dots);
         body.appendChild(row);
       });
+      if (this._embedDash && fs.classList.contains("sel")) this._boxSettings(fs);
     };
     this._homeListeners = (this._homeListeners || []).concat([paint]);
     paint();

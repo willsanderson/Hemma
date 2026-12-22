@@ -1538,6 +1538,11 @@ window.hemmaMenuGlass = {
   // Read from the raw states: button-card's proxy would subscribe the card to every entity.
   const roomSensorsMemo = new Map();
   let roomSensorsFor = null;
+  // A name in another script keeps all its letters: "卧室1" and "书房1" are two rooms, not both "1".
+  window.hemmaRoomKey = (name) => {
+    const s = String(name || '').trim().toLowerCase();
+    return 'room_' + ((/(?!\p{Script=Latin})\p{L}/u.test(s) ? '' : s.replace(/[^a-z0-9]+/g, '')) || s.replace(/[^\p{L}\p{N}]+/gu, ''));
+  };
   window.hemmaRoomSensors = function (hass, key, chips) {
     const ents = (hass && hass.entities) || {};
     if (roomSensorsFor !== ents) { roomSensorsMemo.clear(); roomSensorsFor = ents; }
@@ -1551,7 +1556,9 @@ window.hemmaMenuGlass = {
     const want = String(key || '').replace(/^room_/, '');
     const areas = (hass && hass.areas) || {};
     const devs = (hass && hass.devices) || {};
-    const aids = new Set(Object.keys(areas).filter((a) => slug((areas[a] || {}).name) === want));
+    const named = (f) => Object.keys(areas).filter((a) => f((areas[a] || {}).name) === want);
+    const exact = named((x) => window.hemmaRoomKey(x).slice(5));
+    const aids = new Set(exact.length ? exact : named(slug));
     const cams = new Set(Object.keys(ents).filter((id) => id.indexOf('camera.') === 0).map((id) => (ents[id] || {}).device_id).filter(Boolean));
     const isCam = (id) => cams.has((ents[id] || {}).device_id);
     const own = (ok) => Object.keys(ents).filter((id) => {
@@ -2523,17 +2530,18 @@ window.hemmaMenuGlass = {
         })(acc.auto ? Object.assign({}, V, { show_steam: true, steam_account: acc.eid, steam_online: '', steam_game: '', steam_image: '', steam_label: V.steam_label || (all.length > 1 ? 'Steam \u00b7 ' + acc.acct : '') }) : V);
       });
 
-      const dcRow = out.find((r) => r.key === 'discord');
-      const stRow = out.find((r) => r.key === 'steam');
-      if (dcRow && stRow && sameGame(dcRow.title, stRow.title)) {
-        const policy = low(V.duplicate_game) || 'discord';
-        if (policy !== 'both') {
-          const win = policy === 'steam' ? stRow : dcRow;
+      const dupPolicy = low(V.duplicate_game) || 'discord';
+      if (dupPolicy !== 'both') {
+        const stRows = out.filter((r) => /^steam\d*$/.test(r.key));
+        out.filter((r) => /^discord\d*$/.test(r.key)).forEach((dcRow) => {
+          const stRow = stRows.find((r) => out.includes(r) && sameGame(dcRow.title, r.title));
+          if (!stRow) return;
+          const win = dupPolicy === 'steam' ? stRow : dcRow;
           const lose = win === dcRow ? stRow : dcRow;
           if (!win.art) win.art = lose.art;
           if (!win.subtitle) win.subtitle = lose.subtitle;
           out.splice(out.indexOf(lose), 1);
-        }
+        });
       }
 
       const tnorm = (t) => String(t || '').trim().toLowerCase();
@@ -16150,7 +16158,7 @@ window.hemmaMenuGlass = {
   };
 
   function seq(p, n) { var o = []; for (var i = 1; i <= n; i++) o.push(p + i); return o; }
-  function keyOf(name) { var s = String(name || '').trim().toLowerCase(); return 'room_' + (s.replace(/[^a-z0-9]+/g, '') || s.replace(/[^\p{L}\p{N}]+/gu, '')); }
+  function keyOf(name) { return window.hemmaRoomKey(name); }
   function ids(v) {
     if (!v) return [];
     if (Array.isArray(v)) return v.filter(function (x) { return typeof x === 'string' && x.indexOf('.') > 0; });

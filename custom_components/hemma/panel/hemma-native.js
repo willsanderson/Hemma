@@ -37,6 +37,8 @@ const CAT_ORDER = ["climate", "lights", "people", "media", "security", "energy",
 const CATS = [["climate", "Climate", "fan"], ["lights", "Lights", "light"], ["people", "People", "person"], ["media", "Media", "media"], ["security", "Security", "lock-fill"], ["energy", "Energy", "energy"]];
 const T = (k, en, v) => window._hemmaT ? window._hemmaT(k, en, v) : String(en).replace(/\{(\w+)\}/g, (m, p) => (v && p in v ? String(v[p]) : m));
 const categoryLabel = (key, label) => key === "people" ? T("filter.presence", "People") : T("filter." + key, label);
+// Focus sizes the camera row from a tile, so a row without one gets an invisible stand-in.
+const FGHOST = '<div class="fgrp" style="visibility:hidden;pointer-events:none" aria-hidden="true"><div class="fgl">&nbsp;</div><div class="grid"><div class="t"></div></div></div>';
 const DTF = new Map();
 const dtf = (lang, o) => {
   const k = JSON.stringify(lang) + "|" + JSON.stringify(o);
@@ -147,7 +149,8 @@ const ELIST = `
 .col.phonepanel, .band.detail .card.sel:not(.grouped), .band.detail .card.grouped > .subcard { border-radius: 12px !important; }
 .col.phonepanel { clip-path: inset(0 round 12px) !important; }
 .band.detail .col.phonepanel { clip-path: none !important; }
-.band.detail .card.grouped > .subcard + .subcard { margin-top: 10px !important; }
+.band.detail .card.grouped > :is(.subcard, .gfoot, .camnote) + .subcard { margin-top: 20px !important; }
+.band.detail .card.grouped > :is(.gfoot, .camnote) { padding-left: 10px !important; padding-right: 10px !important; }
 .band.detail .card.grouped > .subtitle { margin: 20px 10px 8px !important; font-size: 13px !important; font-weight: 700 !important; letter-spacing: 0; text-transform: none; color: var(--el-1) !important; }
 .band.detail .card .row { min-height: 44px; padding: 0 10px !important; gap: 10px; }
 .band.detail .card :is(.empty-note, .cdesc, .subhead) { padding-left: 10px !important; padding-right: 10px !important; }
@@ -184,6 +187,7 @@ const ELIST = `
   .band.detail .card .row + .row::before, .band.detail .card .row + .shots + .row::before, .band.detail :is(.card, .tile) .addrow::before { left: 14px !important; right: 14px !important; }
   .band.detail .card .row > label, .band.detail .card .row .combo > input, .band.detail .card .row > input, .band.detail .card .colorfield, .band.detail :is(.card, .tile) .addrow, .band.detail .card.grouped > .subtitle { font-size: 15px !important; }
   .band.detail .card.grouped > .subtitle { margin: 20px 14px 8px !important; }
+  .band.detail .card.grouped > :is(.gfoot, .camnote) { padding-left: 14px !important; padding-right: 14px !important; }
   .band.detail .card .sw { width: 50px !important; height: 30px !important; flex: 0 0 50px !important; }
   .band.detail .card .sw::after { width: 32px !important; height: 26px !important; }
   .band.detail .card .sw[aria-checked="true"]::after { transform: translateX(14px) !important; }
@@ -2638,7 +2642,7 @@ class HemmaNativePanel extends HTMLElement {
         ["cards", "card"].forEach((k) => c[k] && walk(c[k]));
       };
       walk(cards);
-      const slug = (x) => { const s = String(x || "").trim().toLowerCase(); return s.replace(/[^a-z0-9]+/g, "") || s.replace(/[^\p{L}\p{N}]+/gu, ""); };
+      const slug = (x) => { const s = String(x || "").trim().toLowerCase(); return (/(?!\p{Script=Latin})\p{L}/u.test(s) ? "" : s.replace(/[^a-z0-9]+/g, "")) || s.replace(/[^\p{L}\p{N}]+/gu, ""); };
       const area = Object.values(this._hass.areas || {}).find((a) => slug(a.name) === slug(v.title || v.path) || slug(a.area_id) === slug(v.path));
       const name = (typeof room.name === "string" && room.name.indexOf("[[[") < 0 && room.name.trim()) || (area && area.name) || v.title || String(v.path).replace(/[-_]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
       rooms.push({ id: v.path, name, area: area ? area.area_id : null, image: (room.variables || {}).image || "", icon: (room.variables || {}).room_icon || null, sensors: this._sensorsOf(room.variables || {}), V: room.variables || {}, tiles, cards: raw });
@@ -6073,7 +6077,7 @@ class HemmaNativePanel extends HTMLElement {
     const has = (k) => t.some((x) => String(x).indexOf(k) === 0);
     for (const x of t) if (this._sysSeen && this._sysSeen[x] && S[this._sysSeen[x]]) return this._sysSeen[x];
     const dc = (d) => ids.find((id) => id.indexOf("sensor.") === 0 && (S[id].attributes || {}).device_class === d);
-    if (has("hemma_network")) return v.entity_download || ids.find((id) => /^sensor\..*download_speed$/.test(id)) || "";
+    if (has("hemma_network")) { const dl = ids.filter((id) => /^sensor\..*download_speed$/.test(id)); return v.entity_download || dl.find((id) => /[._]wan_download_speed$/.test(id)) || dl.find((id) => !/_(wired|\d(_\d)?_ghz(_\d)?)_download_speed$/.test(id)) || dl[0] || ""; }
     if (has("hemma_plex")) return S["sensor.plex_recently_added"] ? "sensor.plex_recently_added" : ids.find((id) => /^sensor\.plex.*recently/.test(id)) || "";
     if (has("hemma_energy")) return v.entity_power || dc("power") || "";
     if (has("hemma_updates")) return S["sensor.pending_updates"] ? "sensor.pending_updates" : ids.find((id) => id.indexOf("update.") === 0) || "";
@@ -6102,6 +6106,7 @@ class HemmaNativePanel extends HTMLElement {
     const tile = s._embedNewTile(id, name, typeId || undefined);
     if (!tile) return;
     if (!tile.entity) { const e = this._sysEntity(tile.template, tile.variables); if (e) tile.entity = e; }
+    if (tile.template === "hemma_network" && tile.entity && !(tile.variables || {}).entity_upload) { const up = s._twinOf(tile.entity, "download", "upload"); if (up) tile.variables = Object.assign({}, tile.variables, { entity_upload: up }); }
     room.tiles.push(tile);
     const snap = this._edSnap();
     s._markDirty();
@@ -6549,7 +6554,7 @@ class HemmaNativePanel extends HTMLElement {
   }
 
   _roomBody(room) {
-    return (this._edit || !this._roomCams(room) ? "" : `<div class="onp rcam${this._host.classList.contains("ph") ? " pcam" : ""}"><div class="ocg"><div class="ocam"></div></div></div>`) + this._roomBody2(room);
+    return (this._edit || !this._roomCams(room) ? "" : `<div class="onp rcam${this._host.classList.contains("ph") ? " pcam" : ""}"><div class="ocg">${this._camHead()}<div class="ocam"></div></div></div>`) + this._roomBody2(room);
   }
 
   _roomBody2(room) {
@@ -6580,7 +6585,7 @@ class HemmaNativePanel extends HTMLElement {
 
   _homeParts() {
     const ph = this._host.classList.contains("ph"), np = this._npHtml(this._npList(), true, true), cam = !this._focusOn() && this._camSet();
-    const camHead = `<h3 class="lk" data-cams>${esc(T("cameras.title", "Cameras"))}<i style="--i:${CHEV}"></i></h3>`;
+    const camHead = this._camHead();
     const npc = cam && !ph ? `<div class="onp">${np ? `<div class="ong">${np}</div>` : ""}<div class="ocg">${camHead}<div class="ocam"></div></div></div>` : np;
     const chev = CHEV, out = [{ key: "np", label: T("now_playing.title", "Now Playing"), html: npc }].concat(cam && ph ? [{ key: "cameras", label: T("cameras.title", "Cameras"), html: `<div class="onp pcam">${camHead}<div class="ocam"></div></div>` }] : []).concat([{ key: "scenes", label: T("nav.scenes", "Scenes"), html: this._scenesHtml() }]);
     this._cards = [];
@@ -6699,6 +6704,7 @@ class HemmaNativePanel extends HTMLElement {
     const favs = fav && k !== "lights" ? fav.cards.filter((c) => cat(c) === k) : [];
     if (favs.length) out += `<h3>${esc(T("mobile.favorites", "Favorites"))}</h3>${grid("Favorites", favs)}`;
     if (k === "media") out = this._npHtml(this._npList()) + out;
+    if (k === "security" && this._pageCams()) out = `<div class="onp${ph ? " pcam" : ""}">${ph ? this._camHead() : `<div class="ocg">${this._camHead()}`}<div class="ocam"></div></div>${ph ? "" : "</div>"}` + out;
     if (k === "energy" && customElements.get("hemma-energy-card")) out += `<h3>${esc(T("nav.energy_devices", "Devices"))}</h3><div class="encard"></div>`;
     this._rows.forEach((row) => {
       if (row.fav) return;
@@ -7259,6 +7265,7 @@ class HemmaNativePanel extends HTMLElement {
       if (!nx) { try { const cc = JSON.parse(localStorage.getItem("hemma_cal_soon") || "null"), now = Date.now(), end = new Date(); end.setHours(24, 0, 0, 0); const live = ((cc && cc.events) || []).filter((e) => e.b > now); const lit = live.find((e) => !e.day && e.a < end.getTime()); const ev = lit || live.find((e) => e.day && e.a < end.getTime()) || live[0]; if (ev) nx = { text: ev.title, lit: !!lit, ev, list: [], day: new Date().getDate() }; } catch (e) {} }
       r.text = nx ? nx.text : "";
       r.on = !!(nx && nx.lit);
+      if (nx && nx.soon && !this._edit && String(V.size || "").toLowerCase() !== "large") { r.name = nx.text; r.text = nx.soon; }
       r.icon = nx && (window.HEMMA_ICONS || {})["calendar-" + nx.day] ? "calendar-" + nx.day : "calendar";
       r.color = "#0A84FF"; r.colorOff = "#70B5FF";
       r.list = (nx && nx.list) || [];
@@ -7327,13 +7334,15 @@ class HemmaNativePanel extends HTMLElement {
     return r;
   }
 
+  _tileText(r, big) { return big && r.list && r.list[0] && r.list[0].title === r.text ? r.list[0].when + " · " + r.text : r.text; }
+
   _cardHtml(c, i) {
     const st = this._hass.states[c.entity], r = this._kindState(c), k = this._kind(c);
-    const name = c.name || (c.entity ? this._fname(c.entity, st) : "");
+    const name = r.name || c.name || (c.entity ? this._fname(c.entity, st) : "");
     const V = c.V || {}, tg = V.show_toggle === true || (V.show_toggle == null && k === "lock");
     const tgOn = st && ["on", "open", "opening", "playing", "unlocked", "unlocking", "cleaning", "returning", "cool", "heat"].concat([].concat((c.V || {}).active_states || []).map((x) => String(x).toLowerCase())).includes(String(st.state).toLowerCase());
     const sz = String(V.size || "").toLowerCase(), big = sz === "large" || (this._host.classList.contains("ph") && k === "entity_actions" && sz !== "small");
-    return `<button type="button" class="t${r.on ? " on" : ""}${r.off ? " off" : ""}${r.hide ? " hide" : ""}${big ? " big" : ""}" data-e="${esc(c.entity)}"${c.id ? ` data-tid="${esc(c.id)}"` : ""} data-d="${esc(String(c.entity || "").split(".")[0])}" data-c="${i}"${r.icon && k !== "thermostat" ? ` data-icon="${esc(r.icon)}"` : ""} style="--c:${r.color}${r.colorOff ? `;--co:${r.colorOff}` : ""}"><span class="ic"></span>${tg ? `<span class="ftg${tgOn ? " on" : ""}" data-tg role="switch" aria-checked="${tgOn ? "true" : "false"}"></span>` : ""}<span class="tx"><b>${esc(name)}</b><span>${esc(big && k === "calendar" && r.list && r.list[0] && r.list[0].title === r.text ? r.list[0].when + " · " + r.text : r.text)}</span></span></button>`;
+    return `<button type="button" class="t${r.on ? " on" : ""}${r.off ? " off" : ""}${r.hide ? " hide" : ""}${big ? " big" : ""}" data-e="${esc(c.entity)}"${c.id ? ` data-tid="${esc(c.id)}"` : ""} data-d="${esc(String(c.entity || "").split(".")[0])}" data-c="${i}"${r.icon && k !== "thermostat" ? ` data-icon="${esc(r.icon)}"` : ""} style="--c:${r.color}${r.colorOff ? `;--co:${r.colorOff}` : ""}"><span class="ic"></span>${tg ? `<span class="ftg${tgOn ? " on" : ""}" data-tg role="switch" aria-checked="${tgOn ? "true" : "false"}"></span>` : ""}<span class="tx"><b>${esc(name)}</b><span>${esc(this._tileText(r, big))}</span></span></button>`;
   }
 
   _subHdr(main, col, hdr) {
@@ -7903,6 +7912,7 @@ class HemmaNativePanel extends HTMLElement {
       this._cards = [];
       row = this._grid("room|" + room.name + "|", (room.cards || []).filter((c) => c.entity), true);
     }
+    if (!/class="t[ "]/.test(row) && this._pageCams()) row += FGHOST;
     const chips = page === "home" ? this._chips(null) : this._roomChips(room);
     return `<div class="fhero">${this._fwxHtml()}<h1>${esc(title)}</h1>${chips}</div><div class="frow${page === "home" && row ? " fgs" : ""}">${row}</div>`;
   }
@@ -7930,12 +7940,14 @@ class HemmaNativePanel extends HTMLElement {
     }
     const en = k === "energy" && customElements.get("hemma-energy-card");
     const rows = groups.map((g, i) => `<div class="fgrp" data-g="${i}"><div class="fgl">${esc(g.name)}</div>${this._grid("cat|" + k + "|" + (g.key || g.name), g.list, true)}</div>`).join("");
+    const cams = k === "security" && !!this._pageCams();
+    const ghost = cams && !groups.length ? FGHOST : "";
     let slot = "";
     if (gauges) slot = `<div class="bds cbds fsum">${gauges}</div>`;
     else if (groups.length > 1 && k !== "media" && groups.reduce((n, g) => n + g.list.length, 0) > 6) slot = `<div class="chips frooms" data-k="${esc(k)}">${groups.map((g, i) => `<button type="button" class="chip" data-fg="${i}" data-gn="${esc(g.name)}"${k === "lights" ? ' style="--c:var(--hemma-badge-light-color, #FFCC00)"' : ""}><i style="--i:${k === "lights" ? this._icon("light") : g.key === "Favorites" ? this._icon("favorites") : this._roomIconAt(g.name)}"></i><span><b>${esc(g.name)}</b><span></span></span></button>`).join("")}</div>`;
-    else if (!groups.length && !people && !en && k !== "media") slot = `<div class="fempty">${esc(T("native.nothing", "Nothing here yet."))}</div>`;
+    else if (!groups.length && !people && !en && !cams && k !== "media") slot = `<div class="fempty">${esc(T("native.nothing", "Nothing here yet."))}</div>`;
     const back = `<div class="fwx"><button type="button" class="fback"><svg viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2 2.5 10 10 18"/></svg>${esc(scope ? scope.name : T("nav.home", "Home"))}</button></div>`;
-    return `<div class="fhero fcat">${back}<h1>${esc(title)}</h1>${this._chips(k)}${slot}</div><div class="frow fgs">${en ? '<div class="fgrp fen"><div class="encard"></div></div>' : ""}${people}${rows}</div>`;
+    return `<div class="fhero fcat">${back}<h1>${esc(title)}</h1>${this._chips(k)}${slot}</div><div class="frow fgs">${en ? '<div class="fgrp fen"><div class="encard"></div></div>' : ""}${people}${rows}${ghost}</div>`;
   }
 
   _fenFit() {
@@ -8553,13 +8565,19 @@ class HemmaNativePanel extends HTMLElement {
     if (t) c.style.setProperty("--ctw", t.offsetWidth + 9 + "px");
   }
 
+  _clkNow() {
+    const h = this._hass || {}, lc = h.locale || {}, tf = lc.time_format, o = { hour: "numeric", minute: "2-digit" };
+    if (tf === "12" || tf === "24") o.hourCycle = tf === "12" ? "h12" : "h23";
+    return fmtDT(new Date(), tf === "system" ? [] : lc.language || h.language || [], o);
+  }
+
   _clkHtml() {
-    const now = fmtDT(new Date(), [], { hour: "numeric", minute: "2-digit" });
+    const now = this._clkNow();
     return `<span class="fct">${esc(now)}</span><span class="fcd">${esc(window.hemmaDate ? window.hemmaDate(this._hass, "short") : new Date().toDateString().slice(0, 10))}</span>`;
   }
 
   _tick() {
-    const now = fmtDT(new Date(), [], { hour: "numeric", minute: "2-digit" });
+    const now = this._clkNow();
     this._root.querySelectorAll(".side .clock").forEach((c) => { c.textContent = now; });
     this._root.querySelectorAll(".hdr .fclk").forEach((c) => { c.innerHTML = this._clkHtml(); this._clkFit(c); });
     const st = this._root.querySelector(".status");
@@ -8863,7 +8881,7 @@ class HemmaNativePanel extends HTMLElement {
       let on = !!(m && S[m] && S[m].state === "on");
       if (!m && r.area) on = this._roomSensors(r).occupancy.some((id) => S[id] && S[id].state === "on");
       else if (!m && window.hemmaRoomSensors) {
-        const R = window.hemmaRoomSensors(this._hass, "room_" + ((s) => s.replace(/[^a-z0-9]+/g, "") || s.replace(/[^\p{L}\p{N}]+/gu, ""))(String(r.name || "").trim().toLowerCase()), null);
+        const R = window.hemmaRoomSensors(this._hass, window.hemmaRoomKey(r.name), null);
         on = R.occupancy.some((id) => S[id] && S[id].state === "on");
       }
       const mute = S["input_boolean.hemma_motion_badges"];
@@ -8874,8 +8892,20 @@ class HemmaNativePanel extends HTMLElement {
   }
 
   _fcamS() {
-    return this._page === "home" && this._focusOn() && !this._host.classList.contains("ph") ? this._camSet() : null;
+    return this._focusOn() && !this._host.classList.contains("ph") ? this._pageCams() : null;
   }
+
+  _pageCams() {
+    if (this._page === "home") return this._camSet();
+    if (this._page === "room") return this._layout ? this._roomCams(this._layout.rooms[this._room]) : null;
+    if (this._page !== "security") return null;
+    const room = this._catRoom != null && this._layout ? this._layout.rooms[this._catRoom] : null;
+    return room ? this._roomCams(room) : this._camSet();
+  }
+
+  _camHead() { return `<h3 class="lk" data-cams>${esc(T("cameras.title", "Cameras"))}<i style="--i:${CHEV}"></i></h3>`; }
+
+  _camOpen(cam) { if (window.hemmaCameraView) window.hemmaCameraView.openAll(this._page === "room" || (this._page === "security" && this._catRoom != null) ? cam.ids : this._camAll(cam)); }
 
   _cardDialog(o) {
     return new Promise((done) => {
@@ -9218,17 +9248,21 @@ class HemmaNativePanel extends HTMLElement {
     return ids.length ? { S, ids } : null;
   }
 
+  // The same footprint as a Now Playing card, so a camera is one size on every page.
+  _camSize(box) {
+    const tab = this._host.classList.contains("tab");
+    for (const [k, v] of [["--hemma-cam-w", tab ? "312px" : "352px"], ["--hemma-cam-h", tab ? "96px" : "112px"], ["--hemma-cam-r", "26px"]]) box.style.setProperty(k, v);
+  }
+
   _rcamMount() {
     const box = this._root.querySelector(".main:not(.prev) .rcam .ocam");
     if (!box || box.firstChild) return;
     const room = this._layout && this._layout.rooms[this._room], cam = this._roomCams(room);
     if (!cam) return;
     const onp = box.closest(".onp");
-    if (onp && !onp.classList.contains("pcam")) {
-      const tile = this._root.querySelector(".main:not(.prev) .grid > *");
-      const w = tile ? tile.getBoundingClientRect().width : 300;
-      for (const [k, v] of [["--hemma-cam-w", Math.round(w) + "px"], ["--hemma-cam-h", "112px"], ["--hemma-cam-r", "22px"]]) box.style.setProperty(k, v);
-    }
+    if (onp && !onp.classList.contains("pcam")) this._camSize(box);
+    const hd = onp && onp.querySelector("[data-cams]");
+    if (hd) hd.onclick = () => this._camOpen(cam);
     const key = cam.ids.join("|") + "|" + JSON.stringify(cam.S);
     let st = this._rcamEl;
     if (!st || st._key !== key) { st = this._rcamEl = document.createElement("hemma-camera-strip"); st._key = key; st.setConfig({ cameras: cam.ids, settings: cam.S }); }
@@ -9377,7 +9411,7 @@ class HemmaNativePanel extends HTMLElement {
     box.querySelectorAll("h3.nph .npm").forEach((n) => this._pillShape(n));
     if (cam) {
       box.querySelector(".fcg").appendChild(this._camStrip(cam));
-      box.querySelector("[data-cams]").onclick = () => { if (window.hemmaCameraView) window.hemmaCameraView.openAll(this._camAll(cam)); };
+      box.querySelector("[data-cams]").onclick = () => this._camOpen(cam);
     }
     const arts = (one ? l.slice(0, one) : l).filter((r) => r.art).map((r) => [this._npArtKey(r), r.art]);
     const keep = (this._npArt = this._npArt || new Map());
@@ -9452,30 +9486,29 @@ class HemmaNativePanel extends HTMLElement {
 
   _camStrip(cam) {
     const key = cam.ids.join("|") + "|" + JSON.stringify(cam.S);
-    let st = this._camEl;
-    if (!st || st._key !== key) { st = this._camEl = document.createElement("hemma-camera-strip"); st._key = key; st.setConfig({ cameras: cam.ids, settings: cam.S }); }
+    const slot = this._page === "home" ? "_camEl" : this._page === "room" ? "_rcamEl" : "_ccamEl";
+    let st = this[slot];
+    if (!st || st._key !== key) { st = this[slot] = document.createElement("hemma-camera-strip"); st._key = key; st.setConfig({ cameras: cam.ids, settings: cam.S }); }
     st.hass = this._hass;
     return st;
   }
 
   _ocamMount() {
-    const box = this._root.querySelector(".main:not(.prev) .onp:not(.rcam) .ocam"), cam = box && this._camSet();
+    const box = this._root.querySelector(".main:not(.prev) .onp:not(.rcam) .ocam"), cam = box && this._pageCams();
     if (!box || !cam) return;
-    const onp = box.closest(".onp"), np = onp.querySelector(".np"), tile = this._root.querySelector(".main:not(.prev) .grid > *");
+    const onp = box.closest(".onp");
     if (onp.classList.contains("pcam")) {
       box.appendChild(this._camStrip(cam));
       this._camHoldOn(box);
       const hd = onp.querySelector("[data-cams]");
-      if (hd) hd.onclick = () => { if (window.hemmaCameraView) window.hemmaCameraView.openAll(this._camAll(cam)); };
+      if (hd) hd.onclick = () => this._camOpen(cam);
       return;
     }
-    const w = np ? np.getBoundingClientRect().width : tile ? tile.getBoundingClientRect().width : 300, h = np ? np.getBoundingClientRect().height : 112;
-    const r = np ? getComputedStyle(np).borderTopLeftRadius : "22px";
-    for (const [k, v] of [["--hemma-cam-w", Math.round(w) + "px"], ["--hemma-cam-h", Math.round(h) + "px"], ["--hemma-cam-r", r]]) box.style.setProperty(k, v);
+    this._camSize(box);
     box.appendChild(this._camStrip(cam));
     this._camHoldOn(box);
     const hd = onp.querySelector("[data-cams]");
-    if (hd) hd.onclick = () => { if (window.hemmaCameraView) window.hemmaCameraView.openAll(this._camAll(cam)); };
+    if (hd) hd.onclick = () => this._camOpen(cam);
   }
 
 
@@ -9588,8 +9621,9 @@ class HemmaNativePanel extends HTMLElement {
       b.classList.toggle("on", r.on);
       b.classList.toggle("hide", r.hide);
       b.style.setProperty("--c", r.color);
-      const sp = b.querySelector(".tx > span");
-      if (sp.textContent !== r.text) sp.textContent = r.text;
+      const sp = b.querySelector(".tx > span"), tx = this._tileText(r, b.classList.contains("big"));
+      if (sp.textContent !== tx) sp.textContent = tx;
+      if (this._kind(c) === "calendar") { const nb = b.querySelector(".tx > b"), nm = r.name || c.name || this._fname(c.entity, this._hass.states[c.entity]); if (nb.textContent !== nm) nb.textContent = nm; }
       if (r.icon && this._kind(c) !== "thermostat") b.dataset.icon = r.icon;
       this._iconOf(b.querySelector(".ic"));
     });
