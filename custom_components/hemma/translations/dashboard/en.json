@@ -1844,6 +1844,8 @@
   "updates.open_in_ha": "Open in Home Assistant",
   "updates.breaks_in": "This stops working in Home Assistant {v}.",
   "updates.repair_failed": "That didn't work.",
+  "updates.reboot_confirm": "Reboot the system now?",
+  "updates.reboot_now": "Reboot Now",
   "updates.restarting": "Restarting",
   "updates.working": "Working",
   "updates.submit": "Submit",

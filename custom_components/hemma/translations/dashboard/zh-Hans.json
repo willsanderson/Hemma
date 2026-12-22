@@ -1772,6 +1772,8 @@
   "updates.open_in_ha": "在 Home Assistant 中打开",
   "updates.breaks_in": "此功能将在 Home Assistant {v} 中停止工作。",
   "updates.repair_failed": "操作未成功。",
+  "updates.reboot_confirm": "现在重启系统吗？",
+  "updates.reboot_now": "立即重启",
   "updates.restarting": "正在重启",
   "updates.working": "正在处理",
   "updates.submit": "提交",

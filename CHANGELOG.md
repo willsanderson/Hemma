@@ -7,7 +7,7 @@
 - **Release notes on Home Assistant 2026.12:** many updates showed "[object Object]" in place of their release notes. They now show the full notes, along with any warning Home Assistant adds to an update.
 - **Complete notes instead of a cut-off summary:** when an integration only supplies a short summary and links to GitHub, the full notes are read from there. Restart Home Assistant once after updating to turn this on.
 - **Easier to read:** links to contributors and pull requests are left out, and an update that only calls itself "Server" or "Firmware" shows its full name.
-- **Repairs open inside the dashboard:** tapping a repair in the Updates popup or the notification center shows what's wrong and the button to fix it, such as Restart. Before, it took you to Home Assistant's settings.
+- **Repairs open inside the dashboard:** tapping a repair in the Updates popup or the notification center shows what's wrong and the button to fix it, such as Restart, which asks before it restarts. Before, it took you to Home Assistant's settings.
 - **Updates popup spacing:** on tablets and desktops, the Repairs heading no longer touches the updates above it.
 
 ## 2.7.6

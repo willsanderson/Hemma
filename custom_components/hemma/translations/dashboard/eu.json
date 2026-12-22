@@ -1767,6 +1767,8 @@
   "updates.open_in_ha": "Ireki Home Assistant-en",
   "updates.breaks_in": "Honek funtzionatzeari utziko dio Home Assistant {v} bertsioan.",
   "updates.repair_failed": "Ez du funtzionatu.",
+  "updates.reboot_confirm": "Sistema orain berrabiarazi?",
+  "updates.reboot_now": "Berrabiarazi orain",
   "updates.restarting": "Berrabiarazten",
   "updates.working": "Lanean",
   "updates.submit": "Bidali",

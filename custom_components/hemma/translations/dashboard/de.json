@@ -1772,6 +1772,8 @@
 	"updates.open_in_ha": "In Home Assistant öffnen",
 	"updates.breaks_in": "Dies funktioniert ab Home Assistant {v} nicht mehr.",
 	"updates.repair_failed": "Das hat nicht geklappt.",
+	"updates.reboot_confirm": "System jetzt neu starten?",
+	"updates.reboot_now": "Jetzt neu starten",
 	"updates.restarting": "Neustart läuft",
 	"updates.working": "Wird ausgeführt",
 	"updates.submit": "Absenden",

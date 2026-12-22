@@ -3021,7 +3021,12 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
           return;
         }
         if (t.dataset.repair) return this._open(null, t.dataset.repair);
-        if (t.dataset.fix) return this._fixSend(t.dataset.fix === '1' ? {} : { next_step_id: t.dataset.fix });
+        if (t.dataset.fix) {
+          const opt = t.dataset.fix === '1' ? '' : t.dataset.fix, st = (this._fix && this._fix.step) || {}, what = (opt || st.step_id || '') + ' ' + t.textContent;
+          if (/reboot/i.test(what) ? !(await confirmTap(T('updates.reboot_confirm', 'Reboot the system now?'), T('updates.reboot_now', 'Reboot Now')))
+            : /restart/i.test(what) && !(await confirmTap(T('updates.restart_confirm', 'Restart Home Assistant now?'), T('updates.restart_now', 'Restart Now')))) return;
+          return this._fixSend(opt ? { next_step_id: opt } : {});
+        }
         if (t.dataset.ignore) return this._ignore();
         if (t.dataset.nav) { if (window.hemmaPopup && window.hemmaPopup.close) window.hemmaPopup.close(); history.pushState(null, '', t.dataset.nav); window.dispatchEvent(new CustomEvent('location-changed')); return; }
         if (t.dataset.more) return moreInfo(this, t.dataset.more);

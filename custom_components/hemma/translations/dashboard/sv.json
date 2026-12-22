@@ -1844,6 +1844,8 @@
 	"updates.open_in_ha": "Öppna i Home Assistant",
 	"updates.breaks_in": "Det här slutar fungera i Home Assistant {v}.",
 	"updates.repair_failed": "Det gick inte.",
+	"updates.reboot_confirm": "Starta om systemet nu?",
+	"updates.reboot_now": "Starta om nu",
 	"updates.restarting": "Startar om",
 	"updates.working": "Arbetar",
 	"updates.submit": "Skicka",
