@@ -1,6 +1,15 @@
 # Changelog
 
-## 2.7.7
+## 2.8
+
+### New
+
+- **A dashboard for each person** ([#117](https://github.com/willsanderson/Hemma/issues/117)): give someone their own rooms, tiles and look. Under Dashboard Settings › Dashboards, add a dashboard, start from a copy of yours or from your rooms in Home Assistant, and choose who it opens for. They see it as soon as they sign in. Your current dashboard stays as it is, under the name Main.
+- **A dashboard for a device:** a wall tablet or a shared phone can always open the same dashboard, whoever is signed in. Switch between dashboards from the … menu.
+- **System tile:** one place for everything about your home that needs a look. It shows repairs, devices that have gone offline, low batteries and updates, and its popup adds your Home Assistant version, the last backup and how busy the server is. It stays off the dashboard until something needs attention. The Updates tile is still there if you prefer it.
+- **System settings:** choose what the tile watches, how long a device has to be offline before it counts, and which devices to ignore. You can also show System as a badge on Home.
+
+Restart Home Assistant once after updating to turn on dashboards for each person.
 
 ### Fixes
 

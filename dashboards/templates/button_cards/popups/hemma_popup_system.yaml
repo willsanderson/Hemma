@@ -1,0 +1,20 @@
+hemma_popup_system:
+  template:
+  - hemma_popup_base
+  tap_action:
+    haptic: light
+    action: |
+      [[[
+        return window.hemmaPopupAction ? window.hemmaPopupAction() : 'more-info';
+      ]]]
+    entity: '[[[ return entity?.entity_id; ]]]'
+    hemma_popup:
+      title: ''
+      dismissable: true
+      close: false
+      style: '--popup-min-width: 380px; --popup-max-width: 380px; --popup-min-width-narrow: 380px; --hemma-popup-radius: 34px; --hemma-popup-tint: rgba(0, 0, 5, 0.16);'
+      content:
+        type: custom:hemma-system-panel
+  icon_tap_action:
+    haptic: light
+    action: more-info

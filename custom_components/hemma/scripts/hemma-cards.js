@@ -3044,14 +3044,15 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     // One update's own page: what changes, before installing it.
     _open(id, rep, still) {
       const body = this.shadowRoot.querySelector('.body');
+      const was = !!(this._det || this._rep);
       this._fixEnd();
       this._det = id; this._rep = rep || null; body._html = null; body.classList.remove('done');
       if (id && !(this._notes = this._notes || {})[id]) this._load(id);
       if (rep) this._fixStart(rep);
       this._paint();
       body.scrollTop = 0; this.shadowRoot.querySelector('.wrap').scrollTop = 0;
-      this.dispatchEvent(new CustomEvent('hemma-deep', { detail: !!(id || rep), bubbles: true, composed: true }));
-      if (!still && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) body.animate([{ opacity: 0, transform: `translateX(${id || rep ? 24 : -24}px)` }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.32,.72,0,1)' });
+      this.dispatchEvent(new CustomEvent('hemma-deep', { detail: !!(id || rep || this._all), bubbles: true, composed: true }));
+      if (!still && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) body.animate([{ opacity: 0, transform: `translateX(${id || rep || (this._all && !was) ? 24 : -24}px)` }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.32,.72,0,1)' });
     }
     async _load(id) {
       const a = this._hass.states[id].attributes, own = /^Home Assistant (Core|Supervisor|Operating System)$/.test(a.title || '');
@@ -3230,13 +3231,13 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       const fix = this._fix;
       if (fix && fix.boot) { if (this._hass.connected === false) fix.down = true; else if (fix.down || Date.now() - fix.boot > 180000) this._fix = null; }
       const rep = this._rep && (this._fixOf(this._rep) || (this._fix && this._fix.boot && this._fix.r));
-      if (this._rep && !rep) { this._fixEnd(); this._rep = null; body._html = null; this.dispatchEvent(new CustomEvent('hemma-deep', { detail: false, bubbles: true, composed: true })); }
+      if (this._rep && !rep) { this._fixEnd(); this._rep = null; body._html = null; this.dispatchEvent(new CustomEvent('hemma-deep', { detail: !!this._all, bubbles: true, composed: true })); }
       if (!rep) root.querySelector('.hd span').className = '';
       const S = this._hass.states;
       const nameOf = (e) => { const f = e.attributes.friendly_name, t = e.attributes.title, n = String((/^(server|app|client|firmware|software|system)$/i.test(t || '') ? f : t) || f || e.entity_id).replace(/\s+(Update|Firmware)$/i, ''); return UPD_MAIN.indexOf(e.entity_id) > 0 ? n.replace(/^Home Assistant\s+/i, '') : n; };
       const back = root.querySelector('.bback'), dst = this._det && S[this._det];
-      if (this._det && (!dst || dst.state !== 'on')) { this._det = null; body._html = null; this.dispatchEvent(new CustomEvent('hemma-deep', { detail: false, bubbles: true, composed: true })); }
-      back.hidden = !this._det && !rep;
+      if (this._det && (!dst || dst.state !== 'on')) { this._det = null; body._html = null; this.dispatchEvent(new CustomEvent('hemma-deep', { detail: !!this._all, bubbles: true, composed: true })); }
+      back.hidden = !this._det && !rep && !this._all;
       const wrap = root.querySelector('.wrap'); wrap.classList.toggle('det', !!this._det);
       if (this._det) requestAnimationFrame(() => wrap.style.setProperty('--ub', getComputedStyle(wrap).paddingBottom));
       if (rep) {
@@ -3256,7 +3257,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       const pending = ids.filter((id) => S[id].state === 'on'), restart = ids.filter((id) => owed(S[id])), extra = [];
       const lc = (v) => String(v || '').toLowerCase().replace(/\s+(update|firmware)$/, '').trim();
       (window.hemmaRestartOwed ? window.hemmaRestartOwed() : []).forEach((x) => { const id = ids.find((i) => lc(S[i].attributes.friendly_name) === lc(x.name) || lc(nameOf(S[i])) === lc(x.name)); if (id) { if (!restart.includes(id) && !pending.includes(id)) restart.push(id); } else if (!extra.includes(x.name)) extra.push(x.name); });
-      root.querySelector('.hd b').textContent = this._config.name || T('updates.title', 'Software Updates');
+      root.querySelector('.hd b').textContent = (!this._all && this._config.name) || T('updates.title', 'Software Updates');
       root.querySelector('.hd span').textContent = pending.length ? (pending.length === 1 ? T('updates.one', '1 Update') : T('updates.n', '{n} Updates', { n: pending.length }))
         : restart.length || extra.length ? T('updates.restart_required', 'Restart required') : T('updates.up_to_date', 'Up to date');
       const logo = (e) => this._logo(e);
@@ -3273,13 +3274,15 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
               a.in_progress ? `<span class="pillb busy">${esc(T('updates.updating', 'Updating'))}…</span>` : `<button type="button" class="pillb" data-install="${esc(id)}">${esc(T('updates.update', 'Update'))}</button>`)]; })
           .concat(restart.map((id) => [id, row(id, T('updates.restart_required', 'Restart required'), `<button type="button" class="pillb warn" data-restart="1">${esc(T('updates.restart', 'Restart'))}</button>`)]))
           .concat(extra.map((nm) => ['restart:' + nm, `<div class="li upd" data-x="${esc('restart:' + nm)}"><span class="ic">${ICX(XI.box)}</span><span class="tx"><b>${esc(nm)}</b><small>${esc(T('updates.restart_required', 'Restart required'))}</small></span><button type="button" class="pillb warn" data-restart="1">${esc(T('updates.restart', 'Restart'))}</button></div>`]));
+        if (this._home && !this._all) return this._home({ rows });
         html += lbl + `<div class="list">` + rows.map((r) => r[1]).join('') + `</div>`;
         foot = (ready.length > 1 ? `<button type="button" class="lpill upill${document.documentElement.classList.contains('hemma-hv') ? ' hv' : ''}" data-all="${esc(ready.join(','))}">${esc(T('updates.update_all', 'Update All'))}</button>` : '');
       } else {
+        if (this._home && !this._all) return this._home({ rows });
         const core = S['update.home_assistant_core_update'], ver = core && (core.attributes.installed_version || '');
         html += `<span class="hero ok"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.2 12.4l3.9 3.9 7.7-8.3" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg></span><div class="note">${ver ? esc(T('updates.ha_version', 'Home Assistant {v}', { v: ver })) + '<br>' : ''}${esc(T('updates.n_checked', '{n} items checked', { n: ids.length }))}</div>`;
       }
-      const reps = window._hemmaRepairs ? window._hemmaRepairs() : [];
+      const reps = window._hemmaRepairs && !this._all ? window._hemmaRepairs() : [];
       const repH = reps.length ? `<div class="rep" style="display:contents"><div class="lbl"><span>${esc(T('updates.repairs', 'Repairs'))}</span></div><div class="list">` + reps.map((r) => `<div class="li upd" role="button" tabindex="0" data-repair="${esc(r.id)}"><span class="ic">${ICX(XI.wrench, r.severity === 'critical' || r.severity === 'error' ? '#FF453A' : '#FF9F0A')}</span><span class="tx"><b>${esc(r.title)}</b></span>${CHEV_SVG}</div>`).join('') + `</div></div>` : '';
       html += repH;
       const uf = root.querySelector('.ufoot');
@@ -3307,6 +3310,166 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     }
   }
   if (!customElements.get('hemma-updates-panel')) customElements.define('hemma-updates-panel', HemmaUpdatesPanel);
+
+  // Everything the System tile, its badge and its popup know about the home, read once and shared.
+  const SYS_AFTER = { '15m': 9e5, '6h': 216e5, '24h': 864e5 };
+  const sysOn = (o, k) => ![false, 'false'].includes((o || {})['system_' + k]);
+  let sysMemo = null;
+  const sysModel = (h, o) => {
+    const opt = Object.assign({}, window.hemmaSystem.opts, o), reps = sysOn(opt, 'repairs') && window._hemmaRepairs ? window._hemmaRepairs() : [];
+    const key = [reps.map((r) => r.id).join(), SYS_PARTS.map((k) => sysOn(opt, k)).join(), opt.system_offline_after || '', [].concat(opt.system_ignore || []).join()].join('|');
+    if (sysMemo && sysMemo.key === key && (sysMemo.S === h.states || Date.now() - sysMemo.at < 1500)) return sysMemo.m;
+    const S = h.states, reg = h.entities || {}, D = h.devices || {}, now = Date.now(), skip = new Set([].concat(opt.system_ignore || []));
+    const devs = {};
+    for (const id of Object.keys(S)) {
+      const e = reg[id];
+      if (!e || !e.device_id || e.hidden || e.hidden_by) continue;
+      const d = D[e.device_id];
+      if (!d || d.entry_type === 'service') continue;
+      (devs[e.device_id] = devs[e.device_id] || []).push(id);
+    }
+    const offline = [];
+    let online = 0;
+    Object.entries(devs).forEach(([dev, ids]) => {
+      if (ids.some((id) => S[id].state !== 'unavailable')) { online++; return; }
+      // TVs and speakers go unavailable whenever they are switched off, and a restored entity belongs to something that is gone.
+      if (skip.has(dev) || ids.some((id) => id.startsWith('media_player.')) || ids.every((id) => S[id].attributes.restored)) return;
+      const ago = now - Math.max(...ids.map((id) => Date.parse(S[id].last_changed) || now));
+      if (ago >= (SYS_AFTER[opt.system_offline_after] || 36e5)) offline.push({ dev, id: ids.find((id) => BAT_STRONG.includes(id.split('.')[0])) || ids[0], ago });
+    });
+    offline.sort((a, b) => a.ago - b.ago);
+    const gone = new Set(offline.map((x) => x.dev)), bats = HemmaBatteryPanel.prototype._list.call({ _config: {}, _hass: h }).filter((e) => { const r = reg[e.entity_id]; return !(r && (r.hidden || r.hidden_by || gone.has(r.device_id) || skip.has(r.device_id))); });
+    const low = bats.filter((e) => parseFloat(e.state) <= BAT_LOW).map((e) => ({ id: e.entity_id, pct: Math.round(parseFloat(e.state)) }));
+    const upd = Object.keys(S).filter((id) => id.startsWith('update.'));
+    const owed = upd.some((id) => { const e = S[id], a = e.attributes; return e.state === 'off' && a.installed_version && a.installed_version === a.latest_version && /restart/i.test(String(a.release_summary || '')); }) || !!(window.hemmaRestartOwed && window.hemmaRestartOwed().length);
+    const m = { opt, repairs: reps, offline: sysOn(opt, 'offline') ? offline : [], low: sysOn(opt, 'batteries') ? low : [], updates: sysOn(opt, 'updates') ? upd.filter((id) => S[id].state === 'on').length : 0,
+      restart: sysOn(opt, 'updates') && owed, online, batteries: bats.length };
+    m.alerts = m.repairs.length + m.offline.length + m.low.length;
+    m.active = !!(m.alerts || m.updates || m.restart);
+    sysMemo = { key, S, at: now, m };
+    return m;
+  };
+  const updWord = (n) => (n === 1 ? T('updates.one', '1 Update') : T('updates.n', '{n} Updates', { n }));
+  const sysWord = (m, badge) => (m.alerts ? (badge ? (m.alerts === 1 ? T('system.alert_one', '1 Alert') : T('security.n_alerts', '{n} Alerts', { n: m.alerts })) : T('state.needs_attention', 'Needs Attention'))
+    : m.updates ? updWord(m.updates) : m.restart ? T('updates.restart_required', 'Restart required') : T('state.healthy', 'Healthy'));
+  const SYS_PARTS = ['repairs', 'updates', 'offline', 'batteries', 'backup', 'server'];
+  window.hemmaSystem = {
+    opts: {}, model: sysModel, word: sysWord,
+    // The badge on Home: only when asked for, and with "When Needed" only while there is something to see.
+    badge: (h) => {
+      const how = window.hemmaSystem.opts.system_badge;
+      if (!h || !how) return null;
+      const m = sysModel(h);
+      return how === 'always' || m.active ? { entity: 'hemma.system', name: T('system.title', 'System'), sub: sysWord(m, true), url: iconUrl('home-assistant'), color: m.alerts ? 'var(--hemma-color-orange, #FF9230)' : 'var(--hemma-color-blue, #0A84FF)' } : null;
+    },
+  };
+
+  class HemmaSystemPanel extends HemmaUpdatesPanel {
+    connectedCallback() { this._feed(); }
+    disconnectedCallback() { super.disconnectedCallback(); if (this._unsub) { const u = this._unsub; this._unsub = null; u.then((f) => f && f()).catch(() => {}); } }
+    _build() {
+      super._build();
+      if (!this._built) return;
+      const root = this.shadowRoot, st = document.createElement('style');
+      st.textContent = `.sys { display: contents; } .sys > .lbl:first-child { padding-top: 2px; } .sys > .lbl { padding-top: 18px; }
+        .sys .chev { width: 7px; height: 12px; flex: none; margin-left: 10px; color: rgba(var(--hv-pk, 255,255,255),0.35); }
+        .sys .li.still { cursor: default; } .sys .li.still::after { display: none; }
+        .sys .v { margin-left: auto; flex: none; color: rgba(var(--hv-pk2, 235,235,245),0.6); } .sys .v.late { color: #FF9F0A; }
+        .sys .li small { text-transform: none; }
+        .sgs { flex: none; align-self: stretch; display: flex; gap: 8px; margin-top: 10px; } .sgs:empty { display: none; }
+        .sg { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 7px; padding: 11px 13px 13px; border-radius: var(--hemma-pop-tile-r, 16px); background: rgba(var(--hv-pd, 0,0,0),0.2); }
+        .sg span { font-size: 12px; color: rgba(var(--hv-pk2, 235,235,245),0.6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .sg b { font-size: 19px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1.1; }
+        .sg em { height: 4px; border-radius: 2px; background: rgba(var(--hv-pk, 255,255,255),0.16); overflow: hidden; } .sg em i { display: block; height: 100%; width: 0; border-radius: 2px; transition: width .6s cubic-bezier(.32,.72,0,1), background-color .3s; }
+        @media (max-width: 768px) { .sgs { gap: 10px; margin-top: 12px; } .sg { padding: 13px 14px 14px; border-radius: 20px; } .sg span { font-size: 13px; } .sg b { font-size: 22px; } }`;
+      root.appendChild(st);
+      root.querySelector('.bback').onclick = () => { if (!this._det && !this._rep) this._all = false; this._open(null); };
+      const body = root.querySelector('.body'), base = body.onclick;
+      body.onclick = (e) => {
+        const t = e.target.closest('.li');
+        if (t && t.dataset.list) { this._all = true; return this._open(null); }
+        if (t && t.dataset.rest) { this._full = true; body._html = null; return this._paint(); }
+        return base(e);
+      };
+      this._feed();
+    }
+    // Processor and memory come from Home Assistant's own hardware page, storage from its host; a System Monitor sensor stands in where those are not available.
+    _feed() {
+      const h = this._hass, has = (k) => ((h.config && h.config.components) || []).includes(k);
+      if (!this._built || !h || !this.isConnected || this._unsub) return;
+      const o = Object.assign({}, window.hemmaSystem.opts, this._config), admin = !!(h.user && h.user.is_admin);
+      this._srv = this._srv || {};
+      const set = (x) => { Object.assign(this._srv, x); if (this.isConnected) this._paint(); };
+      if (sysOn(o, 'server') && admin && has('hardware')) {
+        this._unsub = h.connection.subscribeMessage((r) => { if (r && Number.isFinite(r.memory_used_percent)) set({ cpu: r.cpu_percent, mem: r.memory_used_percent }); }, { type: 'hardware/subscribe_system_status' }).catch(() => null);
+      }
+      if (this._fed) return;
+      this._fed = true;
+      if (sysOn(o, 'server') && admin && has('hassio')) h.callWS({ type: 'supervisor/api', endpoint: '/host/info', method: 'get' }).then((r) => { if (r && r.disk_total > 0) set({ disk: (r.disk_used / r.disk_total) * 100 }); }, () => {});
+      if (sysOn(o, 'backup') && admin && has('backup')) h.callWS({ type: 'backup/info' }).then((r) => {
+        const all = ((r && r.backups) || []).map((b) => Date.parse(b.date)).concat(Date.parse((r && r.last_completed_automatic_backup) || '')).filter(Number.isFinite);
+        set({ backup: all.length ? Math.max(...all) : 0 });
+      }, () => {});
+    }
+    _server() {
+      const S = this._hass.states, reg = Object.values(this._hass.entities || {}), r = Object.assign({}, this._srv);
+      const sm = (k) => { const e = reg.find((x) => x.platform === 'systemmonitor' && x.translation_key === k && S[x.entity_id]), v = e ? parseFloat(S[e.entity_id].state) : NaN; return Number.isFinite(v) ? v : undefined; };
+      if (r.cpu === undefined) r.cpu = sm('processor_use');
+      if (r.mem === undefined) r.mem = sm('memory_use_percent');
+      if (r.disk === undefined) r.disk = sm('disk_use_percent');
+      if (r.backup === undefined) { const e = reg.find((x) => x.platform === 'backup' && /last_successful_automatic_backup$/.test(x.entity_id)), v = e && S[e.entity_id] ? Date.parse(S[e.entity_id].state) : NaN; if (Number.isFinite(v)) r.backup = v; }
+      return r;
+    }
+    _when(at) {
+      const day = (t) => calDay(this._hass, t, { year: 'numeric', month: 'numeric', day: 'numeric' }), now = Date.now(), time = calTime(this._hass, at);
+      return day(at) === day(now) ? T('saver.today', 'Today') + ', ' + time : day(at) === day(now - 864e5) ? T('time.yesterday', 'Yesterday') + ', ' + time : calDay(this._hass, at, { month: 'short', day: 'numeric' }) + ', ' + time;
+    }
+    _ago(ms) {
+      const L = ((this._hass.locale || {}).language) || this._hass.language || 'en', min = ms / 6e4, [n, u] = min < 60 ? [min, 'minute'] : min < 2880 ? [min / 60, 'hour'] : [min / 1440, 'day'];
+      try { return new Intl.NumberFormat(L, { style: 'unit', unit: u, unitDisplay: 'long', maximumFractionDigits: 0 }).format(Math.max(1, Math.floor(n))); } catch (_) { return Math.floor(n) + ' ' + u; }
+    }
+    _home(u) {
+      const root = this.shadowRoot, body = root.querySelector('.body'), h = this._hass, o = Object.assign({}, window.hemmaSystem.opts, this._config), m = sysModel(h, this._config), srv = this._server();
+      const dev = (id) => { this._bd = this._bd || { _config: {} }; this._bd._hass = h; return HemmaBatteryPanel.prototype._device.call(this._bd, id); };
+      const lbl = (t) => `<div class="lbl"><span>${esc(t)}</span></div>`, list = (a) => `<div class="list">${a.join('')}</div>`;
+      const li = (ic, b, small, end, attr) => `<div class="li upd${attr ? '' : ' still'}"${attr ? ` role="button" tabindex="0" ${attr}` : ''}><span class="ic">${ic}</span><span class="tx"><b>${esc(b)}</b>${small ? `<small>${esc(small)}</small>` : ''}</span>${end || ''}</div>`;
+      const val = (t, late) => `<span class="v${late ? ' late' : ''}">${esc(t)}</span>`, glyphs = [];
+      root.querySelector('.hd b').textContent = this._config.name || T('system.title', 'System');
+      root.querySelector('.hd span').textContent = m.alerts ? (m.alerts === 1 ? T('system.needs_one', '1 Needs Attention') : T('system.needs_n', '{n} Need Attention', { n: m.alerts })) : sysWord(m);
+      const from = (r) => { const i = r.issue; let t = ''; try { t = h.localize(`component.${i.issue_domain && !i.is_fixable ? i.issue_domain : i.domain}.title`) || ''; } catch (_) {} return t || i.domain.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()); };
+      let att = m.repairs.map((r) => li(ICX(XI.wrench, r.severity === 'critical' || r.severity === 'error' ? '#FF453A' : '#FF9F0A'), r.title, from(r), CHEV_SVG, `data-repair="${esc(r.id)}"`))
+        .concat(m.offline.map((x) => { const d = dev(x.id); glyphs.push(d.icon); return li(ICO(d.icon), d.name, T('system.offline_for', 'Offline for {t}', { t: this._ago(x.ago) }), CHEV_SVG, `data-id="${esc(x.id)}"`); }))
+        .concat(m.low.map((x) => li(ICO('battery', '#FF453A'), dev(x.id).name, T('system.battery_at', 'Battery at {n}', { n: x.pct + '%' }), CHEV_SVG, `data-id="${esc(x.id)}"`)));
+      if (att.length > 7 && !this._full) att = att.slice(0, 5).concat(li(ICO('exclamation'), T('system.n_more', '{n} More', { n: att.length - 5 }), '', CHEV_SVG, 'data-rest="1"'));
+      let html = att.length ? lbl(T('state.needs_attention', 'Needs Attention')) + list(att) : '';
+      if (sysOn(o, 'updates') && u.rows.length) {
+        const first = (id) => (!h.states[id] || h.states[id].state !== 'on' ? 3 : h.states[id].attributes.in_progress ? 4 : /^update\.home_assistant_core/.test(id) ? 2 : /^update\.home_assistant_/.test(id) ? 1 : 0);
+        const some = u.rows.length > 2 ? u.rows.slice().sort((a, b) => first(b[0]) - first(a[0])).slice(0, 1) : u.rows, more = u.rows.length - some.length;
+        html += lbl(T('system.updates', 'Updates')) + list(some.map((r) => r[1]).concat(more ? [li(ICO(document.documentElement.classList.contains('hemma-hv') ? 'update-fill' : 'updates'), T('system.more_updates', '{n} More Updates', { n: more }), '', CHEV_SVG, 'data-list="1"')] : []));
+      }
+      const ver = (h.config || {}).version || '', about = ver ? [li(ICO('home-assistant'), T('native.hist_version', 'Version'), '', val(ver))] : [];
+      if (sysOn(o, 'backup') && srv.backup !== undefined) about.push(li(ICX(mdi.url('backup-restore'), '#30D158'), T('system.last_backup', 'Last Backup'), '', srv.backup ? val(this._when(srv.backup), Date.now() - srv.backup > 8 * 864e5) : val(T('system.never', 'Never'))));
+      if (about.length) html += lbl('Home Assistant') + list(about);
+      const G = sysOn(o, 'server') ? [['cpu', T('system.processor', 'Processor')], ['mem', T('server.memory', 'Memory')], ['disk', T('server.storage', 'Storage')]].filter(([k]) => srv[k] !== undefined) : [];
+      if (G.length) html += `<div class="sgs">${G.map(([k, t]) => `<div class="sg" data-g="${k}"><span>${esc(t)}</span><b></b><em><i></i></em></div>`).join('')}</div>`;
+      if (!att.length) {
+        const ok = sysOn(o, 'offline') && m.online ? [li(ICO('wifi', '#00C3D0'), T('battery.devices', 'Devices'), '', val(T('system.n_online', '{n} Online', { n: m.online })))] : [];
+        if (sysOn(o, 'batteries') && m.batteries) ok.push(li(ICO('battery', '#30D158'), T('battery.title', 'Batteries'), '', val(T('state.healthy', 'Healthy'))));
+        if (sysOn(o, 'updates') && !u.rows.length) ok.push(li(ICO(document.documentElement.classList.contains('hemma-hv') ? 'update-fill' : 'updates'), T('system.updates', 'Updates'), '', val(T('updates.up_to_date', 'Up to date'))));
+        if (ok.length) html += lbl(T('network.connected', 'Connected')) + list(ok);
+      }
+      const uf = root.querySelector('.ufoot');
+      if (uf._html) { uf._html = ''; uf.innerHTML = ''; }
+      html = `<div class="sys">${html}</div>`;
+      body.classList.remove('done');
+      if (body._html !== html) { body._html = html; body.innerHTML = html; needMdi(glyphs.concat('mdi:backup-restore'), () => { if (!this._det && !this._rep && !this._all) { body._html = null; this._paint(); } }); }
+      body.querySelectorAll('.sg').forEach((g) => {
+        const n = Math.max(0, Math.min(100, Math.round(srv[g.dataset.g]))), b = g.querySelector('b'), i = g.querySelector('i'), t = n + '%';
+        if (b.textContent !== t) { b.textContent = t; i.style.backgroundColor = n >= 90 ? '#FF453A' : n >= 75 ? '#FF9F0A' : { cpu: '#00C3D0', mem: '#30D158', disk: '#FFD600' }[g.dataset.g]; requestAnimationFrame(() => { i.style.width = t; }); }
+      });
+    }
+  }
+  if (!customElements.get('hemma-system-panel')) customElements.define('hemma-system-panel', HemmaSystemPanel);
 
   const PLANT_ICON = { moisture: XI.drop, humidity: null, illuminance: XI.sun, temperature: null, conductivity: XI.beaker, battery: null };
   const PLANT_NAMED = { humidity: 'humidity', temperature: 'temp-medium', battery: 'battery' };

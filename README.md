@@ -164,7 +164,7 @@ Everyone in your home can use the dashboard. Editing it and changing its setting
 
 - **Everything stays home.** Hemma runs inside Home Assistant, with no account, no analytics and no telemetry.
 - **AI only when you ask.** The plant assessment runs when you tap Check Now, on the AI task you set up in Home Assistant, and stays hidden if you don't have one.
-- **Online only for logos.** Integration logos come from `brands.home-assistant.io`; everything else is served by your own Home Assistant.
+- **Online only for logos and release notes.** Integration logos come from `brands.home-assistant.io`, and opening an update can read its release notes from GitHub. Everything else is served by your own Home Assistant.
 
 <details>
 <summary>Everything Hemma does</summary>
@@ -174,6 +174,8 @@ Everyone in your home can use the dashboard. Editing it and changing its setting
 - **Popups for every tile:** lights, climate, fans and air purifiers, humidifiers, locks, covers, vacuums, media with a TV remote, cameras, energy, network, servers, plants, batteries, updates and Plex.
 - **Now Playing** with artwork, controls and a tint of the artwork's color, and a full-screen player. Understands media players, Plex and Tautulli, Discord, Steam and PlayStation.
 - **Cameras** on Home and on the Security page, with a full-screen live view and today's motion and doorbell events.
+- **System:** repairs, offline devices, low batteries, updates and backups in one tile that stays hidden until something needs attention.
+- **A dashboard for each person**, or for a device like a wall tablet, each with its own rooms, tiles and look.
 - **Server:** one tile for Unraid, Proxmox, TrueNAS, QNAP, Glances or System Monitor, with live charts, disk temperatures, containers and virtual machines.
 - **Energy** with what's in use, today and this month, usage by device, and Day, Week and Month.
 - **A plant assistant** that checks a plant's last week of readings against its needs and tells you what to do, using Home Assistant's AI Task when you have one set up.
