@@ -1443,7 +1443,7 @@
   "studio.restart_home_assistant_to_finish_updating": "Berrabiarazi Home Assistant Hemma eguneratzen amaitzeko; ondoren, egoera-bereizgarriak gehitu ahal izango dituzu hemen.",
   "studio.restart_home_assistant_to_finish_updating_hemma_then_try_again": "Berrabiarazi Home Assistant Hemma eguneratzen amaitzeko, eta saiatu berriro.",
   "studio.restart_pending": "Berrabiarazteko zain",
-  "studio.return_home_when_idle": "Itzuli Hasierara inaktibo dagoenean",
+  "studio.return_to_home": "Itzuli Hasierara",
   "studio.room": "Gela hau",
   "studio.room_2": "Gela",
   "studio.room_hero_card_nav_smart": "Gela bat goiburu-txartel bat, nabigazioa eta errenkada adimendun bat da, ordena horretan.",

@@ -1465,7 +1465,7 @@
 	"studio.restart_home_assistant_to_finish_updating": "Starta om Home Assistant för att slutföra uppdateringen av Hemma, sedan kan statusbrickor läggas till här.",
 	"studio.restart_home_assistant_to_finish_updating_hemma_then_try_again": "Starta om Home Assistant för att slutföra uppdateringen av Hemma och försök sedan igen.",
 	"studio.restart_pending": "Omstart väntar",
-	"studio.return_home_when_idle": "Återgå till Hem när inaktiv",
+	"studio.return_to_home": "Återgå till Hem",
 	"studio.room": "Detta rum",
 	"studio.room_2": "Rum",
 	"studio.room_hero_card_nav_smart": "Ett rum består av ett huvudkort, navigering och en smart rad, i den ordningen.",

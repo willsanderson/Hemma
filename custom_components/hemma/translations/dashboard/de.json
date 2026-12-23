@@ -1448,7 +1448,7 @@
 	"studio.restart_home_assistant_to_finish_updating": "Starte Home Assistant neu, um das Hemma-Update abzuschließen. Danach kannst du hier Status-Badges hinzufügen.",
 	"studio.restart_home_assistant_to_finish_updating_hemma_then_try_again": "Starte Home Assistant neu, um das Hemma-Update abzuschließen, und versuche es dann erneut.",
 	"studio.restart_pending": "Neustart ausstehend",
-	"studio.return_home_when_idle": "Bei Inaktivität zu Zuhause zurück",
+	"studio.return_to_home": "Zu Zuhause zurück",
 	"studio.room": "Dieser Raum",
 	"studio.room_2": "Raum",
 	"studio.room_hero_card_nav_smart": "Ein Raum besteht aus Hero-Karte, Navigation und Smart Row, in dieser Reihenfolge.",

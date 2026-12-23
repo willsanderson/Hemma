@@ -1448,7 +1448,7 @@
   "studio.restart_home_assistant_to_finish_updating": "Redémarrez Home Assistant pour terminer la mise à jour de Hemma, puis les badges d'état pourront être ajoutés ici.",
   "studio.restart_home_assistant_to_finish_updating_hemma_then_try_again": "Redémarrez Home Assistant pour terminer la mise à jour de Hemma, puis réessayez.",
   "studio.restart_pending": "Redémarrage en attente",
-  "studio.return_home_when_idle": "Revenir à l'accueil en cas d'inactivité",
+  "studio.return_to_home": "Revenir à l'accueil",
   "studio.room": "Cette pièce",
   "studio.room_2": "Pièce",
   "studio.room_hero_card_nav_smart": "Une pièce se compose d'une carte d'en-tête, de la navigation et d'une rangée intelligente, dans cet ordre.",

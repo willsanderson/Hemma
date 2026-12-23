@@ -1466,7 +1466,7 @@
   "studio.restart_home_assistant_to_finish_updating": "Restart Home Assistant to finish updating Hemma, then Status badges can be added here.",
   "studio.restart_home_assistant_to_finish_updating_hemma_then_try_again": "Restart Home Assistant to finish updating Hemma, then try again.",
   "studio.restart_pending": "Restart pending",
-  "studio.return_home_when_idle": "Return to Home when idle",
+  "studio.return_to_home": "Return to Home",
   "studio.room": "This Room",
   "studio.room_2": "Room",
   "studio.room_hero_card_nav_smart": "A room is a hero card, the nav, and a smart row, in that order.",

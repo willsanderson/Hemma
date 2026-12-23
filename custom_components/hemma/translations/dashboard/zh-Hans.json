@@ -1448,7 +1448,7 @@
   "studio.restart_home_assistant_to_finish_updating": "重启 Home Assistant 以完成 Hemma 更新，之后即可在此添加状态徽章。",
   "studio.restart_home_assistant_to_finish_updating_hemma_then_try_again": "重启 Home Assistant 以完成 Hemma 更新，然后重试。",
   "studio.restart_pending": "等待重启",
-  "studio.return_home_when_idle": "空闲时返回首页",
+  "studio.return_to_home": "返回首页",
   "studio.room": "此房间",
   "studio.room_2": "房间",
   "studio.room_hero_card_nav_smart": "房间依次由主卡片、导航栏和智能磁贴行组成。",

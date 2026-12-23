@@ -1443,7 +1443,7 @@
   "studio.restart_home_assistant_to_finish_updating": "Reinicia Home Assistant para terminar de actualizar Hemma; después podrás añadir aquí insignias de estado.",
   "studio.restart_home_assistant_to_finish_updating_hemma_then_try_again": "Reinicia Home Assistant para terminar de actualizar Hemma e inténtalo de nuevo.",
   "studio.restart_pending": "Reinicio pendiente",
-  "studio.return_home_when_idle": "Volver a Inicio en inactividad",
+  "studio.return_to_home": "Volver a Inicio",
   "studio.room": "Esta estancia",
   "studio.room_2": "Estancia",
   "studio.room_hero_card_nav_smart": "Una estancia es una tarjeta de cabecera, la navegación y una fila inteligente, en ese orden.",
