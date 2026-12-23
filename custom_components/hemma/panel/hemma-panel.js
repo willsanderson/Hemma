@@ -1470,10 +1470,10 @@ const SECTIONS = [
   {
     label: "Appearance", icon: "home", iconColor: "var(--hemma-color-blue, #0088FF)", group: "rooms",
     fields: [
-      { key: "__name", label: "Room name", type: "text", always: true },
+      { key: "__name", label: "Room Name", type: "text", always: true },
       { key: "hero_title", label: "Title", type: "select", auto: true, homeOnly: true,
-        options: ["", "greeting"], optionLabels: { "": "Room name", greeting: "Greeting" } },
-      { key: "__phone_name", label: "Favorites title", type: "text", always: true,
+        options: ["", "greeting"], optionLabels: { "": "Room Name", greeting: "Greeting" } },
+      { key: "__phone_name", label: "Favorites Title", type: "text", always: true,
         phoneName: true, placeholder: MOBILE_FAVORITES },
       { key: "hemma_style", label: "Style", type: "select", auto: true, scope: "dashboard", reveals: true,
         options: ["", "homeview"], optionLabels: { "": "Glass", homeview: "Minimal" } },
@@ -1506,14 +1506,14 @@ const SECTIONS = [
       { key: "hemma_hv_art", label: "Artwork Style", type: "select", auto: true, scope: "dashboard", joined: true,
         when: (v) => v.hemma_hv_color === "album" && (BG_DEV === "phone" ? phoneBd(v) === "gradient" && !!(v.hemma_hv_palette_phone || v.hemma_hv_palette) : v.hemma_hv_backdrop === "gradient" && !!v.hemma_hv_palette),
         options: ["", "blend"], optionLabels: { "": "Tinted", blend: "Blended" } },
-      { key: "hemma_hv_palette", label: "Gradient colors", type: "select", auto: true, scope: "dashboard", when: () => false,
+      { key: "hemma_hv_palette", label: "Gradient", type: "select", auto: true, scope: "dashboard", when: () => false,
         options: ["", "dynamic", "lagoon", "sunset", "orchard", "mist", "ember", "slate", "dune", "harbor"] },
       { key: "hemma_bg_color", label: "Background", type: "select", auto: true, scope: "dashboard", reveals: true,
         when: () => false,
         options: ["", "slate", "sand", "sage", "blue", "rose"],
         swatches: { "": "conic-gradient(#6b8f6b, #c9a77c, #6f86a8, #6b8f6b)", slate: "#56656b", sand: "#7a6c58", sage: "#5c6b56", blue: "#4c5f7d", rose: "#7a5c62" },
         optionLabels: { "": "Photo", slate: "Slate", sand: "Sand", sage: "Sage", blue: "Blue", rose: "Rose" } },
-      { key: "sidebar_icon_color", label: "Accent color", type: "accent", accentDefault: { label: "Orange", hex: "#FF9230" },
+      { key: "sidebar_icon_color", label: "Accent Color", type: "accent", accentDefault: { label: "Orange", hex: "#FF9230" },
         auto: true, scope: "dashboard" },
       { key: "__acc_match", label: "Accent Follows Artwork", type: "bool", boolDefault: false, auto: true, scope: "dashboard", joined: true },
     ],
@@ -1525,12 +1525,12 @@ const SECTIONS = [
       { key: "home_layout", label: "Desktop", type: "select", auto: true, scope: "dashboard",
         options: ["", "overview"], optionLabels: { "": "Focus", overview: "Overview" } },
       { key: "home_layout_tablet", label: "Tablet", type: "select", auto: true, scope: "dashboard",
-        options: ["", "focus", "overview"], optionLabels: { "": "Same as desktop", focus: "Focus", overview: "Overview" } },
-      { key: "hemma_tile_width", label: "Tile width", type: "select", auto: true, scope: "dashboard",
-        options: ["", "wide", "xwide"], optionLabels: { "": "Standard", wide: "Wide", xwide: "Extra wide" } },
-      { key: "phone_tab_bar", label: "Phone tab bar", type: "bool",
+        options: ["", "focus", "overview"], optionLabels: { "": "Same as Desktop", focus: "Focus", overview: "Overview" } },
+      { key: "hemma_tile_width", label: "Tile Width", type: "select", auto: true, scope: "dashboard",
+        options: ["", "wide", "xwide"], optionLabels: { "": "Standard", wide: "Wide", xwide: "Extra Wide" } },
+      { key: "phone_tab_bar", label: "Tab Bar", type: "bool",
         boolDefault: true, auto: true, scope: "dashboard" },
-      { key: "sidebar_open", label: "Open sidebar on load", type: "bool",
+      { key: "sidebar_open", label: "Open at Start", type: "bool",
         boolDefault: false, auto: true, scope: "dashboard" },
     ],
   },
@@ -1539,14 +1539,14 @@ const SECTIONS = [
     group: "rooms", scope: "dashboard",
     subs: [
       { id: "chrome", label: "Dashboard" },
-      { id: "status", label: "Status bar" },
+      { id: "status", label: "Status Bar" },
       { id: "display", label: "Display" },
     ],
     fields: [
-      { key: "show_assist", sub: "chrome", label: "Show Assist button", type: "bool",
+      { key: "show_assist", sub: "chrome", label: "Assist Button", type: "bool",
         boolDefault: true, auto: true, scope: "dashboard" },
-      { key: "_hemma_theme_all", sub: "chrome", label: "Use Hemma theme everywhere", type: "hatheme", always: true, scope: "dashboard" },
-      { key: "_hemma_start", sub: "chrome", label: "Hemma as start page", type: "hastart", always: true, scope: "dashboard" },
+      { key: "_hemma_theme_all", sub: "chrome", label: "Use Theme Everywhere", type: "hatheme", always: true, scope: "dashboard" },
+      { key: "_hemma_start", sub: "chrome", label: "Set as Start Page", type: "hastart", always: true, scope: "dashboard" },
       { key: "hemma_smart_sort", sub: "chrome", label: "Smart Sort", type: "bool",
         boolDefault: true, auto: true, scope: "dashboard" },
       { key: "hemma_idle_home", sub: "chrome", label: "Return to Home",
@@ -1554,13 +1554,13 @@ const SECTIONS = [
         options: ["", "1", "2", "5", "10"],
         optionLabels: { "": "Off", "1": "After 1 Minute", "2": "After 2 Minutes",
           "5": "After 5 Minutes", "10": "After 10 Minutes" } },
-      { ...E("status_battery", "Tablet battery", ["sensor"]), sub: "status", classes: ["battery"], auto: true,
+      { ...E("status_battery", "Tablet Battery", ["sensor"]), sub: "status", classes: ["battery"], auto: true,
         hint: "The Home Assistant app's battery sensor, shown at the top right." },
       { key: "font", sub: "display", label: "Font", type: "select", auto: true, scope: "dashboard",
         options: ["", "inter", "hanken", "system"],
-        optionLabels: { "": "Default (theme)", inter: "Inter",
-          hanken: "Hanken Grotesk", system: "System font" } },
-      { key: "performance", sub: "display", label: "Performance mode", type: "select",
+        optionLabels: { "": "Theme Default", inter: "Inter",
+          hanken: "Hanken Grotesk", system: "System" } },
+      { key: "performance", sub: "display", label: "Performance Mode", type: "select",
         auto: true, scope: "dashboard",
         options: ["", "auto", "on"],
         optionLabels: { "": "Off", auto: "Automatic", on: "On" },
@@ -1706,8 +1706,8 @@ const SECTIONS = [
   {
     label: "Time", icon: "clock", iconColor: "var(--hemma-color-orange, #FF9230)", group: "rooms", scope: "dashboard",
     fields: [
-      E("time_entity", "Time sensor", ["sensor"]),
-      { key: "use_12h", label: "12-hour clock", type: "bool", boolDefault: true, auto: true },
+      E("time_entity", "Time Sensor", ["sensor"]),
+      { key: "use_12h", label: "12-Hour Clock", type: "bool", boolDefault: true, auto: true },
       { ...T("time_suffix", "Suffix"),
         auto: true, advanced: true, noAdd: true },
     ],
@@ -1716,11 +1716,11 @@ const SECTIONS = [
     label: "Notifications", icon: "bell", iconColor: "var(--hemma-color-red, #FF453A)",
     group: "rooms", scope: "dashboard", toggle: "show_notifications",
     fields: [
-      { key: "notify_safety", glyph: "exclamation", tone: "var(--hemma-popup-ui-bad, #FF453A)", label: "Leaks, smoke and CO", type: "bool", boolDefault: true,
+      { key: "notify_safety", glyph: "exclamation", tone: "var(--hemma-popup-ui-bad, #FF453A)", label: "Smoke, CO, and Leaks", type: "bool", boolDefault: true,
         always: true, ord: 0, abc: true },
       { key: "notify_tamper", glyph: "lock-open-fill", tone: "var(--hemma-popup-ui-bad, #FF453A)", label: "Tampering", type: "bool", boolDefault: true,
         always: true, ord: 0, abc: true },
-      { key: "notify_air", glyph: "co2-fill", tone: "var(--hemma-popup-ui-warn, #FF9F0A)", label: "High carbon dioxide", type: "bool", boolDefault: true,
+      { key: "notify_air", glyph: "co2-fill", tone: "var(--hemma-popup-ui-warn, #FF9F0A)", label: "Carbon Dioxide", type: "bool", boolDefault: true,
         always: true, ord: 0, abc: true },
       { key: "notify_locks", glyph: "lock-fill", tone: "var(--hemma-popup-ui-good, #30D158)", label: "Locks", type: "bool", boolDefault: true,
         always: true, ord: 0, abc: true },
@@ -1730,7 +1730,7 @@ const SECTIONS = [
         always: true, ord: 0, abc: true },
       { key: "notify_doors", glyph: "door-open", tone: "var(--hemma-popup-ui-warn, #FF9F0A)", label: "Doors", type: "bool", boolDefault: true,
         always: true, ord: 0, abc: true },
-      { key: "notify_people", glyph: "person", tone: "var(--hemma-popup-ui-good, #30D158)", label: "People", type: "bool", boolDefault: true,
+      { key: "notify_people", glyph: "person", tone: "var(--hemma-popup-ui-good, #30D158)", label: "People", type: "bool", boolDefault: true, reveals: true,
         always: true, ord: 0, abc: true },
       { key: "notify_vacuum", glyph: "vacuum-charge", tone: "var(--hemma-color-teal, #00C3D0)", label: "Vacuum", type: "bool", boolDefault: true,
         always: true, ord: 0, abc: true },
@@ -1738,36 +1738,36 @@ const SECTIONS = [
         always: true, ord: 0, abc: true },
       { key: "notify_plants", glyph: "plant", tone: "var(--hemma-color-green, #30D158)", label: "Plants", type: "bool", boolDefault: true,
         always: true, ord: 0, abc: true },
-      { key: "notify_battery", glyph: "battery", tone: "var(--hemma-popup-ui-bad, #FF453A)", label: "Low battery", type: "bool", boolDefault: true,
+      { key: "notify_battery", glyph: "battery", tone: "var(--hemma-popup-ui-bad, #FF453A)", label: "Low Battery", type: "bool", boolDefault: true,
         always: true, ord: 0, abc: true },
       { key: "notify_updates", glyph: "updates", tone: "var(--hemma-color-teal, #00C3D0)", label: "Updates", type: "bool", boolDefault: true,
         always: true, ord: 0, abc: true },
-      { key: "notify_restart", glyph: "exclamation", tone: "var(--hemma-popup-ui-warn, #FF9F0A)", label: "Restart pending", type: "bool", boolDefault: true,
+      { key: "notify_restart", glyph: "exclamation", tone: "var(--hemma-popup-ui-warn, #FF9F0A)", label: "Restart Needed", type: "bool", boolDefault: true,
         always: true, ord: 0, abc: true },
       { key: "notify_plex", glyph: "plex", tone: "var(--hemma-popup-ui-warn, #FF9F0A)", label: "Recently Added", type: "bool", boolDefault: true,
         always: true, ord: 0, abc: true },
 
       { key: "_hemma_hazard_phones", label: "Alarm on Phones", type: "hazardphones", always: true, ord: 10 },
 
-      { key: "notify_people_mine", glyph: "person-walking-motion", tone: "var(--hemma-popup-ui-good, #30D158)", label: "My arrivals and departures", type: "bool", boolDefault: true,
-        always: true, advanced: true, ord: 11 },
+      { key: "notify_people_mine", glyph: "person-walking-motion", tone: "var(--hemma-popup-ui-good, #30D158)", label: "Include Me", type: "bool", boolDefault: true,
+        always: true, advanced: true, ord: 0, abc: true, abcOf: "People", when: (vars) => vars.notify_people !== false },
 
-      { ...LIST("notification_appliances", "Appliances to watch",
+      { ...LIST("notification_appliances", "Devices",
         ["sensor", "binary_sensor", "switch", "vacuum"]),
         always: true, advanced: true, ord: 12 },
 
-      { ...MAP("notification_appliance_timers", "Time remaining",
+      { ...MAP("notification_appliance_timers", "Time Remaining",
         "notification_appliances", ["sensor"]),
         auto: true, advanced: true, noAdd: true, ord: 13,
         emptyHint: "Add an appliance above first." },
 
-      { ...T("notification_co2_ppm", "CO2 above (ppm)"),
+      { ...T("notification_co2_ppm", "Carbon Dioxide Limit (ppm)"),
         auto: true, advanced: true, noAdd: true, ord: 20, placeholder: "1400" },
-      { ...T("notification_open_minutes", "Door open (min)"),
+      { ...T("notification_open_minutes", "Door Left Open (min)"),
         auto: true, advanced: true, noAdd: true, ord: 21, placeholder: "10" },
-      { ...T("notification_battery_threshold", "Battery below (%)"),
+      { ...T("notification_battery_threshold", "Low Battery Level (%)"),
         auto: true, advanced: true, noAdd: true, ord: 22, placeholder: "20" },
-      { ...T("notification_battery_hold_minutes", "Battery hold (min)"),
+      { ...T("notification_battery_hold_minutes", "Low Battery Delay (min)"),
         auto: true, advanced: true, noAdd: true, ord: 23, placeholder: "30" },
     ],
   },
@@ -1789,7 +1789,7 @@ const SECTIONS = [
       { id: "steam", label: "Steam" },
     ],
     fields: [
-      { key: "start_minimized", label: "Start minimized", type: "bool", boolDefault: false,
+      { key: "start_minimized", label: "Start Minimized", type: "bool", boolDefault: false,
         auto: true, scope: "dashboard", ord: 5 },
 
       ...mediaSources(),
@@ -1802,7 +1802,7 @@ const SECTIONS = [
       { key: "hemma_screensaver_calendars", label: "Calendars", type: "calendars", always: true, ord: 1 },
       { key: "hemma_calendar_default", label: "Default Calendar", type: "select", always: true, ord: 2, lead: true,
         foot: "New events go to the default calendar unless you pick another.",
-        options: () => ["", ...calWritable()], optionLabels: () => Object.assign({ "": "First available" }, ...calWritable().map((id) => ({ [id]: calName(id) }))),
+        options: () => ["", ...calWritable()], optionLabels: () => Object.assign({ "": "First Available" }, ...calWritable().map((id) => ({ [id]: calName(id) }))),
         when: () => calWritable().length > 1 },
       { key: "hemma_week_start", label: "Start Week On", type: "select", always: true, ord: 3, lead: true,
         options: ["", "sun", "mon"], optionLabels: { "": "System Setting", sun: "Sunday", mon: "Monday" } },
@@ -1830,8 +1830,8 @@ const SECTIONS = [
     scope: "dashboard", toggleFn: "cameras",
     fields: [
       { key: "cameras_hidden", label: "Cameras", type: "cams", always: true, ord: 1 },
-      { key: "cameras_doorbell_front", label: "Doorbell banner", type: "bool", boolDefault: true, always: true, ord: 2 },
-      { ...E("cameras_doorbell_sensor", "Doorbell sensor", ["binary_sensor", "event"]), always: true, ord: 2.5 },
+      { key: "cameras_doorbell_front", label: "Doorbell Banner", type: "bool", boolDefault: true, always: true, ord: 2 },
+      { ...E("cameras_doorbell_sensor", "Doorbell Sensor", ["binary_sensor", "event"]), always: true, ord: 2.5 },
       { ...T("cameras_refresh", "Preview refresh (seconds)"), advanced: true, ord: 3, placeholder: "10" },
       { ...T("cameras_motion_minutes", "Motion dot (minutes)"), advanced: true, ord: 4, placeholder: "5" },
     ],
@@ -1841,15 +1841,15 @@ const SECTIONS = [
     iconColor: "var(--hemma-badge-climate-color, var(--hemma-color-teal, #00C3D0))", group: "badges",
     fields: [
       { ...E("humidity_sensor", "Humidity", ["sensor"]), ord: 3, box: "Sensors" },
-      { ...E("quality_sensor", "Air quality", ["sensor"]), ord: 4, box: "Sensors" },
+      { ...E("quality_sensor", "Air Quality", ["sensor"]), ord: 4, box: "Sensors" },
       { key: "temp_unit", label: "Unit", lead: true, type: "select", options: ["", "F", "C"], auto: true, ord: 1,
         get optionLabels() { let c = false; try { c = /C/.test(document.querySelector("home-assistant").hass.config.unit_system.temperature); } catch (e) {} return { "": c ? "Automatic (\u00b0C)" : "Automatic (\u00b0F)", F: "Fahrenheit \u00b0F", C: "Celsius \u00b0C" }; } },
-      { ...E("aqi_entity_pm25", "PM2.5", ["sensor"]), box: "Air quality popup", unit: "aqi", unitLabel: "Air quality popup", menuGroup: "Popup detail" },
-      { ...E("aqi_entity_pm10", "PM10", ["sensor"]), box: "Air quality popup", unit: "aqi" },
-      { ...E("aqi_entity_voc", "VOC", ["sensor"]), box: "Air quality popup", unit: "aqi" },
-      { ...E("aqi_entity_co2", "CO2", ["sensor"]), box: "Air quality popup", unit: "aqi" },
-      { ...E("aqi_entity_temp", "Temperature", ["sensor"]), box: "Air quality popup", unit: "aqi" },
-      { ...E("aqi_entity_humidity", "Humidity reading", ["sensor"]), box: "Air quality popup", unit: "aqi" },
+      { ...E("aqi_entity_pm25", "PM2.5", ["sensor"]), box: "Air Quality Popup", unit: "aqi", unitLabel: "Air Quality Popup", menuGroup: "Popup detail" },
+      { ...E("aqi_entity_pm10", "PM10", ["sensor"]), box: "Air Quality Popup", unit: "aqi" },
+      { ...E("aqi_entity_voc", "VOC", ["sensor"]), box: "Air Quality Popup", unit: "aqi" },
+      { ...E("aqi_entity_co2", "CO2", ["sensor"]), box: "Air Quality Popup", unit: "aqi" },
+      { ...E("aqi_entity_temp", "Temperature", ["sensor"]), box: "Air Quality Popup", unit: "aqi" },
+      { ...E("aqi_entity_humidity", "Humidity Reading", ["sensor"]), box: "Air Quality Popup", unit: "aqi" },
     ],
     repeats: [
       R("thermostat", "Thermostat", 3, [{ ...E("climate_entity_%", "Thermostat %", ["climate"]), ord: 0, box: "Thermostats" }]),
@@ -1885,7 +1885,7 @@ const SECTIONS = [
       { ...E("security_lock_entity_2", "Lock 2", ["lock"]), noAdd: true, ord: 0 },
 
       { ...LIST("security_locks", "Locks", ["lock"]), unitLabel: "Locks", addLabel: "Add Lock", rowIcon: "lock-fill", rowTint: "var(--hemma-color-teal, #00C3D0)", ord: 2 },
-      { ...T("security_locks_label", "Heading"), unitLabel: "Lock group heading",
+      { ...T("security_locks_label", "Heading"), unitLabel: "Heading",
         advanced: true, needs: "security_locks", ord: 3 },
       { ...MAP("security_door_sensors", "Door sensor", "security_locks", ["binary_sensor"]),
         unitLabel: "Door and window sensors", advanced: true, needs: "security_locks", ord: 4,
@@ -1913,19 +1913,19 @@ const SECTIONS = [
     label: "Energy", bid: "energy", icon: "energy", toggle: "show_energy",
     iconColor: "var(--hemma-badge-energy-color, var(--hemma-color-green, #30D158))", group: "badges",
     fields: [
-      { ...E("energy_power_entity", "Room power", ["sensor"]), classes: ["power"], ord: 1, head: "Totals",
+      { ...E("energy_power_entity", "Room Power", ["sensor"]), classes: ["power"], ord: 1, head: "Totals",
         hint: "The number the Energy badge shows. Without it, the badge shows today's cost." },
-      { ...E("energy_usage_today", "Usage today", ["sensor"]), classes: ["energy"], auto: true, ord: 2 },
-      { ...E("energy_usage_month", "Usage this month", ["sensor"]), classes: ["energy"], auto: true, ord: 3 },
-      { ...E("energy_cost_today", "Cost today", ["sensor"]), classes: ["monetary"], auto: true, ord: 4 },
-      { ...E("energy_cost_month", "Cost this month", ["sensor"]), classes: ["monetary"], auto: true, ord: 5 },
+      { ...E("energy_usage_today", "Usage Today", ["sensor"]), classes: ["energy"], auto: true, ord: 2 },
+      { ...E("energy_usage_month", "Usage This Month", ["sensor"]), classes: ["energy"], auto: true, ord: 3 },
+      { ...E("energy_cost_today", "Cost Today", ["sensor"]), classes: ["monetary"], auto: true, ord: 4 },
+      { ...E("energy_cost_month", "Cost This Month", ["sensor"]), classes: ["monetary"], auto: true, ord: 5 },
     ],
     repeats: [
       R("enitem", "Sub-badge", 6, [
         { ...E("energy_entity_%", "Sensor", ["sensor"]), ord: 6 },
-        { key: "energy_unit_%", label: "Shows", type: "select", ord: 6,
+        { key: "energy_unit_%", label: "Show", type: "select", ord: 6,
           options: ["", "cost", "power", "energy"],
-          optionLabels: { "": "Automatic", cost: "Running cost",
+          optionLabels: { "": "Automatic", cost: "Cost",
             power: "Power now (W)", energy: "Energy used (kWh)" },
           hint: "Automatic picks cost, kWh or watts from the sensor." },
         { ...T("energy_label_%", "Label"), advanced: true, ord: 6 },
@@ -1938,8 +1938,8 @@ const SECTIONS = [
         { ...E("energy_popup_power_%", "Power", ["sensor"]), classes: ["power"], needs: "energy_entity_%", ord: 7 },
         { ...E("energy_popup_today_%", "Today", ["sensor"]), classes: ["energy"], needs: "energy_entity_%", ord: 7 },
         { ...E("energy_popup_month_%", "This month", ["sensor"]), classes: ["energy"], needs: "energy_entity_%", ord: 7 },
-        { ...E("energy_popup_cost_today_%", "Cost today", ["sensor"]), classes: ["monetary"], needs: "energy_entity_%", ord: 7 },
-        { ...E("energy_popup_cost_month_%", "Cost this month", ["sensor"]), classes: ["monetary"], needs: "energy_entity_%", ord: 7 },
+        { ...E("energy_popup_cost_today_%", "Cost Today", ["sensor"]), classes: ["monetary"], needs: "energy_entity_%", ord: 7 },
+        { ...E("energy_popup_cost_month_%", "Cost This Month", ["sensor"]), classes: ["monetary"], needs: "energy_entity_%", ord: 7 },
       ], "Popup detail"),   // one per sub-badge: what its popup shows instead of the room's totals
     ],
   },
@@ -3912,13 +3912,13 @@ const TILE_TYPES = [
     domains: ["sensor"], classes: ["power"], entityLabel: "Power sensor",
     multiEntity: true, fields: [
       ICON_FIELD,
-      { key: "entity_usage_today", label: "Usage today", domains: ["sensor"],
+      { key: "entity_usage_today", label: "Usage Today", domains: ["sensor"],
         classes: ["energy"], advanced: true, group: "Popup" },
-      { key: "entity_usage_month", label: "Usage this month", domains: ["sensor"],
+      { key: "entity_usage_month", label: "Usage This Month", domains: ["sensor"],
         classes: ["energy"], advanced: true },
-      { key: "entity_cost_today", label: "Cost today", domains: ["sensor"],
+      { key: "entity_cost_today", label: "Cost Today", domains: ["sensor"],
         classes: ["monetary"], advanced: true },
-      { key: "entity_cost_month", label: "Cost this month", domains: ["sensor"],
+      { key: "entity_cost_month", label: "Cost This Month", domains: ["sensor"],
         classes: ["monetary"], advanced: true },
       { key: "usage_shows", label: "Usage rows show", type: "select",
         options: ["", "cost", "energy"], advanced: true,
@@ -15007,7 +15007,7 @@ class HemmaPanel extends HTMLElement {
         .map((f) => (emb && f.key === "hero_title" ? { ...f, options: ["", "home"], optionLabels: { "": "Greeting", greeting: "Greeting", home: "Home" } } : f))
         .map((f, i) => [f, i])
         .sort((a, b) => (ordOf(a[0]) - ordOf(b[0]))
-          || (a[0].abc && b[0].abc ? _sx(a[0].label).localeCompare(_sx(b[0].label), (this._hass && this._hass.language) || undefined) : 0)
+          || (a[0].abc && b[0].abc ? _sx(a[0].abcOf || a[0].label).localeCompare(_sx(b[0].abcOf || b[0].label), (this._hass && this._hass.language) || undefined) : 0)
           || (a[1] - b[1]))
         .map(([f]) => f)
         .filter((f, i, all) => !(emb && sec.bid === "media") || i === 0)
@@ -16628,7 +16628,7 @@ class HemmaPanel extends HTMLElement {
       ni.value = room.name || "";
       ni.spellcheck = false;
       ni.enterKeyHint = "done";
-      ni.setAttribute("aria-label", _sx("Room name"));
+      ni.setAttribute("aria-label", _sx("Room Name"));
       const clr = document.createElement("button");
       clr.type = "button";
       clr.className = "rhclear";
@@ -16795,7 +16795,7 @@ class HemmaPanel extends HTMLElement {
     group(_sx("Dashboard"), dash.filter((c) => c !== brd && look.indexOf(c) < 0));
   }
 
-  // The tablet preview follows its own layout unless it is left on "Same as desktop".
+  // The tablet preview follows its own layout unless it is left on "Same as Desktop".
   _ovOn(V) {
     const t = this._miniSize === "tablet" ? (V || {}).home_layout_tablet : "";
     if (t === "focus") return false;
@@ -19304,13 +19304,13 @@ class HemmaPanel extends HTMLElement {
         const r1 = document.createElement("div");
         r1.className = "row lrow";
         const l1 = document.createElement("label");
-        l1.textContent = _sx("Doorbell banner");
+        l1.textContent = _sx("Doorbell Banner");
         r1.append(l1, this._boolSwitch(get("cameras_doorbell_front"), true, (v) => { put("cameras_doorbell_front", v === false ? false : undefined); this._syncPreview(); this._renderForm(); }, l1.textContent));
         dbox.appendChild(r1);
         const r2 = document.createElement("div");
         r2.className = "row";
         const l2 = document.createElement("label");
-        l2.textContent = _sx("Doorbell sensor");
+        l2.textContent = _sx("Doorbell Sensor");
         const opts = bells.filter((x) => devOf(x) === devOf(cam) || x === own);
         const labels = { "": _sx("Automatic") };
         opts.forEach((x) => { labels[x] = ((S[x] || {}).attributes || {}).friendly_name || x; });

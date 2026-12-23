@@ -6534,7 +6534,7 @@ class HemmaNativePanel extends HTMLElement {
     const inp = document.createElement("input");
     inp.className = "ren";
     inp.value = sr.name || "";
-    inp.setAttribute("aria-label", T("native.room_name", "Room name"));
+    inp.setAttribute("aria-label", T("native.room_name", "Room Name"));
     inp.spellcheck = false;
     const f = getComputedStyle(sp);
     Object.assign(inp.style, { left: r.left - 9 + "px", top: br.top + (br.height - 32) / 2 + "px", width: Math.max(120, br.right - r.left - 44) + "px", fontFamily: f.fontFamily, fontSize: f.fontSize, fontWeight: f.fontWeight, letterSpacing: f.letterSpacing, lineHeight: "normal" });
