@@ -11079,7 +11079,7 @@ window.hemmaMenuGlass = {
       Object.assign(g.style, { inset: 'auto', left: '0px', top: '0px', width: R.width + 'px', height: R.height + 'px', overflow: 'hidden' });
       g.animate([M.geometry(this._morphFrame(null, mo.box, back, 1)), M.geometry(this._morphFrame(back.rect, mo.box, back, 0))],
         { duration: S.dur, easing: S.ease, fill: 'forwards' });
-      M.material(g, back, mo.end.bg, mo.end.filter, S.dur, true, hero && hero.face ? 'face' : !!hero);
+      M.material(g, back, mo.end.bg, mo.end.filter, S.dur, true, hero && hero.face ? 'face' : !!hero, S.ease);
       mo.look = back;
       var self = this;
       var full = { left: R.left, top: R.top, right: R.right, bottom: R.bottom };

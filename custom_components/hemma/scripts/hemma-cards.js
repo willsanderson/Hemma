@@ -14466,12 +14466,16 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       return `${fn}(${(id + (n - id) * k).toFixed(3)}${unit})`;
     }).join(' ');
   };
-  const material = (el, look, endBg, endFilter, dur, out, handoff) => {
+  const material = (el, look, endBg, endFilter, dur, out, handoff, ease) => {
     if (!endFilter || endFilter === 'none') endFilter = 'blur(0px)';
     if (handoff === 'face') {
       const bf = filterAt(endFilter, 0, look.blur || 0, look.filter), tile = { backgroundColor: look.fill, backdropFilter: bf, webkitBackdropFilter: bf };
       const pane = { backgroundColor: endBg, backdropFilter: endFilter, webkitBackdropFilter: endFilter };
-      el.animate(out ? [{ ...pane, offset: 0 }, { ...tile, offset: 0.5 }, { ...tile, offset: 1 }] : [{ ...tile, offset: 0 }, { ...pane, offset: 0.3 }, { ...pane, offset: 1 }], { duration: dur, easing: 'linear', fill: out ? 'forwards' : 'backwards' });
+      // Closing, the color keeps pace with the shape: a panel already tile-sized but still gray reads as a flash.
+      if (out) {
+        if (alphaOf(look.fill) >= 0.95) { tile.backdropFilter = endFilter; tile.webkitBackdropFilter = endFilter; }
+        el.animate([{ ...pane, offset: 0 }, { ...tile, offset: 0.86 }, { ...tile, offset: 1 }], { duration: dur, easing: ease || 'linear', fill: 'forwards' });
+      } else el.animate([{ ...tile, offset: 0 }, { ...pane, offset: 0.3 }, { ...pane, offset: 1 }], { duration: dur, easing: 'linear', fill: 'backwards' });
       return;
     }
     const f = (k) => filterAt(endFilter, k, 0);
@@ -14525,13 +14529,14 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       box.style.cssText = `position:fixed;left:${look.rect.left}px;top:${look.rect.top}px;width:${look.rect.width}px;height:${look.rect.height}px;border-radius:${look.radius}px;background:${look.fill};`;
       if (look.filter && look.filter !== 'none') { box.style.backdropFilter = look.filter; box.style.webkitBackdropFilter = look.filter; }
       layer.appendChild(box);
-      play(box, [{ opacity: 1, offset: 0 }, { opacity: 1, offset: grow ? 0 : 0.45 }, { opacity: 0, offset: grow ? 0.3 : 0.75 }, { opacity: 0, offset: 1 }]);
+      play(box, [{ opacity: 1, offset: 0 }, { opacity: 1, offset: grow ? 0 : 0.56 }, { opacity: 0, offset: grow ? 0.3 : 0.82 }, { opacity: 0, offset: 1 }]);
     }
     const words = document.createElement('div');
     words.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:1;';
     ['#name', '#state', '#label'].forEach((sel) => { const n = sr && sr.querySelector(sel); if (n && n.textContent.trim() && n.getBoundingClientRect().width) words.appendChild(cloneText(n).el); });
     layer.appendChild(words);
-    play(words, grow ? [{ opacity: 1, offset: 0 }, { opacity: 0, offset: 0.14 }, { opacity: 0, offset: 1 }] : [{ opacity: 1, offset: 0 }, { opacity: 1, offset: 0.25 }, { opacity: 0, offset: 0.5 }, { opacity: 0, offset: 1 }]);
+    play(words, grow ? [{ opacity: 1, offset: 0 }, { opacity: 0, offset: 0.14 }, { opacity: 0, offset: 1 }] : [{ opacity: 1, offset: 0 }, { opacity: 1, offset: 0.48 }, { opacity: 0, offset: 0.74 }, { opacity: 0, offset: 1 }]);
+    if (hero.glass && cr && cr.width && ar.width) play(words, [{ transform: 'none', offset: 0 }, { transform: `translate(${ar.left + ar.width - cr.left - cr.width}px, ${ar.top + ar.height / 2 - cr.top - cr.height / 2}px)`, offset: 1 }], ease);
     // Artwork eases between the tile icon's circle and its own rounded corners, with the tile's icon underneath until it is covered.
     const coverFly = () => {
       const s = Math.min(ar.width, ar.height), k = cr.width / s, dx = cr.left + cr.width / 2 - ar.left - ar.width / 2, dy = cr.top + cr.height / 2 - ar.top - ar.height / 2;
@@ -14572,8 +14577,10 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
         const trip = document.createElement('div');
         trip.style.cssText = `position:fixed;left:${ar.left}px;top:${ar.top}px;width:${ar.width}px;height:${ar.height}px;pointer-events:none;z-index:1;`;
         const back = document.createElement('div');
-        back.style.cssText = fill + `background:${acs.background};box-shadow:${acs.boxShadow};`;
-        trip.appendChild(back);
+        back.style.cssText = fill + `background:${acs.background};`;
+        const ring = document.createElement('div');
+        ring.style.cssText = fill + `box-shadow:${acs.boxShadow};`;
+        trip.append(ring, back);
         let photo = null;
         if (src) {
           photo = canvasOf(ar.width, ar.height, (ctx) => ctx.drawImage(src, ...fitIn(src.naturalWidth, src.naturalHeight, ar.width, ar.height, 'cover')));
@@ -14587,7 +14594,9 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
           if (ini && ini.textContent.trim()) { const t = cloneText(ini), h = ini.getBoundingClientRect(); Object.assign(t.el.style, { position: 'absolute', left: (h.left - ar.left) + 'px', top: (h.top - ar.top) + 'px', overflow: 'visible' }); own.appendChild(t.el); }
           back.appendChild(own);
         }
-        play(back, [{ opacity: 0, offset: 0 }, { opacity: 0, offset: grow ? 0 : 0.15 }, { opacity: 1, offset: grow ? 0.3 : 0.55 }, { opacity: 1, offset: 1 }]);
+        const full = grow ? 0.3 : 0.9;
+        if (!src || getComputedStyle(cell).backgroundImage !== acs.backgroundImage) play(back, [{ opacity: 0, offset: 0 }, { opacity: 0, offset: grow ? 0 : 0.55 }, { opacity: 1, offset: full }, { opacity: 1, offset: 1 }]);
+        play(ring, [{ opacity: 0, offset: 0 }, { opacity: 0, offset: grow ? 0.2 : 0.6 }, { opacity: 1, offset: 1 }]);
         if (hero.badge && !hero.badge.hidden && hero.badge.getBoundingClientRect().width) {
           const b = cloneShown(hero.badge), z = b.el;
           Object.assign(z.style, { position: 'absolute', left: (b.rect.left - ar.left) + 'px', top: (b.rect.top - ar.top) + 'px', boxShadow: getComputedStyle(hero.badge).boxShadow });
@@ -14597,7 +14606,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
         layer.append(disc, trip);
         const out = `translate(${-dx}px, ${-dy}px) scale(${(1 / k).toFixed(4)})`;
         play(disc, [{ transform: 'none', offset: 0 }, { transform: out, offset: 1 }], ease);
-        play(disc, [{ opacity: 1, offset: 0 }, { opacity: 1, offset: grow ? 0 : 0.15 }, { opacity: 0, offset: grow ? 0.3 : 0.55 }, { opacity: 0, offset: 1 }]);
+        play(disc, [{ opacity: 1, offset: 0 }, { opacity: 1, offset: full }, { opacity: 0, offset: full + 0.04 }, { opacity: 0, offset: 1 }]);
         play(trip, [{ transform: there, offset: 0 }, { transform: 'none', offset: 1 }], ease);
       }
     }

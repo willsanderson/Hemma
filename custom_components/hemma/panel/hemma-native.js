@@ -874,6 +874,7 @@ const CSS = `
   .t .ic.pic, .t.on .ic.pic { overflow: hidden; background: rgba(255,255,255,.14); }
   .t.on .ic.pic { background: rgba(118,118,128,.14); }
   .t .ic.pic { position: relative; }
+  .t[data-e^="person."] .ic { background: linear-gradient(135deg, var(--hemma-color-blue, #0A84FF), #3a5bd9) !important; color: #fff !important; }
   .t .ic.pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 50%; }
   .t .ic ha-icon { --mdc-icon-size: 24px; display: flex; }
   .t .ic i { width: 27px; height: 27px; background: currentColor; -webkit-mask: var(--i) center/contain no-repeat; mask: var(--i) center/contain no-repeat; }
