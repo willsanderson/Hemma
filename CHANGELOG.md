@@ -12,7 +12,7 @@
 - **System settings:** choose what the tile watches, how long a device has to be offline before it counts, and which devices to ignore. You can also show System as a badge on Home.
 - **Tamper alerts:** when a lock, doorbell or sensor reports tampering, it shows in the notification center. Phones chosen under Dashboard Settings › Notifications › Alarm on Phones get a normal notification. You can turn it off there too.
 - **Calendar changes show right away:** new, moved and deleted events appear on the Calendar tile, in the popup and on screensavers as soon as Home Assistant has them. Before, it could take five minutes.
-- **Do Not Disturb for the screensaver:** under Dashboard Settings › Screensaver, add TVs, switches or helpers, such as a movie night switch. While one of them is on, motion won't wake the screen. It replaces "Don't wake during", takes more than one device and keeps the one you had. The motion settings above it have clearer names too.
+- **Do Not Disturb for the screensaver:** under Dashboard Settings › Screensaver, add TVs, switches or helpers, such as a movie night switch. While one of them is on, motion won't wake the screen. It replaces "Don't wake during", takes more than one device and keeps the one you had. Both screensaver pages also have shorter, clearer names throughout, and Show Now Playing is now a switch.
 
 Restart Home Assistant once after updating to turn on dashboards for each person, tamper alerts on phones and the release notes of your current version.
 
