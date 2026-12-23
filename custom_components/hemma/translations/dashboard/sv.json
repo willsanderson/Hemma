@@ -2244,6 +2244,7 @@
 	"system.last_backup": "Senaste säkerhetskopia",
 	"system.never": "Aldrig",
 	"system.processor": "Processor",
+	"system.server": "Server",
 	"system.offline_for": "Offline i {t}",
 	"system.battery_at": "Batteri på {n}",
 	"system.n_online": "{n} online",

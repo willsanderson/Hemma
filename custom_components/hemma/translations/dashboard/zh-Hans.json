@@ -2259,6 +2259,7 @@
   "system.last_backup": "上次备份",
   "system.never": "从未",
   "system.processor": "处理器",
+  "system.server": "服务器",
   "system.offline_for": "离线 {t}",
   "system.battery_at": "电量 {n}",
   "system.n_online": "{n} 台在线",

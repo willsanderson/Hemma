@@ -2145,6 +2145,7 @@
   "system.last_backup": "Dernière sauvegarde",
   "system.never": "Jamais",
   "system.processor": "Processeur",
+  "system.server": "Serveur",
   "system.offline_for": "Hors ligne depuis {t}",
   "system.battery_at": "Batterie à {n}",
   "system.n_online": "{n} en ligne",

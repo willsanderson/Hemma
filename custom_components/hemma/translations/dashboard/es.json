@@ -2172,6 +2172,7 @@
   "system.last_backup": "Última copia de seguridad",
   "system.never": "Nunca",
   "system.processor": "Procesador",
+  "system.server": "Servidor",
   "system.offline_for": "Sin conexión desde hace {t}",
   "system.battery_at": "Batería al {n}",
   "system.n_online": "{n} en línea",

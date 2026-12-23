@@ -3397,6 +3397,12 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     },
   };
 
+  // Home Assistant sends processor and memory only every few seconds, so the popup opens on the last reading.
+  const SYS_READ = 'hemma_system_read';
+  let sysRead = null;
+  const sysLast = () => { if (!sysRead) { try { sysRead = JSON.parse(localStorage.getItem(SYS_READ)) || {}; } catch (_) { sysRead = {}; } } return sysRead; };
+  const sysKeep = (x) => { const L = sysLast(), at = Date.now(); Object.keys(x).forEach((k) => { L[k] = { v: x[k], at }; }); try { localStorage.setItem(SYS_READ, JSON.stringify(L)); } catch (_) {} };
+
   class HemmaSystemPanel extends HemmaUpdatesPanel {
     connectedCallback() { this._feed(); }
     disconnectedCallback() { super.disconnectedCallback(); if (this._unsub) { const u = this._unsub; this._unsub = null; u.then((f) => f && f()).catch(() => {}); } }
@@ -3409,12 +3415,12 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
         .sys .li.still { cursor: default; } .sys .li.still::after { display: none; }
         .sys .v { margin-left: auto; flex: none; color: rgba(var(--hv-pk2, 235,235,245),0.6); } .sys .v.late { color: #FF9F0A; }
         .sys .li small { text-transform: none; }
-        .sgs { flex: none; align-self: stretch; display: flex; gap: 8px; margin-top: 10px; } .sgs:empty { display: none; }
+        .sgs { flex: none; align-self: stretch; display: flex; gap: 8px; }
         .sg { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 7px; padding: 11px 13px 13px; border-radius: var(--hemma-pop-tile-r, 16px); background: rgba(var(--hv-pd, 0,0,0),0.2); }
         .sg span { font-size: 12px; color: rgba(var(--hv-pk2, 235,235,245),0.6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .sg b { font-size: 19px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1.1; }
         .sg em { height: 4px; border-radius: 2px; background: rgba(var(--hv-pk, 255,255,255),0.16); overflow: hidden; } .sg em i { display: block; height: 100%; width: 0; border-radius: 2px; transition: width .6s cubic-bezier(.32,.72,0,1), background-color .3s; }
-        @media (max-width: 768px) { .sgs { gap: 10px; margin-top: 12px; } .sg { padding: 13px 14px 14px; border-radius: 20px; } .sg span { font-size: 13px; } .sg b { font-size: 22px; } }`;
+        @media (max-width: 768px) { .sgs { gap: 10px; } .sg { padding: 13px 14px 14px; border-radius: 20px; background: var(--hv-slab-group, rgba(var(--hv-pk, 255,255,255),0.07)); } .sg span { font-size: 13px; } .sg b { font-size: 22px; } }`;
       root.appendChild(st);
       root.querySelector('.bback').onclick = () => { if (!this._det && !this._rep) this._all = false; this._open(null); };
       const body = root.querySelector('.body'), base = body.onclick;
@@ -3432,17 +3438,25 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       if (!this._built || !h || !this.isConnected || this._unsub) return;
       const o = Object.assign({}, window.hemmaSystem.opts, this._config), admin = !!(h.user && h.user.is_admin);
       this._srv = this._srv || {};
-      const set = (x) => { Object.assign(this._srv, x); if (this.isConnected) this._paint(); };
+      this._none = this._none || {};
+      const set = (x) => { Object.assign(this._srv, x); sysKeep(x); if (this.isConnected) this._paint(); };
+      const none = (...ks) => { ks.forEach((k) => { if (this._srv[k] === undefined) this._none[k] = true; }); if (this.isConnected) this._paint(); };
       if (sysOn(o, 'server') && admin && has('hardware')) {
-        this._unsub = h.connection.subscribeMessage((r) => { if (r && Number.isFinite(r.memory_used_percent)) set({ cpu: r.cpu_percent, mem: r.memory_used_percent }); }, { type: 'hardware/subscribe_system_status' }).catch(() => null);
+        this._unsub = h.connection.subscribeMessage((r) => { if (r && Number.isFinite(r.memory_used_percent)) set({ cpu: r.cpu_percent, mem: r.memory_used_percent }); }, { type: 'hardware/subscribe_system_status' }).catch(() => { none('cpu', 'mem'); return null; });
+        setTimeout(() => none('cpu', 'mem'), 15000);
       }
       if (this._fed) return;
       this._fed = true;
-      if (sysOn(o, 'server') && admin && has('hassio')) h.callWS({ type: 'supervisor/api', endpoint: '/host/info', method: 'get' }).then((r) => { if (r && r.disk_total > 0) set({ disk: (r.disk_used / r.disk_total) * 100 }); }, () => {});
+      if (sysOn(o, 'server') && admin && has('hassio')) h.callWS({ type: 'supervisor/api', endpoint: '/host/info', method: 'get' }).then((r) => { if (r && r.disk_total > 0) set({ disk: (r.disk_used / r.disk_total) * 100 }); else none('disk'); }, () => none('disk'));
       if (sysOn(o, 'backup') && admin && has('backup')) h.callWS({ type: 'backup/info' }).then((r) => {
         const all = ((r && r.backups) || []).map((b) => Date.parse(b.date)).concat(Date.parse((r && r.last_completed_automatic_backup) || '')).filter(Number.isFinite);
         set({ backup: all.length ? Math.max(...all) : 0 });
-      }, () => {});
+      }, () => none('backup'));
+    }
+    // A reading that is on its way already has its place, so nothing below or beside it moves when it lands.
+    _due(k) {
+      const h = this._hass, has = (c) => ((h.config && h.config.components) || []).includes(c);
+      return !!(h.user && h.user.is_admin) && !(this._none || {})[k] && has({ cpu: 'hardware', mem: 'hardware', disk: 'hassio', backup: 'backup' }[k]);
     }
     _server() {
       const S = this._hass.states, reg = Object.values(this._hass.entities || {}), r = Object.assign({}, this._srv);
@@ -3451,6 +3465,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       if (r.mem === undefined) r.mem = sm('memory_use_percent');
       if (r.disk === undefined) r.disk = sm('disk_use_percent');
       if (r.backup === undefined) { const e = reg.find((x) => x.platform === 'backup' && /last_successful_automatic_backup$/.test(x.entity_id)), v = e && S[e.entity_id] ? Date.parse(S[e.entity_id].state) : NaN; if (Number.isFinite(v)) r.backup = v; }
+      ['cpu', 'mem', 'disk', 'backup'].forEach((k) => { const c = sysLast()[k]; if (r[k] === undefined && this._due(k) && c && Date.now() - c.at < (k === 'cpu' ? 6e5 : 864e5)) r[k] = c.v; });
       return r;
     }
     _when(at) {
@@ -3471,7 +3486,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       root.querySelector('.hd span').textContent = m.alerts ? (m.alerts === 1 ? T('system.needs_one', '1 Needs Attention') : T('system.needs_n', '{n} Need Attention', { n: m.alerts })) : sysWord(m);
       const from = (r) => { const i = r.issue; let t = ''; try { t = h.localize(`component.${i.issue_domain && !i.is_fixable ? i.issue_domain : i.domain}.title`) || ''; } catch (_) {} return t || i.domain.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()); };
       let att = m.repairs.map((r) => li(ICX(XI.wrench, r.severity === 'critical' || r.severity === 'error' ? '#FF453A' : '#FF9F0A'), r.title, from(r), CHEV_SVG, `data-repair="${esc(r.id)}"`))
-        .concat(m.offline.map((x) => { const d = dev(x.id); glyphs.push(d.icon); return li(ICO(d.icon), d.name, T('system.offline_for', 'Offline for {t}', { t: this._ago(x.ago) }), CHEV_SVG, `data-id="${esc(x.id)}"`); }))
+        .concat(m.offline.map((x) => { const d = dev(x.id), v = (h.devices || {})[x.dev] || {}, ic = d.icon !== 'battery' ? d.icon : /dimmer|light|lamp|bulb/i.test(`${v.model} ${v.name_by_user || v.name}`) ? 'light' : /switch|plug|outlet/i.test(`${v.model} ${v.name_by_user || v.name}`) ? 'plug' : 'wifi'; glyphs.push(ic); return li(ICO(ic), d.name, T('system.offline_for', 'Offline for {t}', { t: this._ago(x.ago) }), CHEV_SVG, `data-id="${esc(x.id)}"`); }))
         .concat(m.low.map((x) => li(ICO('battery', '#FF453A'), dev(x.id).name, T('system.battery_at', 'Battery at {n}', { n: x.pct + '%' }), CHEV_SVG, `data-id="${esc(x.id)}"`)));
       if (att.length > 7 && !this._full) att = att.slice(0, 5).concat(li(ICO('exclamation'), T('system.n_more', '{n} More', { n: att.length - 5 }), '', CHEV_SVG, 'data-rest="1"'));
       let html = att.length ? lbl(T('state.needs_attention', 'Needs Attention')) + list(att) : '';
@@ -3481,10 +3496,10 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
         html += lbl(T('system.updates', 'Updates')) + list(some.map((r) => r[1]).concat(more ? [li(ICO(document.documentElement.classList.contains('hemma-hv') ? 'update-fill' : 'updates'), T('system.more_updates', '{n} More Updates', { n: more }), '', CHEV_SVG, 'data-list="1"')] : []));
       }
       const ver = (h.config || {}).version || '', about = ver ? [li(ICO('home-assistant'), T('native.hist_version', 'Version'), '', val(ver))] : [];
-      if (sysOn(o, 'backup') && srv.backup !== undefined) about.push(li(ICX(mdi.url('backup-restore'), '#30D158'), T('system.last_backup', 'Last Backup'), '', srv.backup ? val(this._when(srv.backup), Date.now() - srv.backup > 8 * 864e5) : val(T('system.never', 'Never'))));
+      if (sysOn(o, 'backup') && (srv.backup !== undefined || this._due('backup'))) about.push(li(ICX(mdi.url('backup-restore'), '#30D158'), T('system.last_backup', 'Last Backup'), '', srv.backup === undefined ? val('–') : srv.backup ? val(this._when(srv.backup), Date.now() - srv.backup > 8 * 864e5) : val(T('system.never', 'Never'))));
       if (about.length) html += lbl('Home Assistant') + list(about);
-      const G = sysOn(o, 'server') ? [['cpu', T('system.processor', 'Processor')], ['mem', T('server.memory', 'Memory')], ['disk', T('server.storage', 'Storage')]].filter(([k]) => srv[k] !== undefined) : [];
-      if (G.length) html += `<div class="sgs">${G.map(([k, t]) => `<div class="sg" data-g="${k}"><span>${esc(t)}</span><b></b><em><i></i></em></div>`).join('')}</div>`;
+      const G = sysOn(o, 'server') ? [['cpu', T('system.processor', 'Processor')], ['mem', T('server.memory', 'Memory')], ['disk', T('server.storage', 'Storage')]].filter(([k]) => srv[k] !== undefined || this._due(k)) : [];
+      if (G.length) html += lbl(T('system.server', 'Server')) + `<div class="sgs">${G.map(([k, t]) => `<div class="sg" data-g="${k}"><span>${esc(t)}</span><b></b><em><i></i></em></div>`).join('')}</div>`;
       if (!att.length) {
         const ok = sysOn(o, 'offline') && m.online ? [li(ICO('wifi', '#00C3D0'), T('battery.devices', 'Devices'), '', val(T('system.n_online', '{n} Online', { n: m.online })))] : [];
         if (sysOn(o, 'batteries') && m.batteries) ok.push(li(ICO('battery', '#30D158'), T('battery.title', 'Batteries'), '', val(T('state.healthy', 'Healthy'))));
@@ -3497,8 +3512,10 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       body.classList.remove('done');
       if (body._html !== html) { body._html = html; body.innerHTML = html; needMdi(glyphs.concat('mdi:backup-restore'), () => { if (!this._det && !this._rep && !this._all) { body._html = null; this._paint(); } }); }
       body.querySelectorAll('.sg').forEach((g) => {
-        const n = Math.max(0, Math.min(100, Math.round(srv[g.dataset.g]))), b = g.querySelector('b'), i = g.querySelector('i'), t = n + '%';
-        if (b.textContent !== t) { b.textContent = t; i.style.backgroundColor = n >= 90 ? '#FF453A' : n >= 75 ? '#FF9F0A' : { cpu: '#00C3D0', mem: '#30D158', disk: '#FFD600' }[g.dataset.g]; requestAnimationFrame(() => { i.style.width = t; }); }
+        const raw = srv[g.dataset.g], b = g.querySelector('b'), i = g.querySelector('i'), fresh = !b.textContent;
+        if (raw === undefined) { b.textContent = '–'; return; }
+        const n = Math.max(0, Math.min(100, Math.round(raw))), t = n + '%';
+        if (b.textContent !== t) { b.textContent = t; i.style.backgroundColor = n >= 90 ? '#FF453A' : n >= 75 ? '#FF9F0A' : { cpu: '#00C3D0', mem: '#30D158', disk: '#FFD600' }[g.dataset.g]; if (fresh) i.style.width = t; else requestAnimationFrame(() => { i.style.width = t; }); }
       });
     }
   }
@@ -4213,21 +4230,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     setConfig(c) { this._config = c || {}; this._built = false; }
     getCardSize() { return 8; }
     set hass(h) { this._hass = h; if (!this._built) this._build(); else this._paint(); }
-    hemmaHero() { const a = this.shadowRoot.querySelector('.av'); return a ? { el: a, icon: a, clone: () => this._avClone(a) } : null; }
-    _avClone(a) {
-      const c = cloneShown(a).el, ar = layoutRect(a);
-      c.style.boxShadow = getComputedStyle(a).boxShadow;
-      const zb = a.querySelector('.zb');
-      const old = [...c.children].pop();
-      if (zb && !zb.hidden && zb.getBoundingClientRect().width) {
-        if (old && old.style.width === zb.offsetWidth + 'px') old.remove();
-        const z = cloneShown(zb).el, zr = layoutRect(zb);
-        Object.assign(z.style, { position: 'absolute', left: (zr.left - ar.left) + 'px', top: (zr.top - ar.top) + 'px', boxShadow: getComputedStyle(zb).boxShadow });
-        [...z.children].forEach((k) => { k.style.position = 'absolute'; });
-        c.appendChild(z);
-      }
-      return c;
-    }
+    hemmaHero() { const a = this.shadowRoot.querySelector('.av'); return a ? { el: a, icon: a, face: true, badge: a.querySelector('.zb') } : null; }
     _st() { return this._hass.states[this._config.entity]; }
     _build() {
       if (!this._config || !this._hass || !this._st()) return;
@@ -11711,7 +11714,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       // The cover box can be wider than its picture; the flight follows the picture itself, or it lands cropped and swaps at the end.
       const im = pop && art && art.querySelector('img');
       const imR = im && (parseFloat(getComputedStyle(im).borderTopLeftRadius) ? getComputedStyle(im).borderTopLeftRadius : getComputedStyle(art).borderTopLeftRadius);
-      if (im && im.complete && im.naturalWidth && im.getBoundingClientRect().width) return { el: im, icon: im, radius: imR, clone: () => {
+      if (im && im.complete && im.naturalWidth && im.getBoundingClientRect().width) return { el: im, icon: im, radius: imR, face: true, src: im, shade: art, clone: () => {
         const r = layoutRect(im), ics = getComputedStyle(im), c = document.createElement('div'), k = document.createElement('img');
         c.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;margin:0;overflow:hidden;pointer-events:none;border-radius:${imR};box-shadow:${ics.boxShadow !== 'none' ? ics.boxShadow : getComputedStyle(art).boxShadow};`;
         k.src = im.currentSrc || im.src;
@@ -11719,14 +11722,14 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
         c.appendChild(k);
         return c;
       } };
-      if (pop && !pic && art && !art.classList.contains('ph') && art.getBoundingClientRect().width) return { el: art, icon: art, clone: () => { const c = cloneShown(art).el; c.style.boxShadow = getComputedStyle(art).boxShadow; return c; } };
+      if (pop && !pic && art && !art.classList.contains('ph') && art.getBoundingClientRect().width) return { el: art, icon: art, face: true, clone: () => { const c = cloneShown(art).el; c.style.boxShadow = getComputedStyle(art).boxShadow; return c; } };
       if (pop && art && pic && !art.getBoundingClientRect().width) {
         // The cover is empty until its picture decodes; it takes the picture's square now, so the tile's art has somewhere to grow.
         art.style.width = art.style.height = 'var(--med-art, min(296px, 36svh))';
         const t0 = Date.now(), done = () => { const im = art.querySelector('img'); if ((im && im.complete && im.naturalWidth) || Date.now() - t0 > 6000 || !art.isConnected) { art.style.width = art.style.height = ''; return; } requestAnimationFrame(done); };
         requestAnimationFrame(done);
       }
-      if (pop && art && pic && art.getBoundingClientRect().width) return { el: art, icon: art, clone: () => { const c = cloneShown(art).el, im = document.createElement('img'); c.innerHTML = ''; c.style.boxShadow = getComputedStyle(art).boxShadow; const u = this._hass.hassUrl ? this._hass.hassUrl(pic) : pic; im.onerror = () => { im.style.visibility = 'hidden'; }; im.src = (window.hemmaArtCleanNow && window.hemmaArtCleanNow(u)) || u; im.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit;'; c.appendChild(im); return c; } };
+      if (pop && art && pic && art.getBoundingClientRect().width) return { el: art, icon: art, face: true, clone: () => { const c = cloneShown(art).el, im = document.createElement('img'); c.innerHTML = ''; c.style.boxShadow = getComputedStyle(art).boxShadow; const u = this._hass.hassUrl ? this._hass.hassUrl(pic) : pic; im.onerror = () => { im.style.visibility = 'hidden'; }; im.src = (window.hemmaArtCleanNow && window.hemmaArtCleanNow(u)) || u; im.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit;'; c.appendChild(im); return c; } };
       const pw = this.shadowRoot && this.shadowRoot.querySelector('.slab.bare > .pw');
       if (pw && pw.getBoundingClientRect().width) return { el: pw, icon: pw.querySelector('svg') || pw };
       const el = this.shadowRoot && this.shadowRoot.querySelector('.slab:not(.bare)'); return el && el.getBoundingClientRect().width ? { el, card: true } : null;
@@ -14441,7 +14444,8 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
   const LAND = 0.92, LAND_CARD = 0.7;
   const tileFade = (card, dur, out, late) => {
     const el = (card.shadowRoot && card.shadowRoot.querySelector('ha-card')) || card;
-    const look = late && tileLook(card), swap = look && alphaOf(look.fill) < 0.95;
+    if (!out && late === 'face') { card.style.visibility = 'hidden'; return { cancel() {} }; }
+    const look = late && tileLook(card), swap = look && (late === 'face' || alphaOf(look.fill) < 0.95);
     const at = late === 'card' ? LAND_CARD : LAND;
     const a = el.animate(out ? [{ opacity: 0 }, { opacity: 0, offset: swap ? at : late ? 0.4 : 0.35 }, { opacity: 1, offset: swap ? at : late ? 0.6 : 0.7 }, { opacity: 1 }] : [{ opacity: 1 }, { opacity: 0, offset: 0.25 }, { opacity: 0 }],
       { duration: dur, easing: 'linear', fill: 'forwards' });
@@ -14464,6 +14468,12 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
   };
   const material = (el, look, endBg, endFilter, dur, out, handoff) => {
     if (!endFilter || endFilter === 'none') endFilter = 'blur(0px)';
+    if (handoff === 'face') {
+      const bf = filterAt(endFilter, 0, look.blur || 0, look.filter), tile = { backgroundColor: look.fill, backdropFilter: bf, webkitBackdropFilter: bf };
+      const pane = { backgroundColor: endBg, backdropFilter: endFilter, webkitBackdropFilter: endFilter };
+      el.animate(out ? [{ ...pane, offset: 0 }, { ...tile, offset: 0.5 }, { ...tile, offset: 1 }] : [{ ...tile, offset: 0 }, { ...pane, offset: 0.3 }, { ...pane, offset: 1 }], { duration: dur, easing: 'linear', fill: out ? 'forwards' : 'backwards' });
+      return;
+    }
     const f = (k) => filterAt(endFilter, k, 0);
     const at = (c, x, o) => ({ backgroundColor: c, backdropFilter: f(x), webkitBackdropFilter: f(x), offset: o });
     // Opening, a solid tile's glass starts as the tile and hides it. Closing, every glass clears at the end so the real tile, text and all, shows through as it lands.
@@ -14504,8 +14514,109 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     const d = Math.hypot(x + W / 2 - (t.left + t.width / 2), y + H / 2 - (t.top + t.height / 2));
     return { ease: spring.ease, dur: Math.round(spring.dur * (1 + Math.min(0.35, d / 1800))) };
   };
+  // A round photo only travels between its two circles; the panel itself is what becomes the tile.
+  const faceFly = (card, look, hero, grow, dur, ease, layer) => {
+    const sr = card.shadowRoot, cell = sr && sr.querySelector('#img-cell'), av = hero.el;
+    const cr = cell && layoutRect(cell), ar = layoutRect(av), acs = getComputedStyle(av);
+    const play = (el, frames, easing) => el.animate(grow ? frames : frames.map((f) => (f.offset == null ? f : { ...f, offset: +(1 - f.offset).toFixed(3) })).reverse(), { duration: dur, easing: easing || 'linear', fill: 'both' });
+    const fill = 'position:absolute;inset:0;border-radius:50%;';
+    if (!hero.glass) {
+      const box = document.createElement('div');
+      box.style.cssText = `position:fixed;left:${look.rect.left}px;top:${look.rect.top}px;width:${look.rect.width}px;height:${look.rect.height}px;border-radius:${look.radius}px;background:${look.fill};`;
+      if (look.filter && look.filter !== 'none') { box.style.backdropFilter = look.filter; box.style.webkitBackdropFilter = look.filter; }
+      layer.appendChild(box);
+      play(box, [{ opacity: 1, offset: 0 }, { opacity: 1, offset: grow ? 0 : 0.45 }, { opacity: 0, offset: grow ? 0.3 : 0.75 }, { opacity: 0, offset: 1 }]);
+    }
+    const words = document.createElement('div');
+    words.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:1;';
+    ['#name', '#state', '#label'].forEach((sel) => { const n = sr && sr.querySelector(sel); if (n && n.textContent.trim() && n.getBoundingClientRect().width) words.appendChild(cloneText(n).el); });
+    layer.appendChild(words);
+    play(words, grow ? [{ opacity: 1, offset: 0 }, { opacity: 0, offset: 0.14 }, { opacity: 0, offset: 1 }] : [{ opacity: 1, offset: 0 }, { opacity: 1, offset: 0.25 }, { opacity: 0, offset: 0.5 }, { opacity: 0, offset: 1 }]);
+    // Artwork eases between the tile icon's circle and its own rounded corners, with the tile's icon underneath until it is covered.
+    const coverFly = () => {
+      const s = Math.min(ar.width, ar.height), k = cr.width / s, dx = cr.left + cr.width / 2 - ar.left - ar.width / 2, dy = cr.top + cr.height / 2 - ar.top - ar.height / 2;
+      const tilePic = cell.querySelector('img'), same = !!tilePic && !/^data:image\/svg|\/hemma_assets\/icons\//.test(tilePic.currentSrc || tilePic.src || '');
+      const src = [hero.src, same && tilePic].find((i) => i && i.complete && i.naturalWidth), was = hero.clone(), shadow = was.style.boxShadow;
+      const rad = parseFloat(hero.radius) || parseFloat(acs.borderTopLeftRadius) || 0;
+      const trip = document.createElement('div'), shade = document.createElement('div');
+      trip.style.cssText = `position:fixed;left:${ar.left}px;top:${ar.top}px;width:${ar.width}px;height:${ar.height}px;pointer-events:none;z-index:1;`;
+      shade.style.cssText = `position:absolute;inset:0;border-radius:${rad}px;box-shadow:${shadow && shadow !== 'none' ? shadow : 'none'};`;
+      let photo = was;
+      if (src) photo = canvasOf(ar.width, ar.height, (ctx) => ctx.drawImage(src, ...fitIn(src.naturalWidth, src.naturalHeight, ar.width, ar.height, 'cover')));
+      Object.assign(photo.style, { position: 'absolute', left: '0', top: '0', width: '100%', height: '100%', margin: '0', boxShadow: 'none', borderRadius: '0', visibility: 'visible' });
+      trip.append(shade, photo);
+      const disc = cloneShown(cell).el;
+      disc.style.zIndex = '1';
+      layer.append(disc, trip);
+      const x = (ar.width - s) / 2, y = (ar.height - s) / 2;
+      const clip = (p, offset) => ({ clipPath: `inset(${y * (1 - p)}px ${x * (1 - p)}px round ${s / 2 + (rad - s / 2) * p}px)`, offset });
+      if (grow && !same) play(photo, [clip(0, 0), clip(0, 0.12), clip(0.5, 0.19), clip(0.8, 0.27), clip(0.94, 0.36), clip(1, 0.5), clip(1, 1)]);
+      else play(photo, [clip(0, 0), clip(1, 1)], ease);
+      if (!same) play(photo, [{ opacity: 0, offset: 0 }, { opacity: 0, offset: grow ? 0 : 0.12 }, { opacity: 1, offset: grow ? 0.13 : 0.5 }, { opacity: 1, offset: 1 }]);
+      play(shade, [{ opacity: 0, offset: 0 }, { opacity: 0, offset: grow ? 0.45 : 0.85 }, { opacity: 1, offset: 1 }]);
+      play(disc, [{ transform: 'none', offset: 0 }, { transform: `translate(${-dx}px, ${-dy}px) scale(${(1 / k).toFixed(4)})`, offset: 1 }], ease);
+      play(disc, [{ opacity: 1, offset: 0 }, { opacity: 1, offset: grow ? 0.13 : 0.5 }, { opacity: 0, offset: grow ? 0.17 : 0.54 }, { opacity: 0, offset: 1 }]);
+      play(trip, [{ transform: `translate(${dx}px, ${dy}px) scale(${k.toFixed(4)})`, offset: 0 }, { transform: 'none', offset: 1 }], ease);
+    };
+    if (cr && cr.width && ar.width) {
+      if (hero.clone) coverFly();
+      else {
+        const im = av.querySelector('img'), pic = cell.querySelector('img');
+        const same = !!(im && pic && im.getAttribute('src') && new URL(im.src, location.href).href === new URL(pic.src, location.href).href);
+        const src = same && [im, pic].find((i) => i.complete && i.naturalWidth);
+        const dx = cr.left + cr.width / 2 - ar.left - ar.width / 2, dy = cr.top + cr.height / 2 - ar.top - ar.height / 2, k = cr.width / ar.width;
+        const there = `translate(${dx}px, ${dy}px) scale(${k.toFixed(4)})`;
+        const disc = cloneShown(cell).el;
+        if (src) disc.querySelectorAll('canvas, img').forEach((n) => n.remove());
+        disc.style.zIndex = '1';
+        const trip = document.createElement('div');
+        trip.style.cssText = `position:fixed;left:${ar.left}px;top:${ar.top}px;width:${ar.width}px;height:${ar.height}px;pointer-events:none;z-index:1;`;
+        const back = document.createElement('div');
+        back.style.cssText = fill + `background:${acs.background};box-shadow:${acs.boxShadow};`;
+        trip.appendChild(back);
+        let photo = null;
+        if (src) {
+          photo = canvasOf(ar.width, ar.height, (ctx) => ctx.drawImage(src, ...fitIn(src.naturalWidth, src.naturalHeight, ar.width, ar.height, 'cover')));
+          photo.style.cssText = fill + 'width:100%;height:100%;';
+          trip.appendChild(photo);
+        } else {
+          const own = cloneShown(av).el;
+          Object.assign(own.style, { position: 'absolute', left: '0', top: '0', overflow: 'hidden', visibility: 'visible' });
+          const ini = av.querySelector('.ini');
+          if (own.lastChild && hero.badge && !hero.badge.hidden) own.lastChild.remove();
+          if (ini && ini.textContent.trim()) { const t = cloneText(ini), h = ini.getBoundingClientRect(); Object.assign(t.el.style, { position: 'absolute', left: (h.left - ar.left) + 'px', top: (h.top - ar.top) + 'px', overflow: 'visible' }); own.appendChild(t.el); }
+          back.appendChild(own);
+        }
+        play(back, [{ opacity: 0, offset: 0 }, { opacity: 0, offset: grow ? 0 : 0.15 }, { opacity: 1, offset: grow ? 0.3 : 0.55 }, { opacity: 1, offset: 1 }]);
+        if (hero.badge && !hero.badge.hidden && hero.badge.getBoundingClientRect().width) {
+          const b = cloneShown(hero.badge), z = b.el;
+          Object.assign(z.style, { position: 'absolute', left: (b.rect.left - ar.left) + 'px', top: (b.rect.top - ar.top) + 'px', boxShadow: getComputedStyle(hero.badge).boxShadow });
+          trip.appendChild(z);
+          play(z, [{ opacity: 0, transform: 'scale(0.4)', offset: 0 }, { opacity: 0, transform: 'scale(0.4)', offset: grow ? 0.3 : 0.7 }, { opacity: 1, transform: 'none', offset: grow ? 0.6 : 0.98 }, { opacity: 1, transform: 'none', offset: 1 }]);
+        }
+        layer.append(disc, trip);
+        const out = `translate(${-dx}px, ${-dy}px) scale(${(1 / k).toFixed(4)})`;
+        play(disc, [{ transform: 'none', offset: 0 }, { transform: out, offset: 1 }], ease);
+        play(disc, [{ opacity: 1, offset: 0 }, { opacity: 1, offset: grow ? 0 : 0.15 }, { opacity: 0, offset: grow ? 0.3 : 0.55 }, { opacity: 0, offset: 1 }]);
+        play(trip, [{ transform: there, offset: 0 }, { transform: 'none', offset: 1 }], ease);
+      }
+    }
+    if (grow) return;
+    // One frame swaps every copy for the real tile, so none of it shows twice.
+    const clock = words.getAnimations()[0], tileEl = (sr && sr.querySelector('ha-card')) || card;
+    const hand = () => {
+      if (!layer.isConnected) return;
+      if (((clock && clock.currentTime) || 0) < dur * LAND - 20) { requestAnimationFrame(hand); return; }
+      tileEl.getAnimations().forEach((x) => { try { if (x.effect.getKeyframes().some((f) => 'opacity' in f)) x.finish(); } catch (e) {} });
+      layer.style.visibility = 'hidden';
+      [...layer.querySelectorAll('*')].forEach((n) => { n.style.visibility = 'hidden'; });
+      if (hero.glass) hero.glass.style.visibility = 'hidden';
+    };
+    requestAnimationFrame(hand);
+  };
   // The tile becomes the panel's main control: same spot, size, corners and colors, its icon travelling into the control's.
   const heroFly = (card, look, hero, grow, dur, ease, layer) => {
+    if (hero.face) return faceFly(card, look, hero, grow, dur, ease, layer);
     const hr = hero.el.getBoundingClientRect(), hcs = getComputedStyle(hero.el), tr = look.rect;
     // A control drawn as a shape inside a plain box (the thermostat's ring) has no corners of its own; its outline is round.
     const ownR = hero.radius || (parseFloat(hcs.borderTopLeftRadius) ? hcs.borderTopLeftRadius : Math.min(hr.width, hr.height) / 2 + 'px');

@@ -10851,8 +10851,9 @@ window.hemmaMenuGlass = {
 
     _morphStart(card, g, s, root, look, end, box, mo, G, t, x, y, S, ends) {
       var M = window.hemmaMorph;
-      mo.fade = M.tileFade(card, G.dur);
-      M.material(g, look, end.bg, end.filter, G.dur);
+      var hero = M.heroFly && this._heroOf(), face = hero && hero.face ? 'face' : false;
+      mo.fade = M.tileFade(card, G.dur, false, face);
+      M.material(g, look, end.bg, end.filter, G.dur, false, face);
       g.animate([M.geometry(this._morphFrame(t, box, look, 0)), M.geometry(this._morphFrame(null, box, look, 1))], { duration: G.dur, easing: G.ease, fill: 'backwards' })
         .finished.then(() => {
           if (this._morph !== mo) return;
@@ -10860,15 +10861,14 @@ window.hemmaMenuGlass = {
           s.style.removeProperty('overflow');
           this._rescroll();
         }).catch(function () {});
-      var hero = M.heroFly && this._heroOf();
       if (hero) {
         var flight = document.createElement('div');
         flight.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:2;';
         root.appendChild(flight);
         // A card the tile grows into (the media player) is real content that fades in with the morph; only a control the tile flies into waits hidden.
-        if (!hero.card) hero.el.style.visibility = 'hidden';
-        M.heroFly(card, look, hero, true, G.dur, G.ease, flight);
-        ends.push(function () { hero.el.style.visibility = ''; flight.remove(); });
+        if (!hero.card) this._heroHide(hero, true);
+        M.heroFly(card, look, Object.assign({ glass: g }, hero), true, G.dur, G.ease, flight);
+        ends.push(() => { this._heroHide(hero, false); flight.remove(); });
       }
       var self = this;
       var full = { left: x, top: y, right: x + S.width, bottom: y + S.height };
@@ -10886,18 +10886,18 @@ window.hemmaMenuGlass = {
       var held = [], ends = [], animate = Element.prototype.animate;
       Element.prototype.animate = function () { var a = animate.apply(this, arguments); a.pause(); held.push(a); return a; };
       try {
-        mo.fade = M.tileFade(card, G.dur);
+        var hero = M.heroFly && this._heroOf(true);
+        mo.fade = M.tileFade(card, G.dur, false, hero && hero.face ? 'face' : false);
         var layer = document.createElement('div');
         layer.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:2;';
         root.appendChild(layer);
         var t = look.rect;
-        var hero = M.heroFly && this._heroOf(true);
         if (hero && hero.card && M.solid && M.solid(getComputedStyle(hero.el).backgroundColor)) { hero.under = true; layer.style.zIndex = '0'; }
         if (hero) {
-          if (!hero.card) hero.el.style.visibility = 'hidden';
+          if (!hero.card) this._heroHide(hero, true);
           M.heroFly(card, look, hero, true, G.dur, G.ease, layer);
         }
-        ends.push(() => { if (hero) hero.el.style.visibility = ''; layer.remove(); this._rescroll(); });
+        ends.push(() => { if (hero) this._heroHide(hero, false); layer.remove(); this._rescroll(); });
         // Minimal's sheet keeps following the dashboard color while it is open, rather than the color it opened with.
         if (this.hasAttribute('hvl')) ends.push(() => { const sc = root.querySelector('.scrim'); if (!sc || !this._morph) return; sc.style.backgroundColor = 'var(--hemma-stage-dim)'; sc.getAnimations().forEach((a) => a.cancel()); });
         // Corner buttons are fixed to the screen, which a scaling popup turns into fixed to itself: they wait for it to land, then fade in where they belong.
@@ -10955,24 +10955,24 @@ window.hemmaMenuGlass = {
       card.style.visibility = '';
       if (mo.fade) mo.fade.cancel();
       var hero = M.heroFly && this._heroOf(true);
-      mo.fade = M.tileFade(card, S.dur, true, hero ? (hero.card ? 'card' : 'land') : false);
+      mo.fade = M.tileFade(card, S.dur, true, hero ? (hero.card ? 'card' : hero.face ? 'face' : 'land') : false);
       root.querySelector('.scrim').style.removeProperty('background-color');
       root.querySelector('.scrim').animate([this._stageVeil(true), this._stageVeil(false)], { duration: S.dur * 0.85, easing: 'ease-in-out', fill: 'forwards' });
       var holder = document.createElement('div');
       holder.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:2;';
       root.appendChild(holder);
       mo.holder = holder;
-      if (M.bounce) M.bounce(holder, back.rect, S.dur);
+      if (M.bounce && !(hero && hero.face)) M.bounce(holder, back.rect, S.dur);
       if (hero && hero.card && M.solid && M.solid(getComputedStyle(hero.el).backgroundColor)) { hero.under = true; holder.style.zIndex = '0'; }
       if (hero) {
-        if (!hero.card) hero.el.style.visibility = 'hidden';
+        if (!hero.card) this._heroHide(hero, true);
         M.heroFly(card, back, Object.assign({ land: true }, hero), false, S.dur, S.ease, holder);
       }
       var zoom = hero ? null : this._stageZoom(back.rect);
       [this._header, this.content].forEach(function (e) {
         if (!e || e.hidden) return;
         if (zoom) e.animate([{ transform: 'none' }, { transform: zoom }], { duration: S.dur, easing: S.ease, fill: 'forwards' });
-        e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: S.dur * (hero && hero.card ? 0.15 : 0.5), easing: 'ease-in', fill: 'forwards' });
+        e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: S.dur * (hero && hero.card ? 0.15 : hero && hero.face ? 0.25 : 0.5), easing: 'ease-in', fill: 'forwards' });
       });
       return S.dur;
     }
@@ -11071,7 +11071,7 @@ window.hemmaMenuGlass = {
       var S = M.timed ? M.timed(M.shrink, back.rect, R.left, R.top, R.width, R.height) : M.shrink;
       if (mo.fade) mo.fade.cancel();
       var hero = M.heroFly && this._heroOf();
-      mo.fade = M.tileFade(card, S.dur, true, hero ? (hero.card ? 'card' : 'land') : false);
+      mo.fade = M.tileFade(card, S.dur, true, hero ? (hero.card ? 'card' : hero.face ? 'face' : 'land') : false);
       mo.box = { x: R.left, y: R.top, w: R.width, h: R.height };
       this.surface.style.animation = 'none';
       this.surface.style.overflow = 'visible';
@@ -11079,7 +11079,7 @@ window.hemmaMenuGlass = {
       Object.assign(g.style, { inset: 'auto', left: '0px', top: '0px', width: R.width + 'px', height: R.height + 'px', overflow: 'hidden' });
       g.animate([M.geometry(this._morphFrame(null, mo.box, back, 1)), M.geometry(this._morphFrame(back.rect, mo.box, back, 0))],
         { duration: S.dur, easing: S.ease, fill: 'forwards' });
-      M.material(g, back, mo.end.bg, mo.end.filter, S.dur, true, !!hero);
+      M.material(g, back, mo.end.bg, mo.end.filter, S.dur, true, hero && hero.face ? 'face' : !!hero);
       mo.look = back;
       var self = this;
       var full = { left: R.left, top: R.top, right: R.right, bottom: R.bottom };
@@ -11088,19 +11088,25 @@ window.hemmaMenuGlass = {
         if (!e || e.hidden) return;
         e.animate([{ clipPath: self._morphClip(e, full, radius) }, { clipPath: self._morphClip(e, back.rect, back.radius) }],
           { duration: S.dur, easing: S.ease, fill: 'forwards' });
-        e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: S.dur * 0.3, easing: 'ease-in', fill: 'forwards' });
+        e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: S.dur * (hero && hero.face ? 0.18 : 0.3), easing: hero && hero.face ? 'ease-out' : 'ease-in', fill: 'forwards' });
       });
       var holder = document.createElement('div');
       holder.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:2;';
       root.appendChild(holder);
       mo.holder = holder;
-      if (M.bounce) M.bounce(holder, back.rect, S.dur);
+      if (M.bounce && !(hero && hero.face)) M.bounce(holder, back.rect, S.dur);
       // The control is what lands as the tile, so the glass clears early and the control takes the tile's fill.
       if (hero) {
-        if (!hero.card) hero.el.style.visibility = 'hidden';
-        M.heroFly(card, back, Object.assign({ land: true }, hero), false, S.dur, S.ease, holder);
+        if (!hero.card) this._heroHide(hero, true);
+        M.heroFly(card, back, Object.assign({ land: true, glass: g }, hero), false, S.dur, S.ease, holder);
       }
       return S.dur;
+    }
+
+    // A cover's shadow belongs to the box around it, which would stay behind as an empty frame.
+    _heroHide(hero, on) {
+      hero.el.style.visibility = on ? 'hidden' : '';
+      if (hero.shade) hero.shade.style.boxShadow = on ? 'none' : '';
     }
 
     // A phone popup with no control to fly into names a card instead; desktop keeps growing from the tile.
@@ -11134,7 +11140,7 @@ window.hemmaMenuGlass = {
       [g, this._header, this.content, root.querySelector('.grab')].forEach(function (e) {
         if (e) e.getAnimations().forEach(function (a) { a.cancel(); });
       });
-      ['inset', 'left', 'top', 'width', 'height', 'overflow', 'animation', 'box-shadow'].forEach(function (k) { g.style.removeProperty(k); });
+      ['inset', 'left', 'top', 'width', 'height', 'overflow', 'animation', 'box-shadow', 'visibility'].forEach(function (k) { g.style.removeProperty(k); });
       ['left', 'top', 'overflow', 'animation', 'visibility', 'transition', 'transform'].forEach((k) => this.surface.style.removeProperty(k));
       if (rim) rim.style.removeProperty('animation');
       this.content.style.removeProperty('animation');

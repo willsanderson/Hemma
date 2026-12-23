@@ -2260,6 +2260,7 @@
   "system.last_backup": "Last Backup",
   "system.never": "Never",
   "system.processor": "Processor",
+  "system.server": "Server",
   "system.offline_for": "Offline for {t}",
   "system.battery_at": "Battery at {n}",
   "system.n_online": "{n} Online",

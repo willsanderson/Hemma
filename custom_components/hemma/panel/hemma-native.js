@@ -214,7 +214,7 @@ const TOGGLE = ["light", "switch", "fan", "input_boolean", "humidifier", "cover"
 const PANELS = { light: "light", cover: "cover", fan: "fan", climate: "thermostat", humidifier: "humidifier", lock: "lock", plant: "plant", media_player: "media", vacuum: "vacuum", timer: "timer", person: "person" };
 const TEAL = "var(--hemma-color-teal, #00C3D0)", YEL = "var(--hemma-color-yellow, #FFCC00)";
 const FALLBACK_C = "var(--hemma-icon-fallback-color, rgba(255,255,255,0.95))";
-const ON_COLOR = { light: YEL, fan: TEAL, humidifier: TEAL, climate: TEAL, vacuum: "var(--hemma-badge-vacuum-color, var(--hemma-color-orange, #FF9230))", cover: TEAL, media_player: TEAL, lock: TEAL, plant: YEL, timer: "var(--hemma-color-orange, #FF9230)" };
+const ON_COLOR = { light: YEL, fan: TEAL, humidifier: TEAL, climate: TEAL, vacuum: "var(--hemma-badge-vacuum-color, var(--hemma-color-orange, #FF9230))", cover: TEAL, media_player: TEAL, lock: TEAL, plant: YEL, timer: "var(--hemma-color-orange, #FF9230)", person: "var(--hemma-color-blue, #0A84FF)" };
 const domainOf = (id) => String(id).split(".")[0];
 let NATIVE_NBK = false;
 let NATIVE_NPC = false;

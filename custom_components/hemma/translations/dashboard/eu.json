@@ -2172,6 +2172,7 @@
   "system.last_backup": "Azken babeskopia",
   "system.never": "Inoiz ez",
   "system.processor": "Prozesadorea",
+  "system.server": "Zerbitzaria",
   "system.offline_for": "Konexiorik gabe: {t}",
   "system.battery_at": "Bateria: {n}",
   "system.n_online": "{n} linean",
