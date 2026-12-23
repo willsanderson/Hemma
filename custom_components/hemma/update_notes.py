@@ -15,6 +15,7 @@ from awesomeversion.exceptions import AwesomeVersionException
 
 from homeassistant.auth.permissions.const import POLICY_READ
 from homeassistant.components import websocket_api
+from homeassistant.const import __version__ as HA_VERSION
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import Unauthorized
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
@@ -157,8 +158,20 @@ async def ws_notes(hass: HomeAssistant, connection, msg: dict) -> None:
     connection.send_result(msg["id"], out)
 
 
+@websocket_api.websocket_command({vol.Required("type"): "hemma/updates/running"})
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_running(hass: HomeAssistant, connection, msg: dict) -> None:
+    """What the version of Home Assistant that is running now brought."""
+    rows = [r for r in await _releases(hass, REPOS["Home Assistant Core"]) if r.get("tag_name") == HA_VERSION][:1]
+    out: dict[str, Any] = compose(rows, {e.domain for e in hass.config_entries.async_entries()} | set(hass.config.components))
+    out["url"] = rows[0].get("html_url") if rows else None
+    connection.send_result(msg["id"], out)
+
+
 async def async_setup_update_notes(hass: HomeAssistant) -> None:
     if DATA_KEY + "_ws" in hass.data:
         return
     hass.data[DATA_KEY + "_ws"] = True
     websocket_api.async_register_command(hass, ws_notes)
+    websocket_api.async_register_command(hass, ws_running)

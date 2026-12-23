@@ -2776,7 +2776,8 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     .list + .list { margin-top: 12px; }
     .li { position: relative; width: 100%; display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 8px 14px 8px 10px; box-sizing: border-box; border: 0; background: none; color: var(--hv-pi, #fff); font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
     .li + .li::before { content: ""; position: absolute; top: 0; left: 58px; right: 14px; height: .5px; background: rgba(var(--hv-pk, 255,255,255),0.12); }
-    @media (hover: hover) { .li:hover::before, .li:hover + .li::before { opacity: 0; } }
+    @media (hover: hover) { .li:not(.still):hover::before, .li:not(.still):hover + .li::before { opacity: 0; } }
+    .li.still { cursor: default; } .li.still::after { display: none; }
     .picker .li { padding: 8px 14px 8px 16px; }
     .picker .li + .li::before { left: 50px; right: 14px; }
     .li .ic { width: 36px; height: 36px; flex: none; border-radius: 50%; display: grid; place-items: center; background: rgba(var(--hv-pk, 255,255,255),0.10); overflow: hidden; }
@@ -3037,7 +3038,10 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
         .hd span.sevw { color: #FF9F0A; } .hd span.seve { color: #FF453A; }
         .udet .lbl { padding-top: 18px; } .udet .nt + .list { margin-top: 12px; }
         .udet .chev, .rep .chev { width: 7px; height: 12px; flex: none; color: rgba(var(--hv-pk, 255,255,255),0.35); }
-        @media (min-width: 769px) { :host .wrap.det { overflow: hidden; } .wrap.det .body { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; margin: -14px 0 calc(-1 * var(--ub, 0px)); padding: 14px 0 var(--ub, 0px); -webkit-mask-image: linear-gradient(transparent, #000 14px); mask-image: linear-gradient(transparent, #000 14px); } .wrap.det .body::-webkit-scrollbar { display: none; } }</style><div class="wrap multi lst"><button type="button" class="bback" hidden aria-label="${esc(T('ui.back', 'Back'))}">${BACK_SVG}</button><div class="hd"><b></b><span></span></div><div class="body slab"></div><div class="ufoot"></div></div>`;
+        :host .wrap .ufoot .spill { display: flex; align-items: center; justify-content: center; position: relative; align-self: center; flex: none; margin: 14px 0 4px; height: 44px; box-sizing: border-box; border: 0; border-radius: 22px; padding: 0 24px; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; background: rgba(var(--hv-pk, 255,255,255),0.14); color: var(--hv-pi, #fff); -webkit-tap-highlight-color: transparent; }
+        :host .wrap .ufoot .spill.warn { color: #FF9F0A; } :host .wrap .ufoot .spill[disabled] { cursor: default; opacity: .6; } @media (hover: hover) { .ufoot .spill:not([disabled]):hover { filter: brightness(1.12); } }
+        @media (max-width: 768px) { :host .wrap .ufoot .spill { height: 52px; border-radius: 26px; padding: 0 28px; font-size: 16px; margin: auto 0 4px; } }
+        @media (min-width: 769px) { :host .wrap.det { overflow: hidden; } .wrap.det .body { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; margin: -14px 0 calc(-1 * var(--ub, 0px)); padding: 14px 0 var(--ub, 0px); -webkit-mask-image: linear-gradient(transparent, #000 14px); mask-image: linear-gradient(transparent, #000 14px); } .wrap.det .body::-webkit-scrollbar { display: none; } .wrap.det.ft .body { margin-bottom: 0; padding-bottom: 18px; -webkit-mask-image: linear-gradient(transparent, #000 14px, #000 calc(100% - 26px), transparent); mask-image: linear-gradient(transparent, #000 14px, #000 calc(100% - 26px), transparent); } .wrap.det.ft .ufoot .spill { margin-top: 4px; } }</style><div class="wrap multi lst"><button type="button" class="bback" hidden aria-label="${esc(T('ui.back', 'Back'))}">${BACK_SVG}</button><div class="hd"><b></b><span></span></div><div class="body slab"></div><div class="ufoot"></div></div>`;
       this._det = this._rep = null;
       this.shadowRoot.querySelector('.bback').onclick = () => this._open(null);
       const body = this.shadowRoot.querySelector('.body');
@@ -3107,7 +3111,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       const act = a.in_progress ? `<span class="pillb busy">${esc(T('updates.updating', 'Updating'))}…</span>` : `<button type="button" class="pillb" data-install="${esc(id)}">${esc(T('updates.update', 'Update'))}</button>`;
       const url = /^https?:/.test(a.release_url || '') ? a.release_url : n && n.url;
       const box = (k) => `<div class="nt" data-k="${k}"></div>`, lbl = (t) => `<div class="lbl"><span>${esc(t)}</span></div>`;
-      const html = `<div class="udet" style="display:contents"><div class="list"><div class="li upd">${this._logo(e)}<span class="tx"><b>${esc(a.latest_version || '')}</b><small>${esc(T('updates.installed_n', '{v} installed', { v: a.installed_version || '—' }))}</small></span>${act}</div></div>`
+      const html = `<div class="udet" style="display:contents"><div class="list"><div class="li upd still">${this._logo(e)}<span class="tx"><b>${esc(a.latest_version || '')}</b><small>${esc(T('updates.installed_n', '{v} installed', { v: a.installed_version || '—' }))}</small></span>${act}</div></div>`
         + (n ? n.msgs.map((m, i) => `<div class="nt msg ${esc(m.severity)}" data-m="${i}"></div>`).join('') : '')
         + (!n ? lbl(T('updates.whats_new', "What's New")) + `<div class="nt wait">${esc(T('native.loading', 'Loading…'))}</div>`
           : (n.mine ? lbl(T('updates.for_yours', 'For Your Integrations')) + box('mine') : '') + (n.more ? lbl(n.mine ? T('updates.everything_else', 'Everything Else') : T('updates.whats_new', "What's New")) + box('more') : '') + (!n.mine && !n.more ? lbl(T('updates.whats_new', "What's New")) + `<div class="nt wait">${esc(T('updates.no_notes', 'No release notes for this update.'))}</div>` : ''))
@@ -3190,16 +3194,21 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       if (/^homeassistant:\/\//.test(learn)) rows.push(go(`data-nav="${esc(learn.replace('homeassistant://', '/'))}"`, T('updates.learn_more', 'Learn More')));
       else if (/^https?:/.test(learn)) rows.push(`<a class="li" href="${esc(learn)}" target="_blank" rel="noreferrer noopener"><span class="tx"><b>${esc(T('updates.learn_more', 'Learn More'))}</b></span>${CHEV_SVG}</a>`);
       if (!i.is_fixable) rows.push(go('data-ignore="1"', T('updates.ignore', 'Ignore'), 1));
-      const html = `<div class="udet urep" style="display:contents"><div class="list"><div class="li upd"><span class="ic">${ICX(XI.wrench, bad ? '#FF453A' : '#FF9F0A')}</span><span class="tx"><b>${esc(r.title)}</b><small>${esc(T('updates.reported_by', 'Reported by {name}', { name: from }))}</small></span></div></div>`
+      const html = `<div class="udet urep" style="display:contents"><div class="list"><div class="li upd still"><span class="ic">${ICX(XI.wrench, bad ? '#FF453A' : '#FF9F0A')}</span><span class="tx"><b>${esc(r.title)}</b><small>${esc(T('updates.reported_by', 'Reported by {name}', { name: from }))}</small></span></div></div>`
         + (err ? `<div class="nt msg error">${esc(err)}</div>` : '') + (notes ? '<div class="nt" data-t></div>' : '') + (rows.length ? `<div class="list">${rows.join('')}</div>` : '') + '</div>';
       const boot = /restart|reboot/.test((s && s.step_id) || '');
       const label = fix.busy ? (boot ? T('updates.restarting', 'Restarting') : T('updates.working', 'Working')) + '…' : form ? L(at + 'submit') || L('ui.panel.config.integrations.config_flow.submit') || T('updates.submit', 'Submit') : '';
-      const foot = label ? `<button type="button" class="lpill upill${document.documentElement.classList.contains('hemma-hv') ? ' hv' : ''}${boot ? ' warn' : ''}"${fix.busy ? ' disabled' : ' data-fix="1"'}>${esc(label)}</button>` : '', uf = root.querySelector('.ufoot');
-      if (uf._html !== foot) { uf._html = foot; uf.innerHTML = foot; }
+      const foot = label ? `<button type="button" class="spill${boot ? ' warn' : ''}"${fix.busy ? ' disabled' : ' data-fix="1"'}>${esc(label)}</button>` : '';
+      this._foot(foot, true);
       const sig = html + notes;
       if (body._html === sig) return;
       body._html = sig; body.innerHTML = html;
       body.querySelectorAll('.nt[data-t]').forEach((d) => this._md(d, notes));
+    }
+    _foot(html, page) {
+      const uf = this.shadowRoot.querySelector('.ufoot');
+      if ((uf._html || '') !== html) { uf._html = html; uf.innerHTML = html; }
+      this.shadowRoot.querySelector('.wrap').classList.toggle('ft', !!(html && page));
     }
     _logo(e) {
       let pic = e.attributes.entity_picture || null;
@@ -3279,7 +3288,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       }
       if (this._det) {
         root.querySelector('.hd b').textContent = nameOf(dst);
-        const f = root.querySelector('.ufoot'); if (f._html) { f._html = ''; f.innerHTML = ''; }
+        this._foot('');
         requestAnimationFrame(() => { const hd = root.querySelector('.hd'); back.style.top = Math.round(hd.offsetTop + hd.offsetHeight / 2 - 22) + 'px'; });
         return this._detail(this._det);
       }
@@ -3306,7 +3315,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
             return [id, row(id, a.latest_version || '',
               a.in_progress ? `<span class="pillb busy">${esc(T('updates.updating', 'Updating'))}…</span>` : `<button type="button" class="pillb" data-install="${esc(id)}">${esc(T('updates.update', 'Update'))}</button>`)]; })
           .concat(restart.map((id) => [id, row(id, T('updates.restart_required', 'Restart required'), `<button type="button" class="pillb warn" data-restart="1">${esc(T('updates.restart', 'Restart'))}</button>`)]))
-          .concat(extra.map((nm) => ['restart:' + nm, `<div class="li upd" data-x="${esc('restart:' + nm)}"><span class="ic">${ICX(XI.box)}</span><span class="tx"><b>${esc(nm)}</b><small>${esc(T('updates.restart_required', 'Restart required'))}</small></span><button type="button" class="pillb warn" data-restart="1">${esc(T('updates.restart', 'Restart'))}</button></div>`]));
+          .concat(extra.map((nm) => ['restart:' + nm, `<div class="li upd still" data-x="${esc('restart:' + nm)}"><span class="ic">${ICX(XI.box)}</span><span class="tx"><b>${esc(nm)}</b><small>${esc(T('updates.restart_required', 'Restart required'))}</small></span><button type="button" class="pillb warn" data-restart="1">${esc(T('updates.restart', 'Restart'))}</button></div>`]));
         if (this._home && !this._all) return this._home({ rows });
         html += lbl + `<div class="list">` + rows.map((r) => r[1]).join('') + `</div>`;
         foot = (ready.length > 1 ? `<button type="button" class="lpill upill${document.documentElement.classList.contains('hemma-hv') ? ' hv' : ''}" data-all="${esc(ready.join(','))}">${esc(T('updates.update_all', 'Update All'))}</button>` : '');
@@ -3318,8 +3327,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       const reps = window._hemmaRepairs && !this._all ? window._hemmaRepairs() : [];
       const repH = reps.length ? `<div class="rep" style="display:contents"><div class="lbl"><span>${esc(T('updates.repairs', 'Repairs'))}</span></div><div class="list">` + reps.map((r) => `<div class="li upd" role="button" tabindex="0" data-repair="${esc(r.id)}"><span class="ic">${ICX(XI.wrench, r.severity === 'critical' || r.severity === 'error' ? '#FF453A' : '#FF9F0A')}</span><span class="tx"><b>${esc(r.title)}</b></span>${CHEV_SVG}</div>`).join('') + `</div></div>` : '';
       html += repH;
-      const uf = root.querySelector('.ufoot');
-      if (uf._html !== foot) { uf._html = foot; uf.innerHTML = foot; }
+      this._foot(foot);
       const list = body.querySelector(':scope > .list');
       if (body._html !== html && list && (rows.length || list.children.length)) {
         body._html = html; this._rows(body, list, lbl, rows);
@@ -3405,27 +3413,47 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
 
   class HemmaSystemPanel extends HemmaUpdatesPanel {
     connectedCallback() { this._feed(); }
-    disconnectedCallback() { super.disconnectedCallback(); if (this._unsub) { const u = this._unsub; this._unsub = null; u.then((f) => f && f()).catch(() => {}); } }
+    disconnectedCallback() { super.disconnectedCallback(); if (this._unsub) { const u = this._unsub; this._unsub = null; u.then((f) => f && f()).catch(() => {}); } this._quiet(); }
     _build() {
       super._build();
       if (!this._built) return;
       const root = this.shadowRoot, st = document.createElement('style');
       st.textContent = `.sys { display: contents; } .sys > .lbl:first-child { padding-top: 2px; } .sys > .lbl { padding-top: 18px; }
         .sys .chev { width: 7px; height: 12px; flex: none; margin-left: 10px; color: rgba(var(--hv-pk, 255,255,255),0.35); }
-        .sys .li.still { cursor: default; } .sys .li.still::after { display: none; }
         .sys .v { margin-left: auto; flex: none; color: rgba(var(--hv-pk2, 235,235,245),0.6); } .sys .v.late { color: #FF9F0A; }
-        .sys .li small { text-transform: none; }
+        .sys .li small { text-transform: none; } .sys .li .tm { font-style: normal; } @media (max-width: 768px) { .sys .li .chev { margin-left: -4px; } .sys .li:has(> .chev) .tm { display: none; } }
         .sgs { flex: none; align-self: stretch; display: flex; gap: 8px; }
-        .sg { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 7px; padding: 11px 13px 13px; border-radius: var(--hemma-pop-tile-r, 16px); background: rgba(var(--hv-pd, 0,0,0),0.2); }
+        .sg { position: relative; margin: 0; border: 0; font: inherit; color: inherit; text-align: left; overflow: hidden; -webkit-tap-highlight-color: transparent;
+          flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 7px; padding: 11px 13px 13px; border-radius: var(--hemma-pop-tile-r, 16px); background: rgba(var(--hv-pd, 0,0,0),0.2); }
         .sg span { font-size: 12px; color: rgba(var(--hv-pk2, 235,235,245),0.6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .sg b { font-size: 19px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1.1; }
         .sg em { height: 4px; border-radius: 2px; background: rgba(var(--hv-pk, 255,255,255),0.16); overflow: hidden; } .sg em i { display: block; height: 100%; width: 0; border-radius: 2px; transition: width .6s cubic-bezier(.32,.72,0,1), background-color .3s; }
+        button.sg { cursor: pointer; } button.sg::after { content: ""; position: absolute; inset: 0; background: var(--hv-hov-bg, #000); opacity: 0; transition: opacity .40s ease; pointer-events: none; }
+        @media (hover: hover) { button.sg:hover::after { opacity: var(--hv-hov-op, .14); transition: opacity .18s ease; } }
+        .spg { display: contents; } .spg > .lbl:first-child { padding-top: 2px; } .spg > .lbl { padding-top: 18px; } .spg > .list + .list { margin-top: 12px; }
+        @media (min-width: 769px) { .spg .li { padding-left: 16px; } .spg .li + .li::before { left: 16px; } .spg .li.ap { padding-left: 10px; } .spg .li.ap + .li.ap::before { left: 58px; } } @media (max-width: 768px) { .spg .li:not(.ap) + .li::before { left: 0; } }
+        .spg .li b { white-space: nowrap; } .spg .li .v { max-width: 62%; margin-left: auto; } .spg .li .v.late, .spg small.late { color: #FF9F0A; } .spg .li .v.ok { color: #30D158; }
+        .spg .chev { width: 7px; height: 12px; flex: none; margin-left: -2px; color: rgba(var(--hv-pk, 255,255,255),0.35); }
+        .spg .sgd { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--k); }
+        .spg .nt { flex: none; align-self: stretch; box-sizing: border-box; border-radius: var(--hemma-pop-tile-r, 20px); background: rgba(var(--hv-pd, 0,0,0),0.2); padding: 14px 16px; font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; }
+        .spg .nt.error { background: rgba(255,69,58,0.24); margin-bottom: 12px; } .spg .nt.wait { color: rgba(var(--hv-pk2, 235,235,245),0.6); }
+        .sgc { flex: none; align-self: stretch; box-sizing: border-box; border-radius: var(--hemma-pop-tile-r, 20px); background: rgba(var(--hv-pd, 0,0,0),0.2); padding: 12px 14px 10px; }
+        .sgc .cap { display: flex; justify-content: space-between; font-size: 12px; font-weight: 500; color: rgba(var(--hv-pk2, 235,235,245),0.6); font-variant-numeric: tabular-nums; min-height: 1.2em; }
+        .sgc .pl { position: relative; height: 104px; margin: 4px 4px 6px 0; } .sgc .pl svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
+        .sgc .pl s { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; left: 100%; }
+        .sbar { flex: none; align-self: stretch; display: flex; gap: 2px; height: 14px; border-radius: 7px; overflow: hidden; background: rgba(var(--hv-pk, 255,255,255),0.12); margin: 2px 0 14px; } .sbar i { display: block; height: 100%; min-width: 2px; background: var(--k); }
+        @media (max-width: 768px) { .spg :is(.nt:not(.error)), .sgc { background: var(--hv-slab-group, rgba(var(--hv-pk, 255,255,255),0.07)); border-radius: 20px; } }
         @media (max-width: 768px) { .sgs { gap: 10px; } .sg { padding: 13px 14px 14px; border-radius: 20px; background: var(--hv-slab-group, rgba(var(--hv-pk, 255,255,255),0.07)); } .sg span { font-size: 13px; } .sg b { font-size: 22px; } }`;
       root.appendChild(st);
-      root.querySelector('.bback').onclick = () => { if (!this._det && !this._rep) this._all = false; this._open(null); };
+      this._stk = [];
+      root.querySelector('.bback').onclick = () => { if (this._stk.length && !this._det && !this._rep) return this._step(null); if (!this._det && !this._rep) this._all = false; this._open(null); };
       const body = root.querySelector('.body'), base = body.onclick;
-      body.onclick = (e) => {
-        const t = e.target.closest('.li');
+      root.querySelector('.ufoot').onclick = body.onclick = (e) => {
+        const p = e.target.closest('[data-page]');
+        if (p) return this._step(p.dataset.page);
+        if (e.target.closest('[data-backup]')) return this._backup();
+        if (e.target.closest('[data-reboot]')) return this._restart();
+        const t = e.target.closest('.li, .sg');
         if (t && t.dataset.list) { this._all = true; return this._open(null); }
         if (t && t.dataset.rest) { this._full = true; body._html = null; return this._paint(); }
         return base(e);
@@ -3442,15 +3470,15 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       const set = (x) => { Object.assign(this._srv, x); sysKeep(x); if (this.isConnected) this._paint(); };
       const none = (...ks) => { ks.forEach((k) => { if (this._srv[k] === undefined) this._none[k] = true; }); if (this.isConnected) this._paint(); };
       if (sysOn(o, 'server') && admin && has('hardware')) {
-        this._unsub = h.connection.subscribeMessage((r) => { if (r && Number.isFinite(r.memory_used_percent)) set({ cpu: r.cpu_percent, mem: r.memory_used_percent }); }, { type: 'hardware/subscribe_system_status' }).catch(() => { none('cpu', 'mem'); return null; });
+        this._unsub = h.connection.subscribeMessage((r) => { if (!r || !Number.isFinite(r.memory_used_percent)) return; const L = this._hist = this._hist || []; L.push({ t: Date.now(), cpu: r.cpu_percent, mem: r.memory_used_percent }); while (L.length > 2 && L[1].t < Date.now() - 3e5) L.shift(); this._mb = [r.memory_used_mb, r.memory_used_mb + r.memory_free_mb]; set({ cpu: r.cpu_percent, mem: r.memory_used_percent }); this._draw(); }, { type: 'hardware/subscribe_system_status' }).catch(() => { none('cpu', 'mem'); return null; });
         setTimeout(() => none('cpu', 'mem'), 15000);
       }
       if (this._fed) return;
       this._fed = true;
       if (sysOn(o, 'server') && admin && has('hassio')) h.callWS({ type: 'supervisor/api', endpoint: '/host/info', method: 'get' }).then((r) => { if (r && r.disk_total > 0) set({ disk: (r.disk_used / r.disk_total) * 100 }); else none('disk'); }, () => none('disk'));
       if (sysOn(o, 'backup') && admin && has('backup')) h.callWS({ type: 'backup/info' }).then((r) => {
-        const all = ((r && r.backups) || []).map((b) => Date.parse(b.date)).concat(Date.parse((r && r.last_completed_automatic_backup) || '')).filter(Number.isFinite);
-        set({ backup: all.length ? Math.max(...all) : 0 });
+        const all = ((r && r.backups) || []).map((b) => Date.parse(b.date)).filter(Number.isFinite);
+        set({ backup: all.length ? Math.max(...all) : Date.parse((r && r.last_completed_automatic_backup) || '') || 0 });
       }, () => none('backup'));
     }
     // A reading that is on its way already has its place, so nothing below or beside it moves when it lands.
@@ -3468,13 +3496,200 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       ['cpu', 'mem', 'disk', 'backup'].forEach((k) => { const c = sysLast()[k]; if (r[k] === undefined && this._due(k) && c && Date.now() - c.at < (k === 'cpu' ? 6e5 : 864e5)) r[k] = c.v; });
       return r;
     }
-    _when(at) {
-      const day = (t) => calDay(this._hass, t, { year: 'numeric', month: 'numeric', day: 'numeric' }), now = Date.now(), time = calTime(this._hass, at);
-      return day(at) === day(now) ? T('saver.today', 'Today') + ', ' + time : day(at) === day(now - 864e5) ? T('time.yesterday', 'Yesterday') + ', ' + time : calDay(this._hass, at, { month: 'short', day: 'numeric' }) + ', ' + time;
+    // The System Monitor sensor behind a reading, when that integration is set up.
+    _sm(k) { const S = this._hass.states, e = Object.values(this._hass.entities || {}).find((x) => x.platform === 'systemmonitor' && x.translation_key === { cpu: 'processor_use', mem: 'memory_use_percent', disk: 'disk_use_percent' }[k] && S[x.entity_id]); return e ? e.entity_id : ''; }
+    _day(at) {
+      const day = (t) => calDay(this._hass, t, { year: 'numeric', month: 'numeric', day: 'numeric' }), now = Date.now(), d = day(at);
+      return d === day(now) ? T('saver.today', 'Today') : d === day(now - 864e5) ? T('time.yesterday', 'Yesterday') : d === day(now + 864e5) ? T('saver.tomorrow', 'Tomorrow') : calDay(this._hass, at, { month: 'short', day: 'numeric' });
     }
+    _when(at) { return this._day(at) + ', ' + calTime(this._hass, at); }
     _ago(ms) {
       const L = ((this._hass.locale || {}).language) || this._hass.language || 'en', min = ms / 6e4, [n, u] = min < 60 ? [min, 'minute'] : min < 2880 ? [min / 60, 'hour'] : [min / 1440, 'day'];
       try { return new Intl.NumberFormat(L, { style: 'unit', unit: u, unitDisplay: 'long', maximumFractionDigits: 0 }).format(Math.max(1, Math.floor(n))); } catch (_) { return Math.floor(n) + ' ' + u; }
+    }
+    _quiet() { clearInterval(this._poll); this._poll = null; if (this._bsub) { const u = this._bsub; this._bsub = null; u.then((f) => f && f()).catch(() => {}); } }
+    _open(id, rep, still) {
+      super._open(id, rep, still);
+      if (!id && !rep && (this._stk || []).length) this.dispatchEvent(new CustomEvent('hemma-deep', { detail: true, bubbles: true, composed: true }));
+    }
+    _step(k) {
+      const root = this.shadowRoot, body = root.querySelector('.body');
+      if (k) this._stk.push(k); else this._stk.pop();
+      this._quiet(); this._oops = ''; body._html = null; body.classList.remove('done');
+      const now = this._stk[this._stk.length - 1];
+      if (now) this._fetch(now);
+      this._paint();
+      body.scrollTop = 0; root.querySelector('.wrap').scrollTop = 0;
+      this.dispatchEvent(new CustomEvent('hemma-deep', { detail: !!this._stk.length || !!this._all, bubbles: true, composed: true }));
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) body.animate([{ opacity: 0, transform: `translateX(${k ? 24 : -24}px)` }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.32,.72,0,1)' });
+    }
+    _paint() {
+      const root = this.shadowRoot, k = (this._stk || [])[(this._stk || []).length - 1];
+      if (this._boot && (this._hass.connected === false ? (this._down = true) && 0 : this._down || Date.now() - this._boot > 18e4)) this._boot = this._down = 0;
+      if (!k || this._det || this._rep) return super._paint();
+      const body = root.querySelector('.body'), wrap = root.querySelector('.wrap'), back = root.querySelector('.bback');
+      if (!body) return;
+      const P = this._page(k);
+      root.querySelector('.hd b').textContent = P.title;
+      const sub = root.querySelector('.hd span'); sub.textContent = P.sub || ''; sub.className = P.tone || '';
+      back.hidden = false; wrap.classList.add('det');
+      requestAnimationFrame(() => { const hd = root.querySelector('.hd'); back.style.top = Math.round(hd.offsetTop + hd.offsetHeight / 2 - 22) + 'px'; wrap.style.setProperty('--ub', getComputedStyle(wrap).paddingBottom); });
+      this._foot(P.foot || '', true);
+      const html = `<div class="spg">${this._oops ? `<div class="nt error">${esc(this._oops)}</div>` : ''}${P.html}</div>`;
+      if (body._html !== html) {
+        const at = body.scrollTop;
+        body._html = html; body.innerHTML = html; body.scrollTop = at;
+        body.querySelectorAll('.nt[data-n]').forEach((d) => this._md(d, String(this._rn[d.dataset.n])));
+      }
+      this._draw();
+    }
+    _ws(m) { return this._hass.callWS(m).catch(() => null); }
+    _sup(ep) { return ((this._hass.config || {}).components || []).includes('hassio') ? this._ws({ type: 'supervisor/api', endpoint: ep, method: 'get' }) : Promise.resolve(null); }
+    async _fetch(k) {
+      const d = this._pd = this._pd || {}, here = () => this.isConnected && this._stk[this._stk.length - 1] === k, done = () => { if (here()) this._paint(); };
+      if (k === 'backup') {
+        this._bsub = this._hass.connection.subscribeMessage((e) => {
+          if (!e || !e.manager_state) return;
+          const busy = e.manager_state === 'idle' ? '' : e.manager_state === 'create_backup' ? (/^(completed|failed)$/.test(e.state || '') ? '' : 'backup') : 'other', was = d.busy;
+          if (e.state === 'failed') this._oops = T('system.backup_failed', "The backup didn't finish. Home Assistant's log has the details.");
+          d.busy = busy;
+          if (was && !busy) this._loadBackups().then(done);
+          done();
+        }, { type: 'backup/subscribe_events' }).catch(() => null);
+        await this._loadBackups();
+      }
+      if (k === 'version') {
+        const [os, su, ho, hw, si] = await Promise.all([this._sup('/os/info'), this._sup('/supervisor/info'), this._sup('/host/info'), this._ws({ type: 'hardware/info' }), this._sysinfo()]);
+        d.ver = { os: os && os.version, sup: su && su.version, board: os && os.board, host: ho || {}, hw: ((hw && hw.hardware) || []).map((x) => x.name).filter(Boolean)[0] || '', type: (si && si.installation_type) || '' };
+      }
+      if (k === 'notes' && !this._rn) {
+        const r = await this._hass.callWS({ type: 'hemma/updates/running' }).catch(() => null);
+        if (!customElements.get('ha-markdown')) { try { if (!window.loadCardHelpers && window.hemmaLovelaceLoad) await window.hemmaLovelaceLoad(); (await window.loadCardHelpers()).createCardElement({ type: 'markdown', content: ' ' }); await Promise.race([customElements.whenDefined('ha-markdown'), new Promise((x) => setTimeout(x, 4000))]); } catch (_) {} }
+        this._rn = r || { mine: '', more: '', url: null, off: true };
+      }
+      if (k === 'cpu' || k === 'mem') {
+        const load = async () => {
+          const l = d.apps || (d.apps = (((await this._sup('/addons')) || {}).addons || []).filter((a) => a.state === 'started'));
+          const rows = await Promise.all([this._sup('/core/stats').then((s) => s && { name: 'Home Assistant', ha: true, s }), this._sup('/supervisor/stats').then((s) => s && { name: 'Supervisor', ha: true, s })].concat(l.map((a) => this._sup(`/addons/${a.slug}/stats`).then((s) => s && { name: a.name, slug: a.slug, icon: a.icon, s }))));
+          d.use = rows.filter(Boolean); done();
+        };
+        await load();
+        if (here() && !this._poll && d.use.length) this._poll = setInterval(() => { if (!document.hidden) load(); }, 3e4);
+      }
+      if (k === 'disk') { const [ho, du] = await Promise.all([this._sup('/host/info'), this._sup('/host/disks/default/usage')]); d.disk = { ho: ho || {}, du: (du && du.children) || [] }; }
+      done();
+    }
+    // Only the schedule is read from the backup settings; the encryption key that comes with them is never kept.
+    async _loadBackups() {
+      const [b, c, a] = await Promise.all([this._ws({ type: 'backup/info' }), this._ws({ type: 'backup/config/info' }), this._ws({ type: 'backup/agents/info' })]);
+      const f = (c && c.config) || {}, d = this._pd, t = (x) => { const v = Date.parse(x || ''); return Number.isFinite(v) ? v : 0; };
+      d.bk = { list: ((b && b.backups) || []).map((x) => ({ ...x, at: t(x.date) })).sort((x, y) => y.at - x.at), next: t(f.next_automatic_backup || (b && b.next_automatic_backup)), tried: t(b && b.last_attempted_automatic_backup), good: t(b && b.last_completed_automatic_backup),
+        errs: Object.values((b && b.agent_errors) || {}), auto: !!(f.automatic_backups_configured && ((f.create_backup || {}).agent_ids || []).length), sched: f.schedule || {}, keep: f.retention || {}, agents: (a && a.agents) || [] };
+      if (b && b.state) d.busy = b.state === 'idle' ? '' : b.state === 'create_backup' ? 'backup' : 'other';
+      const last = d.bk.list.length ? d.bk.list[0].at : d.bk.good;
+      if (b) { this._srv = Object.assign(this._srv || {}, { backup: last }); sysKeep({ backup: last }); }
+    }
+    _sysinfo() {
+      return new Promise((ok) => {
+        let un = null; const end = (v) => { ok(v); if (un) un.then((f) => f && f()).catch(() => {}); };
+        try { un = this._hass.connection.subscribeMessage((e) => { if (e && e.type === 'initial') end(((e.data || {}).homeassistant || {}).info || null); }, { type: 'system_health/info' }); un.catch(() => ok(null)); } catch (_) { ok(null); }
+        setTimeout(() => end(null), 6000);
+      });
+    }
+    async _backup() {
+      const d = this._pd || {}, b = d.bk;
+      if (!b || d.busy || !(await confirmTap(T('system.backup_q', 'Back up Home Assistant now?'), T('system.back_up', 'Back Up')))) return;
+      const mine = (b.agents.find((a) => /\.local$/.test(a.agent_id)) || b.agents[0] || {}).agent_id, hassio = this._hass.config.components.includes('hassio');
+      if (!b.auto && !mine) return;
+      this._oops = ''; d.busy = 'backup'; this._paint();
+      try { await this._hass.callWS(b.auto ? { type: 'backup/generate_with_automatic_settings' } : { type: 'backup/generate', agent_ids: [mine], include_database: true, include_homeassistant: true, include_all_addons: hassio }); }
+      catch (e) { d.busy = ''; this._oops = (e && typeof e.code === 'string' && e.message) || T('updates.repair_failed', "That didn't work."); this._paint(); }
+    }
+    async _restart() {
+      if (this._boot || !(await confirmTap(T('updates.restart_confirm', 'Restart Home Assistant now?'), T('updates.restart_now', 'Restart Now')))) return;
+      this._oops = ''; this._boot = Date.now(); this._down = false; this._paint();
+      try { await this._hass.callService('homeassistant', 'restart', {}); }
+      catch (e) { if (e && typeof e.code === 'string') { this._boot = 0; this._oops = e.message || T('updates.repair_failed', "That didn't work."); this._paint(); } }
+    }
+    _size(b) { return b >= 1073741824 ? this._num(b / 1073741824, 1) + ' GB' : this._num(b / 1048576, 0) + ' MB'; }
+    _num(n, dg) { const L = ((this._hass.locale || {}).language) || undefined; return new Intl.NumberFormat(L, { minimumFractionDigits: 0, maximumFractionDigits: dg }).format(n); }
+    _bkAt(b, x) { return Object.keys(x.agents || {}).map((id) => (/^(hassio|backup)\.local$/.test(id) ? T('system.this_server', 'This Server') : (b.agents.find((a) => a.agent_id === id) || {}).name || id.split('.')[0].replace(/_/g, ' '))).join(', '); }
+    _bkBad(x) { return ['failed_addons', 'failed_agent_ids', 'failed_folders'].some((f) => (x[f] || []).length); }
+    _page(k) {
+      const h = this._hass, S = h.states, d = this._pd || {}, srv = this._server();
+      const row = (b, v, attr, small, cls) => `<div class="li${attr ? '' : ' still'}"${attr ? ` role="button" tabindex="0" ${attr}` : ''}><span class="tx"><b>${esc(b)}</b>${small ? `<small${cls === 'bad' ? ' class="late"' : ''}>${esc(small)}</small>` : ''}</span>${v ? `<span class="v${cls && cls !== 'bad' ? ' ' + cls : ''}">${esc(v)}</span>` : ''}${attr ? CHEV_SVG : ''}</div>`;
+      const lbl = (t) => `<div class="lbl"><span>${esc(t)}</span></div>`, list = (a) => (a.filter(Boolean).length ? `<div class="list">${a.filter(Boolean).join('')}</div>` : ''), wait = `<div class="nt wait">${esc(T('native.loading', 'Loading…'))}</div>`;
+      const pill = (attr, t, busy, warn) => `<button type="button" class="spill${warn ? ' warn' : ''}"${busy ? ' disabled' : ' ' + attr}>${esc(t)}</button>`;
+      const ha = row(T('updates.open_in_ha', 'Open in Home Assistant'), '', 'data-nav="/config/backup"');
+      if (k === 'backup') {
+        const b = d.bk, title = T('system.backups', 'Backups');
+        if (!b) return { title, html: wait };
+        const failed = b.auto && b.tried > b.good + 6e4 && !d.busy, days = (b.sched.days || []).map((x) => ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'].indexOf(x)).filter((i) => i >= 0);
+        const often = !b.auto || b.sched.recurrence === 'never' ? T('state.off', 'Off') : b.sched.recurrence === 'daily' || days.length === 7 || !days.length ? T('system.daily', 'Daily') : days.map((i) => new Intl.DateTimeFormat((h.locale || {}).language || undefined, { weekday: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, 1 + i)))).join(', ');
+        const keep = !b.auto ? '' : b.keep.copies ? (b.keep.copies === 1 ? T('system.one_copy', '1 Copy') : T('system.n_copies', '{n} Copies', { n: b.keep.copies })) : b.keep.days ? this._ago(b.keep.days * 864e5) : T('system.keep_all', 'All');
+        return { title, sub: d.busy ? (d.busy === 'backup' ? T('system.backing_up', 'Backing Up') + '…' : T('updates.working', 'Working') + '…') : failed ? T('system.last_failed', 'Last Backup Failed') : srv.backup ? this._when(srv.backup) : T('system.never', 'Never'), tone: failed ? 'sevw' : '',
+          html: b.errs.map((e) => `<div class="nt error">${esc(e)}</div>`).join('') + lbl(T('system.automatic', 'Automatic Backups'))
+            + list([row(T('system.schedule', 'Schedule'), often), b.auto && b.next ? row(T('system.next_backup', 'Next Backup'), this._when(b.next)) : '', keep ? row(T('system.keep', 'Keep'), keep) : ''])
+            + lbl(T('system.recent', 'Recent')) + (b.list.length ? list(b.list.slice(0, 8).map((x) => row(this._when(x.at), '', `data-page="bk:${esc(x.backup_id)}"`, this._bkBad(x) ? T('system.incomplete', 'Incomplete') : [this._size(Math.max(0, ...Object.values(x.agents || {}).map((a) => a.size || 0))), this._bkAt(b, x)].filter(Boolean).join(' · '), this._bkBad(x) ? 'bad' : ''))) : `<div class="nt wait">${esc(T('system.no_backups', 'No backups yet.'))}</div>`)
+            + list([ha]),
+          foot: pill('data-backup="1"', d.busy === 'backup' ? T('system.backing_up', 'Backing Up') + '…' : T('system.back_up_now', 'Back Up Now'), !!d.busy) };
+      }
+      if (k.indexOf('bk:') === 0) {
+        const b = d.bk || { list: [], agents: [] }, x = b.list.find((i) => i.backup_id === k.slice(3)), yes = T('system.included', 'Included'), no = T('system.not_included', 'Not Included');
+        if (!x) return { title: T('system.backup', 'Backup'), html: `<div class="nt wait">${esc(T('system.backup_gone', 'This backup is no longer there.'))}</div>` };
+        const A = Object.values(x.agents || {}), names = (l) => (l || []).map((i) => (typeof i === 'string' ? i : i.name || i.slug || '')).filter(Boolean).join(', ');
+        const F = { share: T('system.folder_share', 'Share'), ssl: 'SSL', media: T('system.media', 'Media'), 'addons/local': T('system.folder_local', 'Local Apps') };
+        const bad = [names(x.failed_addons), names((x.failed_folders || []).map((f) => F[f] || f)), (x.failed_agent_ids || []).length ? this._bkAt(b, { agents: Object.fromEntries(x.failed_agent_ids.map((i) => [i, 1])) }) : ''].filter(Boolean).join(', ');
+        return { title: T('system.backup', 'Backup'), sub: this._when(x.at), html: (bad ? `<div class="nt error">${esc(T('system.not_saved', 'Not saved: {list}', { list: bad }))}</div>` : '')
+          + list([row(T('system.size', 'Size'), this._size(Math.max(0, ...A.map((a) => a.size || 0)))), row(T('system.saved_to', 'Saved To'), this._bkAt(b, x)), row(T('system.encrypted', 'Encrypted'), A.length && A.every((a) => a.protected) ? T('system.yes', 'Yes') : T('system.no', 'No')), x.with_automatic_settings ? row(T('system.type', 'Type'), T('system.auto', 'Automatic')) : ''])
+          + lbl(T('system.contents', 'Contents')) + list([row('Home Assistant', x.homeassistant_included ? x.homeassistant_version || yes : no), row(T('system.history', 'History'), x.database_included ? yes : no), (x.addons || []).length ? row(T('system.apps', 'Apps'), String(x.addons.length)) : '', (x.folders || []).length ? row(T('system.folders', 'Folders'), x.folders.map((f) => F[f] || f).join(', ')) : '']) + list([ha]) };
+      }
+      if (k === 'version') {
+        const v = d.ver, ver = (h.config || {}).version || '', names = ['Core', 'Operating System', 'Supervisor'];
+        const soft = UPD_MAIN.map((id, i) => { const e = S[id], a = (e && e.attributes) || {}, n = [ver, (v && v.os) || a.installed_version, (v && v.sup) || a.installed_version][i]; if (!n) return ''; const up = e && e.state === 'on'; return row(names[i], n, up ? `data-id="${esc(id)}"` : '', up ? T('system.n_available', '{v} Available', { v: a.latest_version || '' }) : e && e.state === 'off' ? T('updates.up_to_date', 'Up to date') : '', up ? 'bad' : ''); });
+        const B = { green: 'Home Assistant Green', yellow: 'Home Assistant Yellow', 'rpi3-64': 'Raspberry Pi 3', 'rpi4-64': 'Raspberry Pi 4', 'rpi5-64': 'Raspberry Pi 5' }, host = (v && v.host) || {};
+        const on = v ? v.hw || B[v.board] || (host.chassis === 'vm' || v.board === 'ova' ? T('system.vm', 'Virtual Machine') : /^generic/.test(v.board || '') ? T('system.pc', 'Computer') : '') : '', up = host.boot_timestamp > 0 ? Date.now() - host.boot_timestamp / 1000 : 0;
+        const info = [v && v.type && v.type !== 'Unknown' ? row(T('system.installation', 'Installation'), v.type) : '', on ? row(T('system.runs_on', 'Runs On'), on) : '', up > 0 ? row(T('system.running_for', 'Running For'), this._ago(up)) : ''];
+        return { title: 'Home Assistant', sub: ver, html: lbl(T('system.software', 'Software')) + list(soft) + list([row(T('system.whats_new_in', "What's New in {v}", { v: ver }), '', 'data-page="notes"')]) + (!v ? lbl(T('system.server', 'Server')) + wait : info.some(Boolean) ? lbl(T('system.server', 'Server')) + list(info) : ''),
+          foot: pill('data-reboot="1"', this._boot ? T('updates.restarting', 'Restarting') + '…' : T('updates.restart', 'Restart'), !!this._boot, true) };
+      }
+      if (k === 'notes') {
+        const n = this._rn, e = S[UPD_MAIN[0]], url = (n && n.url) || (e && /^https?:/.test(e.attributes.release_url || '') ? e.attributes.release_url : 'https://www.home-assistant.io/blog/categories/release-notes/'), box = (x) => `<div class="nt" data-n="${x}"></div>`;
+        return { title: T('updates.whats_new', "What's New"), sub: (h.config || {}).version || '', html: (!n ? wait : (n.mine ? lbl(T('updates.for_yours', 'For Your Integrations')) + box('mine') : '') + (n.more ? (n.mine ? lbl(T('updates.everything_else', 'Everything Else')) : '') + box('more') : '') + (!n.mine && !n.more && !n.off ? `<div class="nt wait">${esc(T('updates.no_notes', 'No release notes for this update.'))}</div>` : ''))
+          + `<div class="list"><a class="li" style="text-decoration:none" href="${esc(url)}" target="_blank" rel="noreferrer noopener"><span class="tx"><b>${esc(T('updates.read_online', 'Full Release Notes'))}</b></span>${CHEV_SVG}</a></div>` };
+      }
+      if (k === 'disk') {
+        const D = d.disk, title = T('server.storage', 'Storage');
+        if (!D) return { title, sub: srv.disk === undefined ? '' : T('server.used', '{n} used', { n: Math.round(srv.disk) + '%' }), html: wait };
+        const G = 1073741824, total = (D.ho.disk_total || 0) * G, used = (D.ho.disk_used || 0) * G, of = (i) => (D.du.find((c) => c.id === i) || {}).used_bytes || 0;
+        const parts = [['apps', T('system.apps', 'Apps'), '#0A84FF', of('addons_data') + of('addons_config')], ['backup', T('system.backups', 'Backups'), '#30D158', of('backup')], ['ha', 'Home Assistant', '#00C3D0', of('homeassistant')], ['media', T('system.media', 'Media'), '#FF9F0A', of('media')], ['share', T('system.folder_share', 'Share'), '#BF5AF2', of('share') + of('ssl')]].filter((p) => p[3] > 5e6);
+        if (D.du.length) parts.push(['sys', T('system.system_files', 'System'), '#8E8E93', Math.max(0, used - parts.reduce((a, p) => a + p[3], 0))]);
+        parts.sort((a, b) => b[3] - a[3]);
+        const life = D.ho.disk_life_time;
+        return { title, sub: total ? T('server.free_of', '{free} free of {total}', { free: this._size((D.ho.disk_free || 0) * G), total: this._size(total) }) : '', html: (parts.length && total ? `<div class="sbar">${parts.map((p) => `<i style="--k:${p[2]};width:${(p[3] / total * 100).toFixed(2)}%"></i>`).join('')}</div>` : '')
+          + list(parts.map((p) => `<div class="li${p[0] === 'backup' ? '' : ' still'}"${p[0] === 'backup' ? ' role="button" tabindex="0" data-page="backup"' : ''}><span class="sgd" style="--k:${p[2]}"></span><span class="tx"><b>${esc(p[1])}</b></span><span class="v">${esc(this._size(p[3]))}</span>${p[0] === 'backup' ? CHEV_SVG : ''}</div>`))
+          + list([typeof life === 'number' ? row(T('system.drive_life', 'Drive Life Used'), Math.round(life) + '%') : '', this._sm('disk') ? row(T('system.history', 'History'), '', `data-id="${esc(this._sm('disk'))}"`) : '']) };
+      }
+      const cpu = k === 'cpu', u = d.use, mb = this._mb, hassio = h.config.components.includes('hassio');
+      const val = (x) => (cpu ? x.s.cpu_percent : x.s.memory_usage) || 0, apps = (u || []).slice().sort((a, b) => val(b) - val(a)).filter((x) => !cpu || val(x) >= 0.05).slice(0, 8);
+      const icon = (x) => (x.ha ? `<span class="ic">${ICO('home-assistant')}</span>` : x.icon ? `<span class="ic logo"><img src="/api/hassio/addons/${esc(x.slug)}/icon" alt="" onerror="this.parentNode.className='ic nologo';this.remove()"></span>` : `<span class="ic">${ICX(XI.box)}</span>`);
+      return { title: cpu ? T('system.processor', 'Processor') : T('server.memory', 'Memory'), sub: cpu ? (srv.cpu === undefined ? '' : T('server.used', '{n} used', { n: Math.round(srv.cpu) + '%' })) : mb ? T('server.free_of', '{free} free of {total}', { free: this._size((mb[1] - mb[0]) * 1048576), total: this._size(mb[1] * 1048576) }) : srv.mem === undefined ? '' : T('server.used', '{n} used', { n: Math.round(srv.mem) + '%' }),
+        html: `<div class="sgc" data-c="${k}"><div class="cap"><span class="mx"></span></div><div class="pl"></div><div class="cap"><span class="fr"></span><span>${esc(T('energy.now', 'Now'))}</span></div></div>`
+          + (hassio ? lbl(T('system.using_most', 'Using the Most')) + (!u ? wait : list(apps.map((x) => `<div class="li ap still">${icon(x)}<span class="tx"><b>${esc(x.name)}</b></span><span class="v">${esc(cpu ? this._num(val(x), 1) + '%' : this._size(val(x)))}</span></div>`))) : '')
+          + list([this._sm(k) ? row(T('system.history', 'History'), '', `data-id="${esc(this._sm(k))}"`) : '']) };
+    }
+    // Home Assistant keeps no history of these two, so the graph starts when the popup opens and grows to five minutes.
+    _draw() {
+      const c = this.shadowRoot && this.shadowRoot.querySelector('.sgc'), k = c && c.dataset.c, L = this._hist || [];
+      if (!c) return;
+      const pl = c.querySelector('.pl');
+      if (L.length < 2) { c.querySelector('.mx').textContent = T('native.loading', 'Loading…'); return; }
+      const end = L[L.length - 1].t, from = Math.max(L[0].t, end - 3e5), W = 300, H = 100, most = Math.max(...L.map((p) => p[k])), top = k === 'mem' ? 100 : [10, 25, 50, 100].find((n) => most <= n * 0.9) || 100;
+      const y = (v) => H - 3 - (v / top) * (H - 6), pts = L.filter((p) => p.t >= from).map((p) => [((p.t - from) / (end - from || 1)) * W, y(p[k])]), line = smoothLine(pts), col = k === 'mem' ? '#30D158' : '#00C3D0';
+      const lang = (this._hass.locale || {}).language || undefined, sec = Math.round((end - from) / 1000), rel = new Intl.RelativeTimeFormat(lang, { numeric: 'always' });
+      c.querySelector('.mx').textContent = top + '%';
+      c.querySelector('.fr').textContent = sec < 60 ? rel.format(-sec, 'second') : rel.format(-Math.round(sec / 60), 'minute');
+      pl.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="sg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".45"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs><path d="${line} L${W} ${H} L0 ${H} Z" fill="url(#sg)"/><path d="${line}" fill="none" stroke="${col}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg><s style="top:${pts[pts.length - 1][1].toFixed(1)}%;background:${col}"></s>`;
     }
     _home(u) {
       const root = this.shadowRoot, body = root.querySelector('.body'), h = this._hass, o = Object.assign({}, window.hemmaSystem.opts, this._config), m = sysModel(h, this._config), srv = this._server();
@@ -3495,19 +3710,18 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
         const some = u.rows.length > 2 ? u.rows.slice().sort((a, b) => first(b[0]) - first(a[0])).slice(0, 1) : u.rows, more = u.rows.length - some.length;
         html += lbl(T('system.updates', 'Updates')) + list(some.map((r) => r[1]).concat(more ? [li(ICO(document.documentElement.classList.contains('hemma-hv') ? 'update-fill' : 'updates'), T('system.more_updates', '{n} More Updates', { n: more }), '', CHEV_SVG, 'data-list="1"')] : []));
       }
-      const ver = (h.config || {}).version || '', about = ver ? [li(ICO('home-assistant'), T('native.hist_version', 'Version'), '', val(ver))] : [];
-      if (sysOn(o, 'backup') && (srv.backup !== undefined || this._due('backup'))) about.push(li(ICX(mdi.url('backup-restore'), '#30D158'), T('system.last_backup', 'Last Backup'), '', srv.backup === undefined ? val('–') : srv.backup ? val(this._when(srv.backup), Date.now() - srv.backup > 8 * 864e5) : val(T('system.never', 'Never'))));
+      const ver = (h.config || {}).version || '', adm = !!(h.user && h.user.is_admin), hasC = (c) => ((h.config && h.config.components) || []).includes(c), about = ver ? [li(ICO('home-assistant'), T('native.hist_version', 'Version'), '', val(ver) + (adm ? CHEV_SVG : ''), adm ? 'data-page="version"' : '')] : [];
+      if (sysOn(o, 'backup') && (srv.backup !== undefined || this._due('backup'))) about.push(li(ICX(mdi.url('backup-restore'), '#30D158'), T('system.last_backup', 'Last Backup'), '', (srv.backup === undefined ? val('–') : srv.backup ? `<span class="v${Date.now() - srv.backup > 8 * 864e5 ? ' late' : ''}">${esc(this._day(srv.backup))}<i class="tm">, ${esc(calTime(h, srv.backup))}</i></span>` : val(T('system.never', 'Never'))) + (adm && hasC('backup') ? CHEV_SVG : ''), adm && hasC('backup') ? 'data-page="backup"' : ''));
       if (about.length) html += lbl('Home Assistant') + list(about);
       const G = sysOn(o, 'server') ? [['cpu', T('system.processor', 'Processor')], ['mem', T('server.memory', 'Memory')], ['disk', T('server.storage', 'Storage')]].filter(([k]) => srv[k] !== undefined || this._due(k)) : [];
-      if (G.length) html += lbl(T('system.server', 'Server')) + `<div class="sgs">${G.map(([k, t]) => `<div class="sg" data-g="${k}"><span>${esc(t)}</span><b></b><em><i></i></em></div>`).join('')}</div>`;
+      if (G.length) html += lbl(T('system.server', 'Server')) + `<div class="sgs">${G.map(([k, t]) => { const to = adm && hasC(k === 'disk' ? 'hassio' : 'hardware') && !(this._none || {})[k] ? `data-page="${k}"` : this._sm(k) ? `data-id="${esc(this._sm(k))}"` : ''; return `<${to ? 'button type="button"' : 'div'} class="sg" data-g="${k}" ${to}><span>${esc(t)}</span><b></b><em><i></i></em></${to ? 'button' : 'div'}>`; }).join('')}</div>`;
       if (!att.length) {
         const ok = sysOn(o, 'offline') && m.online ? [li(ICO('wifi', '#00C3D0'), T('battery.devices', 'Devices'), '', val(T('system.n_online', '{n} Online', { n: m.online })))] : [];
         if (sysOn(o, 'batteries') && m.batteries) ok.push(li(ICO('battery', '#30D158'), T('battery.title', 'Batteries'), '', val(T('state.healthy', 'Healthy'))));
         if (sysOn(o, 'updates') && !u.rows.length) ok.push(li(ICO(document.documentElement.classList.contains('hemma-hv') ? 'update-fill' : 'updates'), T('system.updates', 'Updates'), '', val(T('updates.up_to_date', 'Up to date'))));
         if (ok.length) html += lbl(T('network.connected', 'Connected')) + list(ok);
       }
-      const uf = root.querySelector('.ufoot');
-      if (uf._html) { uf._html = ''; uf.innerHTML = ''; }
+      this._foot('');
       html = `<div class="sys">${html}</div>`;
       body.classList.remove('done');
       if (body._html !== html) { body._html = html; body.innerHTML = html; needMdi(glyphs.concat('mdi:backup-restore'), () => { if (!this._det && !this._rep && !this._all) { body._html = null; this._paint(); } }); }
@@ -4263,7 +4477,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       const lang = (h.locale && h.locale.language) || undefined;
       const when = today ? fmtDT(t, lang, { hour: 'numeric', minute: '2-digit' }) : fmtDT(t, lang, { weekday: 'short', hour: 'numeric', minute: '2-digit' });
       root.querySelector('.hd b').textContent = name;
-      root.querySelector('.hd span').textContent = where + ' · ' + T('presence.since', 'since {t}', { t: when });
+      root.querySelector('.hd span').textContent = where + ' ' + T('presence.since', 'since {t}', { t: when });
       const img = root.querySelector('.av img');
       if (a.entity_picture) { if (img.getAttribute('src') !== a.entity_picture) img.src = a.entity_picture; } else img.removeAttribute('src');
       root.querySelector('.ini').textContent = a.entity_picture ? '' : String(name).trim().charAt(0).toUpperCase();

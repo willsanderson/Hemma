@@ -7,11 +7,12 @@
 - **A dashboard for each person** ([#117](https://github.com/willsanderson/Hemma/issues/117)): give someone their own rooms, tiles and look. Under Dashboard Settings › Dashboards, add a dashboard, start from a copy of yours or from your rooms in Home Assistant, and choose who it opens for. They see it as soon as they sign in. People with the same name show their username, so you can tell them apart. Your current dashboard stays as it is, as the Default Dashboard.
 - **A dashboard for a device:** a wall tablet or a shared phone can always open the same dashboard, whoever is signed in. Switch between dashboards from the … menu.
 - **System tile:** one place for everything about your home that needs a look. It shows repairs, devices that have gone offline, low batteries and updates, and its popup adds your Home Assistant version, the last backup and how busy the server is. It stays off the dashboard until something needs attention. The Updates tile is still there if you prefer it.
+- **More behind the System popup:** tap Last Backup for your backup schedule, recent backups, what's in each one, and a Back Up Now button. Tap Version for what's installed, what's new in it, details about the server, and a Restart button. Processor and Memory show a live graph and the apps using the most, and Storage shows what's taking up space. These pages are for administrators, and both buttons ask first.
 - **System settings:** choose what the tile watches, how long a device has to be offline before it counts, and which devices to ignore. You can also show System as a badge on Home.
 - **Tamper alerts:** when a lock, doorbell or sensor reports tampering, it shows in the notification center. Phones chosen under Dashboard Settings › Notifications › Alarm on Phones get a normal notification. You can turn it off there too.
 - **Calendar changes show right away:** new, moved and deleted events appear on the Calendar tile, in the popup and on screensavers as soon as Home Assistant has them. Before, it could take five minutes.
 
-Restart Home Assistant once after updating to turn on dashboards for each person and tamper alerts on phones.
+Restart Home Assistant once after updating to turn on dashboards for each person, tamper alerts on phones and the release notes of your current version.
 
 ### Fixes
 
@@ -25,6 +26,7 @@ Restart Home Assistant once after updating to turn on dashboards for each person
 - **Dashboard Settings loading:** the placeholder now lines up with the list that replaces it.
 - **People popup:** tapping someone's tile, or a notification that they arrived or left, opens their own popup with where they are, a map and their phone's battery. It had been opening Home Assistant's plain dialog. Single Camera and Doorbell tiles had the same problem. Someone at home without a photo also has a visible icon on their tile again. Tiles now have the same blue circle behind the photo as the popup.
 - **Artwork opens smoothly from its tile:** on a TV, console or speaker that's playing, the picture now grows from the tile's round icon into the popup and back again. An empty shadow no longer stays behind, and the picture no longer jumps between shapes.
+- **Rows that only show information:** they no longer react to the mouse in the Updates and System popups.
 - **Updates popup spacing:** on tablets and desktops, the Repairs heading no longer touches the updates above it.
 
 ## 2.7.6
