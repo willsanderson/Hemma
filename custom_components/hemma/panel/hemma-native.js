@@ -644,23 +644,19 @@ const CSS = `
   .edwarm { position: fixed; top: 0; bottom: 0; right: -460px; width: 416px; visibility: hidden; pointer-events: none; overflow: hidden; }
   .edb .studio.pending { opacity: 0; pointer-events: none; }
   .edsk { position: absolute; inset: 0; z-index: 1; padding: 0 18px; pointer-events: none; }
-  .edsk .skh { display: block; width: 74px; height: 11px; margin: 46.25px 14px 12.25px; border-radius: 6px; background: rgba(255,255,255,.12); }
-  .edsk .skg + .skh { margin-top: 24px; }
-  .edsk > .skg:first-child { margin-top: 18.5px; }
   .edsk { overflow: hidden; }
-  .edsk .skg .skd { flex: none; margin-left: auto; width: 52px; height: 11px; border-radius: 6px; background: rgba(255,255,255,.08); animation: edsk 1.4s ease-in-out infinite; }
-  .edsk .skg span.ska { height: 52px; }
-  .edsk .skg span.ska em { width: 26%; background: color-mix(in oklab, var(--acc, #FF9230) 35%, rgba(255,255,255,.12)); }
+  .edsk .skh { display: block; height: 11px; margin: 30.5px 14px 12px; border-radius: 6px; background: rgba(255,255,255,.12); }
   .edsk .skg { border-radius: 12px; background: rgba(255,255,255,.08); padding: 4px 0; }
-  .edsk .skg span { display: flex; align-items: center; gap: 12px; height: 52px; padding: 0 14px; }
-  .edsk .skg span + span { box-shadow: inset 52px .5px 0 -52px transparent, 0 -.5px 0 0 rgba(255,255,255,.06); }
+  .edsk .skg span { position: relative; display: flex; align-items: center; gap: 12px; height: 52px; padding: 0 14px; }
+  .edsk .skg span + span::before { content: ""; position: absolute; left: 14px; right: 14px; top: 0; height: 1px; background: rgba(255,255,255,.1); }
+  .edsk .skg span:not(.ska)::after { content: ""; position: absolute; right: 14px; top: 16px; width: 20px; height: 20px; background: rgba(255,255,255,.2); --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E"); -webkit-mask: var(--m) center/contain no-repeat; mask: var(--m) center/contain no-repeat; }
   .edsk .skg b { flex: none; width: 30px; height: 30px; border-radius: 8px; background: rgba(255,255,255,.12); }
-  .edsk .skg em { width: 46%; height: 12px; border-radius: 6px; background: rgba(255,255,255,.12); }
-  .edsk .skg span:nth-child(3n+2) em { width: 34%; }
-  .edsk .skg span:nth-child(3n) em { width: 56%; }
-  .edsk :is(.skh, b, em) { animation: edsk 1.4s ease-in-out infinite; }
+  .edsk .skg em { flex: none; height: 12px; border-radius: 6px; background: rgba(255,255,255,.12); }
+  .edsk .skg .skd { flex: none; margin: 0 32px 0 auto; height: 11px; border-radius: 6px; background: rgba(255,255,255,.08); }
+  .edsk .skg span.ska em { background: color-mix(in oklab, #0A84FF 45%, rgba(255,255,255,.12)); }
+  .edsk :is(.skh, b, em, .skd) { animation: edsk 1.4s ease-in-out infinite; }
   @keyframes edsk { 50% { opacity: .45; } }
-  @media (prefers-reduced-motion: reduce) { .edsk :is(.skh, b, em) { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .edsk :is(.skh, b, em, .skd) { animation: none; } }
   .edres { position: absolute; inset: 0; z-index: 4; overflow-y: auto; padding: 6px 20px 24px; background: var(--edp, var(--solid)); }
   .edres[hidden] { display: none; }
   .rg { border-radius: 18px; background: rgba(255,255,255,.1); overflow: hidden; }
@@ -1666,6 +1662,9 @@ const CSS = `
   :host(.edl) .pl { background: rgba(118,118,128,.16); }
   :host(.edl) .edsk .skh, :host(.edl) .edsk .skg b, :host(.edl) .edsk .skg em { background: rgba(0,0,0,.08); }
   :host(.edl) .edsk .skg .skd { background: rgba(0,0,0,.06); }
+  :host(.edl) .edsk .skg span + span::before { background: rgba(60,60,67,.18); }
+  :host(.edl) .edsk .skg span:not(.ska)::after { background: rgba(60,60,67,.2); }
+  :host(.edl) .edsk .skg span.ska em { background: color-mix(in oklab, #0A84FF 35%, rgba(0,0,0,.08)); }
   :host(.edl) .edcl .rv { background: rgba(118,118,128,.14); }
   :host(.glass.gd) .er1 .edx, :host(.glass.gd) .eur { background: rgba(118,118,128,.14); }
   :host(.glass.gd) .edsr { background: rgba(118,118,128,.14); color: rgba(60,60,67,.6); }
@@ -2339,7 +2338,7 @@ class HemmaNativePanel extends HTMLElement {
     await this._boardTell(id);
   }
 
-  _boardName(b) { return (b && b.name) || (b && b.id !== "main" ? T("boards.one", "Dashboard") : T("boards.main", "Main")); }
+  _boardName(b) { return (b && b.name) || (b && b.id !== "main" ? T("boards.one", "Dashboard") : T("boards.main", "Default Dashboard")); }
 
   async _boardGo(id, settings) {
     if (this._edit) {
@@ -3800,12 +3799,51 @@ class HemmaNativePanel extends HTMLElement {
     if (n && y) { n.scrollTop = y; if (n.onscroll) n.onscroll(); }
   }
 
+  _edSkel() {
+    const rooms = (this._layout && this._layout.rooms) || [], on = !!(this._boards && !this._boardsOff);
+    const room = (r) => [Math.min(180, String((r && r.name) || "").length * 7.5 || 70), 42];
+    let S = null;
+    try { S = JSON.parse(localStorage.getItem("hemma_settings_shape") || "null"); } catch (e) {}
+    if (!S || !Array.isArray(S.g) || S.on !== on || S.board !== (this._board || "")) S = { n: rooms.length, g: [
+      [24, 0, (on ? [[76, 45]] : []).concat([[38, 73]])],
+      [45.5, 48, rooms.map(room).concat([[77, 0, 1]])],
+      [53.5, 85, [[139], [43], [53], [31], [78], [122]]],
+      [53.5, 77, [[49], [80], [47], [64], [47], [56]]],
+    ] };
+    const px = (v) => (Number(v) || 0) + "px";
+    return `<div class="edsk" aria-hidden="true">${S.g.map(([gap, head, rows]) => {
+      const at = rows.findIndex((r) => r[2]);
+      if (at >= 0 && S.n !== rooms.length) rows = rooms.map(room).concat(rows.slice(at));
+      return `${head ? `<i class="skh" style="width:${px(head)};margin-top:${px(gap - 23)}"></i>` : ""}<div class="skg"${head ? "" : ` style="margin-top:${px(gap)}"`}>${rows.map((r) => (r[2] ? `<span class="ska"><em style="width:${px(r[0])}"></em></span>` : `<span><b></b><em style="width:${px(r[0])}"></em>${r[1] ? `<i class="skd" style="width:${px(r[1])}"></i>` : ""}</span>`)).join("")}</div>`;
+    }).join("")}</div>`;
+  }
+
+  _edShape() {
+    const s = this._studio, L = !PV && s && s.shadowRoot && s.shadowRoot.querySelector(".phtop"), box = this._root.querySelector(".ed .edb");
+    if (!L || !box || !L.getClientRects().length || s._sel) return;
+    const wide = (n) => { if (!n || !n.textContent.trim()) return 0; const g = document.createRange(); g.selectNodeContents(n); return Math.round(g.getBoundingClientRect().width * 4) / 4; };
+    const g = [];
+    let end = 0, head = 0;
+    [...L.children].forEach((n) => {
+      const r = n.getBoundingClientRect();
+      if (!r.height) return;
+      if (n.classList.contains("sidehead")) { head = wide(n); return; }
+      if (!n.classList.contains("phonepanel")) return;
+      const rows = [...n.querySelectorAll(":scope > .card")].filter((c) => c.getClientRects().length).map((c) => [wide(c.querySelector("h2")), wide(c.querySelector(".count"))].concat(c.classList.contains("phadd") ? 1 : []));
+      if (!rows.length) return;
+      g.push([g.length ? Math.round((r.top - end) * 4) / 4 : 24, head, rows]);
+      end = r.bottom;
+      head = 0;
+    });
+    if (g.length) try { localStorage.setItem("hemma_settings_shape", JSON.stringify({ on: !!(this._boards && !this._boardsOff), board: this._board || "", n: ((this._layout && this._layout.rooms) || []).length, g })); } catch (e) {}
+  }
+
   async _edOpen() {
     const R = this._root, H = this._hass;
     R.querySelectorAll(".ed, .edhalo").forEach((n) => n.remove());
     const ed = document.createElement("div");
     ed.className = "ed";
-    ed.innerHTML = `<div class="grab"></div><div class="edh"><div class="er1"><button type="button" class="edx" aria-label="${esc(T("native.cancel", "Cancel"))}" title="${esc(T("native.cancel", "Cancel"))}"><i class="sfx" aria-hidden="true"></i></button><b class="edtt"></b><button type="button" class="edok" aria-label="${esc(T("native.done", "Done"))}" title="${esc(T("native.done", "Done"))}"><i class="sfc" aria-hidden="true"></i></button><label class="edsr"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.8" cy="6.8" r="5.3" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="m10.8 10.8 3.7 3.7" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg><input type="search" class="edq" autocomplete="off" spellcheck="false" placeholder="${esc(T("native.search", "Search"))}" aria-label="${esc(T("native.search", "Search"))}"><kbd>${/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || "") ? "⌘K" : "Ctrl K"}</kbd></label><span class="eur"><button type="button" class="edu" aria-label="${esc(T("native.undo", "Undo"))}" title="${esc(T("native.undo", "Undo"))}" disabled><i class="sfi sfu" aria-hidden="true"></i></button><button type="button" class="edr" aria-label="${esc(T("native.redo", "Redo"))}" title="${esc(T("native.redo", "Redo"))}" disabled><i class="sfi sfr" aria-hidden="true"></i></button></span><button type="button" class="edhi" aria-label="${esc(T("native.history", "Version History"))}" title="${esc(T("native.history", "Version History"))}"><i class="sfi sfh" aria-hidden="true"></i></button></div><div class="er0"><button type="button" class="edroom" aria-haspopup="menu"><i></i><span></span><svg width="9" height="14" viewBox="0 0 8 14" aria-hidden="true"><path d="M1 5 4 2l3 3M1 9l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div><div class="edb"><div class="edsk" aria-hidden="true"><div class="skg"><span><b></b><em></em><i class="skd"></i></span></div><i class="skh"></i><div class="skg">${"<span><b></b><em></em><i class=\"skd\"></i></span>".repeat(3)}<span class="ska"><em></em></span></div><i class="skh"></i><div class="skg">${"<span><b></b><em></em></span>".repeat(6)}</div><i class="skh"></i><div class="skg">${"<span><b></b><em></em></span>".repeat(4)}</div></div><div class="edres" hidden></div></div><button type="button" class="edchg" hidden aria-haspopup="dialog" aria-expanded="false"><span></span><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8l4-4 4 4"/></svg></button>`;
+    ed.innerHTML = `<div class="grab"></div><div class="edh"><div class="er1"><button type="button" class="edx" aria-label="${esc(T("native.cancel", "Cancel"))}" title="${esc(T("native.cancel", "Cancel"))}"><i class="sfx" aria-hidden="true"></i></button><b class="edtt"></b><button type="button" class="edok" aria-label="${esc(T("native.done", "Done"))}" title="${esc(T("native.done", "Done"))}"><i class="sfc" aria-hidden="true"></i></button><label class="edsr"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.8" cy="6.8" r="5.3" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="m10.8 10.8 3.7 3.7" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg><input type="search" class="edq" autocomplete="off" spellcheck="false" placeholder="${esc(T("native.search", "Search"))}" aria-label="${esc(T("native.search", "Search"))}"><kbd>${/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || "") ? "⌘K" : "Ctrl K"}</kbd></label><span class="eur"><button type="button" class="edu" aria-label="${esc(T("native.undo", "Undo"))}" title="${esc(T("native.undo", "Undo"))}" disabled><i class="sfi sfu" aria-hidden="true"></i></button><button type="button" class="edr" aria-label="${esc(T("native.redo", "Redo"))}" title="${esc(T("native.redo", "Redo"))}" disabled><i class="sfi sfr" aria-hidden="true"></i></button></span><button type="button" class="edhi" aria-label="${esc(T("native.history", "Version History"))}" title="${esc(T("native.history", "Version History"))}"><i class="sfi sfh" aria-hidden="true"></i></button></div><div class="er0"><button type="button" class="edroom" aria-haspopup="menu"><i></i><span></span><svg width="9" height="14" viewBox="0 0 8 14" aria-hidden="true"><path d="M1 5 4 2l3 3M1 9l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div><div class="edb">${this._edSkel()}<div class="edres" hidden></div></div><button type="button" class="edchg" hidden aria-haspopup="dialog" aria-expanded="false"><span></span><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8l4-4 4 4"/></svg></button>`;
     R.appendChild(ed);
     // Firefox doesn't re-run :has() here when sheets come and go, so the cover is a class.
     const cover = () => ed.classList.toggle("cover", !!ed.querySelector(".edhist, .edadd.in:not(.out), .edres:not([hidden])"));
@@ -3865,6 +3903,7 @@ class HemmaNativePanel extends HTMLElement {
     this._edHead();
     ed.querySelector(".edq").disabled = false;
     this._edDraftOffer(s);
+    this._edShape();
     const sk = ed.querySelector(".edsk"), calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (calm) { s.classList.remove("pending"); if (sk) sk.remove(); return; }
     s.style.willChange = "opacity";
@@ -4354,6 +4393,7 @@ class HemmaNativePanel extends HTMLElement {
   }
 
   _edClose() {
+    this._edShape();
     this._host.classList.remove("phs");
     this._edChangesClose();
     this._edHistClose();
@@ -7453,6 +7493,7 @@ class HemmaNativePanel extends HTMLElement {
       const game = (g && !["none", "unknown", "unavailable"].includes(g)) || !["playing", "paused", "idle", "on", "off", "home", "away", "online", "offline", "standby", "unavailable", "unknown", "none", "null", ""].includes(s);
       r.hide = !(c.tpl.includes("hemma_game") ? game && !["offline", "off", "none", "unavailable", "unknown", ""].includes(s) : r.on);
     }
+    if (this._edit && !this._setm && !V.hemma_derived) r.hide = false;
     if (k !== "custom" && !["battery", "calendar", "updates", "system", "cameras", "plex_recently_added"].includes(k) && c.entity && (!st || st.state === "unavailable")) r.off = true;
     if (r.dead) r.off = true;
     else if (r.off) {

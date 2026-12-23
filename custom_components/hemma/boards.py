@@ -174,7 +174,7 @@ async def _ws_create(hass: HomeAssistant, connection, msg: dict) -> None:
 @websocket_api.websocket_command({
     vol.Required("type"): "hemma/boards/update",
     vol.Required("board"): BOARD_ID,
-    vol.Optional("name"): _NAME,
+    vol.Optional("name"): vol.Any("", _NAME),
     vol.Optional("icon"): _ICON,
     vol.Optional("users"): [str],
 })
@@ -188,7 +188,7 @@ async def _ws_update(hass: HomeAssistant, connection, msg: dict) -> None:
             connection.send_error(msg["id"], "not_found", "No such dashboard")
             return
         for k in ("name", "icon"):
-            if k in msg:
+            if k in msg and (msg[k] or k == "icon" or msg["board"] == MAIN):
                 hit[k] = msg[k]
         if "users" in msg and msg["board"] != MAIN:
             assign(reg["boards"], msg["board"], msg["users"])

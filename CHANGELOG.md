@@ -4,7 +4,7 @@
 
 ### New
 
-- **A dashboard for each person** ([#117](https://github.com/willsanderson/Hemma/issues/117)): give someone their own rooms, tiles and look. Under Dashboard Settings › Dashboards, add a dashboard, start from a copy of yours or from your rooms in Home Assistant, and choose who it opens for. They see it as soon as they sign in. Your current dashboard stays as it is, under the name Main.
+- **A dashboard for each person** ([#117](https://github.com/willsanderson/Hemma/issues/117)): give someone their own rooms, tiles and look. Under Dashboard Settings › Dashboards, add a dashboard, start from a copy of yours or from your rooms in Home Assistant, and choose who it opens for. They see it as soon as they sign in. People with the same name show their username, so you can tell them apart. Your current dashboard stays as it is, as the Default Dashboard.
 - **A dashboard for a device:** a wall tablet or a shared phone can always open the same dashboard, whoever is signed in. Switch between dashboards from the … menu.
 - **System tile:** one place for everything about your home that needs a look. It shows repairs, devices that have gone offline, low batteries and updates, and its popup adds your Home Assistant version, the last backup and how busy the server is. It stays off the dashboard until something needs attention. The Updates tile is still there if you prefer it.
 - **System settings:** choose what the tile watches, how long a device has to be offline before it counts, and which devices to ignore. You can also show System as a badge on Home.
@@ -21,7 +21,8 @@ Restart Home Assistant once after updating to turn on dashboards for each person
 - **Repairs open inside the dashboard:** tapping a repair in the Updates popup or the notification center shows what's wrong and the button to fix it, such as Restart, which asks before it restarts. Before, it took you to Home Assistant's settings.
 - **Days follow your home's time zone:** energy charts start the day at midnight at home, even on a phone or tablet set to another time zone. Sensor history, camera activity and "Yesterday" follow the time zone in your Home Assistant profile.
 - **Alarm history in Spanish and Basque:** alerts sent to phones are now in those languages too.
-- **Tile settings preview:** the preview could show an empty circle the first time an icon was used.
+- **Tile settings preview:** the preview could show an empty circle the first time an icon was used. A tile that only shows when needed now previews with its real status while it's hidden, and it stays visible while you edit so you can reach it.
+- **Dashboard Settings loading:** the placeholder now lines up with the list that replaces it.
 - **Updates popup spacing:** on tablets and desktops, the Repairs heading no longer touches the updates above it.
 
 ## 2.7.6

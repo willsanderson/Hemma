@@ -16768,10 +16768,12 @@ class HemmaPanel extends HTMLElement {
     const favs = (r) => { const n = (r.tiles || []).length; return n === 1 ? _sx("1 favorite") : _sx("{n} favorites", { n }); };
     const brd = dash.find((c) => c.dataset.k === "Dashboards");
     if (brd) {
+      this._brdStale = true;
       this._brdSel = null;
       const c = document.createElement("span");
       c.className = "count";
-      c.textContent = this._brdLabel(this._brdOf(this._board || "main"));
+      const b = this._brdOf(this._board || "main");
+      c.textContent = b && (b.name || b.id !== "main") ? this._brdLabel(b) : _sx("Default");
       brd.querySelector(".chead h2").after(c);
     }
     if (home) group(null, (brd ? [brd] : []).concat(mk(_sx("Home"), favs(home), icon("home", "var(--hemma-color-blue, #0088FF)"), () => enter(hi))));
@@ -18928,7 +18930,7 @@ class HemmaPanel extends HTMLElement {
     });
     const H = this._hass || {}, S = H.states || {}, st = tile.entity && S[tile.entity];
     let state = "";
-    try { state = st ? (H.formatEntityState ? H.formatEntityState(st) : st.state) : ""; } catch (e) { state = st ? st.state : ""; }
+    try { state = st ? tileStateWord(type.id, tile, st, S, H) : ""; } catch (e) { state = ""; }
     const on = st && !["off", "unavailable", "unknown", "idle", "standby", "closed", "locked", "docked"].includes(st.state);
     const hero = document.createElement("div");
     hero.className = "tilehero";
@@ -18956,7 +18958,7 @@ class HemmaPanel extends HTMLElement {
         scratch.innerHTML = N._cardHtml(card, N._cards.length);
         N._cards.push(card);
         src = scratch.querySelector(".t");
-        if (src) src.querySelectorAll(".ic").forEach((ic) => { try { N._iconOf(ic); } catch (e) {} });
+        if (src) { src.classList.remove("hide"); src.querySelectorAll(".ic").forEach((ic) => { try { N._iconOf(ic); } catch (e) {} }); }
         N._cards = was;
       } catch (e) { src = null; }
     }
@@ -19340,7 +19342,9 @@ class HemmaPanel extends HTMLElement {
 
   _brdOf(id) { return ((this._embedHost && this._embedHost._boards) || []).find((b) => b.id === id) || null; }
 
-  _brdLabel(b) { return (b && b.name) || (b && b.id !== "main" ? _sx("Dashboard") : _sx("Main")); }
+  _brdLabel(b) { return (b && b.name) || (b && b.id !== "main" ? _sx("Dashboard") : _sx("Default Dashboard")); }
+
+  _brdSay(b, named, plain) { return b && (b.name || b.id !== "main") ? _sx(named, { name: this._brdLabel(b) }) : _sx(plain); }
 
   async _brdDo(msg) {
     try {
@@ -19412,8 +19416,16 @@ class HemmaPanel extends HTMLElement {
       else { f.textContent = (p.name || "?").trim().charAt(0).toUpperCase(); f.style.backgroundImage = `linear-gradient(${TONES[Math.max(0, people.indexOf(p)) % TONES.length]})`; }
       return f;
     };
-    if (!this._brdPeople && !this._brdPeopleP) {
-      this._brdPeopleP = this._hass.callWS({ type: "hemma/boards/people" }).then((r) => { this._brdPeople = r.people || []; }, () => { this._brdPeople = []; }).then(() => { this._brdPeopleP = null; if (this._sel && this._sel.label === "Dashboards") this._renderForm(); });
+    if ((!this._brdPeople || (this._brdStale && this._sel && this._sel.label === "Dashboards")) && !this._brdPeopleP) {
+      this._brdStale = false;
+      this._brdPeopleP = Promise.all([this._hass.callWS({ type: "hemma/boards/people" }), this._hass.callWS({ type: "config/auth/list" }).catch(() => [])]).then(([r, users]) => {
+        const S = this._hass.states, mine = new Set(Object.keys(S).filter((id) => id.startsWith("person.")).map((id) => S[id].attributes.user_id).filter(Boolean));
+        const low = (x) => String(x || "").trim().toLowerCase(), list = r.people || [];
+        this._brdPeople = list.map((p) => {
+          const user = (users.find((u) => u.id === p.id) || {}).username || "", twin = list.some((o) => o !== p && low(o.name) === low(p.name));
+          return { ...p, twin, person: mine.has(p.id), user: user && (twin || low(user) !== low(p.name)) ? user : "" };
+        });
+      }, () => { this._brdPeople = this._brdPeople || []; }).then(() => { this._brdPeopleP = null; if (this._sel && this._sel.label === "Dashboards") this._renderForm(); });
     }
     const who = (b) => (b.users || []).map((id) => people.find((p) => p.id === id)).filter(Boolean);
     const names = (list) => { try { return new Intl.ListFormat((this._hass && this._hass.language) || "en", { type: "conjunction" }).format(list); } catch (e) { return list.join(", "); } };
@@ -19440,17 +19452,22 @@ class HemmaPanel extends HTMLElement {
       clr.onmousedown = (e) => e.preventDefault();
       clr.onclick = () => { ni.value = ""; sync(); ni.focus(); };
       ni.onkeydown = (e) => { e.stopPropagation(); if (e.key === "Enter") { e.preventDefault(); ni.blur(); } else if (e.key === "Escape") { ni.value = o.name; sync(); ni.blur(); } };
-      ni.onblur = () => { const v = ni.value.trim(); if (!v && !o.live) { ni.value = o.name; sync(); } else if (v !== o.name) o.setName(v); };
+      ni.onblur = () => { const v = ni.value.trim(); if (!v && !o.live) { ni.value = o.reset || o.name; sync(); if (o.reset && o.name !== o.reset) o.setName(""); } else if (v !== o.name) o.setName(v); };
       c.append(ic, ni, clr);
       fs.appendChild(c);
     };
     const opensFor = (on, set) => {
       if (!people.length) return;
-      box(_sx("Opens For"), people.map((p) => {
-        const x = el("div", "row lrow");
-        x.append(face(p, 30), el("label", "", p.name || _sx("Person")), this._boolSwitch(on.has(p.id), false, (v) => set(p, !!v), p.name));
+      const line = (p) => {
+        const x = el("div", "row lrow camrow"), l = el("label");
+        l.append(el("span", "", p.name || _sx("Person")));
+        if (p.user) l.append(el("small", "", p.user));
+        x.append(face(p, 30), l, this._boolSwitch(on.has(p.id), false, (v) => set(p, !!v), p.user && p.twin ? `${p.name} (${p.user})` : p.name));
         return x;
-      }), _sx("Everyone else sees {name}.", { name: this._brdLabel(this._brdOf("main")) }));
+      };
+      const folk = people.filter((p) => p.person), rest = people.filter((p) => !p.person);
+      if (folk.length && rest.length) box(_sx("Opens For"), folk.map(line));
+      box(folk.length && rest.length ? _sx("Other Accounts") : _sx("Opens For"), (rest.length ? rest : folk).map(line), this._brdSay(this._brdOf("main"), "Everyone else sees {name}.", "Everyone else sees the default dashboard."));
     };
 
     if (this._brdSel === "new") {
@@ -19469,7 +19486,8 @@ class HemmaPanel extends HTMLElement {
       }));
       opensFor(o.users, (p, v) => {
         if (v) o.users.add(p.id); else o.users.delete(p.id);
-        if (v && !o.name.trim()) { o.name = String(p.name || "").slice(0, 40); this._renderForm(); }
+        const first = String(p.name || "").trim().split(/\s+/)[0];
+        if (v && first && !o.name.trim()) { o.name = _sx("{name}'s Dashboard", { name: first }).slice(0, 40); this._renderForm(); }
       });
       box(null, [make]);
       sync();
@@ -19479,14 +19497,14 @@ class HemmaPanel extends HTMLElement {
     if (this._brdSel) {
       const b = this._brdOf(this._brdSel), main = b.id === "main", now = this._board || "main";
       const put = async (o) => { await this._brdDo({ type: "hemma/boards/update", board: b.id, ...o }); this._renderForm(); };
-      headCard({ name: this._brdLabel(b), icon: b.icon, auto: main ? "home" : "person", setName: (v) => put({ name: v }), setIcon: (v) => put({ icon: v }) });
+      headCard({ name: this._brdLabel(b), reset: main ? _sx("Default Dashboard") : "", icon: b.icon, auto: main ? "home" : "person", setName: (v) => put({ name: v }), setIcon: (v) => put({ icon: v }) });
       if (!main) opensFor(new Set(b.users || []), (p, v) => { const set = new Set((this._brdOf(b.id) || b).users || []); if (v) set.add(p.id); else set.delete(p.id); put({ users: [...set] }); });
       const acts = [];
       if (b.id !== now) acts.push(act(_sx("Edit This Dashboard"), () => host._boardGo(b.id, true)));
       acts.push(act(this._brdBusy ? _sx("Creating…") : _sx("Duplicate Dashboard"), () => this._brdMake({ name: _sx("{name} Copy", { name: this._brdLabel(b) }).slice(0, 40), icon: b.icon || (main ? "home" : ""), from: b.id })));
       if (!main) acts.push(act(_sx("Delete Dashboard…"), async () => {
         const ok = await this._ask({ title: _sx("Delete “{name}”?", { name: this._brdLabel(b) }), confirmLabel: _sx("Delete"), destructive: true,
-          message: _sx("Everyone who uses it goes back to {name}. A copy is kept in the hemma_backups folder.", { name: this._brdLabel(this._brdOf("main")) }) });
+          message: this._brdSay(this._brdOf("main"), "Everyone who uses it goes back to {name}. A copy is kept in the hemma_backups folder.", "Everyone who uses it goes back to the default dashboard. A copy is kept in the hemma_backups folder.") });
         if (!ok) return;
         if (b.id === (this._board || "main") && !(await host._boardGo("main"))) return;
         const r = await this._brdDo({ type: "hemma/boards/delete", board: b.id });
@@ -19505,7 +19523,7 @@ class HemmaPanel extends HTMLElement {
       si.style.setProperty("--sc", main ? "var(--hemma-color-blue, #0088FF)" : `var(--hemma-color-${c}, ${HEX[c]})`);
       const n = b.devices || 0, dev = n === 1 ? _sx("Opens on 1 device") : n ? _sx("Opens on {n} devices", { n }) : "";
       l.append(el("span", "", this._brdLabel(b)), el("small", "", main ? (many ? _sx("Everyone else") : _sx("Everyone"))
-        : u.length ? _sx("Opens for {names}", { names: names(u.map((p) => p.name)) }) : dev || _sx("Doesn't open on its own")));
+        : u.length ? _sx("Opens for {names}", { names: names(u.map((p) => (p.twin && p.user ? `${p.name} (${p.user})` : p.name))) }) : dev || _sx("Doesn't open on its own")));
       const faces = el("span", "brdfaces");
       u.slice(0, 3).forEach((p) => faces.appendChild(face(p, 24)));
       x.append(si, l, faces, el("span", "camchev"));
@@ -19516,7 +19534,7 @@ class HemmaPanel extends HTMLElement {
       const labels = { "": _sx("Automatic") };
       boards.forEach((b) => { labels[b.id] = this._brdLabel(b); });
       box(_sx("This Device"), [row(_sx("Opens"), this._combo(host._boardPinned(), [""].concat(boards.map((b) => b.id)), "", async (v) => { await host._boardPin(v || null); this._renderForm(); }, { fixed: true, labels }).wrap)],
-        host._boardPinned() ? _sx("This device always opens {name}, whoever is signed in.", { name: labels[host._boardPinned()] || "" }) : _sx("Automatic opens the dashboard of whoever is signed in."));
+        host._boardPinned() ? this._brdSay(this._brdOf(host._boardPinned()), "This device always opens {name}, whoever is signed in.", "This device always opens the default dashboard, whoever is signed in.") : _sx("Automatic opens the dashboard of whoever is signed in."));
     } else fs.appendChild(el("div", "gfoot", _sx("Add a dashboard for someone at home, or for a wall tablet. Each one has its own rooms, tiles and background.")));
   }
 
