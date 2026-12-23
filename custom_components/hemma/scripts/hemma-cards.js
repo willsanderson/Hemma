@@ -4236,7 +4236,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       root.innerHTML = `<style>${SHEET_CSS}${PERSON_CSS}${BIG_CSS}</style><div class="wrap person"><div class="hd"><b></b><span></span></div>`
         + `<div class="av"><img alt=""><span class="ini"></span><span class="zb" hidden><i></i></span></div><div class="pmap" hidden></div><div class="pdet"></div>`
         + `<button type="button" class="corner gear" aria-label="${esc(T('lights.settings', 'Settings'))}"><i style="--i:url(&quot;${GEAR_SOLID}&quot;)"></i></button></div>`;
-      root.querySelector('.gear').onclick = () => moreInfo(this, this._config.entity);
+      root.querySelector('.gear').onclick = () => this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: this._config.entity }, bubbles: true, composed: true }));
       this._paint();
     }
     // The phone that places them: their tracker's device, for its name and battery.

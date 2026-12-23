@@ -211,7 +211,7 @@ const HCLK = `url('data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://w
 const CHEV = `url('data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 15"><path d="M1.5 1.5 7.5 7.5 1.5 13.5" fill="none" stroke="black" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>')}')`;
 const PLUS = `url('data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 18"><path d="M9 3v12M3 9h12" fill="none" stroke="black" stroke-width="2.2" stroke-linecap="round"/></svg>')}')`;
 const TOGGLE = ["light", "switch", "fan", "input_boolean", "humidifier", "cover", "lock"];
-const PANELS = { light: "light", cover: "cover", fan: "fan", climate: "thermostat", humidifier: "humidifier", lock: "lock", plant: "plant", media_player: "media", vacuum: "vacuum", timer: "timer" };
+const PANELS = { light: "light", cover: "cover", fan: "fan", climate: "thermostat", humidifier: "humidifier", lock: "lock", plant: "plant", media_player: "media", vacuum: "vacuum", timer: "timer", person: "person" };
 const TEAL = "var(--hemma-color-teal, #00C3D0)", YEL = "var(--hemma-color-yellow, #FFCC00)";
 const FALLBACK_C = "var(--hemma-icon-fallback-color, rgba(255,255,255,0.95))";
 const ON_COLOR = { light: YEL, fan: TEAL, humidifier: TEAL, climate: TEAL, vacuum: "var(--hemma-badge-vacuum-color, var(--hemma-color-orange, #FF9230))", cover: TEAL, media_player: TEAL, lock: TEAL, plant: YEL, timer: "var(--hemma-color-orange, #FF9230)" };
@@ -2650,6 +2650,7 @@ class HemmaNativePanel extends HTMLElement {
   _sensorPop(id, name) {
     const st = this._hass.states[id], dc = st && String(st.attributes.device_class || "");
     if (st && domainOf(id) === "event" && dc === "motion" && customElements.get("hemma-binary-panel") && st.state !== "unavailable") { this._openPanel(id, Object.assign({ type: "custom:hemma-binary-panel" }, name ? { name } : {})); return true; }
+    if (st && domainOf(id) === "person" && customElements.get("hemma-person-panel") && st.state !== "unavailable") { this._openPanel(id, name ? { name } : undefined); return true; }
     if (!st || domainOf(id) !== "binary_sensor" || !customElements.get("hemma-binary-panel") || ["unavailable", "unknown"].includes(st.state)) return false;
     if (!/^(door|window|opening|garage_door|motion|occupancy|presence|smoke|gas|moisture|carbon_monoxide|heat|cold|tamper|safety)$/.test(dc)) return false;
     this._openPanel(id, Object.assign({ type: "custom:hemma-binary-panel" }, name ? { name } : {}));
@@ -2657,6 +2658,7 @@ class HemmaNativePanel extends HTMLElement {
   }
 
   _openPanel(id, content, opts) {
+    if (domainOf(id) === "camera" && !(content && content.type)) content = Object.assign({ cameras: [id] }, content || {}, { type: customElements.get("hemma-cam-popup-panel") ? "custom:hemma-cam-popup-panel" : "custom:hemma-camera-panel" });
     const kind = content && content.type ? String(content.type).replace(/^custom:hemma-|-panel$/g, "") : PANELS[domainOf(id)];
     const tag = kind && "hemma-" + kind + "-panel";
     const st0 = this._hass.states[id];
@@ -7594,7 +7596,7 @@ class HemmaNativePanel extends HTMLElement {
       light: { type: "custom:hemma-light-panel", name: nm, lights: Array.isArray(V.lights) && V.lights.length ? V.lights : undefined },
       entity_actions: Object.assign({ type: "custom:hemma-actions-panel", name: nm }, V),
     };
-    if (k === "cameras") { const cams = V.cameras || [e]; this._openPanel(cams[0], { type: customElements.get("hemma-cam-popup-panel") ? "custom:hemma-cam-popup-panel" : "custom:hemma-camera-panel", cameras: cams }); return; }
+    if (k === "cameras" || domainOf(e) === "camera") { const cams = Array.isArray(V.cameras) && V.cameras.length ? V.cameras : [e]; this._openPanel(cams[0], { type: customElements.get("hemma-cam-popup-panel") ? "custom:hemma-cam-popup-panel" : "custom:hemma-camera-panel", cameras: cams }); return; }
     if (k === "entity_actions" && domainOf(e) === "timer") { this._openPanel(e, { type: "custom:hemma-timer-panel", name: nm }); return; }
     this._openPanel(e, map[k] || (nm ? { name: nm } : undefined));
   }

@@ -14099,6 +14099,19 @@ window.hemmaMenuGlass = {
   }
 
 
+  function showEntity(id) {
+    if (window.hemmaSensorPop && window.hemmaSensorPop(id)) return;
+    var h = hassOf(), st = h && h.states[id];
+    if (st && st.state !== 'unavailable' && id.indexOf('person.') === 0 && window.hemmaPopup && customElements.get('hemma-person-panel')) {
+      window.hemmaPopup.open({ title: '', dismissable: true, close: false,
+        style: '--popup-min-width: 300px; --popup-max-width: 300px; --popup-min-width-narrow: 300px; --hemma-popup-radius: 34px; --hemma-popup-tint: rgba(0, 0, 5, 0.16);',
+        content: { type: 'custom:hemma-person-panel', entity: id, name: '' } });
+      return;
+    }
+    var ha = document.querySelector('home-assistant');
+    if (ha) ha.dispatchEvent(new CustomEvent('hass-more-info', { bubbles: true, composed: true, detail: { entityId: id } }));
+  }
+
   function openTarget(what, fallbackEntity) {
     // dataset stringifies an array, so a retagged row arrives comma-joined.
     var names = Array.isArray(what) ? what
@@ -14770,13 +14783,7 @@ window.hemmaMenuGlass = {
       if (row.nav) { history.pushState(null, '', row.nav); window.dispatchEvent(new CustomEvent('location-changed', { detail: { replace: false } })); return; }
       if (row.opens) { openTarget(row.opens, row.entity); return; }
       if (!row.entity) return;
-      if (window.hemmaSensorPop && window.hemmaSensorPop(row.entity)) return;
-      var h = ha();
-      if (h) {
-        h.dispatchEvent(new CustomEvent('hass-more-info', {
-          bubbles: true, composed: true, detail: { entityId: row.entity },
-        }));
-      }
+      showEntity(row.entity);
     };
 
     var makeHead = function (u) {
@@ -15566,9 +15573,7 @@ window.hemmaMenuGlass = {
       if (row.nav) { history.pushState(null, '', row.nav); window.dispatchEvent(new CustomEvent('location-changed', { detail: { replace: false } })); return; }
       if (row.opens) { openTarget(row.opens, row.entity); return; }
       if (!row.entity) return;
-      if (window.hemmaSensorPop && window.hemmaSensorPop(row.entity)) return;
-      var h = document.querySelector('home-assistant');
-      if (h) h.dispatchEvent(new CustomEvent('hass-more-info', { bubbles: true, composed: true, detail: { entityId: row.entity } }));
+      showEntity(row.entity);
     },
   };
 

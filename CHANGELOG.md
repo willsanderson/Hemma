@@ -23,6 +23,7 @@ Restart Home Assistant once after updating to turn on dashboards for each person
 - **Alarm history in Spanish and Basque:** alerts sent to phones are now in those languages too.
 - **Tile settings preview:** the preview could show an empty circle the first time an icon was used. A tile that only shows when needed now previews with its real status while it's hidden, and it stays visible while you edit so you can reach it.
 - **Dashboard Settings loading:** the placeholder now lines up with the list that replaces it.
+- **People popup:** tapping someone's tile, or a notification that they arrived or left, opens their own popup with where they are, a map and their phone's battery. It had been opening Home Assistant's plain dialog. Single Camera and Doorbell tiles had the same problem.
 - **Updates popup spacing:** on tablets and desktops, the Repairs heading no longer touches the updates above it.
 
 ## 2.7.6
