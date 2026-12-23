@@ -12,6 +12,7 @@
 - **System settings:** choose what the tile watches, how long a device has to be offline before it counts, and which devices to ignore. You can also show System as a badge on Home.
 - **Tamper alerts:** when a lock, doorbell or sensor reports tampering, it shows in the notification center. Phones chosen under Dashboard Settings › Notifications › Alarm on Phones get a normal notification. You can turn it off there too.
 - **Calendar changes show right away:** new, moved and deleted events appear on the Calendar tile, in the popup and on screensavers as soon as Home Assistant has them. Before, it could take five minutes.
+- **Do Not Disturb for the screensaver:** under Dashboard Settings › Screensaver, add TVs, switches or helpers, such as a movie night switch. While one of them is on, motion won't wake the screen. It replaces "Don't wake during", takes more than one device and keeps the one you had. The motion settings above it have clearer names too.
 
 Restart Home Assistant once after updating to turn on dashboards for each person, tamper alerts on phones and the release notes of your current version.
 
@@ -28,6 +29,8 @@ Restart Home Assistant once after updating to turn on dashboards for each person
 - **People popup:** tapping someone's tile, or a notification that they arrived or left, opens their own popup with where they are, a map and their phone's battery. It had been opening Home Assistant's plain dialog. Single Camera and Doorbell tiles had the same problem. Someone at home without a photo also has a visible icon on their tile again. Tiles now have the same blue circle behind the photo as the popup.
 - **Artwork opens smoothly from its tile:** on a TV, console or speaker that's playing, the picture now grows from the tile's round icon into the popup and back again. An empty shadow no longer stays behind, and the picture no longer jumps between shapes.
 - **Rows that only show information:** they no longer react to the mouse in the Updates and System popups.
+- **Clearing a device in settings:** once a sensor or other device was picked, there was no way to take it out again. Every optional device list now has None at the top.
+- **Screensaver settings:** picking a motion sensor shows the rest of its settings right away instead of after a refresh, the list only offers motion, occupancy and presence sensors, and the preview has even space around it.
 - **Updates popup spacing:** on tablets and desktops, the Repairs heading no longer touches the updates above it.
 
 ## 2.7.6

@@ -1610,15 +1610,17 @@ const SECTIONS = [
       { key: "hemma_screensaver_on", label: "Show on", type: "select", auto: true, scope: "dashboard",
         when: (vars) => !!vars.hemma_screensaver,
         options: ["", "all"], optionLabels: { "": "Tablets", all: "Tablets and desktops" } },
-      { ...E("hemma_screensaver_wake", "Wake on", ["binary_sensor"]), classes: ["motion", "occupancy", "presence"], auto: true, scope: "dashboard", reveals: true,
+      { ...E("hemma_screensaver_wake", "Motion Sensor", ["binary_sensor"]), classes: ["motion", "occupancy", "presence"], named: /motion|occupan|presence|\bpir\b|mmwave/i, auto: true, scope: "dashboard", redraw: true,
         when: (vars) => !!vars.hemma_screensaver },
-      { key: "hemma_screensaver_wake_shows", label: "When someone is there", type: "select", auto: true, scope: "dashboard", reveals: true,
+      { key: "hemma_screensaver_wake_shows", label: "Wake To", type: "select", auto: true, scope: "dashboard", reveals: true,
         when: (vars) => !!vars.hemma_screensaver && !!vars.hemma_screensaver_wake,
-        options: ["", "saver"], optionLabels: { "": "Show Dashboard", saver: "Show Screensaver" } },
-      { key: "hemma_screensaver_empty", label: "Turn dark when empty", type: "select", auto: true, scope: "dashboard",
+        options: ["", "saver"], optionLabels: { "": "Dashboard", saver: "Screensaver" } },
+      { key: "hemma_screensaver_empty", label: "Turn Screen Off", type: "select", auto: true, scope: "dashboard",
         when: (vars) => !!vars.hemma_screensaver && !!vars.hemma_screensaver_wake && vars.hemma_screensaver_wake_shows === "saver",
         options: ["1", "", "10", "30"], optionLabels: { "1": "After 1 minute", "": "After 5 minutes", "10": "After 10 minutes", "30": "After 30 minutes" } },
-      { ...E("hemma_screensaver_wake_not", "Don't wake during", ["media_player", "input_boolean", "switch"]), auto: true, scope: "dashboard",
+      { key: "hemma_screensaver_wake_not", label: "Do Not Disturb", type: "list", domains: ["media_player", "input_boolean", "switch"], addLabel: "Add Device", auto: true, scope: "dashboard",
+        rowIcon: (st) => (!st || st.entity_id.indexOf("media_player.") !== 0 ? "power_on" : (st.attributes || {}).device_class === "speaker" ? "speaker" : "tv"), rowTint: "var(--hemma-color-indigo, #6155F5)",
+        foot: "While a device here is on, motion won't wake the screen.",
         when: (vars) => !!vars.hemma_screensaver && !!vars.hemma_screensaver_wake },
       { key: "hemma_screensaver_swipe", label: "Swipe between screensavers", type: "bool", boolDefault: false, auto: true, scope: "dashboard",
         when: (vars) => !!vars.hemma_screensaver },
@@ -2255,7 +2257,8 @@ const EMBED_SUBS = {
   Screensaver: [
     { id: "look", label: "Look", keys: ["hemma_screensaver_style", "hemma_screensaver_face", "__sv_bg", "__sv_match", "__sv_np", "hemma_screensaver_ra_bg", "hemma_screensaver_idle", "hemma_screensaver_np", "hemma_screensaver_week_days", "hemma_screensaver_cameras", "hemma_screensaver_calendars"] },
     { id: "when", label: "Behavior", keys: ["hemma_screensaver", "hemma_screensaver_on", "hemma_screensaver_swipe", "hemma_screensaver_rotate", "hemma_screensaver_cycle", "hemma_screensaver_transition", "hemma_screensaver_every", "hemma_screensaver_dark"] },
-    { id: "wake", label: "Room Sensor", keys: ["hemma_screensaver_wake", "hemma_screensaver_wake_shows", "hemma_screensaver_empty", "hemma_screensaver_wake_not"] },
+    { id: "wake", label: "Motion", keys: ["hemma_screensaver_wake", "hemma_screensaver_wake_shows", "hemma_screensaver_empty"] },
+    { id: "dnd", label: "", keys: ["hemma_screensaver_wake_not"] },
     { id: "night", label: "Night", keys: ["hemma_screensaver_night", "hemma_screensaver_night_sensor", "hemma_screensaver_night_below", "hemma_screensaver_night_hours", "hemma_screensaver_night_on", "hemma_screensaver_night_off"] },
   ],
   "Phone Screensaver": [
@@ -5942,7 +5945,7 @@ class HemmaPanel extends HTMLElement {
         :host .row > input.tfield, :host(.phone) .row > input.tfield { width:auto; min-width:0; max-width:none; height:34px; min-height:34px; padding:0 12px; margin-left:auto; justify-self:end; align-self:center; text-align:right; border:0; border-radius:999px; background:rgba(127,127,127,.18); box-shadow:none; color:inherit; font-size:17px; }
         input.tfield::-webkit-date-and-time-value { text-align:right; margin:0; }
         input.tfield:focus-visible { outline:2px solid var(--hemma-accent, #0a84ff); outline-offset:2px; }
-        .svh { display:grid; gap:18px; padding:4px 14px 18px; }
+        .svh { display:grid; gap:18px; padding:14px 14px 18px; }
         .svc { display:grid; gap:8px; padding:6px 14px 14px; }
         .svch { display:flex; justify-content:space-between; align-items:baseline; padding:0 4px; font-size:13px; font-weight:600; opacity:.7; }
         .svch .svall { border:0; background:none; padding:0; font:inherit; font-weight:600; color:var(--hemma-color-teal, #00C3D0); cursor:pointer; opacity:1; }
@@ -15671,7 +15674,7 @@ class HemmaPanel extends HTMLElement {
             };
             const ic = document.createElement("span");
             ic.className = "sicon";
-            ic.style.setProperty("--i", "url('" + iconUrl(f.rowIcon || "default") + "')");
+            ic.style.setProperty("--i", "url('" + iconUrl((typeof f.rowIcon === "function" ? f.rowIcon(this._hass.states[id]) : f.rowIcon) || "default") + "')");
             if (f.rowTint) ic.style.setProperty("--sc", f.rowTint);
             r.append(ic, l, x);
             fs.appendChild(r);
@@ -16020,7 +16023,8 @@ class HemmaPanel extends HTMLElement {
           const pinned = f.repeatKinds && this._slotKind.get(room.path + "|" + unitOf(f));
           const kind = pinned && f.repeatKinds.find((k) => k.id === pinned);
           const doms = (kind && kind.domains) || f.domains;
-          const elist = this._entityList(doms, (kind && kind.classes) || f.classes);
+          const elist = this._entityList(doms, (kind && kind.classes) || f.classes, f.named);
+          if (f.named && cur && !elist.includes(cur)) elist.unshift(cur);
           if (f.single) {
             if (cur) {
               const r = document.createElement("div");
@@ -16068,7 +16072,8 @@ class HemmaPanel extends HTMLElement {
               setVar(f.key, v, f);
               addFault(v);
               this._syncPreview();
-                });
+              if (f.redraw) this._renderForm(); else if (f.reveals) syncWhen();
+            });
           row.appendChild(c.wrap);
           addDrop(row, f);
           fs.appendChild(row);
@@ -16124,6 +16129,7 @@ class HemmaPanel extends HTMLElement {
           parent.appendChild(h);
         }
         if (uh) headUnit = uh;
+        if (f.addLabel && f.when && !f.when(room.variables || {})) return;
         const had = new Set(parent.children);
         renderField(f, parent);
         if (!f.when) return;
@@ -17049,7 +17055,7 @@ class HemmaPanel extends HTMLElement {
     window.addEventListener("resize", close);
   }
 
-  _pickSheet({ title, list, current, onPick, glyph, label, free }) {
+  _pickSheet({ title, list, current, onPick, glyph, label, free, none }) {
     if (this._openCombo) this._openCombo();
     this._trace("before");
     const snap = this._scrollSnap();
@@ -17135,6 +17141,7 @@ class HemmaPanel extends HTMLElement {
         || String(name(o)).toLowerCase().includes(needle));
       listEl.innerHTML = "";
       const typed = q.value.trim();
+      if (none && !needle) listEl.appendChild(row("", none, null, false));
       hits.slice(0, 300).forEach((o) => {
         const nm = name(o);
         listEl.appendChild(row(o, nm, nm !== o && !label ? this._subOf(o) : null, o === current));
@@ -18450,6 +18457,8 @@ class HemmaPanel extends HTMLElement {
     const comboHost = () => (wrap.closest && wrap.closest(".askpane")) || this.$("overlay");
     wrap.appendChild(input);
     const entityish = !fixed && !iconMode && (list || []).some((o) => String(o).indexOf(".") > 0);
+    const noneOf = () => (!entityish || !current || (opts && opts.keep) || list.includes(AUTO_ENTITY) ? ""
+      : placeholder && _sx(placeholder) === _sx("Automatic") ? _sx("Automatic") : _sx("None"));
 
     let shown = [];
     let active = -1;
@@ -18521,6 +18530,7 @@ class HemmaPanel extends HTMLElement {
     const commit = (v) => {
       current = v;
       input.value = v === ICON_DEFAULT ? "" : pretty(show(v));
+      if (!fixed) input.blur();
       onChange(v === ICON_DEFAULT ? "" : v);
       if (wrap._paintLead) wrap._paintLead();
       if (wrap._paintEnt) wrap._paintEnt();
@@ -18569,6 +18579,8 @@ class HemmaPanel extends HTMLElement {
 
       const ci = shown.indexOf(current), from = ci >= 300 ? ci - 150 : 0;
       shown = shown.slice(from, from + 300);
+      const none = q ? "" : noneOf();
+      if (none) shown.unshift("");
       shown.forEach((o) => {
         const d = document.createElement("div");
         d.className = "combo-opt" + (o === current ? " sel" : "");
@@ -18601,7 +18613,8 @@ class HemmaPanel extends HTMLElement {
         const label = document.createElement("span");
         label.className = "lbl";
         const nm = named ? this._prettyEntity(o) : o;
-        if (named && nm !== o) {
+        if (none && o === "") label.textContent = none;
+        else if (named && nm !== o) {
           label.textContent = nm;
           const sub = document.createElement("span");
           sub.className = "sub";
@@ -18693,7 +18706,7 @@ class HemmaPanel extends HTMLElement {
           glyph: (o) => iconUrl(o === ICON_DEFAULT && iconFallback ? iconFallback : o),
           onPick: (v) => commit(v),
         } : {
-          title: rowLabel(), list, current,
+          title: rowLabel(), list, current, none: noneOf(),
           onPick: (v) => commit(v),
         });
       };
@@ -18725,7 +18738,7 @@ class HemmaPanel extends HTMLElement {
         if (active >= Math.min(shown.length, 300)) active = 0;
         paint();
       } else if (ev.key === "Enter") {
-        if (menu.classList.contains("open") && active >= 0 && shown[active]) {
+        if (menu.classList.contains("open") && active >= 0 && shown[active] !== undefined) {
           ev.preventDefault();
           commit(shown[active]);
         }
@@ -18753,16 +18766,16 @@ class HemmaPanel extends HTMLElement {
     return Object.values(this._hass.devices || {}).filter((d) => d.entry_type !== "service" && (d.name_by_user || d.name) && kinds[d.id] && !kinds[d.id].includes("media_player"));
   }
 
-  _entityList(domains, classes) {
+  _entityList(domains, classes, named) {
     const want = classes && classes.length ? classes : null;
     return Object.keys(this._hass.states)
       .filter((e) => domains.includes(e.split(".")[0]))
       .filter((e) => {
         if (!want) return true;
         const dc = this._hass.states[e]?.attributes?.device_class;
-        return !dc || want.includes(dc);
+        return dc ? want.includes(dc) : !named || named.test(e.replace(/_/g, " ")) || named.test(this._prettyEntity(e));
       })
-      .sort();
+      .sort((a, b) => domains.indexOf(a.split(".")[0]) - domains.indexOf(b.split(".")[0]) || (a < b ? -1 : 1));
   }
 
   // ── room images ───────────────────────────────────────────────────────────
@@ -24896,7 +24909,7 @@ class HemmaPanel extends HTMLElement {
         if (type.glyphFromEntity && glyphNow() !== was) rebuild = true;
         if (rebuild) this._renderForm();
         else this._syncPreview();
-      });
+      }, { keep: true });
     const entityLabel = isGroup ? _sx("{noun} {n}", { noun: _sx(grp.noun), n: 1 }) : (_sx(type.entityLabel) || _sx("Entity"));
     const noEntityRow = !!type.noEntity;
     const entityInDrawer = !noEntityRow && !!type.entityAdvanced && !isGroup;

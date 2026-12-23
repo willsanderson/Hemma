@@ -9695,10 +9695,10 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
   }
   // The room sensor: someone there, the room empty long enough, and whether a film (or a switch) holds the wake back.
   const saverRoom = window._hemmaSaverRoom = (c, S, now) => {
-    const st = S && S[c.wake], no = S && c.wnot && S[c.wnot];
+    const st = S && S[c.wake], no = S && c.wnot ? [].concat(c.wnot).map((id) => S[id]) : [];
     const on = !!st && st.state === 'on', since = st && st.state === 'off' ? Date.parse(st.last_changed) : NaN;
     return { on, empty: Number.isFinite(since) && now - since >= c.empty * 60000,
-      held: !!no && !['off', 'idle', 'standby', 'unavailable', 'unknown'].includes(no.state) };
+      held: no.some((x) => x && !['off', 'idle', 'standby', 'unavailable', 'unknown'].includes(x.state)) };
   };
   const saverDim = (on, now) => {
     const d = SAVER.layer && SAVER.layer.shadowRoot && SAVER.layer.shadowRoot.querySelector('.dark');
