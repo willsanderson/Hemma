@@ -885,7 +885,6 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       .slab { display: flex; flex-direction: column; gap: 14px; flex: 0 1 auto; min-height: 0; align-self: stretch; box-sizing: border-box; margin: 26px var(--slab-x, 11px) 0;
         padding: 20px; border-radius: 36px; background: var(--hv-slab, rgba(var(--hv-pd, 0,0,0),0.3)); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
       .slab::-webkit-scrollbar { display: none; }
-      .plant > .slab { background: var(--hv-plant-slab, rgba(var(--hv-pd, 0,0,0),0.3)); }
       .slab .w, .slab .list, .slab .row { background: none; border-radius: 0; }
       .slab .w { padding: 0; }
       .slab .g2 > .w + .w { border-left: 0.5px solid rgba(var(--hv-pk, 255,255,255),0.14); padding-left: 16px; }
@@ -909,7 +908,6 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       .slab > .list[hidden]:first-child + .list { margin-top: -8px; }
       .slab .lbl { padding: 0; }
       .slab .pt { background: rgba(var(--hv-pk, 255,255,255),0.08); }
-      .slab .wpill { margin: 0; align-self: center; background: var(--hv-plant-pill, rgba(var(--hv-pk, 255,255,255),0.12)); color: var(--hv-plant-pill-ink, inherit); }
       .slab .acts { margin-top: auto; }
       .slab .w + .g2 { padding-top: 8px; }
     }`;
@@ -919,7 +917,6 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     .upill.lpill { display: none; }
     .ufoot { display: contents; }
     @media (max-width: 768px) {
-      :host .wrap .lbl.all { display: none; }
       :host .wrap .upill.lpill { display: flex; position: relative; left: auto; bottom: auto; transform: none; align-self: center; flex: none; margin: auto 0 4px; height: 52px; border-radius: 26px; padding: 0 26px; font-size: 16px; }
     }
     .upill.lpill.hv { background: var(--hv-upill-bg, #fff) !important; background-image: none !important; color: var(--hv-upill-ink, #1c1c1e) !important; box-shadow: none !important; font-weight: 600; }
@@ -971,7 +968,6 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       :host .wrap .ft b { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       @media (hover: hover) { :host .wrap .ft:hover { filter: brightness(0.84); transition: filter .18s ease; } }
       :host .wrap .ftiles[style="--n:2"] { grid-template-columns: repeat(2, minmax(0, 170px)); justify-content: center; }
-      :host .wrap .lbl.all { display: none; }
       :host .wrap .upill.lpill { display: flex; position: sticky; left: auto; bottom: 9px; transform: none; align-self: center; flex: none; margin: auto 0 0; }
       :host .wrap.cam.cine { padding: 0 0 var(--pb); }
       :host .cine .vid { flex: none; align-self: stretch; aspect-ratio: auto; height: calc(var(--hemma-panel-h, 600px) - var(--pb) - 152px); border-radius: 0; background: #000; }
@@ -2813,24 +2809,102 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     .pt .w.bad { color: var(--hv-pw-ink, var(--hemma-color-orange, #FF9230)); }
     .pt .w:is(.good, .bad)::before { content: ""; display: var(--hv-pw-dot, none); flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--hemma-badge-plant-healthy-color, #34C759); }
     .pt .w.bad::before { background: var(--hemma-color-orange, #FF9500); }
-    .pphoto { flex: none; align-self: center; width: 116px; height: 116px; border-radius: 50%; background: rgba(var(--hv-pk, 255,255,255),0.08) center / cover no-repeat; box-shadow: var(--hv-photo-sh, 0 0 0 4px rgba(255,255,255,0.12), 0 14px 30px -14px rgba(0,0,0,0.7)); margin: 0 0 14px; }
-    .pphoto[hidden] { display: none; }
     .pt .rng { position: relative; display: block; height: 6px; border-radius: 3px; background: rgba(var(--hv-pk, 255,255,255),0.14); margin: 2px 0 0; }
     .pt .rng i { position: absolute; top: 0; bottom: 0; border-radius: 3px; background: rgba(48,209,88,0.55); }
     .pt .rng s { position: absolute; top: -4px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.5); }
-    .plant .wpill { margin: 0 0 16px; }
-    @media (max-width: 768px) { .pphoto { width: 116px; height: 116px; margin-bottom: 12px; } .plant > .slab { margin-top: 0 !important; padding-top: 18px !important; } .plant .wpill { margin-bottom: 10px !important; } }
     .pt .w.good { color: var(--hv-pw-ink, var(--hemma-badge-plant-healthy-color, #44e371)); }
     .note { font-size: 13px; line-height: 1.45; color: rgba(var(--hv-pk2, 235,235,245),0.6); text-align: center; padding: 14px 0 4px; }
-    .wpill { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: var(--hv-plant-pill, rgba(var(--hv-pd, 0,0,0),0.2)); font-size: 13px; font-weight: 600; color: rgba(var(--hv-pk2, 235,235,245),0.6); margin: -6px 0 18px; }
-    .wpill i { width: 14px; height: 14px; display: block; background: currentColor; -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat; }
-    .wpill:has(.wc:empty) { display: none; }
     .empty { font-size: 15px; color: rgba(var(--hv-pk2, 235,235,245),0.6); padding: 24px 0; }
     .pt { position: relative; }
     .li::after, .pt::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--hv-hov-bg, #000); opacity: 0; transition: opacity .40s ease; pointer-events: none; }
     @media (hover: hover) { .li:hover::after, .pt:hover::after { opacity: var(--hv-hov-op, .14); transition: opacity .18s ease; } .pillb:hover, .lbl button:hover { filter: brightness(1.12); } }
     @media (max-width: 768px) { .lst .hd { margin-bottom: 24px; } }
   `;
+  // One frame for every data popup: tiles, a graph and rows on the same grid at the same height, appended last.
+  const STD_CSS = `
+    :host { --sc: rgba(var(--hv-pd, 0,0,0),0.24); --rh: 56px; --hp: 46px; --hh: 48px; }
+    @media (min-width: 769px) and (pointer: coarse) { :host { --rh: 62px; --hp: 64px; --hh: 56px; } }
+    @media (max-width: 768px) { :host { --sc: var(--hv-slab-group, rgba(var(--hv-pk, 255,255,255),0.075)); --rh: 58px; --hp: 64px; --hh: 56px; } }
+    :host .wrap.std { height: var(--hemma-panel-h, 600px); min-height: 0; max-height: var(--hemma-panel-h, calc(100svh - 64px)); padding: 0; overflow: hidden; }
+    :host .wrap.std.lst, :host .wrap.std > .page { display: flex; flex-direction: column; align-items: stretch; gap: 0; padding: var(--hp) 18px 0; max-height: none; min-height: 0; overflow: hidden; }
+    :host .wrap.std :is(.hd, .h) { flex: none; box-sizing: border-box; height: var(--hh); min-height: 0; margin: 0; padding: 0; display: grid; gap: 4px; align-content: start; text-align: center; }
+    :host .wrap.std :is(.hd, .h) b { justify-self: center; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    :host .wrap.std :is(.hd, .h) b { font-size: 22px; } :host .wrap.std :is(.hd, .h) span { font-size: 15px; }
+    :host .wrap.std > .bback:not([hidden]) ~ .hd b, :host .wrap.std .two > .h b { max-width: calc(100% - 84px); }
+    :host .wrap.std :is(.hd, .h) span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    :host .wrap.std :is(.bback, .page.two > .back) { position: absolute; z-index: 2; left: 14px; top: calc(var(--hp) + var(--hh) / 2 - 22px) !important; ${GLASS_FILL} box-shadow: var(--hv-btn-sh, -1px 0 0 -0.4px rgba(0,0,0,0.28), 1px 0 0 -0.4px rgba(0,0,0,0.28)); }
+    :host .wrap.std .slab { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 0; flex: 1 1 0; min-height: 0; margin: 4px -18px 0; padding: 14px 18px 18px; box-sizing: border-box; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none;
+      -webkit-mask-image: linear-gradient(transparent, #000 14px); mask-image: linear-gradient(transparent, #000 14px); }
+    :host .wrap.std .slab::-webkit-scrollbar { display: none; }
+    :host .wrap.std.ft .slab { padding-bottom: 16px; -webkit-mask-image: linear-gradient(transparent, #000 14px, #000 calc(100% - 16px), transparent); mask-image: linear-gradient(transparent, #000 14px, #000 calc(100% - 16px), transparent); }
+    :host .wrap.std .ufoot > * { position: relative; left: auto; bottom: auto; transform: none; display: flex; align-items: center; justify-content: center; align-self: center; flex: none; margin: 0 0 18px; height: 44px; border-radius: 22px; padding: 0 24px; font-size: 15px; }
+    @media (min-width: 769px) and (pointer: coarse) { :host .wrap.std :is(.hd, .h) b { font-size: 27px; } :host .wrap.std :is(.hd, .h) span { font-size: 17px; } :host .wrap.std.lst { --rh: 61px; } :host .wrap.std.lst.ft { --rh: 59px; } :host .wrap.std .slab { padding-top: 22px; margin-top: 0; } :host .wrap.std .ufoot > * { height: 52px; border-radius: 26px; padding: 0 28px; font-size: 17px; margin-bottom: 20px; } }
+    @media (max-width: 768px) {
+      :host .wrap.std :is(.hd, .h) b { font-size: 28px; } :host .wrap.std :is(.hd, .h) span { font-size: 17px; }
+      :host .wrap.std { height: calc(100svh - var(--hemma-sat, env(safe-area-inset-top, 0px)) - var(--hemma-sab, env(safe-area-inset-bottom, 0px))); max-height: none; }
+      :host .wrap.std .slab { flex: none; height: min(463px, calc(100svh - var(--hemma-sat, env(safe-area-inset-top, 0px)) - var(--hemma-sab, env(safe-area-inset-bottom, 0px)) - 262px)); margin: 50px 11px 0; padding: 20px; border-radius: 36px; background: var(--hv-slab, rgba(var(--hv-pd, 0,0,0),0.3)); }
+      :host .wrap.std .slab, :host .wrap.std.ft .slab { -webkit-mask-image: none; mask-image: none; }
+      :host .wrap.std.ft .slab { padding-bottom: 20px; }
+      :host .wrap.std .ufoot > * { height: 52px; border-radius: 26px; padding: 0 30px; font-size: 17px; margin: 20px 0 0; }
+    }
+    :host .wrap.std :is(.ftbox:not(:empty), .ftiles, .fcard, .list, .nt, .sbar) + :is(.ftiles, .fcard, .list, .nt) { margin-top: 14px; }
+    :host .wrap.std .list[hidden] + .list { margin-top: 0; }
+    :host .wrap.std .lbl { flex: none; box-sizing: border-box; height: 40px; padding: 17px 2px 0; font-size: 13px; line-height: 16px; font-weight: 600; color: rgba(var(--hv-pk2, 235,235,245),0.62); display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+    :host .wrap.std :is(.slab, .slab > :is(.sys, .spg, .udet):first-child, .slab > .rep:first-child) > .lbl:first-child { height: 24px; padding-top: 0; }
+    :host .wrap.std .lbl small { font-size: 13px; font-weight: 500; }
+    :host .wrap.std .ftiles { flex: none; display: grid; gap: 10px; margin-bottom: 0; padding: 0; }
+    :host .wrap.std .ftiles.c1 { grid-template-columns: minmax(0, 1fr); } :host .wrap.std .ftiles.c2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } :host .wrap.std .ftiles.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    :host .wrap.std .ftile { position: relative; min-width: 0; height: 84px; box-sizing: border-box; margin: 0; padding: 12px 13px 0; border: 0; border-radius: 20px; background: var(--sc); color: inherit; font: inherit; text-align: left; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; align-content: start; overflow: hidden; -webkit-tap-highlight-color: transparent; }
+    :host .wrap.std button.ftile { cursor: pointer; filter: none; }
+    :host .wrap.std button.ftile::after { content: ""; position: absolute; inset: 0; background: var(--hv-hov-bg, #000); opacity: 0; transition: opacity .40s ease; pointer-events: none; }
+    @media (hover: hover) { :host .wrap.std button.ftile:hover::after { opacity: var(--hv-hov-op, .14); transition: opacity .18s ease; } }
+    :host .wrap.std .ftile .wt { display: block; height: 17px; line-height: 17px; font-size: 13px; font-weight: 500; color: rgba(var(--hv-pk2, 235,235,245),0.66); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    :host .wrap.std .ftile .wt i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; vertical-align: 0; }
+    :host .wrap.std .ftile .wv { display: block; font-size: 21px; line-height: 28px; font-weight: 650; letter-spacing: -0.025em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    :host .wrap.std .ftile .gs { min-height: 0; font-size: 12px; line-height: 15px; font-weight: 500; color: rgba(var(--hv-pk2, 235,235,245),0.6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+    :host .wrap.std .bar { height: 4px; border-radius: 2px; margin: 6px 0 0; background: rgba(var(--hv-pk, 255,255,255),0.18); overflow: hidden; }
+    :host .wrap.std .bar i { display: block; height: 100%; border-radius: 2px; transition: width .6s cubic-bezier(.32,.72,0,1), background-color .3s; }
+    :host .wrap.std .li .bar { margin: 7px 0 2px; }
+    @media (min-width: 769px) and (pointer: coarse) { :host .wrap.std .ftile { height: 92px; padding-top: 15px; } }
+    @media (max-width: 380px) { :host .wrap.std .ftiles.c3 { gap: 8px; } :host .wrap.std .ftiles.c3 .ftile { padding: 12px 9px 0; } :host .wrap.std .ftiles.c3 .wt { font-size: 12px; } :host .wrap.std .ftile .wt i { width: 7px; height: 7px; margin-right: 4px; } }
+    :host .wrap.std .fcard { flex: 1 0 auto; min-height: 104px; box-sizing: border-box; padding: 12px 14px 10px; border-radius: 20px; background: var(--sc); display: flex; flex-direction: column; gap: 0; }
+    :host .wrap.std .fhd { flex: none; display: flex; align-items: baseline; justify-content: space-between; gap: 10px; min-height: 17px; margin-bottom: 6px; font-size: 13px; font-weight: 600; color: rgba(var(--hv-pk2, 235,235,245),0.66); font-variant-numeric: tabular-nums; }
+    :host .wrap.std .flg { gap: 10px; flex-wrap: nowrap; font-weight: 500; color: inherit; } :host .wrap.std .flg span { height: auto; padding: 0; border-radius: 0; background: none; } :host .wrap.std .flg i { margin-right: 5px; }
+    :host .wrap.std .fcard .plot { flex: 1 1 0; height: auto; min-height: 40px; }
+    :host .wrap.std .plot svg.chart { position: absolute; inset: 0; width: 100%; height: 100%; } :host .wrap.std .plot .empty { height: 100%; }
+    :host .wrap.std .fcard .axis { flex: none; margin-top: 7px; font-size: 12px; line-height: 15px; font-weight: 500; color: rgba(var(--hv-pk2, 235,235,245),0.6); }
+    :host .wrap.std .fcard .seg { flex: none; align-self: flex-start; box-sizing: border-box; height: 28px; margin: 0 0 8px; padding: 2px; }
+    :host .wrap.std .fcard .seg .sth { top: 2px; left: 2px; height: calc(100% - 4px); } :host .wrap.std .fcard .seg button { padding: 0 13px; } :host .wrap.std .fcard .seg button::after { content: ""; position: absolute; inset: -8px 0; }
+    :host .wrap.std .list { flex: none; align-self: stretch; margin: 0; padding: 2px 0; border-radius: 20px; background: var(--sc); overflow: hidden; }
+    :host .wrap.std .list[hidden], :host .wrap.std .list:empty { display: none; }
+    :host .wrap.std .li { min-height: var(--rh); box-sizing: border-box; padding: 6px 14px; gap: 12px; font-size: 16px; }
+    :host .wrap.std .li + .li::before { left: 62px; right: 14px; } :host .wrap.std .li.pl::before { left: 14px; }
+    :host .wrap.std .li .ic { width: 36px; height: 36px; border-radius: 50%; background: rgba(var(--hv-pk, 255,255,255),0.11); } :host .wrap.std .li .ic.logo { border-radius: 9px; background: none; }
+    :host .wrap.std .li .ic > i { width: 20px; height: 20px; background: var(--k, var(--c, var(--hv-pi, #fff))); }
+    :host .wrap.std .li :is(.tx, .n) { flex: 1; min-width: 72px; display: grid; gap: 0; }
+    :host .wrap.std .li b { font-size: 16px; line-height: 20px; font-weight: 500; }
+    :host .wrap.std .li small { margin: 0; font-size: 13px; line-height: 16px; color: rgba(var(--hv-pk2, 235,235,245),0.6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-transform: none; }
+    :host .wrap.std .li .v { flex: 0 1 auto; max-width: 66%; min-width: 0; margin-left: auto; font-size: 16px; font-weight: 400; color: rgba(var(--hv-pk2, 235,235,245),0.62); }
+    :host .wrap.std .li .v:not(.bsv) { display: block; }
+    :host .wrap.std .li .v.bsv { color: rgba(var(--hv-pk, 255,255,255),0.82); font-weight: 500; } :host .wrap.std .li .v.bsv.low { color: #FF453A; }
+    :host .wrap.std .li .chev { width: 7px; height: 12px; flex: none; margin-left: -2px; color: rgba(var(--hv-pk2, 235,235,245),0.38); }
+    :host .wrap.std .li :is(.v, small).late, :host .wrap.std .li :is(.v, small).warn { color: var(--hv-plant-bad, var(--hemma-color-orange, #FF9230)) !important; } :host .wrap.std .li :is(.v, small).bad { color: var(--hemma-color-red, #FF453A) !important; }
+    :host .wrap.std .li.still { cursor: default; } :host .wrap.std a.li { text-decoration: none; }
+    :host .wrap.std .sbar { flex: none; display: flex; gap: 2px; height: 14px; border-radius: 7px; overflow: hidden; background: rgba(var(--hv-pk, 255,255,255),0.12); } :host .wrap.std .sbar i { display: block; height: 100%; min-width: 2px; background: var(--k); }
+    :host .wrap.std .nt { background: var(--sc); border-radius: 20px; margin-bottom: 0; }
+  `;
+  const BBACK_CSS = `.bback { width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; color: inherit; cursor: pointer; } .bback[hidden] { display: none; }
+    .bback svg { width: 11px; height: 18px; display: block; transform: translateX(-1px); } @media (hover: hover) { .bback:hover { filter: brightness(1.12); } }`;
+  const isEn = () => /^en/i.test(((document.querySelector('home-assistant') || {}).hass || {}).language || 'en');
+  // English subtitles and values are set in title case; other languages keep their own.
+  const titled = (s) => (isEn() ? String(s).replace(/\S+/g, (w, i) => (/^[a-z]{2,}$/.test(w) && !(i && /^(of|in|and|to|by|for|the|at|on)$/.test(w)) ? w[0].toUpperCase() + w.slice(1) : w)) : String(s));
+  const Tt = (k, en, v) => titled(T(k, en, v));
+  const loadColor = (kind, v) => { const [w, b] = { cpu: [80, 95], mem: [85, 95], vm: [97, 99], disk: [80, 90] }[kind]; return v >= b ? 'var(--hemma-color-red, #FF453A)' : v >= w ? 'var(--hemma-color-orange, #FF9230)' : { cpu: 'var(--hemma-color-teal, #00C3D0)', mem: 'var(--hemma-color-green, #30D158)', vm: 'var(--hemma-color-green, #30D158)', disk: '#FFD600' }[kind]; };
+  const loadBar = (kind, v) => `<div class="bar"><i style="width:${v == null ? 0 : Math.max(2, Math.min(100, v)).toFixed(0)}%;background:${v == null ? 'none' : loadColor(kind, v)}"></i></div>`;
+  const stdTile = (o) => { const tag = o.attr ? 'button' : 'div'; return `<${tag}${o.attr ? ` type="button" ${o.attr}` : ''}${o.data ? ' ' + o.data : ''} class="w ftile"><div class="wt">${o.dot ? `<i style="background:${o.dot}"></i>` : ''}${esc(o.label)}</div><div class="wv">${esc(o.value)}</div>${o.kind ? loadBar(o.kind, o.load) : `<div class="gs">${esc(o.sub || '')}</div>`}</${tag}>`; };
+  const stdTiles = (a) => { const t = a.filter(Boolean); return t.length ? `<div class="ftiles c${Math.min(3, t.length)}">${t.join('')}</div>` : ''; };
+  const stdRow = (o) => { const tag = o.attr ? 'button' : 'div'; return `<${tag}${o.attr ? ` type="button" ${o.attr}` : ''} class="li${o.icon ? '' : ' pl'}${o.attr ? '' : ' still'}"${o.color ? ` style="--c:${o.color}"` : ''}>${o.icon ? `<span class="ic"><i style="--i:url('${escU(o.icon)}')"></i></span>` : ''}<span class="n"><b>${esc(o.name)}</b>${o.sub ? `<small${o.subTone ? ` class="${o.subTone}"` : ''}>${esc(o.sub)}</small>` : ''}${o.extra || ''}</span>${o.value != null && o.value !== '' ? `<span class="v${o.tone ? ' ' + o.tone : ''}">${esc(o.value)}</span>` : ''}${o.chev ? CHEV_SVG : ''}</${tag}>`; };
+  const footBtn = (attr, text, busy, warn) => `<button type="button" class="lpill upill${document.documentElement.classList.contains('hemma-hv') ? ' hv' : ''}${warn ? ' warn' : ''}"${busy ? ' disabled' : ' ' + attr}>${esc(text)}</button>`;
   const moreInfo = (el, id) => { if (window.hemmaSensorPop && window.hemmaSensorPop(id)) return; el.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: id }, bubbles: true, composed: true })); };
   const ICO = (name, k) => `<i style="--i:url('${escU(iconUrl(name))}')${k ? `;--k:${k}` : ''}"></i>`;
   const ICX = (uri, k) => `<i style="--i:url('${escU(uri)}')${k ? `;--k:${k}` : ''}"></i>`;
@@ -2870,20 +2944,9 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     _build() {
       if (!this._config || !this._hass) return;
       this._built = true;
-      this.shadowRoot.innerHTML = `<style>${SHEET_CSS}${LIST_CSS}${SLAB_CSS}${BIG_CSS}
-        .wrap { position: relative; }
-        .bback { position: absolute; z-index: 2; left: 14px; top: 0; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; color: inherit; background: rgba(var(--hv-pk, 255,255,255),0.12); cursor: pointer; }
-        .bback[hidden] { display: none; }
-        .bback svg { width: 11px; height: 18px; display: block; transform: translateX(-1px); }
-        @media (max-width: 768px) { .wrap > .hd { margin-top: -20px; } }
-        .bgt { flex: none; font-size: 15px; font-weight: 600; margin: 14px 4px 8px; }
-        .bgt:first-child { margin-top: 2px; }
-        .body .list + .bgt { margin-top: 18px; }
-        @media (max-width: 768px) { .slab .bgt { margin-bottom: -6px; } }
-        .li .chev { width: 7px; height: 12px; flex: none; margin-left: 10px; color: rgba(var(--hv-pk, 255,255,255),0.35); }
-        .tx small.lowt { color: #FF453A; }</style><div class="wrap multi lst"><button type="button" class="bback" hidden aria-label="${esc(T('ui.back', 'Back'))}">${BACK_SVG}</button><div class="hd"><b></b><span></span></div><div class="body slab"></div></div>`;
+      this.shadowRoot.innerHTML = `<style>${SHEET_CSS}${LIST_CSS}${BIG_CSS}${BBACK_CSS}${STD_CSS}
+        .wrap .li .tx small.lowt { color: #FF453A; }</style><div class="wrap multi lst std"><button type="button" class="bback" hidden aria-label="${esc(T('ui.back', 'Back'))}">${BACK_SVG}</button><div class="hd"><b></b><span></span></div><div class="body slab"></div></div>`;
       const body = this.shadowRoot.querySelector('.body');
-      body.style.cssText = 'align-self:stretch;display:flex;flex-direction:column';
       const go = (room) => { this._room = room; this._paint(); this.dispatchEvent(new CustomEvent('hemma-deep', { detail: room != null, bubbles: true, composed: true })); if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) body.animate([{ opacity: 0, transform: `translateX(${room != null ? 24 : -24}px)` }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.32,.72,0,1)' }); };
       this.shadowRoot.querySelector('.bback').onclick = () => go(null);
       body.onclick = (e) => { const b = e.target.closest('.li'); if (!b) return; if (b.dataset.room != null) return go(b.dataset.room); if (b.dataset.id) moreInfo(this, b.dataset.id); };
@@ -2962,11 +3025,11 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       const off = this._offline().map((e) => Object.assign({ id: e.entity_id }, this._device(e.entity_id)));
       if (this._room == null) root.querySelector('.hd b').textContent = this._config.name || T('battery.title', 'Batteries');
       if (this._room == null) root.querySelector('.hd span').textContent = !rows.length && !off.length ? T('battery.none_found', 'No battery sensors found')
-        : low.length ? T('battery.n_low', '{n} low', { n: low.length }) : off.length ? T('battery.n_offline', '{n} Offline', { n: off.length }) : T('battery.all_healthy', 'All healthy');
-      const offRow = (r) => `<button type="button" class="li" data-id="${esc(r.id)}"><span class="ic" style="background:rgb(142,142,147)">${ICO(r.icon, '#fff')}</span>`
+        : low.length ? Tt('battery.n_low', '{n} low', { n: low.length }) : off.length ? T('battery.n_offline', '{n} Offline', { n: off.length }) : Tt('battery.all_healthy', 'All healthy');
+      const offRow = (r) => `<button type="button" class="li" data-id="${esc(r.id)}"><span class="ic">${ICO(r.icon, 'rgba(var(--hv-pk, 255,255,255),0.6)')}</span>`
         + `<span class="tx"><b>${esc(r.name)}</b>${r.area ? `<small>${esc(r.area)}</small>` : ''}</span><span class="v bsv">${esc(T('state.offline', 'Offline'))}</span></button>`;
-      const offHtml = off.length && this._room == null ? `<div class="bgt">${esc(T('state.offline', 'Offline'))}</div><div class="list">${off.map(offRow).join('')}</div>` : '';
-      const row = (r) => `<button type="button" class="li" data-id="${esc(r.id)}"><span class="ic" style="background:rgb(${batHue(r.icon)})">${ICO(r.icon, '#fff')}</span>`
+      const offHtml = off.length && this._room == null ? `<div class="lbl"><span>${esc(T('state.offline', 'Offline'))}</span></div><div class="list">${off.map(offRow).join('')}</div>` : '';
+      const row = (r) => `<button type="button" class="li" data-id="${esc(r.id)}"><span class="ic">${ICO(r.icon, `rgb(${batHue(r.icon)})`)}</span>`
         + `<span class="tx"><b>${esc(r.name)}</b>${r.sub ? `<small${r.chg ? ' class="chg"' : ''}>${esc(r.sub)}</small>` : ''}</span>`
         + (() => { const bi = window.hemmaBatteryInfo && window.hemmaBatteryInfo(this._hass.states, r.id), chg = !!(r.chg || (bi && bi.charging));
           return `<span class="v bsv${chg ? ' chg' : r.pct <= BAT_LOW ? ' low' : ''}">${esc(r.pct + '%')}${window.hemmaBatteryGlyph ? window.hemmaBatteryGlyph(r.pct, chg) : ''}</span></button>`; })();
@@ -2976,24 +3039,23 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       if (this._room != null && (!grouped || !rooms.includes(this._room))) this._room = null;
       const back = root.querySelector('.bback');
       back.hidden = this._room == null;
-      if (!back.hidden) requestAnimationFrame(() => { const hd = root.querySelector('.hd'); back.style.top = Math.round(hd.offsetTop + hd.offsetHeight / 2 - 22) + 'px'; });
       let html;
       if (this._room != null) {
         const mine = rows.filter((r) => roomOf(r) === this._room);
         root.querySelector('.hd b').textContent = this._room;
-        root.querySelector('.hd span').textContent = mine.length === 1 ? T('battery.one_battery', '1 battery') : T('battery.n_batteries', '{n} batteries', { n: mine.length });
+        root.querySelector('.hd span').textContent = mine.length === 1 ? Tt('battery.one_battery', '1 battery') : Tt('battery.n_batteries', '{n} batteries', { n: mine.length });
         html = `<div class="list">${mine.map((r) => row(Object.assign({}, r, { sub: r.chg ? r.sub : '' }))).join('')}</div>`;
       } else if (grouped) {
         const glyph = (k) => (/living|lounge|family/i.test(k) ? 'living-room' : /bed/i.test(k) ? 'bedroom' : /kitchen/i.test(k) ? 'kitchen' : /dining/i.test(k) ? 'dining' : 'home');
         const roomRow = (k) => {
           const mine = rows.filter((r) => roomOf(r) === k), lo = Math.min(...mine.map((r) => r.pct));
-          const sub = (mine.length === 1 ? T('battery.one_battery', '1 battery') : T('battery.n_batteries', '{n} batteries', { n: mine.length })) + ' · ' + T('battery.lowest_n', 'lowest {n}', { n: lo + '%' });
-          return `<button type="button" class="li" data-room="${esc(k)}"><span class="ic" style="background:rgb(142,142,147)"><i style="--i:url('${escU(iconUrl(glyph(k)))}')"></i></span>`
+          const sub = (mine.length === 1 ? Tt('battery.one_battery', '1 battery') : Tt('battery.n_batteries', '{n} batteries', { n: mine.length })) + ' · ' + Tt('battery.lowest_n', 'lowest {n}', { n: lo + '%' });
+          return `<button type="button" class="li" data-room="${esc(k)}"><span class="ic">${ICO(glyph(k))}</span>`
             + `<span class="tx"><b>${esc(k)}</b><small${lo <= BAT_LOW ? ' class="lowt"' : ''}>${esc(sub)}</small></span>${CHEV_SVG}</button>`;
         };
-        html = `<div class="bgt">${esc(T('battery.lowest', 'Lowest'))}</div><div class="list">${rows.slice(0, 3).map(row).join('')}</div>`
-          + `<div class="bgt">${esc(T('battery.by_room', 'By Room'))}</div><div class="list">${rooms.map(roomRow).join('')}</div>`;
-      } else html = rows.length ? (offHtml ? `<div class="bgt">${esc(T('battery.title', 'Batteries'))}</div>` : '') + `<div class="list">${rows.map(row).join('')}</div>` : '';
+        html = `<div class="lbl"><span>${esc(T('battery.lowest', 'Lowest'))}</span></div><div class="list">${rows.slice(0, 3).map(row).join('')}</div>`
+          + `<div class="lbl"><span>${esc(T('battery.by_room', 'By Room'))}</span></div><div class="list">${rooms.map(roomRow).join('')}</div>`;
+      } else html = rows.length ? (offHtml ? `<div class="lbl"><span>${esc(T('battery.title', 'Batteries'))}</span></div>` : '') + `<div class="list">${rows.map(row).join('')}</div>` : '';
       swapHTML(body, offHtml + html);
       // Late icons are swapped in place: rebuilding the rows mid-morph replaces the row the tile is flying into.
       needMdi(rows.concat(off).map((r) => r.icon), () => body.querySelectorAll('.li').forEach((li) => {
@@ -3020,32 +3082,22 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     _build() {
       if (!this._config || !this._hass) return;
       this._built = true;
-      this.shadowRoot.innerHTML = `<style>${SHEET_CSS}${LIST_CSS}${SLAB_CSS}${BIG_CSS}
-        .wrap { position: relative; }
-        .bback { position: absolute; z-index: 2; left: 14px; top: 0; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; color: inherit; background: rgba(var(--hv-pk, 255,255,255),0.12); cursor: pointer; }
-        .bback[hidden] { display: none; }
-        .bback svg { width: 11px; height: 18px; display: block; transform: translateX(-1px); }
+      this.shadowRoot.innerHTML = `<style>${SHEET_CSS}${LIST_CSS}${BIG_CSS}${BBACK_CSS}
         .udet .li { cursor: default; } .udet .li[data-more], .udet a.li { cursor: pointer; text-decoration: none; }
         .udet .nt { flex: none; align-self: stretch; box-sizing: border-box; border-radius: var(--hemma-pop-tile-r, 20px); background: rgba(var(--hv-pd, 0,0,0),0.2); padding: 14px 16px; font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; -webkit-user-select: text; user-select: text;
           --markdown-link-color: var(--hemma-color-teal, #00C3D0); --primary-color: var(--hemma-color-teal, #00C3D0); --primary-text-color: var(--hv-pi, #fff); --markdown-code-background-color: rgba(var(--hv-pk, 255,255,255),0.12); }
         .udet .nt.pl { white-space: pre-wrap; }
-        .udet .nt.msg { margin-top: 12px; background: rgba(10,132,255,0.22); } .udet .nt.msg.warning { background: rgba(255,159,10,0.22); } .udet .nt.msg.error { background: rgba(255,69,58,0.24); }
+        .udet .nt.msg { background: rgba(10,132,255,0.22); } .udet .nt.msg.warning { background: rgba(255,159,10,0.22); } .udet .nt.msg.error { background: rgba(255,69,58,0.24); }
         .udet .nt.wait { color: rgba(var(--hv-pk2, 235,235,245),0.6); }
-        @media (min-width: 769px) { .rep > .lbl { padding-top: 18px; } }
-        .urep .li b { -webkit-line-clamp: none; } .urep .li small { white-space: normal; } .urep .nt { margin-top: 12px; } .urep .nt + .list { margin-top: 12px; }
-        .udet .li:not(.upd) + .li::before { left: 0; } @media (min-width: 769px) { .udet .li:not(.upd) { padding-left: 16px; } .udet .li:not(.upd) + .li::before { left: 16px; } }
-        .upill.lpill.warn:not(.hv) { color: #FF9F0A; }
+        .urep .li b { -webkit-line-clamp: none; } :host .wrap.std .urep .li small { white-space: normal; }
+        .upill.lpill.warn:not(.hv) { color: #FF9F0A; } .upill.lpill[disabled] { cursor: default; opacity: .6; }
         .hd span.sevw { color: #FF9F0A; } .hd span.seve { color: #FF453A; }
-        .udet .lbl { padding-top: 18px; } .udet .nt + .list { margin-top: 12px; }
-        .udet .chev, .rep .chev { width: 7px; height: 12px; flex: none; color: rgba(var(--hv-pk, 255,255,255),0.35); }
-        :host .wrap .ufoot .spill { display: flex; align-items: center; justify-content: center; position: relative; align-self: center; flex: none; margin: 14px 0 4px; height: 44px; box-sizing: border-box; border: 0; border-radius: 22px; padding: 0 24px; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; background: rgba(var(--hv-pk, 255,255,255),0.14); color: var(--hv-pi, #fff); -webkit-tap-highlight-color: transparent; }
-        :host .wrap .ufoot .spill.warn { color: #FF9F0A; } :host .wrap .ufoot .spill[disabled] { cursor: default; opacity: .6; } @media (hover: hover) { .ufoot .spill:not([disabled]):hover { filter: brightness(1.12); } }
-        @media (max-width: 768px) { :host .wrap .ufoot .spill { height: 52px; border-radius: 26px; padding: 0 28px; font-size: 16px; margin: auto 0 4px; } }
-        @media (min-width: 769px) { :host .wrap.det { overflow: hidden; } .wrap.det .body { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; margin: -14px 0 calc(-1 * var(--ub, 0px)); padding: 14px 0 var(--ub, 0px); -webkit-mask-image: linear-gradient(transparent, #000 14px); mask-image: linear-gradient(transparent, #000 14px); } .wrap.det .body::-webkit-scrollbar { display: none; } .wrap.det.ft .body { margin-bottom: 0; padding-bottom: 18px; -webkit-mask-image: linear-gradient(transparent, #000 14px, #000 calc(100% - 26px), transparent); mask-image: linear-gradient(transparent, #000 14px, #000 calc(100% - 26px), transparent); } .wrap.det.ft .ufoot .spill { margin-top: 4px; } }</style><div class="wrap multi lst"><button type="button" class="bback" hidden aria-label="${esc(T('ui.back', 'Back'))}">${BACK_SVG}</button><div class="hd"><b></b><span></span></div><div class="body slab"></div><div class="ufoot"></div></div>`;
+        ${STD_CSS}
+        :host .wrap.std :is(.udet .nt.msg) { background: rgba(10,132,255,0.22); } :host .wrap.std .udet .nt.msg.warning { background: rgba(255,159,10,0.22); } :host .wrap.std :is(.udet .nt.msg, .spg .nt).error { background: rgba(255,69,58,0.24); }
+        .body.done { justify-content: center; align-items: center !important; }</style><div class="wrap multi lst std"><button type="button" class="bback" hidden aria-label="${esc(T('ui.back', 'Back'))}">${BACK_SVG}</button><div class="hd"><b></b><span></span></div><div class="body slab"></div><div class="ufoot"></div></div>`;
       this._det = this._rep = null;
       this.shadowRoot.querySelector('.bback').onclick = () => this._open(null);
       const body = this.shadowRoot.querySelector('.body');
-      body.style.cssText = 'align-self:stretch;display:flex;flex-direction:column;align-items:center';
       body.onclick = this.shadowRoot.querySelector('.ufoot').onclick = async (e) => {
         const t = e.target.closest('button, .li');
         if (!t) return;
@@ -3115,7 +3167,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
         + (n ? n.msgs.map((m, i) => `<div class="nt msg ${esc(m.severity)}" data-m="${i}"></div>`).join('') : '')
         + (!n ? lbl(T('updates.whats_new', "What's New")) + `<div class="nt wait">${esc(T('native.loading', 'Loading…'))}</div>`
           : (n.mine ? lbl(T('updates.for_yours', 'For Your Integrations')) + box('mine') : '') + (n.more ? lbl(n.mine ? T('updates.everything_else', 'Everything Else') : T('updates.whats_new', "What's New")) + box('more') : '') + (!n.mine && !n.more ? lbl(T('updates.whats_new', "What's New")) + `<div class="nt wait">${esc(T('updates.no_notes', 'No release notes for this update.'))}</div>` : ''))
-        + `<div class="list">${url ? `<a class="li" href="${esc(url)}" target="_blank" rel="noreferrer noopener"><span class="tx"><b>${esc(T('updates.read_online', 'Full Release Notes'))}</b></span>${CHEV_SVG}</a>` : ''}<div class="li" role="button" tabindex="0" data-more="${esc(id)}"><span class="tx"><b>${esc(T('updates.more_options', 'More Options'))}</b></span>${CHEV_SVG}</div></div></div>`;
+        + `<div class="list">${url ? `<a class="li pl" href="${esc(url)}" target="_blank" rel="noreferrer noopener"><span class="tx"><b>${esc(T('updates.read_online', 'Full Release Notes'))}</b></span>${CHEV_SVG}</a>` : ''}<div class="li pl" role="button" tabindex="0" data-more="${esc(id)}"><span class="tx"><b>${esc(T('updates.more_options', 'More Options'))}</b></span>${CHEV_SVG}</div></div></div>`;
       if (body._html === html) return;
       const at = body.scrollTop;
       body._html = html; body.innerHTML = html;
@@ -3187,28 +3239,28 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       const sev = root.querySelector('.hd span');
       sev.textContent = i.severity === 'critical' ? T('updates.sev_critical', 'Critical') : bad ? T('updates.sev_error', 'Error') : T('updates.sev_warning', 'Warning');
       sev.className = bad ? 'seve' : 'sevw';
-      const go = (attr, label, act) => `<div class="li" role="button" tabindex="0" ${attr}><span class="tx"><b>${esc(label)}</b></span>${act ? '' : CHEV_SVG}</div>`;
+      const go = (attr, label, act) => `<div class="li pl" role="button" tabindex="0" ${attr}><span class="tx"><b>${esc(label)}</b></span>${act ? '' : CHEV_SVG}</div>`;
       const learn = String(i.learn_more_url || ''), rows = [];
       if (menu && !fix.busy) (Array.isArray(s.menu_options) ? s.menu_options.map((o) => [o, L(at + 'menu_options.' + o) || o.replace(/_/g, ' ')]) : Object.entries(s.menu_options || {})).forEach(([o, l]) => rows.push(go(`data-fix="${esc(o)}"`, l)));
       if (fields || away) rows.push(go('data-nav="/config/repairs"', T('updates.open_in_ha', 'Open in Home Assistant')));
       if (/^homeassistant:\/\//.test(learn)) rows.push(go(`data-nav="${esc(learn.replace('homeassistant://', '/'))}"`, T('updates.learn_more', 'Learn More')));
-      else if (/^https?:/.test(learn)) rows.push(`<a class="li" href="${esc(learn)}" target="_blank" rel="noreferrer noopener"><span class="tx"><b>${esc(T('updates.learn_more', 'Learn More'))}</b></span>${CHEV_SVG}</a>`);
+      else if (/^https?:/.test(learn)) rows.push(`<a class="li pl" href="${esc(learn)}" target="_blank" rel="noreferrer noopener"><span class="tx"><b>${esc(T('updates.learn_more', 'Learn More'))}</b></span>${CHEV_SVG}</a>`);
       if (!i.is_fixable) rows.push(go('data-ignore="1"', T('updates.ignore', 'Ignore'), 1));
       const html = `<div class="udet urep" style="display:contents"><div class="list"><div class="li upd still"><span class="ic">${ICX(XI.wrench, bad ? '#FF453A' : '#FF9F0A')}</span><span class="tx"><b>${esc(r.title)}</b><small>${esc(T('updates.reported_by', 'Reported by {name}', { name: from }))}</small></span></div></div>`
         + (err ? `<div class="nt msg error">${esc(err)}</div>` : '') + (notes ? '<div class="nt" data-t></div>' : '') + (rows.length ? `<div class="list">${rows.join('')}</div>` : '') + '</div>';
       const boot = /restart|reboot/.test((s && s.step_id) || '');
       const label = fix.busy ? (boot ? T('updates.restarting', 'Restarting') : T('updates.working', 'Working')) + '…' : form ? L(at + 'submit') || L('ui.panel.config.integrations.config_flow.submit') || T('updates.submit', 'Submit') : '';
-      const foot = label ? `<button type="button" class="spill${boot ? ' warn' : ''}"${fix.busy ? ' disabled' : ' data-fix="1"'}>${esc(label)}</button>` : '';
-      this._foot(foot, true);
+      const foot = label ? footBtn('data-fix="1"', label, fix.busy, boot) : '';
+      this._foot(foot);
       const sig = html + notes;
       if (body._html === sig) return;
       body._html = sig; body.innerHTML = html;
       body.querySelectorAll('.nt[data-t]').forEach((d) => this._md(d, notes));
     }
-    _foot(html, page) {
+    _foot(html) {
       const uf = this.shadowRoot.querySelector('.ufoot');
       if ((uf._html || '') !== html) { uf._html = html; uf.innerHTML = html; }
-      this.shadowRoot.querySelector('.wrap').classList.toggle('ft', !!(html && page));
+      this.shadowRoot.querySelector('.wrap').classList.toggle('ft', !!html);
     }
     _logo(e) {
       let pic = e.attributes.entity_picture || null;
@@ -3216,12 +3268,9 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       return pic ? `<span class="ic logo"><img src="${esc(pic)}" alt="" loading="lazy" onerror="this.parentNode.className='ic nologo';this.remove()"></span>` : `<span class="ic">${ICX(XI.box)}</span>`;
     }
     // Rows change in place as installs move along: a finished one closes up, a moved one slides, and none flash by being rebuilt.
-    _rows(body, list, lbl, rows) {
+    _rows(body, list, rows) {
       const E = 'cubic-bezier(0.32, 0.72, 0, 1)', still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const make = (h) => { const t = document.createElement('template'); t.innerHTML = h.trim(); const el = t.content.firstElementChild; el._h = h; el._ic = (el.querySelector('.ic') || {}).outerHTML || ''; return el; };
-      const old = body.querySelector(':scope > .lbl');
-      if (lbl) { const nl = make(lbl); if (!old) body.insertBefore(nl, list); else if (old._h !== lbl && old.outerHTML !== nl.outerHTML) old.replaceWith(nl); }
-      else if (old) old.remove();
       const keyOf = (li) => li.dataset.id || li.dataset.x, have = new Map([...list.children].map((li) => [keyOf(li), li])), want = new Set(rows.map((r) => r[0]));
       const before = new Map([...have].map(([id, li]) => [id, li.getBoundingClientRect().top]));
       const order = [];
@@ -3280,16 +3329,10 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       const back = root.querySelector('.bback'), dst = this._det && S[this._det];
       if (this._det && (!dst || dst.state !== 'on')) { this._det = null; body._html = null; this.dispatchEvent(new CustomEvent('hemma-deep', { detail: !!this._all, bubbles: true, composed: true })); }
       back.hidden = !this._det && !rep && !this._all;
-      const wrap = root.querySelector('.wrap'); wrap.classList.toggle('det', !!this._det);
-      if (this._det) requestAnimationFrame(() => wrap.style.setProperty('--ub', getComputedStyle(wrap).paddingBottom));
-      if (rep) {
-        requestAnimationFrame(() => { const hd = root.querySelector('.hd'); back.style.top = Math.round(hd.offsetTop + hd.offsetHeight / 2 - 22) + 'px'; });
-        return this._repair(rep);
-      }
+      if (rep) return this._repair(rep);
       if (this._det) {
         root.querySelector('.hd b').textContent = nameOf(dst);
         this._foot('');
-        requestAnimationFrame(() => { const hd = root.querySelector('.hd'); back.style.top = Math.round(hd.offsetTop + hd.offsetHeight / 2 - 22) + 'px'; });
         return this._detail(this._det);
       }
       const rank = (id) => { const i = UPD_MAIN.indexOf(id); return i < 0 ? 9 : i; };
@@ -3301,24 +3344,23 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       (window.hemmaRestartOwed ? window.hemmaRestartOwed() : []).forEach((x) => { const id = ids.find((i) => lc(S[i].attributes.friendly_name) === lc(x.name) || lc(nameOf(S[i])) === lc(x.name)); if (id) { if (!restart.includes(id) && !pending.includes(id)) restart.push(id); } else if (!extra.includes(x.name)) extra.push(x.name); });
       root.querySelector('.hd b').textContent = (!this._all && this._config.name) || T('updates.title', 'Software Updates');
       root.querySelector('.hd span').textContent = pending.length ? (pending.length === 1 ? T('updates.one', '1 Update') : T('updates.n', '{n} Updates', { n: pending.length }))
-        : restart.length || extra.length ? T('updates.restart_required', 'Restart required') : T('updates.up_to_date', 'Up to date');
+        : restart.length || extra.length ? Tt('updates.restart_required', 'Restart required') : Tt('updates.up_to_date', 'Up to date');
       const logo = (e) => this._logo(e);
       const row = (id, sub, act, val) => { const e = S[id];
         return `<div class="li upd" role="button" tabindex="0" data-id="${esc(id)}">${logo(e)}<span class="tx"><b>${esc(nameOf(e))}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span>${act || ''}${val ? `<span class="v">${esc(val)}</span>` : ''}</div>`; };
       const ver = (e) => e.attributes.installed_version || e.attributes.latest_version || '';
       let html = '', foot = '';
       const ready = pending.filter((id) => !S[id].attributes.in_progress);
-      let lbl = '', rows = [];
+      let rows = [];
       if (pending.length || restart.length || extra.length) {
-        lbl = (ready.length > 1 ? `<div class="lbl all"><span>${esc(T('updates.available', 'Available Updates'))}</span><button type="button" data-all="${esc(ready.join(','))}">${esc(T('updates.update_all', 'Update All'))}</button></div>` : '');
         rows = pending.map((id) => { const a = S[id].attributes;
             return [id, row(id, a.latest_version || '',
               a.in_progress ? `<span class="pillb busy">${esc(T('updates.updating', 'Updating'))}…</span>` : `<button type="button" class="pillb" data-install="${esc(id)}">${esc(T('updates.update', 'Update'))}</button>`)]; })
           .concat(restart.map((id) => [id, row(id, T('updates.restart_required', 'Restart required'), `<button type="button" class="pillb warn" data-restart="1">${esc(T('updates.restart', 'Restart'))}</button>`)]))
           .concat(extra.map((nm) => ['restart:' + nm, `<div class="li upd still" data-x="${esc('restart:' + nm)}"><span class="ic">${ICX(XI.box)}</span><span class="tx"><b>${esc(nm)}</b><small>${esc(T('updates.restart_required', 'Restart required'))}</small></span><button type="button" class="pillb warn" data-restart="1">${esc(T('updates.restart', 'Restart'))}</button></div>`]));
         if (this._home && !this._all) return this._home({ rows });
-        html += lbl + `<div class="list">` + rows.map((r) => r[1]).join('') + `</div>`;
-        foot = (ready.length > 1 ? `<button type="button" class="lpill upill${document.documentElement.classList.contains('hemma-hv') ? ' hv' : ''}" data-all="${esc(ready.join(','))}">${esc(T('updates.update_all', 'Update All'))}</button>` : '');
+        html += `<div class="list">` + rows.map((r) => r[1]).join('') + `</div>`;
+        foot = (ready.length > 1 ? footBtn(`data-all="${esc(ready.join(','))}"`, T('updates.update_all', 'Update All')) : '');
       } else {
         if (this._home && !this._all) return this._home({ rows });
         const core = S['update.home_assistant_core_update'], ver = core && (core.attributes.installed_version || '');
@@ -3330,7 +3372,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       this._foot(foot);
       const list = body.querySelector(':scope > .list');
       if (body._html !== html && list && (rows.length || list.children.length)) {
-        body._html = html; this._rows(body, list, lbl, rows);
+        body._html = html; this._rows(body, list, rows);
         const rp = body.querySelector(':scope > .rep');
         if ((rp ? rp.outerHTML : '') !== repH) { if (rp) rp.remove(); if (repH) body.insertAdjacentHTML('beforeend', repH); }
         return;
@@ -3418,34 +3460,19 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       super._build();
       if (!this._built) return;
       const root = this.shadowRoot, st = document.createElement('style');
-      st.textContent = `.sys { display: contents; } .sys > .lbl:first-child { padding-top: 2px; } .sys > .lbl { padding-top: 18px; }
-        .sys .chev { width: 7px; height: 12px; flex: none; margin-left: 10px; color: rgba(var(--hv-pk, 255,255,255),0.35); }
-        .sys .v { margin-left: auto; flex: none; color: rgba(var(--hv-pk2, 235,235,245),0.6); } .sys .v.late { color: #FF9F0A; }
-        .sys .li small { text-transform: none; } .sys .li .tm { font-style: normal; } @media (max-width: 768px) { .sys .li .chev { margin-left: -4px; } .sys .li:has(> .chev) .tm { display: none; } }
-        .sgs { flex: none; align-self: stretch; display: flex; gap: 8px; }
-        .sg { position: relative; margin: 0; border: 0; font: inherit; color: inherit; text-align: left; overflow: hidden; -webkit-tap-highlight-color: transparent;
-          flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 7px; padding: 11px 13px 13px; border-radius: var(--hemma-pop-tile-r, 16px); background: rgba(var(--hv-pd, 0,0,0),0.2); }
-        .sg span { font-size: 12px; color: rgba(var(--hv-pk2, 235,235,245),0.6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .sg b { font-size: 19px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1.1; }
-        .sg em { height: 4px; border-radius: 2px; background: rgba(var(--hv-pk, 255,255,255),0.16); overflow: hidden; } .sg em i { display: block; height: 100%; width: 0; border-radius: 2px; transition: width .6s cubic-bezier(.32,.72,0,1), background-color .3s; }
-        button.sg { cursor: pointer; } button.sg::after { content: ""; position: absolute; inset: 0; background: var(--hv-hov-bg, #000); opacity: 0; transition: opacity .40s ease; pointer-events: none; }
-        @media (hover: hover) { button.sg:hover::after { opacity: var(--hv-hov-op, .14); transition: opacity .18s ease; } }
-        .spg { display: contents; } .spg > .lbl:first-child { padding-top: 2px; } .spg > .lbl { padding-top: 18px; } .spg > .list + .list { margin-top: 12px; }
-        @media (min-width: 769px) { .spg .li { padding-left: 16px; } .spg .li + .li::before { left: 16px; } .spg .li.ap { padding-left: 10px; } .spg .li.ap + .li.ap::before { left: 58px; } } @media (max-width: 768px) { .spg .li:not(.ap) + .li::before { left: 0; } }
-        .spg .li b { white-space: nowrap; } .spg .li .v { max-width: 62%; margin-left: auto; } .spg .li .v.late, .spg small.late { color: #FF9F0A; } .spg .li .v.ok { color: #30D158; }
-        .spg .chev { width: 7px; height: 12px; flex: none; margin-left: -2px; color: rgba(var(--hv-pk, 255,255,255),0.35); }
+      st.textContent = `.sys, .spg { display: contents; }
+        .sys .li .tm { font-style: normal; } .sys .li.nw b { display: block; white-space: nowrap; } .sys .li.nw .v { display: block; } .sys .notm .tm, .sys:not(.full) .li.wide { display: none; } @media (min-width: 769px) { .sys .li.wide.wide.wide { display: flex; } }
+        .spg .li b { white-space: nowrap; } .spg .li .v.ok { color: #30D158; }
         .spg .sgd { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--k); }
-        .spg .nt { flex: none; align-self: stretch; box-sizing: border-box; border-radius: var(--hemma-pop-tile-r, 20px); background: rgba(var(--hv-pd, 0,0,0),0.2); padding: 14px 16px; font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; }
-        .spg .nt.error { background: rgba(255,69,58,0.24); margin-bottom: 12px; } .spg .nt.wait { color: rgba(var(--hv-pk2, 235,235,245),0.6); }
-        .sgc { flex: none; align-self: stretch; box-sizing: border-box; border-radius: var(--hemma-pop-tile-r, 20px); background: rgba(var(--hv-pd, 0,0,0),0.2); padding: 12px 14px 10px; }
+        .spg .nt { flex: none; align-self: stretch; box-sizing: border-box; padding: 14px 16px; font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; }
+        .spg .nt.wait { color: rgba(var(--hv-pk2, 235,235,245),0.6); }
+        :host .wrap.std .sgc { flex: none; min-height: 0; }
         .sgc .cap { display: flex; justify-content: space-between; font-size: 12px; font-weight: 500; color: rgba(var(--hv-pk2, 235,235,245),0.6); font-variant-numeric: tabular-nums; min-height: 1.2em; }
         .sgc .pl { position: relative; height: 104px; margin: 4px 4px 6px 0; } .sgc .pl svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
         .sgc .pl s { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; left: 100%; }
-        .sbar { flex: none; align-self: stretch; display: flex; gap: 2px; height: 14px; border-radius: 7px; overflow: hidden; background: rgba(var(--hv-pk, 255,255,255),0.12); margin: 2px 0 14px; } .sbar i { display: block; height: 100%; min-width: 2px; background: var(--k); }
-        @media (max-width: 768px) { .spg :is(.nt:not(.error)), .sgc { background: var(--hv-slab-group, rgba(var(--hv-pk, 255,255,255),0.07)); border-radius: 20px; } }
-        @media (max-width: 768px) { .sgs { gap: 10px; } .sg { padding: 13px 14px 14px; border-radius: 20px; background: var(--hv-slab-group, rgba(var(--hv-pk, 255,255,255),0.07)); } .sg span { font-size: 13px; } .sg b { font-size: 22px; } }`;
+        .spg .sbar { margin: 2px 0 0; }`;
       root.appendChild(st);
-      this._stk = [];
+      this._stk = []; watchTiles(this);
       root.querySelector('.bback').onclick = () => { if (this._stk.length && !this._det && !this._rep) return this._step(null); if (!this._det && !this._rep) this._all = false; this._open(null); };
       const body = root.querySelector('.body'), base = body.onclick;
       root.querySelector('.ufoot').onclick = body.onclick = (e) => {
@@ -3453,7 +3480,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
         if (p) return this._step(p.dataset.page);
         if (e.target.closest('[data-backup]')) return this._backup();
         if (e.target.closest('[data-reboot]')) return this._restart();
-        const t = e.target.closest('.li, .sg');
+        const t = e.target.closest('.li, .ftile');
         if (t && t.dataset.list) { this._all = true; return this._open(null); }
         if (t && t.dataset.rest) { this._full = true; body._html = null; return this._paint(); }
         return base(e);
@@ -3527,14 +3554,13 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       const root = this.shadowRoot, k = (this._stk || [])[(this._stk || []).length - 1];
       if (this._boot && (this._hass.connected === false ? (this._down = true) && 0 : this._down || Date.now() - this._boot > 18e4)) this._boot = this._down = 0;
       if (!k || this._det || this._rep) return super._paint();
-      const body = root.querySelector('.body'), wrap = root.querySelector('.wrap'), back = root.querySelector('.bback');
+      const body = root.querySelector('.body'), back = root.querySelector('.bback');
       if (!body) return;
       const P = this._page(k);
       root.querySelector('.hd b').textContent = P.title;
-      const sub = root.querySelector('.hd span'); sub.textContent = P.sub || ''; sub.className = P.tone || '';
-      back.hidden = false; wrap.classList.add('det');
-      requestAnimationFrame(() => { const hd = root.querySelector('.hd'); back.style.top = Math.round(hd.offsetTop + hd.offsetHeight / 2 - 22) + 'px'; wrap.style.setProperty('--ub', getComputedStyle(wrap).paddingBottom); });
-      this._foot(P.foot || '', true);
+      const sub = root.querySelector('.hd span'); sub.textContent = titled(P.sub || ''); sub.className = P.tone || '';
+      back.hidden = false;
+      this._foot(P.foot || '');
       const html = `<div class="spg">${this._oops ? `<div class="nt error">${esc(this._oops)}</div>` : ''}${P.html}</div>`;
       if (body._html !== html) {
         const at = body.scrollTop;
@@ -3617,21 +3643,22 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     _bkBad(x) { return ['failed_addons', 'failed_agent_ids', 'failed_folders'].some((f) => (x[f] || []).length); }
     _page(k) {
       const h = this._hass, S = h.states, d = this._pd || {}, srv = this._server();
-      const row = (b, v, attr, small, cls) => `<div class="li${attr ? '' : ' still'}"${attr ? ` role="button" tabindex="0" ${attr}` : ''}><span class="tx"><b>${esc(b)}</b>${small ? `<small${cls === 'bad' ? ' class="late"' : ''}>${esc(small)}</small>` : ''}</span>${v ? `<span class="v${cls && cls !== 'bad' ? ' ' + cls : ''}">${esc(v)}</span>` : ''}${attr ? CHEV_SVG : ''}</div>`;
+      const row = (b, v, attr, small, cls) => `<div class="li pl${attr ? '' : ' still'}"${attr ? ` role="button" tabindex="0" ${attr}` : ''}><span class="tx"><b>${esc(b)}</b>${small ? `<small${cls === 'bad' ? ' class="late"' : ''}>${esc(small)}</small>` : ''}</span>${v ? `<span class="v${cls && cls !== 'bad' ? ' ' + cls : ''}">${esc(v)}</span>` : ''}${attr ? CHEV_SVG : ''}</div>`;
       const lbl = (t) => `<div class="lbl"><span>${esc(t)}</span></div>`, list = (a) => (a.filter(Boolean).length ? `<div class="list">${a.filter(Boolean).join('')}</div>` : ''), wait = `<div class="nt wait">${esc(T('native.loading', 'Loading…'))}</div>`;
-      const pill = (attr, t, busy, warn) => `<button type="button" class="spill${warn ? ' warn' : ''}"${busy ? ' disabled' : ' ' + attr}>${esc(t)}</button>`;
+      const pill = footBtn;
       const ha = row(T('updates.open_in_ha', 'Open in Home Assistant'), '', 'data-nav="/config/backup"');
-      if (k === 'backup') {
+      if (k === 'backup' || k === 'backups') {
         const b = d.bk, title = T('system.backups', 'Backups');
         if (!b) return { title, html: wait };
+        const item = (x) => row(this._when(x.at), '', `data-page="bk:${esc(x.backup_id)}"`, this._bkBad(x) ? T('system.incomplete', 'Incomplete') : [this._size(Math.max(0, ...Object.values(x.agents || {}).map((a) => a.size || 0))), this._bkAt(b, x)].filter(Boolean).join(' · '), this._bkBad(x) ? 'bad' : '');
+        if (k === 'backups') return { title: T('system.all_backups', 'All Backups'), sub: T('server.n_total', '{n} total', { n: b.list.length }), html: list(b.list.slice(0, 40).map(item)) + list([ha]) };
         const failed = b.auto && b.tried > b.good + 6e4 && !d.busy, days = (b.sched.days || []).map((x) => ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'].indexOf(x)).filter((i) => i >= 0);
         const often = !b.auto || b.sched.recurrence === 'never' ? T('state.off', 'Off') : b.sched.recurrence === 'daily' || days.length === 7 || !days.length ? T('system.daily', 'Daily') : days.map((i) => new Intl.DateTimeFormat((h.locale || {}).language || undefined, { weekday: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, 1 + i)))).join(', ');
         const keep = !b.auto ? '' : b.keep.copies ? (b.keep.copies === 1 ? T('system.one_copy', '1 Copy') : T('system.n_copies', '{n} Copies', { n: b.keep.copies })) : b.keep.days ? this._ago(b.keep.days * 864e5) : T('system.keep_all', 'All');
         return { title, sub: d.busy ? (d.busy === 'backup' ? T('system.backing_up', 'Backing Up') + '…' : T('updates.working', 'Working') + '…') : failed ? T('system.last_failed', 'Last Backup Failed') : srv.backup ? this._when(srv.backup) : T('system.never', 'Never'), tone: failed ? 'sevw' : '',
-          html: b.errs.map((e) => `<div class="nt error">${esc(e)}</div>`).join('') + lbl(T('system.automatic', 'Automatic Backups'))
-            + list([row(T('system.schedule', 'Schedule'), often), b.auto && b.next ? row(T('system.next_backup', 'Next Backup'), this._when(b.next)) : '', keep ? row(T('system.keep', 'Keep'), keep) : ''])
-            + lbl(T('system.recent', 'Recent')) + (b.list.length ? list(b.list.slice(0, 8).map((x) => row(this._when(x.at), '', `data-page="bk:${esc(x.backup_id)}"`, this._bkBad(x) ? T('system.incomplete', 'Incomplete') : [this._size(Math.max(0, ...Object.values(x.agents || {}).map((a) => a.size || 0))), this._bkAt(b, x)].filter(Boolean).join(' · '), this._bkBad(x) ? 'bad' : ''))) : `<div class="nt wait">${esc(T('system.no_backups', 'No backups yet.'))}</div>`)
-            + list([ha]),
+          html: b.errs.map((e) => `<div class="nt error">${esc(e)}</div>`).join('') + lbl(T('system.auto', 'Automatic'))
+            + list([b.auto && b.next ? row(T('system.next_backup', 'Next Backup'), this._when(b.next)) : '', row(T('system.schedule', 'Schedule'), [often, keep].filter(Boolean).join(', '))])
+            + lbl(T('system.recent', 'Recent')) + (b.list.length ? list(b.list.slice(0, 3).map(item).concat(b.list.length > 3 ? row(T('system.all_backups', 'All Backups'), String(b.list.length), 'data-page="backups"') : ha)) : `<div class="nt wait">${esc(T('system.no_backups', 'No backups yet.'))}</div>`),
           foot: pill('data-backup="1"', d.busy === 'backup' ? T('system.backing_up', 'Backing Up') + '…' : T('system.back_up_now', 'Back Up Now'), !!d.busy) };
       }
       if (k.indexOf('bk:') === 0) {
@@ -3646,17 +3673,17 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       }
       if (k === 'version') {
         const v = d.ver, ver = (h.config || {}).version || '', names = ['Core', 'Operating System', 'Supervisor'];
-        const soft = UPD_MAIN.map((id, i) => { const e = S[id], a = (e && e.attributes) || {}, n = [ver, (v && v.os) || a.installed_version, (v && v.sup) || a.installed_version][i]; if (!n) return ''; const up = e && e.state === 'on'; return row(names[i], n, up ? `data-id="${esc(id)}"` : '', up ? T('system.n_available', '{v} Available', { v: a.latest_version || '' }) : e && e.state === 'off' ? T('updates.up_to_date', 'Up to date') : '', up ? 'bad' : ''); });
+        const soft = UPD_MAIN.map((id, i) => { const e = S[id], a = (e && e.attributes) || {}, n = [ver, (v && v.os) || a.installed_version, (v && v.sup) || a.installed_version][i]; if (!n) return ''; const up = e && e.state === 'on'; return row(names[i], n, up ? `data-id="${esc(id)}"` : '', up ? T('system.n_available', '{v} Available', { v: a.latest_version || '' }) : '', up ? 'bad' : ''); });
         const B = { green: 'Home Assistant Green', yellow: 'Home Assistant Yellow', 'rpi3-64': 'Raspberry Pi 3', 'rpi4-64': 'Raspberry Pi 4', 'rpi5-64': 'Raspberry Pi 5' }, host = (v && v.host) || {};
         const on = v ? v.hw || B[v.board] || (host.chassis === 'vm' || v.board === 'ova' ? T('system.vm', 'Virtual Machine') : /^generic/.test(v.board || '') ? T('system.pc', 'Computer') : '') : '', up = host.boot_timestamp > 0 ? Date.now() - host.boot_timestamp / 1000 : 0;
-        const info = [v && v.type && v.type !== 'Unknown' ? row(T('system.installation', 'Installation'), v.type) : '', on ? row(T('system.runs_on', 'Runs On'), on) : '', up > 0 ? row(T('system.running_for', 'Running For'), this._ago(up)) : ''];
-        return { title: 'Home Assistant', sub: ver, html: lbl(T('system.software', 'Software')) + list(soft) + list([row(T('system.whats_new_in', "What's New in {v}", { v: ver }), '', 'data-page="notes"')]) + (!v ? lbl(T('system.server', 'Server')) + wait : info.some(Boolean) ? lbl(T('system.server', 'Server')) + list(info) : ''),
+        const info = [on ? row(T('system.runs_on', 'Runs On'), on) : '', up > 0 ? row(T('system.running_for', 'Running For'), titled(this._ago(up))) : ''];
+        return { title: 'Home Assistant', sub: ver, html: lbl(T('system.software', 'Software')) + list(soft.concat(row(T('updates.whats_new', "What's New"), '', 'data-page="notes"'))) + (!v ? lbl(T('system.server', 'Server')) + wait : info.some(Boolean) ? lbl(T('system.server', 'Server')) + list(info) : ''),
           foot: pill('data-reboot="1"', this._boot ? T('updates.restarting', 'Restarting') + '…' : T('updates.restart', 'Restart'), !!this._boot, true) };
       }
       if (k === 'notes') {
         const n = this._rn, e = S[UPD_MAIN[0]], url = (n && n.url) || (e && /^https?:/.test(e.attributes.release_url || '') ? e.attributes.release_url : 'https://www.home-assistant.io/blog/categories/release-notes/'), box = (x) => `<div class="nt" data-n="${x}"></div>`;
         return { title: T('updates.whats_new', "What's New"), sub: (h.config || {}).version || '', html: (!n ? wait : (n.mine ? lbl(T('updates.for_yours', 'For Your Integrations')) + box('mine') : '') + (n.more ? (n.mine ? lbl(T('updates.everything_else', 'Everything Else')) : '') + box('more') : '') + (!n.mine && !n.more && !n.off ? `<div class="nt wait">${esc(T('updates.no_notes', 'No release notes for this update.'))}</div>` : ''))
-          + `<div class="list"><a class="li" style="text-decoration:none" href="${esc(url)}" target="_blank" rel="noreferrer noopener"><span class="tx"><b>${esc(T('updates.read_online', 'Full Release Notes'))}</b></span>${CHEV_SVG}</a></div>` };
+          + `<div class="list"><a class="li pl" href="${esc(url)}" target="_blank" rel="noreferrer noopener"><span class="tx"><b>${esc(T('updates.read_online', 'Full Release Notes'))}</b></span>${CHEV_SVG}</a></div>` };
       }
       if (k === 'disk') {
         const D = d.disk, title = T('server.storage', 'Storage');
@@ -3667,14 +3694,14 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
         parts.sort((a, b) => b[3] - a[3]);
         const life = D.ho.disk_life_time;
         return { title, sub: total ? T('server.free_of', '{free} free of {total}', { free: this._size((D.ho.disk_free || 0) * G), total: this._size(total) }) : '', html: (parts.length && total ? `<div class="sbar">${parts.map((p) => `<i style="--k:${p[2]};width:${(p[3] / total * 100).toFixed(2)}%"></i>`).join('')}</div>` : '')
-          + list(parts.map((p) => `<div class="li${p[0] === 'backup' ? '' : ' still'}"${p[0] === 'backup' ? ' role="button" tabindex="0" data-page="backup"' : ''}><span class="sgd" style="--k:${p[2]}"></span><span class="tx"><b>${esc(p[1])}</b></span><span class="v">${esc(this._size(p[3]))}</span>${p[0] === 'backup' ? CHEV_SVG : ''}</div>`))
+          + list(parts.map((p) => `<div class="li pl${p[0] === 'backup' ? '' : ' still'}"${p[0] === 'backup' ? ' role="button" tabindex="0" data-page="backup"' : ''}><span class="sgd" style="--k:${p[2]}"></span><span class="tx"><b>${esc(p[1])}</b></span><span class="v">${esc(this._size(p[3]))}</span>${p[0] === 'backup' ? CHEV_SVG : ''}</div>`))
           + list([typeof life === 'number' ? row(T('system.drive_life', 'Drive Life Used'), Math.round(life) + '%') : '', this._sm('disk') ? row(T('system.history', 'History'), '', `data-id="${esc(this._sm('disk'))}"`) : '']) };
       }
       const cpu = k === 'cpu', u = d.use, mb = this._mb, hassio = h.config.components.includes('hassio');
       const val = (x) => (cpu ? x.s.cpu_percent : x.s.memory_usage) || 0, apps = (u || []).slice().sort((a, b) => val(b) - val(a)).filter((x) => !cpu || val(x) >= 0.05).slice(0, 8);
       const icon = (x) => (x.ha ? `<span class="ic">${ICO('home-assistant')}</span>` : x.icon ? `<span class="ic logo"><img src="/api/hassio/addons/${esc(x.slug)}/icon" alt="" onerror="this.parentNode.className='ic nologo';this.remove()"></span>` : `<span class="ic">${ICX(XI.box)}</span>`);
       return { title: cpu ? T('system.processor', 'Processor') : T('server.memory', 'Memory'), sub: cpu ? (srv.cpu === undefined ? '' : T('server.used', '{n} used', { n: Math.round(srv.cpu) + '%' })) : mb ? T('server.free_of', '{free} free of {total}', { free: this._size((mb[1] - mb[0]) * 1048576), total: this._size(mb[1] * 1048576) }) : srv.mem === undefined ? '' : T('server.used', '{n} used', { n: Math.round(srv.mem) + '%' }),
-        html: `<div class="sgc" data-c="${k}"><div class="cap"><span class="mx"></span></div><div class="pl"></div><div class="cap"><span class="fr"></span><span>${esc(T('energy.now', 'Now'))}</span></div></div>`
+        html: `<div class="w fcard sgc" data-c="${k}"><div class="cap"><span class="mx"></span></div><div class="pl"></div><div class="cap"><span class="fr"></span><span>${esc(T('energy.now', 'Now'))}</span></div></div>`
           + (hassio ? lbl(T('system.using_most', 'Using the Most')) + (!u ? wait : list(apps.map((x) => `<div class="li ap still">${icon(x)}<span class="tx"><b>${esc(x.name)}</b></span><span class="v">${esc(cpu ? this._num(val(x), 1) + '%' : this._size(val(x)))}</span></div>`))) : '')
           + list([this._sm(k) ? row(T('system.history', 'History'), '', `data-id="${esc(this._sm(k))}"`) : '']) };
     }
@@ -3695,7 +3722,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       const root = this.shadowRoot, body = root.querySelector('.body'), h = this._hass, o = Object.assign({}, window.hemmaSystem.opts, this._config), m = sysModel(h, this._config), srv = this._server();
       const dev = (id) => { this._bd = this._bd || { _config: {} }; this._bd._hass = h; return HemmaBatteryPanel.prototype._device.call(this._bd, id); };
       const lbl = (t) => `<div class="lbl"><span>${esc(t)}</span></div>`, list = (a) => `<div class="list">${a.join('')}</div>`;
-      const li = (ic, b, small, end, attr) => `<div class="li upd${attr ? '' : ' still'}"${attr ? ` role="button" tabindex="0" ${attr}` : ''}><span class="ic">${ic}</span><span class="tx"><b>${esc(b)}</b>${small ? `<small>${esc(small)}</small>` : ''}</span>${end || ''}</div>`;
+      const li = (ic, b, small, end, attr, cls) => `<div class="li upd${cls || ''}${attr ? '' : ' still'}"${attr ? ` role="button" tabindex="0" ${attr}` : ''}><span class="ic">${ic}</span><span class="tx"><b>${esc(b)}</b>${small ? `<small>${esc(small)}</small>` : ''}</span>${end || ''}</div>`;
       const val = (t, late) => `<span class="v${late ? ' late' : ''}">${esc(t)}</span>`, glyphs = [];
       root.querySelector('.hd b').textContent = this._config.name || T('system.title', 'System');
       root.querySelector('.hd span').textContent = m.alerts ? (m.alerts === 1 ? T('system.needs_one', '1 Needs Attention') : T('system.needs_n', '{n} Need Attention', { n: m.alerts })) : sysWord(m);
@@ -3704,33 +3731,33 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
         .concat(m.offline.map((x) => { const d = dev(x.id), v = (h.devices || {})[x.dev] || {}, ic = d.icon !== 'battery' ? d.icon : /dimmer|light|lamp|bulb/i.test(`${v.model} ${v.name_by_user || v.name}`) ? 'light' : /switch|plug|outlet/i.test(`${v.model} ${v.name_by_user || v.name}`) ? 'plug' : 'wifi'; glyphs.push(ic); return li(ICO(ic), d.name, T('system.offline_for', 'Offline for {t}', { t: this._ago(x.ago) }), CHEV_SVG, `data-id="${esc(x.id)}"`); }))
         .concat(m.low.map((x) => li(ICO('battery', '#FF453A'), dev(x.id).name, T('system.battery_at', 'Battery at {n}', { n: x.pct + '%' }), CHEV_SVG, `data-id="${esc(x.id)}"`)));
       if (att.length > 7 && !this._full) att = att.slice(0, 5).concat(li(ICO('exclamation'), T('system.n_more', '{n} More', { n: att.length - 5 }), '', CHEV_SVG, 'data-rest="1"'));
-      let html = att.length ? lbl(T('state.needs_attention', 'Needs Attention')) + list(att) : '';
+      const G = sysOn(o, 'server') ? [['cpu', T('server.cpu_short', 'Processor')], ['mem', T('server.mem_short', 'Memory')], ['disk', T('server.storage_short', 'Storage')]].filter(([k]) => srv[k] !== undefined || this._due(k)) : [];
+      const adm = !!(h.user && h.user.is_admin), hasC = (c) => ((h.config && h.config.components) || []).includes(c);
+      let html = stdTiles(G.map(([k, t]) => stdTile({ label: t, value: '', kind: k, data: `data-g="${k}"`, attr: adm && hasC(k === 'disk' ? 'hassio' : 'hardware') && !(this._none || {})[k] ? `data-page="${k}"` : this._sm(k) ? `data-id="${esc(this._sm(k))}"` : '' })));
+      if (att.length) html += lbl(T('state.needs_attention', 'Needs Attention')) + list(att);
       if (sysOn(o, 'updates') && u.rows.length) {
         const first = (id) => (!h.states[id] || h.states[id].state !== 'on' ? 3 : h.states[id].attributes.in_progress ? 4 : /^update\.home_assistant_core/.test(id) ? 2 : /^update\.home_assistant_/.test(id) ? 1 : 0);
         const some = u.rows.length > 2 ? u.rows.slice().sort((a, b) => first(b[0]) - first(a[0])).slice(0, 1) : u.rows, more = u.rows.length - some.length;
-        html += lbl(T('system.updates', 'Updates')) + list(some.map((r) => r[1]).concat(more ? [li(ICO(document.documentElement.classList.contains('hemma-hv') ? 'update-fill' : 'updates'), T('system.more_updates', '{n} More Updates', { n: more }), '', CHEV_SVG, 'data-list="1"')] : []));
+        html += lbl(T('system.updates', 'Updates')) + list(some.map((r) => r[1]).concat(more ? [li(ICO(document.documentElement.classList.contains('hemma-hv') ? 'update-fill' : 'updates', '#00C3D0'), T('system.more_updates', '{n} More Updates', { n: more }), '', CHEV_SVG, 'data-list="1"')] : []));
       }
-      const ver = (h.config || {}).version || '', adm = !!(h.user && h.user.is_admin), hasC = (c) => ((h.config && h.config.components) || []).includes(c), about = ver ? [li(ICO('home-assistant'), T('native.hist_version', 'Version'), '', val(ver) + (adm ? CHEV_SVG : ''), adm ? 'data-page="version"' : '')] : [];
+      const ver = (h.config || {}).version || '', about = ver ? [li(ICO('home-assistant'), T('native.hist_version', 'Version'), '', val(ver) + (adm ? CHEV_SVG : ''), adm ? 'data-page="version"' : '')] : [];
       if (sysOn(o, 'backup') && (srv.backup !== undefined || this._due('backup'))) about.push(li(ICX(mdi.url('backup-restore'), '#30D158'), T('system.last_backup', 'Last Backup'), '', (srv.backup === undefined ? val('–') : srv.backup ? `<span class="v${Date.now() - srv.backup > 8 * 864e5 ? ' late' : ''}">${esc(this._day(srv.backup))}<i class="tm">, ${esc(calTime(h, srv.backup))}</i></span>` : val(T('system.never', 'Never'))) + (adm && hasC('backup') ? CHEV_SVG : ''), adm && hasC('backup') ? 'data-page="backup"' : ''));
+      const hvc = document.documentElement.classList.contains('hemma-hv'), calm = !att.length && !(sysOn(o, 'updates') && u.rows.length);
+      if (sysOn(o, 'updates') && !u.rows.length) about.push(li(ICO(hvc ? 'update-fill' : 'updates', '#00C3D0'), T('system.updates', 'Updates'), '', val(Tt('updates.up_to_date', 'Up to date'))));
+      if (sysOn(o, 'offline') && m.online) about.push(li(ICO('wifi', '#FF9230'), T('battery.devices', 'Devices'), '', val(T('system.n_online', '{n} Online', { n: m.online })), '', ' wide'));
+      if (calm && sysOn(o, 'batteries') && m.batteries) about.push(li(ICO('battery', '#30D158'), T('battery.title', 'Batteries'), '', val(T('state.healthy', 'Healthy'))));
       if (about.length) html += lbl('Home Assistant') + list(about);
-      const G = sysOn(o, 'server') ? [['cpu', T('system.processor', 'Processor')], ['mem', T('server.memory', 'Memory')], ['disk', T('server.storage', 'Storage')]].filter(([k]) => srv[k] !== undefined || this._due(k)) : [];
-      if (G.length) html += lbl(T('system.server', 'Server')) + `<div class="sgs">${G.map(([k, t]) => { const to = adm && hasC(k === 'disk' ? 'hassio' : 'hardware') && !(this._none || {})[k] ? `data-page="${k}"` : this._sm(k) ? `data-id="${esc(this._sm(k))}"` : ''; return `<${to ? 'button type="button"' : 'div'} class="sg" data-g="${k}" ${to}><span>${esc(t)}</span><b></b><em><i></i></em></${to ? 'button' : 'div'}>`; }).join('')}</div>`;
-      if (!att.length) {
-        const ok = sysOn(o, 'offline') && m.online ? [li(ICO('wifi', '#00C3D0'), T('battery.devices', 'Devices'), '', val(T('system.n_online', '{n} Online', { n: m.online })))] : [];
-        if (sysOn(o, 'batteries') && m.batteries) ok.push(li(ICO('battery', '#30D158'), T('battery.title', 'Batteries'), '', val(T('state.healthy', 'Healthy'))));
-        if (sysOn(o, 'updates') && !u.rows.length) ok.push(li(ICO(document.documentElement.classList.contains('hemma-hv') ? 'update-fill' : 'updates'), T('system.updates', 'Updates'), '', val(T('updates.up_to_date', 'Up to date'))));
-        if (ok.length) html += lbl(T('network.connected', 'Connected')) + list(ok);
-      }
       this._foot('');
-      html = `<div class="sys">${html}</div>`;
+      html = `<div class="sys${calm ? ' full' : ''}">${html}</div>`;
       body.classList.remove('done');
       if (body._html !== html) { body._html = html; body.innerHTML = html; needMdi(glyphs.concat('mdi:backup-restore'), () => { if (!this._det && !this._rep && !this._all) { body._html = null; this._paint(); } }); }
-      body.querySelectorAll('.sg').forEach((g) => {
-        const raw = srv[g.dataset.g], b = g.querySelector('b'), i = g.querySelector('i'), fresh = !b.textContent;
+      body.querySelectorAll('.ftile').forEach((g) => {
+        const k = g.dataset.g, raw = srv[k], b = g.querySelector('.wv'), i = g.querySelector('.bar i'), fresh = !b.textContent;
         if (raw === undefined) { b.textContent = '–'; return; }
         const n = Math.max(0, Math.min(100, Math.round(raw))), t = n + '%';
-        if (b.textContent !== t) { b.textContent = t; i.style.backgroundColor = n >= 90 ? '#FF453A' : n >= 75 ? '#FF9F0A' : { cpu: '#00C3D0', mem: '#30D158', disk: '#FFD600' }[g.dataset.g]; if (fresh) i.style.width = t; else requestAnimationFrame(() => { i.style.width = t; }); }
+        if (b.textContent !== t) { b.textContent = t; i.style.background = loadColor(k, n); if (fresh) i.style.width = t; else requestAnimationFrame(() => { i.style.width = t; }); }
       });
+      body.querySelectorAll('.tm').forEach((t) => { const r = t.closest('.li'); r.classList.add('nw'); r.classList.remove('notm'); const b = r.querySelector('b'); if (b.scrollWidth > b.clientWidth) r.classList.add('notm'); });
     }
   }
   if (!customElements.get('hemma-system-panel')) customElements.define('hemma-system-panel', HemmaSystemPanel);
@@ -3757,23 +3784,28 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
   };
   plantAI.assess = (hass, eid) => hass.callWS({ type: 'hemma/plant_ai/assess', entity_id: eid });
   const PAI_CSS = `
-    .pai { flex: none; align-self: stretch; box-sizing: border-box; margin-top: 8px; min-height: 54px; padding: 10px 12px 10px 14px; border-radius: var(--hemma-pop-tile-r, 20px); background: var(--hv-tile, rgba(var(--hv-pd, 0,0,0),0.2)); color: var(--hv-pi, #fff); text-align: left; display: flex; align-items: center; gap: 12px; position: relative; }
-    .pai[hidden], .pdet[hidden] { display: none; }
+    .pai { position: relative; flex: none; align-self: stretch; box-sizing: border-box; height: 113px; padding: 0 14px 0 12px; border-radius: 20px; background: var(--sc); color: var(--hv-pi, #fff); text-align: left; display: flex; align-items: center; gap: 14px; }
+    .pdet[hidden] { display: none; }
     .pai.res { cursor: pointer; -webkit-tap-highlight-color: transparent; }
-    .pai .px { flex: 1; min-width: 0; display: grid; gap: 2px; }
-    .pai .pk, .pdet .pk { font-size: 13px; font-weight: 600; color: var(--hv-tile-head, rgba(var(--hv-pk2, 235,235,245),0.6)); }
-    .pai .ps { margin: 0; font-size: 13px; line-height: 1.3; color: rgba(var(--hv-pk2, 235,235,245),0.6); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-    .pai.res .ps { -webkit-line-clamp: 1; }
-    .pv { display: flex; align-items: center; gap: 7px; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; min-width: 0; }
-    .pv i { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
+    .pai::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--hv-hov-bg, #000); opacity: 0; transition: opacity .40s ease; pointer-events: none; }
+    @media (hover: hover) { .pai.res:hover::after { opacity: var(--hv-hov-op, .14); transition: opacity .18s ease; } }
+    .pphoto { flex: none; width: 88px; height: 88px; border-radius: 50%; display: grid; place-items: center; background: rgba(var(--hv-pk, 255,255,255),0.10) center / cover no-repeat; box-shadow: var(--hv-photo-sh, 0 0 0 3px rgba(255,255,255,0.12)); }
+    .pphoto i { width: 42px; height: 42px; display: block; background: var(--hemma-color-green, #30D158); -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat; }
+    .pai .px { flex: 1; min-width: 0; display: grid; gap: 1px; justify-items: start; }
+    .pai .px small { font-size: 13px; line-height: 16px; color: rgba(var(--hv-pk2, 235,235,245),0.6); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .pai .px small:empty, .pai .pm:not(:empty) + .wc { display: none; }
+    .pai .chev { width: 7px; height: 12px; flex: none; color: rgba(var(--hv-pk2, 235,235,245),0.38); }
+    .pdet .pk { font-size: 13px; font-weight: 600; color: rgba(var(--hv-pk2, 235,235,245),0.6); }
+    .pv { display: flex; align-items: center; gap: 7px; max-width: 100%; font-size: 17px; line-height: 23px; font-weight: 600; letter-spacing: -0.01em; min-width: 0; }
+    .pv i { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--c); }
     .good { --c: var(--hemma-color-green, #30D158); }
     .watch { --c: var(--hemma-color-orange, #FF9230); }
     .act { --c: var(--hemma-color-red, #FF4245); }
-    .pai .pillb { min-width: 0; }
-    .pai .pspin { flex: none; width: 20px; height: 20px; margin-right: 6px; border-radius: 50%; border: 2px solid rgba(var(--hv-pk, 255,255,255),0.18); border-top-color: rgba(var(--hv-pk, 255,255,255),0.75); box-sizing: border-box; animation: paispin 0.9s linear infinite; }
+    .pai .pillb { min-width: 0; margin-top: 7px; }
+    .pai .pspin { display: block; flex: none; width: 20px; height: 20px; margin-right: 2px; border-radius: 50%; border: 2px solid rgba(var(--hv-pk, 255,255,255),0.18); border-top-color: rgba(var(--hv-pk, 255,255,255),0.75); box-sizing: border-box; animation: paispin 0.9s linear infinite; }
     @keyframes paispin { to { transform: rotate(360deg); } }
     @media (prefers-reduced-motion: reduce) { .pai .pspin { animation-duration: 2.4s; } }
-    .pdet { flex: 1 1 auto; min-height: 0; align-self: stretch; box-sizing: border-box; padding: 12px 16px 14px; border-radius: var(--hemma-pop-tile-r, 20px); background: var(--hv-tile, rgba(var(--hv-pd, 0,0,0),0.2)); color: var(--hv-pi, #fff); text-align: left; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+    .pdet { flex: 1 1 auto; min-height: 0; align-self: stretch; box-sizing: border-box; padding: 12px 16px 14px; border-radius: 20px; background: var(--sc); color: var(--hv-pi, #fff); text-align: left; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
     .pdet::-webkit-scrollbar { display: none; }
     .pdet .mhd { display: flex; align-items: center; gap: 10px; flex: none; }
     .pdet .mhd .back { width: 34px; height: 34px; }
@@ -3784,69 +3816,17 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     .pdet .pcols { display: grid; gap: 10px; flex: none; }
     .pdet .pcols > div { display: grid; gap: 5px; }
     .pdet ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 5px; }
-    .pdet li { position: relative; padding-left: 14px; font-size: 13px; line-height: 1.32; color: rgba(var(--hv-pk2, 235,235,245),0.75); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .pdet li { position: relative; padding-left: 14px; font-size: 13px; line-height: 1.32; color: rgba(var(--hv-pk2, 235,235,245),0.75); }
     .pdet li::before { content: ""; position: absolute; left: 2px; top: 0.55em; width: 5px; height: 5px; border-radius: 50%; background: rgba(var(--hv-pk2, 235,235,245),0.45); }
     .pdet .tips li::before { background: var(--hemma-color-green, #30D158); }
-    .pdet .pillb { flex: none; min-width: 0; padding: 0 12px; font-size: 14px; }
-    .pdet .pillb.again { background: var(--hv-plant-btn, var(--hv-pill-bg, rgba(255,255,255,0.14))); color: var(--hv-plant-btn-ink, var(--hv-pill-ink, #5ac8fa)); }
+    .pdet .pillb.again { flex: none; align-self: center; margin: 6px auto 0; min-width: 0; height: 34px; padding: 0 22px; border-radius: 17px; font-size: 14px; background: var(--hv-plant-btn, var(--hv-pill-bg, rgba(255,255,255,0.14))); color: var(--hv-plant-btn-ink, var(--hv-pill-ink, #5ac8fa)); }
     .pdet .mt .pv span, .pdet .mt small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-    .wrap.plant, .plant .slab { position: relative; }
-    .plant.det .ptiles { opacity: 0; pointer-events: none; }
+    :host .wrap.std.plant .prows { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; }
+    :host .wrap.std.plant .pai + .prows { margin-top: 14px; }
+    :host .wrap.std.plant .prows .li { flex: 0 1 70px; min-height: 46px; }
+    .plant.det .prows { opacity: 0; pointer-events: none; }
     .plant:is(.det, .det-closing) .pai { visibility: hidden; }
     .pdet.fly { position: absolute; z-index: 2; margin: 0 !important; overflow-y: auto !important; }
-    @media (max-width: 768px) {
-      .slab .pai, .slab .pdet { background: var(--hv-plant-list, rgba(var(--hv-pk, 255,255,255),0.08)); }
-      .slab .pdet { flex: none; overflow: visible; }
-      .slab .pdet li { display: block; -webkit-line-clamp: unset; }
-    }
-    @media (min-width: 769px) {
-      :host .wrap.plant { --rmax: 100px; }
-      :host .wrap.plant > .hd { margin-bottom: 14px; }
-      :host .wrap.plant .pphoto { width: 84px; height: 84px; margin: 0 0 10px; }
-      :host .wrap.plant .wpill { margin: 0; padding: 3px 10px; font-size: 12px; gap: 5px; }
-      :host .wrap.plant .wpill i { width: 12px; height: 12px; }
-      :host .wrap.plant .ptiles { flex: 1 1 auto; min-height: 0; margin: 12px 0 0; gap: 8px; grid-auto-rows: minmax(0, 1fr); max-height: calc(3 * var(--rmax) + 16px); }
-      :host .wrap.plant .pt { padding: 9px 11px 10px; gap: 6px; align-content: space-between; }
-      :host .wrap.plant .pt .top { font-size: 12px; gap: 6px; }
-      :host .wrap.plant .pt .top i { width: 14px; height: 14px; }
-      :host .wrap.plant .pt strong { font-size: 20px; }
-      :host .wrap.plant .pt strong em { font-size: 12px; }
-      :host .wrap.plant .pt .w { font-size: 12px; margin-top: -2px; }
-      :host .wrap.plant .pai { margin-top: 10px; }
-      :host .wrap.plant .pdet { margin-top: 2px; }
-    }
-    @media (min-width: 769px) and (pointer: coarse) {
-      :host .wrap.plant { --rmax: 128px; }
-      :host .wrap.plant .pphoto { width: 110px; height: 110px; margin-bottom: 12px; }
-      :host .wrap.plant .pt { padding: 12px 13px 13px; }
-      :host .wrap.plant .pt .top { font-size: 13px; }
-      :host .wrap.plant .pt strong { font-size: 24px; }
-    }
-    .pt .car, .pdet .again { display: none; }
-    @media all {
-      :host .wrap.plant .ptiles { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 0; max-height: none; margin: 20px 0 0; padding: 0; border-radius: var(--hemma-pop-tile-r, 20px); background: var(--hv-plant-list, var(--hv-tile, rgba(var(--hv-pd, 0,0,0),0.2))); overflow: hidden; }
-      :host .wrap.plant .pt { width: 100%; display: flex; align-items: center; gap: 10px; padding: 0 14px 0 16px; flex: 0 1 48px; min-height: 36px; border-radius: 0; background: none; }
-      :host .wrap.plant .pt + .pt::before { content: ""; position: absolute; left: 46px; right: 33px; top: 0; height: 1px; background: rgba(var(--hv-pk, 255,255,255),0.08); }
-      :host .wrap.plant .pt .top { flex: 1; gap: 12px; font-size: 15px; color: var(--hv-pi, #fff); }
-      :host .wrap.plant .pt .top i { width: 18px; height: 18px; }
-      :host .wrap.plant .pt strong { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
-      :host .wrap.plant .pt strong em { font-size: 12px; font-weight: 500; }
-      :host .wrap.plant .pt.bad strong, :host .wrap.plant .pt.bad strong em { color: var(--hv-plant-bad, var(--hemma-color-orange, #FF9230)); }
-      :host .wrap.plant .pt .top i { background: var(--hv-plant-ico, var(--k, rgba(var(--hv-pk2, 235,235,245),0.6))); }
-      :host .wrap.plant .pt :is(.rng, .w) { display: none; }
-      :host .wrap.plant .pt .car { display: block; flex: none; width: 7px; height: 12px; margin-left: 2px; background: rgba(var(--hv-pk2, 235,235,245),0.35); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 12'%3E%3Cpath d='M1 1l5 5-5 5' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 12'%3E%3Cpath d='M1 1l5 5-5 5' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; }
-      :host .wrap.plant .ptiles > .pt:last-child:nth-child(odd) { width: 100%; justify-self: stretch; }
-      :host .wrap.plant .pai.res { min-height: 46px; padding: 0 14px 0 16px; }
-      :host .wrap.plant .pai.res .ps { display: none; }
-      :host .wrap.plant .pt:is(:hover, :focus-visible)::before, :host .wrap.plant .pt:is(:hover, :focus-visible) + .pt::before { opacity: 0; }
-      :host .wrap.plant .wpill { margin: 2px 0 0; padding: 5px 12px; font-size: 13px; gap: 6px; }
-      :host .wrap.plant .wpill i { width: 13px; height: 13px; }
-      :host .wrap.plant .pphoto { margin-bottom: 12px; }
-      :host .wrap.plant .pai.res .pillb { display: none; }
-      :host .wrap.plant .pai.res::after { content: ""; flex: none; width: 7px; height: 12px; margin-right: 2px; background: rgba(var(--hv-pk2, 235,235,245),0.35); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 12'%3E%3Cpath d='M1 1l5 5-5 5' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 12'%3E%3Cpath d='M1 1l5 5-5 5' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; }
-      :host .wrap.plant .pdet .mhd .pillb { display: none; }
-      :host .wrap.plant .pdet .again { display: block; flex: none; align-self: center; margin: 6px auto 0; height: 34px; padding: 0 22px; border-radius: 17px; }
-    }
   `;
   class HemmaPlantPanel extends HTMLElement {
     hemmaAnchor() { const el = this.shadowRoot && this.shadowRoot.querySelector('.slab'); return el ? { el, card: true } : null; }
@@ -3890,8 +3870,8 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     _build() {
       if (!this._config || !this._hass) return;
       this._built = true;
-      this.shadowRoot.innerHTML = `<style>${SHEET_CSS}${LIST_CSS}${SLAB_CSS}${BIG_CSS}${PAI_CSS}</style><div class="wrap multi lst plant"><div class="hd"><b></b><span></span></div><div class="slab"><span class="pphoto"></span><span class="wpill">${ICX(XI.drop)}<span class="wc"></span></span><div class="ptiles"></div><div class="pai" hidden></div><div class="pdet" hidden></div></div></div>`;
-      this.shadowRoot.querySelector('.ptiles').onclick = (e) => { const b = e.target.closest('.pt'); if (b) moreInfo(this, b.dataset.id); };
+      this.shadowRoot.innerHTML = `<style>${SHEET_CSS}${LIST_CSS}${BIG_CSS}${STD_CSS}${PAI_CSS}</style><div class="wrap multi lst std plant"><div class="hd"><b></b><span></span></div><div class="slab"><div class="pai"><span class="pphoto"></span><div class="px"><span class="pv"></span><small class="pm"></small><small class="wc"></small><span class="pb"></span></div><span class="pe"></span></div><div class="list prows"></div><div class="pdet" hidden></div></div></div>`;
+      this.shadowRoot.querySelector('.prows').onclick = (e) => { const b = e.target.closest('.li'); if (b) moreInfo(this, b.dataset.id); };
       const check = () => {
         this._aiRefused = '';
         plantAI.assess(this._hass, this._config.entity).catch((err) => {
@@ -3910,11 +3890,11 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       const moist = this._sensors().find((s) => this._type(s) === 'moisture');
       const wc = this.shadowRoot.querySelector('.wc');
       if (moist && window._hemmaUI && window._hemmaUI.plantWater) window._hemmaUI.plantWater(wc, moist, this._limit('moisture', 'min'));
-      else wc.parentNode.remove();
+      else wc.remove();
       this._paint();
     }
     _paint() {
-      const root = this.shadowRoot, grid = root.querySelector('.ptiles');
+      const root = this.shadowRoot, grid = root.querySelector('.prows');
       if (!grid) return;
       const S = this._hass.states, plant = S[this._config.entity], a = (plant && plant.attributes) || {}, sensors = this._sensors();
       const state = plant && plant.state;
@@ -3938,7 +3918,8 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
         if (dir('moisture')) advice = dir('moisture') === 'low' ? T('plant.needs_watering', 'Needs watering') : T('plant.soil_too_wet', 'Soil is too wet');
       } else advice = gradable.some((s) => this._num(s) != null) ? T('plant.waiting_for_data', 'Waiting for plant data') : T('plant.sensor_unavailable', 'Sensor data unavailable');
       root.querySelector('.hd b').textContent = this._config.name || a.friendly_name || T('plant.title', 'Plant');
-      root.querySelector('.hd span').textContent = advice;
+      root.querySelector('.hd span').textContent = titled(advice);
+      this._look = [ok ? 'good' : bad ? 'watch' : '', ok ? T('plant.ai_good', 'All good') : bad ? T('common.needs_attention', 'Needs attention') : advice];
       const pName = String(a.friendly_name || '').trim();
       const label = (eid) => {
         let n = S[eid].attributes.friendly_name || eid.split('.').pop() || '';
@@ -3946,36 +3927,20 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
         return n.replace(/_/g, ' ').trim().replace(/\w\S*/g, (t) => t.charAt(0).toUpperCase() + t.slice(1).toLowerCase());
       };
       const fmt = (v) => v >= 1000 ? (v / 1000).toFixed(v >= 10000 ? 0 : 1).replace(/\.0$/, '') + 'k' : String(Math.round(v));
-      const word = (type, val) => {
-        if (val == null) return ['', false];
-        if (type === 'battery') return val <= BAT_LOW ? [T('plant.word_low', 'Low'), true] : [T('plant.word_good', 'Good'), false];
-        if (blind || !type) return ['', false];
-        const d = badTypes[type];
-        if (!d) return [ok || bad ? T('plant.word_good', 'Good') : '', false];
-        if (type === 'moisture') return [d === 'low' ? T('plant.word_dry', 'Dry') : T('plant.word_wet', 'Wet'), true];
-        return [d === 'low' ? T('plant.word_low', 'Low') : T('plant.word_high', 'High'), true];
-      };
+      const off = (type, val) => (val == null ? false : type === 'battery' ? val <= BAT_LOW : !blind && !!badTypes[type]);
       // A fixed order keeps a card's readings in one place: water, light, temperature, fertilizer, humidity, battery.
       const RANK = { moisture: 0, illuminance: 1, temperature: 2, conductivity: 3, humidity: 4, battery: 5 };
       const order = sensors.slice().sort((x, y) => (RANK[this._type(x)] ?? 9) - (RANK[this._type(y)] ?? 9));
       const NAME = { moisture: T('plant.water', 'Water'), illuminance: T('plant.light', 'Light'), conductivity: T('plant.fertilizer', 'Fertilizer') };
-      // Where the reading sits against the plant's own healthy range, the range drawn green.
-      const bar = (type, val) => {
-        if (val == null) return '';
-        let lo = type === 'battery' ? BAT_LOW : this._limit(type, 'min'), hi = type === 'battery' ? 100 : this._limit(type, 'max');
-        if (lo == null || hi == null || hi <= lo) return '';
-        const pad = (hi - lo) * 0.25, a = Math.max(0, lo - pad), b = hi + pad, at = (x) => Math.max(0, Math.min(100, (x - a) / (b - a) * 100));
-        return `<span class="rng"><i style="left:${at(lo).toFixed(1)}%;width:${(at(hi) - at(lo)).toFixed(1)}%"></i><s style="left:${Math.max(3, Math.min(97, at(val))).toFixed(1)}%"></s></span>`;
-      };
+      const HUE = { moisture: 'var(--hemma-color-blue, #0A84FF)', illuminance: 'var(--hemma-color-yellow, #FFD60A)', conductivity: 'var(--hemma-color-green, #30D158)', humidity: 'var(--hemma-color-teal, #00C3D0)', battery: 'var(--hemma-color-green, #30D158)' };
       const photo = root.querySelector('.pphoto');
-      if (photo) { const pic = a.entity_picture; photo.style.backgroundImage = pic ? `url("${String(pic).replace(/"/g, '%22')}")` : ''; photo.hidden = !pic; }
+      const pic = a.entity_picture;
+      photo.style.backgroundImage = pic ? `url("${String(pic).replace(/"/g, '%22')}")` : '';
+      swapHTML(photo, pic ? '' : ICO('plant'));
       const html = order.length ? order.map((eid) => {
-        const type = this._type(eid), val = this._num(eid), unit = S[eid].attributes.unit_of_measurement || '';
-        const [w, warn] = word(type, val);
-        const ic = PLANT_ICON[type] ? ICX(PLANT_ICON[type]) : ICO(PLANT_NAMED[type] || 'plant');
-        const w2 = type === 'illuminance' && badTypes[type] === 'low' ? T('plant.too_dark', 'Too dark') : w;
-        return `<button type="button" class="pt${warn ? ' bad' : ''}" data-id="${esc(eid)}"><span class="top">${ic}<span>${esc(NAME[type] || label(eid))}</span></span>`
-          + `<strong>${val == null ? '—' : esc(fmt(val))}${val != null && unit ? `<em>${esc(unit)}</em>` : ''}</strong>${bar(type, val)}<span class="w${warn ? ' bad' : w2 ? ' good' : ''}">${esc(w2)}</span><span class="car"></span></button>`;
+        const type = this._type(eid), val = this._num(eid), unit = S[eid].attributes.unit_of_measurement || '', k = HUE[type];
+        const ic = PLANT_ICON[type] ? ICX(PLANT_ICON[type], k) : ICO(PLANT_NAMED[type] || 'plant', k);
+        return `<button type="button" class="li" data-id="${esc(eid)}"><span class="ic">${ic}</span><span class="tx"><b>${esc(NAME[type] || label(eid))}</b></span><span class="v${off(type, val) ? ' warn' : ''}">${esc(val == null ? '—' : fmt(val) + (/^[%°]/.test(unit) || !unit ? unit : ' ' + unit))}</span>${CHEV_SVG}</button>`;
       }).join('') : `<div class="empty">${esc(T('plant.none_configured', 'No plant sensors configured'))}</div>`;
       swapHTML(grid, html);
       this._paintAI();
@@ -3988,10 +3953,14 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       const r = (able && plantAI.data[eid]) || {}, refused = this._aiRefused;
       const res = able && !refused && r.status !== 'running' && r.status !== 'error' && !!(r.verdict && r.summary);
       if (!res) this._aiOpen = false;
-      box.hidden = !able;
-      if (!able) { this._aiSync(false); return; }
+      const [tone, word] = this._look || ['', ''];
+      const say = (cls, title, note, act, end) => {
+        const c = 'pai' + (cls ? ' ' + cls : ''); if (box.className !== c) box.className = c;
+        swapHTML(box.querySelector('.pv'), (/good|watch|act/.test(cls) ? '<i></i>' : '') + `<span>${esc(titled(title))}</span>`);
+        swapHTML(box.querySelector('.pm'), esc(note || '')); swapHTML(box.querySelector('.pb'), act || ''); swapHTML(box.querySelector('.pe'), end || '');
+      };
+      if (!able) { say(tone, word); this._aiSync(false); return; }
       const btn = (label) => `<button type="button" class="pillb" data-check="1">${esc(label)}</button>`;
-      const row = (text, end) => `<div class="px"><span class="pk">${esc(T('plant.ai_title', 'Assessment'))}</span><p class="ps">${esc(text)}</p></div>${end}`;
       const spin = '<span class="pspin"></span>';
       const ERR = {
         no_ai: T('plant.ai_err_no_ai', 'No AI is set up in Home Assistant.'),
@@ -4000,11 +3969,12 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
         cooldown: T('plant.ai_err_cooldown', 'Wait a minute before checking again.'),
         busy: T('plant.ai_running', 'Checking the last 7 days…'),
       };
-      let cls = '', html, dhtml = '';
-      if (r.status === 'running') html = row(T('plant.ai_running', 'Checking the last 7 days…'), spin);
+      let cls = '', dhtml = '';
+      const ai = T('plant.ai_title', 'Assessment');
+      if (r.status === 'running') say('', ai, T('plant.ai_running', 'Checking the last 7 days…'), '', spin);
       else if (refused || r.status === 'error') {
         const code = refused || r.error;
-        html = row(ERR[code] || T('plant.ai_err_failed', "The check didn't finish."), refused === 'busy' ? spin : btn(T('plant.ai_retry', 'Try Again')));
+        say('', ai, ERR[code] || T('plant.ai_err_failed', "The check didn't finish."), refused === 'busy' ? '' : btn(T('plant.ai_retry', 'Try Again')), refused === 'busy' ? spin : '');
       } else if (res) {
         cls = ['good', 'watch', 'act'].includes(r.verdict) ? r.verdict : 'watch';
         const head = { good: T('plant.ai_good', 'All good'), watch: T('plant.ai_watch', 'Keep an eye'), act: T('plant.ai_act', 'Act now') }[cls];
@@ -4013,13 +3983,11 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
           : mins < 1440 ? T(hrs === 1 ? 'time.hr_ago' : 'time.hrs_ago', hrs === 1 ? '{n} hr ago' : '{n} hrs ago', { n: hrs })
           : T(days === 1 ? 'time.day_ago' : 'time.days_ago', days === 1 ? '{n} day ago' : '{n} days ago', { n: days });
         const list = (items, c, label) => (Array.isArray(items) && items.length ? `<div><span class="pk">${esc(label)}</span><ul class="${c}">${items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '');
-        html = `<div class="px"><span class="pv"><i></i>${esc(head)}</span><p class="ps">${esc(r.summary)}</p></div>${btn(T('plant.ai_again', 'Check Again'))}`;
-        dhtml = `<div class="mhd"><button type="button" class="back" aria-label="${esc(T('ui.back', 'Back'))}">${BACK_SVG}</button><span class="mt"><span class="pv"><i></i><span>${esc(head)}</span></span><small>${esc(T('plant.ai_footer', 'Assessment · {when}', { when }))}</small></span>${btn(T('plant.ai_again', 'Check Again'))}</div>`
+        say('res ' + cls, head, '', '', CHEV_SVG);
+        dhtml = `<div class="mhd"><button type="button" class="back" aria-label="${esc(T('ui.back', 'Back'))}">${BACK_SVG}</button><span class="mt"><span class="pv"><i></i><span>${esc(titled(head))}</span></span><small>${esc(T('plant.ai_footer', 'Assessment · {when}', { when }))}</small></span></div>`
           + `<p>${esc(r.summary)}</p><div class="pcols">${list(r.points, 'pts', T('plant.ai_points', 'Observations'))}${list(r.tips, 'tips', T('plant.ai_tips', 'Care tips'))}</div>`
           + `<button type="button" class="pillb again" data-check="1">${esc(T('plant.ai_again', 'Check Again'))}</button>`;
-      } else html = row(T('plant.ai_idle', "Checks the last 7 days of readings against this plant's needs."), btn(T('plant.ai_check', 'Check Now')));
-      swapHTML(box, html);
-      box.className = 'pai' + (cls ? ' res ' + cls : '');
+      } else say('', ai, '', btn(T('plant.ai_check', 'Check Now')));
       swapHTML(det, dhtml);
       det.className = 'pdet' + (cls ? ' ' + cls : '') + (this._aiShown || this._aiClosing ? ' fly' : '');
       this._aiSync(!!this._aiOpen);
@@ -4027,7 +3995,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     _aiSync(want) {
       if (want === !!this._aiShown) return;
       this._aiShown = want;
-      const root = this.shadowRoot, det = root.querySelector('.pdet'), box = root.querySelector('.pai'), grid = root.querySelector('.ptiles'), wrap = root.querySelector('.wrap');
+      const root = this.shadowRoot, det = root.querySelector('.pdet'), box = root.querySelector('.pai'), grid = root.querySelector('.prows'), wrap = root.querySelector('.wrap');
       if (!det || !box || !grid || !wrap) return;
       const MS = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 440, E = 'cubic-bezier(0.32, 0.72, 0, 1)';
       (this._aiAnims || []).forEach((a) => a.cancel());
@@ -4038,7 +4006,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
         det.hidden = false;
         det.classList.add('fly');
         const op = det.offsetParent || wrap, A = at(box, op), G = at(grid, op);
-        const to = { top: G.top, height: A.top + A.height - G.top };
+        const to = { top: A.top, height: Math.max(A.height, G.top + G.height - A.top) };
         Object.assign(det.style, { left: A.left + 'px', width: A.width + 'px', top: to.top + 'px', height: to.height + 'px' });
         det.scrollTop = 0;
         wrap.classList.remove('det-closing');
@@ -5043,12 +5011,9 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
       if (!this._config || !this._hass) return;
       this._built = true; watchTiles(this);
       const root = this.shadowRoot;
-      root.innerHTML = `<style>${WIDGET_CSS}${SLAB_CSS} @media (max-width: 768px) { .wrap:has(.slab) { padding-bottom: 64px; } .one .slab { max-height: calc(100svh - 280px); } }
-        .one .plot { height: var(--nch, 110px); min-height: var(--nch, 110px); } .one .plot svg.chart, .one .plot .empty { height: 100%; }
-        .one .fcard .seg { height: 28px; box-sizing: border-box; padding: 2px; } .one .fcard .seg .sth { top: 2px; left: 2px; height: calc(100% - 4px); }
-        .one .fcard .seg button { padding: 0 13px; } .one .fcard .seg button::after { content: ""; position: absolute; inset: -8px 0; }</style><div class="wrap"><div class="page one">`
+      root.innerHTML = `<style>${WIDGET_CSS}${STD_CSS}</style><div class="wrap std"><div class="page one">`
         + `<div class="h"><b>${esc(this._config.name || T('filter.energy', 'Energy'))}</b><span class="tier"></span></div>`
-        + `<div class="slab"><div class="ftiles c2"><button type="button" class="w ftile pw"><div class="wt">${esc(T('energy.current_draw', 'In use'))}</div><div class="wv pwv"></div></button><button type="button" class="w ftile a"></button></div>`
+        + `<div class="slab"><div class="ftbox" style="display:contents"></div>`
         + `<div class="w fcard"><div class="seg" role="group">${[['day', T('energy.today', 'Today')], ['week', T('energy.week', 'Week')], ['month', T('energy.month', 'Month')]]
           .map(([k, l]) => `<button type="button" data-r="${k}" aria-pressed="${k === this._range}">${esc(l)}</button>`).join('')}</div>`
         + `<div class="plot"></div><div class="wt axis"></div></div>`
@@ -5068,9 +5033,7 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
       this._deep = () => { this._devices(); wrap.classList.add('deep'); this.dispatchEvent(new CustomEvent('hemma-deep', { detail: true, bubbles: true, composed: true })); };
       root.querySelector('.back').onclick = () => { wrap.classList.remove('deep'); this.dispatchEvent(new CustomEvent('hemma-deep', { detail: false, bubbles: true, composed: true })); };
       const info = (id) => id && this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: id }, bubbles: true, composed: true }));
-      const cc = this._config;
-      root.querySelector('.w.a').onclick = () => info(cc.entity_usage_today || cc.entity_cost_today);
-      root.querySelector('.pw').onclick = () => info(cc.entity_power);
+      root.querySelector('.ftbox').onclick = (ev) => { const b = ev.target.closest('[data-id]'); if (b) info(b.dataset.id); };
       root.querySelector('.rowsx').onclick = (ev) => { const b = ev.target.closest('.li'); if (b) { if (b.dataset.id) info(b.dataset.id); else this._deep(); } };
       this._paint();
       this._load();
@@ -5101,54 +5064,51 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
       axis.style.display = svg ? '' : 'none';
       const fmt = (d, o) => fmtDT(d, this._hass.locale && this._hass.locale.language || undefined, o);
       if (svg) scrub(plot, series, (v) => powerParts(v).join(' '), (t) => fmt(W(t), r === 'month' ? { month: 'short', day: 'numeric' } : r === 'week' ? { weekday: 'short', hour: 'numeric' } : { hour: 'numeric', minute: '2-digit' }), false, top);
-      this._fitOk = false; requestAnimationFrame(() => this._fitChart()); setTimeout(() => { this._fitOk = false; this._fitChart(); }, 700);
       axis.innerHTML = r === 'day'
         ? `<span>${fmt(W(start), { hour: 'numeric' })}</span><span>${esc(T('energy.now', 'Now'))}</span>`
         : `<span>${fmt(W(start), { month: 'short', day: 'numeric' })}</span><span>${esc(T('energy.now', 'Now'))}</span>`;
     }
     _paint() {
       const c = this._config, S = this._hass.states, root = this.shadowRoot;
-      const big = root.querySelector('.pwv');
-      if (!big) return;
+      const box = root.querySelector('.ftbox');
+      if (!box) return;
       const w = watts(S[c.entity_power]);
       const [v, u] = powerParts(w);
-      big.innerHTML = `${esc(v)}<small>${esc(u)}</small>`;
       root.querySelector('.tier').textContent = this._tier(w);
       const unit = (st, d) => (st && st.attributes.unit_of_measurement) || d;
       const val = (st, digits) => { const n = num(st); return n == null ? '—' : cached(NF, Intl.NumberFormat, undefined, { maximumFractionDigits: digits, minimumFractionDigits: digits }).format(n); };
-      // A currency reads $34.55 at one size.
       const money = (st) => {
         const n = num(st), u = unit(st, '');
-        if (n == null) return '—';
-        const sym = /^[$€£¥₩₹]$/.test(u) ? u : null;
-        const [w, f] = n.toFixed(2).split('.');
-        const whole = Number(w).toLocaleString();
-        return sym ? `${esc(sym)}${esc(whole)}.${f}` : `${esc(whole)}.${f}<small>${esc(u)}</small>`;
+        return n == null ? '—' : (/^[$€£¥₩₹]$/.test(u) ? u : '') + (n >= 1000 ? Math.round(n).toLocaleString() : n.toFixed(2));
       };
-      const a = root.querySelector('.w.a');
       const today = S[c.entity_usage_today], costToday = S[c.entity_cost_today];
       const costMonth = S[c.entity_cost_month], month = S[c.entity_usage_month];
       const cost = c.usage_shows !== 'energy' && (c.usage_shows === 'cost' || (costToday && costMonth));
-      const kwh = (st, d) => esc(val(st, d)) + `<small>${esc(unit(st, 'kWh'))}</small>`;
-      a.innerHTML = `<div class="wt">${esc(T('energy.today', 'Today'))}</div><div class="wv">${cost && costToday ? money(costToday) : today ? kwh(today, 1) : costToday ? money(costToday) : '—'}</div>`;
-      const monthId = cost && costMonth ? c.entity_cost_month : month ? c.entity_usage_month : costMonth ? c.entity_cost_month : null;
-      const devs = (c.power_entities || []).filter((id) => S[id]), room = 4 - (monthId ? 1 : 0);
+      // Money first where a price is known, with the energy behind it underneath.
+      const spent = (label, cSt, eSt, dg) => {
+        const use = eSt ? val(eSt, dg) : '', un = unit(eSt, 'kWh'), cu = unit(cSt, '');
+        return cost && cSt ? { label, value: money(cSt), sub: use ? use + ' ' + un : /^[$€£¥₩₹]$/.test(cu) ? '' : cu } : eSt ? { label, value: use, sub: un } : cSt ? { label, value: money(cSt), sub: /^[$€£¥₩₹]$/.test(cu) ? '' : cu } : null;
+      };
+      const tiles = [{ label: Tt('energy.current_draw', 'In use'), value: v, sub: u === 'kW' ? T('energy.kilowatts', 'Kilowatts') : u ? T('energy.watts', 'Watts') : '', id: c.entity_power }];
+      const td = spent(T('energy.today', 'Today'), costToday, today, 1), mo = spent(T('energy.this_month', 'This Month'), costMonth, month, 0);
+      if (td) tiles.push(Object.assign(td, { id: c.entity_usage_today || c.entity_cost_today }));
+      const monthId = mo && cost && costMonth ? c.entity_cost_month : month ? c.entity_usage_month : costMonth ? c.entity_cost_month : null;
+      if (mo) tiles.push(Object.assign(mo, { id: monthId }));
+      swapHTML(box, stdTiles(tiles.map((t) => stdTile({ label: t.label, value: t.value, sub: t.sub, attr: `data-id="${esc(t.id)}"` }))));
+      const devs = (c.power_entities || []).filter((id) => S[id]), room = 3;
       // Picked once per opening, so rows don't trade places as readings change.
       if (!this._top || this._top.some((id) => !S[id])) this._top = devs.slice().sort((x, y) => (watts(S[y]) || 0) - (watts(S[x]) || 0)).slice(0, devs.length > room ? room - 1 : room);
-      const row = (id, icon, color, name, v) => `<button type="button" class="li"${id ? ` data-id="${esc(id)}"` : ''} style="--c:${color}"><span class="ic"><i style="--i:url('${escU(iconUrl(icon))}')"></i></span><span class="n"><b>${esc(name)}</b></span><span class="v">${v}</span>${CHEV_SVG}</button>`;
-      const rows = monthId ? [row(monthId, 'calendar', 'var(--hemma-color-blue, #0088FF)', T('energy.this_month', 'This Month'), monthId === c.entity_cost_month ? money(costMonth) : esc(val(month, 0) + ' ' + unit(month, 'kWh')))] : [];
+      const row = (id, icon, color, name, v) => stdRow({ attr: id ? `data-id="${esc(id)}"` : 'data-all="1"', icon: iconUrl(icon), color, name, value: v, chev: true }), rows = [];
       this._top.forEach((id) => {
         const [dv, du] = ['unavailable', 'unknown'].includes(S[id].state) ? [T('energy.no_response', 'No Response'), ''] : powerParts(watts(S[id]) || 0), nm = this._nameOf(id);
-        rows.push(row(id, (c.power_icons || {})[id] || energyGlyph(nm), 'var(--hemma-color-orange, #FF9230)', nm, esc(du ? dv + ' ' + du : dv)));
+        rows.push(row(id, (c.power_icons || {})[id] || energyGlyph(nm), 'var(--hemma-color-orange, #FF9230)', nm, du ? dv + ' ' + du : dv));
       });
       if (devs.length > this._top.length) rows.push(row('', 'plug', 'var(--hemma-color-green, #30D158)', T('energy.top_devices', 'Usage by Device'), String(devs.length)));
       const list = root.querySelector('.rowsx');
       swapHTML(list, rows.join(''));
       list.style.display = rows.length ? '' : 'none';
-      if (!this._fitOk) requestAnimationFrame(() => this._fitChart());
       if (root.querySelector('.wrap.deep')) this._devices();
     }
-    _fitChart() { if (fitPlot(this)) this._fitOk = true; }
     _nameOf(id) { const S = this._hass.states, nm = (this._hass.entities && this._hass.entities[id] && this._hass.entities[id].name) || S[id].attributes.friendly_name || id; return String(nm).replace(/\s*power$/i, '').trim() || nm; }
     _devices() {
       const c = this._config, S = this._hass.states;
@@ -5158,13 +5118,13 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
       const nameOf = (id) => this._nameOf(id);
       const icons = c.power_icons || {};
       const [tv, tu] = powerParts(total || 0);
-      this.shadowRoot.querySelector('.tot').textContent = total ? T('energy.total_in_use', '{w} in use', { w: tv + ' ' + tu }) : '';
+      this.shadowRoot.querySelector('.tot').textContent = total ? Tt('energy.total_in_use', '{w} in use', { w: tv + ' ' + tu }) : '';
       swapHTML(this.shadowRoot.querySelector('.devs'), !rows.length ? `<div class="none">${esc(T('energy.no_devices', 'No devices report their power yet.'))}</div>` : rows.map((r) => {
         const [v, u] = r.off ? [T('energy.no_response', 'No Response'), ''] : powerParts(r.w);
         const share = total ? Math.round((r.w / total) * 100) : null;
-        return `<button type="button" class="li" data-id="${esc(r.id)}" style="--c:rgba(var(--hv-pk, 255,255,255),0.1);--k:var(--hv-pi, #fff)"><span class="ic"><i style="--i:url('${escU(iconUrl(icons[r.id] || energyGlyph(nameOf(r.id))))}')"></i></span>`
+        return `<button type="button" class="li" data-id="${esc(r.id)}" style="--c:var(--hemma-color-orange, #FF9230)"><span class="ic"><i style="--i:url('${escU(iconUrl(icons[r.id] || energyGlyph(nameOf(r.id))))}')"></i></span>`
           + `<span class="n"><b>${esc(nameOf(r.id))}</b>${share != null && r.w > 0 ? `<small>${esc(T('energy.pct_of_draw', '{n}% of total', { n: share }))}</small>` : ''}</span>`
-          + `<span class="v">${esc(u ? v + ' ' + u : v)}</span></button>`;
+          + `<span class="v">${esc(u ? v + ' ' + u : v)}</span>${CHEV_SVG}</button>`;
       }).join(''));
       this.shadowRoot.querySelectorAll('.devs .li').forEach((b) => { b.onclick = () => this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: b.dataset.id }, bubbles: true, composed: true })); });
     }
@@ -5514,19 +5474,6 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
     return /^kbit|^kb/i.test(u) ? n / 1000 : /^gbit|^gb/i.test(u) ? n * 1000 : /B\/s$/.test(u) && !/bit/i.test(u) ? n * 8 : n;
   };
   const mbpsText = (v) => (v == null ? '—' : v >= 100 ? String(Math.round(v)) : v >= 10 ? v.toFixed(1) : v.toFixed(2));
-  const fitPlot = (host) => {
-    const R = host.shadowRoot, els = R ? [R.querySelector('.page.one'), R.querySelector('.one .slab')].filter((e) => e && e.clientHeight) : [];
-    if (!els.length || !host.isConnected) return false;
-    let h = 110;
-    host.style.setProperty('--nch', h + 'px');
-    for (let i = 0; i < 4 && h > 56; i++) {
-      const over = Math.max(0, ...els.map((e) => e.scrollHeight - e.clientHeight));
-      if (!over) break;
-      h = Math.max(56, h - over - 8);
-      host.style.setProperty('--nch', h + 'px');
-    }
-    return true;
-  };
   // Small popup tiles shrink a line that almost fits, down to 80%, and the whole row shares the size.
   const fitTiles = (host) => {
     host.shadowRoot.querySelectorAll('.ftiles').forEach((row) => {
@@ -5563,7 +5510,7 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
     _tier(v) {
       const c = this._config;
       if (v == null) return T('network.connected', 'Connected');
-      if (v < (c.idle_threshold || 1)) return T('network.connection_idle', 'Connection idle');
+      if (v < (c.idle_threshold || 1)) return T('network.idle', 'Idle');
       if (v < (c.light_threshold || 10)) return T('network.light', 'Light');
       if (v < (c.heavy_threshold || 50)) return T('network.active', 'Active');
       return T('network.heavy', 'Heavy');
@@ -5612,12 +5559,9 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
       this._built = true; watchTiles(this);
       const root = this.shadowRoot, c = this._config;
       const name = c.name || T('network.title', 'Network');
-      root.innerHTML = `<style>${WIDGET_CSS}${SLAB_CSS} :host { --accent: var(--hemma-color-blue, #0088FF); } @media (max-width: 768px) { .wrap:has(.slab) { padding-bottom: 64px; } .slab { max-height: calc(100svh - 280px); } }
+      root.innerHTML = `<style>${WIDGET_CSS}${STD_CSS} :host { --accent: var(--hemma-color-blue, #0088FF); }
         .acts .li.done .n b { color: var(--hemma-color-green, #30D158); }
         .acts .li.done { cursor: default; }
-        .dv .li .v { margin-left: auto; }
-        .one .plot { height: var(--nch, 110px); min-height: var(--nch, 110px); } .one .plot .empty { height: 100%; }
-        .dv small.warn { color: var(--hemma-color-orange, #FF9230); }
         .acts .li { overflow: hidden; }
         .acts .li > .ic, .acts .li > .n { transition: transform .36s cubic-bezier(.36,0,.16,1); }
         .acts .li.armed > .ic, .acts .li.armed > .n { transform: translateX(calc(-1 * var(--okw, 92px))); }
@@ -5626,36 +5570,17 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
         .acts .li:not(.armed) .ok { pointer-events: none; }
         .acts .li.armed .ok { transform: none; }
         @media (hover: hover) { .acts .ok:hover { background: #FF6961; } }
-        @media (max-width: 768px) {
-          .slab .acts { margin-left: 0; margin-right: 0; }
-          .slab .acts .li { padding-left: 0; padding-right: 0; }
-          .slab .acts .li + .li::before { left: 68px; right: 20px; }
-          .slab .stats:not(:empty) + .acts { margin-top: -14px; }
-          .slab .stats:not(:empty) + .nav { margin-top: -14px; }
-          .slab .stats:not(:empty) + .nav .li:first-child::before { content: ""; position: absolute; top: 0; left: 48px; right: 0; height: .5px; background: rgba(var(--hv-pk, 255,255,255),0.12); }
-          .slab .stats:not(:empty) + .acts .li:first-child::before { content: ""; position: absolute; top: 0; left: 68px; right: 20px; height: .5px; background: rgba(255,255,255,0.12); }
-          .two .slab { padding: 0; overflow: hidden; clip-path: inset(0 round 36px); }
-          .two .slab .list .li:first-child { padding-top: 17px; min-height: 63px; }
-          .two .slab .list .li:last-child { padding-bottom: 17px; min-height: 63px; }
-          .two .slab .list .li:first-child:last-child { min-height: 70px; }
-          .two .slab > .list { margin-top: 0 !important; margin-bottom: 0 !important; }
-          .two .slab .list .li { padding-left: 20px; padding-right: 20px; }
-          .two .slab .list .li + .li::before { left: 62px; right: 20px; }
-        }</style>`
-        + `<div class="wrap"><div class="page one"><div class="h"><b>${esc(name)}</b><span class="tier"></span></div>`
-        + `<div class="slab"><div class="ftiles c2"><button type="button" class="w ftile dl"></button><button type="button" class="w ftile ul"></button></div>`
-        + `<div class="w fcard"><div class="flg"><span data-s="0"><i style="background:var(--hemma-color-blue, #0088FF)"></i>${esc(T('network.download', 'Download'))}</span><span data-s="1"><i style="background:var(--hemma-color-teal, #00C3D0)"></i>${esc(T('network.upload', 'Upload'))}</span></div><div class="plot"></div><div class="wt axis"></div></div>`
-        + `<div class="list stats"></div><div class="list nav"></div><div class="list acts"></div></div></div>`
+        </style>`
+        + `<div class="wrap std"><div class="page one"><div class="h"><b>${esc(name)}</b><span class="tier"></span></div>`
+        + `<div class="slab"><div class="ftbox" style="display:contents"></div><div class="w fcard"><div class="fhd">${esc(T('network.traffic', 'Traffic'))}</div><div class="plot"></div><div class="wt axis"></div></div>`
+        + `<div class="list nav"></div><div class="list acts"></div></div></div>`
         + `<div class="page two"><button type="button" class="back" aria-label="${esc(T('ui.back', 'Back'))}">${BACK_SVG}</button><div class="h"><b></b><span class="tier"></span></div><div class="slab"><div class="list sp"></div><div class="list dv"></div></div></div></div>`;
       const info = (id) => id && this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: id }, bubbles: true, composed: true }));
       const wrap = root.querySelector('.wrap');
       const deep = (pg) => { this._pg = pg; wrap.classList.toggle('deep', !!pg); this._navKey = null; this._paint(); this.dispatchEvent(new CustomEvent('hemma-deep', { detail: !!pg, bubbles: true, composed: true })); };
       root.querySelector('.two .back').onclick = () => deep(null);
-      if (!this._fitBound) { this._fitBound = true; window.addEventListener('resize', () => { this._fitOk = false; requestAnimationFrame(() => this._fitChart()); }); }
-      root.querySelectorAll('.one .flg [data-s]').forEach((b) => { b.onclick = (ev) => { ev.stopPropagation(); const i = +b.dataset.s; this._solo = this._solo === i ? null : i; root.querySelectorAll('.one .flg [data-s]').forEach((x) => x.classList.toggle('dim', this._solo != null && +x.dataset.s !== this._solo)); this._load(); }; });
       root.querySelector('.one .slab').onclick = (ev) => { const b = ev.composedPath().find((n) => n.dataset && n.dataset.page); if (b) deep(b.dataset.page); };
-      root.querySelector('.w.dl').onclick = () => info(c.entity_download);
-      root.querySelector('.w.ul').onclick = () => info(c.entity_upload);
+      root.querySelector('.ftbox').onclick = (ev) => { const b = ev.target.closest('[data-id]'); if (b) info(b.dataset.id); };
       this._paint();
       this._load();
     }
@@ -5668,91 +5593,62 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
           .then((res) => ids.map((x) => ((res && res[x]) || []).map((p) => ({ t: Math.round(Number(p.lu || p.lc) * 1000), v: parseFloat(p.s) })).filter((p) => Number.isFinite(p.v)))).catch(() => [[]]);
       }
       const [series, upS] = await this._series;
-      const so = upS && upS.length > 1 ? this._solo : null, dn = so !== 1, un = so !== 0;
-      const top = Math.max(0.1, ...(dn ? series.map((p) => p.v) : []), ...(un ? (upS || []).map((p) => p.v) : [])) * 1.15;
-      const svg = dn ? chartSvg(series.map((p) => p.v), 'var(--hemma-color-blue, #0088FF)', false, top) : '', svgU = un && upS && upS.length > 1 ? chartSvg(upS.map((p) => p.v), 'var(--hemma-color-teal, #00C3D0)', false, top) : '';
+      const top = Math.max(0.1, ...series.map((p) => p.v), ...(upS || []).map((p) => p.v)) * 1.15;
+      const svg = chartSvg(series.map((p) => p.v), 'var(--hemma-color-blue, #0088FF)', false, top), svgU = upS && upS.length > 1 ? chartSvg(upS.map((p) => p.v), 'var(--hemma-color-teal, #00C3D0)', false, top) : '';
       plot.innerHTML = svg || svgU ? `${svg ? `<div class="lyr">${svg}</div>` : ''}${svgU ? `<div class="lyr">${svgU}</div>` : ''}` : `<div class="empty">${esc(T('energy.no_history', 'No history yet'))}</div>`;
       const lang = (this._hass.locale && this._hass.locale.language) || undefined;
       if (svg || svgU) scrub(plot, svg ? series : upS, (v) => mbpsText(v) + ' Mbit/s', (t) => fmtDT(new Date(t), lang, { hour: 'numeric', minute: '2-digit' }));
       this.shadowRoot.querySelector('.axis').innerHTML = `<span>${esc(T('network.hour_ago', '1 hour ago'))}</span><span>${esc(T('energy.now', 'Now'))}</span>`;
-      this._fitOk = false; requestAnimationFrame(() => this._fitChart()); setTimeout(() => { this._fitOk = false; this._fitChart(); }, 700);
     }
     _paint() {
       const c = this._config, S = this._hass.states, root = this.shadowRoot;
-      const dlBox = root.querySelector('.w.dl');
-      if (!dlBox) return;
+      const box = root.querySelector('.ftbox');
+      if (!box) return;
       const dl = mbps(S[c.entity_download]), ul = mbps(S[c.entity_upload]);
       const status = S[c.entity_status];
       root.querySelector('.tier').textContent = status && !/^(on|connected|online|up)$/i.test(status.state) ? (this._hass.formatEntityState ? this._hass.formatEntityState(status) : status.state) : this._tier(dl);
-      const box = (label, v) => `<div class="wt">${esc(label)}</div><div class="wv">${esc(mbpsText(v))}<small>Mbit/s</small></div>`;
-      dlBox.innerHTML = box(T('network.download', 'Download'), dl);
-      root.querySelector('.w.ul').innerHTML = box(T('network.upload', 'Upload'), ul);
-      // The old popup's own labels: stat 1/2 are wired, 3/4 Wi-Fi.
-      const DN = 'var(--hemma-color-blue, #0088FF)', UP = 'var(--hemma-color-teal, #00C3D0)';
-      const stats = [[c.entity_ping, T('network.ping', 'Ping'), 'network', 'var(--hemma-color-green, #30D158)'], [c.entity_stat_1, T('network.wired_download', 'Wired download'), 'arrow-down', DN],
-        [c.entity_stat_2, T('network.wired_upload', 'Wired upload'), 'arrow-up', UP], [c.entity_stat_3, T('network.wifi_download', 'Wi-Fi download'), 'wifi', DN],
-        [c.entity_stat_4, T('network.wifi_upload', 'Wi-Fi upload'), 'wifi', UP]].filter(([id]) => id && S[id] && id !== c.entity_upload && id !== c.entity_download);
+      const DN = 'var(--hemma-color-blue, #0088FF)', UP = 'var(--hemma-color-teal, #00C3D0)', pst = S[c.entity_ping], pn = num(pst);
+      const tile = (id, label, value, sub, dot) => (id && S[id] ? stdTile({ label, value, sub, dot, attr: `data-id="${esc(id)}"` }) : '');
+      swapHTML(box, stdTiles([tile(c.entity_download, T('network.down_short', 'Download'), mbpsText(dl), 'Mbit/s', DN), tile(c.entity_upload, T('network.up_short', 'Upload'), mbpsText(ul), 'Mbit/s', UP),
+        tile(c.entity_ping, T('network.ping', 'Ping'), pn == null ? '—' : String(pn < 10 ? Math.round(pn * 10) / 10 : Math.round(pn)), (pst && pst.attributes.unit_of_measurement) || 'ms')]));
+      const wd = T('network.wired', 'Wired'), wf = T('network.wifi', 'Wi-Fi'), down = T('network.download', 'Download'), up = T('network.upload', 'Upload');
+      // Stat 1 and 2 are wired, 3 and 4 Wi-Fi.
+      const stats = [[c.entity_stat_1, wd, down, 'arrow-down', DN], [c.entity_stat_2, wd, up, 'arrow-up', UP], [c.entity_stat_3, wf, down, 'wifi', DN], [c.entity_stat_4, wf, up, 'wifi', UP]].filter(([id]) => id && S[id] && id !== c.entity_upload && id !== c.entity_download);
       const X = this._asus();
       if (X && X.links.length) {
-        stats.splice(0, stats.length, ...stats.filter((x) => x[0] === c.entity_ping));
+        stats.length = 0;
         X.links.forEach((l) => {
-          if (l.download && S[l.download]) stats.push([l.download, T('network.band_download', '{band} download', { band: l.wifi ? l.band : T('network.wired', 'Wired') }), l.wifi ? 'wifi' : 'arrow-down', DN]);
-          if (l.upload && S[l.upload]) stats.push([l.upload, T('network.band_upload', '{band} upload', { band: l.wifi ? l.band : T('network.wired', 'Wired') }), l.wifi ? 'wifi' : 'arrow-up', UP]);
+          if (l.download && S[l.download]) stats.push([l.download, l.wifi ? l.band : wd, down, l.wifi ? 'wifi' : 'arrow-down', DN]);
+          if (l.upload && S[l.upload]) stats.push([l.upload, l.wifi ? l.band : wd, up, l.wifi ? 'wifi' : 'arrow-up', UP]);
         });
       }
-      const list = root.querySelector('.stats'), sp = root.querySelector('.two .sp');
-      const ph = true;
-      const ping = stats.filter((x) => x[0] === c.entity_ping), speeds = stats.filter((x) => x[0] !== c.entity_ping);
-      const split = ph && speeds.length > 0;
-      list.style.display = (split ? ping : stats).length ? '' : 'none';
-      // Only the rows whose set changed are rebuilt; a value update just rewrites the number, so a hovered row keeps its highlight.
-      const key = stats.map((x) => x[0]).join('|') + (split ? '|ph' : '');
-      if (list.dataset.key === key) {
-        root.querySelectorAll('.stats .li[data-id], .sp .li[data-id]').forEach((b) => { const st = S[b.dataset.id]; if (!st) return; b.querySelector('.v').textContent = this._hass.formatEntityState ? this._hass.formatEntityState(st) : st.state; });
-      } else {
-        list.dataset.key = key;
-        const rows = (set) => set.map(([id, label, icon, color]) => {
-          const st = S[id], v = this._hass.formatEntityState ? this._hass.formatEntityState(st) : st.state;
-          return `<button type="button" class="li" data-id="${esc(id)}" style="--c:${color}"><span class="ic"><i style="--i:url('${escU(iconUrl(icon))}')"></i></span><span class="n"><b>${esc(label)}</b></span><span class="v">${esc(v)}</span>${CHEV_SVG}</button>`;
-        }).join('');
-        list.innerHTML = rows(split ? ping : stats);
-        this._navKey = null;
-        sp.innerHTML = split ? rows(speeds) : '';
-        root.querySelectorAll('.stats .li[data-id], .sp .li[data-id]').forEach((b) => { b.onclick = () => this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: b.dataset.id }, bubbles: true, composed: true })); });
-      }
+      const sp = root.querySelector('.two .sp'), split = stats.length > 0, say = (st) => (this._hass.formatEntityState ? this._hass.formatEntityState(st) : st.state);
+      swapHTML(sp, stats.map(([id, name, sub, icon, color]) => stdRow({ attr: `data-id="${esc(id)}"`, icon: iconUrl(icon), color, name, sub, value: say(S[id]), chev: true })).join(''));
+      sp.onclick = (ev) => { const b = ev.target.closest('[data-id]'); if (b) moreInfo(this, b.dataset.id); };
       this._paintActs();
-      this._paintNav(split, speeds);
+      this._paintNav(split);
     }
-    _paintNav(split, speeds) {
+    _paintNav(split) {
       const root = this.shadowRoot, S = this._hass.states, nav = root.querySelector('.list.nav'), acts = root.querySelector('.acts');
       const A = this._actions(), routerPg = A.length > 0;
       const home = root.querySelector('.one .slab'), away = root.querySelector('.two .slab');
       if (acts.parentNode !== (routerPg ? away : home)) (routerPg ? away : home).appendChild(acts);
-      const row = (page, icon, color, name, val) => `<button type="button" class="li" data-page="${page}" style="--c:${color}"><span class="ic"><i style="--i:url('${escU(icon)}')"></i></span><span class="n"><b>${esc(name)}</b></span>${val != null ? `<span class="v">${esc(val)}</span>` : ''}${CHEV_SVG}</button>`;
+      const row = (page, icon, color, name, value, tone) => stdRow({ attr: `data-page="${page}"`, icon, color, name, value, tone, chev: true });
       const X = this._asus(), fmt = (id) => (S[id] ? (this._hass.formatEntityState ? this._hass.formatEntityState(S[id]) : S[id].state) : '');
       const total = X && X.total && S[X.total] && S[X.total].state !== 'unavailable' ? S[X.total].state : null, devPg = total != null && X.places.length > 0;
       const down = X ? X.nodes.filter((n) => n.conn && S[n.conn] && S[n.conn].state !== 'on') : [];
-      const html = (devPg ? row('devices', iconUrl('laptop'), 'var(--hemma-color-green, #30D158)', T('network.devices', 'Devices'), down.length ? T('network.node_offline', '{name} Offline', { name: down[0].name }) : total) : '')
+      const html = (devPg ? row('devices', iconUrl('laptop'), 'var(--hemma-color-green, #30D158)', T('network.devices', 'Devices'), down.length ? T('network.node_offline', '{name} Offline', { name: down[0].name }) : total, down.length ? 'warn' : '') : '')
         + (split ? row('speeds', iconUrl('wifi'), 'var(--hemma-color-blue, #0088FF)', T('network.speeds', 'Speeds')) : '')
-        + (routerPg ? row('router', iconUrl('settings'), 'rgba(142,142,147,1)', T('network.system_settings', 'System Settings')) : '');
-      const stats = root.querySelector('.one .stats'), into = stats && stats.querySelector('.li') ? stats : nav;
-      if (html !== this._navKey || !into.querySelector('[data-page]') === !!html) {
-        this._navKey = html;
-        root.querySelectorAll('.one [data-page]').forEach((n) => n.remove());
-        into.insertAdjacentHTML('beforeend', html);
-        if (into === stats) stats.style.display = '';
-        this._fitOk = false;
-      }
-      if (!this._fitOk) requestAnimationFrame(() => this._fitChart());
-      nav.style.display = into === nav && html ? '' : 'none';
+        + (routerPg ? row('router', iconUrl('settings'), '', T('network.system_settings', 'System Settings')) : '');
+      if (swapHTML(nav, html)) nav.style.display = html ? '' : 'none';
       const dv = root.querySelector('.two .dv');
       if (devPg) {
         const rowsD = X.places.concat(X.guests && S[X.guests] ? [{ name: T('network.guests', 'Guests'), id: X.guests }] : []).filter((p) => S[p.id] && S[p.id].state !== 'unavailable');
         const dh = rowsD.map((p) => {
           const n = p.node, up = !n || !n.conn || (S[n.conn] && S[n.conn].state === 'on');
           const sub = p.router ? T('network.router', 'Router') : n ? [n.back && S[n.back] && S[n.back].state !== 'unavailable' ? fmt(n.back) : '', up ? '' : T('network.offline', 'Offline')].filter(Boolean).join(' · ') : '';
-          const ic = p.id === X.guests ? iconUrl('person') : n ? XI.mesh : iconUrl('wifi'), col = n ? 'var(--hemma-color-indigo, #5E5CE6)' : 'var(--hemma-color-green, #30D158)';
-          return `<button type="button" class="li" data-id="${esc(n && n.conn ? n.conn : p.id)}" style="--c:${col}"><span class="ic"><i style="--i:url('${escU(ic)}')"></i></span><span class="n"><b>${esc(p.name)}</b>${sub ? `<small${up ? '' : ' class="warn"'}>${esc(sub)}</small>` : ''}</span><span class="v">${esc(S[p.id].state)}</span></button>`;
+          const ic = p.id === X.guests ? iconUrl('person') : n ? XI.mesh : iconUrl('wifi'), col = n ? 'var(--hemma-color-indigo, #7D7AFF)' : 'var(--hemma-color-green, #30D158)';
+          return `<button type="button" class="li" data-id="${esc(n && n.conn ? n.conn : p.id)}" style="--c:${col}"><span class="ic"><i style="--i:url('${escU(ic)}')"></i></span><span class="n"><b>${esc(p.name)}</b>${sub ? `<small${up ? '' : ' class="warn"'}>${esc(sub)}</small>` : ''}</span><span class="v">${esc(S[p.id].state)}</span>${CHEV_SVG}</button>`;
         }).join('');
         if (dv.dataset.key !== dh) { dv.dataset.key = dh; dv.innerHTML = dh; dv.querySelectorAll('.li[data-id]').forEach((b) => { b.onclick = () => this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: b.dataset.id }, bubbles: true, composed: true })); }); }
       }
@@ -5764,7 +5660,6 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
       { const sp = root.querySelector('.two .sp'); sp.style.display = pg === 'speeds' ? '' : 'none'; sp.hidden = pg !== 'speeds'; }
       if (routerPg) { acts.style.display = pg === 'router' ? '' : 'none'; acts.hidden = pg !== 'router'; }
     }
-    _fitChart() { if (fitPlot(this)) this._fitOk = true; }
     // A restart asks once: Cancel or the red action, and a confirm nobody answers cancels itself.
     _off(id) { if (id && this._hass.states[id] && this._hass.states[id].state === 'on') Promise.resolve(this._hass.callService('input_boolean', 'turn_off', { entity_id: id })).catch(() => {}); }
     _clearActs() { this._actions().forEach((a) => { this._off(a.confirm); this._off(a.done); }); }
@@ -5781,7 +5676,7 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
       const key = A.map(nameOf).join('|') + '|' + (this._busy || '');
       if (key === this._actKey) return;
       this._actKey = key;
-      const look = (a) => { const t = (a.id + ' ' + nameOf(a)).toLowerCase(); const net = /mesh|node|reconnect/.test(t); return /reboot|restart/.test(t) ? [net ? XI.mesh : XI.restart, 'var(--hemma-color-red, #FF453A)'] : net ? [XI.mesh, 'var(--hemma-color-indigo, #5E5CE6)'] : [XI.bolt, 'rgba(142,142,147,1)']; };
+      const look = (a) => { const t = (a.id + ' ' + nameOf(a)).toLowerCase(); const net = /mesh|node|reconnect/.test(t); return /reboot|restart/.test(t) ? [net ? XI.mesh : XI.restart, 'var(--hemma-color-red, #FF453A)'] : net ? [XI.mesh, 'var(--hemma-color-indigo, #7D7AFF)'] : [XI.bolt, 'var(--hv-pi, #fff)']; };
       acts.innerHTML = A.map((a, i) => `<button type="button" data-i="${i}" class="li${this._busy === a.id ? ' done' : ''}" style="--c:${look(a)[1]}"><span class="ic"><i style="--i:url('${escU(look(a)[0])}')"></i></span><span class="n"><b>${esc(this._busy === a.id ? (/reconnect/.test(a.id + ' ' + nameOf(a).toLowerCase()) ? T('network.reconnecting', 'Reconnecting…') : T('network.restarting', 'Restarting…')) : nameOf(a))}</b></span>`
         + `<span class="ok" role="button" tabindex="-1">${esc(nameOf(a).split(' ')[0])}</span></button>`).join('');
       // As in Hemma Studio: the first tap slides the red confirm in from the right, the confirm runs it, anywhere else puts it away.
@@ -5833,14 +5728,6 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
   const srvGBText = (v) => (v == null ? '—' : v >= 1000 ? (v >= 1e4 ? Math.round(v / 1000) : (v / 1000).toFixed(1)) + ' TB' : v >= 100 ? Math.round(v) + ' GB' : v >= 1 ? v.toFixed(1) + ' GB' : Math.round(v * 1000) + ' MB');
   const srvGBShort = (v) => (v != null && v >= 10 && v < 1000 ? Math.round(v) + ' GB' : srvGBText(v));
   const srvPct = (v) => (v == null ? '—' : Math.round(v) + '%');
-  const srvUp = (st) => {
-    const t = st && Date.parse(st.state);
-    if (!t) return '';
-    const h = Math.max(0, (Date.now() - t) / 36e5), d = Math.floor(h / 24);
-    if (d >= 2) return T('server.up_days', 'Up {n} days', { n: d });
-    if (d === 1) return T('server.up_day', 'Up 1 day');
-    return Math.round(h) <= 1 ? T('server.up_hour', 'Up 1 hour') : T('server.up_hours', 'Up {n} hours', { n: Math.round(h) });
-  };
   const srvCache = new Map();
   const srvOne = (g, k) => (g && g.k[k] ? g.k[k][0] : null);
   const pveModel = (devs, myDev) => {
@@ -6028,40 +5915,8 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
 
   const SRV_ICONS = ['server', 'home-assistant', 'cube-outline', 'monitor', 'harddisk', 'database', 'expansion-card', 'docker'];
   const SRV_CSS = `
-    .sec { flex: none; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 6px 4px -4px; font-size: 15px; font-weight: 600; }
-    .sec small { font-size: 13px; font-weight: 500; color: rgba(var(--hv-pk, 255,255,255),0.55); text-align: right; }
-    .host { gap: 12px; }
-    .trio { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 14px; }
-    .ga { min-width: 0; display: grid; gap: 2px; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-    .ga .wv { font-size: 22px; }
-    .gs { font-size: 12px; font-weight: 500; color: rgba(var(--hv-pk, 255,255,255),0.55); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 14px; }
-    .bar { height: 6px; border-radius: 3px; background: rgba(var(--hv-pk, 255,255,255),0.14); overflow: hidden; margin: 4px 0 3px; }
-    .bar i { display: block; height: 100%; border-radius: 3px; background: var(--b); }
-    .n .bar { height: 4px; margin: 7px 0 1px; }
-    .n small span { font-size: inherit !important; }
-    .li > .v { min-width: 3.4em; text-align: right; }
-    .warn { color: var(--hemma-color-orange, #FF9230) !important; }
-    .bad { color: var(--hemma-color-red, #FF4245) !important; }
-    .v2 { display: grid; justify-items: end; font-size: 13px; font-weight: 500; line-height: 1.3; color: rgba(var(--hv-pk, 255,255,255),0.65); font-variant-numeric: tabular-nums; }
-    .chips { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .chip { display: flex; align-items: center; gap: 9px; min-width: 0; height: 44px; padding: 0 13px; border: 0; border-radius: 14px; background: rgba(var(--hv-pd, 0,0,0),0.2); color: inherit; font: inherit; text-align: left; cursor: pointer; transition: filter .4s ease; }
-    .chip b { font-size: 14px; font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--hemma-color-green, #30D158); }
-    .chip.off .dot { background: rgba(142,142,147,1); }
-    .chip.off b { color: rgba(var(--hv-pk, 255,255,255),0.5); }
-    .chip.busy, .li.busy { opacity: .55; pointer-events: none; }
-    .chip.busy .dot { animation: srvbusy 1s ease-in-out infinite alternate; }
-    @keyframes srvbusy { to { opacity: .25; } }
-    @media (prefers-reduced-motion: reduce) { .chip.busy .dot { animation: none; } }
-    @media (hover: hover) { .chip:hover, button.w:hover { filter: brightness(0.84); transition: filter .18s ease; } }
-    .none { padding: 24px 8px; text-align: center; font-size: 14px; color: rgba(var(--hv-pk, 255,255,255),0.6); }
-    @media (max-width: 768px) {
-      .slab .host { background: none; padding: 0; }
-      .slab .sec { margin: 8px 4px 0; }
-      .slab .chips { display: grid; grid-template-columns: 1fr; gap: 0; background: var(--hv-slab-group, rgba(var(--hv-pk, 255,255,255),0.07)); border-radius: 20px; padding: 0 14px; }
-      .slab .chip { height: 44px; padding: 0; border-radius: 0; background: none; justify-content: flex-start; box-shadow: 0 -0.5px 0 rgba(var(--hv-pk, 255,255,255),0.12); }
-      .slab .chip:first-child { box-shadow: none; }
-    }`;
+    .li { transition: opacity .2s ease; } .li.busy { opacity: .55; pointer-events: none; }
+    .none { padding: 24px 8px; text-align: center; font-size: 14px; color: rgba(var(--hv-pk, 255,255,255),0.6); }`;
   class HemmaServerPanel extends HTMLElement {
     hemmaAnchor() { const el = this.shadowRoot && this.shadowRoot.querySelector('.slab'); return el ? { el, card: true } : null; }
     constructor() { super(); this.attachShadow({ mode: 'open' }); }
@@ -6074,8 +5929,8 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
       const root = this.shadowRoot;
       if (!this._built) {
         this._built = true; watchTiles(this);
-        root.innerHTML = `<style>${WIDGET_CSS}${SLAB_CSS}${CAPS_CSS}${SRV_CSS} :host { --accent: var(--hemma-color-blue, #0088FF); } @media (max-width: 768px) { .wrap:has(.slab) { padding-bottom: 64px; } .one .slab { max-height: calc(100svh - 280px); } } .one .plot { height: var(--nch, 110px); min-height: var(--nch, 110px); }</style>`
-          + '<div class="wrap"><div class="page one"><div class="h"><b></b><span class="tier"></span></div><div class="slab"></div></div>'
+        root.innerHTML = `<style>${WIDGET_CSS}${CAPS_CSS}${SRV_CSS}${STD_CSS} :host { --accent: var(--hemma-color-blue, #0088FF); }</style>`
+          + '<div class="wrap std"><div class="page one"><div class="h"><b></b><span class="tier"></span></div><div class="slab"></div></div>'
           + `<div class="page two"><button type="button" class="back" aria-label="${esc(T('ui.back', 'Back'))}">${BACK_SVG}</button><div class="h"><b></b><span class="tier"></span></div><div class="slab"></div></div></div>`;
         const deep = (pg) => { this._pg = pg; this._last = null; this._paint(); root.querySelector('.wrap').classList.toggle('deep', !!pg); this.dispatchEvent(new CustomEvent('hemma-deep', { detail: !!pg, bubbles: true, composed: true })); };
         root.addEventListener('click', (ev) => {
@@ -6093,170 +5948,112 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
         Promise.all(SRV_ICONS.map((n) => mdi.load(n))).then(() => { this._last = null; this._paint(); });
       }
       const m = serverModel(h, c.entity, c);
-      const out = m ? (m.kind === 'proxmox' ? this._pve(m) : m.kind === 'unraid' ? this._unraid(m) : this._generic(m)) : { title: c.name || '', tier: '', body: `<div class="none">${esc(T('server.not_found', 'No server sensors found for this tile.'))}</div>` };
-      const ph = !!(out.nav && out.nav.length > 0);
-      const pg = ph && this._pg && out.pages && out.pages[this._pg];
-      const body = ph ? out.top + '<div class="list">' + out.nav.join('') + '</div>' : out.body;
+      const out = m ? (m.kind === 'proxmox' ? this._pve(m) : m.kind === 'unraid' ? this._unraid(m) : this._generic(m)) : { title: c.name || '', tier: '', nav: [], top: `<div class="none">${esc(T('server.not_found', 'No server sensors found for this tile.'))}</div>` };
+      const pg = this._pg && out.pages && out.pages[this._pg];
+      const body = out.top + (out.nav.length ? '<div class="list">' + out.nav.join('') + '</div>' : '');
       const key = out.title + '|' + out.tier + '|' + body + '|' + (pg ? this._pg + pg.tier + pg.body : '');
       if (key === this._last) return;
       this._last = key;
-      requestAnimationFrame(() => fitPlot(this)); setTimeout(() => fitPlot(this), 700);
       const put = (sel, v, html) => { const e = root.querySelector(sel); if (html) return swapHTML(e, v); if (e._sv !== v) { e._sv = v; e.textContent = v; } };
       put('.one .h b', c.name || out.title);
-      put('.one .tier', out.tier);
+      put('.one .tier', titled(out.tier));
       put('.one .slab', body, 1);
-      if (pg) { put('.two .h b', pg.title); put('.two .tier', pg.tier || ''); put('.two .slab', pg.body, 1); }
-      else if (this._pg && !ph) { this._pg = null; root.querySelector('.wrap').classList.remove('deep'); }
+      if (pg) { put('.two .h b', pg.title); put('.two .tier', titled(pg.tier || '')); put('.two .slab', pg.body, 1); }
+      else if (this._pg) { this._pg = null; root.querySelector('.wrap').classList.remove('deep'); }
     }
     _kit() {
       const S = this._hass.states, st = (x) => (x ? S[x] : undefined), n = (x) => num(st(x));
       const tone = (v, w, b) => (v == null ? '' : v >= b ? 'bad' : v >= w ? 'warn' : '');
-      const TONE = { '': 'var(--hemma-color-blue, #0088FF)', warn: 'var(--hemma-color-orange, #FF9230)', bad: 'var(--hemma-color-red, #FF4245)' };
-      const bar = (v, t) => `<div class="bar"><i style="width:${Math.max(2, Math.min(100, v || 0))}%;--b:${TONE[t]}"></i></div>`;
-      const gauge = (label, id, sub, w, b) => {
-        const v = n(id);
-        if (v == null) return '';
-        const t = tone(v, w, b);
-        return `<button type="button" class="ga w ftile" data-id="${esc(id)}"><div class="wt">${esc(label)}</div><div class="wv ${t}">${srvPct(v)}</div>${bar(v, t)}<div class="gs">${esc(sub || '')}</div></button>`;
-      };
-      const card = (title, right, gauges) => {
-        const g = gauges.filter(Boolean);
-        return g.length ? `${title || right ? `<div class="sec"><span>${esc(title)}</span><small>${esc(right || '')}</small></div>` : ''}<div class="ftiles c${Math.min(3, g.length)}">${g.join('')}</div>` : '';
-      };
-      const row = (id, icon, color, name, sub, right, extra) => `<button type="button" class="li" data-id="${esc(id || '')}" style="--c:${color}"><span class="ic"><i style="--i:url('${escU(iconUrl('mdi:' + icon))}')"></i></span><span class="n"><b>${esc(name)}</b><small>${sub}</small>${extra || ''}</span>${right}</button>`;
-      const sec = (t, r, cls) => `<div class="sec"><span>${esc(t)}</span><small class="${cls || ''}">${esc(r || '')}</small></div>`;
-      const nav = (page, icon, color, name, sub) => `<button type="button" class="li" data-page="${page}" style="--c:${color}"><span class="ic"><i style="--i:url('${escU(iconUrl('mdi:' + icon))}')"></i></span><span class="n"><b>${esc(name)}</b><small>${sub}</small></span>${CHEV_SVG}</button>`;
-      const pct = (v, w, b) => (v == null ? '–' : `<span class="${tone(v, w, b)}">${srvPct(v)}</span>`);
+      const tile = (kind, label, id, page) => (n(id) == null ? '' : stdTile({ label, value: srvPct(n(id)), kind, load: n(id), attr: page ? `data-page="${page}"` : `data-id="${esc(id)}"` }));
+      const row = (id, icon, color, name, sub, value, tn, extra, subTone, attr) => stdRow({ attr: `data-id="${esc(id || '')}"${attr || ''}`, icon: iconUrl('mdi:' + icon), color, name, sub, value, tone: tn, extra, subTone });
+      const sec = (t, r, cls) => `<div class="lbl"><span>${esc(t)}</span><small class="${cls || ''}">${esc(r || '')}</small></div>`;
+      // A long name keeps its line to itself and carries the value underneath.
+      const nav = (page, icon, color, name, value, tn) => { const under = name.length + String(value || '').length > 23; return stdRow({ attr: `data-page="${page}"`, icon: iconUrl(icon === 'home-assistant' ? icon : 'mdi:' + icon), color, name, value: under ? '' : value, sub: under ? value : '', tone: tn, subTone: tn, chev: true }); };
+      const list = (rows) => { const r = rows.filter(Boolean); return r.length ? `<div class="list">${r.join('')}</div>` : ''; };
+      const line = (name, value, tn) => (value == null || value === '' ? '' : stdRow({ name, value, tone: tn }));
+      const past = (id) => stdRow({ attr: `data-id="${esc(id)}"`, name: T('system.history', 'History'), chev: true });
+      const graph = (id, kind, title) => this._liveCard({ win: 36e5, min: 5, cap: kind === 'cpu' ? 0 : 100, title, ago: T('network.hour_ago', '1 hour ago'), series: [{ id, color: kind === 'cpu' ? 'var(--hemma-color-teal, #00C3D0)' : 'var(--hemma-color-green, #30D158)', k: 1 }] });
+      const page = (title, kind, id, lines) => ({ title, tier: T('server.used', '{n} used', { n: srvPct(n(id)) }), body: (kind === 'disk' ? `<div class="sbar"><i style="--k:${loadColor(kind, n(id))};width:${Math.max(2, Math.min(100, n(id) || 0)).toFixed(1)}%"></i></div>` : graph(id, kind, T('server.last_hour', 'Last Hour'))) + list(lines.concat(past(id))) });
       const deg = (id) => { const v = n(id); return v == null ? null : Math.round(v) + '°'; };
       const word = () => { const s = serverSummary(this._hass, this._config.entity, S, this._config); return s ? s.text : ''; };
-      const ran = (on, total) => (on === total ? T('server.all_running', 'All running') : T('server.n_stopped', '{n} stopped', { n: total - on }));
-      const hot = (id) => { const v = n(id); if (v == null) return ''; const f = /F/.test(String((st(id).attributes || {}).unit_of_measurement || '')); return (f ? v >= 140 : v >= 60) ? Math.round(v) + '°' : ''; };
+      const ran = (on, total) => (on === total ? Tt('server.all_running', 'All running') : Tt('server.n_stopped', '{n} stopped', { n: total - on }));
       const heat = (id, ssd) => {
         const v = n(id);
         if (v == null) return null;
         const f = /F/.test(String((st(id).attributes || {}).unit_of_measurement || '')), c = f ? (v - 32) * 5 / 9 : v, lim = ssd ? [60, 70] : [45, 55];
         return { v, txt: Math.round(v) + '°', tone: c >= lim[1] ? 'bad' : c >= lim[0] ? 'warn' : '' };
       };
-      const left = (used, total) => (used == null || total == null ? '' : T('server.free', '{n} free', { n: srvGBShort(Math.max(0, total - used)) }));
-      return { S, st, n, tone, bar, gauge, card, row, sec, nav, pct, deg, word, ran, hot, heat, left };
+      const hot = (id) => { const v = n(id); if (v == null) return ''; const f = /F/.test(String((st(id).attributes || {}).unit_of_measurement || '')); return (f ? v >= 140 : v >= 60) ? Math.round(v) + '°' : ''; };
+      // Used, free and total, from whichever two of them the server reports.
+      const space = (pct, used, free, total) => {
+        const p = pct == null ? null : pct / 100;
+        if (total == null) total = used != null && free != null ? used + free : used != null && p ? used / p : free != null && p != null && p < 1 ? free / (1 - p) : null;
+        if (used == null && total != null) used = free != null ? total - free : p != null ? total * p : null;
+        if (free == null && total != null && used != null) free = Math.max(0, total - used);
+        return [used, free, total].map((v) => (v == null ? '' : srvGBShort(v)));
+      };
+      const room = (...a) => { const L = [T('server.used_label', 'Used'), T('server.free_label', 'Free'), T('server.total_label', 'Total')]; return space(...a).map((v, i) => line(L[i], v)); };
+      const free = (pct, used, left, total) => space(n(pct), srvGB(st(used)), srvGB(st(left)), srvGB(st(total)))[1];
+      return { free, st, n, tone, tile, row, sec, nav, list, line, graph, page, deg, word, ran, hot, heat, room };
     }
     _pve(m) {
-      const K = this._kit(), { st, n } = K, N = m.node;
-      const online = !(st(N.status) && st(N.status).state === 'off');
-      const tier = online ? K.word() : T('server.offline', 'Offline');
-      const nav = [], pages = {};
-      let body = K.card('', '', [
-        K.gauge(T('server.cpu', 'CPU'), N.cpu, n(N.load) == null ? '' : T('server.load_n', 'Load {n}', { n: n(N.load).toFixed(2) }), 80, 95),
-        K.gauge(T('server.memory', 'Memory'), N.mem, K.left(srvGB(st(N.memUsed)), srvGB(st(N.memTotal))), 85, 95),
-        K.gauge(T('server.disk', 'Disk'), N.disk, srvGB(st(N.diskFree)) == null ? '' : T('server.free', '{n} free', { n: srvGBShort(srvGB(st(N.diskFree))) }), 80, 90)]);
-      if (st(N.cpu)) body += this._liveCard({ win: 36e5, min: 5, ago: T('network.hour_ago', '1 hour ago'), series: [{ id: N.cpu, color: 'var(--hemma-color-blue, #0088FF)', k: 1 }],
-        legend: `<span><i style="background:var(--hemma-color-blue, #0088FF)"></i>${esc(T('server.cpu', 'CPU'))}</span>` });
-      const top = body;
+      const K = this._kit(), { st, n } = K, N = m.node, gb = (id) => srvGB(st(id));
+      const CPU = T('system.processor', 'Processor'), MEM = T('server.memory', 'Memory'), DISK = T('server.storage', 'Storage');
+      const tier = st(N.status) && st(N.status).state === 'off' ? T('server.offline', 'Offline') : K.word(), nav = [], pages = {};
+      const top = stdTiles([K.tile('cpu', T('server.cpu_short', 'Processor'), N.cpu, 'cpu'), K.tile('mem', T('server.mem_short', 'Memory'), N.mem, 'mem'), K.tile('disk', T('server.storage_short', 'Storage'), N.disk, 'disk')]) + (st(N.cpu) ? K.graph(N.cpu, 'cpu', CPU) : '');
+      if (this._pg === 'cpu') pages.cpu = K.page(CPU, 'cpu', N.cpu, [K.line(T('server.load', 'Load'), n(N.load) == null ? '' : n(N.load).toFixed(2))]);
+      if (this._pg === 'mem') pages.mem = K.page(MEM, 'mem', N.mem, K.room(n(N.mem), gb(N.memUsed), null, gb(N.memTotal)));
+      if (this._pg === 'disk') pages.disk = K.page(DISK, 'disk', N.disk, K.room(n(N.disk), null, gb(N.diskFree), null));
       const ha = m.ha, isOn = (g) => !(st(g.status) && st(g.status).state === 'off');
       if (ha) {
-        const haOn = isOn(ha);
-        nav.push(K.nav('ha', 'home-assistant', 'var(--hemma-color-blue, #0088FF)', T('server.ha', 'Home Assistant'), haOn ? esc(T('server.cpu', 'CPU')) + ' ' + K.pct(n(ha.cpu), 80, 95) + ' · ' + esc(T('server.memory', 'Memory')) + ' ' + K.pct(n(ha.mem), 101, 101) : `<span class="bad">${esc(T('server.stopped', 'Stopped'))}</span>`));
-        pages.ha = { title: T('server.ha', 'Home Assistant'), tier: haOn ? T('server.running', 'Running') : T('server.stopped', 'Stopped'), body: K.card('', '', [
-          K.gauge(T('server.cpu', 'CPU'), ha.cpu, '', 80, 95),
-          K.gauge(T('server.memory', 'Memory'), ha.mem, K.left(srvGB(st(ha.memUsed)), srvGB(st(ha.memTotal))), 97, 99),
-          K.gauge(T('server.disk', 'Disk'), ha.disk, srvGB(st(ha.diskFree)) == null ? '' : T('server.free', '{n} free', { n: srvGBShort(srvGB(st(ha.diskFree))) }), 80, 90)]) };
-        body += K.card(T('server.ha', 'Home Assistant'), haOn ? '' : T('server.stopped', 'Stopped'), [
-          K.gauge(T('server.cpu', 'CPU'), ha.cpu, '', 80, 95),
-          K.gauge(T('server.memory', 'Memory'), ha.mem, K.left(srvGB(st(ha.memUsed)), srvGB(st(ha.memTotal))), 97, 99),
-          K.gauge(T('server.disk', 'Disk'), ha.disk, srvGB(st(ha.diskFree)) == null ? '' : T('server.free', '{n} free', { n: srvGBShort(srvGB(st(ha.diskFree))) }), 80, 90)]);
+        const on = isOn(ha), name = T('server.ha', 'Home Assistant');
+        nav.push(K.nav('ha', 'home-assistant', '', name, on ? srvPct(n(ha.cpu)) : T('server.stopped', 'Stopped'), on ? K.tone(n(ha.cpu), 80, 95) : 'bad'));
+        if (this._pg === 'ha') pages.ha = { title: name, tier: on ? T('server.running', 'Running') : T('server.stopped', 'Stopped'), body: stdTiles([K.tile('cpu', T('server.cpu_short', 'Processor'), ha.cpu), K.tile('vm', T('server.mem_short', 'Memory'), ha.mem), K.tile('disk', T('server.storage_short', 'Storage'), ha.disk)]) + (st(ha.cpu) ? K.graph(ha.cpu, 'cpu', CPU) : '')
+          + K.list([K.line(T('server.memory_free', 'Free Memory'), K.free(ha.mem, ha.memUsed, null, ha.memTotal)), K.line(T('server.storage_free', 'Free Storage'), K.free(ha.disk, null, ha.diskFree, null))]) };
       }
       if (m.guests.length) {
-        const vms = m.guests.filter((g) => g.vm).length, cts = m.guests.length - vms;
-        const head = !vms ? T('server.containers', 'Containers') : !cts ? T('server.vms', 'Virtual machines') : T('server.guests', 'VMs and containers');
-        const gOn = m.guests.filter(isOn).length, gRan = K.ran(gOn, m.guests.length);
-        nav.push(K.nav('guests', vms && !cts ? 'monitor' : 'cube-outline', 'var(--hemma-color-teal, #00C3D0)', head, (gOn < m.guests.length ? `<span class="bad">${esc(gRan)}</span>` : esc(gRan)) + ' · ' + esc(T('server.n_total', '{n} total', { n: m.guests.length }))));
-        body += K.sec(head, gRan);
-        const glist = '<div class="list">' + m.guests.map((g) => {
-          const on = isOn(g), mt = K.tone(n(g.mem), 97, 99);
-          const right = on && n(g.mem) != null ? `<span class="v ${mt}">${esc(T('server.ram_short', 'RAM {n}', { n: srvPct(n(g.mem)) }))}</span>` : '';
-          const sub = on ? esc(T('server.running', 'Running')) : `<span class="bad">${esc(T('server.stopped', 'Stopped'))}</span>`;
-          return K.row(g.status || g.cpu, g.vm ? 'monitor' : 'cube-outline', g.vm ? 'var(--hemma-color-blue, #0088FF)' : 'var(--hemma-color-teal, #00C3D0)', g.name, sub, right);
-        }).join('') + '</div>';
-        body += glist;
-        pages.guests = { title: head, tier: gRan, body: glist };
+        const vms = m.guests.filter((g) => g.vm).length, cts = m.guests.length - vms, on = m.guests.filter(isOn).length, ran = K.ran(on, m.guests.length);
+        const head = !vms ? T('server.containers', 'Containers') : !cts ? Tt('server.vms', 'Virtual machines') : Tt('server.guests', 'VMs and containers');
+        nav.push(K.nav('guests', vms && !cts ? 'monitor' : 'cube-outline', 'var(--hemma-color-teal, #00C3D0)', head, ran, on < m.guests.length ? 'bad' : ''));
+        pages.guests = { title: head, tier: ran, body: K.list(m.guests.map((g) => K.row(g.status || g.cpu, g.vm ? 'monitor' : 'cube-outline', g.vm ? 'var(--hemma-color-blue, #0A84FF)' : 'var(--hemma-color-teal, #00C3D0)', g.name, isOn(g) ? T('server.running', 'Running') : T('server.stopped', 'Stopped'),
+          isOn(g) && n(g.mem) != null ? T('server.ram_short', 'RAM {n}', { n: srvPct(n(g.mem)) }) : '', K.tone(n(g.mem), 97, 99), '', isOn(g) ? '' : 'bad'))) };
       }
-      const store = body.length;
-      const pools = m.storage.filter((p) => n(p.pct) != null);
-      if (pools.length) {
-        body += K.sec(T('server.storage', 'Storage'));
-        body += '<div class="list">' + pools.map((p) => {
-          const v = n(p.pct), t = K.tone(v, 80, 90), free = srvGB(st(p.free)), total = srvGB(st(p.total));
-          const sub = free != null && total != null ? T('server.free_of', '{free} free of {total}', { free: srvGBText(free), total: srvGBText(total) }) : T('server.used', '{n} used', { n: srvPct(v) });
-          return K.row(p.pct, 'database', 'var(--hemma-color-indigo, #5E5CE6)', p.name, esc(sub), `<span class="v ${t}">${srvPct(v)}</span>`, K.bar(v, t));
-        }).join('') + '</div>';
+      const pools = m.storage.filter((p) => n(p.pct) != null), sick = m.disks.filter((d) => st(d.health) && st(d.health).state === 'on').length;
+      if (pools.length || m.disks.length) {
+        const worst = pools.reduce((a, p) => Math.max(a, n(p.pct)), 0);
+        const disks = K.list(m.disks.map((d) => { const bad = st(d.health) && st(d.health).state === 'on', size = gb(d.size), wear = n(d.wear);
+          return K.row(d.health || d.temp, 'expansion-card', 'var(--hemma-color-indigo, #7D7AFF)', d.name + (size ? ' · ' + srvGBText(size) : ''), [bad ? Tt('server.check_disk', 'Check disk') : T('server.healthy', 'Healthy'), wear == null ? '' : Tt('server.worn', '{n} worn', { n: srvPct(wear) })].filter(Boolean).join(' · '), K.hot(d.temp), 'warn', '', bad ? 'bad' : ''); }));
+        nav.push(K.nav('storage', 'database', 'var(--hemma-color-indigo, #7D7AFF)', pools.length ? DISK : T('server.disks', 'Disks'), sick ? Tt('server.n_to_check', '{n} to check', { n: sick }) : pools.length === 1 ? srvPct(worst) : pools.length ? Tt('server.n_pools', '{n} pools', { n: pools.length }) : String(m.disks.length), sick ? 'bad' : K.tone(worst, 80, 90)));
+        pages.storage = { title: pools.length ? DISK : T('server.disks', 'Disks'), tier: pools.length > 1 ? T('server.n_pools', '{n} pools', { n: pools.length }) : '', body: K.list(pools.map((p) => this._volume(K, p.pct, p.name, gb(p.free), gb(p.total)))) + (disks && pools.length ? K.sec(T('server.disks', 'Disks')) : '') + disks };
       }
-      if (m.disks.length) {
-        body += K.sec(T('server.disks', 'Disks'));
-        body += '<div class="list">' + m.disks.map((d) => {
-          const bad = st(d.health) && st(d.health).state === 'on', size = srvGB(st(d.size)), wear = n(d.wear);
-          const parts = [bad ? `<span class="bad">${esc(T('server.check_disk', 'Check disk'))}</span>` : esc(T('server.healthy', 'Healthy'))];
-          if (wear != null) parts.push(esc(T('server.worn', '{n} worn', { n: srvPct(wear) })));
-          return K.row(d.health || d.temp, 'expansion-card', 'var(--hemma-color-indigo, #5E5CE6)', d.name + (size ? ' · ' + srvGBText(size) : ''), parts.join(' · '), `<span class="v warn">${esc(K.hot(d.temp))}</span>`);
-        }).join('') + '</div>';
-      }
-      if (body.length > store) {
-        const lead = pools[0], worst = pools.reduce((a, p) => Math.max(a, n(p.pct)), 0), sick = m.disks.filter((d) => st(d.health) && st(d.health).state === 'on').length;
-        const sub = sick ? `<span class="bad">${esc(T('server.n_to_check', '{n} to check', { n: sick }))}</span>` : pools.length === 1 ? esc(lead.name) + ' · ' + K.pct(n(lead.pct), 80, 90) + ' ' + esc(T('server.used_word', 'used'))
-          : pools.length ? esc(T('server.n_pools', '{n} pools', { n: pools.length })) + ' · ' + K.pct(worst, 80, 90) + ' ' + esc(T('server.highest', 'highest')) : esc(T('server.n_disks', '{n} disks', { n: m.disks.length }));
-        nav.push(K.nav('storage', 'database', 'var(--hemma-color-indigo, #5E5CE6)', T('server.storage', 'Storage'), sub));
-        pages.storage = { title: T('server.storage', 'Storage'), tier: '', body: ((b, h) => (b.indexOf(h) === 0 ? b.slice(h.length) : b))(body.slice(store), K.sec(T('server.storage', 'Storage'))) };
-      }
-      return { title: m.label, tier, body, top, nav, pages };
+      return { title: m.label, tier, top, nav, pages };
+    }
+    _volume(K, id, name, free, total, bad, fb) {
+      const v = K.n(id), sub = bad ? Tt('server.check_disk', 'Check disk') : free != null && total != null ? Tt('server.free_of', '{free} free of {total}', { free: srvGBText(free), total: srvGBText(total) }) : free != null ? Tt('server.free', '{n} free', { n: srvGBText(free) }) : v != null ? Tt('server.used', '{n} used', { n: srvPct(v) }) : '';
+      return K.row(id || fb, 'database', 'var(--hemma-color-indigo, #7D7AFF)', name, sub, v == null ? '' : srvPct(v), K.tone(v, 80, 90), v == null ? '' : loadBar('disk', v), bad ? 'bad' : '');
     }
     _generic(m) {
-      const K = this._kit(), { st, n } = K, H = m.host;
-      const online = !(st(H.status) && st(H.status).state === 'off') && !(st(H.cpu) && st(H.cpu).state === 'unavailable');
-      const tier = online ? K.word() : T('server.offline', 'Offline');
-      const memUsed = srvGB(st(H.memUsed)), memPct = n(H.mem), memTotal = srvGB(st(H.memTotal)) != null ? srvGB(st(H.memTotal)) : memUsed != null && memPct ? memUsed / (memPct / 100) : null;
-      const cpuSub = '';
-      const lead = m.volumes.find((v) => n(v.pct) != null);
-      const volSub = (v, short) => {
-        const free = srvGB(st(v.free)) != null ? srvGB(st(v.free)) : srvGB(st(v.total)) != null && srvGB(st(v.used)) != null ? srvGB(st(v.total)) - srvGB(st(v.used)) : null, total = srvGB(st(v.total));
-        return free != null && total != null && !short ? T('server.free_of', '{free} free of {total}', { free: srvGBText(free), total: srvGBText(total) }) : free != null ? T('server.free', '{n} free', { n: srvGBText(free) }) : n(v.pct) != null ? T('server.used', '{n} used', { n: srvPct(n(v.pct)) }) : '';
-      };
-      let body = K.card('', '', [
-        K.gauge(T('server.cpu', 'CPU'), H.cpu, cpuSub, 80, 95),
-        K.gauge(T('server.memory', 'Memory'), H.mem, K.left(memUsed, memTotal), 85, 95),
-        lead ? K.gauge(T('server.disk', 'Disk'), lead.pct, volSub(lead, true), 80, 90) : '']);
-      const top = body, nav = [], pages = {}, store = body.length;
-      const vols = m.volumes.filter((v) => v !== lead || m.volumes.length > 1).filter((v) => v.name);
-      if (vols.length) {
-        body += K.sec(T('server.storage', 'Storage'));
-        body += '<div class="list">' + vols.map((v) => {
-          const p = n(v.pct), t = K.tone(p, 80, 90), bad = st(v.status) && !SRV_OK.test(st(v.status).state);
-          const sub = bad ? `<span class="bad">${esc(T('server.check_disk', 'Check disk'))}</span>` : esc(volSub(v));
-          return K.row(v.pct || v.free || v.status, 'database', 'var(--hemma-color-indigo, #5E5CE6)', v.name, sub, p == null ? '' : `<span class="v ${t}">${srvPct(p)}</span>`, p == null ? '' : K.bar(p, t));
-        }).join('') + '</div>';
-      }
-      if (m.disks.length) {
-        body += K.sec(T('server.disks', 'Disks'));
-        body += '<div class="list">' + m.disks.map((d) => {
-          const bad = (st(d.status) && !SRV_OK.test(st(d.status).state)) || (st(d.bad) && st(d.bad).state === 'on');
-          const sub = bad ? `<span class="bad">${esc(T('server.check_disk', 'Check disk'))}</span>` : esc(T('server.healthy', 'Healthy'));
-          return K.row(d.status || d.temp, 'harddisk', 'var(--hemma-color-indigo, #5E5CE6)', d.name, sub, `<span class="v warn">${esc(K.hot(d.temp))}</span>`);
-        }).join('') + '</div>';
-      }
-      if (body.length > store) {
-        const sick = m.disks.filter((d) => (st(d.status) && !SRV_OK.test(st(d.status).state)) || (st(d.bad) && st(d.bad).state === 'on')).length;
-        const sub = sick ? `<span class="bad">${esc(T('server.n_to_check', '{n} to check', { n: sick }))}</span>` : vols.length ? esc(T('server.n_volumes', '{n} volumes', { n: vols.length })) : esc(T('server.n_disks', '{n} disks', { n: m.disks.length }));
-        nav.push(K.nav('storage', 'database', 'var(--hemma-color-indigo, #5E5CE6)', T('server.storage', 'Storage'), sub));
-        pages.storage = { title: T('server.storage', 'Storage'), tier: '', body: ((b, h) => (b.indexOf(h) === 0 ? b.slice(h.length) : b))(body.slice(store), K.sec(T('server.storage', 'Storage'))) };
+      const K = this._kit(), { st, n } = K, H = m.host, gb = (id) => srvGB(st(id)), nav = [], pages = {};
+      const CPU = T('system.processor', 'Processor'), MEM = T('server.memory', 'Memory'), DISK = T('server.storage', 'Storage');
+      const online = !(st(H.status) && st(H.status).state === 'off') && !(st(H.cpu) && st(H.cpu).state === 'unavailable'), lead = m.volumes.find((v) => n(v.pct) != null);
+      const top = stdTiles([K.tile('cpu', T('server.cpu_short', 'Processor'), H.cpu, 'cpu'), K.tile('mem', T('server.mem_short', 'Memory'), H.mem, 'mem'), lead ? K.tile('disk', T('server.storage_short', 'Storage'), lead.pct, 'disk') : '']) + (n(H.cpu) == null ? '' : K.graph(H.cpu, 'cpu', CPU));
+      if (this._pg === 'cpu') pages.cpu = K.page(CPU, 'cpu', H.cpu, [K.line(T('temp.title', 'Temperature'), K.deg(H.temp))]);
+      if (this._pg === 'mem') pages.mem = K.page(MEM, 'mem', H.mem, K.room(n(H.mem), gb(H.memUsed), null, gb(H.memTotal)));
+      if (this._pg === 'disk' && lead) pages.disk = K.page(DISK, 'disk', lead.pct, K.room(n(lead.pct), gb(lead.used), gb(lead.free), gb(lead.total)));
+      const vols = m.volumes.filter((v) => v !== lead || m.volumes.length > 1).filter((v) => v.name), ill = (d) => (st(d.status) && !SRV_OK.test(st(d.status).state)) || (st(d.bad) && st(d.bad).state === 'on');
+      if (vols.length || m.disks.length) {
+        const sick = m.disks.filter(ill).length, name = vols.length ? DISK : T('server.disks', 'Disks');
+        const disks = K.list(m.disks.map((d) => K.row(d.status || d.temp, 'harddisk', 'var(--hemma-color-indigo, #7D7AFF)', d.name, ill(d) ? Tt('server.check_disk', 'Check disk') : T('server.healthy', 'Healthy'), K.hot(d.temp), 'warn', '', ill(d) ? 'bad' : '')));
+        nav.push(K.nav('storage', 'database', 'var(--hemma-color-indigo, #7D7AFF)', name, sick ? Tt('server.n_to_check', '{n} to check', { n: sick }) : vols.length ? Tt('server.n_volumes', '{n} volumes', { n: vols.length }) : String(m.disks.length), sick ? 'bad' : ''));
+        pages.storage = { title: name, tier: '', body: K.list(vols.map((v) => { const total = gb(v.total), used = gb(v.used); return this._volume(K, v.pct, v.name, gb(v.free) != null ? gb(v.free) : total != null && used != null ? total - used : null, total, st(v.status) && !SRV_OK.test(st(v.status).state), v.free || v.status); })) + (disks && vols.length ? K.sec(T('server.disks', 'Disks')) : '') + disks };
       }
       if (m.apps.length) {
-        const cs = m.apps.filter((id) => st(id)).map((id) => ({ id, on: !/^(unavailable|unknown)$/.test(st(id).state), name: srvPretty(String(st(id).attributes.friendly_name || id).replace(/\s*container\s+cpu.*$/i, '').replace(/^.*?\s(?=\S+$)/, '')) }))
-          .sort((a, b) => a.name.localeCompare(b.name));
+        const cs = m.apps.filter((id) => st(id)).map((id) => ({ id, on: !/^(unavailable|unknown)$/.test(st(id).state), name: srvPretty(String(st(id).attributes.friendly_name || id).replace(/\s*container\s+cpu.*$/i, '').replace(/^.*?\s(?=\S+$)/, '')) })).sort((a, b) => a.name.localeCompare(b.name));
         const on = cs.filter((c) => c.on).length, ran = K.ran(on, cs.length);
-        const chips = '<div class="chips">' + cs.map((c) => `<button type="button" class="chip${c.on ? '' : ' off'}" data-id="${esc(c.id)}"><span class="dot"></span><b>${esc(c.name)}</b></button>`).join('') + '</div>';
-        body += K.sec(T('server.containers', 'Containers'), ran) + chips;
-        nav.push(K.nav('apps', 'cube-outline', 'var(--hemma-color-teal, #00C3D0)', T('server.containers', 'Containers'), (on < cs.length ? `<span class="bad">${esc(ran)}</span>` : esc(ran)) + ' · ' + esc(T('server.n_containers', '{n} containers', { n: cs.length }))));
-        pages.apps = { title: T('server.containers', 'Containers'), tier: ran, body: chips };
+        nav.push(K.nav('apps', 'cube-outline', 'var(--hemma-color-teal, #00C3D0)', T('server.containers', 'Containers'), ran, on < cs.length ? 'bad' : ''));
+        pages.apps = { title: T('server.containers', 'Containers'), tier: ran, body: K.list(cs.map((c) => K.row(c.id, 'cube-outline', c.on ? 'var(--hemma-color-teal, #00C3D0)' : 'rgba(142,142,147,1)', c.name, c.on ? T('server.running', 'Running') : T('server.stopped', 'Stopped')))) };
       }
-      return { title: m.label || (st(H.cpu) && st(H.cpu).attributes.friendly_name) || '', tier, body, top, nav, pages };
+      return { title: m.label || (st(H.cpu) && st(H.cpu).attributes.friendly_name) || '', tier: online ? K.word() : T('server.offline', 'Offline'), top, nav, pages };
     }
     _ctl(chip) {
       const id = chip.dataset.id, h = this._hass, st = h.states[id];
@@ -6281,7 +6078,7 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
     _liveCard(spec) {
       const S = this._hass.states, val = (x) => { const v = parseFloat((S[x.id] || {}).state); return Number.isFinite(v) ? v * (x.k || 1) : null; };
       const sig = spec.series.map((x) => x.id).join('|');
-      const L = this._lv && this._lv.sig === sig ? this._lv : (this._lv = { sig, spec, pts: spec.series.map(() => []), loaded: false });
+      const all = this._lvs = this._lvs || {}, L = all[sig] || (all[sig] = { sig, n: Object.keys(all).length, spec, pts: spec.series.map(() => []), loaded: false });
       L.spec = spec;
       if (!L.loaded) { L.loaded = true; this._liveLoad(L); }
       spec.series.forEach((x, i) => {
@@ -6290,9 +6087,7 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
       });
       if (!this._lvTimer) this._lvTimer = setInterval(() => this._liveDraw(), 1000);
       requestAnimationFrame(() => this._liveDraw());
-      let k = 0;
-      const legend = spec.series.length > 1 ? spec.legend.replace(/<span>/g, () => { const i = k++; return `<span data-s="${i}"${this._lvSolo != null && this._lvSolo !== i ? ' class="dim"' : ''}>`; }) : spec.legend;
-      return `<div class="w fcard"><div class="flg">${legend}</div><div class="plot live"></div><div class="wt axis"><span>${esc(spec.ago)}</span><span>${esc(T('energy.now', 'Now'))}</span></div></div>`;
+      return `<div class="w fcard"><div class="fhd"><span>${esc(spec.title)}</span>${spec.legend || ''}</div><div class="plot live" data-lv="${esc(sig)}"></div><div class="wt axis"><span>${esc(spec.ago)}</span><span>${esc(T('energy.now', 'Now'))}</span></div></div>`;
     }
     async _liveLoad(L) {
       const h = this._hass;
@@ -6308,17 +6103,19 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
       this._liveDraw();
     }
     _liveDraw() {
-      const el = this.shadowRoot && this.shadowRoot.querySelector('.plot.live'), L = this._lv;
-      if (!el || !L || !this.isConnected) { if (!this.isConnected && this._lvTimer) { clearInterval(this._lvTimer); this._lvTimer = null; } return; }
+      if (!this.isConnected) { clearInterval(this._lvTimer); this._lvTimer = null; return; }
+      this.shadowRoot.querySelectorAll('.plot.live').forEach((el) => { const L = (this._lvs || {})[el.dataset.lv]; if (L) this._livePlot(el, L); });
+    }
+    _livePlot(el, L) {
       const sp = L.spec, now = Date.now(), win = sp.win, from = now - win, W = 300, H = 110, pad = 6;
       const clip = (arr) => { let i = arr.findIndex((p) => p.t >= from); if (i < 0) i = arr.length; const pts = (i > 0 ? [{ t: from, v: arr[i - 1].v }] : []).concat(arr.slice(i)); if (pts.length) pts.push({ t: now, v: pts[pts.length - 1].v }); return pts; };
       const sets = L.pts.map(clip), so = sets.length > 1 && this._lvSolo != null && this._lvSolo < sets.length ? this._lvSolo : null;
       if (sets.some((x) => x.length < 2)) return;
-      const top = Math.max(sp.min || 0.1, ...[].concat(...sets.filter((_, i) => so == null || i === so)).map((p) => p.v)) * 1.15;
+      const top = sp.cap || Math.max(sp.min || 0.1, ...[].concat(...sets.filter((_, i) => so == null || i === so)).map((p) => p.v)) * 1.15;
       const x = (t) => ((t - from) / win) * W, y = (v) => H - pad - (v / top) * (H - pad * 2);
       el.innerHTML = sets.map((pts, i) => {
         if (so != null && i !== so) return '';
-        const c = sp.series[i].color, gid = 'lv' + i, line = smoothLine(pts.map((p) => [x(p.t), y(p.v)])), end = pts[pts.length - 1];
+        const c = sp.series[i].color, gid = 'lv' + L.n + '_' + i, line = smoothLine(pts.map((p) => [x(p.t), y(p.v)])), end = pts[pts.length - 1];
         return `<div class="lyr"><svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="${gid}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" style="stop-color:${c};stop-opacity:.5"/><stop offset="1" style="stop-color:${c};stop-opacity:0"/></linearGradient></defs>`
           + `<path d="${line} L${W} ${H} L0 ${H} Z" fill="url(#${gid})"/><path d="${line}" fill="none" style="stroke:${c}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`
           + `<span class="enddot" style="left:100%;top:${(y(end.v) / H * 100).toFixed(2)}%;background:${c}"></span></div>`;
@@ -6327,52 +6124,35 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
       L.pts.forEach((arr) => { while (arr.length > 2 && arr[1].t < cut) arr.shift(); });
     }
     _unraid(m) {
-      const K = this._kit(), { st, n } = K, H = m.host;
-      const started = !(st(H.started) && st(H.started).state === 'off'), checking = st(H.parityRun) && st(H.parityRun).state === 'on';
-      const tier = K.word();
-      const ramUsed = srvGB(st(H.ramUsed)), ramPct = n(H.ram), ramTotal = ramUsed != null && ramPct ? ramUsed / (ramPct / 100) : null;
-      const cpuSub = [K.deg(H.temp), n(H.power) == null ? '' : Math.round(n(H.power)) + ' W'].filter(Boolean).join(' · ');
-      const arraySub = checking ? T('server.parity_n', 'Parity {n}', { n: srvPct(n(H.parityPct)) }) : started ? T('server.started', 'Started') : T('server.stopped', 'Stopped');
-      let body = K.card('', '', [
-        K.gauge(T('server.cpu', 'CPU'), H.cpu, cpuSub, 80, 95),
-        K.gauge(T('server.memory', 'Memory'), H.ram, K.left(ramUsed, ramTotal), 85, 95),
-        K.gauge(T('server.array', 'Array'), H.array, arraySub, 80, 90)]);
+      const K = this._kit(), { st, n } = K, H = m.host, nav = [], pages = {};
+      const CPU = T('system.processor', 'Processor'), MEM = T('server.memory', 'Memory'), ARR = T('server.array', 'Array');
+      const started = !(st(H.started) && st(H.started).state === 'off'), checking = st(H.parityRun) && st(H.parityRun).state === 'on', invalid = st(H.parityValid) && st(H.parityValid).state === 'on';
+      let top = stdTiles([K.tile('cpu', T('server.cpu_short', 'Processor'), H.cpu, 'cpu'), K.tile('mem', T('server.mem_short', 'Memory'), H.ram, 'mem'), K.tile('disk', ARR, H.array, 'array')]);
       if (m.net) {
-        const mbv = (id) => { const v = parseFloat((this._hass.states[id] || {}).state) * 8; return Number.isFinite(v) ? (v < 10 ? v.toFixed(1) : String(Math.round(v))) : '—'; };
-        const dot = (c) => `<i style="background:${c}"></i>`;
-        body += this._liveCard({ win: 6e5, ago: T('server.ten_min_ago', '10 minutes ago'), series: [{ id: m.net.inb, color: 'var(--hemma-color-blue, #0088FF)', k: 8 }, { id: m.net.out, color: 'var(--hemma-color-teal, #00C3D0)', k: 8 }],
-          legend: `<span>${dot('var(--hemma-color-blue, #0088FF)')}${esc(T('server.in', 'In'))} ${esc(mbv(m.net.inb))} Mbit/s</span><span>${dot('var(--hemma-color-teal, #00C3D0)')}${esc(T('server.out', 'Out'))} ${esc(mbv(m.net.out))} Mbit/s</span>` });
-      }
-      const top = body, nav = [], pages = {};
+        const mb = (id) => { const v = parseFloat((this._hass.states[id] || {}).state) * 8; return Number.isFinite(v) ? (v < 10 ? v.toFixed(1) : String(Math.round(v))) : '—'; }, IN = 'var(--hemma-color-blue, #0A84FF)', OUT = 'var(--hemma-color-teal, #00C3D0)';
+        const key = (i, c, l, id) => `<span data-s="${i}"${this._lvSolo != null && this._lvSolo !== i ? ' class="dim"' : ''}><i style="background:${c}"></i>${esc(l)} ${esc(mb(id))}</span>`;
+        top += this._liveCard({ win: 6e5, title: T('network.traffic', 'Traffic'), ago: T('server.ten_min_ago', '10 minutes ago'), series: [{ id: m.net.inb, color: IN, k: 8 }, { id: m.net.out, color: OUT, k: 8 }],
+          legend: `<div class="flg">${key(0, IN, T('server.in', 'In'), m.net.inb)}${key(1, OUT, T('server.out', 'Out'), m.net.out)}<span>Mbit/s</span></div>` });
+      } else if (n(H.cpu) != null) top += K.graph(H.cpu, 'cpu', CPU);
+      if (this._pg === 'cpu') pages.cpu = K.page(CPU, 'cpu', H.cpu, [K.line(T('temp.title', 'Temperature'), K.deg(H.temp)), K.line(T('energy.power', 'Power'), n(H.power) == null ? '' : Math.round(n(H.power)) + ' W')]);
+      if (this._pg === 'mem') pages.mem = K.page(MEM, 'mem', H.ram, K.room(n(H.ram), srvGB(st(H.ramUsed)), null, null));
+      if (this._pg === 'array') pages.array = K.page(ARR, 'disk', H.array, [K.line(T('updates.status', 'Status'), started ? T('server.started', 'Started') : T('server.stopped', 'Stopped'), started ? '' : 'bad'),
+        H.parityValid || checking ? K.line(T('server.parity', 'Parity'), checking ? srvPct(n(H.parityPct)) : invalid ? T('server.invalid', 'Invalid') : T('server.valid', 'Valid'), !checking && invalid ? 'bad' : '') : '']);
       if (m.disks.length) {
-        const invalid = st(H.parityValid) && st(H.parityValid).state === 'on';
-        const parity = H.parityValid ? (invalid ? T('server.parity_invalid', 'Parity invalid') : T('server.parity_valid', 'Parity valid')) : '';
-        const sick = m.disks.filter((d) => st(d.health) && st(d.health).state === 'on').length;
+        const parity = H.parityValid ? (invalid ? Tt('server.parity_invalid', 'Parity invalid') : Tt('server.parity_valid', 'Parity valid')) : '', sick = m.disks.filter((d) => st(d.health) && st(d.health).state === 'on').length;
         const warm = m.disks.map((d) => ({ d, h: K.heat(d.temp, d.ssd) })).filter((x) => x.h && x.h.tone).sort((a, b) => (b.h.tone === 'bad') - (a.h.tone === 'bad') || b.h.v - a.h.v)[0];
-        nav.push(K.nav('disks', 'harddisk', 'var(--hemma-color-indigo, #5E5CE6)', T('server.disks', 'Disks'), (sick ? `<span class="bad">${esc(T('server.n_to_check', '{n} to check', { n: sick }))}</span>` : esc(T('server.n_healthy', '{n} healthy', { n: m.disks.length })))
-          + (warm ? ' · ' + `<span class="${warm.h.tone}">${esc(warm.d.name)} ${esc(warm.h.txt)}</span>` : parity ? ' · ' + (invalid ? `<span class="bad">${esc(parity)}</span>` : esc(parity)) : '')));
-        body += K.sec(T('server.disks', 'Disks'), parity, invalid ? 'bad' : '');
-        const dlist = '<div class="list">' + m.disks.map((d) => {
-          const bad = st(d.health) && st(d.health).state === 'on', v = n(d.usage), t = K.tone(v, 80, 90);
-          const sub = (bad ? `<span class="bad">${esc(T('server.check_disk', 'Check disk'))}</span>` : esc(T('server.healthy', 'Healthy'))) + (v == null ? '' : ' · ' + esc(T('server.used', '{n} used', { n: srvPct(v) })));
-          const h = K.heat(d.temp, d.ssd);
-          return K.row(d.health || d.usage || d.temp, d.ssd ? 'expansion-card' : 'harddisk', 'var(--hemma-color-indigo, #5E5CE6)', d.name, sub,
-            `<span class="v ${h ? h.tone : ''}">${h ? esc(h.txt) : ''}</span>`, v == null ? '' : K.bar(v, t));
-        }).join('') + '</div>';
-        body += dlist;
-        pages.disks = { title: T('server.disks', 'Disks'), tier: parity, body: dlist };
+        const [val, tn] = sick ? [Tt('server.n_to_check', '{n} to check', { n: sick }), 'bad'] : invalid ? [parity, 'bad'] : warm ? [warm.d.name + ' ' + warm.h.txt, warm.h.tone] : [Tt('server.n_healthy', '{n} healthy', { n: m.disks.length }), ''];
+        nav.push(K.nav('disks', 'harddisk', 'var(--hemma-color-indigo, #7D7AFF)', T('server.disks', 'Disks'), val, tn));
+        pages.disks = { title: T('server.disks', 'Disks'), tier: parity, body: K.list(m.disks.map((d) => { const bad = st(d.health) && st(d.health).state === 'on', v = n(d.usage), h = K.heat(d.temp, d.ssd);
+          return K.row(d.health || d.usage || d.temp, d.ssd ? 'expansion-card' : 'harddisk', 'var(--hemma-color-indigo, #7D7AFF)', d.name, [bad ? Tt('server.check_disk', 'Check disk') : T('server.healthy', 'Healthy'), v == null ? '' : Tt('server.used', '{n} used', { n: srvPct(v) })].filter(Boolean).join(' · '), h ? h.txt : '', h ? h.tone : '', v == null ? '' : loadBar('disk', v), bad ? 'bad' : ''); })) };
       }
       if (m.containers.length) {
-        const cs = m.containers.filter((id) => st(id)).map((id) => ({ id, on: st(id).state === 'on', name: srvPretty(String(st(id).attributes.friendly_name || id).replace(/^.*?container\s+/i, '')) }))
-          .sort((a, b) => a.name.localeCompare(b.name));
+        const cs = m.containers.filter((id) => st(id)).map((id) => ({ id, on: st(id).state === 'on', name: srvPretty(String(st(id).attributes.friendly_name || id).replace(/^.*?container\s+/i, '')) })).sort((a, b) => a.name.localeCompare(b.name));
         const on = cs.filter((c) => c.on).length, ran = K.ran(on, cs.length);
-        const chips = '<div class="list">' + cs.map((c) => K.row(c.id, 'docker', c.on ? 'var(--hemma-color-blue, #0088FF)' : 'rgba(142,142,147,1)', c.name, esc(c.on ? T('server.running', 'Running') : T('server.stopped', 'Stopped')), '')
-          .replace('class="li"', `class="li${c.on ? '' : ' off'}" data-ctl="1" data-name="${esc(c.name)}" aria-haspopup="menu"`)).join('') + '</div>';
-        body += K.sec(T('server.docker', 'Docker'), ran) + chips;
-        nav.push(K.nav('docker', 'docker', 'var(--hemma-color-blue, #0088FF)', T('server.docker', 'Docker'), (on < cs.length ? `<span class="bad">${esc(ran)}</span>` : esc(ran)) + ' · ' + esc(T('server.n_containers', '{n} containers', { n: cs.length }))));
-        pages.docker = { title: T('server.docker', 'Docker'), tier: ran, body: chips };
+        nav.push(K.nav('docker', 'docker', 'var(--hemma-color-blue, #0A84FF)', T('server.docker', 'Docker'), ran, on < cs.length ? 'bad' : ''));
+        pages.docker = { title: T('server.docker', 'Docker'), tier: ran, body: K.list(cs.map((c) => K.row(c.id, 'docker', c.on ? 'var(--hemma-color-blue, #0A84FF)' : 'rgba(142,142,147,1)', c.name, c.on ? T('server.running', 'Running') : T('server.stopped', 'Stopped'), '', '', '', '', ` data-ctl="1" data-name="${esc(c.name)}" aria-haspopup="menu"`))) };
       }
-      return { title: m.label, tier, body, top, nav, pages };
+      return { title: m.label, tier: K.word(), top, nav, pages };
     }
   }
   if (!customElements.get('hemma-server-panel')) customElements.define('hemma-server-panel', HemmaServerPanel);
