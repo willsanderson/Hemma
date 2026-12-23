@@ -2823,11 +2823,18 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     @media (hover: hover) { .li:hover::after, .pt:hover::after { opacity: var(--hv-hov-op, .14); transition: opacity .18s ease; } .pillb:hover, .lbl button:hover { filter: brightness(1.12); } }
     @media (max-width: 768px) { .lst .hd { margin-bottom: 24px; } }
   `;
+  const RIC_CSS = `
+    :host .wrap.std .li .ic { width: 36px; height: 36px; border-radius: 50%; background: none; } :host .tvx .li .ic { background: none; } :host .wrap.std .li .ic.logo { border-radius: 9px; }
+    /* --hv-hi-ink exists only in Minimal: without it these two mixes are invalid and glass falls back to a solid circle with a white icon. */
+    :host .wrap.std .li .ic > i, :host .wrap.std .li .ic.nologo, :host .tvx .li .ic > i { --mc: color-mix(in srgb, rgba(var(--hv-pk, 255,255,255),0.11) 100%, var(--hv-hi-ink)); --mi: color-mix(in srgb, var(--k, var(--c, var(--hv-pi, #fff))) 100%, var(--hv-hi-ink)); background: var(--mc, color-mix(in srgb, var(--k, var(--c, rgb(142,142,147))) 94%, #000)); }
+    :host .wrap.std .li .ic > i, :host .tvx .li .ic > i { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; -webkit-mask: none; mask: none; }
+    :host .wrap.std .li .ic > i::after, :host .tvx .li .ic > i::after { content: ""; width: 20px; height: 20px; background: var(--mi, #fff); -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat; }`;
   // One frame for every data popup: tiles, a graph and rows on the same grid at the same height, appended last.
   const STD_CSS = `
     :host { --sc: rgba(var(--hv-pd, 0,0,0),0.24); --rh: 56px; --hp: 46px; --hh: 48px; --bl: 18px; }
     @media (min-width: 769px) and (pointer: coarse) { :host { --rh: 62px; --hp: 64px; --hh: 56px; } }
     @media (max-width: 768px) { :host { --sc: var(--hv-slab-group, rgba(var(--hv-pk, 255,255,255),0.075)); --rh: 58px; --hp: 64px; --hh: 56px; --bl: 29px; } }
+    :host .wrap.std .pane { display: contents; }
     :host .wrap.std { height: var(--hemma-panel-h, 600px); min-height: 0; max-height: var(--hemma-panel-h, calc(100svh - 64px)); padding: 0; overflow: hidden; }
     :host .wrap.std.lst, :host .wrap.std > .page { display: flex; flex-direction: column; align-items: stretch; gap: 0; padding: var(--hp) 18px 0; max-height: none; min-height: 0; overflow: hidden; }
     :host .wrap.std :is(.hd, .h) { flex: none; box-sizing: border-box; height: var(--hh); min-height: 0; margin: 0; padding: 0; display: grid; gap: 4px; align-content: start; text-align: center; }
@@ -2848,6 +2855,12 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       :host .wrap.std .slab { flex: none; height: min(463px, calc(100svh - var(--hemma-sat, env(safe-area-inset-top, 0px)) - var(--hemma-sab, env(safe-area-inset-bottom, 0px)) - 262px)); margin: 50px 11px 0; padding: 20px; border-radius: 36px; background: var(--hv-slab, rgba(var(--hv-pd, 0,0,0),0.3)); }
       :host .wrap.std .slab, :host .wrap.std.ft .slab { -webkit-mask-image: none; mask-image: none; }
       :host .wrap.std.ft .slab { padding-bottom: 20px; }
+      :host .wrap.std .pane { display: block; position: relative; flex: none; height: min(463px, calc(100svh - var(--hemma-sat, env(safe-area-inset-top, 0px)) - var(--hemma-sab, env(safe-area-inset-bottom, 0px)) - 262px)); margin: 50px 11px 0; border-radius: 36px; background: var(--hv-slab, rgba(var(--hv-pd, 0,0,0),0.3)); overflow: hidden; }
+      :host .wrap.std .pane > .slab.slab { position: absolute; inset: 0; height: auto; margin: 0; border-radius: 0; background: none; }
+      :host .wrap.std > .page { transform: none; opacity: 1; transition: none; }
+      :host .wrap.std > .two { visibility: hidden; } :host .wrap.std > .two > .pane { background: none; }
+      :host .wrap.std.deep > .two { visibility: visible; } :host .wrap.std.deep > .one :is(.h, .slab) { visibility: hidden; }
+      :host .wrap.std.pushing > .page, :host .wrap.std.pushing > .one :is(.h, .slab) { visibility: visible; }
       :host .wrap.std .ufoot > * { height: 52px; border-radius: 26px; padding: 0 30px; font-size: 17px; margin: 20px 0 0; }
     }
     :host .wrap.std :is(.ftbox:not(:empty), .ftiles, .fcard, .list, .nt, .sbar) + :is(.ftiles, .fcard, .list, .nt) { margin-top: 14px; }
@@ -2884,8 +2897,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     :host .wrap.std .list > .li:is(:first-child, :last-child) { min-height: calc(var(--rh) + 2px); } :host .wrap.std .list > .li:only-child { min-height: calc(var(--rh) + 4px); }
     :host .wrap.std .list > .li:first-child { padding-top: 8px; } :host .wrap.std .list > .li:last-child { padding-bottom: 8px; }
     :host .wrap.std .li + .li::before { left: 62px; right: 14px; } :host .wrap.std .li.pl::before { left: 14px; }
-    :host .wrap.std .li .ic { width: 36px; height: 36px; border-radius: 50%; background: rgba(var(--hv-pk, 255,255,255),0.11); } :host .wrap.std .li .ic.logo { border-radius: 9px; background: none; }
-    :host .wrap.std .li .ic > i { width: 20px; height: 20px; background: var(--k, var(--c, var(--hv-pi, #fff))); }
+    ${RIC_CSS}
     :host .wrap.std .li :is(.tx, .n) { flex: 1; min-width: 72px; display: grid; gap: 0; }
     :host .wrap.std .li b { font-size: 16px; line-height: 20px; font-weight: 500; }
     :host .wrap.std .li small { margin: 0; font-size: 13px; line-height: 16px; color: rgba(var(--hv-pk2, 235,235,245),0.6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-transform: none; }
@@ -2898,6 +2910,78 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     :host .wrap.std .sbar { flex: none; display: flex; gap: 2px; height: 14px; border-radius: 7px; overflow: hidden; background: rgba(var(--hv-pk, 255,255,255),0.12); } :host .wrap.std .sbar i { display: block; height: 100%; min-width: 2px; background: var(--k); }
     :host .wrap.std .nt { background: var(--sc); border-radius: 20px; margin-bottom: 0; }
   `;
+  const PUSH_EASE = 'cubic-bezier(.32,.72,0,1)';
+  const stdBox = (r) => { const p = r && r.querySelector('.pane'), el = p && p.getClientRects().length ? p : r && r.querySelector('.slab'); return el ? { el, card: true } : null; };
+  // On a phone the panel stays put and only its contents slide. System, Updates and Batteries redraw a single page, so the one leaving is kept for the slide and for swiping back.
+  const pushOf = (wrap) => {
+    if (wrap._push) return wrap._push;
+    const one = (q) => wrap.querySelector(':scope > ' + q), two = one('.two'), under = [];
+    const on = () => window.matchMedia('(max-width: 768px)').matches, calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let live = [], out = [], skip = false, job = 0, drag = null;
+    const stop = () => { job++; live.forEach((a) => a.cancel()); out.forEach((n) => n.remove()); live = []; out = []; wrap.classList.remove('pushing'); };
+    const put = (h) => { wrap.querySelector('.pane').appendChild(h.g); h.g.scrollTop = h.top; [h.hd, h.ft].forEach((n) => { if (n) { wrap.appendChild(n); out.push(n); } }); out.push(h.g); };
+    // p runs from 0, the deeper page, to 1, the page before it.
+    const play = (L, from, to, ms, ease, end) => {
+      const W = wrap.querySelector('.pane').clientWidth, j = job, clamp = (x) => Math.max(0, Math.min(1, x));
+      const run = (n, f) => { if (n) live.push(n.animate([0, 1, 2, 3, 4, 5, 6].map((i) => f(from + (to - from) * i / 6)), { duration: ms, easing: ease, fill: 'both' })); };
+      const move = (d) => (p) => ({ transform: `translateX(${((p + d) * W).toFixed(1)}px)` }), show = (p) => ({ opacity: clamp((p - 0.4) / 0.6) }), hide = (p) => show(1 - p);
+      wrap.classList.add('pushing');
+      run(L.a, move(-1)); run(L.b, move(0)); run(L.ha, show); run(L.hb, hide); run(L.fa, show); run(L.fb, hide); run(L.bk, hide);
+      Promise.all(live.map((a) => a.finished)).then(() => { if (j !== job) return; if (end) end(); stop(); }, () => {});
+    };
+    const pin = (n) => { const c = n.cloneNode(true); c.style.cssText = `position:absolute;margin:0;left:${n.offsetLeft}px;top:${n.offsetTop}px;width:${n.offsetWidth}px;pointer-events:none`; return c; };
+    const foot = () => one('.ufoot').firstElementChild;
+    const pages = () => ({ a: one('.one').querySelector('.slab'), b: two.querySelector('.slab'), ha: one('.one').querySelector('.h'), hb: two.querySelector('.h'), bk: two.querySelector('.back') });
+    return (wrap._push = {
+      turn: (fwd) => {
+        if (!on() || skip) return;
+        stop();
+        if (fwd) two.querySelector('.slab').scrollTop = 0;
+        if (!calm()) play(pages(), fwd ? 1 : 0, fwd ? 0 : 1, 420, PUSH_EASE);
+      },
+      hold: () => {
+        if (!on() || skip) return null;
+        stop();
+        if (calm()) return null;
+        const body = one('.pane').querySelector('.body'), h = { top: body.scrollTop, bk: !one('.bback').hidden, hd: pin(one('.hd')) }, f = foot();
+        if (f) { h.fb = pin(f); h.ft = document.createElement('div'); h.ft.className = 'ufoot'; h.ft.appendChild(h.fb); }
+        h.g = document.createElement('div'); h.g.className = body.className; h.g.style.pointerEvents = 'none';
+        h.g.append(...body.childNodes); body._html = null;
+        return h;
+      },
+      // True when the phone took care of the move, so the caller leaves its own fade out.
+      done: (h, fwd) => {
+        if (!on()) return false;
+        const body = one('.pane').querySelector('.body'), hd = one('.hd'), bb = one('.bback'), u = fwd ? null : under.pop();
+        if (u) body.scrollTop = u.top;
+        if (!h) return true;
+        put(h);
+        if (fwd) { if (!h.bk) under.length = 0; under.push(h); play({ a: h.g, b: body, ha: h.hd, hb: hd, fa: h.fb, fb: foot(), bk: h.bk ? null : bb }, 1, 0, 420, PUSH_EASE); return true; }
+        let bk = null;
+        if (bb.hidden) { bk = bb.cloneNode(true); bk.hidden = false; bk.style.pointerEvents = 'none'; wrap.appendChild(bk); out.push(bk); }
+        play({ a: body, b: h.g, ha: hd, hb: h.hd, fa: foot(), fb: h.fb, bk }, 0, 1, 420, PUSH_EASE);
+        return true;
+      },
+      start: () => {
+        const u = under[under.length - 1];
+        if (!on() || (!two && !u)) return false;
+        stop();
+        const L = two ? pages() : { a: u.g, b: one('.pane').querySelector('.body'), ha: u.hd, hb: one('.hd'), fa: u.fb, fb: foot(), bk: u.bk ? null : one('.bback') };
+        drag = { L, u: two ? null : u, p: 0 };
+        if (drag.u) put(u);
+        play(L, 0, 1, 1000, 'linear');
+        live.forEach((a) => a.pause());
+        return true;
+      },
+      move: (px) => { drag.p = Math.max(0, Math.min(1, px / wrap.querySelector('.pane').clientWidth)); live.forEach((a) => { a.currentTime = drag.p * 1000; }); },
+      end: (go, cb) => {
+        const { L, u, p } = drag;
+        drag = null; stop();
+        if (u) put(u);
+        play(L, p, go ? 1 : 0, Math.round(go ? 160 + 200 * (1 - p) : 260), 'cubic-bezier(0.2, 0.8, 0.2, 1)', () => { if (!go) return; skip = true; try { cb(); } finally { skip = false; } });
+      },
+    });
+  };
   const BBACK_CSS = `.bback { width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; color: inherit; cursor: pointer; } .bback[hidden] { display: none; }
     .bback svg { width: 11px; height: 18px; display: block; transform: translateX(-1px); } @media (hover: hover) { .bback:hover { filter: brightness(1.12); } }`;
   const isEn = () => /^en/i.test(((document.querySelector('home-assistant') || {}).hass || {}).language || 'en');
@@ -2941,7 +3025,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     [/plant|leaf|flower/, '48,209,88'], [/light|lamp|bulb/, '255,204,0'], [/motion|person|occupancy|smoke|leak|sound|vibration|gas|temp|thermostat|hot_water/, '255,159,10']];
   const batHue = (icon) => { const h = BAT_HUE.find(([re]) => re.test(String(icon))); return h ? h[1] : '142,142,147'; };
   class HemmaBatteryPanel extends HTMLElement {
-    hemmaAnchor() { const el = this.shadowRoot && this.shadowRoot.querySelector('.slab'); return el ? { el, card: true } : null; }
+    hemmaAnchor() { return stdBox(this.shadowRoot); }
     constructor() { super(); this.attachShadow({ mode: 'open' }); }
     setConfig(c) { this._config = c || {}; this._built = false; }
     getCardSize() { return 8; }
@@ -2950,9 +3034,10 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       if (!this._config || !this._hass) return;
       this._built = true;
       this.shadowRoot.innerHTML = `<style>${SHEET_CSS}${LIST_CSS}${BIG_CSS}${BBACK_CSS}${STD_CSS}
-        .wrap .li .tx small.lowt { color: #FF453A; }</style><div class="wrap multi lst std"><button type="button" class="bback" hidden aria-label="${esc(T('ui.back', 'Back'))}">${BACK_SVG}</button><div class="hd"><b></b><span></span></div><div class="body slab"></div></div>`;
+        .wrap .li .tx small.lowt { color: #FF453A; }</style><div class="wrap multi lst std"><button type="button" class="bback" hidden aria-label="${esc(T('ui.back', 'Back'))}">${BACK_SVG}</button><div class="hd"><b></b><span></span></div><div class="pane"><div class="body slab"></div></div></div>`;
       const body = this.shadowRoot.querySelector('.body');
-      const go = (room) => { this._room = room; this._paint(); this.dispatchEvent(new CustomEvent('hemma-deep', { detail: room != null, bubbles: true, composed: true })); if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) body.animate([{ opacity: 0, transform: `translateX(${room != null ? 24 : -24}px)` }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.32,.72,0,1)' }); };
+      const push = pushOf(this.shadowRoot.querySelector('.wrap'));
+      const go = (room) => { const h = push.hold(); this._room = room; this._paint(); this.dispatchEvent(new CustomEvent('hemma-deep', { detail: room != null, bubbles: true, composed: true })); if (push.done(h, room != null)) return; if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) body.animate([{ opacity: 0, transform: `translateX(${room != null ? 24 : -24}px)` }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.32,.72,0,1)' }); };
       this.shadowRoot.querySelector('.bback').onclick = () => go(null);
       body.onclick = (e) => { const b = e.target.closest('.li'); if (!b) return; if (b.dataset.room != null) return go(b.dataset.room); if (b.dataset.id) moreInfo(this, b.dataset.id); };
       this._paint();
@@ -3031,7 +3116,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       if (this._room == null) root.querySelector('.hd b').textContent = this._config.name || T('battery.title', 'Batteries');
       if (this._room == null) root.querySelector('.hd span').textContent = !rows.length && !off.length ? T('battery.none_found', 'No battery sensors found')
         : low.length ? Tt('battery.n_low', '{n} low', { n: low.length }) : off.length ? T('battery.n_offline', '{n} Offline', { n: off.length }) : Tt('battery.all_healthy', 'All healthy');
-      const offRow = (r) => `<button type="button" class="li" data-id="${esc(r.id)}"><span class="ic">${ICO(r.icon, 'rgba(var(--hv-pk, 255,255,255),0.6)')}</span>`
+      const offRow = (r) => `<button type="button" class="li" data-id="${esc(r.id)}"><span class="ic">${ICO(r.icon, 'rgb(142,142,147)')}</span>`
         + `<span class="tx"><b>${esc(r.name)}</b>${r.area ? `<small>${esc(r.area)}</small>` : ''}</span><span class="v bsv">${esc(T('state.offline', 'Offline'))}</span></button>`;
       const offHtml = off.length && this._room == null ? `<div class="lbl"><span>${esc(T('state.offline', 'Offline'))}</span></div><div class="list">${off.map(offRow).join('')}</div>` : '';
       const row = (r) => `<button type="button" class="li" data-id="${esc(r.id)}"><span class="ic">${ICO(r.icon, `rgb(${batHue(r.icon)})`)}</span>`
@@ -3079,7 +3164,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     return { more: /^No changelog found/.test(t) ? '' : t.replace(UPD_CREDIT, ''), msgs: (Array.isArray(o.messages) ? o.messages : []).filter((m) => m && typeof m.message === 'string' && m.message).map((m) => ({ severity: ['warning', 'error'].includes(m.severity) ? m.severity : 'info', message: m.message })) };
   };
   class HemmaUpdatesPanel extends HTMLElement {
-    hemmaAnchor() { const el = this.shadowRoot && this.shadowRoot.querySelector('.slab'); return el ? { el, card: true } : null; }
+    hemmaAnchor() { return stdBox(this.shadowRoot); }
     constructor() { super(); this.attachShadow({ mode: 'open' }); }
     setConfig(c) { this._config = c || {}; this._built = false; }
     getCardSize() { return 8; }
@@ -3099,7 +3184,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
         .hd span.sevw { color: #FF9F0A; } .hd span.seve { color: #FF453A; }
         ${STD_CSS}
         :host .wrap.std :is(.udet .nt.msg) { background: rgba(10,132,255,0.22); } :host .wrap.std .udet .nt.msg.warning { background: rgba(255,159,10,0.22); } :host .wrap.std :is(.udet .nt.msg, .spg .nt).error { background: rgba(255,69,58,0.24); }
-        .body.done { justify-content: center; align-items: center !important; }</style><div class="wrap multi lst std"><button type="button" class="bback" hidden aria-label="${esc(T('ui.back', 'Back'))}">${BACK_SVG}</button><div class="hd"><b></b><span></span></div><div class="body slab"></div><div class="ufoot"></div></div>`;
+        .body.done { justify-content: center; align-items: center !important; }</style><div class="wrap multi lst std"><button type="button" class="bback" hidden aria-label="${esc(T('ui.back', 'Back'))}">${BACK_SVG}</button><div class="hd"><b></b><span></span></div><div class="pane"><div class="body slab"></div></div><div class="ufoot"></div></div>`;
       this._det = this._rep = null;
       this.shadowRoot.querySelector('.bback').onclick = () => this._open(null);
       const body = this.shadowRoot.querySelector('.body');
@@ -3138,7 +3223,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     // One update's own page: what changes, before installing it.
     _open(id, rep, still) {
       const body = this.shadowRoot.querySelector('.body');
-      const was = !!(this._det || this._rep);
+      const was = !!(this._det || this._rep), push = pushOf(this.shadowRoot.querySelector('.wrap')), held = still ? null : push.hold();
       this._fixEnd();
       this._det = id; this._rep = rep || null; body._html = null; body.classList.remove('done');
       if (id && !(this._notes = this._notes || {})[id]) this._load(id);
@@ -3146,7 +3231,8 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       this._paint();
       body.scrollTop = 0; this.shadowRoot.querySelector('.wrap').scrollTop = 0;
       this.dispatchEvent(new CustomEvent('hemma-deep', { detail: !!(id || rep || this._all), bubbles: true, composed: true }));
-      if (!still && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) body.animate([{ opacity: 0, transform: `translateX(${id || rep || (this._all && !was) ? 24 : -24}px)` }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.32,.72,0,1)' });
+      const fwd = !!(id || rep || (this._all && !was));
+      if (!still && !push.done(held, fwd) && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) body.animate([{ opacity: 0, transform: `translateX(${fwd ? 24 : -24}px)` }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.32,.72,0,1)' });
     }
     async _load(id) {
       const a = this._hass.states[id].attributes, own = /^Home Assistant (Core|Supervisor|Operating System)$/.test(a.title || '');
@@ -3545,7 +3631,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       if (!id && !rep && (this._stk || []).length) this.dispatchEvent(new CustomEvent('hemma-deep', { detail: true, bubbles: true, composed: true }));
     }
     _step(k) {
-      const root = this.shadowRoot, body = root.querySelector('.body');
+      const root = this.shadowRoot, body = root.querySelector('.body'), push = pushOf(root.querySelector('.wrap')), held = push.hold();
       if (k) this._stk.push(k); else this._stk.pop();
       this._quiet(); this._oops = ''; body._html = null; body.classList.remove('done');
       const now = this._stk[this._stk.length - 1];
@@ -3553,7 +3639,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       this._paint();
       body.scrollTop = 0; root.querySelector('.wrap').scrollTop = 0;
       this.dispatchEvent(new CustomEvent('hemma-deep', { detail: !!this._stk.length || !!this._all, bubbles: true, composed: true }));
-      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) body.animate([{ opacity: 0, transform: `translateX(${k ? 24 : -24}px)` }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.32,.72,0,1)' });
+      if (!push.done(held, !!k) && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) body.animate([{ opacity: 0, transform: `translateX(${k ? 24 : -24}px)` }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.32,.72,0,1)' });
     }
     _paint() {
       const root = this.shadowRoot, k = (this._stk || [])[(this._stk || []).length - 1];
@@ -3937,7 +4023,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       const RANK = { moisture: 0, illuminance: 1, temperature: 2, conductivity: 3, humidity: 4, battery: 5 };
       const order = sensors.slice().sort((x, y) => (RANK[this._type(x)] ?? 9) - (RANK[this._type(y)] ?? 9));
       const NAME = { moisture: T('plant.water', 'Water'), illuminance: T('plant.light', 'Light'), conductivity: T('plant.fertilizer', 'Fertilizer') };
-      const HUE = { moisture: 'var(--hemma-color-blue, #0A84FF)', illuminance: 'var(--hemma-color-yellow, #FFD60A)', conductivity: 'var(--hemma-color-green, #30D158)', humidity: 'var(--hemma-color-teal, #00C3D0)', battery: 'var(--hemma-color-green, #30D158)' };
+      const HUE = { moisture: 'var(--hemma-color-blue, #0A84FF)', illuminance: 'var(--hemma-color-yellow, #FFD60A)', conductivity: 'var(--hemma-color-green, #30D158)', humidity: 'var(--hemma-color-teal, #00C3D0)', temperature: 'var(--hemma-color-orange, #FF9230)', battery: 'var(--hemma-color-green, #30D158)' };
       const photo = root.querySelector('.pphoto');
       const pic = a.entity_picture;
       photo.style.backgroundImage = pic ? `url("${String(pic).replace(/"/g, '%22')}")` : '';
@@ -4999,7 +5085,7 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
     : /office|desk|computer|\bpc\b|mac|imac/i.test(nm) ? 'desktop' : /lab|server|nas|rack|router|network/i.test(nm) ? 'network'
     : /fridge|freezer/i.test(nm) ? 'fridge' : /lamp|light/i.test(nm) ? 'lamp-table' : /speaker|sonos|homepod/i.test(nm) ? 'speaker' : /fan/i.test(nm) ? 'fan' : 'plug';
   class HemmaEnergyPanel extends HTMLElement {
-    hemmaAnchor() { const el = this.shadowRoot && this.shadowRoot.querySelector('.slab'); return el ? { el, card: true } : null; }
+    hemmaAnchor() { return stdBox(this.shadowRoot); }
     constructor() { super(); this.attachShadow({ mode: 'open' }); this._range = 'day'; this._series = {}; }
     setConfig(c) { this._config = c || {}; this._built = false; }
     getCardSize() { return 8; }
@@ -5018,13 +5104,13 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
       const root = this.shadowRoot;
       root.innerHTML = `<style>${WIDGET_CSS}${STD_CSS}</style><div class="wrap std"><div class="page one">`
         + `<div class="h"><b>${esc(this._config.name || T('filter.energy', 'Energy'))}</b><span class="tier"></span></div>`
-        + `<div class="slab"><div class="ftbox" style="display:contents"></div>`
+        + `<div class="pane"><div class="slab"><div class="ftbox" style="display:contents"></div>`
         + `<div class="w fcard"><div class="seg" role="group">${[['day', T('energy.today', 'Today')], ['week', T('energy.week', 'Week')], ['month', T('energy.month', 'Month')]]
           .map(([k, l]) => `<button type="button" data-r="${k}" aria-pressed="${k === this._range}">${esc(l)}</button>`).join('')}</div>`
         + `<div class="plot"></div><div class="wt axis"></div></div>`
-        + `<div class="list rowsx"></div></div>`
+        + `<div class="list rowsx"></div></div></div>`
         + `</div><div class="page two"><button type="button" class="back" aria-label="${esc(T('ui.back', 'Back'))}">${BACK_SVG}</button>`
-        + `<div class="h"><b>${esc(T('energy.top_devices', 'Usage by Device'))}</b><span class="tot"></span></div><div class="slab"><div class="list devs"></div></div></div></div>`;
+        + `<div class="h"><b>${esc(T('energy.top_devices', 'Usage by Device'))}</b><span class="tot"></span></div><div class="pane"><div class="slab"><div class="list devs"></div></div></div></div></div>`;
       const seg = root.querySelector('.seg');
       requestAnimationFrame(() => segSlide(seg, false));
       root.querySelectorAll('.seg button').forEach((b) => { b.onclick = () => {
@@ -5035,8 +5121,8 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
         this._load();
       }; });
       const wrap = root.querySelector('.wrap');
-      this._deep = () => { this._devices(); wrap.classList.add('deep'); this.dispatchEvent(new CustomEvent('hemma-deep', { detail: true, bubbles: true, composed: true })); };
-      root.querySelector('.back').onclick = () => { wrap.classList.remove('deep'); this.dispatchEvent(new CustomEvent('hemma-deep', { detail: false, bubbles: true, composed: true })); };
+      this._deep = () => { this._devices(); wrap.classList.add('deep'); pushOf(wrap).turn(true); this.dispatchEvent(new CustomEvent('hemma-deep', { detail: true, bubbles: true, composed: true })); };
+      root.querySelector('.back').onclick = () => { wrap.classList.remove('deep'); pushOf(wrap).turn(false); this.dispatchEvent(new CustomEvent('hemma-deep', { detail: false, bubbles: true, composed: true })); };
       const info = (id) => id && this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: id }, bubbles: true, composed: true }));
       root.querySelector('.ftbox').onclick = (ev) => { const b = ev.target.closest('[data-id]'); if (b) info(b.dataset.id); };
       root.querySelector('.rowsx').onclick = (ev) => { const b = ev.target.closest('.li'); if (b) { if (b.dataset.id) info(b.dataset.id); else this._deep(); } };
@@ -5189,7 +5275,7 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
         .hc { gap: 10px; padding-top: 10px; }
         .hh { display: flex; align-items: center; gap: 10px; border: 0; background: none; color: inherit; font: inherit; padding: 0; cursor: pointer; text-align: left; }
         .hh b { flex: 1; font-size: 15px; font-weight: 600; }
-        .hi { width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; background: var(--hv-hi-bg, var(--c)); flex: none; }
+        .hi { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--hv-hi-bg, var(--c)); flex: none; }
         .hi i { width: 16px; height: 16px; display: block; background: var(--hv-hi-ink, #fff); -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat; }
         .hv { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
         .hv small { font-size: 12px; font-weight: 500; color: rgba(255,255,255,0.6); margin-left: 3px; }</style>`
@@ -5507,7 +5593,7 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
     soon();
   };
   class HemmaNetworkPanel extends HTMLElement {
-    hemmaAnchor() { const el = this.shadowRoot && this.shadowRoot.querySelector('.slab'); return el ? { el, card: true } : null; }
+    hemmaAnchor() { return stdBox(this.shadowRoot); }
     constructor() { super(); this.attachShadow({ mode: 'open' }); this._series = null; }
     setConfig(c) { this._config = c || {}; this._built = false; }
     getCardSize() { return 8; }
@@ -5577,12 +5663,12 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
         @media (hover: hover) { .acts .ok:hover { background: #FF6961; } }
         </style>`
         + `<div class="wrap std"><div class="page one"><div class="h"><b>${esc(name)}</b><span class="tier"></span></div>`
-        + `<div class="slab"><div class="ftbox" style="display:contents"></div><div class="w fcard"><div class="fhd">${esc(T('network.traffic', 'Traffic'))}</div><div class="plot"></div><div class="wt axis"></div></div>`
-        + `<div class="list nav"></div><div class="list acts"></div></div></div>`
-        + `<div class="page two"><button type="button" class="back" aria-label="${esc(T('ui.back', 'Back'))}">${BACK_SVG}</button><div class="h"><b></b><span class="tier"></span></div><div class="slab"><div class="list sp"></div><div class="list dv"></div></div></div></div>`;
+        + `<div class="pane"><div class="slab"><div class="ftbox" style="display:contents"></div><div class="w fcard"><div class="fhd">${esc(T('network.traffic', 'Traffic'))}</div><div class="plot"></div><div class="wt axis"></div></div>`
+        + `<div class="list nav"></div><div class="list acts"></div></div></div></div>`
+        + `<div class="page two"><button type="button" class="back" aria-label="${esc(T('ui.back', 'Back'))}">${BACK_SVG}</button><div class="h"><b></b><span class="tier"></span></div><div class="pane"><div class="slab"><div class="list sp"></div><div class="list dv"></div></div></div></div></div>`;
       const info = (id) => id && this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: id }, bubbles: true, composed: true }));
       const wrap = root.querySelector('.wrap');
-      const deep = (pg) => { this._pg = pg; wrap.classList.toggle('deep', !!pg); this._navKey = null; this._paint(); this.dispatchEvent(new CustomEvent('hemma-deep', { detail: !!pg, bubbles: true, composed: true })); };
+      const deep = (pg) => { this._pg = pg; wrap.classList.toggle('deep', !!pg); this._navKey = null; this._paint(); pushOf(wrap).turn(!!pg); this.dispatchEvent(new CustomEvent('hemma-deep', { detail: !!pg, bubbles: true, composed: true })); };
       root.querySelector('.two .back').onclick = () => deep(null);
       root.querySelector('.one .slab').onclick = (ev) => { const b = ev.composedPath().find((n) => n.dataset && n.dataset.page); if (b) deep(b.dataset.page); };
       root.querySelector('.ftbox').onclick = (ev) => { const b = ev.target.closest('[data-id]'); if (b) info(b.dataset.id); };
@@ -5661,11 +5747,13 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
       }
       const pg = (this._pg === 'speeds' && split) || (this._pg === 'router' && routerPg) || (this._pg === 'devices' && devPg) ? this._pg : null;
       if (this._pg && !pg) { this._pg = null; root.querySelector('.wrap').classList.remove('deep'); }
-      root.querySelector('.two .h b').textContent = pg === 'router' ? T('network.system_settings', 'System Settings') : pg === 'devices' ? T('network.devices', 'Devices') : T('network.speeds', 'Speeds');
-      root.querySelector('.two .tier').textContent = pg === 'router' ? '' : pg === 'devices' ? T('network.n_connected', '{n} Connected', { n: total }) : T('network.wired_and_wifi', 'Wired and Wi-Fi');
-      dv.style.display = pg === 'devices' ? '' : 'none'; dv.hidden = pg !== 'devices';
-      { const sp = root.querySelector('.two .sp'); sp.style.display = pg === 'speeds' ? '' : 'none'; sp.hidden = pg !== 'speeds'; }
-      if (routerPg) { acts.style.display = pg === 'router' ? '' : 'none'; acts.hidden = pg !== 'router'; }
+      const at = pg || this._was;
+      if (pg) this._was = pg;
+      root.querySelector('.two .h b').textContent = at === 'router' ? T('network.system_settings', 'System Settings') : at === 'devices' ? T('network.devices', 'Devices') : T('network.speeds', 'Speeds');
+      root.querySelector('.two .tier').textContent = at === 'router' ? '' : at === 'devices' ? T('network.n_connected', '{n} Connected', { n: total }) : T('network.wired_and_wifi', 'Wired and Wi-Fi');
+      dv.style.display = at === 'devices' ? '' : 'none'; dv.hidden = at !== 'devices';
+      { const sp = root.querySelector('.two .sp'); sp.style.display = at === 'speeds' ? '' : 'none'; sp.hidden = at !== 'speeds'; }
+      if (routerPg) { acts.style.display = at === 'router' ? '' : 'none'; acts.hidden = at !== 'router'; }
     }
     // A restart asks once: Cancel or the red action, and a confirm nobody answers cancels itself.
     _off(id) { if (id && this._hass.states[id] && this._hass.states[id].state === 'on') Promise.resolve(this._hass.callService('input_boolean', 'turn_off', { entity_id: id })).catch(() => {}); }
@@ -5678,12 +5766,12 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
       if (!acts) return;
       if (!this._cleared) { this._cleared = true; this._clearActs(); }
       const A = this._actions();
-      acts.style.display = A.length && (this._pg === 'router' || !acts.closest('.two')) ? '' : 'none'; acts.hidden = acts.style.display === 'none';
+      acts.style.display = A.length && ((this._pg || this._was) === 'router' || !acts.closest('.two')) ? '' : 'none'; acts.hidden = acts.style.display === 'none';
       const nameOf = (a) => a.label || ((this._hass.entities || {})[a.id] || {}).name || S[a.id].attributes.friendly_name || a.id;
       const key = A.map(nameOf).join('|') + '|' + (this._busy || '');
       if (key === this._actKey) return;
       this._actKey = key;
-      const look = (a) => { const t = (a.id + ' ' + nameOf(a)).toLowerCase(); const net = /mesh|node|reconnect/.test(t); return /reboot|restart/.test(t) ? [net ? XI.mesh : XI.restart, 'var(--hemma-color-red, #FF453A)'] : net ? [XI.mesh, 'var(--hemma-color-indigo, #7D7AFF)'] : [XI.bolt, 'var(--hv-pi, #fff)']; };
+      const look = (a) => { const t = (a.id + ' ' + nameOf(a)).toLowerCase(); const net = /mesh|node|reconnect/.test(t); return /reboot|restart/.test(t) ? [net ? XI.mesh : XI.restart, 'var(--hemma-color-red, #FF453A)'] : net ? [XI.mesh, 'var(--hemma-color-indigo, #7D7AFF)'] : [XI.bolt, 'initial']; };
       acts.innerHTML = A.map((a, i) => `<button type="button" data-i="${i}" class="li${this._busy === a.id ? ' done' : ''}" style="--c:${look(a)[1]}"><span class="ic"><i style="--i:url('${escU(look(a)[0])}')"></i></span><span class="n"><b>${esc(this._busy === a.id ? (/reconnect/.test(a.id + ' ' + nameOf(a).toLowerCase()) ? T('network.reconnecting', 'Reconnecting…') : T('network.restarting', 'Restarting…')) : nameOf(a))}</b></span>`
         + `<span class="ok" role="button" tabindex="-1">${esc(nameOf(a).split(' ')[0])}</span></button>`).join('');
       // As in Hemma Studio: the first tap slides the red confirm in from the right, the confirm runs it, anywhere else puts it away.
@@ -5925,7 +6013,7 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
     .li { transition: opacity .2s ease; } .li.busy { opacity: .55; pointer-events: none; }
     .none { padding: 24px 8px; text-align: center; font-size: 14px; color: rgba(var(--hv-pk, 255,255,255),0.6); }`;
   class HemmaServerPanel extends HTMLElement {
-    hemmaAnchor() { const el = this.shadowRoot && this.shadowRoot.querySelector('.slab'); return el ? { el, card: true } : null; }
+    hemmaAnchor() { return stdBox(this.shadowRoot); }
     constructor() { super(); this.attachShadow({ mode: 'open' }); }
     setConfig(c) { this._config = c || {}; this._last = null; }
     getCardSize() { return 8; }
@@ -5937,9 +6025,9 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
       if (!this._built) {
         this._built = true; watchTiles(this);
         root.innerHTML = `<style>${WIDGET_CSS}${CAPS_CSS}${SRV_CSS}${STD_CSS} :host { --accent: var(--hemma-color-blue, #0088FF); }</style>`
-          + '<div class="wrap std"><div class="page one"><div class="h"><b></b><span class="tier"></span></div><div class="slab"></div></div>'
-          + `<div class="page two"><button type="button" class="back" aria-label="${esc(T('ui.back', 'Back'))}">${BACK_SVG}</button><div class="h"><b></b><span class="tier"></span></div><div class="slab"></div></div></div>`;
-        const deep = (pg) => { this._pg = pg; this._last = null; this._paint(); root.querySelector('.wrap').classList.toggle('deep', !!pg); this.dispatchEvent(new CustomEvent('hemma-deep', { detail: !!pg, bubbles: true, composed: true })); };
+          + '<div class="wrap std"><div class="page one"><div class="h"><b></b><span class="tier"></span></div><div class="pane"><div class="slab"></div></div></div>'
+          + `<div class="page two"><button type="button" class="back" aria-label="${esc(T('ui.back', 'Back'))}">${BACK_SVG}</button><div class="h"><b></b><span class="tier"></span></div><div class="pane"><div class="slab"></div></div></div></div>`;
+        const deep = (pg) => { this._pg = pg; this._last = null; this._paint(); root.querySelector('.wrap').classList.toggle('deep', !!pg); pushOf(root.querySelector('.wrap')).turn(!!pg); this.dispatchEvent(new CustomEvent('hemma-deep', { detail: !!pg, bubbles: true, composed: true })); };
         root.addEventListener('click', (ev) => {
           const path = ev.composedPath();
           const sb = path.find((n) => n.dataset && n.dataset.s !== undefined && n.parentElement && n.parentElement.classList.contains('flg'));
@@ -11657,7 +11745,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
   `;
   const TV_INFO = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="#000" fill-rule="evenodd" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 4.4a1.45 1.45 0 1 1 0 2.9 1.45 1.45 0 0 1 0-2.9ZM13.35 17.4h-2.7v-6.9h2.7v6.9Z"/></svg>');
   const TV_ICONS = ['palette', 'brightness-6', 'leaf', 'eye-outline', 'television-play', 'video-input-hdmi', 'video-vintage', 'link-variant', 'palette-swatch', 'lock-check', 'speedometer', 'gamepad-variant', 'speaker', 'tune-vertical', 'volume-high', 'volume-mute', 'timer-outline', 'television-shimmer', 'autorenew', 'alert-circle-outline', 'thermometer', 'cpu-64-bit', 'memory', 'harddisk', 'clock-start', 'tag-outline'];
-  const TVX_CSS = `
+  const TVX_CSS = `${RIC_CSS}
     .tvx { display: none; }
     .wrap.med.tvd > :not(.tvx):not(.gmenu) { display: none !important; }
     .wrap.med.tvd > .tvx { display: flex; flex-direction: column; align-self: stretch; min-width: 0; }

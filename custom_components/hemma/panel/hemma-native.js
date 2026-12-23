@@ -3014,6 +3014,7 @@ class HemmaNativePanel extends HTMLElement {
         if (wrap) Object.assign(this._psw, { wrap, A: wrap.querySelector(":scope > .main, :scope > .one"), B: wrap.querySelector(":scope > .list, :scope > .two"), C: wrap.querySelector(":scope > .lbp"), bk: wrap.querySelector(":scope > .lbp .lb, :scope > .list .back, :scope > .two .back, .back") });
       }
       if (!this._psw.wrap) { this._psw = null; return false; }
+      this._psw.ps = this._psw.wrap._push || null;
       e.stopImmediatePropagation();
       return true;
     }
@@ -3045,10 +3046,12 @@ class HemmaNativePanel extends HTMLElement {
         if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { this._psw = null; return true; }
         if (dx < 8 || dx < Math.abs(dy)) return true;
         w.on = true; w.x0 = t.clientX - 1;
+        if (w.ps && !w.ps.start()) w.ps = null;
       }
       e.preventDefault();
       w.pts.push([t.clientX, e.timeStamp]); if (w.pts.length > 6) w.pts.shift();
-      if (A && B) put(Math.max(0, t.clientX - w.x0), 0);
+      if (w.ps) w.ps.move(t.clientX - w.x0);
+      else if (A && B) put(Math.max(0, t.clientX - w.x0), 0);
       else if (w.C) { w.C.style.transition = "none"; w.C.style.transform = `translateX(${Math.max(0, t.clientX - w.x0).toFixed(1)}px)`; }
       return true;
     }
@@ -3056,6 +3059,7 @@ class HemmaNativePanel extends HTMLElement {
     if (!w.on) return true;
     const a = w.pts[0], b = w.pts[w.pts.length - 1], v = b[1] > a[1] ? (b[0] - a[0]) / (b[1] - a[1]) : 0, x = Math.max(0, b[0] - w.x0);
     const go = w.force || e.type === "touchcancel" && x > 4 || (x > W * 0.33 && v > -0.2) || v > 0.45, ms = Math.round(go ? 160 + 220 * (1 - x / W) : 260);
+    if (w.ps) { w.ps.end(go, () => this._edgeBack(w.bk)); return true; }
     if ((!A || !B) && w.C) {
       const C = w.C, done = () => { C.style.transition = "none"; C.style.removeProperty("transform"); requestAnimationFrame(() => C.style.removeProperty("transition")); if (go && w.gen) C.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: "ease-out" }); };
       C.style.transition = `transform ${ms}ms cubic-bezier(0.2, 0.8, 0.2, 1)`;
