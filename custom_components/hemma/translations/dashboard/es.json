@@ -414,7 +414,7 @@
   "network.no_status": "Sin datos de estado",
   "network.offline": "Sin conexión",
   "network.online": "En línea",
-  "network.ping": "Ping",
+  "network.ping": "Latencia",
   "network.restart": "Reiniciar",
   "network.restarting": "Reiniciando…",
   "network.reconnecting": "Reconectando…",

@@ -414,7 +414,7 @@
 	"network.no_status": "Ingen statusdata",
 	"network.offline": "Offline",
 	"network.online": "Online",
-	"network.ping": "Ping",
+	"network.ping": "Latens",
 	"network.restart": "Starta om",
 	"network.restarting": "Startar om…",
 	"network.reconnecting": "Återansluter…",
