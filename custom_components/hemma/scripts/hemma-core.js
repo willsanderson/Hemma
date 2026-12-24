@@ -1714,9 +1714,29 @@ window.hemmaMenuGlass = {
     im.onload = im.onerror = function () { requestAnimationFrame(go); };
     im.src = u;
   };
-  window.hemmaBatteryGlyph = function (pct, charging) {
+  window.hemmaMbps = function (st, v) {
+    var n = parseFloat(v === undefined ? st && st.state : v);
+    if (!isFinite(n)) return null;
+    var m = /^([kmgt]?)(i?)(bits?|b)\s*(?:\/\s*s|ps)/i.exec(String((st.attributes || {}).unit_of_measurement || '').trim());
+    return m ? n * Math.pow(m[2] ? 1024 : 1000, ' kmgt'.indexOf(m[1].toLowerCase() || ' ')) * (m[3] === 'B' ? 8 : 1) / 1e6 : n;
+  };
+  window.hemmaBatLow = function () {
+    var n = Number(window.HEMMA_NOTIFY_BATTERY);
+    return isFinite(n) && n > 0 ? n : 20;
+  };
+  // Someone at the door, not merely seen there: a camera named "Doorbell" puts that word in every one of its sensors.
+  var RING_END = /(^|[._])(ding|doorbell|chime|ring|ringing|visitor|button|press|pressed)(_\d+)?$/;
+  var RING_WORD = /doorbell|(^|[._])(ding|chime)([._]|$)/;
+  var SEEN_WORD = /[._](motion|person|people|human|animal|pet|dog|cat|vehicle|car|package|parcel|face|sound|audio|baby|occupancy|presence|moving|movement|object|line|zone|intrusion|tamper|battery|charging|light|connected|connectivity|online|status|recording|privacy|bewegung|fahrzeug|tier|haustier|paket|gesicht|personne|mouvement|vehicule|colis|persona|movimiento|vehiculo|paquete|rorelse|fordon|djur)([._]|$)/;
+  window.hemmaIsRing = function (id, dc) {
+    id = String(id || '').toLowerCase();
+    if (dc === 'doorbell') return true;
+    if (dc && dc !== 'occupancy' && dc !== 'button') return false;
+    return RING_END.test(id) || (RING_WORD.test(id) && !SEEN_WORD.test(id));
+  };
+  window.hemmaBatteryGlyph = function (pct, charging, low) {
     var p = Math.max(0, Math.min(100, Math.round(Number(pct) || 0)));
-    var fill = charging ? 'var(--hv-batt-chg, #34C759)' : (p <= 20 ? '#FF3B30' : 'var(--hv-batt-fill, #fff)');
+    var fill = charging ? 'var(--hv-batt-chg, #34C759)' : (p <= (low || 20) ? '#FF3B30' : 'var(--hv-batt-fill, #fff)');
     var u = 'g' + p + (charging ? 'c' : '');
     var BOLT = 'M14.69 0.15 7.48 7.15H12.25L10.48 12.95 17.55 5.65H12.8z';
     var bolt = charging ? '<path d="' + BOLT + '" style="fill:none;stroke:var(--hv-batt-bolt-edge, rgba(0,0,0,0.55));stroke-width:1.35;stroke-linejoin:round"/>'
@@ -13254,7 +13274,7 @@ window.hemmaMenuGlass = {
   function isDoorbell(id, st) {
     if (id.indexOf('event.') === 0) return dc(st) === 'doorbell';
     if (id.indexOf('binary_sensor.') === 0) {
-      return dc(st) === 'occupancy' && /doorbell|ding|chime/i.test(id);
+      return dc(st) === 'occupancy' && /doorbell|ding|chime/i.test(id) && window.hemmaIsRing(id, 'occupancy');
     }
     return false;
   }
@@ -13587,8 +13607,7 @@ window.hemmaMenuGlass = {
       });
     }
 
-    var lowPct = Number(window.HEMMA_NOTIFY_BATTERY);
-    if (!isFinite(lowPct)) lowPct = 20;
+    var lowPct = window.hemmaBatLow();
     var holdMin = Number(window.HEMMA_NOTIFY_BATTERY_HOLD);
     if (!isFinite(holdMin) || holdMin < 0) holdMin = BATTERY_HOLD_MIN;
     var nowMs = Date.now();
@@ -14128,6 +14147,7 @@ window.hemmaMenuGlass = {
       if (fallbackEntity && window.hemmaPopup) window.hemmaPopup.moreInfo(fallbackEntity);
     };
     if (!names.length) return fall();
+    if (window.hemmaOpenTile && window.hemmaOpenTile(names)) return;
     if (names.indexOf('hemma_updates') !== -1 && window.hemmaOpenUpdates && window.hemmaOpenUpdates(fallbackEntity)) return;
     tapCard(cardWithTemplate(names, fallbackEntity), function (hit) {
       if (hit) return;

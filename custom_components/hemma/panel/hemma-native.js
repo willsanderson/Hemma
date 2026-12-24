@@ -2087,6 +2087,13 @@ class HemmaNativePanel extends HTMLElement {
     window.addEventListener("keydown", this._onKey);
     window.hemmaSensorPop = (id) => this.isConnected && !this._miBusy && this._sensorPop(id);
     window.hemmaOpenUpdates = (id, repair) => { if (!this.isConnected || !customElements.get("hemma-updates-panel")) return false; this._openPanel(id || "update.repairs", Object.assign({ type: "custom:hemma-updates-panel" }, id ? {} : { name: T("updates.title", "Software Updates") }, repair ? { repair } : {})); return true; };
+    window.hemmaOpenTile = (names) => {
+      const k = names.includes("hemma_battery") ? "battery" : names.includes("hemma_plex_recently_added") ? "plex_recently_added" : "";
+      if (!k || !this.isConnected || !this._layout) return false;
+      const t = this._layout.rooms.flatMap((r) => r.tiles || []).find((x) => [].concat(x.template || []).includes("hemma_" + k)) || {};
+      this._openCard({ tpl: ["hemma_" + k], entity: t.entity || "sensor." + k, V: t.variables || {}, name: t.name || "" });
+      return true;
+    };
     window.hemmaPushPeer = () => {
       const m = this.isConnected && this._host.classList.contains("ph") && !this._xing && this._root.querySelector(".main:not(.prev):not(.under)");
       return m ? { els: [...m.children], V: window.innerWidth } : null;
@@ -7414,11 +7421,11 @@ class HemmaNativePanel extends HTMLElement {
     } else if (k === "battery") {
       const reg = this._hass.entities || {}, all = (V.batteries || V.entity_filter || Object.keys(S)).map((id) => S[id]).filter((e) => e && (e.attributes || {}).device_class === "battery" && !(reg[e.entity_id] && (reg[e.entity_id].hidden || reg[e.entity_id].hidden_by || reg[e.entity_id].disabled_by)));
       const list = all.filter((e) => !["unavailable", "unknown"].includes(e.state) && !isNaN(parseFloat(e.state)));
-      const gone = all.filter((e) => e.state === "unavailable").length, low = list.some((e) => parseFloat(e.state) <= 20);
+      const gone = all.filter((e) => e.state === "unavailable").length, low = list.some((e) => parseFloat(e.state) <= window.hemmaBatLow());
       r.text = !all.length ? T("battery.no_sensors", "No Sensors") : low ? T("state.needs_attention", "Needs Attention") : gone ? T("battery.n_offline", "{n} Offline", { n: gone }) : T("state.healthy", "Healthy");
       r.on = low || gone > 0; r.icon = "battery"; r.color = low || gone ? "#FFD600" : "#30D158";
     } else if (k === "network") {
-      const dl = num(V.entity_download || c.entity), ul = num(V.entity_upload || V.upload_sensor), dlOk = Number.isFinite(dl), ulOk = Number.isFinite(ul);
+      const rate = (id) => window.hemmaMbps(S[id]), dl = rate(V.entity_download || c.entity), ul = rate(V.entity_upload || V.upload_sensor), dlOk = Number.isFinite(dl), ulOk = Number.isFinite(ul);
       const max = Math.max(dlOk ? dl : 0, ulOk ? ul : 0), idle = Number(V.idle_threshold ?? 1), light = Number(V.light_threshold ?? 10), heavy = Number(V.heavy_threshold ?? 50);
       const fit = (t) => t;
       if (max < idle) r.text = fit(T("network.idle", "Idle"));
@@ -9277,7 +9284,7 @@ class HemmaNativePanel extends HTMLElement {
         if (dev) Object.keys(E).forEach((id) => {
           if (E[id].device_id !== dev) return;
           const dc = ((H.states[id] || {}).attributes || {}).device_class;
-          if ((id.startsWith("event.") || id.startsWith("binary_sensor.")) && (dc === "doorbell" || /ding|doorbell/.test(id))) m[id] = cam;
+          if ((id.startsWith("event.") || id.startsWith("binary_sensor.")) && window.hemmaIsRing(id, dc)) m[id] = cam;
         });
       });
       const own = V.cameras_doorbell_sensor;

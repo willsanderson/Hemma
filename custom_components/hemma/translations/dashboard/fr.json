@@ -2023,6 +2023,7 @@
   "studio.carbon_dioxide_limit": "Limite de dioxyde de carbone (ppm)",
   "studio.door_left_open": "Porte restée ouverte (min)",
   "studio.low_battery_level": "Niveau de batterie faible (%)",
+  "studio.low_battery_level_also_applies": "Le niveau de batterie faible s’applique aussi aux tuiles Batteries et Système.",
   "studio.low_battery_delay": "Délai de batterie faible (min)",
   "studio.schedule": "Planification",
   "studio.screen": "Écran",

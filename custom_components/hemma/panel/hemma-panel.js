@@ -1766,7 +1766,8 @@ const SECTIONS = [
       { ...T("notification_open_minutes", "Door Left Open (min)"),
         auto: true, advanced: true, noAdd: true, ord: 21, placeholder: "10" },
       { ...T("notification_battery_threshold", "Low Battery Level (%)"),
-        auto: true, advanced: true, noAdd: true, ord: 22, placeholder: "20" },
+        auto: true, advanced: true, noAdd: true, ord: 22, placeholder: "20",
+        foot: "Low Battery Level also applies to the Batteries and System tiles." },
       { ...T("notification_battery_hold_minutes", "Low Battery Delay (min)"),
         auto: true, advanced: true, noAdd: true, ord: 23, placeholder: "30" },
     ],
@@ -4432,7 +4433,7 @@ const batteryPack = (V, states) => {
     if (Number.isNaN(parseFloat(e.state))) return false;
     return e.attributes && e.attributes.device_class === "battery";
   });
-  return { count: pack.length, low: pack.some((e) => parseFloat(e.state) <= 20) };
+  return { count: pack.length, low: pack.some((e) => parseFloat(e.state) <= (Number(window.HEMMA_NOTIFY_BATTERY) || 20)) };
 };
 
 // hemma_plex_recently_added counts titles added in the last three days.
@@ -4446,9 +4447,13 @@ const plexAdded = (states) => {
     .filter((i) => i.airdate && new Date(i.airdate).getTime() >= cutoff).length;
 };
 
+const mbpsOf = (states, id) => {
+  const n = numOf(states, id), m = n != null && /^([kmgt]?)(i?)(bits?|b)\s*(?:\/\s*s|ps)/i.exec(String((states[id].attributes || {}).unit_of_measurement || "").trim());
+  return m ? n * Math.pow(m[2] ? 1024 : 1000, " kmgt".indexOf(m[1].toLowerCase() || " ")) * (m[3] === "B" ? 8 : 1) / 1e6 : n;
+};
 const networkWan = (V, ent, states) => {
-  const dl = numOf(states, V.entity_download || (ent && ent.entity_id));
-  const ul = numOf(states, V.entity_upload || V.upload_sensor);
+  const dl = mbpsOf(states, V.entity_download || (ent && ent.entity_id));
+  const ul = mbpsOf(states, V.entity_upload || V.upload_sensor);
   const vals = [dl, ul].filter((v) => v != null);
   return { dl: dl, ul: ul, max: vals.length ? Math.max(...vals) : 0 };
 };

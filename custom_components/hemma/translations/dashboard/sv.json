@@ -2092,6 +2092,7 @@
 	"studio.carbon_dioxide_limit": "Gräns för koldioxid (ppm)",
 	"studio.door_left_open": "Dörr lämnad öppen (min)",
 	"studio.low_battery_level": "Låg batterinivå (%)",
+	"studio.low_battery_level_also_applies": "Låg batterinivå gäller även panelerna Batterier och System.",
 	"studio.low_battery_delay": "Fördröjning för lågt batteri (min)",
 	"studio.schedule": "Schema",
 	"studio.screen": "Skärm",

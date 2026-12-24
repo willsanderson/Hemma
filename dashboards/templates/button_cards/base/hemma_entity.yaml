@@ -22,7 +22,7 @@ hemma_entity:
     active_entities_mode: any  # any (default) = active if ANY of active_entities is active; all = only when every one of them is
     mobile_filter_category: null
     battery_entity: null
-    battery_low_threshold: 20
+    battery_low_threshold: null
     # Off keeps the tile in the room's config and takes it off the dashboard,
     # so a card can be parked without losing what was set up on it. Hiding the
     # HOST is what smart-row watches - it collapses the slot and closes the gap
@@ -592,7 +592,7 @@ hemma_entity:
         const isLowWord = ["low", "critical"].includes(raw);
         const n = parseFloat(raw);
         const hasNum = Number.isFinite(n);
-        const threshold = Number(variables.battery_low_threshold ?? 20);
+        const threshold = Number(variables.battery_low_threshold ?? window.hemmaBatLow?.() ?? 20);
         const isLowNum = hasNum && n <= threshold;
         if (!(isLowWord || isLowNum)) return "";
         const size = (window.innerWidth < 768) ? 20 : 24;

@@ -2012,6 +2012,7 @@
   "studio.carbon_dioxide_limit": "Límite de dióxido de carbono (ppm)",
   "studio.door_left_open": "Puerta dejada abierta (min)",
   "studio.low_battery_level": "Nivel de batería baja (%)",
+  "studio.low_battery_level_also_applies": "El nivel de batería baja también se aplica a los mosaicos Baterías y Sistema.",
   "studio.low_battery_delay": "Retardo de batería baja (min)",
   "studio.schedule": "Programación",
   "studio.screen": "Pantalla",

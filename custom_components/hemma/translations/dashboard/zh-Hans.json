@@ -2019,6 +2019,7 @@
   "studio.carbon_dioxide_limit": "二氧化碳上限 (ppm)",
   "studio.door_left_open": "门未关时长（分钟）",
   "studio.low_battery_level": "低电量阈值 (%)",
+  "studio.low_battery_level_also_applies": "低电量阈值也适用于“电池”和“系统”磁贴。",
   "studio.low_battery_delay": "低电量延迟（分钟）",
   "studio.schedule": "时间表",
   "studio.screen": "画面",

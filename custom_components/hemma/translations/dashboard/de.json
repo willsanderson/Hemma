@@ -2023,6 +2023,7 @@
 	"studio.carbon_dioxide_limit": "Kohlendioxid-Grenzwert (ppm)",
 	"studio.door_left_open": "Tür offen gelassen (Min.)",
 	"studio.low_battery_level": "Niedriger Akkustand (%)",
+	"studio.low_battery_level_also_applies": "Niedriger Akkustand gilt auch für die Kacheln Batterien und System.",
 	"studio.low_battery_delay": "Verzögerung bei niedrigem Akku (Min.)",
 	"studio.schedule": "Zeitplan",
 	"studio.screen": "Bildschirm",

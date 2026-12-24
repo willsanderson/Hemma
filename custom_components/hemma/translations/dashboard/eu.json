@@ -2012,6 +2012,7 @@
   "studio.carbon_dioxide_limit": "Karbono dioxidoaren muga (ppm)",
   "studio.door_left_open": "Atea irekita utzita (min)",
   "studio.low_battery_level": "Bateria baxuaren maila (%)",
+  "studio.low_battery_level_also_applies": "Bateria baxuaren maila Bateriak eta Sistema lauzetan ere aplikatzen da.",
   "studio.low_battery_delay": "Bateria baxuaren atzerapena (min)",
   "studio.schedule": "Programazioa",
   "studio.screen": "Pantaila",

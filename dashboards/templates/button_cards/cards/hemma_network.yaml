@@ -31,8 +31,9 @@ hemma_network:
     entity: >
       [[[
         const ulId = variables.entity_upload || variables.upload_sensor;
-        const dl = parseFloat(entity?.state);
-        const ul = parseFloat(states[ulId]?.state);
+        const rate = (st) => window.hemmaMbps?.(st) ?? parseFloat(st?.state);
+        const dl = rate(entity);
+        const ul = rate(states[ulId]);
         return (Number.isFinite(ul) && ul > dl && ulId)
           ? ulId
           : entity.entity_id;
@@ -43,8 +44,9 @@ hemma_network:
     entity: >
       [[[
         const ulId = variables.entity_upload || variables.upload_sensor;
-        const dl = parseFloat(entity?.state);
-        const ul = parseFloat(states[ulId]?.state);
+        const rate = (st) => window.hemmaMbps?.(st) ?? parseFloat(st?.state);
+        const dl = rate(entity);
+        const ul = rate(states[ulId]);
         return (Number.isFinite(ul) && ul > dl && ulId)
           ? ulId
           : entity.entity_id;
@@ -61,7 +63,7 @@ hemma_network:
       const stat3 = variables.entity_stat_3 || null;
       const stat4 = variables.entity_stat_4 || null;
 
-      const safe = (id) => { if (!id) return null; const n = parseFloat(states[id]?.state); return isNaN(n) ? null : n; };
+      const safe = (id) => { if (!id) return null; const n = window.hemmaMbps?.(states[id]) ?? parseFloat(states[id]?.state); return isNaN(n) ? null : n; };
 
       const fit = (t) => window.hemmaStateFit?.(t) ?? t;
 
@@ -89,7 +91,7 @@ hemma_network:
     - operator: template
       value: |
         [[[
-          const safe = (id) => { if (!id) return null; const n = parseFloat(states[id]?.state); return isNaN(n) ? null : n; };
+          const safe = (id) => { if (!id) return null; const n = window.hemmaMbps?.(states[id]) ?? parseFloat(states[id]?.state); return isNaN(n) ? null : n; };
           const vals = [
             safe(variables.entity_download || entity?.entity_id),
             safe(variables.entity_upload || variables.upload_sensor),
@@ -124,7 +126,7 @@ hemma_network:
     - operator: template
       value: |
         [[[
-          const safe = (id) => { if (!id) return null; const n = parseFloat(states[id]?.state); return isNaN(n) ? null : n; };
+          const safe = (id) => { if (!id) return null; const n = window.hemmaMbps?.(states[id]) ?? parseFloat(states[id]?.state); return isNaN(n) ? null : n; };
           const vals = [
             safe(variables.entity_download || entity?.entity_id),
             safe(variables.entity_upload || variables.upload_sensor),
@@ -162,7 +164,7 @@ hemma_network:
       - --hemma-icon-mask-scale: 64.8%
       - --hemma-icon-inactive-color: |
           [[[
-            const safe = (id) => { if (!id) return null; const n = parseFloat(states[id]?.state); return isNaN(n) ? null : n; };
+            const safe = (id) => { if (!id) return null; const n = window.hemmaMbps?.(states[id]) ?? parseFloat(states[id]?.state); return isNaN(n) ? null : n; };
             const vals = [
               safe(variables.entity_download || entity?.entity_id),
               safe(variables.entity_upload || variables.upload_sensor),

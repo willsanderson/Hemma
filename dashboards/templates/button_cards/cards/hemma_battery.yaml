@@ -23,7 +23,7 @@ hemma_battery:
         return e.attributes.device_class === 'battery';
       });
       if (batteries.length === 0) return T('battery.no_sensors', 'No Sensors');
-      const anyLow = batteries.some(e => parseFloat(e.state) <= 20);
+      const anyLow = batteries.some(e => parseFloat(e.state) <= (window.hemmaBatLow?.() ?? 20));
       return anyLow ? T('state.needs_attention', 'Needs Attention') : T('state.healthy', 'Healthy');
     ]]]
 
@@ -39,7 +39,7 @@ hemma_battery:
             if (e.state === 'unavailable' || e.state === 'unknown') return false;
             const pct = parseFloat(e.state);
             if (isNaN(pct)) return false;
-            return e.attributes.device_class === 'battery' && pct <= 20;
+            return e.attributes.device_class === 'battery' && pct <= (window.hemmaBatLow?.() ?? 20);
           });
         ]]]
       styles:

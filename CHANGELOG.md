@@ -13,6 +13,7 @@
 - **Tamper alerts:** when a lock, doorbell or sensor reports tampering, it shows in the notification center. Phones chosen under Dashboard Settings › Notifications › Alarm on Phones get a normal notification. You can turn it off there too.
 - **Calendar changes show right away:** new, moved and deleted events appear on the Calendar tile, in the popup and on screensavers as soon as Home Assistant has them. Before, it could take five minutes.
 - **Do Not Disturb for the screensaver:** under Dashboard Settings › Screensaver, add TVs, switches or helpers, such as a movie night switch. While one of them is on, motion won't wake the screen. It replaces "Don't wake during", takes more than one device and keeps the one you had. Show Now Playing is now a switch.
+- **Zoom in on a camera:** in the full-screen view, pinch, scroll or double-tap to look closer, and drag to look around. Double-tap again for the whole picture. On a keyboard, + and - zoom and 0 resets.
 - **Clearer names in Dashboard Settings:** settings pages, tile settings and menus have shorter names written in one style, such as Return to Home, Auto-Cycle and Open at Start. Your choices stay as they were. Under Notifications, Include Me now sits right below People.
 
 Restart Home Assistant once after updating to turn on dashboards for each person, tamper alerts on phones and the release notes of your current version.
@@ -32,6 +33,10 @@ Restart Home Assistant once after updating to turn on dashboards for each person
 - **Rows that only show information:** they no longer react to the mouse in the Updates and System popups.
 - **Clearing a device in settings:** once a sensor or other device was picked, there was no way to take it out again. Every optional device list now has None at the top.
 - **Screensaver settings:** picking a motion sensor shows the rest of its settings right away instead of after a refresh, the list only offers motion, occupancy and presence sensors, and the preview has even space around it.
+- **Network speeds in any unit:** a router that reports in kB/s, MB/s or bit/s now shows the right speed on the Network tile, in its popup and in the graph. If you changed the tile's limits to make up for this, set them in Mbit/s.
+- **Motion is not a ring:** on a camera named "Doorbell", its motion and person sensors no longer say that someone rang, or show up as rings in the camera's activity.
+- **One low battery level:** Low Battery Level under Notifications now also applies to the Batteries and System tiles, which always used 20%.
+- **Notifications that open the right popup:** tapping a low battery alert opens Batteries, and tapping something recently added opens Recently Added, even when those tiles aren't on your dashboard.
 - **One look for every settings page:** a tile's settings now match the rest of Dashboard Settings. Switches are the same size everywhere, and rows, headings and margins line up from page to page.
 - **Home Assistant icon:** it sat a little low in its circle. It's now centered.
 - **Updates popup spacing:** on tablets and desktops, the Repairs heading no longer touches the updates above it.

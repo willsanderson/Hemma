@@ -2092,6 +2092,7 @@
   "studio.carbon_dioxide_limit": "Carbon Dioxide Limit (ppm)",
   "studio.door_left_open": "Door Left Open (min)",
   "studio.low_battery_level": "Low Battery Level (%)",
+  "studio.low_battery_level_also_applies": "Low Battery Level also applies to the Batteries and System tiles.",
   "studio.low_battery_delay": "Low Battery Delay (min)",
   "studio.schedule": "Schedule",
   "studio.screen": "Screen",

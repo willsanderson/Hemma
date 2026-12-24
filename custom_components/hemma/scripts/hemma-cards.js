@@ -3019,7 +3019,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     ['motion|presence|occupancy|pir', 'motion'], ['thermostat|radiator|trv|climate', 'thermostat'], ['speaker|sonos|homepod|echo', 'speaker'], ['remote', 'remote|mdi:remote'],
     ['plant|soil', 'plant'], ['leak|moisture|water', 'leak|mdi:water-alert'], ['smoke|fire', 'smoke|mdi:smoke-detector'], ['door|contact', 'door-closed'],
     ['window', 'window|mdi:window-closed-variant'], ['light|lamp|bulb', 'light'], ['plug|outlet|socket', 'plug'], ['temperature|thermo', 'temp-medium'], ['motion|sensor', 'motion']];
-  const BAT_LOW = 20;
+  const batLow = () => window.hemmaBatLow();
   // The color each kind of device's tile uses: teal for locks, cameras and covers, orange for vacuums, green for plants, yellow for lights.
   const BAT_HUE = [[/vacuum|mower/, '255,146,48'], [/lock|keypad|dialpad|doorbell|camera|cctv/, '0,195,208'], [/curtain|door|window|garage|gate|valve|blind|shade/, '0,195,208'],
     [/plant|leaf|flower/, '48,209,88'], [/light|lamp|bulb/, '255,204,0'], [/motion|person|occupancy|smoke|leak|sound|vibration|gas|temp|thermostat|hot_water/, '255,159,10']];
@@ -3111,7 +3111,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       if (!body) return;
       const list = this._list();
       const rows = list.map((e) => ({ id: e.entity_id, pct: Math.round(parseFloat(e.state)), ...this._device(e.entity_id) }));
-      const low = rows.filter((r) => r.pct <= BAT_LOW);
+      const low = rows.filter((r) => r.pct <= batLow());
       const off = this._offline().map((e) => Object.assign({ id: e.entity_id }, this._device(e.entity_id)));
       if (this._room == null) root.querySelector('.hd b').textContent = this._config.name || T('battery.title', 'Batteries');
       if (this._room == null) root.querySelector('.hd span').textContent = !rows.length && !off.length ? T('battery.none_found', 'No battery sensors found')
@@ -3122,7 +3122,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       const row = (r) => `<button type="button" class="li" data-id="${esc(r.id)}"><span class="ic">${ICO(r.icon, `rgb(${batHue(r.icon)})`)}</span>`
         + `<span class="tx"><b>${esc(r.name)}</b>${r.sub ? `<small${r.chg ? ' class="chg"' : ''}>${esc(r.sub)}</small>` : ''}</span>`
         + (() => { const bi = window.hemmaBatteryInfo && window.hemmaBatteryInfo(this._hass.states, r.id), chg = !!(r.chg || (bi && bi.charging));
-          return `<span class="v bsv${chg ? ' chg' : r.pct <= BAT_LOW ? ' low' : ''}">${esc(r.pct + '%')}${window.hemmaBatteryGlyph ? window.hemmaBatteryGlyph(r.pct, chg) : ''}</span></button>`; })();
+          return `<span class="v bsv${chg ? ' chg' : r.pct <= batLow() ? ' low' : ''}">${esc(r.pct + '%')}${window.hemmaBatteryGlyph ? window.hemmaBatteryGlyph(r.pct, chg, batLow()) : ''}</span></button>`; })();
       const NONE = T('battery.no_room', 'No Room'), roomOf = (r) => r.area || NONE;
       const rooms = [...new Set(rows.map(roomOf))].sort((a, b) => (a === NONE) - (b === NONE) || a.localeCompare(b));
       const grouped = rows.length > 5 && rooms.length > 1;
@@ -3141,7 +3141,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
           const mine = rows.filter((r) => roomOf(r) === k), lo = Math.min(...mine.map((r) => r.pct));
           const sub = (mine.length === 1 ? Tt('battery.one_battery', '1 battery') : Tt('battery.n_batteries', '{n} batteries', { n: mine.length })) + ' · ' + Tt('battery.lowest_n', 'lowest {n}', { n: lo + '%' });
           return `<button type="button" class="li" data-room="${esc(k)}"><span class="ic">${ICO(glyph(k))}</span>`
-            + `<span class="tx"><b>${esc(k)}</b><small${lo <= BAT_LOW ? ' class="lowt"' : ''}>${esc(sub)}</small></span>${CHEV_SVG}</button>`;
+            + `<span class="tx"><b>${esc(k)}</b><small${lo <= batLow() ? ' class="lowt"' : ''}>${esc(sub)}</small></span>${CHEV_SVG}</button>`;
         };
         html = `<div class="lbl"><span>${esc(T('battery.lowest', 'Lowest'))}</span></div><div class="list">${rows.slice(0, 3).map(row).join('')}</div>`
           + `<div class="lbl"><span>${esc(T('battery.by_room', 'By Room'))}</span></div><div class="list">${rooms.map(roomRow).join('')}</div>`;
@@ -3513,7 +3513,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     });
     offline.sort((a, b) => a.ago - b.ago);
     const gone = new Set(offline.map((x) => x.dev)), bats = HemmaBatteryPanel.prototype._list.call({ _config: {}, _hass: h }).filter((e) => { const r = reg[e.entity_id]; return !(r && (r.hidden || r.hidden_by || gone.has(r.device_id) || skip.has(r.device_id))); });
-    const low = bats.filter((e) => parseFloat(e.state) <= BAT_LOW).map((e) => ({ id: e.entity_id, pct: Math.round(parseFloat(e.state)) }));
+    const low = bats.filter((e) => parseFloat(e.state) <= batLow()).map((e) => ({ id: e.entity_id, pct: Math.round(parseFloat(e.state)) }));
     const upd = Object.keys(S).filter((id) => id.startsWith('update.'));
     const owed = upd.some((id) => { const e = S[id], a = e.attributes; return e.state === 'off' && a.installed_version && a.installed_version === a.latest_version && /restart/i.test(String(a.release_summary || '')); }) || !!(window.hemmaRestartOwed && window.hemmaRestartOwed().length);
     const m = { opt, repairs: reps, offline: sysOn(opt, 'offline') ? offline : [], low: sysOn(opt, 'batteries') ? low : [], updates: sysOn(opt, 'updates') ? upd.filter((id) => S[id].state === 'on').length : 0,
@@ -4018,7 +4018,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
         return n.replace(/_/g, ' ').trim().replace(/\w\S*/g, (t) => t.charAt(0).toUpperCase() + t.slice(1).toLowerCase());
       };
       const fmt = (v) => v >= 1000 ? (v / 1000).toFixed(v >= 10000 ? 0 : 1).replace(/\.0$/, '') + 'k' : String(Math.round(v));
-      const off = (type, val) => (val == null ? false : type === 'battery' ? val <= BAT_LOW : !blind && !!badTypes[type]);
+      const off = (type, val) => (val == null ? false : type === 'battery' ? val <= batLow() : !blind && !!badTypes[type]);
       // A fixed order keeps a card's readings in one place: water, light, temperature, fertilizer, humidity, battery.
       const RANK = { moisture: 0, illuminance: 1, temperature: 2, conductivity: 3, humidity: 4, battery: 5 };
       const order = sensors.slice().sort((x, y) => (RANK[this._type(x)] ?? 9) - (RANK[this._type(y)] ?? 9));
@@ -5558,12 +5558,7 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
   }
   if (!customElements.get('hemma-sensor-panel')) customElements.define('hemma-sensor-panel', HemmaSensorPanel);
 
-  const mbps = (st) => {
-    const n = num(st);
-    if (n == null) return null;
-    const u = String((st.attributes || {}).unit_of_measurement || 'Mbit/s');
-    return /^kbit|^kb/i.test(u) ? n / 1000 : /^gbit|^gb/i.test(u) ? n * 1000 : /B\/s$/.test(u) && !/bit/i.test(u) ? n * 8 : n;
-  };
+  const mbps = (st, v) => window.hemmaMbps(st, v);
   const mbpsText = (v) => (v == null ? '—' : v >= 100 ? String(Math.round(v)) : v >= 10 ? v.toFixed(1) : v.toFixed(2));
   // Small popup tiles shrink a line that almost fits, down to 80%, and the whole row shares the size.
   const fitTiles = (host) => {
@@ -5681,7 +5676,7 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
       const start = new Date(Date.now() - 36e5), ids = [id].concat(up && this._hass.states[up] ? [up] : []);
       if (!this._series) {
         this._series = this._hass.callWS({ type: 'history/history_during_period', start_time: start.toISOString(), entity_ids: ids, minimal_response: true, no_attributes: true })
-          .then((res) => ids.map((x) => ((res && res[x]) || []).map((p) => ({ t: Math.round(Number(p.lu || p.lc) * 1000), v: parseFloat(p.s) })).filter((p) => Number.isFinite(p.v)))).catch(() => [[]]);
+          .then((res) => ids.map((x) => ((res && res[x]) || []).map((p) => ({ t: Math.round(Number(p.lu || p.lc) * 1000), v: mbps(this._hass.states[x], p.s) })).filter((p) => Number.isFinite(p.v)))).catch(() => [[]]);
       }
       const [series, upS] = await this._series;
       const top = Math.max(0.1, ...series.map((p) => p.v), ...(upS || []).map((p) => p.v)) * 1.15;
@@ -9975,7 +9970,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
         } else if (evs.length) {
           const rows = await this._hass.callWS({ type: 'logbook/get_events', start_time: start.toISOString(), entity_ids: evs });
           (rows || []).filter((r) => r.state && !['unknown', 'unavailable'].includes(r.state)).forEach((r) => {
-            out.push({ id: r.entity_id, kind: /ding|doorbell|button|press/.test(r.entity_id) ? 'ding' : 'motion', at: new Date(r.when * 1000) });
+            out.push({ id: r.entity_id, kind: window.hemmaIsRing(r.entity_id, (((S[r.entity_id] || {}).attributes) || {}).device_class) ? 'ding' : 'motion', at: new Date(r.when * 1000) });
           });
         }
       } catch (_) {}
@@ -10131,7 +10126,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
         } else if (evs.length) {
           const rows = await hass.callWS({ type: 'logbook/get_events', start_time: start.toISOString(), entity_ids: evs });
           (rows || []).filter((r) => r.state && !['unknown', 'unavailable'].includes(r.state)).forEach((r) => {
-            out.push({ kind: /ding|doorbell|button|press/.test(r.entity_id) ? 'ding' : 'motion', at: new Date(r.when * 1000) });
+            out.push({ kind: window.hemmaIsRing(r.entity_id, (((S[r.entity_id] || {}).attributes) || {}).device_class) ? 'ding' : 'motion', at: new Date(r.when * 1000) });
           });
         }
       } catch (_) {}
@@ -10461,9 +10456,105 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     document.documentElement.classList.toggle('hemma-cam-lock', !!on);
   };
 
+  // Positions are shares of the picture, so the same spot stays put when it changes size.
+  const zoomView = (stage, box, tap, busy) => {
+    const MAX = 6, lim = (v, lo, hi) => Math.min(hi, Math.max(lo, v)), now = () => Date.now();
+    let z = 1, x = 0, y = 0, g = null, moved = 0, timer = 0, off = 0, gs = 1;
+    const fit = (t, lo, hi) => (z <= hi - lo ? (lo + hi - z) / 2 : lim(t, hi - z, lo));
+    const draw = (ease) => {
+      const b = box.getBoundingClientRect(), v = box.closest('.imm') ? stage.getBoundingClientRect() : b;
+      if (!b.width || !b.height) return;
+      x = fit(x, (v.left - b.left) / b.width, (v.right - b.left) / b.width);
+      y = fit(y, (v.top - b.top) / b.height, (v.bottom - b.top) / b.height);
+      clearTimeout(off);
+      box.classList.add('zoomed');
+      box.classList.toggle('zease', !!ease);
+      [['--z', z.toFixed(4)], ['--zx', (x * 100).toFixed(3) + '%'], ['--zy', (y * 100).toFixed(3) + '%']].forEach(([k, val]) => box.style.setProperty(k, val));
+      if (z > 1) return;
+      const done = () => box.classList.remove('zoomed', 'zease');
+      if (ease) off = setTimeout(done, 340); else done();
+    };
+    const at = (cx, cy, to, ease) => {
+      const b = box.getBoundingClientRect(), n = lim(to, 1, MAX), k = n / z;
+      if (!b.width || !b.height) return;
+      const px = (cx - b.left) / b.width, py = (cy - b.top) / b.height;
+      x = px - (px - x) * k; y = py - (py - y) * k; z = n;
+      draw(ease);
+    };
+    const pan = (dx, dy) => { const b = box.getBoundingClientRect(); x += dx / b.width; y += dy / b.height; draw(); };
+    const reset = (ease) => { z = 1; g = null; if (box.classList.contains('zoomed')) draw(ease); };
+    const mid = (t) => ({ x: (t[0].clientX + t[1].clientX) / 2, y: (t[0].clientY + t[1].clientY) / 2, d: Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY) || 1 });
+    const hold = (e) => { e.stopPropagation(); if (e.cancelable) e.preventDefault(); };
+    const one = (t) => ({ x: t.clientX, y: t.clientY, far: false });
+    stage.addEventListener('touchstart', (e) => {
+      if (busy()) return;
+      if (e.touches.length === 2) { g = Object.assign(mid(e.touches), { two: true }); hold(e); }
+      else if (e.touches.length === 1 && z > 1) { g = one(e.touches[0]); e.stopPropagation(); }
+    }, { passive: false });
+    stage.addEventListener('touchmove', (e) => {
+      if (!g) return;
+      hold(e);
+      if (g.two) {
+        if (e.touches.length < 2) return;
+        const m = mid(e.touches);
+        at(g.x, g.y, z * m.d / g.d); pan(m.x - g.x, m.y - g.y);
+        g = Object.assign(m, { two: true }); moved = now();
+        return;
+      }
+      const t = e.touches[0], dx = t.clientX - g.x, dy = t.clientY - g.y;
+      if (!g.far && Math.hypot(dx, dy) < 6) return;
+      g = Object.assign(one(t), { far: true }); moved = now();
+      pan(dx, dy);
+    }, { passive: false });
+    const lift = (e) => {
+      if (!g) return;
+      if (z < 1.08) reset(true); else g = e.touches.length === 1 ? one(e.touches[0]) : null;
+    };
+    stage.addEventListener('touchend', lift);
+    stage.addEventListener('touchcancel', lift);
+    let m = null;
+    stage.addEventListener('pointerdown', (e) => { m = e.pointerType === 'mouse' && e.button === 0 && z > 1 ? { x: e.clientX, y: e.clientY, far: false } : null; });
+    stage.addEventListener('pointermove', (e) => {
+      if (!m || e.pointerType !== 'mouse') return;
+      const dx = e.clientX - m.x, dy = e.clientY - m.y;
+      if (!m.far) { if (Math.hypot(dx, dy) < 4) return; try { stage.setPointerCapture(e.pointerId); } catch (_) {} box.classList.add('zdrag'); }
+      m = { x: e.clientX, y: e.clientY, far: true };
+      pan(dx, dy);
+    });
+    const drop = () => { if (m && m.far) moved = now(); m = null; box.classList.remove('zdrag'); };
+    stage.addEventListener('pointerup', drop);
+    stage.addEventListener('pointercancel', drop);
+    stage.addEventListener('wheel', (e) => {
+      if (z === 1 && e.deltaY >= 0) return;
+      e.preventDefault();
+      const d = lim(e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1), -120, 120), n = z * Math.exp(-d * (e.ctrlKey ? 0.01 : 0.003));
+      at(e.clientX, e.clientY, n < 1.02 && d > 0 ? 1 : n);
+    }, { passive: false });
+    // Safari on a Mac reports a trackpad pinch only this way; a touchscreen sends it on top of the touches above.
+    ['gesturestart', 'gesturechange'].forEach((k) => stage.addEventListener(k, (e) => {
+      e.preventDefault();
+      if (navigator.maxTouchPoints > 0) return;
+      if (k === 'gesturestart') gs = z; else at(e.clientX, e.clientY, gs * e.scale);
+    }, { passive: false }));
+    stage.addEventListener('click', (e) => {
+      if (now() - moved < 350 || (e.target === stage && z === 1)) return;
+      if (timer) {
+        clearTimeout(timer); timer = 0;
+        if (z > 1) reset(true); else at(e.clientX, e.clientY, 2.5, true);
+        return;
+      }
+      timer = setTimeout(() => { timer = 0; if (!box.isConnected) return; tap(); setTimeout(() => { if (z > 1) draw(true); }, 400); }, 250);
+    });
+    return { reset, get on() { return z > 1; }, step: (k) => { const r = stage.getBoundingClientRect(); at(r.left + r.width / 2, r.top + r.height / 2, z * k < 1.08 ? 1 : z * k, true); } };
+  };
+
   // Camera view: a timeline sidebar that folds away, the live picture centered, and a tap that takes it full screen.
   class HemmaCameraView extends HTMLElement {
-    constructor() { super(); this.attachShadow({ mode: 'open' }); this._onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); if (this._imm) this._setImm(false); else this.close(); } }; }
+    constructor() { super(); this.attachShadow({ mode: 'open' }); this._onKey = (e) => { 
+      const Z = this._zoom;
+      if (e.key === 'Escape') { e.stopPropagation(); if (Z && Z.on) Z.reset(true); else if (this._imm) this._setImm(false); else this.close(); }
+      else if (Z && !e.metaKey && !e.ctrlKey && !e.altKey && ['+', '=', '-', '0'].includes(e.key)) { e.stopPropagation(); if (e.key === '0') Z.reset(true); else Z.step(e.key === '-' ? 1 / 1.5 : 1.5); }
+    }; }
     open(id, ids, from) {
       this._id = id; this._ids = ids && ids.length ? ids : [id]; this._clip = false; this._muted = true; this._imm = false;
       this._hass = CAMS.hassNow();
@@ -10495,6 +10586,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       } catch (_) {}
       clearInterval(this._watch); clearInterval(this._evT); clearInterval(this._muteT);
       this._feedTok = null;
+      if (this._zoom) this._zoom.reset();
       document.removeEventListener('keydown', this._onKey, true);
       const done = () => { this.remove(); this.shadowRoot.innerHTML = ''; if (!camHost().querySelector('hemma-camera-page')) lockScroll(false); };
       const a = this._morphOut() || this.animate([{ transform: this.style.transform || 'none' }, { transform: 'translateY(100%)' }], { duration: 380, easing: 'cubic-bezier(0.32, 0.72, 0, 1)', fill: 'forwards' });
@@ -10557,6 +10649,14 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
         .root.imm .mn { background: #000; }
         .root.imm .stage { left: 0; right: 0; top: 0; bottom: 0; }
         .root.imm .vbox { border-radius: 0; box-shadow: none; }
+        .stage { touch-action: pan-y; }
+        .vbox.zoomed { cursor: grab; touch-action: none; }
+        .vbox.zdrag { cursor: grabbing; }
+        .vbox.zoomed :is(.still, .feed) { transform-origin: 0 0; transform: translate(var(--zx), var(--zy)) scale(var(--z)); }
+        .vbox.zease :is(.still, .feed) { transition: transform .32s cubic-bezier(0.32, 0.72, 0, 1), opacity .35s ease; }
+        .root.imm .stage { overflow: hidden; }
+        .root.imm .vbox.zoomed { overflow: visible; background: none; }
+        @media (prefers-reduced-motion: reduce) { .vbox.zease :is(.still, .feed) { transition: none; } }
         .root.imm :is(.sbf, .gmenu), .root.imm:not(.wside) .grp { opacity: 0; pointer-events: none; }
         .root.imm:not(.wside) .hdr { opacity: 0; }
         @media (max-width: 767px) {
@@ -10610,7 +10710,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
           if (a === 'set') { this.close(); setTimeout(() => moreInfo(document.querySelector('home-assistant'), this._id), 220); }
         }, root);
       };
-      q('.vbox').onclick = () => this._setImm(!this._imm);
+      this._zoom = zoomView(q('.stage'), q('.vbox'), () => this._setImm(!this._imm), () => !!this.style.transform);
       // On the phone a downward swipe on the picture or the header puts the camera away.
       if (!this._swipe) { this._swipe = true; swipeAway(this, ['ptl', 'tl', 'gmenu'], () => { if (!this._imm) this.close(); }); }
       this._feedFor();
@@ -10697,6 +10797,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       const h = this._hass, show = this._show(), box = this.shadowRoot.querySelector('.vbox');
       if (!box) return;
       const tok = this._feedTok = {};
+      if (this._zoom) this._zoom.reset();
       box.querySelectorAll('.feed, .na').forEach((n) => n.remove());
       box.classList.remove('live');
       const img = box.querySelector('.still');
