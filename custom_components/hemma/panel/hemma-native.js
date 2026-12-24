@@ -2564,7 +2564,28 @@ class HemmaNativePanel extends HTMLElement {
     this._closePanel(true);
     const st = this._hass.states[id];
     const t = (this._layout.rooms[this._room].tiles || []).find((x) => x.entity === id) || {};
-    const name = t.name || (st ? this._shortName(id, st.attributes.friendly_name || id) : id);
+    const name = this._customName(id, t.name) || (st ? this._shortName(id, st.attributes.friendly_name || id) : id);
+    if (this._entityOnly() && st) {
+      content = { ...content };
+      content.name = this._customName(id, content.name) ?? name;
+      if (["light", "lock", "cover"].includes(kind)) {
+        const labels = {};
+        const collect = (key) => {
+          const state = this._hass.states[key];
+          if (!state || labels[key]) return;
+          labels[key] = this._entityLabel(key, state.attributes.friendly_name);
+          const members = state.attributes.entity_id;
+          if (Array.isArray(members)) members.forEach(collect);
+        };
+        collect(id);
+        const members = content[kind + "s"];
+        if (Array.isArray(members)) members.forEach(collect);
+        for (const tile of this._layout.rooms[this._room].tiles || []) {
+          if (tile.name && labels[tile.entity]) labels[tile.entity] = this._customName(tile.entity, tile.name) || labels[tile.entity];
+        }
+        content.entity_names = labels;
+      }
+    }
     const core = this._core && typeof this._core.open === "function" ? this._core : null;
     if (core) {
       const from = this._tapEl && this._tapEl.isConnected && Date.now() - this._tapAt < 1000 ? this._tapEl : null;
@@ -2708,7 +2729,32 @@ class HemmaNativePanel extends HTMLElement {
     return { on, text };
   }
 
+  _customName(id, name) {
+    const state = this._hass.states[id];
+    return this._entityOnly() && state && name === state.attributes.friendly_name ? undefined : name;
+  }
+
+  _entityOnly() {
+    return (this._dashV || {}).hemma_entity_name_display === "entity";
+  }
+
+  _entityLabel(id, full) {
+    const entry = (this._hass.entities || {})[id] || {};
+    const device = (this._hass.devices || {})[entry.device_id];
+    const prefix = device && (device.name_by_user || device.name);
+    if (entry.name) return entry.name;
+    if (prefix && full && full.toLowerCase().startsWith(prefix.toLowerCase() + " ")) {
+      return full.slice(prefix.length + 1).trim() || full;
+    }
+    return full || prefix || id;
+  }
+
   _fname(id, st) {
+    const full = this._fullName(id, st);
+    return this._entityOnly() ? this._entityLabel(id, full) : full;
+  }
+
+  _fullName(id, st) {
     const M = this._fnCache || (this._fnCache = (() => { try { return JSON.parse(localStorage.getItem("hemma_native_fn") || "{}"); } catch (e) { return {}; } })());
     const fn = st && st.attributes && st.attributes.friendly_name;
     if (fn) {
@@ -2727,8 +2773,8 @@ class HemmaNativePanel extends HTMLElement {
       return `<button type="button" class="t" data-e="__cameras" data-r="${this._layout.rooms.indexOf(room)}" data-n="${cams.length}"><span class="ic"><i style="--i:${this._icon("doorbell")}"></i></span><span class="tx"><b>${esc(T("cameras.title", "Cameras"))}</b><span>${busy ? esc(T("cameras.motion", "Motion")) : esc(T("cameras.no_alerts", "No Alerts"))}</span></span></button>`;
     }
     const st = this._hass.states[t.entity], s = this._state(t.entity), d = domainOf(t.entity);
-    const name = t.name || this._fname(t.entity, st);
-    const short = t.name ? t.name : this._shortName(t.entity, name, room);
+    const name = this._customName(t.entity, t.name) || this._fname(t.entity, st);
+    const short = (t.name || this._entityOnly()) ? name : this._shortName(t.entity, name, room);
     return `<button type="button" class="t${s.on ? " on" : ""}" data-e="${esc(t.entity)}" style="--c:${ON_COLOR[d] || FALLBACK_C}"><span class="ic"></span><span class="tx"><b>${esc(short)}</b><span>${esc(s.text)}</span></span></button>`;
   }
 
@@ -2806,6 +2852,7 @@ class HemmaNativePanel extends HTMLElement {
 
   _shortName(id, name, R = this._layout.rooms[this._room]) {
     const H = this._hass, reg = (H.entities || {})[id] || {}, dev = (H.devices || {})[reg.device_id];
+    if (this._entityOnly()) return this._entityLabel(id, name);
     const room = R.name;
     if (reg.name) return reg.name;
     for (const pre of [dev && (dev.name_by_user || dev.name), room]) {
@@ -7338,7 +7385,7 @@ class HemmaNativePanel extends HTMLElement {
 
   _cardHtml(c, i) {
     const st = this._hass.states[c.entity], r = this._kindState(c), k = this._kind(c);
-    const name = r.name || c.name || (c.entity ? this._fname(c.entity, st) : "");
+    const name = this._customName(c.entity, r.name || c.name) || (c.entity ? this._fname(c.entity, st) : "");
     const V = c.V || {}, tg = V.show_toggle === true || (V.show_toggle == null && k === "lock");
     const tgOn = st && ["on", "open", "opening", "playing", "unlocked", "unlocking", "cleaning", "returning", "cool", "heat"].concat([].concat((c.V || {}).active_states || []).map((x) => String(x).toLowerCase())).includes(String(st.state).toLowerCase());
     const sz = String(V.size || "").toLowerCase(), big = sz === "large" || (this._host.classList.contains("ph") && k === "entity_actions" && sz !== "small");
@@ -8780,7 +8827,7 @@ class HemmaNativePanel extends HTMLElement {
     });
     this._root.querySelectorAll(".main:not(.prev) .bd[data-lt]").forEach((b) => {
       const ids = b.dataset.lt.split(",").filter(Boolean), id = ids[0];
-      const popup = () => { const g = this._hass.states[id]; this._openPanel(id, Object.assign({ type: "custom:hemma-light-panel", name: ids.length > 1 ? (this._layout.rooms[this._room] || {}).name || "" : (g && g.attributes.friendly_name) || "" }, ids.length > 1 ? { lights: this._lightUnits(ids) } : {})); };
+      const popup = () => { const g = this._hass.states[id]; this._openPanel(id, Object.assign({ type: "custom:hemma-light-panel", name: ids.length > 1 ? (this._layout.rooms[this._room] || {}).name || "" : this._entityOnly() ? undefined : (g && g.attributes.friendly_name) || "" }, ids.length > 1 ? { lights: this._lightUnits(ids) } : {})); };
       const toggle = () => this._hass.callService("hemma", "light_smart_toggle", ids.length > 1 ? { light_entity: ids, key: b.dataset.ltk || ids.join("_") } : { light_entity: id });
       let t = 0, held = false;
       b.onpointerdown = (e) => { if (this._edit || e.button > 0) return; held = false; clearTimeout(t); t = setTimeout(() => { held = true; popup(); }, 500); };
