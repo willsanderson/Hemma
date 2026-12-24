@@ -1550,6 +1550,8 @@
   "studio.slate": "Slate",
   "studio.slide": "Slide",
   "studio.small": "Small",
+  "studio.entity_name_display": "Entity name display",
+  "studio.entity_only": "Entity only",
   "studio.smart_sort": "Smart Sort",
   "studio.smart_sort_reorder_tiles_list": "Smart Sort is on - reorder in the Tiles list",
   "studio.solid_panels_instead_blurred_glass": "Solid panels instead of blurred glass, so the dashboard draws faster. Automatic turns it on for slower devices.",

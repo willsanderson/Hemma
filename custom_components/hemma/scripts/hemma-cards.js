@@ -760,12 +760,13 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
         r.style.setProperty('--lc', lcv);
         r.style.setProperty('--lci', ch.length >= 3 && Math.min(ch[0], ch[1], ch[2]) > 165 ? '#ffb340' : lcv);
         r.classList.toggle('sc', dc.contains('hemma-hv') && dc.contains('hv-light') && !dc.contains('hv-ink-w'));
-        r.querySelector('b').textContent = s.attributes.friendly_name || ids[i];
+        const label = (this._config.entity_names || {})[ids[i]] || s.attributes.friendly_name || ids[i];
+        r.querySelector('b').textContent = label;
         r.querySelector('.v').textContent = s.state === 'on' ? T('lights.on_pct', 'On · {n}%', { n: v }) : (this._hass.formatEntityState ? this._hass.formatEntityState(s) : s.state);
         r.classList.toggle('on', s.state === 'on');
         if (v) { r._v = v; keepPct(ids[i], v); }
-        r.querySelector('.tg').setAttribute('aria-label', (s.attributes.friendly_name || ids[i]) + ', ' + (s.state === 'on' ? T('lights.off', 'Off') : T('lights.on', 'On')));
-        r.querySelector('.pl').setAttribute('aria-label', s.attributes.friendly_name || ids[i]);
+        r.querySelector('.tg').setAttribute('aria-label', label + ', ' + (s.state === 'on' ? T('lights.off', 'Off') : T('lights.on', 'On')));
+        r.querySelector('.pl').setAttribute('aria-label', label);
         r.querySelector('.pl').setAttribute('aria-valuenow', s.state === 'on' ? v : 0);
         r.querySelector('.fill').style.width = (s.state === 'on' ? Math.max(v, 6) : 0) + '%';
       });
@@ -1165,7 +1166,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       if (s === 'unlocking') return T('locks.unlocking', 'Unlocking…');
       return this._hass.formatEntityState ? this._hass.formatEntityState(st) : s;
     }
-    _name(id) { const st = this._hass.states[id]; return String((st && st.attributes.friendly_name) || id); }
+    _name(id) { const st = this._hass.states[id]; return String((this._config.entity_names || {})[id] || (st && st.attributes.friendly_name) || id); }
     _build() {
       if (!this._config || !this._hass) return;
       this._built = true;
@@ -2032,7 +2033,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       return p != null ? Number(p) : (OPEN_STATES.includes(st && st.state) ? 100 : 0);
     }
     _kind(id) { const st = this._hass.states[id]; return window.hemmaCoverKind ? window.hemmaCoverKind(st && st.attributes.device_class, id) : { open: 'curtain-open', closed: 'curtain-closed', label: T('covers.title', 'Covers') }; }
-    _name(id) { const st = this._hass.states[id]; return String((st && st.attributes.friendly_name) || id); }
+    _name(id) { const st = this._hass.states[id]; return String((this._config.entity_names || {})[id] || (st && st.attributes.friendly_name) || id); }
     _stateText(id) {
       const st = this._hass.states[id], p = this._pos(id);
       if (st.state === 'opening') return T('covers.opening', 'Opening…');
