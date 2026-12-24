@@ -7394,8 +7394,7 @@ class HemmaPanel extends HTMLElement {
         .choicecard > .row.choice.on > label { color:var(--hemma-color-orange, #FF9230) !important; }
         .choicecard > .row.choice > .ck { flex:none; width:15px; height:9px; margin:0 6px 4px 0; border-left:2.4px solid var(--hemma-color-orange, #FF9230); border-bottom:2.4px solid var(--hemma-color-orange, #FF9230); transform:rotate(-45deg); visibility:hidden; }
         .choicecard > .row.choice.on > .ck { visibility:visible; }
-        .band.detail .tile.tnew .tbody .subcard.choicecard > .row.choice > label { flex:1 1 auto !important; max-width:none !important; }
-        .band.detail .tile.tnew .tbody .subcard.choicecard > .row.choice.on > label { color:var(--hemma-color-orange, #FF9230) !important; }
+        .band.detail .subcard.choicecard.choicecard > .row.choice.on > label { color:var(--hemma-color-orange, #FF9230) !important; }
         .choicecard > .row.choice:focus-visible { outline:2px solid var(--hemma-color-orange, #FF9230); outline-offset:-2px; }
         :host .band.detail .card.card .subcard.roomhead { padding:12px 14px 12px 12px !important; }
         .card.roomhead, .card .subcard.roomhead { display:flex !important; align-items:center; gap:16px; padding:12px 14px 12px 12px !important; }
@@ -9448,33 +9447,7 @@ class HemmaPanel extends HTMLElement {
         .tile.tnew .tpv .tt { display:grid; min-width:0; line-height:1.2; }
         .tile.tnew .tpv b { font-size:15px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
         .tile.tnew .tpv small { font-size:14px; opacity:.6; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-        .band.detail .tile.tnew .tbody .subcard > .row:not(:has(> .chips, > .members, > textarea)) { display:flex; align-items:center; gap:12px; min-height:50px; padding:4px 0; }
-        .band.detail .tile.tnew .tbody .subcard > .row > label { flex:0 0 auto; max-width:55%; white-space:nowrap; }
-        .band.detail .tile.tnew .tbody .subcard > .row > .combo, .band.detail .tile.tnew .tbody .subcard > .row > input { flex:1 1 auto; min-width:0; }
-        .band.detail .tile.tnew .tbody .subcard > .row > .sw { margin-left:auto; }
-        .band.detail .tile.tnew .tbody .subcard > .row:has(> .chipwrap) { flex-wrap:nowrap !important; align-items:center; }
-        .band.detail .tile.tnew .tbody .subcard > .row > .chipwrap { flex:1 1 auto !important; min-width:0; display:flex; flex-direction:column; align-items:flex-end; }
-        .band.detail .tile.tnew .tbody .subcard > .row > .chipwrap .chips:empty, .band.detail .tile.tnew .tbody .subcard > .row > .chipwrap .none { display:none; }
-        .band.detail .tile.tnew .tbody .subcard > .row > .chipwrap .combo { width:auto !important; background:transparent !important; border:0 !important; box-shadow:none !important; }
-        .band.detail .tile.tnew .tbody .subcard > .row > .chipwrap .combo > input { background:transparent !important; border:0 !important; box-shadow:none !important; text-align:right; padding-right:22px !important; font-size:16px !important; color:var(--ink-2); }
-        .band.detail .tile.tnew .tbody .subcard > .row > .chipwrap .combo::after { right:0 !important; }
-        .band.detail .tile.tnew .tbody .subcard > .row > .chipwrap .chips { flex-basis:100%; }
         .tilegrid > .addrowbar.emptybar + .tile::before, .tilegrid > .addrowbar.emptybar + .hint::before { display:none !important; }
-        .band.detail .tile.tnew .tbody .subcard > .row > .combo > .eidline { position:absolute; right:30px; bottom:-1px; font-size:11.5px; color:var(--ink-2); opacity:.75; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:calc(100% - 30px); pointer-events:none; }
-        .band.detail .tile.tnew .tbody .subcard > .row > .combo::after { right:0 !important; }
-        .band.detail .tile.tnew .tbody .subcard > .row > .combo > input { padding-right:22px !important; }
-        .band.detail .tile.tnew .tbody .subcard > .row > input { padding-right:0 !important; }
-        .band.detail .tile.tnew .tbody .subcard > .row > label, .band.detail .tile.tnew .tbody .subcard > .row > input, .band.detail .tile.tnew .tbody .subcard > .row > .combo > input { font-size:16px !important; }
-        .band.detail .tile.tnew .tbody .subcard > .row.hasid > .combo > input { transform:translateY(-8px); }
-        .band.detail .tile.tnew .tbody .subcard > .row.hasid > .combo > .eidline { top:calc(50% + 4px); bottom:auto; right:22px; max-width:calc(100% - 22px); }
-        .band.detail .tile.tnew .tbody .subcard > .row > input, .band.detail .tile.tnew .tbody .subcard > .row > .combo > input { background:transparent !important; border:0 !important; box-shadow:none !important; text-align:right; color:var(--ink-2); padding-left:0 !important; }
-        .band.detail .tile.tnew .tbody .subcard > .row > .combo { background:transparent !important; border:0 !important; box-shadow:none !important; }
-        .band.detail .tile.tnew .tbody .subcard > .row > .combo.hasent > .entglyph { display:none; }
-        .band.detail .tile.tnew.grouped .tbody .subcard { background-color:var(--slab-card, rgba(255,255,255,0.085)) !important; border-radius:16px; margin:0; padding:0 16px; }
-        :host(.phone.is-light) .band.detail .tile.tnew.grouped .tbody .subcard { background-color:#fff !important; }
-        .band.detail .tile.tnew .tbody .subcard + .subcard { margin-top:14px; }
-        .band.detail .tile.tnew .tbody .subcard > .row > label { font-size:inherit !important; color:var(--ink) !important; font-weight:400; }
-        .band.detail .tile.tnew .tbody > .subtitle { padding:18px 16px 7px; font-size:13px; font-weight:400; color:var(--ink-2); }
         .camnote { font-size:13px; line-height:1.35; color:var(--ink-2, rgba(235,235,245,.6)); padding:7px 16px 0; text-align:left; }
         .camhero > img { width:100%; height:100%; object-fit:cover; display:block; }
         .camhero > span { position:absolute; left:12px; bottom:10px; font-size:13px; font-weight:600; color:#fff; background:rgba(0,0,0,.45); padding:3px 8px; border-radius:8px; }
@@ -16844,7 +16817,7 @@ class HemmaPanel extends HTMLElement {
     const adv = kids.filter((n) => n.classList.contains("adv"));
     const main = kids.filter((n) => opts.indexOf(n) < 0 && adv.indexOf(n) < 0);
     if (!opts.length || !main.length) {
-      if (extra.length) { body.replaceChildren(card(kids), ...extra); box.classList.add("grouped"); }
+      if (extra.length || this._embedDash) { const rows = kids.filter((n) => adv.indexOf(n) < 0); body.replaceChildren(...(rows.length ? [card(rows)] : []), ...extra, ...adv); box.classList.add("grouped"); }
       return;
     }
     body.replaceChildren(card(main), head(_sx("Options")), card(opts), ...extra, ...adv);
@@ -18873,6 +18846,7 @@ class HemmaPanel extends HTMLElement {
       if (hd && hd.textContent === _sx(type.label)) hd.textContent = this._tileDefaultName(null, tile) || hd.textContent;
     }
     const rows = [...body.querySelectorAll(".row")];
+    rows.forEach((r) => { if (r.querySelector(":scope > .combo.hasent")) r.classList.add("entrow"); });
     const find = (t) => rows.find((r) => lab(r) === t);
     const rename = (t, to) => { const r = find(t); if (r) r.querySelector(":scope > label").textContent = to; };
     rename(_sx("Entity"), _sx("Device"));
@@ -24196,9 +24170,6 @@ class HemmaPanel extends HTMLElement {
     sr.replaceChildren(...[...this.shadowRoot.querySelectorAll("style")].map((n) => n.cloneNode(true)));
     const style = document.createElement("style");
     style.textContent = ".ssh-wrap { pointer-events:auto; }"
-      + ".ssh .sw { width:38px !important; height:22px !important; flex:0 0 38px !important; border-radius:11px !important; }"
-      + ".ssh .sw::after { top:2px !important; left:2px !important; width:22px !important; height:18px !important; border-radius:9px !important; }"
-      + ".ssh .sw[aria-checked=\"true\"]::after { transform:translateX(12px) !important; }"
       + ".ssh .ssh-round { --back:36px; background:rgba(255,255,255,0.12) !important; box-shadow:none !important; }"
       + ".ssh .ssh-round:hover:not(:disabled) { background:rgba(255,255,255,0.18) !important; }"
       + ".ssh .ssh-round svg { width:18px !important; height:18px !important; }";

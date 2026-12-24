@@ -32,6 +32,7 @@ Restart Home Assistant once after updating to turn on dashboards for each person
 - **Rows that only show information:** they no longer react to the mouse in the Updates and System popups.
 - **Clearing a device in settings:** once a sensor or other device was picked, there was no way to take it out again. Every optional device list now has None at the top.
 - **Screensaver settings:** picking a motion sensor shows the rest of its settings right away instead of after a refresh, the list only offers motion, occupancy and presence sensors, and the preview has even space around it.
+- **One look for every settings page:** a tile's settings now match the rest of Dashboard Settings. Switches are the same size everywhere, and rows, headings and margins line up from page to page.
 - **Updates popup spacing:** on tablets and desktops, the Repairs heading no longer touches the updates above it.
 
 ## 2.7.6
