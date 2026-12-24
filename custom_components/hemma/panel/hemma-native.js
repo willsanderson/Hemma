@@ -4328,7 +4328,7 @@ class HemmaNativePanel extends HTMLElement {
     const add = (o) => { o.hay = norm([o.label, o.sub, o.words].join(" ")); out.push(o); };
     const rooms = st.compact.rooms, cur = this._edPageRoom() || this._edFav();
     const A = T("native.k_action", "Action"), RM = T("native.k_room", "Room"), SE = T("native.k_setting", "Setting"), TI = T("native.k_tile", "Tile"), DV = T("native.k_device", "Device");
-    add({ kind: "action", tag: A, label: T("native.add_tile", "Add a tile"), sub: cur && cur.name, icon: PLUS, words: "new tile device", run: () => this._edGoThen(cur, () => this._edAdd(this._edKeyFor(cur))) });
+    add({ kind: "action", tag: A, label: T("native.add_tile", "Add a Tile"), sub: cur && cur.name, icon: PLUS, words: "new tile device", run: () => this._edGoThen(cur, () => this._edAdd(this._edKeyFor(cur))) });
     add({ kind: "action", tag: A, label: T("native.add_room", "Add a room"), icon: this._icon("home"), words: "new room", run: () => s._addRoom() });
     add({ kind: "action", tag: A, label: T("native.rename_room", "Rename this room"), sub: s._state.compact.rooms[s._room] && s._state.compact.rooms[s._room].name, icon: this._icon("pencil"), words: "rename name room", run: () => s._roomMenuAction("rename", s._room) });
     add({ kind: "action", tag: A, label: T("native.room_icon", "Change room icon"), icon: this._icon("home"), words: "icon room", run: () => s._roomIconMenu(this._root.querySelector(".edroom"), s._room) });
@@ -6059,7 +6059,7 @@ class HemmaNativePanel extends HTMLElement {
     if (!s || !s._state) return;
     const grid = this._root.querySelector(".main:not(.prev) .grid[data-k]"), key = grid && grid.dataset.k;
     const items = [];
-    if (key) items.push({ label: T("native.add_tile", "Add a tile"), run: () => { this._phSheet("full"); this._edAdd(key, true); } });
+    if (key) items.push({ label: T("native.add_tile", "Add a Tile"), run: () => { this._phSheet("full"); this._edAdd(key, true); } });
     items.push({ label: T("native.add_room", "Add a room"), run: () => { this._phSheet("full"); s._addRoom(); } });
     items.push({ label: T("native.dash_settings", "Dashboard Settings"), run: () => { s._group = "rooms"; s._sel = null; try { s._renderForm(); } catch (e) {} this._phSheet("full"); } });
     if (s._isDirty && s._isDirty()) items.push({ label: T("native.discard", "Discard"), red: true, run: () => this._edCancel() });
@@ -6104,7 +6104,7 @@ class HemmaNativePanel extends HTMLElement {
       .filter((t) => !PICK[t.id] || all.some((e) => domainOf(e.id) === PICK[t.id]))
       .filter((t) => t.id !== "calendar" || Object.keys(S).some((id) => id.indexOf("calendar.") === 0))
       .map((t) => Object.assign({}, t, { short: SHORT[t.id] || t.label }));
-    if (s._embedCustomCard) special.push({ id: "custom", label: "Custom card", icon: "default", short: T("native.tile_custom", "Custom card") });
+    if (s._embedCustomCard) special.push({ id: "custom", label: "Custom Card", icon: "default", short: T("native.tile_custom", "Custom Card") });
     const buttons = types.find((t) => t.id === "entity_actions");
     const CAT = [
       ["light", T("filter.lights", "Lights"), "light"],

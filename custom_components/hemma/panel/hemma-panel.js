@@ -202,7 +202,7 @@ const wrapCustomCard = (card, extra) => {
   const out = {
     type: "custom:button-card",
     template: CUSTOM_TEMPLATE,
-    name: inner.name || inner.title || "Custom card",
+    name: inner.name || inner.title || "Custom Card",
     custom_fields: { card: inner },
   };
   const vars = { ...own, ...(extra || {}) };
@@ -1417,7 +1417,7 @@ const acctFields = (kind, label, ord, integ) => [
   { ...T(kind + "_hide", "Show Games From"), type: "acctviewers", kind, unit: kind + "_hide", sub: kind, ord: ord + 2, integ, when: (v) => acctLive(kind, v) },
 ];
 const mediaRepeats = () => [
-  R("player", "Media player", 10, [{ ...E("media_player_%", "Media player %", ["media_player"]),
+  R("player", "Media Player", 10, [{ ...E("media_player_%", "Media Player %", ["media_player"]),
     sub: "players", ord: 10 }]),
   R("plex", "Plex stream", 2, [{ ...E("plex_stream_%", "Plex stream %", ["sensor"]),
     sub: "plex", ord: 12, integ: ['tautulli', 'tautulli_active_streams', 'plex'], advanced: true, when: (v) => !plexAutoLive(v),
@@ -1432,11 +1432,11 @@ const mediaSources = () => [
   ...acctFields("psn", "PlayStation", 13, ['playstation_network', 'psn']),
   ...acctFields("discord", "Discord", 19, ['discord_game']),
   ...acctFields("steam", "Steam", 29, ['steam_online', 'steam']),
-  { ...E("discord_user", "Discord account", ["sensor"]), unit: "discord", unitLabel: "Discord", when: (v) => !acctLive("discord", v),
+  { ...E("discord_user", "Discord Account", ["sensor"]), unit: "discord", unitLabel: "Discord", when: (v) => !acctLive("discord", v),
     sub: "discord", ord: 20, integ: ['discord_game'],
     hint: "Your Discord Game user sensor. If no game appears, turn on your bot's Presence intent." },
 
-  { ...E("steam_account", "Steam account", ["sensor"]), unit: "steam", unitLabel: "Steam", when: (v) => !acctLive("steam", v),
+  { ...E("steam_account", "Steam Account", ["sensor"]), unit: "steam", unitLabel: "Steam", when: (v) => !acctLive("steam", v),
     sub: "steam", ord: 30, integ: ['steam_online', 'steam'],
     hint: "Your Steam account sensor." },
 ];
@@ -1782,7 +1782,7 @@ const SECTIONS = [
     toggleFn: "nowplaying",
     subs: [
       { id: "np", label: "" },
-      { id: "players", label: "Media players" },
+      { id: "players", label: "Media Players" },
       { id: "plex", label: "Plex" },
       { id: "psn", label: "PlayStation" },
       { id: "discord", label: "Discord" },
@@ -1832,8 +1832,8 @@ const SECTIONS = [
       { key: "cameras_hidden", label: "Cameras", type: "cams", always: true, ord: 1 },
       { key: "cameras_doorbell_front", label: "Doorbell Banner", type: "bool", boolDefault: true, always: true, ord: 2 },
       { ...E("cameras_doorbell_sensor", "Doorbell Sensor", ["binary_sensor", "event"]), always: true, ord: 2.5 },
-      { ...T("cameras_refresh", "Preview refresh (seconds)"), advanced: true, ord: 3, placeholder: "10" },
-      { ...T("cameras_motion_minutes", "Motion dot (minutes)"), advanced: true, ord: 4, placeholder: "5" },
+      { ...T("cameras_refresh", "Refresh Every (sec)"), advanced: true, ord: 3, placeholder: "10" },
+      { ...T("cameras_motion_minutes", "Motion Dot (min)"), advanced: true, ord: 4, placeholder: "5" },
     ],
   },
   {
@@ -1844,7 +1844,7 @@ const SECTIONS = [
       { ...E("quality_sensor", "Air Quality", ["sensor"]), ord: 4, box: "Sensors" },
       { key: "temp_unit", label: "Unit", lead: true, type: "select", options: ["", "F", "C"], auto: true, ord: 1,
         get optionLabels() { let c = false; try { c = /C/.test(document.querySelector("home-assistant").hass.config.unit_system.temperature); } catch (e) {} return { "": c ? "Automatic (\u00b0C)" : "Automatic (\u00b0F)", F: "Fahrenheit \u00b0F", C: "Celsius \u00b0C" }; } },
-      { ...E("aqi_entity_pm25", "PM2.5", ["sensor"]), box: "Air Quality Popup", unit: "aqi", unitLabel: "Air Quality Popup", menuGroup: "Popup detail" },
+      { ...E("aqi_entity_pm25", "PM2.5", ["sensor"]), box: "Air Quality Popup", unit: "aqi", unitLabel: "Air Quality Popup", menuGroup: "Popup Detail" },
       { ...E("aqi_entity_pm10", "PM10", ["sensor"]), box: "Air Quality Popup", unit: "aqi" },
       { ...E("aqi_entity_voc", "VOC", ["sensor"]), box: "Air Quality Popup", unit: "aqi" },
       { ...E("aqi_entity_co2", "CO2", ["sensor"]), box: "Air Quality Popup", unit: "aqi" },
@@ -1853,7 +1853,7 @@ const SECTIONS = [
     ],
     repeats: [
       R("thermostat", "Thermostat", 3, [{ ...E("climate_entity_%", "Thermostat %", ["climate"]), ord: 0, box: "Thermostats" }]),
-      R("temp", "Temperature sensor", 5, [{ ...E("temp_sensor_%", "Temperature %", ["sensor"]), ord: 2, box: "Sensors" }]),
+      R("temp", "Temperature Sensor", 5, [{ ...E("temp_sensor_%", "Temperature %", ["sensor"]), ord: 2, box: "Sensors" }]),
     ],
   },
   {
@@ -1887,12 +1887,12 @@ const SECTIONS = [
       { ...LIST("security_locks", "Locks", ["lock"]), unitLabel: "Locks", addLabel: "Add Lock", rowIcon: "lock-fill", rowTint: "var(--hemma-color-teal, #00C3D0)", ord: 2 },
       { ...T("security_locks_label", "Heading"), unitLabel: "Heading",
         advanced: true, needs: "security_locks", ord: 3 },
-      { ...MAP("security_door_sensors", "Door sensor", "security_locks", ["binary_sensor"]),
-        unitLabel: "Door and window sensors", advanced: true, needs: "security_locks", ord: 4,
+      { ...MAP("security_door_sensors", "Door Sensor", "security_locks", ["binary_sensor"]),
+        unitLabel: "Doors and Windows", advanced: true, needs: "security_locks", ord: 4,
         hint: "Shown next to each lock in the popup.",
         emptyHint: "Add locks to the group first." },
       { ...MAP("security_lock_batteries", "Battery", "security_locks", ["sensor"]),
-        unitLabel: "Lock batteries", advanced: true, needs: "security_locks", ord: 5,
+        unitLabel: "Lock Batteries", advanced: true, needs: "security_locks", ord: 5,
         emptyHint: "Add locks to the group first." },
 
     ],
@@ -1926,10 +1926,10 @@ const SECTIONS = [
         { key: "energy_unit_%", label: "Show", type: "select", ord: 6,
           options: ["", "cost", "power", "energy"],
           optionLabels: { "": "Automatic", cost: "Cost",
-            power: "Power now (W)", energy: "Energy used (kWh)" },
+            power: "Power (W)", energy: "Energy (kWh)" },
           hint: "Automatic picks cost, kWh or watts from the sensor." },
         { ...T("energy_label_%", "Label"), advanced: true, ord: 6 },
-        { ...E("energy_cost_%", "Also show cost", ["sensor"]), classes: ["monetary"],
+        { ...E("energy_cost_%", "Show Cost", ["sensor"]), classes: ["monetary"],
           advanced: true, ord: 6, placeholder: "Optional",
           hint: "Adds cost to a watts or kWh badge, like 8 W · $1.23." },
       ]),
@@ -1937,10 +1937,10 @@ const SECTIONS = [
         { ...T("energy_popup_name_%", "Name"), needs: "energy_entity_%", ord: 7 },
         { ...E("energy_popup_power_%", "Power", ["sensor"]), classes: ["power"], needs: "energy_entity_%", ord: 7 },
         { ...E("energy_popup_today_%", "Today", ["sensor"]), classes: ["energy"], needs: "energy_entity_%", ord: 7 },
-        { ...E("energy_popup_month_%", "This month", ["sensor"]), classes: ["energy"], needs: "energy_entity_%", ord: 7 },
+        { ...E("energy_popup_month_%", "This Month", ["sensor"]), classes: ["energy"], needs: "energy_entity_%", ord: 7 },
         { ...E("energy_popup_cost_today_%", "Cost Today", ["sensor"]), classes: ["monetary"], needs: "energy_entity_%", ord: 7 },
         { ...E("energy_popup_cost_month_%", "Cost This Month", ["sensor"]), classes: ["monetary"], needs: "energy_entity_%", ord: 7 },
-      ], "Popup detail"),   // one per sub-badge: what its popup shows instead of the room's totals
+      ], "Popup Detail"),   // one per sub-badge: what its popup shows instead of the room's totals
     ],
   },
   {
@@ -2002,7 +2002,7 @@ function sectionFields(sec) {
       });
     }
   });
-  const popup = new Set(out.filter((f) => f.menuGroup === "Popup detail").map(unitOf));
+  const popup = new Set(out.filter((f) => f.menuGroup === "Popup Detail").map(unitOf));
   sec._flat = out.map((f) =>
     (popup.has(unitOf(f)) && !f.advanced) ? { ...f, advanced: true } : f);
   return sec._flat;
@@ -2231,7 +2231,7 @@ const EMBED_HIDE = /^(start_minimized|time_suffix|cameras_refresh|cameras_motion
 const EMBED_ROWS = new Set(["plex_hide_users", "psn_hide", "discord_hide", "steam_hide", "weather_temp_sensor", "security_door_sensors", "security_lock_batteries"]);
 
 // Titles for the devices a badge finds on its own.
-const AUTO_BOX = { climate: (id) => (id.indexOf("climate.") === 0 ? "Thermostats" : "Sensors"), lights: () => "Lights", people: () => "People", media: () => "Media players", motion: () => "Sensors", occupancy: () => "Sensors", energy: () => "Sensors", security: (id) => (id.indexOf("lock.") === 0 ? "Locks" : "Sensors") };
+const AUTO_BOX = { climate: (id) => (id.indexOf("climate.") === 0 ? "Thermostats" : "Sensors"), lights: () => "Lights", people: () => "People", media: () => "Media Players", motion: () => "Sensors", occupancy: () => "Sensors", energy: () => "Sensors", security: (id) => (id.indexOf("lock.") === 0 ? "Locks" : "Sensors") };
 
 const EMBED_SUBS = {
   Cameras: [
@@ -3505,7 +3505,7 @@ const TILE_GROUP = {
     single: "hemma_lock", group: ["hemma_lock", "hemma_popup_lock"],
     // Keyed by lock entity_id in hemma_popup_lock_group, not lists.
     perMember: [
-      { key: "door_sensors", label: "Door sensor", domains: ["binary_sensor"] },
+      { key: "door_sensors", label: "Door Sensor", domains: ["binary_sensor"] },
       { key: "battery_entities", label: "Battery", domains: ["sensor"] },
     ],
   },
@@ -3528,7 +3528,7 @@ const TILE_GROUP = {
 TILE_GROUP.lock_group = TILE_GROUP.lock;
 TILE_GROUP.cover_group = TILE_GROUP.cover;
 
-const TOGGLE_FIELD = { key: "show_toggle", label: "Toggle button", type: "bool",
+const TOGGLE_FIELD = { key: "show_toggle", label: "Toggle Button", type: "bool",
   boolDefault: false };
 const TOGGLE_FIELD_ON = { ...TOGGLE_FIELD, boolDefault: true };
 
@@ -3538,9 +3538,9 @@ const MEDIA_ACTIVE_STATES = {
   idle: ["idle", "paused", "buffering", "on"],
 };
 const MEDIA_ACTIVE_FIELD = {
-  key: "active_states", label: "Active when", type: "states",
+  key: "active_states", label: "Active", type: "states",
   options: ["", "paused", "idle"],
-  optionLabels: { "": "Playing", paused: "Playing or paused", idle: "Powered on" },
+  optionLabels: { "": "Playing", paused: "Playing or Paused", idle: "Powered on" },
   values: MEDIA_ACTIVE_STATES,
   hint: "A console that is on with nothing running reports idle, not playing.",
 };
@@ -3560,7 +3560,7 @@ const listOption = (values, cur) => {
 };
 
 const PROGRESS_FIELDS = [
-  { key: "show_progress", label: "Progress ring", type: "bool", boolDefault: false },
+  { key: "show_progress", label: "Progress Ring", type: "bool", boolDefault: false },
   // Almost never set, so Advanced.
   { key: "progress_entity", label: "Progress from",
     domains: ["media_player", "vacuum", "sensor"], advanced: true,
@@ -3568,28 +3568,28 @@ const PROGRESS_FIELDS = [
     when: (vars) => !!vars.show_progress },
 ];
 
-const BATTERY_FIELD = { key: "battery_entity", label: "Battery sensor",
+const BATTERY_FIELD = { key: "battery_entity", label: "Battery Sensor",
   domains: ["sensor"], classes: ["battery"], placeholder: "None",
   hint: "Appears on the tile at 20% or lower." };
 
 const WHEN_FIELD = (activeLabel) => ({ key: "show_when", label: "Show",
   type: "select", options: ["", "always", "available"],
-  optionLabels: { "": activeLabel, always: "Always", available: "While available" } });
+  optionLabels: { "": activeLabel, always: "Always", available: "When Available" } });
 
 const SHOW_FIELD = { key: "show_when", label: "Show", type: "select",
-  options: ["", "available"], optionLabels: { "": "Always", available: "While available" } };
+  options: ["", "available"], optionLabels: { "": "Always", available: "When Available" } };
 
 const GAME_SHOW_FIELD = { key: "show_when", label: "Show", type: "select",
   options: ["", "active", "available"],
-  optionLabels: { "": "Always", active: "While a game is running", available: "While available" } };
+  optionLabels: { "": "Always", active: "When Playing", available: "When Available" } };
 
-const ICON_OPEN_FIELD = { key: "icon_open", label: "Open icon", type: "icon",
+const ICON_OPEN_FIELD = { key: "icon_open", label: "Open Icon", type: "icon",
   iconDefault: "curtain-open", advanced: true };
-const ICON_CLOSED_FIELD = { key: "icon_closed", label: "Closed icon", type: "icon",
+const ICON_CLOSED_FIELD = { key: "icon_closed", label: "Closed Icon", type: "icon",
   iconDefault: "curtain-closed", advanced: true };
-const ICON_LOCKED_FIELD = { key: "icon_locked", label: "Locked icon", type: "icon",
+const ICON_LOCKED_FIELD = { key: "icon_locked", label: "Locked Icon", type: "icon",
   iconDefault: "lock-fill", advanced: true };
-const ICON_UNLOCKED_FIELD = { key: "icon_unlocked", label: "Unlocked icon", type: "icon",
+const ICON_UNLOCKED_FIELD = { key: "icon_unlocked", label: "Unlocked Icon", type: "icon",
   iconDefault: "lock-open-fill", advanced: true };
 
 const PLANT_SLOTS = [
@@ -3597,7 +3597,7 @@ const PLANT_SLOTS = [
   { type: "illuminance", label: "Illuminance", match: (id) => id.includes("illumin") || id.includes("lux") },
   { type: "temperature", label: "Temperature", match: (id) => id.includes("temp") },
   { type: "conductivity", label: "Fertility", match: (id) => id.includes("conductiv") },
-  { type: "humidity", label: "Air humidity", match: (id) => id.includes("humid") },
+  { type: "humidity", label: "Air Humidity", match: (id) => id.includes("humid") },
   { type: "battery", label: "Battery", match: (id) => id.includes("battery") },
 ];
 const plantSlotOf = (id) => {
@@ -3624,27 +3624,27 @@ const actionFields = (n) => {
         : n === 2 ? (vars) => set(vars.action_1_entity) || set(vars.action_2_entity)
         : (vars) => set(vars.action_2_entity) || set(vars.action_3_entity),
       placeholder: n === 1 ? "The entity this button acts on" : n === 2 ? "A second button" : "A third button" },
-    { key: "action_" + n + "_action", label: "Button " + n + " action",
+    { key: "action_" + n + "_action", label: "Button " + n + " Action",
       type: "select", when: has, reveals: true,
       options: ["", "press", "toggle", "call-service", "navigate"],
-      optionLabels: { "": "Open more info", press: "Press it", toggle: "Toggle it",
-        "call-service": "Call a service", navigate: "Go to a page" } },
-    { key: "action_" + n + "_service", label: "Button " + n + " service",
+      optionLabels: { "": "Show Details", press: "Press", toggle: "Toggle",
+        "call-service": "Call a Service", navigate: "Go to a Page" } },
+    { key: "action_" + n + "_service", label: "Button " + n + " Service",
       type: "text", placeholder: "light.turn_on",
       when: (vars) => has(vars) && does(vars) === "call-service" },
-    { key: "action_" + n + "_service_data", label: "Button " + n + " data",
+    { key: "action_" + n + "_service_data", label: "Button " + n + " Data",
       type: "json", placeholder: "{ \"brightness\": 255 }",
       when: (vars) => has(vars) && does(vars) === "call-service" },
-    { key: "action_" + n + "_navigation_path", label: "Button " + n + " opens",
+    { key: "action_" + n + "_navigation_path", label: "Button " + n + " Opens",
       type: "text", placeholder: "/hemma/kitchen",
       when: (vars) => has(vars) && does(vars) === "navigate" },
-    { key: "action_" + n + "_label", label: "Button " + n + " name",
+    { key: "action_" + n + "_label", label: "Button " + n + " Name",
       type: "text", when: has,
       placeholder: "Its own name, without the tile's" },
-    { key: "action_" + n + "_icon", label: "Button " + n + " icon",
+    { key: "action_" + n + "_icon", label: "Button " + n + " Icon",
       type: "icon", advanced: true, when: has,
       iconNoGhost: true, iconText: "The entity's own icon" },
-    { key: "action_" + n + "_enabled", label: "Button " + n + " shown",
+    { key: "action_" + n + "_enabled", label: "Button " + n + " Shown",
       type: "bool", boolDefault: true, advanced: true, when: has },
   ];
 };
@@ -3660,7 +3660,7 @@ const HEMMA_ACCENTS = [
 ].map(([label, key, hex]) => ({
   label, hex, id: "var(--hemma-color-" + key + ", " + hex + ")",
 })).concat([
-  { label: "Text color", hex: "linear-gradient(135deg, #fff 50%, #1c1c1e 50%)", id: "currentColor" },
+  { label: "Text Color", hex: "linear-gradient(135deg, #fff 50%, #1c1c1e 50%)", id: "currentColor" },
 ]);
 const ACC_BG = "oklch(from var(--hv-bg) 0.8 max(calc(c * 2.2), 0.09) h)";
 // The states a domain can report, for entities that do not publish their own list.
@@ -3853,20 +3853,20 @@ const TILE_TYPES = [
     domains: ["light"], fields: [ICON_FIELD, TOGGLE_FIELD] },
   { id: "thermostat", label: "Thermostat", template: "hemma_thermostat",
     domains: ["climate"], fields: [
-      { key: "temp_sensor", label: "Temperature sensor", domains: ["sensor"], classes: ["temperature"] },
-      { key: "temp_step", label: "Temperature steps", type: "select", options: ["", "1", "0.5"],
-        optionLabels: { "": "Device", "1": "Whole degrees", "0.5": "Half degrees" } },
+      { key: "temp_sensor", label: "Temperature Sensor", domains: ["sensor"], classes: ["temperature"] },
+      { key: "temp_step", label: "Temperature Steps", type: "select", options: ["", "1", "0.5"],
+        optionLabels: { "": "Device", "1": "1°", "0.5": "0.5°" } },
       TOGGLE_FIELD_ON,
     ] },
-  { id: "media", label: "Media player", template: "hemma_media",
+  { id: "media", label: "Media Player", template: "hemma_media",
     domains: ["media_player"], fields: [
       ICON_FIELD,
       MEDIA_ACTIVE_FIELD,
       ...PROGRESS_FIELDS,
       TOGGLE_FIELD,
-      { key: "media_sources", label: "Inputs in popup", type: "sources" },
+      { key: "media_sources", label: "Inputs", type: "sources" },
     ] },
-  { id: "game", label: "Game activity", template: "hemma_game",
+  { id: "game", label: "Game Activity", template: "hemma_game",
     domains: ["sensor"], entityLabel: "Account sensor",
     entityPlaceholder: "Your Steam, Discord or PlayStation sensor",
     fields: [
@@ -3880,21 +3880,21 @@ const TILE_TYPES = [
   { id: "lock", 
     label: "Lock", template: "hemma_lock",
     domains: ["lock"], fields: [TOGGLE_FIELD_ON, ICON_LOCKED_FIELD, ICON_UNLOCKED_FIELD,
-      { key: "show_battery", label: "Battery in popup", type: "bool", boolDefault: false }] },
+      { key: "show_battery", label: "Show Battery", type: "bool", boolDefault: false }] },
   { id: "vacuum", label: "Vacuum", template: "hemma_vacuum",
     domains: ["vacuum"], fields: [
       { ...ICON_FIELD },
       BATTERY_FIELD,
       ...PROGRESS_FIELDS,
     ] },
-  { id: "air_purifier", label: "Air purifier", template: "hemma_air_purifier",
+  { id: "air_purifier", label: "Air Purifier", template: "hemma_air_purifier",
     domains: ["fan"], fields: [ICON_FIELD, TOGGLE_FIELD] },
   { id: "humidifier", label: "Humidifier", template: "hemma_humidifier",
     domains: ["humidifier"], fields: [ICON_FIELD, TOGGLE_FIELD] },
   { id: "updates", label: "Updates", template: "hemma_updates",
     domains: ["sensor"], whenDefault: "active", fields: [
       ICON_FIELD,
-      WHEN_FIELD("When updates are available"),
+      WHEN_FIELD("When Updates Are Available"),
     ] },
   { id: "system", label: "System", template: "hemma_system",
     domains: ["zone", "sun"], noEntity: true, whenDefault: "active", fields: [
@@ -3904,8 +3904,8 @@ const TILE_TYPES = [
   { id: "plant", label: "Plant", template: "hemma_plant",
     domains: ["plant"], fields: [
       ICON_FIELD,
-      { key: "sensors", label: "Plant sensors", type: "plantsensors", advanced: true },
-      { key: "room_name", label: "Popup title", type: "text",
+      { key: "sensors", label: "Plant Sensors", type: "plantsensors", advanced: true },
+      { key: "room_name", label: "Popup Title", type: "text",
         advanced: true, group: "Popup" },
     ] },
   { id: "energy_tile", label: "Energy", template: "hemma_energy",
@@ -3920,15 +3920,15 @@ const TILE_TYPES = [
         classes: ["monetary"], advanced: true },
       { key: "entity_cost_month", label: "Cost This Month", domains: ["sensor"],
         classes: ["monetary"], advanced: true },
-      { key: "usage_shows", label: "Usage rows show", type: "select",
+      { key: "usage_shows", label: "Usage", type: "select",
         options: ["", "cost", "energy"], advanced: true,
-        optionLabels: { "": "Energy and cost", cost: "Cost only",
-          energy: "Energy only" } },
-      { ...LIST("power_entities", "Power sensors", ["sensor"]),
-        classes: ["power"], unitLabel: "Power sensors", advanced: true,
+        optionLabels: { "": "Energy and Cost", cost: "Cost Only",
+          energy: "Energy Only" } },
+      { ...LIST("power_entities", "Power Sensors", ["sensor"]),
+        classes: ["power"], unitLabel: "Power Sensors", advanced: true,
         placeholder: "add power sensor." },
       { ...MAP("power_icons", "Icon", "power_entities", []), kind: "icon",
-        iconDefault: "plug", unitLabel: "Consumer icons", advanced: true,
+        iconDefault: "plug", unitLabel: "Device Icons", advanced: true,
         needs: "power_entities",
         emptyHint: "Add power sensors above first." },
     ] },
@@ -3942,68 +3942,68 @@ const TILE_TYPES = [
     advancedLabel: "Popup",
     twin: { from: "download", to: "upload", key: "entity_upload" },
     multiEntity: true, fields: [
-      { key: "entity_upload", label: "Upload speed", domains: ["sensor"], classes: ["data_rate"] },
+      { key: "entity_upload", label: "Upload Speed", domains: ["sensor"], classes: ["data_rate"] },
       ICON_FIELD,
-      { key: "entity_status", label: "Internet status", domains: ["binary_sensor"],
+      { key: "entity_status", label: "Internet Status", domains: ["binary_sensor"],
         advanced: true, group: "Detail" },
       { key: "entity_ping", label: "Ping", domains: ["sensor"], classes: ["duration"], advanced: true },
-      { key: "entity_stat_1", label: "Wired download", domains: ["sensor"],
+      { key: "entity_stat_1", label: "Wired Download", domains: ["sensor"],
         classes: ["data_rate"], advanced: true },
-      { key: "entity_stat_2", label: "Wired upload", domains: ["sensor"],
+      { key: "entity_stat_2", label: "Wired Upload", domains: ["sensor"],
         classes: ["data_rate"], advanced: true },
-      { key: "entity_stat_3", label: "Wi-Fi download", domains: ["sensor"],
+      { key: "entity_stat_3", label: "Wi-Fi Download", domains: ["sensor"],
         classes: ["data_rate"], advanced: true },
-      { key: "entity_stat_4", label: "Wi-Fi upload", domains: ["sensor"],
+      { key: "entity_stat_4", label: "Wi-Fi Upload", domains: ["sensor"],
         classes: ["data_rate"], advanced: true },
       { key: "action_1_entity", label: "Button 1", domains: ["button", "switch", "script"],
         advanced: true, group: "Buttons" },
-      { key: "action_1_status", label: "Button 1 status", domains: ["binary_sensor", "sensor"], advanced: true },
+      { key: "action_1_status", label: "Button 1 Status", domains: ["binary_sensor", "sensor"], advanced: true },
       { key: "action_2_entity", label: "Button 2", domains: ["button", "switch", "script"], advanced: true },
-      { key: "action_2_status", label: "Button 2 status", domains: ["binary_sensor", "sensor"], advanced: true },
+      { key: "action_2_status", label: "Button 2 Status", domains: ["binary_sensor", "sensor"], advanced: true },
     ] },
   { id: "server", label: "Server", template: "hemma_server", hidden: true,
     domains: ["sensor", "binary_sensor"], entityLabel: "Server sensor",
     entityPlaceholder: "Any sensor from your server",
-    advancedLabel: "Other servers",
+    advancedLabel: "Other Servers",
     fields: [
       ICON_FIELD,
-      { key: "entity_memory", label: "Memory use", domains: ["sensor"], advanced: true },
-      { key: "entity_disk", label: "Disk use", domains: ["sensor"], advanced: true },
+      { key: "entity_memory", label: "Memory", domains: ["sensor"], advanced: true },
+      { key: "entity_disk", label: "Storage", domains: ["sensor"], advanced: true },
       { key: "entity_status", label: "Online", domains: ["binary_sensor"], advanced: true },
-      { key: "room_name", label: "Popup title", type: "text", advanced: true },
+      { key: "room_name", label: "Popup Title", type: "text", advanced: true },
     ] },
-  { id: "plex", label: "Plex recently added", template: "hemma_plex_recently_added",
+  { id: "plex", label: "Recently Added", template: "hemma_plex_recently_added",
     domains: ["sensor"], whenDefault: "active", fields: [
       ICON_FIELD,
-      { key: "show_watched", label: "Watched marker", type: "bool", boolDefault: true },
-      { key: "hide_spoilers", label: "Hide spoilers", type: "bool", boolDefault: false },
-      WHEN_FIELD("When something has been added"),
+      { key: "show_watched", label: "Show Watched", type: "bool", boolDefault: true },
+      { key: "hide_spoilers", label: "Hide Spoilers", type: "bool", boolDefault: false },
+      WHEN_FIELD("When There's Something New"),
     ] },
   { id: "cameras", label: "Cameras", template: "hemma_cameras", hidden: true,
     domains: ["camera"], fields: [
       { ...LIST("cameras", "Cameras", ["camera"]), always: true },
       ICON_FIELD,
-      { key: "room_name", label: "Popup title", type: "text", advanced: true },
+      { key: "room_name", label: "Popup Title", type: "text", advanced: true },
     ] },
-  { id: "custom", label: "Custom card", template: "hemma_custom", hidden: true,
+  { id: "custom", label: "Custom Card", template: "hemma_custom", hidden: true,
     noEntity: true, domains: [], fields: [{ key: "icon", label: "Icon", type: "icon", iconNoGhost: true }] },
-  { id: "lock_group", label: "Lock group", hidden: true, multiEntity: true,
+  { id: "lock_group", label: "Lock Group", hidden: true, multiEntity: true,
     template: ["hemma_lock", "hemma_popup_lock"],
     domains: ["lock"], fields: [
       TOGGLE_FIELD_ON, ICON_LOCKED_FIELD, ICON_UNLOCKED_FIELD,
-      { key: "show_battery", label: "Battery in popup", type: "bool", boolDefault: false },
-      { key: "room_name", label: "Popup title", type: "text", advanced: true },
+      { key: "show_battery", label: "Show Battery", type: "bool", boolDefault: false },
+      { key: "room_name", label: "Popup Title", type: "text", advanced: true },
     ] },
-  { id: "cover_group", label: "Cover group", hidden: true, multiEntity: true,
+  { id: "cover_group", label: "Cover Group", hidden: true, multiEntity: true,
     template: ["hemma_cover", "hemma_popup_cover"],
     domains: ["cover"], fields: [
-      { key: "group_by_type", label: "Group by type", type: "bool",
+      { key: "group_by_type", label: "Group by Type", type: "bool",
         boolDefault: true, advanced: true },
       ICON_OPEN_FIELD, ICON_CLOSED_FIELD,
-      { key: "room_name", label: "Popup title", type: "text", advanced: true },
+      { key: "room_name", label: "Popup Title", type: "text", advanced: true },
     ] },
   { id: "entity_actions",
-    label: "Entity with buttons", template: "hemma_entity_actions",
+    label: "Entity with Buttons", template: "hemma_entity_actions",
     largeByDefault: true,
     domains: ACTION_DOMAINS,
     entityPlaceholder: "The entity this tile shows",
@@ -4014,7 +4014,7 @@ const TILE_TYPES = [
       ...actionFields(1),
       ...actionFields(2),
       ...actionFields(3),
-      { key: "show_button_names", label: "Button names", type: "bool", boolDefault: true },
+      { key: "show_button_names", label: "Button Names", type: "bool", boolDefault: true },
       { key: "active_entities", type: "list", label: "Shows as On When",
         domains: ACTION_DOMAINS, advanced: true },
       { key: "active_entities_mode", label: "Needs", type: "select",
@@ -4027,17 +4027,17 @@ const TILE_TYPES = [
     domains: ["timer"], fields: [ICON_FIELD] },
 ];
 
-const CUSTOM_TILE = { id: "__custom", label: "Custom card\u2026" };
+const CUSTOM_TILE = { id: "__custom", label: "Custom Card\u2026" };
 
 // A pasted card has no template, so none of its own keys are Hemma's to edit.
 // What Hemma reads sits in variables, and that is all this type offers.
-const RAW_TILE = { id: "__raw", label: "Custom card", noEntity: true,
+const RAW_TILE = { id: "__raw", label: "Custom Card", noEntity: true,
   domains: [], fields: [], raw: true };
 const CUSTOM_IN_ROW = "row";
 const CUSTOM_BELOW = "below";
 
 const EXTRAS_FIELD = {
-  key: "__extras", label: "Other cards", type: "extras",
+  key: "__extras", label: "Other Cards", type: "extras",
   hint: "Cards that aren't managed for you. They sit below the tiles, exactly as "
     + "they are written. Add one with Custom card in the tile picker.",
 };
@@ -5346,11 +5346,11 @@ class HemmaPanel extends HTMLElement {
       ["#sidelist", "aria-label", _sx("Sections")],
       ["#sidegrip", "aria-label", _sx("Resize the sidebar")],
       ["#railbtn", "title", _sx("Rooms")],
-      ["#railbtn", "aria-label", this.classList.contains("railopen") ? _sx("Hide rooms") : _sx("Show rooms")],
+      ["#railbtn", "aria-label", this.classList.contains("railopen") ? _sx("Hide Rooms") : _sx("Show Rooms")],
       ["#undo", "aria-label", _sx("Undo")],
       ["#undo", "title", _sx("Undo ({key})",
         { key: /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || "") ? "\u2318Z" : "Ctrl+Z" })],
-      ["#save .s-long", "text", _sx("Save changes")], ["#save .s-short", "text", _sx("Save")],
+      ["#save .s-long", "text", _sx("Save Changes")], ["#save .s-short", "text", _sx("Save")],
       ["#donebtn", "title", _sx("Save and open the dashboard")], ["#donebtn", "text", _sx("Done")],
       ["#more", "title", _sx("More")], ["#more", "aria-label", _sx("More")],
       ['[data-size="desktop"]', "text", _sx("Desktop")],
@@ -10418,7 +10418,7 @@ class HemmaPanel extends HTMLElement {
       <div class="main">
       <div class="top">
         <div class="toprow">
-        <button id="railbtn" class="railbtn" type="button" title="Rooms" aria-label="Show rooms" aria-expanded="false">
+        <button id="railbtn" class="railbtn" type="button" title="Rooms" aria-label="Show Rooms" aria-expanded="false">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="3.2"/><path d="M9.5 4.5v15"/></svg>
         </button>
         <button id="roomtitle" class="roomtitle" type="button" aria-haspopup="menu">
@@ -10433,7 +10433,7 @@ class HemmaPanel extends HTMLElement {
         <button id="undo" class="ghost icon" aria-label="Undo" disabled>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H12"/></svg>
         </button>
-        <button id="save" class="ghost" disabled><span class="s-long">Save changes</span><span class="s-short">Save</span></button>
+        <button id="save" class="ghost" disabled><span class="s-long">Save Changes</span><span class="s-short">Save</span></button>
         <button id="donebtn" class="ghost" title="Save and open the dashboard">Done</button>
         <span class="navsep" aria-hidden="true"></span>
         <button id="more" class="ghost icon" title="More" aria-label="More">
@@ -10558,28 +10558,28 @@ class HemmaPanel extends HTMLElement {
           disabled: !(this._undoStack || []).length }] : []),
         // Phone only: Done also opens the dashboard but saves on the way.
         ...(isPhone(this)
-          ? [{ id: "open", label: _sx("Open dashboard"), icon: "open", group: "nav", quiet: true }] : []),
+          ? [{ id: "open", label: _sx("Open Dashboard"), icon: "open", group: "nav", quiet: true }] : []),
         ...((panelW(this) < PANEL_COMPACT || this.classList.contains("split")) && homes.length > 1 ? homes.map((h) => ({
           id: "dash:" + h.wide.url_path,
           label: h.wide.title || h.wide.url_path, glyph: "home", plainGlyph: true,
           checked: stemOf(h.wide.url_path) === stemOf(this._dashUrl),
           group: "homes", quiet: true,
         })) : []),
-        { id: "create", label: _sx("Create dashboard\u2026"), icon: "plus", group: _sx("Dashboard"), quiet: true },
+        { id: "create", label: _sx("Create Dashboard\u2026"), icon: "plus", group: _sx("Dashboard"), quiet: true },
         ...(this._yamlCandidates().length
           ? [{ id: "import", label: _sx("Import from YAML\u2026"), icon: "import", group: _sx("Dashboard"), quiet: true }] : []),
-        { id: "importfile", label: _sx("Import from file\u2026"), icon: "import", group: _sx("Dashboard"), quiet: true },
+        { id: "importfile", label: _sx("Import from File\u2026"), icon: "import", group: _sx("Dashboard"), quiet: true },
         ...(this._dashUrl && !this._flowMode
-          ? [{ id: "export", label: _sx("Export dashboard"), icon: "export", group: _sx("Dashboard"), quiet: true }] : []),
+          ? [{ id: "export", label: _sx("Export Dashboard"), icon: "export", group: _sx("Dashboard"), quiet: true }] : []),
         ...(this._dashUrl && !this._flowMode && this._lyKnown
           ? [{ id: "versions", label: _sx("Version History\u2026"), icon: "history", group: _sx("Dashboard"), quiet: true }] : []),
         ...(this._dashUrl && !this._flowMode
-          ? [{ id: "renamedash", label: _sx("Rename dashboard\u2026"), icon: "pencil", group: _sx("Dashboard"), quiet: true },
-             { id: "icondash", label: _sx("Dashboard icon\u2026"), icon: "grid", group: _sx("Dashboard"), quiet: true },
-             { id: "delete", label: _sx("Delete dashboard"), icon: "trash", danger: true, group: _sx("Dashboard"), quiet: true }] : []),
+          ? [{ id: "renamedash", label: _sx("Rename Dashboard\u2026"), icon: "pencil", group: _sx("Dashboard"), quiet: true },
+             { id: "icondash", label: _sx("Dashboard Icon\u2026"), icon: "grid", group: _sx("Dashboard"), quiet: true },
+             { id: "delete", label: _sx("Delete Dashboard"), icon: "trash", danger: true, group: _sx("Dashboard"), quiet: true }] : []),
         ...(this._canAddMobile()
-          ? [{ id: "addmobile", label: _sx("Add phone layout"), icon: "phone", group: _sx("Dashboard"), quiet: true }] : []),
-        { id: "setup", label: _sx("Run setup again"), icon: "wrench", group: "setup", quiet: true },
+          ? [{ id: "addmobile", label: _sx("Add Phone Layout"), icon: "phone", group: _sx("Dashboard"), quiet: true }] : []),
+        { id: "setup", label: _sx("Run Setup Again"), icon: "wrench", group: "setup", quiet: true },
       ], (id) => {
         if (id === "undo") return this._undo();
         if (id === "create") { this._setupClear(); return this._createForm(); }
@@ -10997,7 +10997,7 @@ class HemmaPanel extends HTMLElement {
     pane.appendChild(scrim); pane.appendChild(stack);
 
     const h = document.createElement("h3");
-    h.textContent = _sx("Dashboard icon");
+    h.textContent = _sx("Dashboard Icon");
     box.appendChild(h);
 
     const list = document.createElement("div");
@@ -11006,7 +11006,7 @@ class HemmaPanel extends HTMLElement {
     row.className = "frow field";
     const input = document.createElement("input");
     input.className = "fin lead";
-    input.placeholder = _sx("Search icons");
+    input.placeholder = _sx("Search Icons");
     input.spellcheck = false;
     row.appendChild(input);
     list.appendChild(row);
@@ -11046,7 +11046,7 @@ class HemmaPanel extends HTMLElement {
     const paint = () => {
       const q = input.value.trim().toLowerCase().replace(/^mdi:/, "");
       grid.replaceChildren();
-      if (!q) grid.appendChild(cell("", _sx("No icon")));
+      if (!q) grid.appendChild(cell("", _sx("No Icon")));
       let n = 0;
       for (let i = 0; i < names.length && n < CAP; i++) {
         const it = names[i];
@@ -11083,7 +11083,7 @@ class HemmaPanel extends HTMLElement {
 
   async _dashIconAsk(d) {
     const name = await this._ask({
-      title: _sx("Dashboard icon"), value: d.icon || "", placeholder: "mdi:home",
+      title: _sx("Dashboard Icon"), value: d.icon || "", placeholder: "mdi:home",
       message: _sx("Any Material Design Icons name, the way Home Assistant writes it."),
       confirmLabel: _sx("Set"),
     });
@@ -11108,7 +11108,7 @@ class HemmaPanel extends HTMLElement {
 
   async _renameDashboard(d) {
     const name = await this._ask({
-      title: _sx("Rename dashboard"), value: d.title || d.url_path, confirmLabel: _sx("Rename"),
+      title: _sx("Rename Dashboard"), value: d.title || d.url_path, confirmLabel: _sx("Rename"),
     });
     if (!name || name === d.title) return;
     try {
@@ -11224,8 +11224,8 @@ class HemmaPanel extends HTMLElement {
   _dashMenu(anchor, d, home) {
     this._menuAt(anchor, [
       { id: "rename", label: _sx("Rename\u2026") },
-      { id: "icon", label: _sx("Change icon\u2026") },
-      ...(home && !home.phone ? [{ id: "addmobile", label: _sx("Add phone layout") }] : []),
+      { id: "icon", label: _sx("Change Icon\u2026") },
+      ...(home && !home.phone ? [{ id: "addmobile", label: _sx("Add Phone Layout") }] : []),
       { id: "delete", label: _sx("Delete"), destructive: true },
     ], (id) => {
       if (id === "rename") return this._renameDashboard(d);
@@ -14304,10 +14304,10 @@ class HemmaPanel extends HTMLElement {
 
     const add = document.createElement("button");
     add.className = "tabadd";
-    add.title = _sx("Add room");
-    add.setAttribute("aria-label", _sx("Add room"));
+    add.title = _sx("Add Room");
+    add.setAttribute("aria-label", _sx("Add Room"));
     add.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>'
-      + '<span class="addlabel">' + _sx("Add room") + "</span>";
+      + '<span class="addlabel">' + _sx("Add Room") + "</span>";
     add.onclick = () => this._addRoom();
 
     const host = this.$("rooms");
@@ -14405,7 +14405,7 @@ class HemmaPanel extends HTMLElement {
   async _addRoom() {
     const rooms = this._state.compact.rooms;
     const picked = await this._ask({
-      title: _sx("New room"), value: "", placeholder: _sx("Kitchen"), confirmLabel: _sx("Add"), icons: true,
+      title: _sx("New Room"), value: "", placeholder: _sx("Kitchen"), confirmLabel: _sx("Add"), icons: true,
       message: _sx("A room is its own page on desktop and tablet, and a section further down the page on the phone."),
     });
     if (!picked) return;
@@ -14438,7 +14438,7 @@ class HemmaPanel extends HTMLElement {
     const rooms = this._state.compact.rooms;
       const r = rooms[i];
       if (id === "rename") {
-        const name = await this._ask({ title: _sx("Rename room"), value: r.name || r.path, confirmLabel: _sx("Rename") });
+        const name = await this._ask({ title: _sx("Rename Room"), value: r.name || r.path, confirmLabel: _sx("Rename") });
         if (!name) return;
         r.name = name;
         this._renderTabs();
@@ -14714,7 +14714,7 @@ class HemmaPanel extends HTMLElement {
     const btn = this.$("railbtn");
     if (btn) {
       btn.setAttribute("aria-expanded", open ? "true" : "false");
-      btn.setAttribute("aria-label", open ? _sx("Hide rooms") : _sx("Show rooms"));
+      btn.setAttribute("aria-label", open ? _sx("Hide Rooms") : _sx("Show Rooms"));
     }
   }
 
@@ -14789,7 +14789,7 @@ class HemmaPanel extends HTMLElement {
     this._menuAt(anchor, [
       { id: "rename", label: _sx("Rename\u2026") },
       { id: "icon", label: _sx("Change Icon\u2026") },
-      { id: "delete", label: _sx("Delete room"), group: null,
+      { id: "delete", label: _sx("Delete Room"), group: null,
         disabled: rooms.length < 2,
         why: _sx("A dashboard needs at least one room.") },
     ], async (id) => {
@@ -15011,7 +15011,7 @@ class HemmaPanel extends HTMLElement {
           || (a[1] - b[1]))
         .map(([f]) => f)
         .filter((f, i, all) => !(emb && sec.bid === "media") || i === 0)
-        .map((f) => (emb && sec.bid === "media" ? { key: "__np_sources", type: "goto", label: "Media sources", target: "Now Playing" } : f));
+        .map((f) => (emb && sec.bid === "media" ? { key: "__np_sources", type: "goto", label: "Media Sources", target: "Now Playing" } : f));
     };
 
     const sheet = pane;
@@ -17028,7 +17028,7 @@ class HemmaPanel extends HTMLElement {
     const below = window.innerHeight - r.bottom - 12;
     const above = r.top - 12;
     const drop = below >= 180 || below >= above;
-    // Sized to its content, so a single "Remove tile" is not 240px wide.
+    // Sized to its content, so a single "Remove Tile" is not 240px wide.
     menu.style.width = "auto";
     const phone = isPhone(this);
     menu.style.minWidth = (this._embedDash ? Math.max(phone ? 170 : 148, Math.round(r.width)) : phone ? 170 : 148) + "px";
@@ -18136,7 +18136,7 @@ class HemmaPanel extends HTMLElement {
       return c;
     };
     const got = await (this._askCard || this._ask).call(this, {
-      title: _sx("Custom card"),
+      title: _sx("Custom Card"),
       message: _sx("Paste the card's YAML. It shows as a tile, and a tap opens the card."),
       value: "",
       placeholder: "type: markdown\ncontent: Hello",
@@ -18865,7 +18865,7 @@ class HemmaPanel extends HTMLElement {
     const lab = (r) => ((r.querySelector(":scope > label") || {}).textContent || "").trim();
     const nameRow = [...body.querySelectorAll(".row")].find((r) => lab(r) === _sx("Name"));
     body.querySelectorAll(".combo > input").forEach((i) => { if ((i.placeholder || "").length > 12 && i.closest(".combo.hasent")) i.placeholder = _sx("None"); });
-    if (type.id === "entity_actions" && tile.entity && tile.name && [type.label, _sx(type.label)].includes(tile.name.trim())) {
+    if (type.id === "entity_actions" && tile.entity && tile.name && [type.label, _sx(type.label)].some((x) => x.toLowerCase() === tile.name.trim().toLowerCase())) {
       delete tile.name;
       const ni = nameRow && nameRow.querySelector(":scope > input");
       if (ni) { ni.value = ""; ni.placeholder = this._tileDefaultName(null, tile) || ni.placeholder; }
@@ -18919,7 +18919,7 @@ class HemmaPanel extends HTMLElement {
       if (ch) {
         const C = ch._choice, L = C.f.optionLabels || {};
         const items = C.f.options.map((v) => ({ label: L[v] || v, on: C.cur === v, pick: () => { C.set(v); this._renderForm(); } }));
-        const out = this._choiceGroup(C.f.label, items, C.f.options.includes("available") ? "While available hides the tile whenever its device is offline or unavailable in Home Assistant." : "");
+        const out = this._choiceGroup(C.f.label, items, C.f.options.includes("available") ? "When Available hides the tile whenever its device is offline or unavailable in Home Assistant." : "");
         if (tail) tail.after(...out); else body.append(...out);
       }
     }
@@ -19587,7 +19587,7 @@ class HemmaPanel extends HTMLElement {
     };
     const title = document.createElement("div");
     title.className = "subtitle";
-    title.textContent = _sx((f && f.label) || "Other cards");
+    title.textContent = _sx((f && f.label) || "Other Cards");
     fs.appendChild(title);
     cards.forEach((card, i) => {
       const row = document.createElement("div");
@@ -19616,9 +19616,9 @@ class HemmaPanel extends HTMLElement {
       dots.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>';
       dots.onpointerdown = (ev) => ev.stopPropagation();
       dots.onclick = () => this._menuAt(dots, [
-        { id: "edit", label: _sx("Edit card\u2026") },
-        { id: "up", label: _sx("Move into the tile row") },
-        { id: "remove", label: _sx("Remove card"), destructive: true },
+        { id: "edit", label: _sx("Edit Card\u2026") },
+        { id: "up", label: _sx("Move Into the Tile Row") },
+        { id: "remove", label: _sx("Remove Card"), destructive: true },
       ], async (id) => {
         if (id === "edit") return this._editExtraCard(room, i);
         if (id === "up") {
@@ -19655,7 +19655,7 @@ class HemmaPanel extends HTMLElement {
     // A phone layout has no slot below the row, so it is not offered one.
     const canPlace = (this._state || {}).surface !== "mobile";
     const got = await this._ask({
-      title: _sx("Custom card"),
+      title: _sx("Custom Card"),
       message: _sx("Paste a card, or a button_card_templates entry to add a tile type "
         + "of your own that every room can use. Same YAML or JSON you would use "
         + "in Home Assistant's raw editor, kept exactly as you write it."),
@@ -19706,7 +19706,7 @@ class HemmaPanel extends HTMLElement {
     const card = (room._extraCards || [])[i];
     if (!card) return;
     const got = await this._ask({
-      title: _sx("Edit card"),
+      title: _sx("Edit Card"),
       message: _sx("The card exactly as it's stored. It isn't managed for you, "
         + "so what you write here is what it draws."),
       value: cardToText(card),
@@ -19746,7 +19746,7 @@ class HemmaPanel extends HTMLElement {
       }
     }
     const got = await (this._askCard || this._ask).call(this, {
-      title: _sx("Edit card"),
+      title: _sx("Edit Card"),
       message: _sx("The card as it's stored. What you set in the dashboard, the size and "
         + "where it shows, is kept for you and is not written here."),
       value: cardToText(shown),
@@ -23076,7 +23076,7 @@ class HemmaPanel extends HTMLElement {
         const slot = document.createElement("div");
         slot.className = "mtile ghost" + (i ? " faint" : "");
         if (!i) {
-          slot.innerHTML = '<span class="gplus">+</span><span class="gcap">' + _sx("Add a tile") + "</span>";
+          slot.innerHTML = '<span class="gplus">+</span><span class="gcap">' + _sx("Add a Tile") + "</span>";
           slot.title = _sx("Add a tile to this room");
         }
         slot.onclick = (ev) => {
@@ -24377,14 +24377,14 @@ class HemmaPanel extends HTMLElement {
     });
     const add = document.createElement("button");
     add.className = "plus";
-    add.setAttribute("aria-label", _sx("Add a tile"));
+    add.setAttribute("aria-label", _sx("Add a Tile"));
     add.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
     const syncAdd = () => {
       const ready = !!addable.find((t) => t.id === pickType);
       add.disabled = !ready;
-      add.title = ready ? _sx("Add a tile") : _sx("Choose a tile type first");
+      add.title = ready ? _sx("Add a Tile") : _sx("Choose a tile type first");
     };
-    const sel = this._combo(pickType, addable.map((t) => t.id), _sx("Choose type"),
+    const sel = this._combo(pickType, addable.map((t) => t.id), _sx("Choose Type"),
       (v) => { pickType = v; syncAdd(); }, { fixed: true, labels: typeLabels }).wrap;
     sel.style.width = "190px";
     syncAdd();
@@ -24417,7 +24417,7 @@ class HemmaPanel extends HTMLElement {
     eb.type = "button";
     eb.className = "editbtn" + (this._editTiles ? " on" : "");
     eb.title = this._editTiles ? _sx("Finish editing") : _sx("Remove or reorder tiles");
-    eb.setAttribute("aria-label", this._editTiles ? _sx("Finish editing") : _sx("Edit tiles"));
+    eb.setAttribute("aria-label", this._editTiles ? _sx("Finish editing") : _sx("Edit Tiles"));
     eb.setAttribute("aria-pressed", this._editTiles ? "true" : "false");
     const ebl = document.createElement("span");
     ebl.className = "lbl";
@@ -24434,7 +24434,7 @@ class HemmaPanel extends HTMLElement {
       grid.querySelectorAll(".tile.armed").forEach((t) => t.classList.remove("armed"));
       eb.classList.toggle("on", this._editTiles);
       eb.title = this._editTiles ? _sx("Finish editing") : _sx("Remove or reorder tiles");
-      eb.setAttribute("aria-label", this._editTiles ? _sx("Finish editing") : _sx("Edit tiles"));
+      eb.setAttribute("aria-label", this._editTiles ? _sx("Finish editing") : _sx("Edit Tiles"));
       eb.setAttribute("aria-pressed", this._editTiles ? "true" : "false");
     };
     bar.appendChild(eb);
@@ -24519,7 +24519,7 @@ class HemmaPanel extends HTMLElement {
     rm.type = "button";
     rm.className = "rmbtn";
     rm.title = _sx("Remove this tile");
-    rm.setAttribute("aria-label", tile.name ? _sx("Remove {name}", { name: tile.name }) : _sx("Remove tile"));
+    rm.setAttribute("aria-label", tile.name ? _sx("Remove {name}", { name: tile.name }) : _sx("Remove Tile"));
     rm.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"'
       + ' stroke-width="3" stroke-linecap="round"><path d="M6 12h12"/></svg>';
     rm.onpointerdown = (ev) => ev.stopPropagation();
@@ -24601,8 +24601,8 @@ class HemmaPanel extends HTMLElement {
       box.classList.add("off");
     } else {
       const surf = (tile.variables || {}).surfaces;
-      if (!this._embedDash && surf === "phone") notes.push(_sx("Phone only"));
-      else if (!this._embedDash && surf === "desktop") notes.push(_sx("Desktop only"));
+      if (!this._embedDash && surf === "phone") notes.push(_sx("Phone Only"));
+      else if (!this._embedDash && surf === "desktop") notes.push(_sx("Desktop Only"));
       const rs = this._state.compact.rooms, cur = rs[this._room];
       if (this._embedDash && tile.entity && cur && cur === this._phoneHome()) {
         const from = rs.find((r) => r !== cur && (r.tiles || []).some((x) => tileTwin(x, tile)));
@@ -24659,10 +24659,10 @@ class HemmaPanel extends HTMLElement {
     const menu = elsewhere
       ? [{ id: "move", label: _sx("Move to Room\u2026") },
          { id: "copy", label: _sx("Copy to Room\u2026") },
-         { id: "remove", label: _sx("Remove tile") }]
-      : [{ id: "remove", label: _sx("Remove tile") }];
+         { id: "remove", label: _sx("Remove Tile") }]
+      : [{ id: "remove", label: _sx("Remove Tile") }];
     if (type.raw || type.id === "custom") {
-      menu.unshift({ id: "edit", label: _sx("Edit card\u2026") });
+      menu.unshift({ id: "edit", label: _sx("Edit Card\u2026") });
     }
     dots.onclick = () => this._menuAt(dots, menu, (id) => {
       if (id === "edit") return this._editRawCard(room, tile);
@@ -24783,7 +24783,7 @@ class HemmaPanel extends HTMLElement {
     del.type = "button";
     del.className = "delbtn";
     del.textContent = _sx("Delete");
-    del.setAttribute("aria-label", tile.name ? _sx("Delete {name}", { name: tile.name }) : _sx("Delete tile"));
+    del.setAttribute("aria-label", tile.name ? _sx("Delete {name}", { name: tile.name }) : _sx("Delete Tile"));
     del.onpointerdown = (ev) => ev.stopPropagation();
     del.onclick = (ev) => { ev.stopPropagation(); this._armed = null; removeTile(); };
 
@@ -24872,7 +24872,7 @@ class HemmaPanel extends HTMLElement {
         const was = glyphNow();
         tile.entity = v;
         const held = (tile.name || "").trim();
-        if (autoName && (!held || held === type.label || held === _sx(type.label) || held === friendlyOf(prev)
+        if (autoName && (!held || [type.label, _sx(type.label)].some((x) => x.toLowerCase() === held.toLowerCase()) || held === friendlyOf(prev)
             || held === this._prettyEntity(prev))) {
           delete tile.name;
           nameIn.value = "";
@@ -24917,7 +24917,7 @@ class HemmaPanel extends HTMLElement {
         const eb = document.createElement("button");
         eb.type = "button";
         eb.className = "mini";
-        eb.textContent = _sx("Edit card\u2026");
+        eb.textContent = _sx("Edit Card\u2026");
         eb.onclick = () => this._editRawCard(room, tile);
         addRow(_sx("Card"), eb);
       }
@@ -25415,7 +25415,7 @@ class HemmaPanel extends HTMLElement {
         const chosen = () => (Array.isArray((tile.variables || {})[f.key]) ? tile.variables[f.key] : []).filter((x) => all.includes(x));
         const paint = () => {
           const n = chosen().length;
-          lb.textContent = n ? _sx("{n} of {total}", { n, total: all.length }) : _sx("All inputs");
+          lb.textContent = n ? _sx("{n} of {total}", { n, total: all.length }) : _sx("All Inputs");
           lb.classList.toggle("ph", !n);
         };
         paint();

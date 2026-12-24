@@ -13,7 +13,7 @@
 - **Tamper alerts:** when a lock, doorbell or sensor reports tampering, it shows in the notification center. Phones chosen under Dashboard Settings › Notifications › Alarm on Phones get a normal notification. You can turn it off there too.
 - **Calendar changes show right away:** new, moved and deleted events appear on the Calendar tile, in the popup and on screensavers as soon as Home Assistant has them. Before, it could take five minutes.
 - **Do Not Disturb for the screensaver:** under Dashboard Settings › Screensaver, add TVs, switches or helpers, such as a movie night switch. While one of them is on, motion won't wake the screen. It replaces "Don't wake during", takes more than one device and keeps the one you had. Show Now Playing is now a switch.
-- **Clearer names in Dashboard Settings:** settings on most pages have shorter names written in one style, such as Return to Home, Auto-Cycle and Open at Start. Your choices stay as they were. Under Notifications, Include Me now sits right below People.
+- **Clearer names in Dashboard Settings:** settings pages, tile settings and menus have shorter names written in one style, such as Return to Home, Auto-Cycle and Open at Start. Your choices stay as they were. Under Notifications, Include Me now sits right below People.
 
 Restart Home Assistant once after updating to turn on dashboards for each person, tamper alerts on phones and the release notes of your current version.
 
