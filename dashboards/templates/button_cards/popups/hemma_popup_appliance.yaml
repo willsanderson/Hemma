@@ -1,0 +1,33 @@
+hemma_popup_appliance:
+  template:
+  - hemma_popup_base
+  tap_action:
+    haptic: light
+    action: |
+      [[[
+        return window.hemmaPopupAction ? window.hemmaPopupAction() : 'more-info';
+      ]]]
+    entity: '[[[ return entity?.entity_id; ]]]'
+    hemma_popup:
+      title: ''
+      dismissable: true
+      close: false
+      style: '--popup-min-width: 380px; --popup-max-width: 380px; --popup-min-width-narrow: 380px; --hemma-popup-radius: 34px; --hemma-popup-tint: rgba(0, 0, 5, 0.16);'
+      content:
+        type: custom:hemma-appliance-panel
+        entity: '[[[ return entity?.entity_id || null; ]]]'
+        name: |
+          [[[
+            const n = String(this._config?.name || '').trim();
+            return n.startsWith('[' + '[[') || n.indexOf('<') >= 0 ? '' : n;
+          ]]]
+        appliance_type: '[[[ return variables.appliance_type || ""; ]]]'
+        entity_status: '[[[ return variables.entity_status || ""; ]]]'
+        entity_time: '[[[ return variables.entity_time || ""; ]]]'
+        entity_program: '[[[ return variables.entity_program || ""; ]]]'
+        entity_door: '[[[ return variables.entity_door || ""; ]]]'
+        entity_power: '[[[ return variables.entity_power || ""; ]]]'
+        finished_until: '[[[ return variables.finished_until || ""; ]]]'
+  icon_tap_action:
+    haptic: light
+    action: more-info

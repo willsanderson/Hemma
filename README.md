@@ -176,6 +176,7 @@ Everyone in your home can use the dashboard. Editing it and changing its setting
 - **Cameras** on Home and on the Security page, with a full-screen live view and today's motion and doorbell events.
 - **System:** repairs, offline devices, low batteries, updates and backups in one tile that stays hidden until something needs attention.
 - **A dashboard for each person**, or for a device like a wall tablet, each with its own rooms, tiles and look.
+- **Appliances:** time left, program and finished alerts for washers, dryers and dishwashers, even with only a smart plug.
 - **Server:** one tile for Unraid, Proxmox, TrueNAS, QNAP, Glances or System Monitor, with live charts, disk temperatures, containers and virtual machines.
 - **Energy** with what's in use, today and this month, usage by device, and Day, Week and Month.
 - **A plant assistant** that checks a plant's last week of readings against its needs and tells you what to do, using Home Assistant's AI Task when you have one set up.

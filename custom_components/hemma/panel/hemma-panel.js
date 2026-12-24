@@ -1222,7 +1222,7 @@ function syncPairTiles(pair) {
     (room.tiles || []).forEach((t) => {
       // No entity means a tile nobody has finished setting up, except a hosted
       // card, whose entity is the card's business rather than the host's.
-      if (!t || (!t.entity && t.template !== CUSTOM_TEMPLATE && !/^hemma_(network|plex_recently_added|energy|updates|system|lock|battery|server)$/.test([].concat(t.template || [])[0] || ""))) return;
+      if (!t || (!t.entity && t.template !== CUSTOM_TEMPLATE && !/^hemma_(network|plex_recently_added|energy|updates|system|lock|battery|server|appliance)$/.test([].concat(t.template || [])[0] || ""))) return;
       const key = tileTwinKey(t);
       if (onPhone.has(key)) return;
       onPhone.add(key);
@@ -1360,6 +1360,7 @@ const E = (key, label, domains) => ({ key, label, domains });
 const accMatch = (V) => V.hemma_accent_artwork === true || (String(V.sidebar_icon_color || "").indexOf("hv-album-accent") >= 0 && V.hemma_accent_artwork !== false);
 const PHONE_SAVERS = [["", "Clock and Weather"], ["cal", "Clock and Calendar"], ["analog", "Analog"], ["digital", "Digital"], ["np", "Now Playing"], ["ra", "Recently Added"]];
 const AUTO_ENTITY = "__automatic__";
+const NONE_ENTITY = "__none__";
 const T = (key, label) => ({ key, label, type: "text" });
 const roomLabelOf = (app, room) => {
   if (!room) return "";
@@ -3493,7 +3494,7 @@ const TILE_ICON = {
   humidifier: "humidifier", updates: "updates", system: "home-assistant", plant: "plant",
   energy_tile: "energy", calendar: "calendar", battery: "battery", network: "wifi", server: "server", plex: "plex",
   lock: "lock-fill", lock_group: "lock-fill", cover_group: "curtain-open",
-  cameras: "doorbell",
+  cameras: "doorbell", appliance: "washer",
   entity_actions: "plug",
   timer: "timer",
 };
@@ -3961,6 +3962,22 @@ const TILE_TYPES = [
       { key: "action_1_status", label: "Button 1 Status", domains: ["binary_sensor", "sensor"], advanced: true },
       { key: "action_2_entity", label: "Button 2", domains: ["button", "switch", "script"], advanced: true },
       { key: "action_2_status", label: "Button 2 Status", domains: ["binary_sensor", "sensor"], advanced: true },
+    ] },
+  { id: "appliance", label: "Appliance", template: "hemma_appliance",
+    domains: ["sensor", "binary_sensor"], entityLabel: "Device", entityPlaceholder: "Choose Appliance", advancedLabel: "Sensors",
+    fields: [
+      { key: "appliance_type", label: "Type", type: "select", options: ["", "washer", "dryer", "dishwasher"],
+        optionLabels: { "": "Automatic", washer: "Washer", dryer: "Dryer", dishwasher: "Dishwasher" } },
+      ICON_FIELD,
+      { key: "entity_status", label: "Status", domains: ["sensor", "binary_sensor", "input_select", "input_boolean"], orAuto: true, advanced: true, group: "Sensors" },
+      { key: "entity_time", label: "Time Left", domains: ["sensor", "input_datetime"], orAuto: true, advanced: true, group: "Sensors" },
+      { key: "entity_program", label: "Program", domains: ["sensor", "select", "input_select"], orAuto: true, advanced: true, group: "Sensors" },
+      { key: "entity_door", label: "Door", domains: ["binary_sensor", "sensor"], orAuto: true, advanced: true, group: "Sensors" },
+      { key: "entity_power", label: "Power", domains: ["sensor"], classes: ["power"], orAuto: true, advanced: true, group: "Sensors",
+        foot: "With only a smart plug, choose its power sensor here." },
+      { key: "finished_until", label: "Show Until", type: "select", advanced: true, group: "When Finished", options: ["", "1h", "emptied", "off"],
+        optionLabels: { "": "Door Opens", "1h": "One Hour", emptied: "Marked as Emptied", off: "Never" } },
+      { key: "finished_notify", label: "Notify", type: "bool", boolDefault: true, advanced: true, group: "When Finished" },
     ] },
   { id: "server", label: "Server", template: "hemma_server", hidden: true,
     domains: ["sensor", "binary_sensor"], entityLabel: "Server sensor",
@@ -4621,6 +4638,7 @@ const tileActive = (kind, ent, V, states) => {
       const n = Number(ent.state);
       return Number.isFinite(n) && n > 0;
     }
+    case "appliance": return !!(window.hemmaAppliance && window.hemmaAppliance.model({ states }, ent.entity_id, V).lit);
     case "system": return !!(window.hemmaSystem && window.hemmaSystem.model({ states }).active);
     case "game": return gameActivity(ent).active;
     case "plex": return plexAdded(states) > 0;
@@ -5047,6 +5065,7 @@ const tileStateWord = (kind, tile, ent, states, hass) => {
       const p = batteryPack(V, states);
       return p.count === 0 ? _studioT("battery.no_sensors", "No Sensors") : p.low ? _studioT("state.needs_attention", "Needs Attention") : _studioT("state.healthy", "Healthy");
     }
+    case "appliance": return window.hemmaAppliance && hass ? window.hemmaAppliance.model(hass, ent.entity_id, V).sub : cap(String(ent.state));
     case "system": return window.hemmaSystem && hass ? window.hemmaSystem.word(window.hemmaSystem.model(hass)) : _studioT("state.healthy", "Healthy");
     case "updates": {
       const n = Number(ent.state);
@@ -16813,7 +16832,7 @@ class HemmaPanel extends HTMLElement {
       let label = _sx("Popup"), rows = [];
       const flush = () => { if (rows.length) extra.push(head(label), card(rows)); rows = []; };
       [...tail.children].forEach((n) => {
-        if (n.classList.contains("subhead")) { flush(); label = n.textContent; } else rows.push(n);
+        if (n.classList.contains("subhead")) { flush(); label = n.textContent; } else if (n.classList.contains("gfoot")) { flush(); extra.push(n); } else rows.push(n);
       });
       flush();
     }
@@ -17614,12 +17633,14 @@ class HemmaPanel extends HTMLElement {
 
   _prettyEntity(v) {
     if (v === AUTO_ENTITY) return _sx("Automatic");
+    if (v === NONE_ENTITY) return _sx("None");
     const e = v && String(v).includes(".") && this._hass && this._hass.states[v];
     const d = !e && v && this._hass && (this._hass.devices || {})[v];
     return (e && e.attributes && e.attributes.friendly_name) || (d && (d.name_by_user || d.name)) || v;
   }
 
   _subOf(id) {
+    if (/^__/.test(id)) return "";
     const d = !String(id).includes(".") && this._hass && (this._hass.devices || {})[id];
     return d ? ((this._hass.areas || {})[d.area_id] || {}).name || "" : id;
   }
@@ -18096,6 +18117,7 @@ class HemmaPanel extends HTMLElement {
   _embedNewTile(entity, name, typeId) {
     const dom = String(entity || "").split(".")[0], st = entity && (this._hass.states || {})[entity];
     let id = typeId || AUTO_DOMAIN[dom];
+    if (!typeId && window.hemmaAppliance && window.hemmaAppliance.find(this._hass).some((x) => x.entity === entity)) id = "appliance";
     if (!typeId && id === "fan" && /purifier|air ?clean/i.test(((st && st.attributes) || {}).friendly_name || entity)) id = "air_purifier";
     const ok = (t) => !t.raw && t.id && t.id.indexOf("__") !== 0 && t.id !== "custom";
     const type = (id && TILE_TYPES.find((t) => t.id === id)) || TILE_TYPES.find((t) => ok(t) && (t.domains || []).includes(dom));
@@ -18826,6 +18848,7 @@ class HemmaPanel extends HTMLElement {
   _tileDefaultName(room, tile) {
     const id = tile && tile.entity, H = this._hass || {}, st = id && (H.states || {})[id];
     if (!st) return "";
+    if ([].concat(tile.template || []).includes("hemma_appliance") && window.hemmaAppliance) return window.hemmaAppliance.typeName(window.hemmaAppliance.parts(H, id, tile.variables).type);
     const reg = (H.entities || {})[id] || {}, dev = (H.devices || {})[reg.device_id];
     if (reg.name) return reg.name;
     const name = String(st.attributes.friendly_name || id);
@@ -24841,7 +24864,8 @@ class HemmaPanel extends HTMLElement {
       const e = id && this._hass && this._hass.states[id];
       return (e && e.attributes && e.attributes.friendly_name) || null;
     };
-    const entCombo = this._combo(tile.entity || "", this._entityList(type.domains, type.classes),
+    const machines = type.id === "appliance" && window.hemmaAppliance ? window.hemmaAppliance.find(this._hass).map((x) => x.entity) : [];
+    const entCombo = this._combo(tile.entity || "", machines.concat(this._entityList(type.domains, type.classes).filter((x) => !machines.includes(x))),
       _sx(type.entityPlaceholder) || type.domains.map((d) => d + ".").join(" / "),
       (v) => {
         const prev = tile.entity;
@@ -25534,6 +25558,12 @@ class HemmaPanel extends HTMLElement {
             { icon: true, iconFallback: ghost }
           ).wrap);
           hintUnder();
+          return;
+        }
+        if (f.orAuto) {
+          put(f.label, this._combo(cur === "none" ? NONE_ENTITY : cur, [AUTO_ENTITY, NONE_ENTITY].concat(this._entityList(f.domains, f.classes)), "Automatic",
+            (v) => set(v === AUTO_ENTITY ? "" : v === NONE_ENTITY ? "none" : v)).wrap);
+          if (f.foot && embT) { const ft = document.createElement("div"); ft.className = "gfoot"; ft.textContent = _sx(f.foot); advBody.appendChild(ft); }
           return;
         }
         if (f.domains) {

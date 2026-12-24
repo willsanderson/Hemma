@@ -2762,6 +2762,9 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     mesh: SVG_I('<circle cx="12" cy="5" r="2.6"/><circle cx="5" cy="18" r="2.6"/><circle cx="19" cy="18" r="2.6"/><path d="M11 7h2v5.4l4.6 3.9-1.3 1.5L12 14.2l-4.3 3.6-1.3-1.5 4.6-3.9z"/>'),
     bolt: SVG_I('<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>'),
     wrench: SVG_I('<path d="M22.7 19 13.6 9.9c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4Z"/>'),
+    dollar: SVG_I('<path d="M7,15H9C9,16.08 10.37,17 12,17C13.63,17 15,16.08 15,15C15,13.9 13.96,13.5 11.76,12.97C9.64,12.44 7,11.78 7,9C7,7.21 8.47,5.69 10.5,5.18V3H13.5V5.18C15.53,5.69 17,7.21 17,9H15C15,7.92 13.63,7 12,7C10.37,7 9,7.92 9,9C9,10.1 10.04,10.5 12.24,11.03C14.36,11.56 17,12.22 17,15C17,16.79 15.53,18.31 13.5,18.82V21H10.5V18.82C8.47,18.31 7,16.79 7,15Z"/>'),
+    cycle: SVG_I('<path d="M12,6V9L16,5L12,1V4A8,8 0 0,0 4,12C4,13.57 4.46,15.03 5.24,16.26L6.7,14.8C6.25,13.97 6,13 6,12A6,6 0 0,1 12,6M18.76,7.74L17.3,9.2C17.74,10.04 18,11 18,12A6,6 0 0,1 12,18V15L8,19L12,23V20A8,8 0 0,0 20,12C20,10.43 19.54,8.97 18.76,7.74Z"/>'),
+    remote: SVG_I('<path d="M12,0C8.96,0 6.21,1.23 4.22,3.22L5.63,4.63C7.26,3 9.5,2 12,2C14.5,2 16.74,3 18.36,4.64L19.77,3.23C17.79,1.23 15.04,0 12,0M7.05,6.05L8.46,7.46C9.37,6.56 10.62,6 12,6C13.38,6 14.63,6.56 15.54,7.46L16.95,6.05C15.68,4.78 13.93,4 12,4C10.07,4 8.32,4.78 7.05,6.05M12,15A2,2 0 0,1 10,13A2,2 0 0,1 12,11A2,2 0 0,1 14,13A2,2 0 0,1 12,15M15,9H9A1,1 0 0,0 8,10V22A1,1 0 0,0 9,23H15A1,1 0 0,0 16,22V10A1,1 0 0,0 15,9Z"/>'),
     dl: SVG_I('<path d="M11 3h2v10.2l3.6-3.6L18 11l-6 6-6-6 1.4-1.4 3.6 3.6zM5 19h14v2H5z"/>'),
   };
   const LIST_CSS = `
@@ -5799,6 +5802,185 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
     }
   }
   if (!customElements.get('hemma-network-panel')) customElements.define('hemma-network-panel', HemmaNetworkPanel);
+
+  const APPL_COLOR = { washer: 'var(--hemma-color-blue, #0A84FF)', dryer: 'var(--hemma-color-orange, #FF9230)', dishwasher: 'var(--hemma-color-teal, #00C3D0)' };
+  const kwhText = (n) => (n < 0.1 ? n.toFixed(2) : n < 100 ? n.toFixed(1) : String(Math.round(n))) + ' kWh';
+  class HemmaAppliancePanel extends HTMLElement {
+    hemmaAnchor() { return stdBox(this.shadowRoot); }
+    constructor() { super(); this.attachShadow({ mode: 'open' }); }
+    setConfig(c) { this._config = c || {}; this._built = false; }
+    getCardSize() { return 8; }
+    set hass(h) { this._hass = h; if (!this._built) this._build(); else this._paint(); }
+    connectedCallback() {
+      this._on = this._on || (() => this._paint());
+      window.addEventListener('hemma-appliance', this._on);
+      clearInterval(this._tick); this._tick = setInterval(this._on, 15000);
+    }
+    disconnectedCallback() { window.removeEventListener('hemma-appliance', this._on); clearInterval(this._tick); clearTimeout(this._busyT); this._busy = null; }
+    _build() {
+      if (!this._config || !this._hass) return;
+      this._built = true; watchTiles(this);
+      const root = this.shadowRoot;
+      root.innerHTML = `<style>${WIDGET_CSS}${SHEET_CSS}${LIST_CSS}${BIG_CSS}${BBACK_CSS}${STD_CSS}
+        :host .wrap.std .apg { flex: 1 0 auto; box-sizing: border-box; min-height: 92px; max-height: 150px; padding: 14px 14px 12px; border-radius: 20px; background: var(--sc); display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
+        :host .wrap.std :is(.ftiles, .list, .apg) + :is(.apg, .list, .fcard) { margin-top: 14px; }
+        :host .wrap.std .apg.flat { flex: none; min-height: 74px; }
+        .apg .top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; line-height: 22px; }
+        .apg .top b { font-size: 17px; font-weight: 600; } .apg .top span { font-size: 16px; color: rgba(var(--hv-pk2, 235,235,245),0.66); font-variant-numeric: tabular-nums; }
+        .apg .sgs { display: flex; gap: 4px; } .apg .sgm { min-width: 0; }
+        .apg .trk { display: block; height: 8px; border-radius: 4px; background: rgba(var(--hv-pk, 255,255,255),0.16); overflow: hidden; }
+        .apg .trk i { display: block; height: 100%; border-radius: 4px; background: var(--k); transition: width .6s cubic-bezier(.32,.72,0,1); }
+        .apg small { display: block; margin-top: 7px; font-size: 12px; line-height: 15px; font-weight: 500; color: rgba(var(--hv-pk2, 235,235,245),0.66); white-space: nowrap; overflow: hidden; text-overflow: clip; }
+        .apg .now small { color: var(--hv-pi, #fff); font-weight: 600; }
+        .li .ck { flex: none; width: 20px; height: 20px; background: var(--hemma-color-teal, #00C3D0); -webkit-mask: url("${XI.check}") center / contain no-repeat; mask: url("${XI.check}") center / contain no-repeat; }
+        </style><div class="wrap multi lst std"><button type="button" class="bback" hidden aria-label="${esc(T('ui.back', 'Back'))}">${BACK_SVG}</button><div class="hd"><b></b><span></span></div><div class="pane"><div class="body slab"></div></div><div class="ufoot"></div></div>`;
+      const body = root.querySelector('.body'), push = pushOf(root.querySelector('.wrap'));
+      const go = (on) => {
+        const h = push.hold();
+        this._pick = on; this._paint();
+        this.dispatchEvent(new CustomEvent('hemma-deep', { detail: on, bubbles: true, composed: true }));
+        if (push.done(h, on)) return;
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) body.animate([{ opacity: 0, transform: `translateX(${on ? 24 : -24}px)` }, { opacity: 1, transform: 'none' }], { duration: 260, easing: PUSH_EASE });
+      };
+      root.querySelector('.bback').onclick = () => go(false);
+      body.onclick = (e) => {
+        const b = e.target.closest('[data-page], [data-id], [data-opt]');
+        if (!b) return;
+        if (b.dataset.page) return go(true);
+        if (b.dataset.opt != null) { const id = this._m.parts.chooser; this._chose = b.dataset.opt; this._call({ domain: id.split('.')[0], service: 'select_option', data: { entity_id: id, option: b.dataset.opt } }).catch(() => { this._chose = null; this._paint(); }); return go(false); }
+        moreInfo(this, b.dataset.id);
+      };
+      root.querySelector('.ufoot').onclick = async (e) => {
+        const b = e.target.closest('[data-act]'), m = this._m;
+        if (!b || !m || this._busy) return;
+        const act = b.dataset.act;
+        if (act === 'empty') return window.hemmaAppliance.markEmptied(m.id, m.finishedAt);
+        const call = m.actions[act];
+        if (!call) return;
+        if (act === 'start') {
+          const tap = window.hemmaTap, q = T('appliance.start_q', 'Start {name} now?', { name: this._name(m) }), verb = T('appliance.start', 'Start');
+          if (!(tap && tap.ask ? await tap.ask(q, verb) : window.confirm(q))) return;
+        }
+        this._busy = m.raw; this._paint();
+        clearTimeout(this._busyT);
+        const free = () => { this._busy = null; this._paint(); };
+        this._busyT = setTimeout(free, 12000);
+        this._call(call).catch(free);
+      };
+      this._paint();
+    }
+    _call(c) { return Promise.resolve(this._hass.callService(c.domain, c.service, c.data)); }
+    _name(m) { return this._config.name || window.hemmaAppliance.typeName(m.type); }
+    _energy(m) {
+      const key = m.id + '|' + m.state + '|' + (m.started || 0) + '|' + (m.finishedAt || 0);
+      if (this._eKey === key && Date.now() - this._eAt < 3e5) return;
+      if (this._eKey !== key && !/^(running|paused|problem)$/.test(m.state)) this._e = null;
+      this._eKey = key; this._eAt = Date.now();
+      window.hemmaAppliance.detail(this._hass, m).then((d) => { if (this._eKey === key) { this._e = d; this._paint(); } });
+    }
+    _ago(ts) {
+      const n = Math.floor((Date.now() - ts) / 60000), h = Math.floor(n / 60);
+      return n < 1 ? T('time.just_now_cap', 'Just now') : n === 1 ? T('time.minute_ago', '{n} minute ago', { n }) : n < 60 ? T('time.minutes_ago', '{n} minutes ago', { n }) : h === 1 ? T('time.hour_ago', '{n} hour ago', { n: h }) : T('time.hours_ago', '{n} hours ago', { n: h });
+    }
+    _day(ts) {
+      const d = new Date(ts), a = new Date(), L = (this._hass.locale || {}).language || this._hass.language;
+      const days = Math.round((new Date(a.getFullYear(), a.getMonth(), a.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);
+      return days <= 0 ? T('energy.today', 'Today') : days === 1 ? T('time.yesterday', 'Yesterday') : fmtDT(d, L, { weekday: 'long' });
+    }
+    _paint() {
+      const A = window.hemmaAppliance, root = this.shadowRoot, body = root.querySelector('.body');
+      if (!body || !A || !this._hass) return;
+      const c = this._config, m = this._m = A.model(this._hass, c.entity, c), r = m.parts || {}, S = this._hass.states;
+      if (this._busy != null && this._busy !== m.raw) { this._busy = null; clearTimeout(this._busyT); }
+      if (m.parts) this._energy(m);
+      const e = this._e || {}, K = APPL_COLOR[m.type], opts = r.chooser && S[r.chooser] && S[r.chooser].state !== 'unavailable' ? S[r.chooser].attributes.options || [] : [];
+      if (this._chose && r.chooser && S[r.chooser] && S[r.chooser].state === this._chose) this._chose = null;
+      if (this._pick && opts.length < 2) { this._pick = false; this.dispatchEvent(new CustomEvent('hemma-deep', { detail: false, bubbles: true, composed: true })); }
+      const hd = root.querySelector('.hd'), uf = root.querySelector('.ufoot');
+      root.querySelector('.bback').hidden = !this._pick;
+      const foot = (h) => { if ((uf._html || '') !== h) { uf._html = h; uf.innerHTML = h; } root.querySelector('.wrap').classList.toggle('ft', !!h); };
+      const cur = this._chose || (r.chooser && S[r.chooser] ? S[r.chooser].state : '');
+      if (this._pick) {
+        hd.querySelector('b').textContent = T('appliance.program', 'Program'); hd.querySelector('span').textContent = this._name(m);
+        swapHTML(body, `<div class="list">${opts.map((o) => `<button type="button" class="li pl" data-opt="${esc(o)}"><span class="n"><b>${esc(A.optionName(this._hass, r.chooser, o))}</b></span>${o === cur ? '<i class="ck"></i>' : ''}</button>`).join('')}</div>`);
+        return foot('');
+      }
+      hd.querySelector('b').textContent = this._name(m); hd.querySelector('span').textContent = m.word;
+      const at = (t) => calTime(this._hass, t), tile = stdTile, tap = (id) => (id && S[id] ? `data-id="${esc(id)}"` : '');
+      const TEAL = 'var(--hemma-color-teal, #00C3D0)', IND = 'var(--hemma-color-indigo, #7D7AFF)', YEL = 'var(--hemma-color-yellow, #FFCC00)', GRN = 'var(--hemma-color-green, #30D158)', ORG = 'var(--hemma-color-orange, #FF9230)', BLU = 'var(--hemma-color-blue, #0A84FF)';
+      const program = this._chose && !m.lit ? A.optionName(this._hass, r.chooser, this._chose) : m.program;
+      const door = m.door ? stdRow({ icon: iconUrl(m.door === 'locked' ? 'lock-fill' : m.door === 'open' ? 'door-open' : 'door-closed'), color: m.door === 'open' ? ORG : TEAL, name: T('appliance.door', 'Door'),
+        value: m.door === 'locked' ? T('lock.locked', 'Locked') : m.door === 'open' ? T('security.open', 'Open') : T('security.closed', 'Closed'), attr: tap(r.door) }) : '';
+      const count = A.weekly(m), week = m.ready ? stdRow({ icon: XI.cycle, color: m.plug ? GRN : BLU, name: T('appliance.this_week', 'This Week'), value: count === 1 ? T('appliance.one_cycle', '1 Cycle') : T('appliance.n_cycles', '{n} Cycles', { n: count }) }) : '';
+      const used = (name, v, id) => (v == null ? '' : stdRow({ icon: iconUrl('energy'), color: YEL, name, value: kwhText(v), attr: tap(id || r.energy) }));
+      const list = (rows) => { const h = rows.filter(Boolean).join(''); return h ? `<div class="list">${h}</div>` : ''; };
+      const label = (t, rows) => { const h = list(rows); return h ? `<div class="lbl">${esc(t)}</div>${h}` : ''; };
+      const PIC = { door: iconUrl('door-open'), fault: iconUrl('exclamation') };
+      let html = label(T('appliance.needs_attention', 'Needs Attention'), m.problems.map((p) => stdRow({ icon: PIC[p.kind] || XI.drop, color: p.kind === 'door' ? ORG : p.kind === 'fault' ? 'var(--hemma-color-red, #FF453A)' : BLU, name: p.title, sub: p.sub, attr: tap(p.entity) })));
+      let f = '', trace = null;
+      const pTile = program ? tile({ label: T('appliance.program', 'Program'), value: program, sub: m.programSub }) : '';
+      const pow = m.watts != null ? m.watts : r.power && num(S[r.power]) != null ? num(S[r.power]) * (S[r.power].attributes.unit_of_measurement === 'kW' ? 1000 : 1) : null;
+      const wTile = pow == null ? '' : tile({ label: T('appliance.power', 'Power'), value: String(pow < 10 ? Math.round(pow * 10) / 10 : Math.round(pow)), sub: T('appliance.watts', 'Watts'), attr: tap(r.power) });
+      if (/^(running|paused|problem)$/.test(m.state)) {
+        const still = m.state === 'paused' || m.halted, timed = m.left != null;
+        const t1 = timed ? tile({ label: T('appliance.time_left', 'Time Left'), value: A.span(m.left), sub: still ? T('appliance.paused', 'Paused') : T('appliance.done_at', 'Done at {time}', { time: at(m.end) }) })
+          : m.started ? tile({ label: T('appliance.running_for', 'Running For'), value: A.span((Date.now() - m.started) / 60000), sub: T('appliance.since', 'Since {time}', { time: at(m.started) }) }) : '';
+        html += stdTiles([t1, pTile || wTile]);
+        const doing = still ? T('appliance.paused', 'Paused') : m.state === 'problem' ? T('appliance.stopped', 'Stopped') : m.stage ? A.stageDoing(m.stage) : T('appliance.running', 'Running');
+        const top = `<div class="top"><b>${esc(doing)}</b><span>${m.pct == null ? '' : m.pct + '%'}</span></div>`;
+        if (m.steps) html += `<div class="apg" style="--k:${K}">${top}<div class="sgs">${m.steps.map((s) => `<div class="sgm${s.now ? ' now' : ''}" style="flex:${s.share} 1 0"><span class="trk"><i style="width:${Math.round(s.fill * 100)}%"></i></span><small>${esc(s.name)}</small></div>`).join('')}</div></div>`;
+        else if (m.pct != null) html += `<div class="apg flat" style="--k:${K}">${top}<span class="trk"><i style="width:${m.pct}%"></i></span></div>`;
+        else if (m.plug) trace = A.trace(m, 36e5);
+        if (trace && trace.length > 1) html += `<div class="w fcard"><div class="fhd">${esc(T('appliance.power', 'Power'))}</div><div class="plot"></div><div class="wt axis"><span>${esc(T('network.hour_ago', '1 hour ago'))}</span><span>${esc(T('energy.now', 'Now'))}</span></div></div>`;
+        const supplies = r.watch && r.watch.length && m.type === 'dishwasher' && !m.problems.some((p) => /salt|rinse/.test(p.kind)) ? ['salt', 'rinse'].filter((k) => r.watch.some((id) => ((this._hass.entities[id] || {}).translation_key || '').includes(k))) : [];
+        html += list([door, timed && m.started ? stdRow({ icon: iconUrl('clock'), color: IND, name: T('appliance.started', 'Started'), value: at(m.started) }) : '',
+          m.plug ? used(T('appliance.energy_today', 'Energy Today'), e.today) : used(T('appliance.energy', 'Energy'), e.cycle, r.cycleEnergy),
+          supplies.length ? stdRow({ icon: XI.drop, color: BLU, name: supplies.length > 1 ? T('appliance.salt_and_rinse', 'Salt and Rinse Aid') : supplies[0] === 'salt' ? T('appliance.salt', 'Salt') : T('appliance.rinse_aid', 'Rinse Aid'), value: T('appliance.ok', 'OK') }) : '',
+          m.plug ? week : '']);
+        const act = m.state === 'running' ? 'pause' : m.state === 'paused' ? 'resume' : '';
+        if (act && m.actions[act]) f = footBtn(`data-act="${act}"`, act === 'pause' ? (this._busy != null ? T('appliance.pausing', 'Pausing…') : T('appliance.pause', 'Pause')) : this._busy != null ? T('appliance.resuming', 'Resuming…') : T('appliance.resume', 'Resume'), this._busy != null);
+      } else if (m.state === 'finished') {
+        const took = m.last ? A.span((m.last.e - m.last.s) / 60000) : '';
+        html += stdTiles([tile({ label: T('appliance.finished', 'Finished'), value: at(m.finishedAt), sub: this._ago(m.finishedAt) }),
+          program ? tile({ label: T('appliance.program', 'Program'), value: program, sub: took }) : took ? tile({ label: T('appliance.duration', 'Duration'), value: took, sub: T('appliance.since', 'Since {time}', { time: at(m.last.s) }) }) : '']);
+        const cur$ = (this._hass.config || {}).currency || 'USD', L = (this._hass.locale || {}).language || this._hass.language;
+        let cost = '';
+        if (e.cost != null) { try { cost = new Intl.NumberFormat(L, { style: 'currency', currency: cur$ }).format(e.cost); } catch (x) { cost = e.cost.toFixed(2) + ' ' + cur$; } }
+        html += label(T('appliance.this_cycle', 'This Cycle'), [door, used(T('appliance.energy', 'Energy'), e.cycle, r.cycleEnergy), cost ? stdRow({ icon: XI.dollar, color: GRN, name: T('appliance.cost', 'Cost'), value: cost }) : '', week]);
+        f = footBtn('data-act="empty"', T('appliance.mark_emptied', 'Mark as Emptied'));
+      } else {
+        const last = m.last, soon = m.state === 'delayed' && m.end != null;
+        html += stdTiles([soon ? tile({ label: T('appliance.done_by', 'Done By'), value: at(m.end), sub: this._day(m.end) }) : '',
+          last ? tile({ label: T('appliance.last_cycle', 'Last Cycle'), value: this._day(last.e), sub: A.span((last.e - last.s) / 60000) }) : '',
+          m.ready && !(soon && last) ? tile({ label: T('appliance.this_week', 'This Week'), value: String(count), sub: count === 1 ? T('appliance.cycle', 'Cycle') : T('appliance.cycles', 'Cycles') }) : '']);
+        const canStart = m.state !== 'delayed' && m.state !== 'offline' && m.actions.start;
+        html += label(canStart ? T('appliance.ready_to_start', 'Ready to Start') : T('appliance.details', 'Details'), [
+          program ? stdRow({ icon: iconUrl(m.type), color: K, name: T('appliance.program', 'Program'), value: program, attr: opts.length > 1 ? 'data-page="program"' : '', chev: opts.length > 1 }) : '',
+          door, m.remote != null ? stdRow({ icon: XI.remote, color: IND, name: T('appliance.remote_start', 'Remote Start'), value: m.remote ? T('security.on', 'On') : T('state.off', 'Off') }) : '',
+          used(T('appliance.energy_month', 'Energy This Month'), e.month, r.monthEnergy)]);
+        if (canStart) f = footBtn('data-act="start"', this._busy != null ? T('appliance.starting', 'Starting…') : T('appliance.start', 'Start'), this._busy != null);
+      }
+      if (!html) html = `<div class="empty" style="text-align:center">${esc(m.state === 'offline' ? T('appliance.no_answer', 'Not answering right now') : T('appliance.no_cycles', 'No cycles yet'))}</div>`;
+      // The drawn graph is set aside while the rest is swapped, so new readings do not close its tooltip.
+      const old = body.querySelector('.plot');
+      if (old && old._k) { const n = document.createElement('div'); n.className = 'plot'; old.replaceWith(n); }
+      swapHTML(body, html);
+      const plot = body.querySelector('.plot');
+      if (plot && trace) {
+        const now = Date.now(), k = Math.floor(now / 60000) + '|' + trace[trace.length - 1].t;
+        if (old && old._k && (old._k === k || old.classList.contains('on'))) plot.replaceWith(old);
+        else {
+          let i = 0;
+          const pts = Array.from({ length: 61 }, (_, n) => { const t = now - (60 - n) * 60000; while (i + 1 < trace.length && trace[i + 1].t <= t) i++; return { t, v: trace[i].w }; }).filter((p) => p.t >= trace[0].t);
+          plot.innerHTML = chartSvg(pts.map((p) => p.v), K, false, 100) || '';
+          scrub(plot, pts, (v) => Math.round(v) + ' W', (t) => at(t), false, 100);
+          plot._k = k;
+        }
+      }
+      foot(f);
+    }
+  }
+  if (!customElements.get('hemma-appliance-panel')) customElements.define('hemma-appliance-panel', HemmaAppliancePanel);
 
   const SRV_NAMES = { adguard: 'AdGuard Home', flaresolverr: 'FlareSolverr', qbittorrentvpn: 'qBittorrent VPN', qbittorrent: 'qBittorrent', sabnzbd: 'SABnzbd', haos: 'Home Assistant' };
   const SRV_CAPS = { lvm: 'LVM', zfs: 'ZFS', nfs: 'NFS', cifs: 'CIFS', ssd: 'SSD', nvme: 'NVMe', pbs: 'PBS', vpn: 'VPN', dns: 'DNS' };
