@@ -16868,13 +16868,13 @@ window.hemmaMenuGlass = {
   function ws(hass, msg) {
     try { return Promise.resolve(hass.callWS(msg)); } catch (e) { return Promise.reject(e); }
   }
-  function past(hass, id, plug) {
+  function past(hass, id, plug, time) {
     var P = _past[id] = _past[id] || { list: [], at: 0, ok: false };
     if (!id || P.busy || !hass.callWS || Date.now() - P.at < (P.ok ? 15 : 1) * MIN) return P;
     P.busy = true;
     var now = Date.now(), tail = now - 80 * MIN;
     var hist = ws(hass, { type: 'history/history_during_period', start_time: new Date(plug ? tail : now - 7 * DAY).toISOString(),
-      entity_ids: [id], minimal_response: true, no_attributes: true, significant_changes_only: false });
+      entity_ids: time ? [id, time] : [id], minimal_response: true, no_attributes: true, significant_changes_only: false });
     var stat = plug ? ws(hass, { type: 'recorder/statistics_during_period', start_time: new Date(now - 7 * DAY).toISOString(),
       statistic_ids: [id], period: '5minute', types: ['mean', 'max'] }).catch(function () { return {}; }) : Promise.resolve(null);
     Promise.all([hist, stat]).then(function (r) {
@@ -16895,6 +16895,7 @@ window.hemmaMenuGlass = {
         });
         list = old.concat(list);
       }
+      if (time) P.times = ((r[0] || {})[time] || []).map(function (x) { return { t: Number(x.lu != null ? x.lu : x.lc) * 1000, s: x.s }; });
       P.list = list; P.ok = true;
     }).catch(function () {}).then(function () { P.busy = false; P.at = Date.now(); P.v = (P.v || 0) + 1; tell(); });
     return P;
@@ -16909,11 +16910,21 @@ window.hemmaMenuGlass = {
     }
     return P.list;
   }
+  function stoppedEarly(hass, time, times, x) {
+    if (!time || !times || !x.e || x.fin || x.cut) return false;
+    var p = times.filter(function (y) { return y.t >= x.s - MIN && y.t < x.e - 5000 && !OFFLINE.test(plain(y.s)); }).pop();
+    var end = p && endAt(p.s, attr(hass, time), p.t), left = end == null ? 0 : end - x.e;
+    return left > 20 * MIN && left > (x.e - x.s + left) / 4;
+  }
   function runs(hass, r, now) {
-    var id = r.main, P = past(hass, id, r.plug), list = live(hass, id, P, r.plug);
+    var id = r.main, P = past(hass, id, r.plug, r.plug ? '' : r.time), list = live(hass, id, P, r.plug), ts = !r.plug && r.time && hass.states[r.time];
+    if (ts) {
+      var L = P.times = P.times || [];
+      if (!L.length || L[L.length - 1].s !== ts.state) L.push({ t: Date.parse(ts.last_updated) || now, s: ts.state });
+    }
     if (!P.ok) return null;
     if (r.plug) return runsOfPower(list, r.type, now);
-    if (P.rv !== P.v || !P.runs) { P.runs = runsOfStates(list, id); P.rv = P.v; }
+    if (P.rv !== P.v || !P.runs) { P.runs = runsOfStates(list, id); P.runs.forEach(function (x) { if (stoppedEarly(hass, r.time, P.times, x)) x.cut = true; }); P.rv = P.v; }
     return P.runs;
   }
   function doorOpen(s) { return /^(on|open|opened|offen|ajar)$/.test(plain(s)); }
@@ -16997,11 +17008,14 @@ window.hemmaMenuGlass = {
   function endOf(hass, id) {
     var st = id && hass.states[id];
     if (!st || OFFLINE.test(plain(st.state))) return null;
-    var a = st.attributes || {}, seen = Date.parse(st.last_updated) || Date.now(), n;
-    if (a.device_class === 'timestamp' || /^\d{4}-\d\d-\d\d[T ]/.test(st.state)) { n = Date.parse(st.state); return isFinite(n) ? n : null; }
-    var hm = /^(\d+):(\d\d)(?::(\d\d))?$/.exec(st.state);
+    return endAt(st.state, st.attributes || {}, Date.parse(st.last_updated) || Date.now());
+  }
+  function endAt(s, a, seen) {
+    var n;
+    if (a.device_class === 'timestamp' || /^\d{4}-\d\d-\d\d[T ]/.test(s)) { n = Date.parse(s); return isFinite(n) ? n : null; }
+    var hm = /^(\d+):(\d\d)(?::(\d\d))?$/.exec(s);
     if (hm) return seen + (Number(hm[1]) * 60 + Number(hm[2])) * MIN;
-    n = parseFloat(st.state);
+    n = parseFloat(s);
     if (!isFinite(n) || n < 0) return null;
     var u = String(a.unit_of_measurement || '').toLowerCase();
     return seen + n * (/^s(ec|econds?)?$/.test(u) ? 1000 : /^(h|hr|hours?)$/.test(u) ? HOUR : MIN);

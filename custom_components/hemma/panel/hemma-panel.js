@@ -18125,6 +18125,7 @@ class HemmaPanel extends HTMLElement {
     const tile = newTile(type);
     if (entity) tile.entity = entity;
     if (name) tile.name = name;
+    else if (type.id === "appliance") delete tile.name;
     if (dom === "timer") tile.variables = Object.assign({}, tile.variables, { size: "small" });
     return tile;
   }
@@ -18972,6 +18973,7 @@ class HemmaPanel extends HTMLElement {
         N._cards.push(card);
         src = scratch.querySelector(".t");
         if (src) { src.classList.remove("hide"); src.querySelectorAll(".ic").forEach((ic) => { try { N._iconOf(ic); } catch (e) {} }); }
+        if (src && type.id === "appliance") N._apRing(src, N._kindState(card).ring);
         N._cards = was;
       } catch (e) { src = null; }
     }
@@ -22556,7 +22558,7 @@ class HemmaPanel extends HTMLElement {
             : (TILE_COLOR[kind] || TILE_TINT));
         }
       }
-      el.querySelector(".mname").textContent = tile.name || (type && _sx(type.label)) || _sx("Tile");
+      el.querySelector(".mname").textContent = tile.name || (kind === "appliance" && this._tileDefaultName(null, tile)) || (type && _sx(type.label)) || _sx("Tile");
       el.querySelector(".mstate").textContent =
         tileStateWord(kind, tile, ent, this._hass.states, this._hass);
       const ring = tileProgressOn(tile, ent);
@@ -24505,7 +24507,7 @@ class HemmaPanel extends HTMLElement {
 
   _tileCard(room, tile, i, pane) {
     const type = tileTypeAny(tile) || RAW_TILE;
-    const glyphNow = () => (type.glyphFromEntity
+    const glyphNow = () => (type.id === "appliance" && tile.entity && window.hemmaAppliance ? window.hemmaAppliance.parts(this._hass, tile.entity, tile.variables).type : type.glyphFromEntity
       ? type.glyphFromEntity[String(tile.entity || "").split(".")[0]] : null);
 
     const box = document.createElement("div");

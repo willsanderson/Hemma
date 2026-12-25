@@ -4390,7 +4390,7 @@ class HemmaNativePanel extends HTMLElement {
         if (!c.entity || has.has(c.entity)) return;
         has.add(c.entity);
         const a = S[c.entity] && S[c.entity].attributes;
-        add({ kind: "tile", tag: TI, label: c.name || (a && a.friendly_name) || c.entity, sub: r.name, icon: this._tileIconFor(c.entity), words: [c.entity, a && a.friendly_name].join(" "), run: () => this._edJump(r, c.entity) });
+        add({ kind: "tile", tag: TI, label: c.name || (this._kind(c) === "appliance" && this._kindState(c).name) || (a && a.friendly_name) || c.entity, sub: r.name, icon: this._tileIconFor(c.entity), words: [c.entity, a && a.friendly_name].join(" "), run: () => this._edJump(r, c.entity) });
       });
     });
     const DEV = ["light", "switch", "fan", "climate", "cover", "lock", "media_player", "humidifier", "vacuum", "camera", "plant", "water_heater"];
