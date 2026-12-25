@@ -2417,5 +2417,8 @@
   "studio.one_hour": "一小时",
   "studio.marked_as_emptied": "标记为已取出",
   "studio.when_finished": "完成后",
-  "studio.notify": "通知"
+  "studio.notify": "通知",
+  "studio.device_names": "设备名称",
+  "studio.full_name": "完整名称",
+  "studio.short_name": "简短名称"
 }

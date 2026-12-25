@@ -2403,5 +2403,8 @@
 	"studio.one_hour": "En timme",
 	"studio.marked_as_emptied": "Markerad som tömd",
 	"studio.when_finished": "När den är klar",
-	"studio.notify": "Avisera"
+	"studio.notify": "Avisera",
+	"studio.device_names": "Enhetsnamn",
+	"studio.full_name": "Hela namnet",
+	"studio.short_name": "Kort namn"
 }

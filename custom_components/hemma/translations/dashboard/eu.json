@@ -2331,5 +2331,8 @@
   "studio.one_hour": "Ordubete",
   "studio.marked_as_emptied": "Hustuta markatu arte",
   "studio.when_finished": "Amaitzean",
-  "studio.notify": "Jakinarazi"
+  "studio.notify": "Jakinarazi",
+  "studio.device_names": "Gailuen izenak",
+  "studio.full_name": "Izen osoa",
+  "studio.short_name": "Izen laburra"
 }

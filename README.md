@@ -182,7 +182,7 @@ Everyone in your home can use the dashboard. Editing it and changing its setting
 - **A plant assistant** that checks a plant's last week of readings against its needs and tells you what to do, using Home Assistant's AI Task when you have one set up.
 - **Backgrounds** in your own photos, a color, or eight gradients, with Dynamic to follow the sun and Match Artwork to follow the music.
 - **Screensavers** for tablets and a bedside display for iPhone in landscape, each with a red Night Mode for dark rooms.
-- **Your language.** Hemma comes in English, Basque, French, German, Simplified Chinese, Spanish and Swedish, and follows your Home Assistant language and number formats.
+- **Your language.** Hemma comes in English, Basque, Brazilian Portuguese, French, German, Simplified Chinese, Spanish and Swedish, and follows your Home Assistant language and number formats.
 
 </details>
 
@@ -239,6 +239,7 @@ Hemma keeps your layout in its own file and builds ordinary Home Assistant dashb
 - **[Homio](https://github.com/iamtherufus/Homio)** by [@iamtherufus](https://github.com/iamtherufus), the original concept and base implementation.
 - **[@SH1FT-W](https://github.com/SH1FT-W)**, for finding and fixing more of Hemma's rough edges than anyone, and for [Casora](https://github.com/SH1FT-W/casora), whose ideas several 2.4 features build on.
 - The French translation was contributed in [#101](https://github.com/willsanderson/Hemma/issues/101).
+- The Brazilian Portuguese translation was contributed by [@acnazarejr](https://github.com/acnazarejr) in [#136](https://github.com/willsanderson/Hemma/pull/136).
 - Built and maintained by [@willsanderson](https://github.com/willsanderson).
 - Developed with [Claude Code](https://claude.com/claude-code). Every feature is my design, every change is tested on real phones, tablets and desktops, and a release ships only after the automated test suite passes.
 

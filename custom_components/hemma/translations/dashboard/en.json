@@ -2417,5 +2417,8 @@
   "studio.one_hour": "One Hour",
   "studio.marked_as_emptied": "Marked as Emptied",
   "studio.when_finished": "When Finished",
-  "studio.notify": "Notify"
+  "studio.notify": "Notify",
+  "studio.device_names": "Device Names",
+  "studio.full_name": "Full Name",
+  "studio.short_name": "Short Name"
 }

@@ -2331,5 +2331,8 @@
   "studio.one_hour": "Una hora",
   "studio.marked_as_emptied": "Marcado como vaciado",
   "studio.when_finished": "Al terminar",
-  "studio.notify": "Notificar"
+  "studio.notify": "Notificar",
+  "studio.device_names": "Nombres de dispositivos",
+  "studio.full_name": "Nombre completo",
+  "studio.short_name": "Nombre corto"
 }
