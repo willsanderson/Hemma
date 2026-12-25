@@ -14603,7 +14603,7 @@ window.hemmaMenuGlass = {
       'hemma:plant': _hemmaT('notify.group.plants', 'Plants'),
       'hemma:appliance': _hemmaT('notify.group.appliances', 'Appliances'),
     };
-    var g = groupOf(r);
+    var g = groupOf(r).replace(/^(hemma:appliance)-\w+$/, '$1');
     if (KIND[g]) return KIND[g];
     var h = hassOf();
     var st = h && h.states && h.states[r.entity];
