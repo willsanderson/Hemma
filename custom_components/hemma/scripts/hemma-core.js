@@ -16914,7 +16914,7 @@ window.hemmaMenuGlass = {
     if (!time || !times || !x.e || x.fin || x.cut) return false;
     var p = times.filter(function (y) { return y.t >= x.s - MIN && y.t < x.e - 5000 && !OFFLINE.test(plain(y.s)); }).pop();
     var end = p && endAt(p.s, attr(hass, time), p.t), left = end == null ? 0 : end - x.e;
-    return left > 20 * MIN && left > (x.e - x.s + left) / 4;
+    return left > 30 * MIN && left > (x.e - x.s + left) * 0.4;
   }
   function runs(hass, r, now) {
     var id = r.main, P = past(hass, id, r.plug, r.plug ? '' : r.time), list = live(hass, id, P, r.plug), ts = !r.plug && r.time && hass.states[r.time];

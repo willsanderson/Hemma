@@ -5911,7 +5911,7 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
       const TEAL = 'var(--hemma-color-teal, #00C3D0)', IND = 'var(--hemma-color-indigo, #7D7AFF)', YEL = 'var(--hemma-color-yellow, #FFCC00)', GRN = 'var(--hemma-color-green, #30D158)', ORG = 'var(--hemma-color-orange, #FF9230)', BLU = 'var(--hemma-color-blue, #0A84FF)';
       const program = this._chose && !m.lit ? A.optionName(this._hass, r.chooser, this._chose) : m.program;
       const door = m.door ? stdRow({ icon: iconUrl(m.door === 'locked' ? 'lock-fill' : m.door === 'open' ? 'door-open' : 'door-closed'), color: m.door === 'open' ? ORG : TEAL, name: T('appliance.door', 'Door'),
-        value: m.door === 'locked' ? T('lock.locked', 'Locked') : m.door === 'open' ? T('security.open', 'Open') : T('security.closed', 'Closed'), attr: tap(r.door) }) : '';
+        value: m.door === 'locked' ? T('appliance.door.locked', 'Locked') : m.door === 'open' ? T('appliance.door.open', 'Open') : T('appliance.door.closed', 'Closed'), attr: tap(r.door) }) : '';
       const count = A.weekly(m), week = m.ready ? stdRow({ icon: XI.cycle, color: m.plug ? GRN : BLU, name: T('appliance.this_week', 'This Week'), value: count === 1 ? T('appliance.one_cycle', '1 Cycle') : T('appliance.n_cycles', '{n} Cycles', { n: count }) }) : '';
       const used = (name, v, id) => (v == null ? '' : stdRow({ icon: iconUrl('energy'), color: YEL, name, value: kwhText(v), attr: tap(id || r.energy) }));
       const list = (rows) => { const h = rows.filter(Boolean).join(''); return h ? `<div class="list">${h}</div>` : ''; };

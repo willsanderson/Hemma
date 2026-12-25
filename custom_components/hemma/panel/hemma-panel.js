@@ -18997,6 +18997,7 @@ class HemmaPanel extends HTMLElement {
       Object.assign(snap.style, { width: r.width + "px", height: r.height + "px", position: "absolute", left: "0", top: "0", margin: "0", transform: k < 1 ? `scale(${k})` : "none", transformOrigin: "0 0", opacity: "1", visibility: "visible", boxShadow: "0 10px 28px rgba(0,0,0,.3)", pointerEvents: "none" });
       snap.removeAttribute("data-tid"); snap.removeAttribute("data-e");
       snap.querySelectorAll(".rsz, .rm, .hb, .edhide, .edeye").forEach((n) => n.remove());
+      snap.querySelectorAll(".prg").forEach((n) => { n.parentNode.style.position = "relative"; Object.assign(n.style, { position: "absolute", inset: "0", transform: "rotate(-90deg)" }); });
       const fit = document.createElement("div");
       fit.style.cssText = `position:relative;width:${r.width * k}px;height:${r.height * k}px;`;
       fit.appendChild(snap);
