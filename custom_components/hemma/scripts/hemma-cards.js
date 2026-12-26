@@ -3507,9 +3507,8 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       (devs[e.device_id] = devs[e.device_id] || []).push(id);
     }
     const offline = [];
-    let online = 0;
     Object.entries(devs).forEach(([dev, ids]) => {
-      if (ids.some((id) => S[id].state !== 'unavailable')) { online++; return; }
+      if (ids.some((id) => S[id].state !== 'unavailable')) return;
       // TVs and speakers go unavailable whenever they are switched off, and a restored entity belongs to something that is gone.
       if (skip.has(dev) || ids.some((id) => id.startsWith('media_player.')) || ids.every((id) => S[id].attributes.restored)) return;
       const ago = now - Math.max(...ids.map((id) => Date.parse(S[id].last_changed) || now));
@@ -3521,7 +3520,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     const upd = Object.keys(S).filter((id) => id.startsWith('update.'));
     const owed = upd.some((id) => { const e = S[id], a = e.attributes; return e.state === 'off' && a.installed_version && a.installed_version === a.latest_version && /restart/i.test(String(a.release_summary || '')); }) || !!(window.hemmaRestartOwed && window.hemmaRestartOwed().length);
     const m = { opt, repairs: reps, offline: sysOn(opt, 'offline') ? offline : [], low: sysOn(opt, 'batteries') ? low : [], updates: sysOn(opt, 'updates') ? upd.filter((id) => S[id].state === 'on').length : 0,
-      restart: sysOn(opt, 'updates') && owed, online, batteries: bats.length };
+      restart: sysOn(opt, 'updates') && owed, batteries: bats.length };
     m.alerts = m.repairs.length + m.offline.length + m.low.length;
     m.active = !!(m.alerts || m.updates || m.restart);
     sysMemo = { key, S, at: now, m };
@@ -3556,7 +3555,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       if (!this._built) return;
       const root = this.shadowRoot, st = document.createElement('style');
       st.textContent = `.sys, .spg { display: contents; }
-        .sys .li .tm { font-style: normal; } .sys .li.nw b { display: block; white-space: nowrap; } .sys .li.nw .v { display: block; } .sys .notm .tm, .sys:not(.full) .li.wide { display: none; } @media (min-width: 769px) { .sys .li.wide.wide.wide { display: flex; } }
+        .sys .li .tm { font-style: normal; } .sys .li.nw b { display: block; white-space: nowrap; } .sys .li.nw .v { display: block; } .sys .notm .tm { display: none; }
         .spg .li b { white-space: nowrap; } .spg .li .v.ok { color: #30D158; }
         .spg .sgd { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--k); }
         .spg .nt { flex: none; align-self: stretch; box-sizing: border-box; padding: 14px 16px; font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; }
@@ -3839,11 +3838,10 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       if (sysOn(o, 'backup') && (srv.backup !== undefined || this._due('backup'))) about.push(li(ICX(mdi.url('backup-restore'), '#30D158'), T('system.last_backup', 'Last Backup'), '', (srv.backup === undefined ? val('–') : srv.backup ? `<span class="v${Date.now() - srv.backup > 8 * 864e5 ? ' late' : ''}">${esc(this._day(srv.backup))}<i class="tm">, ${esc(calTime(h, srv.backup))}</i></span>` : val(T('system.never', 'Never'))) + (adm && hasC('backup') ? CHEV_SVG : ''), adm && hasC('backup') ? 'data-page="backup"' : ''));
       const hvc = document.documentElement.classList.contains('hemma-hv'), calm = !att.length && !(sysOn(o, 'updates') && u.rows.length);
       if (sysOn(o, 'updates') && !u.rows.length) about.push(li(ICO(hvc ? 'update-fill' : 'updates', '#00C3D0'), T('system.updates', 'Updates'), '', val(Tt('updates.up_to_date', 'Up to date'))));
-      if (sysOn(o, 'offline') && m.online) about.push(li(ICO('wifi', '#FF9230'), T('battery.devices', 'Devices'), '', val(T('system.n_online', '{n} Online', { n: m.online })), '', ' wide'));
       if (calm && sysOn(o, 'batteries') && m.batteries) about.push(li(ICO('battery', '#30D158'), T('battery.title', 'Batteries'), '', val(T('state.healthy', 'Healthy'))));
       if (about.length) html += lbl('Home Assistant') + list(about);
       this._foot('');
-      html = `<div class="sys${calm ? ' full' : ''}">${html}</div>`;
+      html = `<div class="sys">${html}</div>`;
       body.classList.remove('done');
       if (body._html !== html) { body._html = html; body.innerHTML = html; needMdi(glyphs.concat('mdi:backup-restore'), () => { if (!this._det && !this._rep && !this._all) { body._html = null; this._paint(); } }); }
       body.querySelectorAll('.ftile').forEach((g) => {
@@ -4732,7 +4730,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       d.style.visibility = vis;
       return box;
     }
-    _range() { const a = this._st().attributes; return [Number(a.min_temp) || 45, Number(a.max_temp) || 95, Number(this._config.temp_step) || Number(a.target_temp_step) || 0.5]; }
+    _range() { const a = this._st().attributes, c = /C/.test((((this._hass || {}).config || {}).unit_system || {}).temperature || ''), n = (v, d) => (v == null || v === '' || !Number.isFinite(Number(v)) ? d : Number(v)); return [n(a.min_temp, c ? 7 : 45), n(a.max_temp, c ? 35 : 95), Number(this._config.temp_step) || Number(a.target_temp_step) || 0.5]; }
     _attr(k, v) { return attrName(this._hass, this._st(), k, v); }
     _modeName(m) { return this._hass.formatEntityState ? this._hass.formatEntityState({ ...this._st(), state: m }) : m; }
     _build() {
@@ -12992,7 +12990,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
         window.hemmaCapPick(vw, [['auto', T('media.view_auto', 'Auto'), LIB_I.vauto], ['grid', T('media.view_grid', 'Grid'), LIB_I.vgrid], ['list', T('media.view_list', 'List'), LIB_I.vlist]], this._libView(), (k) => {
           try { localStorage.setItem('hemma_lib_view', k); } catch (_) {}
           const top = this._lstack && this._lstack[this._lstack.length - 1];
-          if (top) this._libDraw(top, 0);
+          if (top) { top.y = 0; this._libDraw(top, 0); }
         }, this.shadowRoot.querySelector('.wrap'));
       };
       const inp = pg.querySelector('.lf input'), lf = pg.querySelector('.lf');
@@ -13036,6 +13034,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       if (title != null) { pg.querySelector('.lt b').textContent = title; pg.querySelector('.lt small').textContent = sub || ''; }
       pg.classList.remove('flt');
       pg.querySelector('.lvw').hidden = true;
+      pg.querySelector('.ls').onscroll = null;
       pg.querySelector('.ls').innerHTML = `<div class="lspin" role="progressbar" aria-label="${esc(T('media.library_loading', 'Loading'))}">${[0, 1, 2, 3, 4, 5, 6, 7].map((k) => `<i style="transform:rotate(${k * 45}deg);opacity:${(0.25 + 0.75 * (k + 1) / 8).toFixed(2)}"></i>`).join('')}</div>`;
     }
     _libUrl(url) {
@@ -13085,13 +13084,14 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       this._libMarkSt = null;
       this._libReclip();
       this._libTok = null;
+      this._libBusy = false;
       const wrap = this.shadowRoot.querySelector('.wrap');
       if (wrap && wrap.classList.contains('libon')) { wrap.classList.remove('libon'); this._libDeep(false); }
     }
     _libBack() {
       if (!this._lstack) return;
+      if (!this._libTok) this._lstack.pop();
       this._libTok = null;
-      this._lstack.pop();
       if (!this._lstack.length) { this._libClose(); return; }
       this._libDraw(this._lstack[this._lstack.length - 1], -1);
     }
@@ -13131,7 +13131,8 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     _libFilter(q) {
       const pg = this.shadowRoot.querySelector('.lbp');
       if (!pg) return;
-      const k = String(q || '').trim().toLowerCase(), ls = pg.querySelector('.ls');
+      const k = String(q || '').trim().toLowerCase(), ls = pg.querySelector('.ls'), top = this._lstack && this._lstack[this._lstack.length - 1];
+      if (top) top.q = String(q || '');
       pg.querySelector('.lf').classList.toggle('has', !!k);
       let n = 0;
       ls.querySelectorAll('[data-i]').forEach((el) => { const on = !k || (el._t || '').indexOf(k) >= 0; el.hidden = !on; if (on) n++; });
@@ -13140,6 +13141,12 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       if (k && !n) { if (!none) { none = document.createElement('div'); none.className = 'lnone'; ls.appendChild(none); } none.textContent = T('media.library_none', 'No matches'); }
       else if (none) none.remove();
       ls.querySelectorAll('.lr:not([hidden])').forEach((el, i) => el.classList.toggle('l1', i === 0));
+    }
+    _libPlace(node, ls) {
+      const y = node.y || 0, on = ls.onscroll;
+      ls.onscroll = () => { node.y = ls.scrollTop; on(); };
+      ls.scrollTop = y;
+      on();
     }
     _libHero(node, dir) {
       const pg = this._libPage(), n = node.n, res = node.res, cls = (n && (n.media_class || '')) || (res && res.media_class) || '';
@@ -13197,6 +13204,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       ls.querySelectorAll('[data-m]').forEach((el) => { el.onclick = (e) => { e.stopPropagation(); queue(el, kids[+el.dataset.m]); }; });
       ls.querySelectorAll('[data-i]').forEach((el) => { el.onclick = (e) => { e.stopPropagation(); const c = kids[+el.dataset.i]; if (c.can_expand && !(c.can_play && (c.media_class === 'track' || c.media_class === 'episode'))) this._libPush(c, 1); else if (c.can_play) play(c); }; });
       ls.onscroll = () => { const h = ha.offsetHeight - 70; pg.classList.toggle('hsc', ls.scrollTop > h); };
+      this._libPlace(node, ls);
       this._libMark();
       if (dir && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) ls.animate([{ transform: `translateX(${dir * 36}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: 'cubic-bezier(0.2, 0.9, 0.25, 1)' });
       return true;
@@ -13247,7 +13255,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       const ls = pg.querySelector('.ls'), inp = pg.querySelector('.lf input');
       pg.querySelector('.lvw').hidden = true;
       const name = depth === 1 ? T('media.library', 'Library') : src ? src.name : (res && res.title) || '';
-      inp.value = ''; pg.querySelector('.lf').classList.remove('has');
+      inp.value = node.q || ''; pg.querySelector('.lf').classList.toggle('has', !!node.q);
       inp.placeholder = T('media.library_filter', 'Filter {name}', { name });
       pg.classList.toggle('flt', kids.length > 6);
       if (!res || !kids.length) { ls.innerHTML = `<div class="lo2">${esc(res ? T('media.library_empty', 'Nothing here') : T('media.library_na', 'Not available'))}</div>`; return; }
@@ -13273,6 +13281,8 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       pg.classList.remove('scd');
       ls.onscroll = () => { const on = ls.scrollTop > 2; if (on && !pg.classList.contains('scd')) pg.querySelector('.lsv').style.top = ls.offsetTop + 'px'; pg.classList.toggle('scd', on); };
       kids.forEach((c, i) => { const el = ls.querySelector(`[data-i="${i}"]`); if (el) el._t = String(c.title || '').toLowerCase(); });
+      if (node.q) this._libFilter(node.q);
+      this._libPlace(node, ls);
       ls.querySelectorAll('[data-u]').forEach((el) => this._libArt(el, el.dataset.u));
       const pick = (c) => {
         if (!c) return;

@@ -2296,6 +2296,26 @@ window.hemmaMenuGlass = {
     };
   }
 
+  // Music Assistant adds its own player for a speaker that is already here; the two devices share an id or a MAC.
+  window._hemmaOneSpeaker = function (ids, states) {
+    const H = (typeof document !== 'undefined' && (document.querySelector('home-assistant') || {}).hass) || {};
+    const flat = (v) => String(v || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    const info = (id) => {
+      const e = (H.entities || {})[id] || {}, d = (H.devices || {})[e.device_id] || {}, ma = e.platform === 'music_assistant';
+      const keys = (d.identifiers || []).concat(d.connections || []).map((x) => flat(x[1])).filter((k) => k.length >= 8);
+      return { ma, keys: ma ? keys.map((k) => (/^ap[0-9a-f]{12}$/.test(k) ? k.slice(2) : k)) : keys };
+    };
+    const score = (id) => { const s = states[id] || {}; return s.state === 'playing' || s.state === 'buffering' ? 2 : s.state === 'paused' ? 1 : 0; };
+    const out = [];
+    ids.forEach((id) => {
+      const me = info(id);
+      const k = out.findIndex((o) => o.i.ma !== me.ma && o.i.keys.some((x) => me.keys.includes(x)));
+      if (k < 0) out.push({ id, i: me });
+      else if (score(id) > score(out[k].id)) out[k] = { id, i: me };
+    });
+    return out.map((o) => o.id);
+  };
+
   if (typeof window._hemmaNPSources !== 'function') {
     window._hemmaNPSources = function (states, V) {
       const norm = (x) => String(x ?? '').trim();
@@ -2402,6 +2422,8 @@ window.hemmaMenuGlass = {
           posAt: ms(a.media_position_updated_at),
         });
       }
+      const one = window._hemmaOneSpeaker(out.map((r) => r.entity), states);
+      if (one.length < out.length) out.splice(0, out.length, ...out.filter((r) => one.includes(r.entity)));
 
       for (const { i, sid, tau } of window._hemmaPlexSrc(V, states)) {
         const sState = sid && states[sid];
@@ -2742,6 +2764,7 @@ window.hemmaMenuGlass = {
         parts.push(acc.eid + String(sa && sa.state) + String(saa.game || '') + String(saa.game_details || '') + artSig(saa.game_image_main || saa.game_image_large || saa.game_image_header || ''));
       }));
       parts.push('pin:' + String(V.pinned_key || ''));
+      parts.push('dev:' + !!(ha && ha.hass && ha.hass.devices));
       const sig = parts.join('|');
       const c = window._hemmaNPStore(V, 'memo');
       if (c.sig === sig && c.states === states) return c.list;

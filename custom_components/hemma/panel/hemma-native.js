@@ -3696,7 +3696,8 @@ class HemmaNativePanel extends HTMLElement {
         return s === "idle";
       };
       const P = window._hemmaPCSources ? window._hemmaPCSources(S, {}) || {} : {};
-      let n = ids.filter(live).length + (P.discord ? 1 : 0) + (P.steam ? 1 : 0);
+      const on = ids.filter(live);
+      let n = (window._hemmaOneSpeaker ? window._hemmaOneSpeaker(on, S) : on).length + (P.discord ? 1 : 0) + (P.steam ? 1 : 0);
       const NV = this._npV || window._hemmaLastNPV;
       if (window._hemmaNP && NV && !this._chipRm) { try { n = (window._hemmaNP(S, NV) || []).filter((r) => r && r.entity && (r.playing || r.state === "paused")).length; } catch (e) {} }
       return n === 0 ? T("media.none_playing", "None Playing") : T("media.n_playing", "{n} Playing", { n });

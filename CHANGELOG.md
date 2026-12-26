@@ -41,6 +41,9 @@ Restart Home Assistant once after updating to turn on dashboards for each person
 - **One low battery level:** Low Battery Level under Notifications now also applies to the Batteries and System tiles, which always used 20%.
 - **Notifications that open the right popup:** tapping a low battery alert opens Batteries, and tapping something recently added opens Recently Added, even when those tiles aren't on your dashboard.
 - **One look for every settings page:** a tile's settings now match the rest of Dashboard Settings. Switches are the same size everywhere, and rows, headings and margins line up from page to page.
+- **Going back in the media library:** Back now returns to the folder you were in, even while the next one is still loading, and keeps your filter and your place in the list.
+- **Thermostats that start at 0°:** a thermostat whose lowest temperature is 0 can now be set over its whole range. One that doesn't report its limits gets sensible ones in Celsius too.
+- **One speaker, one row:** a speaker that is in Home Assistant directly and again through Music Assistant shows once in Now Playing and in the media badge.
 - **Home Assistant icon:** it sat a little low in its circle. It's now centered.
 - **Updates popup spacing:** on tablets and desktops, the Repairs heading no longer touches the updates above it.
 
