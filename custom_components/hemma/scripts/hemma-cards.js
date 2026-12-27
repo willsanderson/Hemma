@@ -11331,7 +11331,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
   };
 
   // The media popup shows only the controls a player declares; everything else stays behind the gear in HA's own dialog.
-  const MF = { PAUSE: 1, SEEK: 2, VOL: 4, MUTE: 8, PREV: 16, NEXT: 32, ON: 128, OFF: 256, SOURCE: 2048, PLAY: 16384, BROWSE: 131072 };
+  const MF = { PAUSE: 1, SEEK: 2, VOL: 4, MUTE: 8, PREV: 16, NEXT: 32, ON: 128, OFF: 256, SOURCE: 2048, PLAY: 16384, SHUFFLE: 32768, BROWSE: 131072, REPEAT: 262144 };
   const MD_I = {
     prev: '<svg class="g2" viewBox="0 0 30.91 17.43"><path fill="currentColor" d="M27.653 2.324L27.653 15.105Q27.653 16.964 26.046 16.028L15.085 9.65Q13.478 8.714 15.085 7.779L26.046 1.4Q27.653 0.465 27.653 2.324ZM14.64 2.324L14.64 15.105Q14.64 16.964 13.033 16.028L2.072 9.65Q0.465 8.714 2.072 7.779L13.033 1.4Q14.64 0.465 14.64 2.324Z"/></svg>',
     next: '<svg class="g2" viewBox="0 0 30.91 17.43"><path fill="currentColor" d="M3.253 2.324L3.253 15.105Q3.253 16.964 4.86 16.028L15.822 9.65Q17.429 8.714 15.822 7.779L4.86 1.4Q3.253 0.465 3.253 2.324ZM16.267 2.324L16.267 15.105Q16.267 16.964 17.874 16.028L28.835 9.65Q30.442 8.714 28.835 7.779L17.874 1.4Q16.267 0.465 16.267 2.324Z"/></svg>',
@@ -11691,6 +11691,23 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
   .trow > button.lbt svg { width: 15px; height: 15px; }
   .trow > button.lbt::before { inset: 0; }
   :host(.fullp) .trow > button.lbt { display: none; }
+  .trow > .lbt + .lbt { margin-left: -4px; }
+  .trow > button.lbt.opn { background: rgba(var(--hv-pk, 255,255,255),0.34); }
+  :host .wrap.med .tp.sr, :host .wrap.med.wash .tp.sr { padding: 0; }
+  .tp button.mdb { position: relative; color: rgba(var(--hv-pk, 255,255,255),0.5); transition: color .2s ease, opacity .2s ease; }
+  .tp button.mdb svg { position: relative; height: 23px; }
+  .tp button.mdb::before { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: rgba(var(--hv-pk, 255,255,255),0.2); opacity: 0; transform: scale(0.8); transition: opacity .2s ease, transform .2s ease; }
+  .tp button.mdb.on { color: var(--hv-pi, #fff); }
+  .tp button.mdb.on::before { opacity: 1; transform: none; }
+  .spk .sr .mv { position: relative; flex: none; height: 30px; border: 0; border-radius: 15px; padding: 0 13px; background: rgba(var(--hv-pk, 255,255,255),0.2); color: var(--hv-pi, #fff); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: opacity .2s ease; }
+  .spk .sr.on .mv { display: none; }
+  .spk .sr .mv:active { opacity: .7; } .spk .sr .mv:disabled { opacity: .45; cursor: default; }
+  @media (max-width: 768px) {
+    :host(.fullp) .frow > .spt { display: none; }
+    :host(.fullp) .fcol > .tp.sr { grid-template-columns: repeat(5, auto); justify-content: space-between; column-gap: 0; }
+    :host(.fullp) .fcol > .tp.sr .rsp { display: block !important; width: 44px; }
+    :host(.fullp) .fcol > .tp.sr > .mdb { width: 44px; height: 44px; }
+  }
   :host(.fullp) .trow > .frow { flex: 1; min-width: 0; }
   .wrap.libnow > *, .wrap.libnow > .lbp { transition: none !important; }
   .wrap > .lbp { position: absolute; inset: calc(-1 * var(--rx-t, 0px)) 0 calc(-1 * var(--rx-b, 0px)); z-index: 6; display: flex; flex-direction: column; transform: translateX(100%); opacity: 0; pointer-events: none;
@@ -11864,6 +11881,8 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
   vgrid: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="3.5" y="3.5" width="7.5" height="7.5" rx="2"/><rect x="13" y="3.5" width="7.5" height="7.5" rx="2"/><rect x="3.5" y="13" width="7.5" height="7.5" rx="2"/><rect x="13" y="13" width="7.5" height="7.5" rx="2"/></svg>',
   vlist: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M9 6h11.5M9 12h11.5M9 18h11.5"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor" stroke="none"/></svg>',
   shuffle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h3.5c2 0 3.2 1 4.3 2.7l2.4 4.6c1.1 1.7 2.3 2.7 4.3 2.7H21M3 17h3.5c1.4 0 2.4-.5 3.2-1.4M13.3 8.4c.8-.9 1.8-1.4 3.2-1.4H21M18.5 4.5 21 7l-2.5 2.5M18.5 14.5 21 17l-2.5 2.5"/></svg>',
+  repeat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.2V10a3.5 3.5 0 0 1 3.5-3.5H20M17.4 3.9 20 6.5l-2.6 2.6M20 12.8V14a3.5 3.5 0 0 1-3.5 3.5H4M6.6 20.1 4 17.5l2.6-2.6"/></svg>',
+  repeat1: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.2V10a3.5 3.5 0 0 1 3.5-3.5H12M20 12.8V14a3.5 3.5 0 0 1-3.5 3.5H4M6.6 20.1 4 17.5l2.6-2.6M17 5.2l2-1.4v6.4"/></svg>',
   more: '<svg viewBox="0 0 18 4" fill="currentColor"><circle cx="2" cy="2" r="2"/><circle cx="9" cy="2" r="2"/><circle cx="16" cy="2" r="2"/></svg>',
   next: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M4 11h10M4 16h6"/><path d="M16.5 13.5v6l4.5-3z" fill="currentColor"/></svg>',
   queue: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 6h12M4 11h12M4 16h7M18 14v6M15 17h6"/></svg>',
@@ -12437,17 +12456,45 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       const L = rm ? `<button type="button" class="rmb" data-notip>${RM_I.remote}</button>` : '',
         R = spk ? `<button type="button" class="apb spb" data-notip>${RM_I.air}</button>` : apps ? `<button type="button" class="apb${conn ? ' dev' : ''}" data-notip>${conn ? RM_I.air : RM_I.apps}</button>`
           : rm && atv && f(MF.SOURCE) ? `<button type="button" class="apb" data-notip disabled>${RM_I.apps}</button>` : '';
-      const l = L || (R ? '<span class="rsp"></span>' : ''), r = R || (L ? '<span class="rsp"></span>' : '');
+      const gap = '<span class="rsp"></span>', l = L || (R ? gap : ''), r = R || (L ? gap : '');
       // Playback a player can't take from Home Assistant isn't offered: only the remote, apps or speakers stay.
-      if (!(f(MF.PAUSE) || f(MF.PLAY) || f(MF.PREV) || f(MF.NEXT) || f(MF.SEEK))) return L || R ? `<div class="tp side">${l}<span class="rsp"></span>${r}</div>` : '';
+      if (!(f(MF.PAUSE) || f(MF.PLAY) || f(MF.PREV) || f(MF.NEXT) || f(MF.SEEK))) return L || R ? `<div class="tp side">${l}${gap}${r}</div>` : '';
       if (this._video()) {
         return `<div class="tp">${l}<button type="button" class="back10" aria-label="${esc(T('media.back_10', 'Back 10 seconds'))}">${MD_I.b10}</button>`
           + `<button type="button" class="pp"></button><button type="button" class="fwd10" aria-label="${esc(T('media.forward_10', 'Forward 10 seconds'))}">${MD_I.f10}</button>${r}</div>`;
       }
-      return `<div class="tp">${l}<button type="button" class="prev" aria-label="${esc(T('media.previous', 'Previous'))}"${f(MF.PREV) ? '' : ' disabled'}>${MD_I.prev}</button>`
-        + `<button type="button" class="pp"></button><button type="button" class="next" aria-label="${esc(T('media.next', 'Next'))}"${f(MF.NEXT) ? '' : ' disabled'}>${MD_I.next}</button>${r}</div>`;
+      const prev = `<button type="button" class="prev" aria-label="${esc(T('media.previous', 'Previous'))}"${f(MF.PREV) ? '' : ' disabled'}>${MD_I.prev}</button><button type="button" class="pp"></button><button type="button" class="next" aria-label="${esc(T('media.next', 'Next'))}"${f(MF.NEXT) ? '' : ' disabled'}>${MD_I.next}</button>`;
+      if (rm || !(f(MF.SHUFFLE) || f(MF.REPEAT))) return `<div class="tp">${l}${prev}${r}</div>`;
+      // Shuffle and repeat take the two ends, so the speakers button moves up beside the library.
+      this._up = R ? R.replace('class="apb', `aria-label="${esc(spk || conn ? T('media.speakers', 'Speakers') : T('media.apps', 'Apps'))}" class="lbt spt apb`) : '';
+      return `<div class="tp sr">${f(MF.SHUFFLE) ? '<button type="button" class="mdb shf" data-notip></button>' : gap}${prev}${f(MF.REPEAT) ? '<button type="button" class="mdb rpt" data-notip></button>' : gap}</div>`;
+    }
+    _wired() { return /^(tv|line-in)$/i.test(String(((this._st() || {}).attributes || {}).source || '')); }
+    // What was just tapped shows right away, until the player reports it.
+    _modes() {
+      const a = (this._st() || {}).attributes || {}, h = this._modeHold && Date.now() < this._modeHold.until ? this._modeHold : {};
+      if (this._wired()) return { shuffle: null, repeat: null };
+      return { shuffle: h.shuffle != null ? h.shuffle : a.shuffle, repeat: h.repeat != null ? h.repeat : a.repeat };
+    }
+    _setMode(k, v) {
+      const now = Date.now(), was = this._modeHold && now < this._modeHold.until ? this._modeHold : {};
+      this._modeHold = Object.assign({}, was, { [k]: v, until: now + 2500 });
+      this._paintModes();
+      setTimeout(() => this._paintModes(), 2600);
+      return this._hass.callService('media_player', k + '_set', { entity_id: this._config.entity, [k]: v }).catch(() => { this._modeHold = null; this._paintModes(); });
+    }
+    _paintModes() {
+      const root = this.shadowRoot, sh = root.querySelector('.shf'), rp = root.querySelector('.rpt'), m = this._modes();
+      const put = (b, ic, on, label, dead) => {
+        if (b._ic !== ic) { b._ic = ic; b.innerHTML = ic; }
+        b.classList.toggle('on', on); b.disabled = dead;
+        b.setAttribute('aria-label', label); b.setAttribute('aria-pressed', String(on));
+      };
+      if (sh) put(sh, LIB_I.shuffle, m.shuffle === true, T('media.shuffle', 'Shuffle'), m.shuffle == null);
+      if (rp) put(rp, m.repeat === 'one' ? LIB_I.repeat1 : LIB_I.repeat, m.repeat === 'one' || m.repeat === 'all', m.repeat === 'one' ? T('media.repeat_one', 'Repeat One') : m.repeat === 'all' ? T('media.repeat_all', 'Repeat All') : T('media.repeat', 'Repeat'), m.repeat == null);
     }
     _build(mode) {
+      this._up = '';
       const root = this.shadowRoot, f = (b) => this._f(b), a = (this._st() || {}).attributes || {}, tvg = !this._config.kind && mode !== 'gone' && this._gh();
       const step = f(MF.VOL) || f(1024);
       // A player that claims volume_set but never reports a level (Apple TV) ignores the slider; it gets the step buttons.
@@ -12483,7 +12530,8 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
           + (level ? `<div class="vs">${MD_I.vlo}<div class="bar level" role="slider" aria-label="${esc(T('media.volume', 'Volume'))}"><i></i></div>${MD_I.vhi}</div>`
             : step ? `<div class="vb"><button type="button" class="vdn" aria-label="${esc(T('media.volume_down', 'Volume down'))}">${RM_I.vdn}</button><button type="button" class="vup" aria-label="${esc(T('media.volume_up', 'Volume up'))}">${RM_I.vup}</button></div>` : '');
       }
-      if (f(MF.BROWSE) && mode !== 'gone' && mode !== 'tv') body = body.replace(/<div class="trk( quiet)?">[\s\S]*?<\/div>/, (m) => `<div class="trow">${m}<button type="button" class="lbb lbt" data-notip aria-label="${esc(T('media.library', 'Library'))}">${LIB_I.lib}</button></div>`);
+      const tops = this._up + (f(MF.BROWSE) && mode !== 'gone' && mode !== 'tv' ? `<button type="button" class="lbb lbt" data-notip aria-label="${esc(T('media.library', 'Library'))}">${LIB_I.lib}</button>` : '');
+      if (tops) body = body.replace(/<div class="trk( quiet)?">[\s\S]*?<\/div>/, (m) => `<div class="trow">${m}${tops}</div>`);
       const hero = mode === 'media' || mode === 'plex' || mode === 'activity';
       const rm = mode === 'plex' || mode === 'activity' || mode === 'gone' ? null : this._remoteFor(this._config.entity);
       this._rid = rm;
@@ -12509,12 +12557,14 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
           trk.replaceWith(row);
           row.appendChild(trk);
           row.insertAdjacentHTML('beforeend', `<button type="button" class="fmore" data-notip aria-label="${esc(T('media.more_info', 'More info'))}"><svg viewBox="0 0 20 20" fill="#fff"><circle cx="4.5" cy="10" r="1.8"/><circle cx="10" cy="10" r="1.8"/><circle cx="15.5" cy="10" r="1.8"/></svg></button>`);
-          row.querySelector('.fmore').onclick = (e) => { e.stopPropagation(); if (window.hemmaPopup) window.hemmaPopup.moreInfo(this._config.entity); };
+          const spt = col.querySelector('.trow > .spt');
+          if (spt) { spt.classList.add('fmore'); row.appendChild(spt); }
+          row.querySelector('.fmore:not(.spt)').onclick = (e) => { e.stopPropagation(); if (window.hemmaPopup) window.hemmaPopup.moreInfo(this._config.entity); };
         }
         // On the phone the transport's side buttons become capsules at the bottom, each pressing the button it stands for.
         const tp = col.querySelector('.tp'), pills = [];
         if (tp) {
-          const spb = tp.querySelector('.spb'), apb = tp.querySelector('.apb:not(.spb)'), rmb = tp.querySelector('.rmb');
+          const spb = col.querySelector('.spb'), apb = col.querySelector('.apb:not(.spb)'), rmb = tp.querySelector('.rmb');
           if (spb) pills.push([spb, RM_I.air, T('media.speakers', 'Speakers')]);
           if (rmb) pills.push([rmb, RM_I.remote, T('media.remote', 'Remote')]);
           if (apb) pills.push(apb.classList.contains('dev') ? [apb, RM_I.air, T('media.speakers', 'Speakers')] : [apb, RM_I.apps, T('media.apps', 'Apps')]);
@@ -12526,7 +12576,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
           box.className = 'fpills';
           pills.forEach(([src, ic, label]) => {
             const b = document.createElement('button');
-            b.type = 'button'; b.innerHTML = ic + `<span>${esc(label)}</span>`; b.disabled = !!src.disabled;
+            b.type = 'button'; if (src.classList.contains('spb')) b.className = 'spp'; b.innerHTML = ic + `<span>${esc(label)}</span>`; b.disabled = !!src.disabled;
             b.onclick = (e) => { e.stopPropagation(); this._anchor = b; src.click(); this._anchor = null; };
             box.appendChild(b);
           });
@@ -12827,7 +12877,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       if (m) m.classList.toggle('on', !!a.is_volume_muted);
     }
     _bind(root) {
-      const q = (sel) => root.querySelector(sel), id = this._config.entity;
+      const q = (sel) => root.querySelector(sel);
       const fexp = q('.fexp');
       if (fexp) fexp.onclick = (e) => {
         e.stopPropagation();
@@ -12849,7 +12899,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
           this._call('select_source', { source: src });
         }, root.querySelector('.wrap'));
       };
-      q('.gear:not(.rmc)').onclick = () => moreInfo(this, id);
+      q('.gear:not(.rmc)').onclick = () => moreInfo(this, this._config.entity);
       const pw = q('.pw');
       if (pw) pw.onclick = () => { const on = !this._isOff(); pw.classList.toggle('on', !on); this._call(on ? 'turn_off' : 'turn_on'); };
       const wheel = q('.wheel');
@@ -12882,6 +12932,9 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       const prev = q('.prev'), next = q('.next');
       if (prev) prev.onclick = () => this._call('media_previous_track');
       if (next) next.onclick = () => this._call('media_next_track');
+      const shf = q('.shf'), rpt = q('.rpt');
+      if (shf) shf.onclick = () => this._setMode('shuffle', this._modes().shuffle !== true);
+      if (rpt) rpt.onclick = () => this._setMode('repeat', ({ off: 'all', all: 'one' })[this._modes().repeat] || 'off');
       const vdn = q('.vdn'), vup = q('.vup');
       if (vdn) vdn.onclick = () => this._call('volume_down');
       if (vup) vup.onclick = () => this._call('volume_up');
@@ -12906,29 +12959,61 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
         if (done && d) this._call('media_seek', { seek_position: Math.round(v * d) });
       });
     }
-    _speakers(btn) {
+    // Only where leaving the group, or handing over the queue, keeps the music going; sound from the TV or a line-in stays with its speaker.
+    _canMove() {
+      const s = this._st(), a = (s && s.attributes) || {}, plat = ((this._hass.entities || {})[this._config.entity] || {}).platform;
+      return !!s && /^(playing|paused)$/.test(s.state) && !this._wired() && (plat === 'sonos' || (plat === 'music_assistant' && a.shuffle != null));
+    }
+    _leader() {
+      const m = ((this._st() || {}).attributes || {}).group_members;
+      return Array.isArray(m) && m.includes(this._config.entity) ? m[0] : this._config.entity;
+    }
+    async _until(ok, ms) {
+      for (const end = Date.now() + ms; Date.now() < end;) { if (ok()) return true; await new Promise((r) => setTimeout(r, 150)); }
+      return ok();
+    }
+    async _moveTo(id) {
+      const st = (x) => this._hass.states[x] || { state: '', attributes: {} }, lead = this._leader(), was = st(lead).state;
+      const group = [...(st(lead).attributes.group_members || []), lead].filter((x, i, a) => x !== id && a.indexOf(x) === i);
+      if (((this._hass.entities || {})[lead] || {}).platform === 'music_assistant') await this._hass.callService('music_assistant', 'transfer_queue', { entity_id: id, source_player: lead });
+      else {
+        await this._hass.callService('media_player', 'join', { entity_id: lead, group_members: [id] });
+        // Leaving before the new speaker has joined would stop the music.
+        if (!(await this._until(() => (st(id).attributes.group_members || []).includes(lead), 6000))) return false;
+        await this._hass.callService('media_player', 'unjoin', { entity_id: group });
+      }
+      const live = await this._until(() => (was === 'playing' ? st(id).state === 'playing' : /^(playing|paused)$/.test(st(id).state)), 6000);
+      if (!live && was === 'playing') return false;
+      this._config = Object.assign({}, this._config, { entity: id });
+      this._volHold = this._seekHold = this._modeHold = null;
+      this._render();
+      return true;
+    }
+    _speakers(btn, stay) {
       const wrap = this.shadowRoot.querySelector('.wrap'), old = wrap.querySelector('.spk');
-      if (old) { old._close(); return; }
+      if (old && !stay) { old._close(); return; }
+      if (old) old._close(true);
       const h = () => this._hass, me = this._config.entity;
       const ids = this._groupable().sort((a, b) => (b === me) - (a === me));
-      const box = document.createElement('div');
+      const box = document.createElement('div'), canMove = this._canMove();
       box.className = 'spk';
       const name = (id) => { const reg = (h().entities || {})[id] || {}, dv = reg.device_id && (h().devices || {})[reg.device_id], ar = (h().areas || {})[reg.area_id || (dv && dv.area_id)]; return (ar && ar.name) || h().states[id].attributes.friendly_name || id; };
       // Output picker: what is playing on top, then a row per speaker with its icon and a circle that ticks; a row's fill is its volume, dragged sideways.
       const a0 = (h().states[me] || {}).attributes || {}, pic = a0.entity_picture ? (a0.entity_picture.startsWith('/') && h().hassUrl ? h().hassUrl(a0.entity_picture) : a0.entity_picture) : '';
       const t1 = a0.media_title || T('media.not_playing', 'Not Playing'), t2 = [a0.media_artist, a0.media_album_name].filter(Boolean).join(' · ');
       box.innerHTML = `<div class="sh"><span class="sa"${pic ? ` style="background-image:url('${escU(pic)}')"` : ''}></span><span class="st"><b>${esc(t1)}</b>${t2 ? `<small>${esc(t2)}</small>` : ''}</span></div>`
-        + ids.map((id) => `<div class="sr" data-id="${esc(id)}"><span class="f"></span><span class="si">${RM_I.air}</span><b>${esc(name(id))}</b><em><span class="c0">${RM_I.ckoff}</span><span class="c1">${RM_I.ckon}</span></em></div>`).join('');
+        + ids.map((id) => `<div class="sr" data-id="${esc(id)}"><span class="f"></span><span class="si">${RM_I.air}</span><b>${esc(name(id))}</b>${id !== me && canMove ? `<button type="button" class="mv" aria-label="${esc(T('media.move_to', 'Move music to {name}', { name: name(id) }))}">${esc(T('media.move', 'Move'))}</button>` : ''}<em><span class="c0">${RM_I.ckoff}</span><span class="c1">${RM_I.ckon}</span></em></div>`).join('');
       wrap.appendChild(box);
       const wr = wrap.getBoundingClientRect(), br = btn.getBoundingClientRect();
-      box.style.bottom = Math.max(8, wr.bottom - br.top + 8) + 'px';
+      box.style.bottom = Math.max(8, Math.min(wr.bottom - br.top + 8, wr.height - box.offsetHeight - 8)) + 'px';
+      btn.classList.add('opn');
       let tick = 0;
       const paint = () => {
         if (!box.isConnected) { clearInterval(tick); return; }
         const S = h().states, members = (S[me] && S[me].attributes.group_members) || [me];
         box.querySelectorAll('.sr').forEach((r) => {
           const id = r.dataset.id, a = (S[id] || {}).attributes || {};
-          r.classList.toggle('on', members.indexOf(id) >= 0);
+          r.classList.toggle('on', id === me || members.indexOf(id) >= 0);
           if (!r._drag) r.querySelector('.f').style.width = ((Number(a.volume_level) || 0) * 100) + '%';
         });
       };
@@ -12941,15 +13026,29 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
           e.stopPropagation();
           if (id === me) return;
           const on = r.classList.contains('on');
-          h().callService('media_player', on ? 'unjoin' : 'join', on ? { entity_id: id } : { entity_id: me, group_members: [id] }).catch(() => {});
+          h().callService('media_player', on ? 'unjoin' : 'join', on ? { entity_id: id } : { entity_id: this._leader(), group_members: [id] }).catch(() => {});
           r.classList.toggle('on', !on);
+        };
+        const mv = r.querySelector('.mv');
+        if (mv) mv.addEventListener('pointerdown', (e) => e.stopPropagation());
+        if (mv) mv.onclick = async (e) => {
+          e.stopPropagation();
+          const all = [...box.querySelectorAll('.mv')], open = () => box.isConnected && !box._shut;
+          all.forEach((b) => { b.disabled = true; });
+          const drawn = this.shadowRoot.querySelector('.wrap'), shown = open();
+          const moved = await this._moveTo(id).catch(() => false);
+          all.forEach((b) => { b.disabled = false; });
+          if (!moved || !shown || box._shut) return;
+          if (drawn !== this.shadowRoot.querySelector('.wrap')) box._close(true);
+          const at = [...this.shadowRoot.querySelectorAll('.spp, .spb')].find((b) => b.getBoundingClientRect().width);
+          if (at) this._speakers(at, true); else if (open()) box._close();
         };
         const set = (e, done) => { const rr = r.getBoundingClientRect(), v = Math.max(0, Math.min(1, (e.clientX - rr.left) / rr.width)); r.querySelector('.f').style.width = v * 100 + '%'; clearTimeout(r._t); r._t = setTimeout(() => h().callService('media_player', 'volume_set', { entity_id: id, volume_level: Math.round(v * 100) / 100 }).catch(() => {}), done ? 0 : 150); };
         r.addEventListener('pointerdown', (e) => { try { r.setPointerCapture(e.pointerId); } catch (_) {} r._drag = true; set(e, false); });
         r.addEventListener('pointermove', (e) => { if (r._drag) set(e, false); });
         r.addEventListener('pointerup', (e) => { if (r._drag) { set(e, true); setTimeout(() => { r._drag = false; }, 2500); } });
       });
-      box.animate([{ opacity: 0, transform: 'scale(0.92)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' });
+      if (!stay) box.animate([{ opacity: 0, transform: 'scale(0.92)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' });
       const away = (e) => {
         if (e.composedPath().includes(box) || e.composedPath().includes(btn)) return;
         // The tap that puts the sheet away ends there, rather than also landing on the popup's background and closing it.
@@ -12958,7 +13057,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
         setTimeout(() => ['click', 'touchend', 'pointerup', 'mouseup'].forEach((t) => document.removeEventListener(t, eat, true)), 450);
         box._close();
       };
-      box._close = () => { clearInterval(tick); document.removeEventListener('pointerdown', away, true); box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' }).finished.then(() => box.remove(), () => box.remove()); };
+      box._close = (now) => { box._shut = true; clearInterval(tick); btn.classList.remove('opn'); document.removeEventListener('pointerdown', away, true); if (now) { box.remove(); return; } box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' }).finished.then(() => box.remove(), () => box.remove()); };
       setTimeout(() => document.addEventListener('pointerdown', away, true), 0);
     }
     _libWho() { const st = this._st(); return String((st && st.attributes.friendly_name) || this._config.entity || ''); }
@@ -13389,6 +13488,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
         pp.disabled = !live || !(playing ? (this._f(MF.PAUSE) || this._f(4096)) : (this._f(MF.PLAY) || this._f(MF.PAUSE)));
         if (!live) root.querySelectorAll('.prev, .next').forEach((b) => { b.disabled = true; });
       }
+      this._paintModes();
       const lv = q('.level > i');
       if (lv && !(q('.level')._drag) && !(this._volHold && Date.now() < this._volHold)) lv.style.width = ((Number(a.volume_level) || 0) * 100) + '%';
       this._progress();
