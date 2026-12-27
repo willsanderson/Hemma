@@ -14195,7 +14195,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     /* A device's extra functions as small tiles in the dashboard's own style, white when on, each with its state. */
     .btns { flex: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: min(100%, 300px); margin: 26px 0 66px; }
     .btns:has(> .btn:only-child) { grid-template-columns: minmax(0, 1fr); width: min(100%, 150px); }
-    .btns > .btn:nth-child(3):last-child { grid-column: 1 / -1; justify-self: center; width: calc(50% - 5px); }
+    .btns > .btn:nth-child(3):last-child { grid-column: 1 / -1; }
     .btns:empty { display: none; }
     .btn { position: relative; height: 60px; border: 0; border-radius: 18px; padding: 0 12px 0 10px; display: flex; align-items: center; gap: 10px; min-width: 0; text-align: left;
       background: rgba(var(--hv-pd, 0,0,0),0.26); color: var(--hv-pi, #fff); font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color .3s ease, color .3s ease, filter .4s ease; }
@@ -14213,6 +14213,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     .btn .tx small { font-size: 12.5px; font-weight: 500; color: rgba(var(--hv-pk2, 235,235,245),0.6); }
     .btn.on .tx small { color: rgba(60,60,67,0.6); }
     @media (min-width: 769px) { .btns { margin-bottom: 0; } :host .wrap.acts-wrap > :is(.ctl, .run, .orb, .stp) { margin: 30px 0 0; } }
+    @media (min-width: 769px) { :host .wrap.acts-wrap:has(> .btns > .btn:nth-child(3)) > .ctl, :host .wrap.acts-wrap:has(> .btns > .btn:nth-child(3)) > .stp > .ctl { height: calc(var(--ch) - 70px); } }
     .acts-wrap.bare .btns { display: flex; justify-content: center; width: auto; }
     .acts-wrap.bare .btn { width: 60px; padding: 0; justify-content: center; }
     .acts-wrap.bare .btn .tx { display: none; }
@@ -14287,7 +14288,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       if (c.icon && c.icon !== 'default') return c.icon;
       return (window.hemmaDomainGlyph && window.hemmaDomainGlyph(c.entity)) || 'default';
     }
-    _slots() { return [1, 2, 3].filter((n) => this._config['action_' + n + '_enabled'] !== false && this._config['action_' + n + '_entity']); }
+    _slots() { return [1, 2, 3, 4].filter((n) => this._config['action_' + n + '_enabled'] !== false && this._config['action_' + n + '_entity']); }
     _label(n) {
       const c = this._config, own = c['action_' + n + '_label'];
       if (own) return String(own);

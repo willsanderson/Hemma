@@ -53,6 +53,14 @@ hemma_entity_actions:
     action_3_navigation_path:
     action_3_service:
     action_3_service_data: {}
+    action_4_enabled: true
+    action_4_entity:
+    action_4_label:
+    action_4_icon:
+    action_4_action: more-info
+    action_4_navigation_path:
+    action_4_service:
+    action_4_service_data: {}
 
   tap_action:
     haptic: light
@@ -104,6 +112,15 @@ hemma_entity_actions:
         action_3_service: '[[[ return variables.action_3_service ?? null; ]]]'
         action_3_service_data: '[[[ return variables.action_3_service_data ?? null; ]]]'
         action_3_active_color: '[[[ return variables.action_3_active_color ?? null; ]]]'
+        action_4_enabled: '[[[ return variables.action_4_enabled ?? null; ]]]'
+        action_4_entity: '[[[ return variables.action_4_entity ?? null; ]]]'
+        action_4_label: '[[[ return variables.action_4_label ?? null; ]]]'
+        action_4_icon: '[[[ return variables.action_4_icon ?? null; ]]]'
+        action_4_action: '[[[ return variables.action_4_action ?? null; ]]]'
+        action_4_navigation_path: '[[[ return variables.action_4_navigation_path ?? null; ]]]'
+        action_4_service: '[[[ return variables.action_4_service ?? null; ]]]'
+        action_4_service_data: '[[[ return variables.action_4_service_data ?? null; ]]]'
+        action_4_active_color: '[[[ return variables.action_4_active_color ?? null; ]]]'
 
   hold_action:
     action: none

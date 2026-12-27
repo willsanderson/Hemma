@@ -3613,7 +3613,7 @@ const plantSlotOf = (id) => {
 
 const ACTION_DOMAINS = [
   "automation", "binary_sensor", "button", "climate", "cover", "fan",
-  "humidifier", "input_boolean", "input_button", "light", "lock",
+  "humidifier", "input_boolean", "input_button", "input_select", "light", "lock",
   "media_player", "number", "remote", "scene", "script", "select", "sensor",
   "siren", "switch", "timer", "vacuum", "valve", "water_heater",
 ];
@@ -3623,27 +3623,28 @@ const actionFields = (n) => {
   const has = (vars) => set(vars["action_" + n + "_entity"]);
   const does = (vars) => vars["action_" + n + "_action"] || "more-info";
   return [
-    { key: "action_" + n + "_entity", label: "Button " + n,
+    { key: "action_" + n + "_entity", label: "Button " + n, box: "Button " + n, boxLabel: "Device",
       domains: ACTION_DOMAINS, reveals: true,
       when: n === 1 ? null
         : n === 2 ? (vars) => set(vars.action_1_entity) || set(vars.action_2_entity)
-        : (vars) => set(vars.action_2_entity) || set(vars.action_3_entity),
-      placeholder: n === 1 ? "The entity this button acts on" : n === 2 ? "A second button" : "A third button" },
-    { key: "action_" + n + "_action", label: "Button " + n + " Action",
+        : n === 3 ? (vars) => set(vars.action_2_entity) || set(vars.action_3_entity)
+        : (vars) => set(vars.action_3_entity) || set(vars.action_4_entity),
+      placeholder: n === 1 ? "The entity this button acts on" : n === 2 ? "A second button" : n === 3 ? "A third button" : "A fourth button" },
+    { key: "action_" + n + "_action", label: "Button " + n + " Action", box: "Button " + n, boxLabel: "Action",
       type: "select", when: has, reveals: true,
       options: ["", "press", "toggle", "call-service", "navigate"],
       optionLabels: { "": "Show Details", press: "Press", toggle: "Toggle",
         "call-service": "Call a Service", navigate: "Go to a Page" } },
-    { key: "action_" + n + "_service", label: "Button " + n + " Service",
+    { key: "action_" + n + "_service", label: "Button " + n + " Service", box: "Button " + n, boxLabel: "Service",
       type: "text", placeholder: "light.turn_on",
       when: (vars) => has(vars) && does(vars) === "call-service" },
-    { key: "action_" + n + "_service_data", label: "Button " + n + " Data",
+    { key: "action_" + n + "_service_data", label: "Button " + n + " Data", box: "Button " + n, boxLabel: "Data",
       type: "json", placeholder: "{ \"brightness\": 255 }",
       when: (vars) => has(vars) && does(vars) === "call-service" },
-    { key: "action_" + n + "_navigation_path", label: "Button " + n + " Opens",
+    { key: "action_" + n + "_navigation_path", label: "Button " + n + " Opens", box: "Button " + n, boxLabel: "Opens",
       type: "text", placeholder: "/hemma/kitchen",
       when: (vars) => has(vars) && does(vars) === "navigate" },
-    { key: "action_" + n + "_label", label: "Button " + n + " Name",
+    { key: "action_" + n + "_label", label: "Button " + n + " Name", box: "Button " + n, boxLabel: "Name",
       type: "text", when: has,
       placeholder: "Its own name, without the tile's" },
     { key: "action_" + n + "_icon", label: "Button " + n + " Icon",
@@ -4035,6 +4036,7 @@ const TILE_TYPES = [
       ...actionFields(1),
       ...actionFields(2),
       ...actionFields(3),
+      ...actionFields(4),
       { key: "show_button_names", label: "Button Names", type: "bool", boolDefault: true },
       { key: "active_entities", type: "list", label: "Shows as On When",
         domains: ACTION_DOMAINS, advanced: true },
@@ -25266,22 +25268,28 @@ class HemmaPanel extends HTMLElement {
       if (er && er.dataset) er.dataset.opt = "1";
     }
 
+    let boxedSeen = false;
     tfields.filter((f) => (!f.when || f.when(tile.variables || {})) && !(embT && (f.key === "size" || (f.advanced && TILE_HIDE.test(f.key))))).forEach((f) => {
       const cur = (tile.variables || {})[f.key];
       let input;
-      const put = f.advanced ? advRow : ((label, input) => {
+      const boxed = !!(embT && f.box);
+      const inTail = f.advanced || boxed;
+      const place = inTail ? advRow : ((label, input) => {
         const r = addRow(label, input);
         if (r && r.dataset) r.dataset.opt = "1";
         return r;
       });
-      if (f.advanced && f.group && f.group !== firstGroup) advGroupHead(f.group);
+      const put = (label, input, sub) => place(boxed && f.boxLabel ? f.boxLabel : label, input, sub);
+      if (boxed) { advGroupHead(_sx(f.box)); boxedSeen = true; }
+      else if (f.advanced && f.group && f.group !== firstGroup) advGroupHead(f.group);
+      else if (f.advanced && boxedSeen && !f.group) advGroupHead(_sx("Popup"));
       const hintUnder = () => {
         if (!f.hint) return;
         const h = document.createElement("div");
         h.className = "hint";
         h.textContent = _sx(f.hint);
-        if (!f.advanced) h.dataset.opt = "1";
-        (f.advanced && advBody ? advBody : body).appendChild(h);
+        if (!inTail) h.dataset.opt = "1";
+        (inTail && advBody ? advBody : body).appendChild(h);
       };
 
       if (f.type === "plantsensors") {
