@@ -87,6 +87,7 @@ const ELIST = `
 .band.detail .card .row > label { flex: 1 1 auto; min-width: 0; margin: 0 !important; align-self: center !important; padding: 0 !important; font-size: 15px !important; font-weight: 400 !important; color: var(--el-1) !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .band.detail .card .row > .drop { display: none !important; }
 .band.detail .card .row > .combo, .band.detail .card .row > div:not(.combo):has(> .combo), .band.detail .card .row > input { flex: 0 1 56%; min-width: 0; width: auto !important; }
+.band.detail .card .row > input.numf { flex: 0 0 76px; }
 .band.detail .card .row .combo > input, .band.detail .card .row > input { height: 40px !important; min-height: 0 !important; background-color: transparent !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; text-align: right; font-size: 15px !important; color: var(--el-2) !important; padding: 0 19px 0 0 !important; }
 .band.detail .card .row .combo::after, .band.detail .card .row .colorfield::after { right: 0 !important; }
 .band.detail .card .row > input { padding-right: 0 !important; }

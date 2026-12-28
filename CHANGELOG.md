@@ -51,6 +51,8 @@ Restart Home Assistant once after updating to turn on dashboards for each person
 - **Thermostats that start at 0°:** a thermostat whose lowest temperature is 0 can now be set over its whole range. One that doesn't report its limits gets sensible ones in Celsius too.
 - **One speaker, one row:** a speaker that is in Home Assistant directly and again through Music Assistant shows once in Now Playing and in the media badge.
 - **Home Assistant icon:** it sat a little low in its circle. It's now centered.
+- **Speaker list in full screen:** on tablets and desktops it opens beside its button instead of stretching across the whole screen.
+- **Number settings:** long names, such as "Carbon Dioxide Limit (ppm)", are no longer cut off.
 - **Updates popup spacing:** on tablets and desktops, the Repairs heading no longer touches the updates above it.
 
 ## 2.7.6

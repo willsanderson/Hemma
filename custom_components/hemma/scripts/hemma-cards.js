@@ -5830,6 +5830,7 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
         .apg .trk { display: block; height: 8px; border-radius: 4px; background: rgba(var(--hv-pk, 255,255,255),0.16); overflow: hidden; }
         .apg .trk i { display: block; height: 100%; border-radius: 4px; background: var(--k); transition: width .6s cubic-bezier(.32,.72,0,1); }
         .apg small { display: block; margin-top: 7px; font-size: 12px; line-height: 15px; font-weight: 500; color: rgba(var(--hv-pk2, 235,235,245),0.66); white-space: nowrap; overflow: hidden; text-overflow: clip; }
+        .apg .sgm:last-child:not(:first-child) { display: flex; flex-direction: column; align-items: flex-end; } .apg .sgm:last-child > .trk { align-self: stretch; } .apg .sgm:last-child:not(:first-child) small { min-width: 100%; overflow: visible; }
         .apg .now small { color: var(--hv-pi, #fff); font-weight: 600; }
         .li .ck { flex: none; width: 20px; height: 20px; background: var(--hemma-color-teal, #00C3D0); -webkit-mask: url("${XI.check}") center / contain no-repeat; mask: url("${XI.check}") center / contain no-repeat; }
         </style><div class="wrap multi lst std"><button type="button" class="bback" hidden aria-label="${esc(T('ui.back', 'Back'))}">${BACK_SVG}</button><div class="hd"><b></b><span></span></div><div class="pane"><div class="body slab"></div></div><div class="ufoot"></div></div>`;
@@ -12987,7 +12988,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       }
       const live = await this._until(() => (was === 'playing' ? st(id).state === 'playing' : /^(playing|paused)$/.test(st(id).state)), 6000);
       if (!live && was === 'playing') return false;
-      this._config = Object.assign({}, this._config, { entity: id });
+      this._config = Object.assign({}, this._config, { entity: id, name: '' });
       this._volHold = this._seekHold = this._modeHold = null;
       this._render();
       return true;
@@ -13008,6 +13009,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
         + ids.map((id) => `<div class="sr" data-id="${esc(id)}"><span class="f"></span><span class="si">${RM_I.air}</span><b>${esc(name(id))}</b>${id !== me && canMove ? `<button type="button" class="mv" aria-label="${esc(T('media.move_to', 'Move music to {name}', { name: name(id) }))}">${esc(T('media.move', 'Move'))}</button>` : ''}<em><span class="c0">${RM_I.ckoff}</span><span class="c1">${RM_I.ckon}</span></em></div>`).join('');
       wrap.appendChild(box);
       const wr = wrap.getBoundingClientRect(), br = btn.getBoundingClientRect();
+      if (wr.width > 520) Object.assign(box.style, { width: '380px', right: 'auto', left: Math.max(14, Math.min(br.right - wr.left - 380, wr.width - 394)) + 'px' });
       box.style.bottom = Math.max(8, Math.min(wr.bottom - br.top + 8, wr.height - box.offsetHeight - 8)) + 'px';
       btn.classList.add('opn');
       let tick = 0;

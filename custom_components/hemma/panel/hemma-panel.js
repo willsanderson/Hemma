@@ -16084,6 +16084,7 @@ class HemmaPanel extends HTMLElement {
           input = document.createElement("input");
           input.value = f.phoneName && cur === MOBILE_FAVORITES ? "" : String(cur);
           if (f.placeholder) input.placeholder = _sx(f.placeholder);
+          if (/^[\d.]+$/.test(f.placeholder || "")) input.classList.add("numf");
         }
 
         input.onchange = () => {
