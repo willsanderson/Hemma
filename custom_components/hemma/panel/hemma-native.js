@@ -894,7 +894,7 @@ const CSS = `
   .t .ic i { width: 27px; height: 27px; background: currentColor; -webkit-mask: var(--i) center/contain no-repeat; mask: var(--i) center/contain no-repeat; }
   .t .ic.num { color: rgba(255,255,255,0.9); }
   .t.on .ic { background: var(--c, #FFCC00); color: #fff; }
-  :host .t.apr.on .ic.ic { position: relative; background: none; color: var(--c); }
+  :host .t.apr.on .ic.ic { position: relative; background: none; color: var(--c); transition: none; }
   .t.apr .ic i { width: 53%; height: 53%; }
   .t .prg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--c); stroke-width: 3; transform: rotate(-90deg); }
   .t .prg circle:first-child { stroke-opacity: .2; }
