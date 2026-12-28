@@ -17,6 +17,7 @@
 - **Zoom in on a camera:** in the full-screen view, pinch, scroll or double-tap to look closer, and drag to look around. Double-tap again for the whole picture. On a keyboard, + and - zoom and 0 resets.
 - **A fourth button on tiles with buttons:** the Entity with Buttons tile now takes up to four, and a button can open a dropdown helper. In the tile's settings, each button has its own group.
 - **Brazilian Portuguese:** the dashboard and its settings are now fully in Portuguese when that's your Home Assistant language. Thanks to [@acnazarejr](https://github.com/acnazarejr) ([#136](https://github.com/willsanderson/Hemma/pull/136)).
+- **Spanish and Basque are complete:** every dashboard and settings text is now translated. Thanks to [@jokinzengotita](https://github.com/jokinzengotita) ([#138](https://github.com/willsanderson/Hemma/pull/138), [#139](https://github.com/willsanderson/Hemma/pull/139)).
 - **Shorter device names:** under Dashboard Settings › General, set Device Names to Short Name to leave the device out, so "Entry Switch Front Door Light" shows as "Front Door Light" on tiles and in light, lock and cover popups. Names you typed yourself stay as they are. Also by [@acnazarejr](https://github.com/acnazarejr) ([#137](https://github.com/willsanderson/Hemma/pull/137)).
 - **Clearer names in Dashboard Settings:** settings pages, tile settings and menus have shorter names written in one style, such as Return to Home, Auto-Cycle and Open at Start. Your choices stay as they were. Under Notifications, Include Me now sits right below People.
 
