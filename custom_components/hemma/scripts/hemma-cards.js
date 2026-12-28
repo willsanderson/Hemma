@@ -14839,7 +14839,11 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
         try { d = canvasOf(lr.width, lr.height, (ctx) => ctx.drawImage(k, ...fitIn(k.naturalWidth, k.naturalHeight, lr.width, lr.height, getComputedStyle(k).objectFit))); } catch (_) { d = null; }
       }
       if (!d && k.tagName === 'IMG') { d = document.createElement('img'); d.src = k.src; }
-      if (!d && k instanceof SVGElement) { d = k.cloneNode(true); d.style.color = getComputedStyle(k).color; }
+      if (!d && k instanceof SVGElement) {
+        d = k.cloneNode(true); d.style.color = getComputedStyle(k).color;
+        const to = [d, ...d.querySelectorAll('*')];
+        [k, ...k.querySelectorAll('*')].forEach((n, i) => { const s = getComputedStyle(n); if (s.stroke !== 'none') ['fill', 'stroke', 'stroke-width', 'stroke-opacity', 'stroke-linecap', 'stroke-dasharray', 'stroke-dashoffset', 'opacity', 'transform'].forEach((x) => to[i].style.setProperty(x, s.getPropertyValue(x))); });
+      }
       if (!d) d = document.createElement('div');
       const kcs = d instanceof SVGElement ? getComputedStyle(k) : copyStyle(k, d);
       if (d.tagName === 'DIV') paintMask(kcs, d, lr.width, lr.height);
