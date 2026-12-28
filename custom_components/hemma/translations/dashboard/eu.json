@@ -209,6 +209,7 @@
   "lights.lighting": "Argiztapena",
   "lights.n_lights": "{n} argi",
   "lights.n_on": "{n} piztuta",
+  "lights.n_on_one": "{n} piztuta",
   "lights.off": "Itzalita",
   "lights.on": "Piztuta",
   "lights.on_pct": "Piztuta · %{n}",

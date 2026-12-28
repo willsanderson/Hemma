@@ -20,6 +20,7 @@
 - **A fourth button on tiles with buttons:** the Entity with Buttons tile now takes up to four, and a button can open a dropdown helper. In the tile's settings, each button has its own group.
 - **Brazilian Portuguese:** the dashboard and its settings are now fully in Portuguese when that's your Home Assistant language. Thanks to [@acnazarejr](https://github.com/acnazarejr) ([#136](https://github.com/willsanderson/Hemma/pull/136)).
 - **Spanish and Basque are complete:** every dashboard and settings text is now translated. Thanks to [@jokinzengotita](https://github.com/jokinzengotita) ([#138](https://github.com/willsanderson/Hemma/pull/138), [#139](https://github.com/willsanderson/Hemma/pull/139)).
+- **German, French and Swedish are complete too:** the TV details, timers, sensor history and the newest settings are now translated.
 - **Shorter device names:** under Dashboard Settings › General, set Device Names to Short Name to leave the device out, so "Entry Switch Front Door Light" shows as "Front Door Light" on tiles and in light, lock and cover popups. Names you typed yourself stay as they are. Also by [@acnazarejr](https://github.com/acnazarejr) ([#137](https://github.com/willsanderson/Hemma/pull/137)).
 - **Clearer names in Dashboard Settings:** settings pages, tile settings and menus have shorter names written in one style, such as Return to Home, Auto-Cycle and Open at Start. Your choices stay as they were. Under Notifications, Include Me now sits right below People.
 
@@ -32,6 +33,7 @@ Restart Home Assistant once after updating to turn on dashboards for each person
 - **Easier to read:** links to contributors and pull requests are left out, and an update that only calls itself "Server" or "Firmware" shows its full name.
 - **Repairs open inside the dashboard:** tapping a repair in the Updates popup or the notification center shows what's wrong and the button to fix it, such as Restart, which asks before it restarts. Before, it took you to Home Assistant's settings.
 - **Days follow your home's time zone:** energy charts start the day at midnight at home, even on a phone or tablet set to another time zone. Sensor history, camera activity and "Yesterday" follow the time zone in your Home Assistant profile.
+- **One light on:** in Portuguese, Spanish and French, a single light now reads correctly, such as "1 acesa" instead of "1 acesas".
 - **Alarm history in Spanish and Basque:** alerts sent to phones are now in those languages too.
 - **Tile settings preview:** the preview could show an empty circle the first time an icon was used. A tile that only shows when needed now previews with its real status while it's hidden, and it stays visible while you edit so you can reach it.
 - **Dashboard Settings loading:** the placeholder now lines up with the list that replaces it.

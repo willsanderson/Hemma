@@ -209,6 +209,7 @@
   "lights.lighting": "Iluminación",
   "lights.n_lights": "{n} luces",
   "lights.n_on": "{n} encendidas",
+  "lights.n_on_one": "{n} encendida",
   "lights.off": "Apagado",
   "lights.on": "Encendido",
   "lights.on_pct": "Encendida · {n} %",

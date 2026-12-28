@@ -50,6 +50,7 @@ RUNTIME = """// Generated from custom_components/hemma/translations/dashboard/*.
 
   window._hemmaT = function (key, en, vars) {
     var t = resolve();
+    if (t && vars && String(vars.n) === '1' && typeof t[key + '_one'] === 'string') key += '_one';
     var s = (t && typeof t[key] === 'string' && t[key]) || en;
     return fill(typeof s === 'string' ? s : key, vars);
   };

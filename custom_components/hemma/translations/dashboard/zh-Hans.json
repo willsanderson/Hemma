@@ -209,6 +209,7 @@
   "lights.lighting": "灯光",
   "lights.n_lights": "{n} 盏灯",
   "lights.n_on": "{n} 盏已开启",
+  "lights.n_on_one": "{n} 盏已开启",
   "lights.off": "关闭",
   "lights.on": "开启",
   "lights.on_pct": "开启 · {n}%",

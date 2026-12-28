@@ -209,6 +209,7 @@
   "lights.lighting": "Lighting",
   "lights.n_lights": "{n} Lights",
   "lights.n_on": "{n} On",
+  "lights.n_on_one": "{n} On",
   "lights.off": "Off",
   "lights.on": "On",
   "lights.on_pct": "On · {n}%",
