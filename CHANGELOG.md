@@ -15,6 +15,8 @@
 - **Calendar changes show right away:** new, moved and deleted events appear on the Calendar tile, in the popup and on screensavers as soon as Home Assistant has them. Before, it could take five minutes.
 - **Do Not Disturb for the screensaver:** under Dashboard Settings › Screensaver, add TVs, switches or helpers, such as a movie night switch. While one of them is on, motion won't wake the screen. It replaces "Don't wake during", takes more than one device and keeps the one you had. Show Now Playing is now a switch.
 - **Zoom in on a camera:** in the full-screen view, pinch, scroll or double-tap to look closer, and drag to look around. Double-tap again for the whole picture. On a keyboard, + and - zoom and 0 resets.
+- **Shuffle and repeat:** speakers that support them have both next to the play controls. Repeat switches between all songs, one song and off.
+- **Move music to another speaker:** open the speaker list and tap Move, and the music carries on there. This works with Sonos and Music Assistant speakers.
 - **A fourth button on tiles with buttons:** the Entity with Buttons tile now takes up to four, and a button can open a dropdown helper. In the tile's settings, each button has its own group.
 - **Brazilian Portuguese:** the dashboard and its settings are now fully in Portuguese when that's your Home Assistant language. Thanks to [@acnazarejr](https://github.com/acnazarejr) ([#136](https://github.com/willsanderson/Hemma/pull/136)).
 - **Spanish and Basque are complete:** every dashboard and settings text is now translated. Thanks to [@jokinzengotita](https://github.com/jokinzengotita) ([#138](https://github.com/willsanderson/Hemma/pull/138), [#139](https://github.com/willsanderson/Hemma/pull/139)).

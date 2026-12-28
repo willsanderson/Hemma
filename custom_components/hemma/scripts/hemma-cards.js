@@ -11331,7 +11331,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
   };
 
   // The media popup shows only the controls a player declares; everything else stays behind the gear in HA's own dialog.
-  const MF = { PAUSE: 1, SEEK: 2, VOL: 4, MUTE: 8, PREV: 16, NEXT: 32, ON: 128, OFF: 256, SOURCE: 2048, PLAY: 16384, BROWSE: 131072 };
+  const MF = { PAUSE: 1, SEEK: 2, VOL: 4, MUTE: 8, PREV: 16, NEXT: 32, ON: 128, OFF: 256, SOURCE: 2048, PLAY: 16384, SHUFFLE: 32768, BROWSE: 131072, REPEAT: 262144 };
   const MD_I = {
     prev: '<svg class="g2" viewBox="0 0 30.91 17.43"><path fill="currentColor" d="M27.653 2.324L27.653 15.105Q27.653 16.964 26.046 16.028L15.085 9.65Q13.478 8.714 15.085 7.779L26.046 1.4Q27.653 0.465 27.653 2.324ZM14.64 2.324L14.64 15.105Q14.64 16.964 13.033 16.028L2.072 9.65Q0.465 8.714 2.072 7.779L13.033 1.4Q14.64 0.465 14.64 2.324Z"/></svg>',
     next: '<svg class="g2" viewBox="0 0 30.91 17.43"><path fill="currentColor" d="M3.253 2.324L3.253 15.105Q3.253 16.964 4.86 16.028L15.822 9.65Q17.429 8.714 15.822 7.779L4.86 1.4Q3.253 0.465 3.253 2.324ZM16.267 2.324L16.267 15.105Q16.267 16.964 17.874 16.028L28.835 9.65Q30.442 8.714 28.835 7.779L17.874 1.4Q16.267 0.465 16.267 2.324Z"/></svg>',
@@ -11691,6 +11691,25 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
   .trow > button.lbt svg { width: 15px; height: 15px; }
   .trow > button.lbt::before { inset: 0; }
   :host(.fullp) .trow > button.lbt { display: none; }
+  .trow > .lbt + .lbt { margin-left: -4px; }
+  .trow > button.lbt.opn { background: rgba(var(--hv-pk, 255,255,255),0.34); }
+  :host .wrap.med .tp.sr, :host .wrap.med.wash .tp.sr { padding: 0; }
+  .tp button.mdb { position: relative; color: rgba(var(--hv-pk, 255,255,255),0.5); transition: color .2s ease, opacity .2s ease; }
+  .tp button.mdb svg { position: relative; height: 17px; }
+  :host(.fullp) .tp button.mdb svg { height: 22px; }
+  @media (min-width: 769px) { :host(.fullp) .fcol > .tp button.mdb svg { height: calc(var(--A) * 0.051); } }
+  .tp button.mdb::before { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: rgba(var(--hv-pk, 255,255,255),0.2); opacity: 0; transform: scale(0.8); transition: opacity .2s ease, transform .2s ease; }
+  .tp button.mdb.on { color: var(--hv-pi, #fff); }
+  .tp button.mdb.on::before { opacity: 1; transform: none; }
+  .spk .sr .mv { position: relative; flex: none; height: 30px; border: 0; border-radius: 15px; padding: 0 13px; background: rgba(var(--hv-pk, 255,255,255),0.2); color: var(--hv-pi, #fff); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: opacity .2s ease; }
+  .spk .sr.on .mv { display: none; }
+  .spk .sr .mv:active { opacity: .7; } .spk .sr .mv:disabled { opacity: .45; cursor: default; }
+  @media (max-width: 768px) {
+    :host(.fullp) .frow > .spt { display: none; }
+    :host(.fullp) .fcol > .tp.sr { grid-template-columns: repeat(5, auto); justify-content: space-between; column-gap: 0; }
+    :host(.fullp) .fcol > .tp.sr .rsp { display: block !important; width: 44px; }
+    :host(.fullp) .fcol > .tp.sr > .mdb { width: 44px; height: 44px; }
+  }
   :host(.fullp) .trow > .frow { flex: 1; min-width: 0; }
   .wrap.libnow > *, .wrap.libnow > .lbp { transition: none !important; }
   .wrap > .lbp { position: absolute; inset: calc(-1 * var(--rx-t, 0px)) 0 calc(-1 * var(--rx-b, 0px)); z-index: 6; display: flex; flex-direction: column; transform: translateX(100%); opacity: 0; pointer-events: none;
@@ -11817,6 +11836,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
   .lbp .lhx .hbt .hpl svg { width: 15px; height: 16px; }
   .lbp .lhx .hbt .hsh { width: 48px; height: 48px; background: var(--hs, rgba(255,255,255,.14)); color: var(--ht, #fff); }
   .lbp .lhx .hbt .hsh svg { width: 22px; height: 22px; }
+  .lbp .lhx .hbt .hshuf svg { width: 20px; }
   .lbp .lhx .hbt button:active { filter: brightness(.88); }
   .lbp .lhx .hbt .hsh[hidden] { display: grid; visibility: hidden; }
   .lbp.hro .tl2 { padding: 8px 14px 0; }
@@ -11863,7 +11883,9 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
   vauto: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8.6 16.5 12 7.5l3.4 9M9.8 13.4h4.4" stroke-linecap="round"/></svg>',
   vgrid: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="3.5" y="3.5" width="7.5" height="7.5" rx="2"/><rect x="13" y="3.5" width="7.5" height="7.5" rx="2"/><rect x="3.5" y="13" width="7.5" height="7.5" rx="2"/><rect x="13" y="13" width="7.5" height="7.5" rx="2"/></svg>',
   vlist: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M9 6h11.5M9 12h11.5M9 18h11.5"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor" stroke="none"/></svg>',
-  shuffle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h3.5c2 0 3.2 1 4.3 2.7l2.4 4.6c1.1 1.7 2.3 2.7 4.3 2.7H21M3 17h3.5c1.4 0 2.4-.5 3.2-1.4M13.3 8.4c.8-.9 1.8-1.4 3.2-1.4H21M18.5 4.5 21 7l-2.5 2.5M18.5 14.5 21 17l-2.5 2.5"/></svg>',
+  shuffle: '<svg viewBox="0 -0.096 22.4435 17.918" fill="currentColor"><path d="M17.3743 0.640637L17.3743 6.81966C17.3743 7.2157 17.6085 7.4417 18.0088 7.4417C18.183 7.4417 18.3696 7.37538 18.5045 7.2571L22.2027 4.19924C22.5161 3.94811 22.5161 3.55358 22.2027 3.2714L18.5045 0.205305C18.3696 0.097377 18.183 0.0310522 18.0088 0.0310522C17.6085 0.0310522 17.3743 0.246708 17.3743 0.640637ZM0 13.8711C0 14.3646 0.366897 14.6879 0.899605 14.6879L3.1278 14.6879C4.74692 14.6879 5.67687 14.2271 6.85393 12.8652L12.7707 5.95774C13.6121 4.98328 14.3141 4.62593 15.3919 4.62593L18.8176 4.62593C19.2654 4.62593 19.6344 4.25693 19.6344 3.80913C19.6344 3.35923 19.2654 2.99233 18.8176 2.99233L15.3342 2.99233C13.713 2.99233 12.7727 3.45319 11.5977 4.81505L5.68923 11.7225C4.83746 12.697 4.16648 13.0647 3.17152 13.0647L0.899605 13.0647C0.371117 13.0647 0 13.3944 0 13.8711ZM17.3743 17.1163C17.3743 17.5102 17.6085 17.7259 18.0088 17.7259C18.183 17.7259 18.3696 17.6596 18.5045 17.5413L22.2027 14.4856C22.5161 14.2034 22.5161 13.8088 22.2027 13.5577L18.5045 10.4999C18.3696 10.3816 18.183 10.3153 18.0088 10.3153C17.6085 10.3153 17.3743 10.5309 17.3743 10.9269ZM0 3.88581C0 4.36254 0.371117 4.69226 0.899605 4.69226L3.17152 4.69226C4.16648 4.69226 4.83746 5.04961 5.68923 6.03442L11.5977 12.9419C12.7727 14.3038 13.713 14.7646 15.3342 14.7646L18.8176 14.7646C19.2654 14.7646 19.6344 14.3977 19.6344 13.9478C19.6344 13.5 19.2654 13.131 18.8176 13.131L15.3919 13.131C14.3141 13.131 13.6121 12.7737 12.7707 11.7889L6.85393 4.89173C5.67687 3.52775 4.74692 3.06901 3.1278 3.06901L0.899605 3.06901C0.366897 3.06901 0 3.39239 0 3.88581Z"/></svg>',
+  repeat: '<svg viewBox="0 -0.27 20.884 17.918" fill="currentColor"><path d="M8.65655 16.7686L8.65655 10.5792C8.65655 10.1853 8.42019 9.96966 8.01993 9.96966C7.84568 9.96966 7.66127 10.036 7.51596 10.1543L3.82602 13.2121C3.52293 13.4632 3.50223 13.8681 3.82602 14.1378L7.51596 17.1957C7.66127 17.314 7.84568 17.3782 8.01993 17.3782C8.42019 17.3782 8.65655 17.1647 8.65655 16.7686ZM20.0112 8.34934C19.5427 8.34934 19.1944 8.70799 19.1944 9.18071L19.1944 10.1087C19.1944 11.7818 18.0292 12.8744 16.2668 12.8744L7.21319 12.8744C6.76328 12.8744 6.39428 13.2434 6.39428 13.6808C6.39428 14.1307 6.76328 14.4976 7.21319 14.4976L16.1136 14.4976C19.0181 14.4976 20.8383 12.8536 20.8383 10.2226L20.8383 9.18071C20.8383 8.70799 20.4818 8.34934 20.0112 8.34934Z"/><path d="M12.1839 0.624156L12.1839 6.81353C12.1839 7.20746 12.4099 7.42311 12.8081 7.42311C12.9927 7.42311 13.1688 7.35679 13.3141 7.23851L17.002 4.191C17.3154 3.92952 17.3361 3.52464 17.002 3.25492L13.3141 0.197064C13.1688 0.0787857 12.9927 0.0145711 12.8081 0.0145711C12.4099 0.0145711 12.1839 0.228117 12.1839 0.624156ZM0.82715 9.04344C1.28529 9.04344 1.64395 8.68478 1.64395 8.21207L1.64395 7.28403C1.64395 5.61095 2.7988 4.51841 4.56121 4.51841L13.6273 4.51841C14.0751 4.51841 14.4337 4.1494 14.4337 3.71196C14.4337 3.26205 14.0751 2.89516 13.6273 2.89516L4.72682 2.89516C1.82021 2.89516 0 4.5392 0 7.17017L0 8.21207C0 8.68478 0.358656 9.04344 0.82715 9.04344Z"/></svg>',
+  repeat1: '<svg viewBox="0 0 20.884 17.918" fill="currentColor"><path d="M10.0866 0.894076L10.0866 7.08345C10.0866 7.47738 10.323 7.69303 10.7211 7.69303C10.8954 7.69303 11.0819 7.62671 11.2272 7.50843L14.9172 4.46092C15.2285 4.19944 15.2388 3.79456 14.9172 3.52484L11.2272 0.466985C11.0819 0.348706 10.8954 0.284491 10.7211 0.284491C10.323 0.284491 10.0866 0.498037 10.0866 0.894076ZM0.82715 9.31336C1.28529 9.31336 1.64395 8.9547 1.64395 8.48199L1.64395 7.55395C1.64395 5.88087 2.7988 4.78833 4.56121 4.78833L11.53 4.78833C11.9778 4.78833 12.3468 4.41932 12.3468 3.98188C12.3468 3.53197 11.9778 3.16508 11.53 3.16508L4.72682 3.16508C1.82021 3.16508 3.55271e-15 4.80912 3.55271e-15 7.44009L3.55271e-15 8.48199C3.55271e-15 8.9547 0.358656 9.31336 0.82715 9.31336ZM8.65655 17.0385L8.65655 10.8492C8.65655 10.4552 8.42019 10.2396 8.01993 10.2396C7.84568 10.2396 7.66127 10.3059 7.51596 10.4242L3.82602 13.482C3.52293 13.7332 3.50223 14.138 3.82602 14.4078L7.51596 17.4656C7.66127 17.5839 7.84568 17.6481 8.01993 17.6481C8.42019 17.6481 8.65655 17.4346 8.65655 17.0385ZM20.0112 8.61926C19.5427 8.61926 19.1944 8.97791 19.1944 9.45063L19.1944 10.3787C19.1944 12.0517 18.0292 13.1443 16.2668 13.1443L7.21319 13.1443C6.76328 13.1443 6.39428 13.5133 6.39428 13.9507C6.39428 14.4006 6.76328 14.7675 7.21319 14.7675L16.1136 14.7675C19.0181 14.7675 20.8383 13.1235 20.8383 10.4925L20.8383 9.45063C20.8383 8.97791 20.4818 8.61926 20.0112 8.61926Z"/><path d="M20.0215 6.51005C20.5564 6.51005 20.884 6.18033 20.884 5.63727L20.884 1.08421C20.884 0.431111 20.463 0 19.8266 0C19.3169 0 19.0079 0.161592 18.612 0.478644L17.3073 1.47552C17.0937 1.64133 17.0356 1.78855 17.0356 1.98964C17.0356 2.28197 17.2678 2.49973 17.6078 2.49973C17.7365 2.49973 17.8712 2.45411 18.0081 2.35251L19.0449 1.53009L19.1488 1.53009L19.1488 5.63727C19.1488 6.18033 19.4785 6.51005 20.0215 6.51005Z"/></svg>',
   more: '<svg viewBox="0 0 18 4" fill="currentColor"><circle cx="2" cy="2" r="2"/><circle cx="9" cy="2" r="2"/><circle cx="16" cy="2" r="2"/></svg>',
   next: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M4 11h10M4 16h6"/><path d="M16.5 13.5v6l4.5-3z" fill="currentColor"/></svg>',
   queue: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 6h12M4 11h12M4 16h7M18 14v6M15 17h6"/></svg>',
@@ -12437,17 +12459,45 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       const L = rm ? `<button type="button" class="rmb" data-notip>${RM_I.remote}</button>` : '',
         R = spk ? `<button type="button" class="apb spb" data-notip>${RM_I.air}</button>` : apps ? `<button type="button" class="apb${conn ? ' dev' : ''}" data-notip>${conn ? RM_I.air : RM_I.apps}</button>`
           : rm && atv && f(MF.SOURCE) ? `<button type="button" class="apb" data-notip disabled>${RM_I.apps}</button>` : '';
-      const l = L || (R ? '<span class="rsp"></span>' : ''), r = R || (L ? '<span class="rsp"></span>' : '');
+      const gap = '<span class="rsp"></span>', l = L || (R ? gap : ''), r = R || (L ? gap : '');
       // Playback a player can't take from Home Assistant isn't offered: only the remote, apps or speakers stay.
-      if (!(f(MF.PAUSE) || f(MF.PLAY) || f(MF.PREV) || f(MF.NEXT) || f(MF.SEEK))) return L || R ? `<div class="tp side">${l}<span class="rsp"></span>${r}</div>` : '';
+      if (!(f(MF.PAUSE) || f(MF.PLAY) || f(MF.PREV) || f(MF.NEXT) || f(MF.SEEK))) return L || R ? `<div class="tp side">${l}${gap}${r}</div>` : '';
       if (this._video()) {
         return `<div class="tp">${l}<button type="button" class="back10" aria-label="${esc(T('media.back_10', 'Back 10 seconds'))}">${MD_I.b10}</button>`
           + `<button type="button" class="pp"></button><button type="button" class="fwd10" aria-label="${esc(T('media.forward_10', 'Forward 10 seconds'))}">${MD_I.f10}</button>${r}</div>`;
       }
-      return `<div class="tp">${l}<button type="button" class="prev" aria-label="${esc(T('media.previous', 'Previous'))}"${f(MF.PREV) ? '' : ' disabled'}>${MD_I.prev}</button>`
-        + `<button type="button" class="pp"></button><button type="button" class="next" aria-label="${esc(T('media.next', 'Next'))}"${f(MF.NEXT) ? '' : ' disabled'}>${MD_I.next}</button>${r}</div>`;
+      const prev = `<button type="button" class="prev" aria-label="${esc(T('media.previous', 'Previous'))}"${f(MF.PREV) ? '' : ' disabled'}>${MD_I.prev}</button><button type="button" class="pp"></button><button type="button" class="next" aria-label="${esc(T('media.next', 'Next'))}"${f(MF.NEXT) ? '' : ' disabled'}>${MD_I.next}</button>`;
+      if (rm || !(f(MF.SHUFFLE) || f(MF.REPEAT))) return `<div class="tp">${l}${prev}${r}</div>`;
+      // Shuffle and repeat take the two ends, so the speakers button moves up beside the library.
+      this._up = R ? R.replace('class="apb', `aria-label="${esc(spk || conn ? T('media.speakers', 'Speakers') : T('media.apps', 'Apps'))}" class="lbt spt apb`) : '';
+      return `<div class="tp sr">${f(MF.SHUFFLE) ? '<button type="button" class="mdb shf" data-notip></button>' : gap}${prev}${f(MF.REPEAT) ? '<button type="button" class="mdb rpt" data-notip></button>' : gap}</div>`;
+    }
+    _wired() { return /^(tv|line-in)$/i.test(String(((this._st() || {}).attributes || {}).source || '')); }
+    // What was just tapped shows right away, until the player reports it.
+    _modes() {
+      const a = (this._st() || {}).attributes || {}, h = this._modeHold && Date.now() < this._modeHold.until ? this._modeHold : {};
+      if (this._wired()) return { shuffle: null, repeat: null };
+      return { shuffle: h.shuffle != null ? h.shuffle : a.shuffle, repeat: h.repeat != null ? h.repeat : a.repeat };
+    }
+    _setMode(k, v) {
+      const now = Date.now(), was = this._modeHold && now < this._modeHold.until ? this._modeHold : {};
+      this._modeHold = Object.assign({}, was, { [k]: v, until: now + 2500 });
+      this._paintModes();
+      setTimeout(() => this._paintModes(), 2600);
+      return this._hass.callService('media_player', k + '_set', { entity_id: this._config.entity, [k]: v }).catch(() => { this._modeHold = null; this._paintModes(); });
+    }
+    _paintModes() {
+      const root = this.shadowRoot, sh = root.querySelector('.shf'), rp = root.querySelector('.rpt'), m = this._modes();
+      const put = (b, ic, on, label, dead) => {
+        if (b._ic !== ic) { b._ic = ic; b.innerHTML = ic; }
+        b.classList.toggle('on', on); b.disabled = dead;
+        b.setAttribute('aria-label', label); b.setAttribute('aria-pressed', String(on));
+      };
+      if (sh) put(sh, LIB_I.shuffle, m.shuffle === true, T('media.shuffle', 'Shuffle'), m.shuffle == null);
+      if (rp) put(rp, m.repeat === 'one' ? LIB_I.repeat1 : LIB_I.repeat, m.repeat === 'one' || m.repeat === 'all', m.repeat === 'one' ? T('media.repeat_one', 'Repeat One') : m.repeat === 'all' ? T('media.repeat_all', 'Repeat All') : T('media.repeat', 'Repeat'), m.repeat == null);
     }
     _build(mode) {
+      this._up = '';
       const root = this.shadowRoot, f = (b) => this._f(b), a = (this._st() || {}).attributes || {}, tvg = !this._config.kind && mode !== 'gone' && this._gh();
       const step = f(MF.VOL) || f(1024);
       // A player that claims volume_set but never reports a level (Apple TV) ignores the slider; it gets the step buttons.
@@ -12483,7 +12533,8 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
           + (level ? `<div class="vs">${MD_I.vlo}<div class="bar level" role="slider" aria-label="${esc(T('media.volume', 'Volume'))}"><i></i></div>${MD_I.vhi}</div>`
             : step ? `<div class="vb"><button type="button" class="vdn" aria-label="${esc(T('media.volume_down', 'Volume down'))}">${RM_I.vdn}</button><button type="button" class="vup" aria-label="${esc(T('media.volume_up', 'Volume up'))}">${RM_I.vup}</button></div>` : '');
       }
-      if (f(MF.BROWSE) && mode !== 'gone' && mode !== 'tv') body = body.replace(/<div class="trk( quiet)?">[\s\S]*?<\/div>/, (m) => `<div class="trow">${m}<button type="button" class="lbb lbt" data-notip aria-label="${esc(T('media.library', 'Library'))}">${LIB_I.lib}</button></div>`);
+      const tops = this._up + (f(MF.BROWSE) && mode !== 'gone' && mode !== 'tv' ? `<button type="button" class="lbb lbt" data-notip aria-label="${esc(T('media.library', 'Library'))}">${LIB_I.lib}</button>` : '');
+      if (tops) body = body.replace(/<div class="trk( quiet)?">[\s\S]*?<\/div>/, (m) => `<div class="trow">${m}${tops}</div>`);
       const hero = mode === 'media' || mode === 'plex' || mode === 'activity';
       const rm = mode === 'plex' || mode === 'activity' || mode === 'gone' ? null : this._remoteFor(this._config.entity);
       this._rid = rm;
@@ -12509,12 +12560,14 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
           trk.replaceWith(row);
           row.appendChild(trk);
           row.insertAdjacentHTML('beforeend', `<button type="button" class="fmore" data-notip aria-label="${esc(T('media.more_info', 'More info'))}"><svg viewBox="0 0 20 20" fill="#fff"><circle cx="4.5" cy="10" r="1.8"/><circle cx="10" cy="10" r="1.8"/><circle cx="15.5" cy="10" r="1.8"/></svg></button>`);
-          row.querySelector('.fmore').onclick = (e) => { e.stopPropagation(); if (window.hemmaPopup) window.hemmaPopup.moreInfo(this._config.entity); };
+          const spt = col.querySelector('.trow > .spt');
+          if (spt) { spt.classList.add('fmore'); row.appendChild(spt); }
+          row.querySelector('.fmore:not(.spt)').onclick = (e) => { e.stopPropagation(); if (window.hemmaPopup) window.hemmaPopup.moreInfo(this._config.entity); };
         }
         // On the phone the transport's side buttons become capsules at the bottom, each pressing the button it stands for.
         const tp = col.querySelector('.tp'), pills = [];
         if (tp) {
-          const spb = tp.querySelector('.spb'), apb = tp.querySelector('.apb:not(.spb)'), rmb = tp.querySelector('.rmb');
+          const spb = col.querySelector('.spb'), apb = col.querySelector('.apb:not(.spb)'), rmb = tp.querySelector('.rmb');
           if (spb) pills.push([spb, RM_I.air, T('media.speakers', 'Speakers')]);
           if (rmb) pills.push([rmb, RM_I.remote, T('media.remote', 'Remote')]);
           if (apb) pills.push(apb.classList.contains('dev') ? [apb, RM_I.air, T('media.speakers', 'Speakers')] : [apb, RM_I.apps, T('media.apps', 'Apps')]);
@@ -12526,7 +12579,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
           box.className = 'fpills';
           pills.forEach(([src, ic, label]) => {
             const b = document.createElement('button');
-            b.type = 'button'; b.innerHTML = ic + `<span>${esc(label)}</span>`; b.disabled = !!src.disabled;
+            b.type = 'button'; if (src.classList.contains('spb')) b.className = 'spp'; b.innerHTML = ic + `<span>${esc(label)}</span>`; b.disabled = !!src.disabled;
             b.onclick = (e) => { e.stopPropagation(); this._anchor = b; src.click(); this._anchor = null; };
             box.appendChild(b);
           });
@@ -12827,7 +12880,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       if (m) m.classList.toggle('on', !!a.is_volume_muted);
     }
     _bind(root) {
-      const q = (sel) => root.querySelector(sel), id = this._config.entity;
+      const q = (sel) => root.querySelector(sel);
       const fexp = q('.fexp');
       if (fexp) fexp.onclick = (e) => {
         e.stopPropagation();
@@ -12849,7 +12902,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
           this._call('select_source', { source: src });
         }, root.querySelector('.wrap'));
       };
-      q('.gear:not(.rmc)').onclick = () => moreInfo(this, id);
+      q('.gear:not(.rmc)').onclick = () => moreInfo(this, this._config.entity);
       const pw = q('.pw');
       if (pw) pw.onclick = () => { const on = !this._isOff(); pw.classList.toggle('on', !on); this._call(on ? 'turn_off' : 'turn_on'); };
       const wheel = q('.wheel');
@@ -12882,6 +12935,9 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       const prev = q('.prev'), next = q('.next');
       if (prev) prev.onclick = () => this._call('media_previous_track');
       if (next) next.onclick = () => this._call('media_next_track');
+      const shf = q('.shf'), rpt = q('.rpt');
+      if (shf) shf.onclick = () => this._setMode('shuffle', this._modes().shuffle !== true);
+      if (rpt) rpt.onclick = () => this._setMode('repeat', ({ off: 'all', all: 'one' })[this._modes().repeat] || 'off');
       const vdn = q('.vdn'), vup = q('.vup');
       if (vdn) vdn.onclick = () => this._call('volume_down');
       if (vup) vup.onclick = () => this._call('volume_up');
@@ -12906,29 +12962,61 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
         if (done && d) this._call('media_seek', { seek_position: Math.round(v * d) });
       });
     }
-    _speakers(btn) {
+    // Only where leaving the group, or handing over the queue, keeps the music going; sound from the TV or a line-in stays with its speaker.
+    _canMove() {
+      const s = this._st(), a = (s && s.attributes) || {}, plat = ((this._hass.entities || {})[this._config.entity] || {}).platform;
+      return !!s && /^(playing|paused)$/.test(s.state) && !this._wired() && (plat === 'sonos' || (plat === 'music_assistant' && a.shuffle != null));
+    }
+    _leader() {
+      const m = ((this._st() || {}).attributes || {}).group_members;
+      return Array.isArray(m) && m.includes(this._config.entity) ? m[0] : this._config.entity;
+    }
+    async _until(ok, ms) {
+      for (const end = Date.now() + ms; Date.now() < end;) { if (ok()) return true; await new Promise((r) => setTimeout(r, 150)); }
+      return ok();
+    }
+    async _moveTo(id) {
+      const st = (x) => this._hass.states[x] || { state: '', attributes: {} }, lead = this._leader(), was = st(lead).state;
+      const group = [...(st(lead).attributes.group_members || []), lead].filter((x, i, a) => x !== id && a.indexOf(x) === i);
+      if (((this._hass.entities || {})[lead] || {}).platform === 'music_assistant') await this._hass.callService('music_assistant', 'transfer_queue', { entity_id: id, source_player: lead });
+      else {
+        await this._hass.callService('media_player', 'join', { entity_id: lead, group_members: [id] });
+        // Leaving before the new speaker has joined would stop the music.
+        if (!(await this._until(() => (st(id).attributes.group_members || []).includes(lead), 6000))) return false;
+        await this._hass.callService('media_player', 'unjoin', { entity_id: group });
+      }
+      const live = await this._until(() => (was === 'playing' ? st(id).state === 'playing' : /^(playing|paused)$/.test(st(id).state)), 6000);
+      if (!live && was === 'playing') return false;
+      this._config = Object.assign({}, this._config, { entity: id });
+      this._volHold = this._seekHold = this._modeHold = null;
+      this._render();
+      return true;
+    }
+    _speakers(btn, stay) {
       const wrap = this.shadowRoot.querySelector('.wrap'), old = wrap.querySelector('.spk');
-      if (old) { old._close(); return; }
+      if (old && !stay) { old._close(); return; }
+      if (old) old._close(true);
       const h = () => this._hass, me = this._config.entity;
       const ids = this._groupable().sort((a, b) => (b === me) - (a === me));
-      const box = document.createElement('div');
+      const box = document.createElement('div'), canMove = this._canMove();
       box.className = 'spk';
       const name = (id) => { const reg = (h().entities || {})[id] || {}, dv = reg.device_id && (h().devices || {})[reg.device_id], ar = (h().areas || {})[reg.area_id || (dv && dv.area_id)]; return (ar && ar.name) || h().states[id].attributes.friendly_name || id; };
       // Output picker: what is playing on top, then a row per speaker with its icon and a circle that ticks; a row's fill is its volume, dragged sideways.
       const a0 = (h().states[me] || {}).attributes || {}, pic = a0.entity_picture ? (a0.entity_picture.startsWith('/') && h().hassUrl ? h().hassUrl(a0.entity_picture) : a0.entity_picture) : '';
       const t1 = a0.media_title || T('media.not_playing', 'Not Playing'), t2 = [a0.media_artist, a0.media_album_name].filter(Boolean).join(' · ');
       box.innerHTML = `<div class="sh"><span class="sa"${pic ? ` style="background-image:url('${escU(pic)}')"` : ''}></span><span class="st"><b>${esc(t1)}</b>${t2 ? `<small>${esc(t2)}</small>` : ''}</span></div>`
-        + ids.map((id) => `<div class="sr" data-id="${esc(id)}"><span class="f"></span><span class="si">${RM_I.air}</span><b>${esc(name(id))}</b><em><span class="c0">${RM_I.ckoff}</span><span class="c1">${RM_I.ckon}</span></em></div>`).join('');
+        + ids.map((id) => `<div class="sr" data-id="${esc(id)}"><span class="f"></span><span class="si">${RM_I.air}</span><b>${esc(name(id))}</b>${id !== me && canMove ? `<button type="button" class="mv" aria-label="${esc(T('media.move_to', 'Move music to {name}', { name: name(id) }))}">${esc(T('media.move', 'Move'))}</button>` : ''}<em><span class="c0">${RM_I.ckoff}</span><span class="c1">${RM_I.ckon}</span></em></div>`).join('');
       wrap.appendChild(box);
       const wr = wrap.getBoundingClientRect(), br = btn.getBoundingClientRect();
-      box.style.bottom = Math.max(8, wr.bottom - br.top + 8) + 'px';
+      box.style.bottom = Math.max(8, Math.min(wr.bottom - br.top + 8, wr.height - box.offsetHeight - 8)) + 'px';
+      btn.classList.add('opn');
       let tick = 0;
       const paint = () => {
         if (!box.isConnected) { clearInterval(tick); return; }
         const S = h().states, members = (S[me] && S[me].attributes.group_members) || [me];
         box.querySelectorAll('.sr').forEach((r) => {
           const id = r.dataset.id, a = (S[id] || {}).attributes || {};
-          r.classList.toggle('on', members.indexOf(id) >= 0);
+          r.classList.toggle('on', id === me || members.indexOf(id) >= 0);
           if (!r._drag) r.querySelector('.f').style.width = ((Number(a.volume_level) || 0) * 100) + '%';
         });
       };
@@ -12941,15 +13029,29 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
           e.stopPropagation();
           if (id === me) return;
           const on = r.classList.contains('on');
-          h().callService('media_player', on ? 'unjoin' : 'join', on ? { entity_id: id } : { entity_id: me, group_members: [id] }).catch(() => {});
+          h().callService('media_player', on ? 'unjoin' : 'join', on ? { entity_id: id } : { entity_id: this._leader(), group_members: [id] }).catch(() => {});
           r.classList.toggle('on', !on);
+        };
+        const mv = r.querySelector('.mv');
+        if (mv) mv.addEventListener('pointerdown', (e) => e.stopPropagation());
+        if (mv) mv.onclick = async (e) => {
+          e.stopPropagation();
+          const all = [...box.querySelectorAll('.mv')], open = () => box.isConnected && !box._shut;
+          all.forEach((b) => { b.disabled = true; });
+          const drawn = this.shadowRoot.querySelector('.wrap'), shown = open();
+          const moved = await this._moveTo(id).catch(() => false);
+          all.forEach((b) => { b.disabled = false; });
+          if (!moved || !shown || box._shut) return;
+          if (drawn !== this.shadowRoot.querySelector('.wrap')) box._close(true);
+          const at = [...this.shadowRoot.querySelectorAll('.spp, .spb')].find((b) => b.getBoundingClientRect().width);
+          if (at) this._speakers(at, true); else if (open()) box._close();
         };
         const set = (e, done) => { const rr = r.getBoundingClientRect(), v = Math.max(0, Math.min(1, (e.clientX - rr.left) / rr.width)); r.querySelector('.f').style.width = v * 100 + '%'; clearTimeout(r._t); r._t = setTimeout(() => h().callService('media_player', 'volume_set', { entity_id: id, volume_level: Math.round(v * 100) / 100 }).catch(() => {}), done ? 0 : 150); };
         r.addEventListener('pointerdown', (e) => { try { r.setPointerCapture(e.pointerId); } catch (_) {} r._drag = true; set(e, false); });
         r.addEventListener('pointermove', (e) => { if (r._drag) set(e, false); });
         r.addEventListener('pointerup', (e) => { if (r._drag) { set(e, true); setTimeout(() => { r._drag = false; }, 2500); } });
       });
-      box.animate([{ opacity: 0, transform: 'scale(0.92)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' });
+      if (!stay) box.animate([{ opacity: 0, transform: 'scale(0.92)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' });
       const away = (e) => {
         if (e.composedPath().includes(box) || e.composedPath().includes(btn)) return;
         // The tap that puts the sheet away ends there, rather than also landing on the popup's background and closing it.
@@ -12958,7 +13060,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
         setTimeout(() => ['click', 'touchend', 'pointerup', 'mouseup'].forEach((t) => document.removeEventListener(t, eat, true)), 450);
         box._close();
       };
-      box._close = () => { clearInterval(tick); document.removeEventListener('pointerdown', away, true); box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' }).finished.then(() => box.remove(), () => box.remove()); };
+      box._close = (now) => { box._shut = true; clearInterval(tick); btn.classList.remove('opn'); document.removeEventListener('pointerdown', away, true); if (now) { box.remove(); return; } box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' }).finished.then(() => box.remove(), () => box.remove()); };
       setTimeout(() => document.addEventListener('pointerdown', away, true), 0);
     }
     _libWho() { const st = this._st(); return String((st && st.attributes.friendly_name) || this._config.entity || ''); }
@@ -13389,6 +13491,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
         pp.disabled = !live || !(playing ? (this._f(MF.PAUSE) || this._f(4096)) : (this._f(MF.PLAY) || this._f(MF.PAUSE)));
         if (!live) root.querySelectorAll('.prev, .next').forEach((b) => { b.disabled = true; });
       }
+      this._paintModes();
       const lv = q('.level > i');
       if (lv && !(q('.level')._drag) && !(this._volHold && Date.now() < this._volHold)) lv.style.width = ((Number(a.volume_level) || 0) * 100) + '%';
       this._progress();
