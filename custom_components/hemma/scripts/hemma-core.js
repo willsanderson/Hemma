@@ -11257,7 +11257,8 @@ window.hemmaMenuGlass = {
       }
       held.forEach(function (a) { a.play(); });
       this._morphReset();
-      this.surface.addEventListener('animationend', finish, { once: true });
+      var settle = () => Promise.all(this.scrim.getAnimations().map((a) => a.finished.catch(() => {}))).then(finish);
+      this.surface.addEventListener('animationend', settle, { once: true });
       setTimeout(finish, 400);
     }
 
