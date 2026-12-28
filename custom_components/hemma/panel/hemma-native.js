@@ -1118,7 +1118,7 @@ const CSS = `
     :host(.ph) .main.sub .scs + h3 { margin-top: 36px; }
     :host(.ph) .main.sub :is(.bds, .chips) + h3 { margin-top: 28.5px; }
     :host(.ph) .main.sub .grid + h3 { margin-top: 26px; }
-    :host(.ph) { font-family: var(--nfont, var(--ha-font-family-body, -apple-system, BlinkMacSystemFont, system-ui, sans-serif)); }
+    :host(.ph) { font-family: var(--nfont, var(--primary-font-family, -apple-system, BlinkMacSystemFont, system-ui, sans-serif)); }
     :host(.ph) .top h1 { letter-spacing: -0.5px; position: relative; top: 0.5px; }
     :host(.ph) h3 { letter-spacing: -0.3px; position: relative; top: 0.5px; }
     :host(.ph) .t .tx { position: relative; top: 0.7px; }

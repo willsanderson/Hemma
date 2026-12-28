@@ -54,6 +54,7 @@ Restart Home Assistant once after updating to turn on dashboards for each person
 - **Speaker list in full screen:** on tablets and desktops it opens beside its button instead of stretching across the whole screen.
 - **Number settings:** long names, such as "Carbon Dioxide Limit (ppm)", are no longer cut off.
 - **Updates popup spacing:** on tablets and desktops, the Repairs heading no longer touches the updates above it.
+- **The right font on phones:** with Home Assistant's default theme, the phone dashboard used Roboto while its popups and the tablet used the device's own font. They now match. A theme that sets its own font still applies.
 
 ## 2.7.6
 
