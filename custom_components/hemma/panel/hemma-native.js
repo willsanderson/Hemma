@@ -2058,7 +2058,7 @@ class HemmaNativePanel extends HTMLElement {
     if (this._stale(h)) return;
     if (window.hemmaTimerWatch) window.hemmaTimerWatch(h, this._timerIds());
     if (first) { this._boot(); this._startLocal(); this._vacWarm(); }
-    else if (this._layout) {
+    else if (this._layout && !this._hiOn) {
       if (typeof this._pvDark !== "boolean" && this._hvDark !== undefined && this._darkNow() !== this._hvDark && !this._edit) this._darkFade();
       else { this._hvSet(); this._refresh(); }
     }
@@ -2587,8 +2587,8 @@ class HemmaNativePanel extends HTMLElement {
       };
       document.addEventListener("visibilitychange", this._onVis);
     }
-    setTimeout(() => { if (this.isConnected) this._welcome().catch(() => {}); }, 900);
-    setTimeout(() => (window.requestIdleCallback || ((f) => setTimeout(f, 0)))(() => { if (this.isConnected) this._edStudio().catch(() => {}); }), 3000);
+    const wl = new Promise((ok) => setTimeout(() => { if (this.isConnected) this._welcome().then(ok, ok); else ok(); }, 900));
+    setTimeout(() => wl.then(() => this._wlP).then(() => (window.requestIdleCallback || ((f) => setTimeout(f, 0)))(() => { if (this.isConnected) this._edStudio().catch(() => {}); })), 3000);
   }
 
   async _welcome() {
@@ -2604,6 +2604,8 @@ class HemmaNativePanel extends HTMLElement {
     }
     if (!this.isConnected || this._root.querySelector(".wl")) return;
     this._wlOn = true;
+    let shut = null;
+    this._wlP = new Promise((ok) => { shut = ok; });
     let old = "";
     if (!news && H.user && H.user.is_admin && !window.__hemmaFresh) {
       try {
@@ -2672,7 +2674,7 @@ class HemmaNativePanel extends HTMLElement {
       window.removeEventListener("keydown", key, true);
       if (!force) H.callWS({ type: "frontend/set_user_data", key: KEY, value: { seen: WL_SEEN, at: new Date().toISOString() } }).catch(() => {});
       w.classList.remove("in");
-      setTimeout(() => { w.remove(); this._wlOn = false; }, 520);
+      setTimeout(() => { w.remove(); this._wlOn = false; shut(); }, 520);
     };
     const key = (e) => {
       if (w.classList.contains("hl")) { if (e.key === "Escape" || e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); skip(); } return; }
@@ -2707,17 +2709,20 @@ class HemmaNativePanel extends HTMLElement {
       if (!w.isConnected || !w.classList.contains("hl")) return;
       const s = w.querySelector(".wl-sh"), a = w.querySelector(".wl-art").offsetHeight, r = s.getBoundingClientRect(), W = hi.offsetWidth, h = hi.offsetHeight, c = ph ? 30 : 34;
       w.classList.remove("hl");
-      const end = () => { hi.remove(); try { next.focus({ preventScroll: true }); } catch (e) {} };
+      const end = () => { hi.remove(); free(); try { next.focus({ preventScroll: true }); } catch (e) {} };
       const fade = () => { go(k, true); hi.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, fill: "both" }).finished.then(end, end); };
       if (calm) { fade(); return; }
       hi.animate([{ clipPath: "inset(0px 0px 0px 0px round 0px)" }, { clipPath: `inset(${r.top}px ${W - r.right}px ${h - r.top - a}px ${r.left}px round ${c}px ${c}px 0px 0px)` }], { duration: 760, easing: "cubic-bezier(.32,.72,0,1)", fill: "both" }).finished.then(fade, fade);
     };
+    const free = () => { if (!this._hiOn) return; this._hiOn = false; if (this.isConnected && this._layout) this.hass = this._hass; };
+    this._hiOn = true;
+    setTimeout(free, 9000);
     word.style.strokeDasharray = len;
     w.classList.add("in");
     skip = () => run.forEach((a) => a.finish());
     hi.addEventListener("click", () => skip());
     anim(hi, [{ opacity: 0 }, { opacity: 1 }], { duration: 500 });
-    anim(word, [{ strokeDashoffset: calm ? 0 : len }, { strokeDashoffset: 0 }], { duration: 2600, delay: 500, easing: "cubic-bezier(.45,.05,.35,1)" });
+    anim(word, [{ strokeDashoffset: calm ? 0 : len }, { strokeDashoffset: 0 }], { duration: 2600, delay: 500, easing: "cubic-bezier(.35,.15,.65,.85)" });
     anim(hi.querySelector("svg"), [{ opacity: 1 }, { opacity: 0 }], { duration: 280, delay: calm ? 1800 : 3970, easing: "ease-in" }).then(card, card);
   }
 
