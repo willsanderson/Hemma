@@ -1915,7 +1915,54 @@ const CSS = `
   @media (pointer: coarse) { .tsw { width: 50px; height: 30px; } .tsw::after { width: 32px; height: 26px; } .tsw.on::after { left: 16px; } }
 `;
 
+const WL_SEEN = "2.8.0";
+const WL_HELLO = "M-3.8 222.0C58.6 194.0 133.4 118.0 154.6 54.0C166.4 18.0 162.8 0.0 149.8 0.0C130.8 0.0 114.6 34.0 103.8 70.0C87.0 126.0 66.0 196.0 48.0 256.0C64.8 200.0 103.2 152.0 132.2 152.0C157.2 152.0 155.2 172.0 147.6 194.0C143.0 206.0 139.2 212.0 135.6 224.0C129.6 244.0 136.0 256.0 152.0 256.0C184.0 256.0 253.2 212.0 262.2 182.0C268.2 162.0 259.2 152.0 245.2 152.0C221.2 152.0 200.0 176.0 191.0 206.0C182.0 236.0 194.0 256.0 220.0 256.0C253.0 256.0 341.4 138.0 368.0 56.0C380.4 18.0 376.8 0.0 363.8 0.0C344.8 0.0 328.6 34.0 317.8 70.0C304.0 116.0 289.6 164.0 275.8 210.0C266.8 240.0 272.0 256.0 292.0 256.0C325.0 256.0 413.4 138.0 440.0 56.0C452.4 18.0 448.8 0.0 435.8 0.0C416.8 0.0 400.6 34.0 389.8 70.0C376.0 116.0 361.6 164.0 347.8 210.0C338.8 240.0 344.0 256.0 364.0 256.0C392.0 256.0 414.6 234.0 431.0 206.0C449.2 172.0 473.2 152.0 497.2 152.0C465.2 152.0 438.0 176.0 429.0 206.0C420.0 236.0 434.0 256.0 461.0 256.0C490.0 256.0 517.2 232.0 526.5 201.0C535.8 170.0 521.2 152.0 497.2 152.0C475.2 152.0 469.4 178.0 494.5 181.0C525.6 184.0 565.2 172.0 597.8 150.0";
 const WL_CSS = `
+.wl.nw .wl-art{background:radial-gradient(circle at 12% 0,#c79d51,transparent 62%),radial-gradient(circle at 92% 110%,#6b3b5a,transparent 72%),radial-gradient(circle at 90% -10%,#e39a6f,transparent 55%),#bb644c}
+.wl.nw:not(.ph) .wl-art{height:min(300px,38vh)}
+.wl-tx small{font-size:14px;line-height:1.2;font-weight:600;color:#6b6e75}
+.wl.hl .wl-sh{visibility:hidden;transition:none}
+.wl.hl .wl-scrim{background:none;transition:none}
+.wl-hi{position:absolute;inset:0;overflow:hidden;background:#bb644c;cursor:pointer}
+.wl-hi b{position:absolute;width:120%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,var(--k) 0,color-mix(in srgb,var(--k) 55%,transparent) 38%,transparent 70%);animation:wlDrift 13s ease-in-out infinite alternate}
+.wl-hi b:nth-child(1){--k:#c79d51;left:-45%;top:-50%}
+.wl-hi b:nth-child(2){--k:#6b3b5a;right:-50%;bottom:-60%;animation-duration:17s;animation-direction:alternate-reverse}
+.wl-hi b:nth-child(3){--k:#e39a6f;right:-30%;top:-65%;animation-duration:15s}
+.wl.ph .wl-hi b{width:230%}
+@keyframes wlDrift{to{transform:translate(14%,12%) scale(1.15)}}
+.wl-hi svg{position:absolute;left:50%;top:50%;width:min(50%,900px);transform:translate(-50%,-52%);overflow:visible}
+.wl.ph .wl-hi svg{width:min(72%,520px)}
+.wl-hi path{fill:none;stroke:#fff;stroke-width:17;stroke-linecap:round;stroke-linejoin:round}
+.wl-st{display:grid;gap:10px}
+.wl-tl{display:flex;align-items:center;gap:12px;width:276px;box-sizing:border-box;padding:13px 16px;border-radius:22px;background:#fff;color:#111;text-align:left;font-size:15px;font-weight:600;line-height:1.25;box-shadow:0 8px 24px rgba(0,0,0,.14)}
+.wl-tl>span,.wl-mv>div>span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wl-tl em,.wl-mv em{display:block;font-style:normal;font-weight:500;font-size:14px;color:#6b6e75}
+.wl-gi{width:38px;height:38px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff}
+.wl-ic{display:block;flex:none;width:22px;height:22px;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+.wl-up{animation:wlUp .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,0s)}
+@keyframes wlUp{from{opacity:0;transform:translateY(18px)}}
+.wl-d3{display:flex;gap:18px}
+.wl-d3>div{display:grid;gap:10px;justify-items:center;color:#fff;font-size:15px;font-weight:600}
+.wl-mini{width:98px;height:176px;box-sizing:border-box;border-radius:20px;border:4px solid #111;padding:18px 8px 0;display:grid;grid-template-columns:1fr 1fr;gap:5px;align-content:start}
+.wl-mini i{height:22px;border-radius:7px;background:#fff}
+.wl-mini i:first-child{grid-column:1/-1;height:9px;width:62%;border-radius:5px;margin-bottom:5px}
+.wl-mini i.o{background:rgba(0,0,0,.28)}
+.wl-mini i.w{grid-column:1/-1;height:40px;background:rgba(255,255,255,.45)}
+.wl-rg{position:relative;width:44px;height:44px;flex:none;display:grid;place-items:center;color:#00a7b3}
+.wl-rg svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.wl-rg circle{fill:none;stroke-width:4;stroke:#e3e6ea}
+.wl-rg circle+circle{stroke:#00c0cf;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:var(--o);animation:wlFill 1.6s .35s cubic-bezier(.3,0,.2,1) both}
+@keyframes wlFill{from{stroke-dashoffset:100}}
+.wl-mv{width:296px;box-sizing:border-box;border-radius:26px;background:rgba(255,255,255,.96);color:#111;padding:8px 16px;box-shadow:0 10px 30px rgba(0,0,0,.18);text-align:left}
+.wl-mv>div{display:flex;align-items:center;gap:12px;height:56px;font-size:16px;font-weight:600;line-height:1.3}
+.wl-mv>div+div{border-top:1px solid #e6e7eb}
+.wl-al{width:38px;height:38px;border-radius:9px;background:linear-gradient(#5b1f2b,#f0713a 55%,#ffd27a);flex:none}
+.wl-eq{display:flex;flex:none;gap:3px;align-items:flex-end;height:18px;color:#00808a}
+.wl-eq i{width:4px;height:100%;border-radius:2px;background:currentColor;transform-origin:50% 100%;animation:wlEq .8s ease-in-out infinite alternate}
+.wl-eq i:nth-child(2){animation-delay:-.4s}.wl-eq i:nth-child(3){animation-delay:-.65s}
+@keyframes wlEq{from{transform:scaleY(.3)}}
+.wl-a1{opacity:0;animation:wlOut .4s 1.5s both}.wl-a2{animation:wlIn .4s 1.5s both}
+@keyframes wlOut{from{opacity:1}to{opacity:0}}@keyframes wlIn{from{opacity:0}}
 .wl{position:fixed;inset:0;z-index:2147483000;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .wl-scrim{position:absolute;inset:0;background:rgba(10,8,10,0);transition:background-color .4s ease}
 .wl.in .wl-scrim{background:rgba(10,8,10,.5)}
@@ -2545,14 +2592,19 @@ class HemmaNativePanel extends HTMLElement {
 
   async _welcome() {
     if (PV || this._wlOn || this._root.querySelector(".wl")) return;
-    const H = this._hass, KEY = "hemma_welcome", force = /[?&]hemma_welcome=1(&|$)/.test(location.search);
+    const H = this._hass, KEY = "hemma_welcome", force = (/[?&]hemma_welcome=(1|intro)(&|$)/.exec(location.search) || [])[1], num = (v) => String(v).split(".").reduce((a, x) => a * 1000 + (parseInt(x, 10) || 0), 0);
+    let news = force === "1";
     if (!force) {
-      try { const r = await H.callWS({ type: "frontend/get_user_data", key: KEY }); if (r && r.value && r.value.seen) return; } catch (e) { return; }
+      try {
+        const r = await H.callWS({ type: "frontend/get_user_data", key: KEY }), seen = r && r.value && r.value.seen;
+        if (seen && num(seen) >= num(WL_SEEN)) return;
+        news = !!seen;
+      } catch (e) { return; }
     }
     if (!this.isConnected || this._root.querySelector(".wl")) return;
     this._wlOn = true;
     let old = "";
-    if (H.user && H.user.is_admin && !window.__hemmaFresh) {
+    if (!news && H.user && H.user.is_admin && !window.__hemmaFresh) {
       try {
         const d = this._dash || (await this._dashGet()), sfx = T("native.old_dash", "{name} (Old)", { name: "" }).trim();
         const x = ((await H.callWS({ type: "lovelace/dashboards/list" })) || []).find((y) => y.url_path === d.desktop);
@@ -2563,7 +2615,23 @@ class HemmaNativePanel extends HTMLElement {
     const tx = (k, en) => esc(T(k, en)), mt = (on, w, c) => `<div class="wl-mt${on ? " on" : ""}"><div class="wl-mi"${c ? ` style="background:${c}"` : ""}></div><div class="wl-ln" style="width:${w}px"></div></div>`;
     const ok = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17 19 7"/></svg>';
     const ed = (on) => `<div class="wl-wob">${mt(on, 40)}</div>`;
-    const pages = [
+    const ic = (n) => `<i class="wl-ic" style="--i:${this._icon(n)}"></i>`;
+    const tl = (i, lead, t, sub) => `<div class="wl-tl wl-up" style="--d:${(0.05 + i * 0.12).toFixed(2)}s">${lead}<span>${esc(t)}<em>${esc(sub)}</em></span></div>`;
+    const gi = (n, c) => `<div class="wl-gi" style="background:${c}">${ic(n)}</div>`;
+    const ring = (n, o) => `<div class="wl-rg"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="20" pathLength="100"/><circle cx="22" cy="22" r="20" pathLength="100" style="--o:${o}"/></svg>${ic(n)}</div>`;
+    const mini = (i, name, bg, t) => `<div class="wl-up" style="--d:${(0.05 + i * 0.12).toFixed(2)}s"><div class="wl-mini" style="background:${bg}"><i></i>${[...t].map((c) => `<i class="${c === "." ? "" : c}"></i>`).join("")}</div>${esc(name)}</div>`;
+    const eq = (c) => `<div class="wl-eq ${c}"><i></i><i></i><i></i></div>`, left = (h, m) => T("appliance.left", "{time} left", { time: h ? T("appliance.h_m", "{h}h {m}m", { h, m }) : T("appliance.min", "{n} min", { n: m }) });
+    const isNew = [
+      H.user && H.user.is_admin && { t: T("native.wl_dash_t", "A dashboard for everyone"), b: T("native.wl_dash_b", "Give each person their own rooms, tiles and look."),
+        a: `<div class="wl-d3">${mini(0, "Alex", "linear-gradient(160deg,#6db3ad,#1d4f6e)", "w..o.")}${mini(1, "Sam", "linear-gradient(160deg,#c9a6c0,#6b3b5a)", ".o..w")}${mini(2, T("native.pv_tablet", "Tablet"), "linear-gradient(160deg,#b9c98a,#3e5f4a)", "..wo.")}</div>` },
+      { t: T("native.wl_sys_t", "The System tile"), b: T("native.wl_sys_b", "Repairs, offline devices, low batteries and updates in one place."),
+        a: `<div class="wl-st">${tl(0, gi("wifi", "#ff9500"), T("native.wl_sys_1", "Hallway Sensor"), T("system.offline_for", "Offline for {t}", { t: T("appliance.h", "{h}h", { h: 2 }) }))}${tl(1, gi("battery", "#ff3b30"), T("native.wl_sys_2", "Back Door"), T("system.battery_at", "Battery at {n}", { n: "8%" }))}${tl(2, gi("updates", "#0088ff"), T("updates.n", "{n} Updates", { n: 3 }), "Home Assistant")}</div>` },
+      { t: T("native.wl_app_t", "Washer, dryer, dishwasher"), b: T("native.wl_app_b", "See the time left and when it's done."),
+        a: `<div class="wl-st">${tl(0, ring("washer", 38), T("appliance.washer", "Washer"), left(0, 32))}${tl(1, ring("dryer", 72), T("appliance.dryer", "Dryer"), left(1, 5))}${tl(2, ring("dishwasher", 0), T("appliance.dishwasher", "Dishwasher"), T("appliance.finished", "Finished"))}</div>` },
+      { t: T("native.wl_mus_t", "Move the music"), b: T("native.wl_mus_b", "Send it to another Sonos or Music Assistant speaker. Shuffle and repeat are new too."),
+        a: `<div class="wl-mv wl-up"><div><div class="wl-al"></div><span>Slow Burn<em>June Atlas</em></span></div><div>${ic("homepod-fill")}<span>${tx("studio.kitchen", "Kitchen")}</span>${eq("wl-a1")}</div><div>${ic("homepod-fill")}<span>${tx("native.wl_room", "Living Room")}</span>${eq("wl-a2")}</div></div>` },
+    ];
+    const pages = news ? isNew.filter(Boolean) : [
       { t: T("native.wl_home_t", "A new Home"),
         b: tab ? T("native.wl_home_bp", "Hemma is now its own app. Home brings Favorites, Cameras and Now Playing together, with Rooms and Devices in the tab bar.") : T("native.wl_home_b", "Hemma is now its own app in Home Assistant. Home brings Favorites, Cameras and Now Playing together, in Focus or Overview."),
         a: `<div style="display:flex;flex-direction:column;align-items:center;gap:12px"><div class="wl-g"><div class="wl-r1 wl-h">${tx("greeting.morning", "Good morning")}</div><div class="wl-r2" style="display:flex;gap:8px"><div style="flex:1;height:54px;border-radius:14px;background:rgba(255,255,255,.14);display:flex;align-items:center;gap:8px;padding:0 8px"><div style="width:38px;height:38px;border-radius:9px;background:linear-gradient(135deg,#ff2d8a,#a12cff);flex:none"></div><div style="display:flex;flex-direction:column;gap:5px;flex:1"><div class="wl-ln" style="width:70%"></div><div class="wl-ln" style="width:45%"></div></div></div><div style="width:96px;height:54px;border-radius:14px;background:linear-gradient(160deg,#c9d2d8,#5f6b75)"></div></div><div class="wl-r3 wl-s">${tx("nav.favorites", "Favorites")}</div><div class="wl-r4" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">${mt(true, 50)}${mt(false, 44)}${mt(false, 56)}${mt(true, 40, "#00c3d0")}</div></div>${tab ? `<div class="wl-r4" style="display:flex;gap:26px;padding:10px 22px;border-radius:999px;background:rgba(40,28,34,.6);color:#fff;font-size:12px;font-weight:600"><span style="color:#7fe3ea">${tx("nav.home", "Home")}</span><span>${tx("nav.rooms", "Rooms")}</span><span>${tx("native.devices", "Devices")}</span></div>` : ""}</div>` },
@@ -2581,19 +2649,19 @@ class HemmaNativePanel extends HTMLElement {
       b: T("native.wl_old_b", "Your rooms, tiles, photos and style moved over.") + " " + (ph ? T("native.wl_old_kept_p", "The old dashboard is kept as {name}, and its links open the new Home.", { name: old }) : T("native.wl_old_kept", "Your old dashboard is kept as {name}, hidden from the sidebar, and its links open the new Home.", { name: old })),
       a: `<div style="display:flex;align-items:center;gap:18px"><div style="animation:wlOld 6s infinite both;width:124px;padding:10px;box-sizing:border-box;border-radius:12px;background:rgba(30,22,27,.6);display:flex;flex-direction:column;gap:6px;text-align:left"><div style="font-size:11px;font-weight:600;color:rgba(255,255,255,.85)">${tx("native.wl_your_dash", "Your Dashboard")}</div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px"><div style="height:22px;border-radius:5px;background:rgba(255,255,255,.25)"></div><div style="height:22px;border-radius:5px;background:rgba(255,255,255,.25)"></div><div style="height:22px;border-radius:5px;background:rgba(255,255,255,.25)"></div><div style="height:22px;border-radius:5px;background:rgba(255,255,255,.25)"></div></div></div><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-5-5 5 5-5 5"/></svg><div style="animation:wlFlow 6s ease-out infinite both;display:flex;flex-direction:column;gap:9px">${[["native.wl_c_rooms", "Rooms"], ["native.wl_c_tiles", "Tiles"], ["native.wl_c_photos", "Photos"], ["native.wl_c_style", "Style"]].map(([k, en], i) => `<div class="wl-ck"><i style="animation-delay:${i * 0.45}s">${ok}</i>${tx(k, en)}</div>`).join("")}</div></div>` });
     const n = pages.length, w = document.createElement("div");
-    w.className = "wl" + (ph ? " ph" : "");
+    w.className = "wl hl nw" + (ph ? " ph" : "");
     w.setAttribute("role", "dialog");
     w.setAttribute("aria-modal", "true");
     w.setAttribute("aria-label", T("native.wl_label", "What's New in Hemma"));
-    w.innerHTML = `<style>${WL_CSS}</style><div class="wl-scrim"></div><div class="wl-sh"><div class="wl-vp"><div class="wl-tr">${pages.map((p, i) => `<section class="wl-pg" aria-hidden="${i ? "true" : "false"}"><div class="wl-art" aria-hidden="true">${p.a}</div><div class="wl-tx"><h2>${esc(p.t)}</h2><p>${esc(p.b)}</p></div></section>`).join("")}</div></div><div class="wl-ft"><div class="wl-dots" aria-hidden="true">${pages.map((p, i) => `<div class="wl-dot${i ? "" : " on"}"></div>`).join("")}</div><div class="wl-bt"><button type="button" class="wl-skip">${tx("native.wl_skip", "Skip")}</button><button type="button" class="wl-next">${tx("native.wl_next", "Next")}</button></div></div></div>`;
+    w.innerHTML = `<style>${WL_CSS}</style><div class="wl-scrim"></div><div class="wl-sh"><div class="wl-vp"><div class="wl-tr">${pages.map((p, i) => `<section class="wl-pg" aria-hidden="${i ? "true" : "false"}"><div class="wl-art" aria-hidden="true">${p.a}</div><div class="wl-tx">${news ? `<small>${esc(T("native.wl_new", "New in {v}", { v: "2.8" }))}</small>` : ""}<h2>${esc(p.t)}</h2><p>${esc(p.b)}</p></div></section>`).join("")}</div></div><div class="wl-ft"><div class="wl-dots" aria-hidden="true">${pages.map((p, i) => `<div class="wl-dot${i ? "" : " on"}"></div>`).join("")}</div><div class="wl-bt"><button type="button" class="wl-skip">${tx("native.wl_skip", "Skip")}</button><button type="button" class="wl-next">${tx("native.wl_next", "Next")}</button></div></div></div><div class="wl-hi" aria-hidden="true"><b></b><b></b><b></b><svg viewBox="0 0 602 256"><path d="${WL_HELLO}"/></svg></div>`;
     this._root.appendChild(w);
     const tr = w.querySelector(".wl-tr"), vp = w.querySelector(".wl-vp"), next = w.querySelector(".wl-next");
-    let k = 0, done = false;
-    const go = (i) => {
+    let k = 0, done = false, skip = null;
+    const go = (i, again) => {
       k = Math.max(0, Math.min(n - 1, i));
       tr.style.transform = `translateX(${-100 * k}%)`;
       w.querySelectorAll(".wl-dot").forEach((d, j) => d.classList.toggle("on", j === k));
-      w.querySelectorAll(".wl-pg").forEach((s, j) => { const on = j === k, was = s.getAttribute("aria-hidden") === "false"; s.setAttribute("aria-hidden", on ? "false" : "true"); if (on && !was) { const a = s.querySelector(".wl-art"); if (a) a.innerHTML = a.innerHTML; } });
+      w.querySelectorAll(".wl-pg").forEach((s, j) => { const on = j === k, was = s.getAttribute("aria-hidden") === "false"; s.setAttribute("aria-hidden", on ? "false" : "true"); if (on && (!was || again)) { const a = s.querySelector(".wl-art"); if (a) a.innerHTML = a.innerHTML; } });
       w.classList.toggle("last", k === n - 1);
       next.textContent = k === n - 1 ? T("native.wl_start", "Get Started") : T("native.wl_next", "Next");
     };
@@ -2601,11 +2669,12 @@ class HemmaNativePanel extends HTMLElement {
       if (done) return;
       done = true;
       window.removeEventListener("keydown", key, true);
-      if (!force) H.callWS({ type: "frontend/set_user_data", key: KEY, value: { seen: "2.6.0", at: new Date().toISOString() } }).catch(() => {});
+      if (!force) H.callWS({ type: "frontend/set_user_data", key: KEY, value: { seen: WL_SEEN, at: new Date().toISOString() } }).catch(() => {});
       w.classList.remove("in");
       setTimeout(() => { w.remove(); this._wlOn = false; }, 520);
     };
     const key = (e) => {
+      if (w.classList.contains("hl")) { if (e.key === "Escape" || e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); skip(); } return; }
       if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); }
       else if (e.key === "ArrowRight") { e.preventDefault(); e.stopPropagation(); go(k + 1); }
       else if (e.key === "ArrowLeft") { e.preventDefault(); e.stopPropagation(); go(k - 1); }
@@ -2631,7 +2700,24 @@ class HemmaNativePanel extends HTMLElement {
     vp.addEventListener("pointerup", up);
     vp.addEventListener("pointercancel", up);
     go(0);
-    requestAnimationFrame(() => requestAnimationFrame(() => { w.classList.add("in"); try { next.focus({ preventScroll: true }); } catch (e) {} }));
+    const hi = w.querySelector(".wl-hi"), word = hi.querySelector("path"), calm = matchMedia("(prefers-reduced-motion: reduce)").matches, len = word.getTotalLength() + 30;
+    const run = [], anim = (el, kf, o) => { const a = el.animate(kf, { fill: "both", ...o }); run.push(a); return a.finished; };
+    const card = () => {
+      if (!w.isConnected || !w.classList.contains("hl")) return;
+      const s = w.querySelector(".wl-sh"), a = w.querySelector(".wl-art").offsetHeight, r = s.getBoundingClientRect(), W = hi.offsetWidth, h = hi.offsetHeight, c = ph ? 30 : 34;
+      w.classList.remove("hl");
+      const end = () => { hi.remove(); try { next.focus({ preventScroll: true }); } catch (e) {} };
+      const fade = () => { go(k, true); hi.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, fill: "both" }).finished.then(end, end); };
+      if (calm) { fade(); return; }
+      hi.animate([{ clipPath: "inset(0px 0px 0px 0px round 0px)" }, { clipPath: `inset(${r.top}px ${W - r.right}px ${h - r.top - a}px ${r.left}px round ${c}px ${c}px 0px 0px)` }], { duration: 760, easing: "cubic-bezier(.32,.72,0,1)", fill: "both" }).finished.then(fade, fade);
+    };
+    word.style.strokeDasharray = len;
+    w.classList.add("in");
+    skip = () => run.forEach((a) => a.finish());
+    hi.addEventListener("click", () => skip());
+    anim(hi, [{ opacity: 0 }, { opacity: 1 }], { duration: 500 });
+    anim(word, [{ strokeDashoffset: calm ? 0 : len }, { strokeDashoffset: 0 }], { duration: 2600, delay: 500, easing: "cubic-bezier(.45,.05,.35,1)" });
+    anim(hi.querySelector("svg"), [{ opacity: 1 }, { opacity: 0 }], { duration: 280, delay: calm ? 1800 : 3970, easing: "ease-in" }).then(card, card);
   }
 
   async _firstRun() {
