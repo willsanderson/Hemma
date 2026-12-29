@@ -1931,6 +1931,7 @@ const WL_CSS = `
 .wl-hi b:nth-child(3){--k:#e39a6f;right:-30%;top:-65%;animation-duration:15s}
 .wl.ph .wl-hi b{width:230%}
 @keyframes wlDrift{to{transform:translate(14%,12%) scale(1.15)}}
+.wl-wd{position:absolute;inset:0}
 .wl-hi svg{position:absolute;left:50%;top:50%;width:min(50%,900px);transform:translate(-50%,-52%);overflow:visible}
 .wl.ph .wl-hi svg{width:min(72%,520px)}
 .wl-hi path{fill:none;stroke:#fff;stroke-width:17;stroke-linecap:round;stroke-linejoin:round}
@@ -2656,7 +2657,7 @@ class HemmaNativePanel extends HTMLElement {
     w.setAttribute("role", "dialog");
     w.setAttribute("aria-modal", "true");
     w.setAttribute("aria-label", T("native.wl_label", "What's New in Hemma"));
-    w.innerHTML = `<style>${WL_CSS}</style><div class="wl-scrim"></div><div class="wl-sh"><div class="wl-vp"><div class="wl-tr">${pages.map((p, i) => `<section class="wl-pg" aria-hidden="${i ? "true" : "false"}"><div class="wl-art" aria-hidden="true">${p.a}</div><div class="wl-tx">${news ? `<small>${esc(T("native.wl_new", "New in {v}", { v: "2.8" }))}</small>` : ""}<h2>${esc(p.t)}</h2><p>${esc(p.b)}</p></div></section>`).join("")}</div></div><div class="wl-ft"><div class="wl-dots" aria-hidden="true">${pages.map((p, i) => `<div class="wl-dot${i ? "" : " on"}"></div>`).join("")}</div><div class="wl-bt"><button type="button" class="wl-skip">${tx("native.wl_skip", "Skip")}</button><button type="button" class="wl-next">${tx("native.wl_next", "Next")}</button></div></div></div><div class="wl-hi" aria-hidden="true"><b></b><b></b><b></b><svg viewBox="0 0 602 256"><path d="${WL_HELLO}"/></svg></div>`;
+    w.innerHTML = `<style>${WL_CSS}</style><div class="wl-scrim"></div><div class="wl-sh"><div class="wl-vp"><div class="wl-tr">${pages.map((p, i) => `<section class="wl-pg" aria-hidden="${i ? "true" : "false"}"><div class="wl-art" aria-hidden="true">${p.a}</div><div class="wl-tx">${news ? `<small>${esc(T("native.wl_new", "New in {v}", { v: "2.8" }))}</small>` : ""}<h2>${esc(p.t)}</h2><p>${esc(p.b)}</p></div></section>`).join("")}</div></div><div class="wl-ft"><div class="wl-dots" aria-hidden="true">${pages.map((p, i) => `<div class="wl-dot${i ? "" : " on"}"></div>`).join("")}</div><div class="wl-bt"><button type="button" class="wl-skip">${tx("native.wl_skip", "Skip")}</button><button type="button" class="wl-next">${tx("native.wl_next", "Next")}</button></div></div></div><div class="wl-hi" aria-hidden="true"><b></b><b></b><b></b><div class="wl-wd"><svg viewBox="0 0 602 256"><path d="${WL_HELLO}"/></svg></div></div>`;
     this._root.appendChild(w);
     const tr = w.querySelector(".wl-tr"), vp = w.querySelector(".wl-vp"), next = w.querySelector(".wl-next");
     let k = 0, done = false, skip = null;
@@ -2712,6 +2713,9 @@ class HemmaNativePanel extends HTMLElement {
       const end = () => { hi.remove(); free(); try { next.focus({ preventScroll: true }); } catch (e) {} };
       const fade = () => { go(k, true); hi.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, fill: "both" }).finished.then(end, end); };
       if (calm) { fade(); return; }
+      const svg = hi.querySelector("svg"), dx = r.left + r.width / 2 - W / 2, dy = r.top + a / 2 - h / 2, z = (r.width * (ph ? 0.6 : 0.56)) / svg.clientWidth;
+      svg.animate([{ transform: "translate(-50%,-52%) scale(1)" }, { transform: `translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(${z})` }], { duration: 760, easing: "cubic-bezier(.32,.72,0,1)", fill: "both" });
+      hi.querySelector(".wl-wd").animate([{ opacity: 1, filter: "blur(0px)" }, { opacity: 0, filter: "blur(16px)" }], { duration: 340, delay: 600, easing: "ease-in-out", fill: "both" });
       hi.animate([{ clipPath: "inset(0px 0px 0px 0px round 0px)" }, { clipPath: `inset(${r.top}px ${W - r.right}px ${h - r.top - a}px ${r.left}px round ${c}px ${c}px 0px 0px)` }], { duration: 760, easing: "cubic-bezier(.32,.72,0,1)", fill: "both" }).finished.then(fade, fade);
     };
     const free = () => { if (!this._hiOn) return; this._hiOn = false; if (this.isConnected && this._layout) this.hass = this._hass; };
@@ -2723,7 +2727,7 @@ class HemmaNativePanel extends HTMLElement {
     hi.addEventListener("click", () => skip());
     anim(hi, [{ opacity: 0 }, { opacity: 1 }], { duration: 500 });
     anim(word, [{ strokeDashoffset: calm ? 0 : len }, { strokeDashoffset: 0 }], { duration: 2600, delay: 500, easing: "cubic-bezier(.35,.15,.65,.85)" });
-    anim(hi.querySelector("svg"), [{ opacity: 1 }, { opacity: 0 }], { duration: 280, delay: calm ? 1800 : 3970, easing: "ease-in" }).then(card, card);
+    anim(hi.querySelector("svg"), [{ opacity: 1 }, { opacity: 1 }], { duration: 1, delay: calm ? 1800 : 4200 }).then(card, card);
   }
 
   async _firstRun() {
