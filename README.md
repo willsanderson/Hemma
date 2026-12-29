@@ -11,7 +11,7 @@
 
 <a href="#make-it-yours">Make it yours</a>&emsp;<a href="#install">Install</a>&emsp;<a href="#set-up">Set up</a>&emsp;<a href="#using-it">Using it</a>&emsp;<a href="CHANGELOG.md">Changelog</a>
 
-https://github.com/user-attachments/assets/4044cd54-76e2-477d-84b0-c726bb3c9382
+https://github.com/user-attachments/assets/03d1a2b1-dfb1-4935-92e5-8c07aaa85e45
 
 </div>
 
