@@ -203,8 +203,7 @@ async def live():
     except L.LayoutError as e:
         stale = e.code == "conflict"
     await hass.async_block_till_done()
-    for k in (f"{L.DOMAIN}_layout_store", f"{L.DOMAIN}_layout_vstore"):
-        hass.data.pop(k)
+    hass.data.pop(f"{L.DOMAIN}_layout_stores")
     again = await L._data(hass)
     versions = await L._versions(hass)
     check("saves reach disk and reload", again["rev"] == 2 and again["layout"]["rooms"][1]["name"] == "Kitchen 2")
@@ -299,7 +298,7 @@ async def crash():
         async def async_load(self):
             return None
 
-    L._store = lambda h: Boom()
+    L._store = lambda h, *_: Boom()
     try:
         await L.auto_migrate(hass)
         died = False

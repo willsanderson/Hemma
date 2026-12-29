@@ -18,6 +18,8 @@ from homeassistant.helpers import issue_registry as ir
 
 from . import _lovelace_resources
 from .helpers import _ensure
+from .boards import _load as load_boards
+from .layout import _data as layout_data
 from .native import _hload, _load
 from .template_refresh import hash_str, stable
 from .theme import THEME_NAME, theme_offered
@@ -385,9 +387,12 @@ async def _native(hass: HomeAssistant) -> dict:
             "has_image": bool(r.get("image")),
         })
     history = await _hload(hass)
+    extra = await load_boards(hass)
     return {
         "dash": _scrub(data.get("dash") or {}),
         "layout_version": (layout or {}).get("version"),
+        "extra_dashboards": [{"people": len(b.get("users") or []), "tiles": sum(len(r.get("tiles") or []) for r in ((await layout_data(hass, b["id"])).get("layout") or {}).get("rooms") or [])} for b in extra["boards"]],
+        "devices_with_own_dashboard": len(extra["devices"]),
         "layout_keys": sorted(k for k in (layout or {}) if isinstance(k, str))[:40],
         "rooms": len(rooms),
         "rooms_detail": rooms,

@@ -509,6 +509,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     ${CORNER_GLASS}
   `;
   const CHEV_SVG = '<svg class="chev" viewBox="0 0 7 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l5 5-5 5"/></svg>';
+  const EXT_SVG = '<svg class="chev ext" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.6 1.2h6.2v6.2M8.8 1.2 1.2 8.8"/></svg>';
   class HemmaLightPanel extends HTMLElement {
     constructor() { super(); this.attachShadow({ mode: 'open' }); this._pending = {}; }
     hemmaHero() {
@@ -760,12 +761,13 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
         r.style.setProperty('--lc', lcv);
         r.style.setProperty('--lci', ch.length >= 3 && Math.min(ch[0], ch[1], ch[2]) > 165 ? '#ffb340' : lcv);
         r.classList.toggle('sc', dc.contains('hemma-hv') && dc.contains('hv-light') && !dc.contains('hv-ink-w'));
-        r.querySelector('b').textContent = s.attributes.friendly_name || ids[i];
+        const label = (this._config.entity_names || {})[ids[i]] || s.attributes.friendly_name || ids[i];
+        r.querySelector('b').textContent = label;
         r.querySelector('.v').textContent = s.state === 'on' ? T('lights.on_pct', 'On · {n}%', { n: v }) : (this._hass.formatEntityState ? this._hass.formatEntityState(s) : s.state);
         r.classList.toggle('on', s.state === 'on');
         if (v) { r._v = v; keepPct(ids[i], v); }
-        r.querySelector('.tg').setAttribute('aria-label', (s.attributes.friendly_name || ids[i]) + ', ' + (s.state === 'on' ? T('lights.off', 'Off') : T('lights.on', 'On')));
-        r.querySelector('.pl').setAttribute('aria-label', s.attributes.friendly_name || ids[i]);
+        r.querySelector('.tg').setAttribute('aria-label', label + ', ' + (s.state === 'on' ? T('lights.off', 'Off') : T('lights.on', 'On')));
+        r.querySelector('.pl').setAttribute('aria-label', label);
         r.querySelector('.pl').setAttribute('aria-valuenow', s.state === 'on' ? v : 0);
         r.querySelector('.fill').style.width = (s.state === 'on' ? Math.max(v, 6) : 0) + '%';
       });
@@ -885,7 +887,6 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       .slab { display: flex; flex-direction: column; gap: 14px; flex: 0 1 auto; min-height: 0; align-self: stretch; box-sizing: border-box; margin: 26px var(--slab-x, 11px) 0;
         padding: 20px; border-radius: 36px; background: var(--hv-slab, rgba(var(--hv-pd, 0,0,0),0.3)); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
       .slab::-webkit-scrollbar { display: none; }
-      .plant > .slab { background: var(--hv-plant-slab, rgba(var(--hv-pd, 0,0,0),0.3)); }
       .slab .w, .slab .list, .slab .row { background: none; border-radius: 0; }
       .slab .w { padding: 0; }
       .slab .g2 > .w + .w { border-left: 0.5px solid rgba(var(--hv-pk, 255,255,255),0.14); padding-left: 16px; }
@@ -909,7 +910,6 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       .slab > .list[hidden]:first-child + .list { margin-top: -8px; }
       .slab .lbl { padding: 0; }
       .slab .pt { background: rgba(var(--hv-pk, 255,255,255),0.08); }
-      .slab .wpill { margin: 0; align-self: center; background: var(--hv-plant-pill, rgba(var(--hv-pk, 255,255,255),0.12)); color: var(--hv-plant-pill-ink, inherit); }
       .slab .acts { margin-top: auto; }
       .slab .w + .g2 { padding-top: 8px; }
     }`;
@@ -919,7 +919,6 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     .upill.lpill { display: none; }
     .ufoot { display: contents; }
     @media (max-width: 768px) {
-      :host .wrap .lbl.all { display: none; }
       :host .wrap .upill.lpill { display: flex; position: relative; left: auto; bottom: auto; transform: none; align-self: center; flex: none; margin: auto 0 4px; height: 52px; border-radius: 26px; padding: 0 26px; font-size: 16px; }
     }
     .upill.lpill.hv { background: var(--hv-upill-bg, #fff) !important; background-image: none !important; color: var(--hv-upill-ink, #1c1c1e) !important; box-shadow: none !important; font-weight: 600; }
@@ -971,7 +970,6 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       :host .wrap .ft b { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       @media (hover: hover) { :host .wrap .ft:hover { filter: brightness(0.84); transition: filter .18s ease; } }
       :host .wrap .ftiles[style="--n:2"] { grid-template-columns: repeat(2, minmax(0, 170px)); justify-content: center; }
-      :host .wrap .lbl.all { display: none; }
       :host .wrap .upill.lpill { display: flex; position: sticky; left: auto; bottom: 9px; transform: none; align-self: center; flex: none; margin: auto 0 0; }
       :host .wrap.cam.cine { padding: 0 0 var(--pb); }
       :host .cine .vid { flex: none; align-self: stretch; aspect-ratio: auto; height: calc(var(--hemma-panel-h, 600px) - var(--pb) - 152px); border-radius: 0; background: #000; }
@@ -1073,8 +1071,6 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     .t .tx { min-width: 0; flex: 1; display: grid; }
     .t b { font-size: 14.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .t small { font-size: 13px; opacity: .62; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
-    .t .chev { width: 7px; height: 12px; flex: none; opacity: .35; }
-    .tiles.two .t .chev { display: none; }
     .t { transition: filter .4s ease; }
     @media (hover: hover) { .corner:hover { filter: brightness(1.12); } .t:hover { filter: brightness(0.84); transition: filter .18s ease; } }
     button:focus-visible { outline: 2px solid rgba(var(--hv-pk, 255,255,255),0.7); outline-offset: 2px; }
@@ -1165,7 +1161,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       if (s === 'unlocking') return T('locks.unlocking', 'Unlocking…');
       return this._hass.formatEntityState ? this._hass.formatEntityState(st) : s;
     }
-    _name(id) { const st = this._hass.states[id]; return String((st && st.attributes.friendly_name) || id); }
+    _name(id) { const st = this._hass.states[id]; return String((this._config.entity_names || {})[id] || (st && st.attributes.friendly_name) || id); }
     _build() {
       if (!this._config || !this._hass) return;
       this._built = true;
@@ -1230,7 +1226,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
         const sub = [this._stateText(id), b != null ? Math.round(b) + '%' : ''].filter(Boolean).join(' · ');
         const ic = this._door(id) ? 'door-open' : on ? 'lock-open-fill' : 'lock-fill';
         return `<button type="button" class="t${on ? ' on' : ''}" data-id="${esc(id)}"><span class="ti" data-toggle="1"><i style="--i:url('${escU(iconUrl(ic))}');--k:${on ? '#fff' : LOCKED_TINT}"></i></span>`
-          + `<span class="tx"><b>${esc(this._name(id))}</b><small>${esc(sub)}</small></span><svg class="chev" viewBox="0 0 8 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5 6.5 6.5 1.5 11.5"/></svg></button>`;
+          + `<span class="tx"><b>${esc(this._name(id))}</b><small>${esc(sub)}</small></span></button>`;
       }).join('');
       if (!swapHTML(tiles, html)) return;
       tiles.querySelectorAll('.t').forEach((t) => {
@@ -1583,18 +1579,18 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       const total = act.reduce((t, x) => t + ((x.end || Date.now()) - x.start), 0);
       band.innerHTML = act.map((x) => `<i style="left:${((x.start - H.start) / span * 100).toFixed(2)}%;width:${(((x.end || H.end) - x.start) / span * 100).toFixed(2)}%"></i>`).join('');
       R.querySelector('.sks').textContent = act.length ? T('sensor.n_times', '{n}× · {d}', { n: act.length, d: this._dur(total) }) : '';
-      const ticks = [];
-      if (vs === 24) { const d = new Date(H.start); d.setMinutes(0, 0, 0); d.setHours(Math.ceil((d.getHours() + 1) / 6) * 6); for (let t = d.getTime(); t < H.end - span * Math.min(0.3, 62 / (axis.clientWidth || 280)); t += 6 * 3600000) ticks.push([t, fmtDT(new Date(t), L, { hour: 'numeric' })]); }
-      else { const d = new Date(H.start); d.setHours(24, 0, 0, 0); for (let t = d.getTime(); t < H.end - span * Math.min(0.3, 62 / (axis.clientWidth || 280)); t += 86400000) ticks.push([t, new Date(t).toLocaleDateString(L, { weekday: 'short' })]); }
+      const ticks = [], CC = window.hemmaCal, W = (t) => CC.wall(this._hass, t);
+      if (vs === 24) { for (let t = CC.dayStart(this._hass, H.start); t < H.end - span * Math.min(0.3, 62 / (axis.clientWidth || 280)); t += 6 * 3600000) if (t > H.start) ticks.push([t, fmtDT(W(t), L, { hour: 'numeric' })]); }
+      else { for (let t = CC.addDays(this._hass, H.start, 1); t < H.end - span * Math.min(0.3, 62 / (axis.clientWidth || 280)); t = CC.addDays(this._hass, t, 1)) ticks.push([t, W(t).toLocaleDateString(L, { weekday: 'short' })]); }
       axis.innerHTML = ticks.map(([t, l]) => `<span style="left:${((t - H.start) / span * 100).toFixed(2)}%">${esc(l)}</span>`).join('') + `<span style="left:100%">${esc(T('sensor.now', 'Now'))}</span>`;
       const rows = H.segs.slice().reverse().slice(0, 40), rel = cached(NF, Intl.RelativeTimeFormat, L, { numeric: 'auto' });
-      const dayKey = (t) => new Date(t).toDateString(), today = new Date(); today.setHours(0, 0, 0, 0);
-      const dayName = (t) => { const d = new Date(t); d.setHours(0, 0, 0, 0); const n = Math.round((d - today) / 86400000); const w = n >= -1 ? rel.format(n, 'day') : d.toLocaleDateString(L, { weekday: 'long', month: 'short', day: 'numeric' }); return w.charAt(0).toUpperCase() + w.slice(1); };
+      const dayKey = (t) => W(t).toDateString(), today = W(Date.now()); today.setHours(0, 0, 0, 0);
+      const dayName = (t) => { const d = W(t); d.setHours(0, 0, 0, 0); const n = Math.round((d - today) / 86400000); const w = n >= -1 ? rel.format(n, 'day') : d.toLocaleDateString(L, { weekday: 'long', month: 'short', day: 'numeric' }); return w.charAt(0).toUpperCase() + w.slice(1); };
       let last = '', html = '';
       rows.forEach((x) => {
         if (dayKey(x.start) !== last) { last = dayKey(x.start); html += `<div class="sday">${esc(dayName(x.start))}</div>`; }
         const sub = x.end ? T('sensor.for', 'for {d}', { d: this._dur(x.end - x.start) }) : T('sensor.since_now', 'until now');
-        html += `<div class="srow"><span class="d${x.s === 'on' ? '' : ' off'}"></span><b>${esc(this._word(x.s))}</b><time>${esc(fmtDT(new Date(x.start), L, { hour: 'numeric', minute: '2-digit' }))}</time><small>${esc(sub)}</small></div>`;
+        html += `<div class="srow"><span class="d${x.s === 'on' ? '' : ' off'}"></span><b>${esc(this._word(x.s))}</b><time>${esc(fmtDT(W(x.start), L, { hour: 'numeric', minute: '2-digit' }))}</time><small>${esc(sub)}</small></div>`;
       });
       list.innerHTML = html || `<div class="snone">${esc(T('sensor.no_changes', 'No changes in this period'))}</div>`;
       if (this._swap) { this._swap = false; if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) [band, axis, R.querySelector('.sks'), R.querySelector('.skl'), list].forEach((el) => el && el.animate([{ opacity: 0.35 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' })); }
@@ -1610,8 +1606,8 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     const off = (ts, z) => { const p = parts(ts, z, { hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }); return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute, +p.second) - Math.floor(ts / 1000) * 1000; };
     const ymd = (ts, z) => { const p = parts(ts, z, { year: 'numeric', month: '2-digit', day: '2-digit' }); return [+p.year, +p.month, +p.day]; };
     const at = (y, m, d, z) => { const g = Date.UTC(y, m - 1, d); return g - off(g - off(g, z), z); };
-    const dayStart = (h, ts) => { const z = tz(h), [y, m, d] = ymd(ts, z); return at(y, m, d, z); };
-    const addDays = (h, ts, n) => { const z = tz(h), [y, m, d] = ymd(ts, z); return at(y, m, d + n, z); };
+    const dayStart = (h, ts, z = tz(h)) => { const [y, m, d] = ymd(ts, z); return at(y, m, d, z); };
+    const addDays = (h, ts, n, z = tz(h)) => { const [y, m, d] = ymd(ts, z); return at(y, m, d + n, z); };
     const all = (h) => Object.keys((h && h.states) || {}).filter((id) => id.indexOf('calendar.') === 0).sort();
     const ids = (h, V) => { const pick = Array.isArray(V && V.hemma_screensaver_calendars) ? V.hemma_screensaver_calendars.filter((id) => h.states[id]) : []; return pick.length ? pick : all(h); };
     const color = (h, id) => CAL_PAL[Math.max(0, all(h).indexOf(id)) % CAL_PAL.length];
@@ -1622,12 +1618,39 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       const a = t(e.start), b = t(e.end);
       return { cal: id, color: color(h, id), title: e.summary || '', day, a, b: Number.isFinite(b) && b > a ? b : a + (day ? 86400000 : 3600000), loc: e.location || '', desc: e.description || '', uid: e.uid || '' };
     };
+    // Home Assistant pushes a calendar's events whenever they change; a changed push marks what is on screen as old.
+    const live = new Map();
+    let conn = null, tell = 0;
+    const listen = (h, list) => {
+      const c = h.connection;
+      if (!c || !c.subscribeMessage) return;
+      if (c !== conn) { live.clear(); conn = c; }
+      const from = dayStart(h, Date.now()), to = addDays(h, from, 42);
+      list.forEach((id) => {
+        const old = live.get(id);
+        if (old && old.from === from) return;
+        const sub = { from, sig: null };
+        live.set(id, sub);
+        const off = c.subscribeMessage((m) => {
+          if (live.get(id) !== sub || !m || !Array.isArray(m.events)) return;
+          const sig = JSON.stringify(m.events), was = sub.sig;
+          sub.sig = sig;
+          if (was === null || was === sig) return;
+          cache.forEach((r, k) => { if (k.split('|')[0].split(',').includes(id)) { r.at = 0; if (r.p) r.redo = true; } });
+          clearTimeout(tell);
+          tell = setTimeout(() => { window.dispatchEvent(new Event('hemma-cal')); window.dispatchEvent(new Event('hemma-cal-live')); }, 60);
+        }, { type: 'calendar/event/subscribe', entity_id: id, start: new Date(from).toISOString(), end: new Date(to).toISOString() });
+        sub.off = Promise.resolve(off).catch(() => { setTimeout(() => { if (live.get(id) === sub) live.delete(id); }, 300000); return null; });
+        if (old) old.off.then((u) => u && u());
+      });
+    };
     const get = (h, list, a, b, force) => {
+      listen(h, list);
       const key = list.join(',') + '|' + a + '|' + b, hit = cache.get(key);
       if (hit && !force && (hit.p || Date.now() - hit.at < 300000)) return hit;
       const rec = hit || { at: 0, data: null };
       rec.p = Promise.all(list.map((id) => h.callApi('GET', `calendars/${id}?start=${encodeURIComponent(new Date(a).toISOString())}&end=${encodeURIComponent(new Date(b).toISOString())}`).then((r) => (r || []).map((e) => norm(h, id, e)), () => [])))
-        .then((ls) => { rec.data = [].concat(...ls).filter((e) => Number.isFinite(e.a)).sort((x, y) => (y.day - x.day) || (x.a - y.a) || x.title.localeCompare(y.title)); rec.at = Date.now(); rec.p = null; window.dispatchEvent(new Event('hemma-cal')); return rec.data; }, () => { rec.p = null; return rec.data || []; });
+        .then((ls) => { rec.data = [].concat(...ls).filter((e) => Number.isFinite(e.a)).sort((x, y) => (y.day - x.day) || (x.a - y.a) || x.title.localeCompare(y.title)); rec.at = rec.redo ? 0 : Date.now(); rec.redo = false; rec.p = null; window.dispatchEvent(new Event('hemma-cal')); return rec.data; }, () => { rec.p = null; return rec.data || []; });
       cache.set(key, rec);
       return rec;
     };
@@ -1646,8 +1669,8 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     };
     const clear = () => cache.clear();
     // The dashboard's wall time as a plain Date, so its own hours and days read right on a device in another zone.
-    const wall = (h, ts) => {
-      const z = tz(h), d = new Date(ts);
+    const wall = (h, ts, z = tz(h)) => {
+      const d = new Date(ts);
       if (!z || isNaN(d) || z === dtf().resolvedOptions().timeZone) return d;
       const p = parts(ts, z, { hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
       return new Date(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute, +p.second, d.getMilliseconds());
@@ -1656,8 +1679,14 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       const now = Date.now(), rec = get(h, list, dayStart(h, now), addDays(h, now, 7));
       return Promise.resolve(rec.p).then(() => (rec.data || []).map((e) => ({ name: e.title, day: e.day, a: wall(h, e.a), b: wall(h, e.b), c: e.color })).sort((x, y) => x.a - y.a));
     };
-    return { tz, at, dayStart, addDays, ymd, ids, all, color, name, get, soon, clear, wall, week };
+    const home = (h) => (h && h.config && h.config.time_zone) || undefined;
+    return { tz, home, at, dayStart, addDays, ymd, ids, all, color, name, get, soon, clear, wall, week };
   })();
+  // A moment as a wall clock Date: the profile's time zone, or the home's own where Home Assistant sums up days itself.
+  window.hemmaHere = window.hemmaHere || ((ts, home) => {
+    const h = (document.querySelector('home-assistant') || {}).hass, C = window.hemmaCal;
+    return C.wall(h, ts, home ? C.home(h) : C.tz(h));
+  });
   const calH12 = (h) => { const t = ((h && h.locale) || {}).time_format; return t === '12' ? true : t === '24' ? false : undefined; };
   const calTime = (h, ts) => { const L = ((h && h.locale) || {}).language || (h && h.language) || undefined; return fmtDT(new Date(ts), L, { hour: 'numeric', minute: '2-digit', hour12: calH12(h), timeZone: window.hemmaCal.tz(h) }); };
   const calDay = (h, ts, o) => { const L = ((h && h.locale) || {}).language || (h && h.language) || undefined; return fmtDT(new Date(ts), L, Object.assign({ timeZone: window.hemmaCal.tz(h) }, o)); };
@@ -2032,7 +2061,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       return p != null ? Number(p) : (OPEN_STATES.includes(st && st.state) ? 100 : 0);
     }
     _kind(id) { const st = this._hass.states[id]; return window.hemmaCoverKind ? window.hemmaCoverKind(st && st.attributes.device_class, id) : { open: 'curtain-open', closed: 'curtain-closed', label: T('covers.title', 'Covers') }; }
-    _name(id) { const st = this._hass.states[id]; return String((st && st.attributes.friendly_name) || id); }
+    _name(id) { const st = this._hass.states[id]; return String((this._config.entity_names || {})[id] || (st && st.attributes.friendly_name) || id); }
     _stateText(id) {
       const st = this._hass.states[id], p = this._pos(id);
       if (st.state === 'opening') return T('covers.opening', 'Opening…');
@@ -2294,6 +2323,8 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     .gmenu.mac button.hl { background: #0a84ff; background: AccentColor; box-shadow: none; }
     .capsel.held, .grp.held, .ct.held, .btn.held { opacity: 0.55; transition: none; }
     .gmenu.act button { padding-left: 18px; }
+    .gmenu button.dv { margin-top: 11px; }
+    .gmenu button.dv::after { content: ''; position: absolute; left: 14px; right: 14px; top: -6px; height: 0.5px; background: currentColor; opacity: 0.22; }
     .gmenu button:has(.gi) { padding-right: 50px; }
     .gmenu.mac.act button { padding-left: 12px; }
     .gmenu.mac button:has(.gi) { padding-right: 40px; }
@@ -2322,10 +2353,12 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     const m = document.createElement('div');
     const hvc = document.documentElement.classList;
     m.className = 'gmenu' + (mac ? ' mac' : '') + (current == null ? ' act' : '') + (hvc.contains('hemma-hv') ? (hvc.contains('hv-light') ? ' hv hvday' : ' hv') : '');
-    m.innerHTML = items.map(([k, l, ic, sub]) => `<button type="button" data-k="${esc(k)}" class="${[k === current ? 'on' : '', sub ? 'two' : ''].join(' ').trim()}">${sub ? `<span class="g2">${esc(l)}<small>${esc(sub)}</small></span>` : esc(l)}${ic ? `<i class="gi">${ic}</i>` : ''}</button>`).join('');
+    m.innerHTML = items.map(([k, l, ic, sub, dv]) => `<button type="button" data-k="${esc(k)}" class="${[k === current ? 'on' : '', sub ? 'two' : '', dv ? 'dv' : ''].join(' ').trim()}">${sub ? `<span class="g2">${esc(l)}<small>${esc(sub)}</small></span>` : esc(l)}${ic ? `<i class="gi">${ic}</i>` : ''}</button>`).join('');
     m.style.visibility = 'hidden';
     wrap.appendChild(m);
-    const wr = wrap.getBoundingClientRect(), cr = cap.getBoundingClientRect();
+    // A full-width row lends the menu only its name's place, never its own width.
+    const nm = cap.matches('.li') ? cap.querySelector('.n, .tx') : null, c0 = cap.getBoundingClientRect();
+    const wr = wrap.getBoundingClientRect(), cr = nm ? new DOMRect(nm.getBoundingClientRect().left - (mac ? 17 : 25), c0.top, mac ? 148 : 200, c0.height) : c0;
     // The Mac's hangs from its field's left edge a little narrower than it; touch's grows out of the field, centered on it.
     const w = mac ? Math.max(cr.width - 8, m.offsetWidth) : Math.max(cr.width, m.offsetWidth);
     let h = m.offsetHeight;
@@ -2377,6 +2410,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       const pop = document.querySelector('home-assistant hemma-popup, hemma-popup');
       const layer = document.createElement('div');
       layer.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:2147483150;';
+      layer.style.fontFamily = getComputedStyle(cap).fontFamily;
       const lr = layer.attachShadow({ mode: 'open' });
       lr.innerHTML = '<style>' + CAPS_CSS + ' .gmenu{pointer-events:auto;}</style>';
       lr.appendChild(m);
@@ -2396,7 +2430,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     const rows = () => [...m.querySelectorAll('button')];
     if (!reduce && !mac) {
       // The selector becomes the blob with no gap between them: the glass is already there, faint, as the selector squeezes in.
-      cap.animate([{ transform: 'none', opacity: 1, filter: 'blur(0px)' }, { transform: 'scale(0.81, 0.94)', opacity: 0.8, filter: 'blur(1px)', offset: 0.5 }, { transform: 'scale(0.6, 0.85)', opacity: 0, filter: 'blur(3px)' }], { duration: 50, easing: 'linear', fill: 'forwards' });
+      if (!nm) cap.animate([{ transform: 'none', opacity: 1, filter: 'blur(0px)' }, { transform: 'scale(0.81, 0.94)', opacity: 0.8, filter: 'blur(1px)', offset: 0.5 }, { transform: 'scale(0.6, 0.85)', opacity: 0, filter: 'blur(3px)' }], { duration: 50, easing: 'linear', fill: 'forwards' });
       m.style.transformOrigin = `${(mr.width / 2).toFixed(1)}px ${((mr.height / 2 + oy) / 2).toFixed(1)}px`;
       const bl = Math.min(1, (h * 0.55) / w);
       m.animate([
@@ -2409,7 +2443,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       ], { duration: 230, easing: 'linear', fill: 'backwards' });
       rows().forEach((b) => b.animate([{ opacity: 0, filter: 'blur(8px)' }, { opacity: 0.7, filter: 'blur(3px)', offset: 0.45 }, { opacity: 1, filter: 'blur(0px)' }], { duration: 130, delay: 40, easing: 'ease-out', fill: 'backwards' }));
     }
-    if (mac) cap.classList.add('held'); else if (reduce) cap.style.opacity = '0';
+    if (mac) cap.classList.add('held'); else if (reduce && !nm) cap.style.opacity = '0';
     let done = false;
     const close = (after) => {
       if (done) return; done = true;
@@ -2423,6 +2457,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       m.style.transformOrigin = `${ox}px ${oy}px`;
       m.animate([kf(1, 1, { opacity: 1 }), kf(0.86, 0.88, { offset: 0.3 }), kf(0.62, 0.66, { opacity: 0.8, offset: 0.65 }), sc(0.6, 1.1, { opacity: 0 })],
         { duration: 105, easing: 'cubic-bezier(0.4, 0, 0.8, 1)', fill: 'forwards' }).finished.then(fin, fin);
+      if (nm) return;
       cap.getAnimations().forEach((a) => a.cancel());
       cap.animate([
         { transform: 'scale(0.86, 0.9)', opacity: 0, offset: 0 },
@@ -2728,6 +2763,9 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     mesh: SVG_I('<circle cx="12" cy="5" r="2.6"/><circle cx="5" cy="18" r="2.6"/><circle cx="19" cy="18" r="2.6"/><path d="M11 7h2v5.4l4.6 3.9-1.3 1.5L12 14.2l-4.3 3.6-1.3-1.5 4.6-3.9z"/>'),
     bolt: SVG_I('<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>'),
     wrench: SVG_I('<path d="M22.7 19 13.6 9.9c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4Z"/>'),
+    dollar: SVG_I('<path d="M7,15H9C9,16.08 10.37,17 12,17C13.63,17 15,16.08 15,15C15,13.9 13.96,13.5 11.76,12.97C9.64,12.44 7,11.78 7,9C7,7.21 8.47,5.69 10.5,5.18V3H13.5V5.18C15.53,5.69 17,7.21 17,9H15C15,7.92 13.63,7 12,7C10.37,7 9,7.92 9,9C9,10.1 10.04,10.5 12.24,11.03C14.36,11.56 17,12.22 17,15C17,16.79 15.53,18.31 13.5,18.82V21H10.5V18.82C8.47,18.31 7,16.79 7,15Z"/>'),
+    cycle: SVG_I('<path d="M12,6V9L16,5L12,1V4A8,8 0 0,0 4,12C4,13.57 4.46,15.03 5.24,16.26L6.7,14.8C6.25,13.97 6,13 6,12A6,6 0 0,1 12,6M18.76,7.74L17.3,9.2C17.74,10.04 18,11 18,12A6,6 0 0,1 12,18V15L8,19L12,23V20A8,8 0 0,0 20,12C20,10.43 19.54,8.97 18.76,7.74Z"/>'),
+    remote: SVG_I('<path d="M12,0C8.96,0 6.21,1.23 4.22,3.22L5.63,4.63C7.26,3 9.5,2 12,2C14.5,2 16.74,3 18.36,4.64L19.77,3.23C17.79,1.23 15.04,0 12,0M7.05,6.05L8.46,7.46C9.37,6.56 10.62,6 12,6C13.38,6 14.63,6.56 15.54,7.46L16.95,6.05C15.68,4.78 13.93,4 12,4C10.07,4 8.32,4.78 7.05,6.05M12,15A2,2 0 0,1 10,13A2,2 0 0,1 12,11A2,2 0 0,1 14,13A2,2 0 0,1 12,15M15,9H9A1,1 0 0,0 8,10V22A1,1 0 0,0 9,23H15A1,1 0 0,0 16,22V10A1,1 0 0,0 15,9Z"/>'),
     dl: SVG_I('<path d="M11 3h2v10.2l3.6-3.6L18 11l-6 6-6-6 1.4-1.4 3.6 3.6zM5 19h14v2H5z"/>'),
   };
   const LIST_CSS = `
@@ -2741,7 +2779,8 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     .list + .list { margin-top: 12px; }
     .li { position: relative; width: 100%; display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 8px 14px 8px 10px; box-sizing: border-box; border: 0; background: none; color: var(--hv-pi, #fff); font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
     .li + .li::before { content: ""; position: absolute; top: 0; left: 58px; right: 14px; height: .5px; background: rgba(var(--hv-pk, 255,255,255),0.12); }
-    @media (hover: hover) { .li:hover::before, .li:hover + .li::before { opacity: 0; } }
+    @media (hover: hover) { .li:not(.still):hover::before, .li:not(.still):hover + .li::before { opacity: 0; } }
+    .li.still { cursor: default; } .li.still::after { display: none; }
     .picker .li { padding: 8px 14px 8px 16px; }
     .picker .li + .li::before { left: 50px; right: 14px; }
     .li .ic { width: 36px; height: 36px; flex: none; border-radius: 50%; display: grid; place-items: center; background: rgba(var(--hv-pk, 255,255,255),0.10); overflow: hidden; }
@@ -2777,24 +2816,188 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     .pt .w.bad { color: var(--hv-pw-ink, var(--hemma-color-orange, #FF9230)); }
     .pt .w:is(.good, .bad)::before { content: ""; display: var(--hv-pw-dot, none); flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--hemma-badge-plant-healthy-color, #34C759); }
     .pt .w.bad::before { background: var(--hemma-color-orange, #FF9500); }
-    .pphoto { flex: none; align-self: center; width: 116px; height: 116px; border-radius: 50%; background: rgba(var(--hv-pk, 255,255,255),0.08) center / cover no-repeat; box-shadow: var(--hv-photo-sh, 0 0 0 4px rgba(255,255,255,0.12), 0 14px 30px -14px rgba(0,0,0,0.7)); margin: 0 0 14px; }
-    .pphoto[hidden] { display: none; }
     .pt .rng { position: relative; display: block; height: 6px; border-radius: 3px; background: rgba(var(--hv-pk, 255,255,255),0.14); margin: 2px 0 0; }
     .pt .rng i { position: absolute; top: 0; bottom: 0; border-radius: 3px; background: rgba(48,209,88,0.55); }
     .pt .rng s { position: absolute; top: -4px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.5); }
-    .plant .wpill { margin: 0 0 16px; }
-    @media (max-width: 768px) { .pphoto { width: 116px; height: 116px; margin-bottom: 12px; } .plant > .slab { margin-top: 0 !important; padding-top: 18px !important; } .plant .wpill { margin-bottom: 10px !important; } }
     .pt .w.good { color: var(--hv-pw-ink, var(--hemma-badge-plant-healthy-color, #44e371)); }
     .note { font-size: 13px; line-height: 1.45; color: rgba(var(--hv-pk2, 235,235,245),0.6); text-align: center; padding: 14px 0 4px; }
-    .wpill { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: var(--hv-plant-pill, rgba(var(--hv-pd, 0,0,0),0.2)); font-size: 13px; font-weight: 600; color: rgba(var(--hv-pk2, 235,235,245),0.6); margin: -6px 0 18px; }
-    .wpill i { width: 14px; height: 14px; display: block; background: currentColor; -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat; }
-    .wpill:has(.wc:empty) { display: none; }
     .empty { font-size: 15px; color: rgba(var(--hv-pk2, 235,235,245),0.6); padding: 24px 0; }
     .pt { position: relative; }
     .li::after, .pt::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--hv-hov-bg, #000); opacity: 0; transition: opacity .40s ease; pointer-events: none; }
     @media (hover: hover) { .li:hover::after, .pt:hover::after { opacity: var(--hv-hov-op, .14); transition: opacity .18s ease; } .pillb:hover, .lbl button:hover { filter: brightness(1.12); } }
     @media (max-width: 768px) { .lst .hd { margin-bottom: 24px; } }
   `;
+  const RIC_CSS = `
+    :host .wrap.std .li .ic { width: 36px; height: 36px; border-radius: 50%; background: none; } :host .tvx .li .ic { background: none; } :host .wrap.std .li .ic.logo { border-radius: 9px; }
+    /* --hv-hi-ink exists only in Minimal: without it these two mixes are invalid and glass falls back to a solid circle with a white icon. */
+    :host .wrap.std .li .ic > i, :host .wrap.std .li .ic.nologo, :host .tvx .li .ic > i { --mc: color-mix(in srgb, rgba(var(--hv-pk, 255,255,255),0.11) 100%, var(--hv-hi-ink)); --mi: color-mix(in srgb, var(--k, var(--c, var(--hv-pi, #fff))) 100%, var(--hv-hi-ink)); background: var(--mc, color-mix(in srgb, var(--k, var(--c, rgb(142,142,147))) 94%, #000)); }
+    :host .wrap.std .li .ic > i, :host .tvx .li .ic > i { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; -webkit-mask: none; mask: none; }
+    :host .wrap.std .li .ic > i::after, :host .tvx .li .ic > i::after { content: ""; width: 20px; height: 20px; background: var(--mi, #fff); -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat; }`;
+  // One frame for every data popup: tiles, a graph and rows on the same grid at the same height, appended last.
+  const STD_CSS = `
+    :host { --sc: rgba(var(--hv-pd, 0,0,0),0.24); --rh: 56px; --hp: 46px; --hh: 48px; --bl: 18px; }
+    @media (min-width: 769px) and (pointer: coarse) { :host { --rh: 62px; --hp: 64px; --hh: 56px; } }
+    @media (max-width: 768px) { :host { --sc: var(--hv-slab-group, rgba(var(--hv-pk, 255,255,255),0.075)); --rh: 58px; --hp: 64px; --hh: 56px; --bl: 29px; } }
+    :host .wrap.std .pane { display: contents; }
+    :host .wrap.std { height: var(--hemma-panel-h, 600px); min-height: 0; max-height: var(--hemma-panel-h, calc(100svh - 64px)); padding: 0; overflow: hidden; }
+    :host .wrap.std.lst, :host .wrap.std > .page { display: flex; flex-direction: column; align-items: stretch; gap: 0; padding: var(--hp) 18px 0; max-height: none; min-height: 0; overflow: hidden; }
+    :host .wrap.std :is(.hd, .h) { flex: none; box-sizing: border-box; height: var(--hh); min-height: 0; margin: 0; padding: 0; display: grid; gap: 4px; align-content: start; text-align: center; }
+    :host .wrap.std :is(.hd, .h) b { justify-self: center; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    :host .wrap.std :is(.hd, .h) b { font-size: 22px; } :host .wrap.std :is(.hd, .h) span { font-size: 15px; }
+    :host .wrap.std > .bback:not([hidden]) ~ .hd b, :host .wrap.std .two > .h b { max-width: calc(100% - 2 * (var(--bl) + 34px)); }
+    :host .wrap.std :is(.hd, .h) span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    :host .wrap.std :is(.bback, .page.two > .back) { position: absolute; z-index: 2; left: var(--bl); top: calc(var(--hp) + var(--hh) / 2 - 22px) !important; ${GLASS_FILL} box-shadow: var(--hv-btn-sh, -1px 0 0 -0.4px rgba(0,0,0,0.28), 1px 0 0 -0.4px rgba(0,0,0,0.28)); }
+    :host .wrap.std .slab { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 0; flex: 1 1 0; min-height: 0; margin: 4px -18px 0; padding: 14px 18px 18px; box-sizing: border-box; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none;
+      -webkit-mask-image: linear-gradient(transparent, #000 14px); mask-image: linear-gradient(transparent, #000 14px); }
+    :host .wrap.std .slab::-webkit-scrollbar { display: none; }
+    :host .wrap.std.ft .slab { padding-bottom: 16px; -webkit-mask-image: linear-gradient(transparent, #000 14px, #000 calc(100% - 16px), transparent); mask-image: linear-gradient(transparent, #000 14px, #000 calc(100% - 16px), transparent); }
+    :host .wrap.std .ufoot > * { position: relative; left: auto; bottom: auto; transform: none; display: flex; align-items: center; justify-content: center; align-self: center; flex: none; margin: 0 0 18px; height: 44px; border-radius: 22px; padding: 0 24px; font-size: 15px; }
+    @media (min-width: 769px) and (pointer: coarse) { :host .wrap.std :is(.hd, .h) b { font-size: 27px; } :host .wrap.std :is(.hd, .h) span { font-size: 17px; } :host .wrap.std.lst { --rh: 61px; } :host .wrap.std.lst.ft { --rh: 59px; } :host .wrap.std .slab { padding-top: 22px; margin-top: 0; } :host .wrap.std .ufoot > * { height: 52px; border-radius: 26px; padding: 0 28px; font-size: 17px; margin-bottom: 20px; } }
+    @media (max-width: 768px) {
+      :host .wrap.std :is(.hd, .h) b { font-size: 28px; } :host .wrap.std :is(.hd, .h) span { font-size: 17px; }
+      :host .wrap.std { height: calc(100svh - var(--hemma-sat, env(safe-area-inset-top, 0px)) - var(--hemma-sab, env(safe-area-inset-bottom, 0px))); max-height: none; }
+      :host .wrap.std .slab { flex: none; height: min(463px, calc(100svh - var(--hemma-sat, env(safe-area-inset-top, 0px)) - var(--hemma-sab, env(safe-area-inset-bottom, 0px)) - 262px)); margin: 50px 11px 0; padding: 20px; border-radius: 36px; background: var(--hv-slab, rgba(var(--hv-pd, 0,0,0),0.3)); }
+      :host .wrap.std .slab, :host .wrap.std.ft .slab { -webkit-mask-image: none; mask-image: none; }
+      :host .wrap.std.ft .slab { padding-bottom: 20px; }
+      :host .wrap.std .pane { display: block; position: relative; flex: none; height: min(463px, calc(100svh - var(--hemma-sat, env(safe-area-inset-top, 0px)) - var(--hemma-sab, env(safe-area-inset-bottom, 0px)) - 262px)); margin: 50px 11px 0; border-radius: 36px; background: var(--hv-slab, rgba(var(--hv-pd, 0,0,0),0.3)); overflow: hidden; }
+      :host .wrap.std .pane > .slab.slab { position: absolute; inset: 0; height: auto; margin: 0; border-radius: 0; background: none; }
+      :host .wrap.std > .page { transform: none; opacity: 1; transition: none; }
+      :host .wrap.std > .two { visibility: hidden; } :host .wrap.std > .two > .pane { background: none; }
+      :host .wrap.std.deep > .two { visibility: visible; } :host .wrap.std.deep > .one :is(.h, .slab) { visibility: hidden; }
+      :host .wrap.std.pushing > .page, :host .wrap.std.pushing > .one :is(.h, .slab) { visibility: visible; }
+      :host .wrap.std .ufoot > * { height: 52px; border-radius: 26px; padding: 0 30px; font-size: 17px; margin: 20px 0 0; }
+    }
+    :host .wrap.std :is(.ftbox:not(:empty), .ftiles, .fcard, .list, .nt, .sbar) + :is(.ftiles, .fcard, .list, .nt) { margin-top: 14px; }
+    :host .wrap.std .list[hidden] + .list { margin-top: 0; }
+    :host .wrap.std .lbl { flex: none; box-sizing: border-box; height: 40px; padding: 17px 2px 0; font-size: 13px; line-height: 16px; font-weight: 600; color: rgba(var(--hv-pk2, 235,235,245),0.62); display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+    :host .wrap.std :is(.slab, .slab > :is(.sys, .spg, .udet):first-child, .slab > .rep:first-child) > .lbl:first-child { height: 24px; padding-top: 0; }
+    :host .wrap.std .lbl small { font-size: 13px; font-weight: 500; }
+    :host .wrap.std .ftiles { flex: none; display: grid; gap: 10px; margin-bottom: 0; padding: 0; }
+    :host .wrap.std .ftiles.c1 { grid-template-columns: minmax(0, 1fr); } :host .wrap.std .ftiles.c2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } :host .wrap.std .ftiles.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    :host .wrap.std .ftile { position: relative; min-width: 0; height: 84px; box-sizing: border-box; margin: 0; padding: 12px 13px 0; border: 0; border-radius: 20px; background: var(--sc); color: inherit; font: inherit; text-align: left; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; align-content: start; overflow: hidden; -webkit-tap-highlight-color: transparent; }
+    :host .wrap.std button.ftile { cursor: pointer; filter: none; }
+    :host .wrap.std button.ftile::after { content: ""; position: absolute; inset: 0; background: var(--hv-hov-bg, #000); opacity: 0; transition: opacity .40s ease; pointer-events: none; }
+    @media (hover: hover) { :host .wrap.std button.ftile:hover::after { opacity: var(--hv-hov-op, .14); transition: opacity .18s ease; } }
+    :host .wrap.std .ftile .wt { display: block; height: 17px; line-height: 17px; font-size: 13px; font-weight: 500; color: rgba(var(--hv-pk2, 235,235,245),0.66); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    :host .wrap.std .ftile .wt i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; vertical-align: 0; }
+    :host .wrap.std .ftile .wv { display: block; font-size: 21px; line-height: 28px; font-weight: 650; letter-spacing: -0.025em; font-variant-numeric: proportional-nums; white-space: nowrap; }
+    :host .wrap.std .ftile .gs { min-height: 0; font-size: 12px; line-height: 15px; font-weight: 500; color: rgba(var(--hv-pk2, 235,235,245),0.6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+    :host .wrap.std .bar { height: 4px; border-radius: 2px; margin: 6px 0 0; background: rgba(var(--hv-pk, 255,255,255),0.18); overflow: hidden; }
+    :host .wrap.std .bar i { display: block; height: 100%; border-radius: 2px; transition: width .6s cubic-bezier(.32,.72,0,1), background-color .3s; }
+    :host .wrap.std .li .bar { margin: 7px 0 2px; }
+    @media (min-width: 769px) and (pointer: coarse) { :host .wrap.std .ftile { height: 92px; padding-top: 15px; } }
+    @media (max-width: 380px) { :host .wrap.std .ftiles.c3 { gap: 8px; } :host .wrap.std .ftiles.c3 .ftile { padding: 12px 9px 0; } :host .wrap.std .ftiles.c3 .wt { font-size: 12px; } :host .wrap.std .ftile .wt i { width: 7px; height: 7px; margin-right: 4px; } }
+    :host .wrap.std .fcard { flex: 1 0 auto; min-height: 104px; box-sizing: border-box; padding: 12px 14px 10px; border-radius: 20px; background: var(--sc); display: flex; flex-direction: column; gap: 0; }
+    :host .wrap.std .fhd { flex: none; display: flex; align-items: baseline; justify-content: space-between; gap: 10px; min-height: 17px; margin-bottom: 6px; font-size: 13px; font-weight: 600; color: rgba(var(--hv-pk2, 235,235,245),0.66); font-variant-numeric: tabular-nums; }
+    :host .wrap.std .flg { gap: 10px; flex-wrap: nowrap; font-weight: 500; color: inherit; } :host .wrap.std .flg span { height: auto; padding: 0; border-radius: 0; background: none; } :host .wrap.std .flg i { margin-right: 5px; }
+    :host .wrap.std .fcard .plot { flex: 1 1 0; height: auto; min-height: 40px; }
+    :host .wrap.std .plot svg.chart { position: absolute; inset: 0; width: 100%; height: 100%; } :host .wrap.std .plot .empty { height: 100%; }
+    :host .wrap.std .fcard .axis { flex: none; margin-top: 7px; font-size: 12px; line-height: 15px; font-weight: 500; color: rgba(var(--hv-pk2, 235,235,245),0.6); }
+    :host .wrap.std .fcard .seg { flex: none; align-self: flex-start; box-sizing: border-box; height: 28px; margin: 0 0 8px; padding: 2px; }
+    :host .wrap.std .fcard .seg .sth { top: 2px; left: 2px; height: calc(100% - 4px); } :host .wrap.std .fcard .seg button { padding: 0 13px; } :host .wrap.std .fcard .seg button::after { content: ""; position: absolute; inset: -8px 0; }
+    :host .wrap.std .list { flex: none; align-self: stretch; margin: 0; padding: 0; border-radius: 20px; background: var(--sc); overflow: hidden; }
+    :host .wrap.std .list[hidden], :host .wrap.std .list:empty { display: none; }
+    :host .wrap.std .li { min-height: var(--rh); box-sizing: border-box; padding: 6px 14px; gap: 12px; font-size: 16px; }
+    :host .wrap.std .list > .li:is(:first-child, :last-child) { min-height: calc(var(--rh) + 2px); } :host .wrap.std .list > .li:only-child { min-height: calc(var(--rh) + 4px); }
+    :host .wrap.std .list > .li:first-child { padding-top: 8px; } :host .wrap.std .list > .li:last-child { padding-bottom: 8px; }
+    :host .wrap.std .li + .li::before { left: 62px; right: 14px; } :host .wrap.std .li.pl::before { left: 14px; }
+    ${RIC_CSS}
+    :host .wrap.std .li :is(.tx, .n) { flex: 1; min-width: 72px; display: grid; gap: 0; }
+    :host .wrap.std .li b { font-size: 16px; line-height: 20px; font-weight: 500; }
+    :host .wrap.std .li small { margin: 0; font-size: 13px; line-height: 16px; color: rgba(var(--hv-pk2, 235,235,245),0.6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-transform: none; }
+    :host .wrap.std .li .v { flex: 0 1 auto; max-width: 66%; min-width: 0; margin-left: auto; font-size: 16px; font-weight: 400; color: rgba(var(--hv-pk2, 235,235,245),0.62); }
+    :host .wrap.std .li .v:not(.bsv) { display: block; }
+    :host .wrap.std .li .v.bsv { color: rgba(var(--hv-pk, 255,255,255),0.82); font-weight: 500; } :host .wrap.std .li .v.bsv.low { color: #FF453A; }
+    :host .wrap.std .li .chev { width: 7px; height: 12px; flex: none; margin-left: -2px; color: rgba(var(--hv-pk2, 235,235,245),0.38); } :host .wrap.std .li .chev.ext { width: 10px; height: 10px; } :host .wrap.std .li .chev.dn { transform: rotate(90deg); margin-right: 2px; }
+    :host .wrap.std .li :is(.v, small).late, :host .wrap.std .li :is(.v, small).warn { color: var(--hv-plant-bad, var(--hemma-color-orange, #FF9230)) !important; } :host .wrap.std .li :is(.v, small).bad { color: var(--hemma-color-red, #FF453A) !important; }
+    :host .wrap.std .li.still { cursor: default; } :host .wrap.std a.li { text-decoration: none; }
+    :host .wrap.std .sbar { flex: none; display: flex; gap: 2px; height: 14px; border-radius: 7px; overflow: hidden; background: rgba(var(--hv-pk, 255,255,255),0.12); } :host .wrap.std .sbar i { display: block; height: 100%; min-width: 2px; background: var(--k); }
+    :host .wrap.std .nt { background: var(--sc); border-radius: 20px; margin-bottom: 0; }
+  `;
+  const PUSH_EASE = 'cubic-bezier(.32,.72,0,1)';
+  const stdBox = (r) => { const p = r && r.querySelector('.pane'), el = p && p.getClientRects().length ? p : r && r.querySelector('.slab'); return el ? { el, card: true } : null; };
+  // On a phone the panel stays put and only its contents slide. System, Updates and Batteries redraw a single page, so the one leaving is kept for the slide and for swiping back.
+  const pushOf = (wrap) => {
+    if (wrap._push) return wrap._push;
+    const one = (q) => wrap.querySelector(':scope > ' + q), two = one('.two'), under = [];
+    const on = () => window.matchMedia('(max-width: 768px)').matches, calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let live = [], out = [], skip = false, job = 0, drag = null;
+    const stop = () => { job++; live.forEach((a) => a.cancel()); out.forEach((n) => n.remove()); live = []; out = []; wrap.classList.remove('pushing'); };
+    const put = (h) => { wrap.querySelector('.pane').appendChild(h.g); h.g.scrollTop = h.top; [h.hd, h.ft].forEach((n) => { if (n) { wrap.appendChild(n); out.push(n); } }); out.push(h.g); };
+    // p runs from 0, the deeper page, to 1, the page before it.
+    const play = (L, from, to, ms, ease, end) => {
+      const W = wrap.querySelector('.pane').clientWidth, j = job, clamp = (x) => Math.max(0, Math.min(1, x));
+      const run = (n, f) => { if (n) live.push(n.animate([0, 1, 2, 3, 4, 5, 6].map((i) => f(from + (to - from) * i / 6)), { duration: ms, easing: ease, fill: 'both' })); };
+      const move = (d) => (p) => ({ transform: `translateX(${((p + d) * W).toFixed(1)}px)` }), show = (p) => ({ opacity: clamp((p - 0.4) / 0.6) }), hide = (p) => show(1 - p);
+      wrap.classList.add('pushing');
+      run(L.a, move(-1)); run(L.b, move(0)); run(L.ha, show); run(L.hb, hide); run(L.fa, show); run(L.fb, hide); run(L.bk, hide);
+      Promise.all(live.map((a) => a.finished)).then(() => { if (j !== job) return; if (end) end(); stop(); }, () => {});
+    };
+    const pin = (n) => { const c = n.cloneNode(true); c.style.cssText = `position:absolute;margin:0;left:${n.offsetLeft}px;top:${n.offsetTop}px;width:${n.offsetWidth}px;pointer-events:none`; return c; };
+    const foot = () => one('.ufoot').firstElementChild;
+    const pages = () => ({ a: one('.one').querySelector('.slab'), b: two.querySelector('.slab'), ha: one('.one').querySelector('.h'), hb: two.querySelector('.h'), bk: two.querySelector('.back') });
+    return (wrap._push = {
+      turn: (fwd) => {
+        if (!on() || skip) return;
+        stop();
+        if (fwd) two.querySelector('.slab').scrollTop = 0;
+        if (!calm()) play(pages(), fwd ? 1 : 0, fwd ? 0 : 1, 420, PUSH_EASE);
+      },
+      hold: () => {
+        if (!on() || skip) return null;
+        stop();
+        if (calm()) return null;
+        const body = one('.pane').querySelector('.body'), h = { top: body.scrollTop, bk: !one('.bback').hidden, hd: pin(one('.hd')) }, f = foot();
+        if (f) { h.fb = pin(f); h.ft = document.createElement('div'); h.ft.className = 'ufoot'; h.ft.appendChild(h.fb); }
+        h.g = document.createElement('div'); h.g.className = body.className; h.g.style.pointerEvents = 'none';
+        h.g.append(...body.childNodes); body._html = null;
+        return h;
+      },
+      // True when the phone took care of the move, so the caller leaves its own fade out.
+      done: (h, fwd) => {
+        if (!on()) return false;
+        const body = one('.pane').querySelector('.body'), hd = one('.hd'), bb = one('.bback'), u = fwd ? null : under.pop();
+        if (u) body.scrollTop = u.top;
+        if (!h) return true;
+        put(h);
+        if (fwd) { if (!h.bk) under.length = 0; under.push(h); play({ a: h.g, b: body, ha: h.hd, hb: hd, fa: h.fb, fb: foot(), bk: h.bk ? null : bb }, 1, 0, 420, PUSH_EASE); return true; }
+        let bk = null;
+        if (bb.hidden) { bk = bb.cloneNode(true); bk.hidden = false; bk.style.pointerEvents = 'none'; wrap.appendChild(bk); out.push(bk); }
+        play({ a: body, b: h.g, ha: hd, hb: h.hd, fa: foot(), fb: h.fb, bk }, 0, 1, 420, PUSH_EASE);
+        return true;
+      },
+      start: () => {
+        const u = under[under.length - 1];
+        if (!on() || (!two && !u)) return false;
+        stop();
+        const L = two ? pages() : { a: u.g, b: one('.pane').querySelector('.body'), ha: u.hd, hb: one('.hd'), fa: u.fb, fb: foot(), bk: u.bk ? null : one('.bback') };
+        drag = { L, u: two ? null : u, p: 0 };
+        if (drag.u) put(u);
+        play(L, 0, 1, 1000, 'linear');
+        live.forEach((a) => a.pause());
+        return true;
+      },
+      move: (px) => { drag.p = Math.max(0, Math.min(1, px / wrap.querySelector('.pane').clientWidth)); live.forEach((a) => { a.currentTime = drag.p * 1000; }); },
+      end: (go, cb) => {
+        const { L, u, p } = drag;
+        drag = null; stop();
+        if (u) put(u);
+        play(L, p, go ? 1 : 0, Math.round(go ? 160 + 200 * (1 - p) : 260), 'cubic-bezier(0.2, 0.8, 0.2, 1)', () => { if (!go) return; skip = true; try { cb(); } finally { skip = false; } });
+      },
+    });
+  };
+  const BBACK_CSS = `.bback { width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; color: inherit; cursor: pointer; } .bback[hidden] { display: none; }
+    .bback svg { width: 11px; height: 18px; display: block; transform: translateX(-1px); } @media (hover: hover) { .bback:hover { filter: brightness(1.12); } }`;
+  const isEn = () => /^en/i.test(((document.querySelector('home-assistant') || {}).hass || {}).language || 'en');
+  // English subtitles and values are set in title case; other languages keep their own.
+  const titled = (s) => (isEn() ? String(s).replace(/\S+/g, (w, i) => (/^[a-z]{2,}$/.test(w) && !(i && /^(of|in|and|to|by|for|the|at|on)$/.test(w)) ? w[0].toUpperCase() + w.slice(1) : w)) : String(s));
+  const Tt = (k, en, v) => titled(T(k, en, v));
+  const loadColor = (kind, v) => { const [w, b] = { cpu: [80, 95], mem: [85, 95], vm: [97, 99], disk: [80, 90] }[kind]; return v >= b ? 'var(--hemma-color-red, #FF453A)' : v >= w ? 'var(--hemma-color-orange, #FF9230)' : { cpu: 'var(--hemma-color-teal, #00C3D0)', mem: 'var(--hemma-color-green, #30D158)', vm: 'var(--hemma-color-green, #30D158)', disk: '#FFD600' }[kind]; };
+  const loadBar = (kind, v) => `<div class="bar"><i style="width:${v == null ? 0 : Math.max(2, Math.min(100, v)).toFixed(0)}%;background:${v == null ? 'none' : loadColor(kind, v)}"></i></div>`;
+  const stdTile = (o) => { const tag = o.attr ? 'button' : 'div'; return `<${tag}${o.attr ? ` type="button" ${o.attr}` : ''}${o.data ? ' ' + o.data : ''} class="w ftile"><div class="wt">${o.dot ? `<i style="background:${o.dot}"></i>` : ''}${esc(o.label)}</div><div class="wv">${esc(o.value)}</div>${o.kind ? loadBar(o.kind, o.load) : `<div class="gs">${esc(o.sub || '')}</div>`}</${tag}>`; };
+  const stdTiles = (a) => { const t = a.filter(Boolean); return t.length ? `<div class="ftiles c${Math.min(3, t.length)}">${t.join('')}</div>` : ''; };
+  const stdRow = (o) => { const tag = o.attr ? 'button' : 'div'; return `<${tag}${o.attr ? ` type="button" ${o.attr}` : ''} class="li${o.icon ? '' : ' pl'}${o.attr ? '' : ' still'}"${o.color ? ` style="--c:${o.color}"` : ''}>${o.icon ? `<span class="ic"><i style="--i:url('${escU(o.icon)}')"></i></span>` : ''}<span class="n"><b>${esc(o.name)}</b>${o.sub ? `<small${o.subTone ? ` class="${o.subTone}"` : ''}>${esc(o.sub)}</small>` : ''}${o.extra || ''}</span>${o.value != null && o.value !== '' ? `<span class="v${o.tone ? ' ' + o.tone : ''}">${esc(o.value)}</span>` : ''}${o.chev ? CHEV_SVG : ''}</${tag}>`; };
+  const footBtn = (attr, text, busy, warn) => `<button type="button" class="lpill upill${document.documentElement.classList.contains('hemma-hv') ? ' hv' : ''}${warn ? ' warn' : ''}"${busy ? ' disabled' : ' ' + attr}>${esc(text)}</button>`;
   const moreInfo = (el, id) => { if (window.hemmaSensorPop && window.hemmaSensorPop(id)) return; el.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: id }, bubbles: true, composed: true })); };
   const ICO = (name, k) => `<i style="--i:url('${escU(iconUrl(name))}')${k ? `;--k:${k}` : ''}"></i>`;
   const ICX = (uri, k) => `<i style="--i:url('${escU(uri)}')${k ? `;--k:${k}` : ''}"></i>`;
@@ -2820,13 +3023,13 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     ['motion|presence|occupancy|pir', 'motion'], ['thermostat|radiator|trv|climate', 'thermostat'], ['speaker|sonos|homepod|echo', 'speaker'], ['remote', 'remote|mdi:remote'],
     ['plant|soil', 'plant'], ['leak|moisture|water', 'leak|mdi:water-alert'], ['smoke|fire', 'smoke|mdi:smoke-detector'], ['door|contact', 'door-closed'],
     ['window', 'window|mdi:window-closed-variant'], ['light|lamp|bulb', 'light'], ['plug|outlet|socket', 'plug'], ['temperature|thermo', 'temp-medium'], ['motion|sensor', 'motion']];
-  const BAT_LOW = 20;
+  const batLow = () => window.hemmaBatLow();
   // The color each kind of device's tile uses: teal for locks, cameras and covers, orange for vacuums, green for plants, yellow for lights.
   const BAT_HUE = [[/vacuum|mower/, '255,146,48'], [/lock|keypad|dialpad|doorbell|camera|cctv/, '0,195,208'], [/curtain|door|window|garage|gate|valve|blind|shade/, '0,195,208'],
     [/plant|leaf|flower/, '48,209,88'], [/light|lamp|bulb/, '255,204,0'], [/motion|person|occupancy|smoke|leak|sound|vibration|gas|temp|thermostat|hot_water/, '255,159,10']];
   const batHue = (icon) => { const h = BAT_HUE.find(([re]) => re.test(String(icon))); return h ? h[1] : '142,142,147'; };
   class HemmaBatteryPanel extends HTMLElement {
-    hemmaAnchor() { const el = this.shadowRoot && this.shadowRoot.querySelector('.slab'); return el ? { el, card: true } : null; }
+    hemmaAnchor() { return stdBox(this.shadowRoot); }
     constructor() { super(); this.attachShadow({ mode: 'open' }); }
     setConfig(c) { this._config = c || {}; this._built = false; }
     getCardSize() { return 8; }
@@ -2834,21 +3037,11 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     _build() {
       if (!this._config || !this._hass) return;
       this._built = true;
-      this.shadowRoot.innerHTML = `<style>${SHEET_CSS}${LIST_CSS}${SLAB_CSS}${BIG_CSS}
-        .wrap { position: relative; }
-        .bback { position: absolute; z-index: 2; left: 14px; top: 0; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; color: inherit; background: rgba(var(--hv-pk, 255,255,255),0.12); cursor: pointer; }
-        .bback[hidden] { display: none; }
-        .bback svg { width: 11px; height: 18px; display: block; transform: translateX(-1px); }
-        @media (max-width: 768px) { .wrap > .hd { margin-top: -20px; } }
-        .bgt { flex: none; font-size: 15px; font-weight: 600; margin: 14px 4px 8px; }
-        .bgt:first-child { margin-top: 2px; }
-        .body .list + .bgt { margin-top: 18px; }
-        @media (max-width: 768px) { .slab .bgt { margin-bottom: -6px; } }
-        .li .chev { width: 7px; height: 12px; flex: none; margin-left: 10px; color: rgba(var(--hv-pk, 255,255,255),0.35); }
-        .tx small.lowt { color: #FF453A; }</style><div class="wrap multi lst"><button type="button" class="bback" hidden aria-label="${esc(T('ui.back', 'Back'))}">${BACK_SVG}</button><div class="hd"><b></b><span></span></div><div class="body slab"></div></div>`;
+      this.shadowRoot.innerHTML = `<style>${SHEET_CSS}${LIST_CSS}${BIG_CSS}${BBACK_CSS}${STD_CSS}
+        .wrap .li .tx small.lowt { color: #FF453A; }</style><div class="wrap multi lst std"><button type="button" class="bback" hidden aria-label="${esc(T('ui.back', 'Back'))}">${BACK_SVG}</button><div class="hd"><b></b><span></span></div><div class="pane"><div class="body slab"></div></div></div>`;
       const body = this.shadowRoot.querySelector('.body');
-      body.style.cssText = 'align-self:stretch;display:flex;flex-direction:column';
-      const go = (room) => { this._room = room; this._paint(); this.dispatchEvent(new CustomEvent('hemma-deep', { detail: room != null, bubbles: true, composed: true })); if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) body.animate([{ opacity: 0, transform: `translateX(${room != null ? 24 : -24}px)` }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.32,.72,0,1)' }); };
+      const push = pushOf(this.shadowRoot.querySelector('.wrap'));
+      const go = (room) => { const h = push.hold(); this._room = room; this._paint(); this.dispatchEvent(new CustomEvent('hemma-deep', { detail: room != null, bubbles: true, composed: true })); if (push.done(h, room != null)) return; if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) body.animate([{ opacity: 0, transform: `translateX(${room != null ? 24 : -24}px)` }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.32,.72,0,1)' }); };
       this.shadowRoot.querySelector('.bback').onclick = () => go(null);
       body.onclick = (e) => { const b = e.target.closest('.li'); if (!b) return; if (b.dataset.room != null) return go(b.dataset.room); if (b.dataset.id) moreInfo(this, b.dataset.id); };
       this._paint();
@@ -2922,42 +3115,41 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       if (!body) return;
       const list = this._list();
       const rows = list.map((e) => ({ id: e.entity_id, pct: Math.round(parseFloat(e.state)), ...this._device(e.entity_id) }));
-      const low = rows.filter((r) => r.pct <= BAT_LOW);
+      const low = rows.filter((r) => r.pct <= batLow());
       const off = this._offline().map((e) => Object.assign({ id: e.entity_id }, this._device(e.entity_id)));
       if (this._room == null) root.querySelector('.hd b').textContent = this._config.name || T('battery.title', 'Batteries');
       if (this._room == null) root.querySelector('.hd span').textContent = !rows.length && !off.length ? T('battery.none_found', 'No battery sensors found')
-        : low.length ? T('battery.n_low', '{n} low', { n: low.length }) : off.length ? T('battery.n_offline', '{n} Offline', { n: off.length }) : T('battery.all_healthy', 'All healthy');
-      const offRow = (r) => `<button type="button" class="li" data-id="${esc(r.id)}"><span class="ic" style="background:rgb(142,142,147)">${ICO(r.icon, '#fff')}</span>`
+        : low.length ? Tt('battery.n_low', '{n} low', { n: low.length }) : off.length ? T('battery.n_offline', '{n} Offline', { n: off.length }) : Tt('battery.all_healthy', 'All healthy');
+      const offRow = (r) => `<button type="button" class="li" data-id="${esc(r.id)}"><span class="ic">${ICO(r.icon, 'rgb(142,142,147)')}</span>`
         + `<span class="tx"><b>${esc(r.name)}</b>${r.area ? `<small>${esc(r.area)}</small>` : ''}</span><span class="v bsv">${esc(T('state.offline', 'Offline'))}</span></button>`;
-      const offHtml = off.length && this._room == null ? `<div class="bgt">${esc(T('state.offline', 'Offline'))}</div><div class="list">${off.map(offRow).join('')}</div>` : '';
-      const row = (r) => `<button type="button" class="li" data-id="${esc(r.id)}"><span class="ic" style="background:rgb(${batHue(r.icon)})">${ICO(r.icon, '#fff')}</span>`
+      const offHtml = off.length && this._room == null ? `<div class="lbl"><span>${esc(T('state.offline', 'Offline'))}</span></div><div class="list">${off.map(offRow).join('')}</div>` : '';
+      const row = (r) => `<button type="button" class="li" data-id="${esc(r.id)}"><span class="ic">${ICO(r.icon, `rgb(${batHue(r.icon)})`)}</span>`
         + `<span class="tx"><b>${esc(r.name)}</b>${r.sub ? `<small${r.chg ? ' class="chg"' : ''}>${esc(r.sub)}</small>` : ''}</span>`
         + (() => { const bi = window.hemmaBatteryInfo && window.hemmaBatteryInfo(this._hass.states, r.id), chg = !!(r.chg || (bi && bi.charging));
-          return `<span class="v bsv${chg ? ' chg' : r.pct <= BAT_LOW ? ' low' : ''}">${esc(r.pct + '%')}${window.hemmaBatteryGlyph ? window.hemmaBatteryGlyph(r.pct, chg) : ''}</span></button>`; })();
+          return `<span class="v bsv${chg ? ' chg' : r.pct <= batLow() ? ' low' : ''}">${esc(r.pct + '%')}${window.hemmaBatteryGlyph ? window.hemmaBatteryGlyph(r.pct, chg, batLow()) : ''}</span></button>`; })();
       const NONE = T('battery.no_room', 'No Room'), roomOf = (r) => r.area || NONE;
       const rooms = [...new Set(rows.map(roomOf))].sort((a, b) => (a === NONE) - (b === NONE) || a.localeCompare(b));
       const grouped = rows.length > 5 && rooms.length > 1;
       if (this._room != null && (!grouped || !rooms.includes(this._room))) this._room = null;
       const back = root.querySelector('.bback');
       back.hidden = this._room == null;
-      if (!back.hidden) requestAnimationFrame(() => { const hd = root.querySelector('.hd'); back.style.top = Math.round(hd.offsetTop + hd.offsetHeight / 2 - 22) + 'px'; });
       let html;
       if (this._room != null) {
         const mine = rows.filter((r) => roomOf(r) === this._room);
         root.querySelector('.hd b').textContent = this._room;
-        root.querySelector('.hd span').textContent = mine.length === 1 ? T('battery.one_battery', '1 battery') : T('battery.n_batteries', '{n} batteries', { n: mine.length });
+        root.querySelector('.hd span').textContent = mine.length === 1 ? Tt('battery.one_battery', '1 battery') : Tt('battery.n_batteries', '{n} batteries', { n: mine.length });
         html = `<div class="list">${mine.map((r) => row(Object.assign({}, r, { sub: r.chg ? r.sub : '' }))).join('')}</div>`;
       } else if (grouped) {
         const glyph = (k) => (/living|lounge|family/i.test(k) ? 'living-room' : /bed/i.test(k) ? 'bedroom' : /kitchen/i.test(k) ? 'kitchen' : /dining/i.test(k) ? 'dining' : 'home');
         const roomRow = (k) => {
           const mine = rows.filter((r) => roomOf(r) === k), lo = Math.min(...mine.map((r) => r.pct));
-          const sub = (mine.length === 1 ? T('battery.one_battery', '1 battery') : T('battery.n_batteries', '{n} batteries', { n: mine.length })) + ' · ' + T('battery.lowest_n', 'lowest {n}', { n: lo + '%' });
-          return `<button type="button" class="li" data-room="${esc(k)}"><span class="ic" style="background:rgb(142,142,147)"><i style="--i:url('${escU(iconUrl(glyph(k)))}')"></i></span>`
-            + `<span class="tx"><b>${esc(k)}</b><small${lo <= BAT_LOW ? ' class="lowt"' : ''}>${esc(sub)}</small></span>${CHEV_SVG}</button>`;
+          const sub = (mine.length === 1 ? Tt('battery.one_battery', '1 battery') : Tt('battery.n_batteries', '{n} batteries', { n: mine.length })) + ' · ' + Tt('battery.lowest_n', 'lowest {n}', { n: lo + '%' });
+          return `<button type="button" class="li" data-room="${esc(k)}"><span class="ic">${ICO(glyph(k))}</span>`
+            + `<span class="tx"><b>${esc(k)}</b><small${lo <= batLow() ? ' class="lowt"' : ''}>${esc(sub)}</small></span>${CHEV_SVG}</button>`;
         };
-        html = `<div class="bgt">${esc(T('battery.lowest', 'Lowest'))}</div><div class="list">${rows.slice(0, 3).map(row).join('')}</div>`
-          + `<div class="bgt">${esc(T('battery.by_room', 'By Room'))}</div><div class="list">${rooms.map(roomRow).join('')}</div>`;
-      } else html = rows.length ? (offHtml ? `<div class="bgt">${esc(T('battery.title', 'Batteries'))}</div>` : '') + `<div class="list">${rows.map(row).join('')}</div>` : '';
+        html = `<div class="lbl"><span>${esc(T('battery.lowest', 'Lowest'))}</span></div><div class="list">${rows.slice(0, 3).map(row).join('')}</div>`
+          + `<div class="lbl"><span>${esc(T('battery.by_room', 'By Room'))}</span></div><div class="list">${rooms.map(roomRow).join('')}</div>`;
+      } else html = rows.length ? (offHtml ? `<div class="lbl"><span>${esc(T('battery.title', 'Batteries'))}</span></div>` : '') + `<div class="list">${rows.map(row).join('')}</div>` : '';
       swapHTML(body, offHtml + html);
       // Late icons are swapped in place: rebuilding the rows mid-morph replaces the row the tile is flying into.
       needMdi(rows.concat(off).map((r) => r.icon), () => body.querySelectorAll('.li').forEach((li) => {
@@ -2969,8 +3161,14 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
   if (!customElements.get('hemma-battery-panel')) customElements.define('hemma-battery-panel', HemmaBatteryPanel);
 
   const UPD_MAIN = ['update.home_assistant_core_update', 'update.home_assistant_operating_system_update', 'update.home_assistant_supervisor_update'];
+  const UPD_CREDIT = / \(by (?:\[@[^\]]+\]\([^)]*\)|@[\w-]+)(?: in \[#\d+\]\([^)]*\))?\)| \[[\w./-]+#\d+\]\([^)]*\) by \[@[^\]]+\]\([^)]*\)| by @[\w-]+(?:\[bot\])? in https:\/\/github\.com\/\S+\/pull\/\d+/g;
+  // Plain text before Home Assistant 2026.12, { release_notes, messages } since.
+  const updNotes = (r) => {
+    const o = r && typeof r === 'object' ? r : { release_notes: r }, t = typeof o.release_notes === 'string' ? o.release_notes.trim() : '';
+    return { more: /^No changelog found/.test(t) ? '' : t.replace(UPD_CREDIT, ''), msgs: (Array.isArray(o.messages) ? o.messages : []).filter((m) => m && typeof m.message === 'string' && m.message).map((m) => ({ severity: ['warning', 'error'].includes(m.severity) ? m.severity : 'info', message: m.message })) };
+  };
   class HemmaUpdatesPanel extends HTMLElement {
-    hemmaAnchor() { const el = this.shadowRoot && this.shadowRoot.querySelector('.slab'); return el ? { el, card: true } : null; }
+    hemmaAnchor() { return stdBox(this.shadowRoot); }
     constructor() { super(); this.attachShadow({ mode: 'open' }); }
     setConfig(c) { this._config = c || {}; this._built = false; }
     getCardSize() { return 8; }
@@ -2978,23 +3176,22 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     _build() {
       if (!this._config || !this._hass) return;
       this._built = true;
-      this.shadowRoot.innerHTML = `<style>${SHEET_CSS}${LIST_CSS}${SLAB_CSS}${BIG_CSS}
-        .wrap { position: relative; }
-        .bback { position: absolute; z-index: 2; left: 14px; top: 0; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; color: inherit; background: rgba(var(--hv-pk, 255,255,255),0.12); cursor: pointer; }
-        .bback[hidden] { display: none; }
-        .bback svg { width: 11px; height: 18px; display: block; transform: translateX(-1px); }
+      this.shadowRoot.innerHTML = `<style>${SHEET_CSS}${LIST_CSS}${BIG_CSS}${BBACK_CSS}
         .udet .li { cursor: default; } .udet .li[data-more], .udet a.li { cursor: pointer; text-decoration: none; }
         .udet .nt { flex: none; align-self: stretch; box-sizing: border-box; border-radius: var(--hemma-pop-tile-r, 20px); background: rgba(var(--hv-pd, 0,0,0),0.2); padding: 14px 16px; font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; -webkit-user-select: text; user-select: text;
           --markdown-link-color: var(--hemma-color-teal, #00C3D0); --primary-color: var(--hemma-color-teal, #00C3D0); --primary-text-color: var(--hv-pi, #fff); --markdown-code-background-color: rgba(var(--hv-pk, 255,255,255),0.12); }
         .udet .nt.pl { white-space: pre-wrap; }
+        .udet .nt.msg { background: rgba(10,132,255,0.22); } .udet .nt.msg.warning { background: rgba(255,159,10,0.22); } .udet .nt.msg.error { background: rgba(255,69,58,0.24); }
         .udet .nt.wait { color: rgba(var(--hv-pk2, 235,235,245),0.6); }
-        .udet .lbl { padding-top: 18px; } .udet .nt + .list { margin-top: 12px; }
-        .udet .chev { width: 7px; height: 12px; flex: none; color: rgba(var(--hv-pk, 255,255,255),0.35); }
-        @media (min-width: 769px) { :host .wrap.det { overflow: hidden; } .wrap.det .body { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; margin: -14px 0 calc(-1 * var(--ub, 0px)); padding: 14px 0 var(--ub, 0px); -webkit-mask-image: linear-gradient(transparent, #000 14px); mask-image: linear-gradient(transparent, #000 14px); } .wrap.det .body::-webkit-scrollbar { display: none; } }</style><div class="wrap multi lst"><button type="button" class="bback" hidden aria-label="${esc(T('ui.back', 'Back'))}">${BACK_SVG}</button><div class="hd"><b></b><span></span></div><div class="body slab"></div><div class="ufoot"></div></div>`;
-      this._det = null;
+        .urep .li b { -webkit-line-clamp: none; } :host .wrap.std .urep .li small { white-space: normal; }
+        .upill.lpill.warn:not(.hv) { color: #FF9F0A; } .upill.lpill[disabled] { cursor: default; opacity: .6; }
+        .hd span.sevw { color: #FF9F0A; } .hd span.seve { color: #FF453A; }
+        ${STD_CSS}
+        :host .wrap.std :is(.udet .nt.msg) { background: rgba(10,132,255,0.22); } :host .wrap.std .udet .nt.msg.warning { background: rgba(255,159,10,0.22); } :host .wrap.std :is(.udet .nt.msg, .spg .nt).error { background: rgba(255,69,58,0.24); }
+        .body.done { justify-content: center; align-items: center !important; }</style><div class="wrap multi lst std"><button type="button" class="bback" hidden aria-label="${esc(T('ui.back', 'Back'))}">${BACK_SVG}</button><div class="hd"><b></b><span></span></div><div class="pane"><div class="body slab"></div></div><div class="ufoot"></div></div>`;
+      this._det = this._rep = null;
       this.shadowRoot.querySelector('.bback').onclick = () => this._open(null);
       const body = this.shadowRoot.querySelector('.body');
-      body.style.cssText = 'align-self:stretch;display:flex;flex-direction:column;align-items:center';
       body.onclick = this.shadowRoot.querySelector('.ufoot').onclick = async (e) => {
         const t = e.target.closest('button, .li');
         if (!t) return;
@@ -3008,34 +3205,47 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
           if (await confirmTap(T('updates.restart_confirm', 'Restart Home Assistant now?'), T('updates.restart_now', 'Restart Now'))) this._hass.callService('homeassistant', 'restart', {}).catch(() => {});
           return;
         }
+        if (t.dataset.repair) return this._open(null, t.dataset.repair);
+        if (t.dataset.fix) {
+          const opt = t.dataset.fix === '1' ? '' : t.dataset.fix, st = (this._fix && this._fix.step) || {}, what = (opt || st.step_id || '') + ' ' + t.textContent;
+          if (/reboot/i.test(what) ? !(await confirmTap(T('updates.reboot_confirm', 'Reboot the system now?'), T('updates.reboot_now', 'Reboot Now')))
+            : /restart/i.test(what) && !(await confirmTap(T('updates.restart_confirm', 'Restart Home Assistant now?'), T('updates.restart_now', 'Restart Now')))) return;
+          return this._fixSend(opt ? { next_step_id: opt } : {});
+        }
+        if (t.dataset.ignore) return this._ignore();
         if (t.dataset.nav) { if (window.hemmaPopup && window.hemmaPopup.close) window.hemmaPopup.close(); history.pushState(null, '', t.dataset.nav); window.dispatchEvent(new CustomEvent('location-changed')); return; }
         if (t.dataset.more) return moreInfo(this, t.dataset.more);
         if (!t.dataset.id) return;
         const st = this._hass.states[t.dataset.id];
         if (st && st.state === 'on') this._open(t.dataset.id); else moreInfo(this, t.dataset.id);
       };
-      if (!this._rxH) { this._rxH = () => { if (this.isConnected) this._paint(); }; window.addEventListener('hemma-restart-owed', this._rxH); }
+      if (!this._rxH) { this._rxH = () => { if (this.isConnected) this._paint(); }; window.addEventListener('hemma-restart-owed', this._rxH); window.addEventListener('hemma-repairs', this._rxH); }
+      if (window._hemmaRepairs) window._hemmaRepairs.load();
       this._paint();
+      if (this._config.repair && this._config.repair !== 'all') this._open(null, this._config.repair, true);
     }
     // One update's own page: what changes, before installing it.
-    _open(id) {
+    _open(id, rep, still) {
       const body = this.shadowRoot.querySelector('.body');
-      this._det = id; body._html = null; body.classList.remove('done');
+      const was = !!(this._det || this._rep), push = pushOf(this.shadowRoot.querySelector('.wrap')), held = still ? null : push.hold();
+      this._fixEnd();
+      this._det = id; this._rep = rep || null; body._html = null; body.classList.remove('done');
       if (id && !(this._notes = this._notes || {})[id]) this._load(id);
+      if (rep) this._fixStart(rep);
       this._paint();
       body.scrollTop = 0; this.shadowRoot.querySelector('.wrap').scrollTop = 0;
-      this.dispatchEvent(new CustomEvent('hemma-deep', { detail: !!id, bubbles: true, composed: true }));
-      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) body.animate([{ opacity: 0, transform: `translateX(${id ? 24 : -24}px)` }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.32,.72,0,1)' });
+      this.dispatchEvent(new CustomEvent('hemma-deep', { detail: !!(id || rep || this._all), bubbles: true, composed: true }));
+      const fwd = !!(id || rep || (this._all && !was));
+      if (!still && !push.done(held, fwd) && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) body.animate([{ opacity: 0, transform: `translateX(${fwd ? 24 : -24}px)` }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.32,.72,0,1)' });
     }
     async _load(id) {
       const a = this._hass.states[id].attributes, own = /^Home Assistant (Core|Supervisor|Operating System)$/.test(a.title || '');
-      let n = null;
-      try {
-        if (own) n = await this._hass.callWS({ type: 'hemma/updates/notes', entity_id: id });
-        else if ((a.supported_features || 0) & 16) n = { more: await this._hass.callWS({ type: 'update/release_notes', entity_id: id }) };
-      } catch (_) {}
-      n = Object.assign({ mine: '', more: '' }, n);
-      if (!n.mine && !n.more) n.more = a.release_summary || '';
+      const ws = (type) => this._hass.callWS({ type, entity_id: id }).catch(() => null), git = () => ws('hemma/updates/notes');
+      const n = { mine: '', more: '', msgs: [] }, take = (r) => { if (r && (r.mine || r.more)) Object.assign(n, r); };
+      if (own) take(await git());
+      if (!n.mine && !n.more && (a.supported_features || 0) & 16) Object.assign(n, updNotes(await ws('update/release_notes')));
+      if (!n.more && !own && /^https:\/\/github\.com\//.test(a.release_url || '')) take(await git());
+      if (!n.mine && !n.more) n.more = String(a.release_summary || '');
       if (!customElements.get('ha-markdown')) {
         try { if (!window.loadCardHelpers && window.hemmaLovelaceLoad) await window.hemmaLovelaceLoad(); (await window.loadCardHelpers()).createCardElement({ type: 'markdown', content: ' ' }); await Promise.race([customElements.whenDefined('ha-markdown'), new Promise((r) => setTimeout(r, 4000))]); } catch (_) {}
       }
@@ -3048,20 +3258,104 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       const act = a.in_progress ? `<span class="pillb busy">${esc(T('updates.updating', 'Updating'))}…</span>` : `<button type="button" class="pillb" data-install="${esc(id)}">${esc(T('updates.update', 'Update'))}</button>`;
       const url = /^https?:/.test(a.release_url || '') ? a.release_url : n && n.url;
       const box = (k) => `<div class="nt" data-k="${k}"></div>`, lbl = (t) => `<div class="lbl"><span>${esc(t)}</span></div>`;
-      const html = `<div class="udet" style="display:contents"><div class="list"><div class="li upd">${this._logo(e)}<span class="tx"><b>${esc(a.latest_version || '')}</b><small>${esc(T('updates.installed_n', '{v} installed', { v: a.installed_version || '—' }))}</small></span>${act}</div></div>`
+      const html = `<div class="udet" style="display:contents"><div class="list"><div class="li upd still">${this._logo(e)}<span class="tx"><b>${esc(a.latest_version || '')}</b><small>${esc(T('updates.installed_n', '{v} installed', { v: a.installed_version || '—' }))}</small></span>${act}</div></div>`
+        + (n ? n.msgs.map((m, i) => `<div class="nt msg ${esc(m.severity)}" data-m="${i}"></div>`).join('') : '')
         + (!n ? lbl(T('updates.whats_new', "What's New")) + `<div class="nt wait">${esc(T('native.loading', 'Loading…'))}</div>`
           : (n.mine ? lbl(T('updates.for_yours', 'For Your Integrations')) + box('mine') : '') + (n.more ? lbl(n.mine ? T('updates.everything_else', 'Everything Else') : T('updates.whats_new', "What's New")) + box('more') : '') + (!n.mine && !n.more ? lbl(T('updates.whats_new', "What's New")) + `<div class="nt wait">${esc(T('updates.no_notes', 'No release notes for this update.'))}</div>` : ''))
-        + `<div class="list">${url ? `<a class="li" href="${esc(url)}" target="_blank" rel="noreferrer noopener"><span class="tx"><b>${esc(T('updates.read_online', 'Full Release Notes'))}</b></span>${CHEV_SVG}</a>` : ''}<div class="li" role="button" tabindex="0" data-more="${esc(id)}"><span class="tx"><b>${esc(T('updates.more_options', 'More Options'))}</b></span>${CHEV_SVG}</div></div></div>`;
+        + `<div class="list">${url ? `<a class="li pl" href="${esc(url)}" target="_blank" rel="noreferrer noopener"><span class="tx"><b>${esc(T('updates.read_online', 'Full Release Notes'))}</b></span>${EXT_SVG}</a>` : ''}<div class="li pl" role="button" tabindex="0" data-more="${esc(id)}"><span class="tx"><b>${esc(T('updates.more_options', 'More Options'))}</b></span></div></div></div>`;
       if (body._html === html) return;
       const at = body.scrollTop;
       body._html = html; body.innerHTML = html;
-      body.querySelectorAll('.nt[data-k]').forEach((d) => {
-        const text = String(n[d.dataset.k]);
-        if (!customElements.get('ha-markdown')) { d.classList.add('pl'); d.textContent = text; return; }
-        const m = document.createElement('ha-markdown'); m.breaks = false; m.content = text; d.appendChild(m);
-        Promise.resolve(m.updateComplete).then(() => { if (!m.shadowRoot) return; const s = document.createElement('style'); s.textContent = 'ul, ol { padding-inline-start: 18px !important; margin: 6px 0 !important; } li { margin: 5px 0 !important; } li::marker { opacity: .5; } h1, h2, h3 { font-size: 17px !important; font-weight: 600 !important; margin: 20px 0 6px !important; } h4, h5, h6 { font-size: 15px !important; font-weight: 600 !important; margin: 14px 0 4px !important; } p { margin: 8px 0 !important; } blockquote { margin: 8px 0 !important; padding-inline-start: 12px !important; } ha-markdown-element > :first-child { margin-top: 0 !important; } ha-markdown-element > :last-child { margin-bottom: 0 !important; }'; m.shadowRoot.appendChild(s); });
+      body.querySelectorAll('.nt[data-k], .nt[data-m]').forEach((d) => {
+        const text = String(d.dataset.k ? n[d.dataset.k] : n.msgs[+d.dataset.m].message);
+        this._md(d, text);
       });
       body.scrollTop = at;
+    }
+    _md(d, text) {
+      if (!customElements.get('ha-markdown')) { d.classList.add('pl'); d.textContent = text; return; }
+      const m = document.createElement('ha-markdown'); m.breaks = false; m.content = text; d.appendChild(m);
+      Promise.resolve(m.updateComplete).then(() => { if (!m.shadowRoot) return; const s = document.createElement('style'); s.textContent = 'ha-markdown-element :is(p, li, strong, b, em, i, a, span, blockquote) { font-size: inherit !important; } img { max-width: 100%; height: auto; border-radius: 10px; } hr { border: 0; height: 1px; background: currentColor; opacity: .15; margin: 16px 0; } ul, ol { padding-inline-start: 18px !important; margin: 6px 0 !important; } li { margin: 5px 0 !important; } li::marker { opacity: .5; } h1, h2, h3 { font-size: 17px !important; font-weight: 600 !important; margin: 20px 0 6px !important; } h4, h5, h6 { font-size: 15px !important; font-weight: 600 !important; margin: 14px 0 4px !important; } p { margin: 8px 0 !important; } blockquote { margin: 8px 0 !important; padding-inline-start: 12px !important; } ha-markdown-element > :first-child { margin-top: 0 !important; } ha-markdown-element > :last-child { margin-bottom: 0 !important; }'; m.shadowRoot.appendChild(s); });
+    }
+    // Home Assistant's own fix flow, run here instead of on its Repairs page.
+    _fixOf(id) { return (window._hemmaRepairs ? window._hemmaRepairs() : []).find((r) => r.id === id); }
+    async _fixStart(id) {
+      const r = this._fixOf(id), fix = this._fix = { id, r, step: null, busy: false, err: false };
+      if (!r || !r.issue.is_fixable) return;
+      let step = null;
+      try { step = await this._hass.callApi('POST', 'repairs/issues/fix', { handler: r.issue.domain, issue_id: r.issue.issue_id }); } catch (_) {}
+      if (this._fix !== fix) { this._fixDrop(step); return; }
+      fix.step = step; fix.err = !step;
+      this._paint();
+    }
+    _fixDrop(step) { if (step && step.flow_id && step.type !== 'abort' && step.type !== 'create_entry') this._hass.callApi('DELETE', 'repairs/issues/fix/' + step.flow_id).catch(() => {}); }
+    _fixEnd() { const f = this._fix; this._fix = null; if (f && !f.busy) this._fixDrop(f.step); }
+    async _fixSend(data) {
+      const fix = this._fix;
+      if (!fix || !fix.step || fix.busy) return;
+      fix.busy = true; fix.err = false; this._paint();
+      let step = null;
+      try { step = await this._hass.callApi('POST', 'repairs/issues/fix/' + fix.step.flow_id, data); } catch (_) {}
+      if (this._fix !== fix) return;
+      if (!step) {
+        // A restart cuts the request off: stay busy until the repair is gone from the list.
+        await new Promise((r) => setTimeout(r, 4000));
+        const h = document.querySelector('home-assistant');
+        if (this._fix !== fix || (h && h.hass && h.hass.connected === false)) return;
+        fix.busy = false; fix.err = true; return this._paint();
+      }
+      if (step.type === 'create_entry') {
+        if (/restart|reboot/.test(fix.step.step_id || '')) { fix.boot = Date.now(); setTimeout(() => this._paint(), 181000); } else this._open(null);
+        if (window._hemmaRepairs) window._hemmaRepairs.load();
+        return;
+      }
+      fix.busy = false; fix.step = step; this._paint();
+    }
+    async _ignore() {
+      const r = this._fixOf(this._rep);
+      if (!r) return;
+      await this._hass.callWS({ type: 'repairs/ignore_issue', domain: r.issue.domain, issue_id: r.issue.issue_id, ignore: true }).catch(() => {});
+      if (window._hemmaRepairs) await window._hemmaRepairs.load();
+      if (this._rep === r.id) this._open(null);
+    }
+    disconnectedCallback() { setTimeout(() => { if (!this.isConnected) this._fixEnd(); }, 1500); }
+    _repair(r) {
+      const root = this.shadowRoot, body = root.querySelector('.body'), i = r.issue, fix = this._fix || {}, s = fix.step;
+      const ph = Object.assign({}, i.translation_placeholders, s && s.description_placeholders), base = `component.${i.domain}.issues.${i.translation_key || i.issue_id}.`;
+      const L = (k) => { try { return this._hass.localize(k, ph) || ''; } catch (_) { return ''; } };
+      const from = L(`component.${i.issue_domain && !i.is_fixable ? i.issue_domain : i.domain}.title`) || i.domain.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+      const bad = i.severity === 'critical' || i.severity === 'error', at = s && s.step_id ? base + 'fix_flow.step.' + s.step_id + '.' : '';
+      const fields = s && s.type === 'form' && (s.data_schema || []).length, form = s && s.type === 'form' && !fields, menu = s && s.type === 'menu';
+      const away = i.is_fixable && (fix.err || (s && !form && !menu && s.type !== 'abort'));
+      const err = s && s.errors && s.errors.base ? L(base + 'fix_flow.error.' + s.errors.base) || s.errors.base : fix.err ? T('updates.repair_failed', "That didn't work.") : '';
+      const text = s && s.type === 'abort' ? L(base + 'fix_flow.abort.' + s.reason) || s.reason : (at && L(at + 'description')) || L(base + 'description') || '';
+      const notes = [text, i.breaks_in_ha_version ? T('updates.breaks_in', 'This stops working in Home Assistant {v}.', { v: i.breaks_in_ha_version }) : ''].filter(Boolean).join('\n\n');
+      root.querySelector('.hd b').textContent = T('updates.repair', 'Repair');
+      const sev = root.querySelector('.hd span');
+      sev.textContent = i.severity === 'critical' ? T('updates.sev_critical', 'Critical') : bad ? T('updates.sev_error', 'Error') : T('updates.sev_warning', 'Warning');
+      sev.className = bad ? 'seve' : 'sevw';
+      const go = (attr, label) => `<div class="li pl" role="button" tabindex="0" ${attr}><span class="tx"><b>${esc(label)}</b></span>${/^data-fix/.test(attr) ? CHEV_SVG : /^data-nav/.test(attr) ? EXT_SVG : ''}</div>`;
+      const learn = String(i.learn_more_url || ''), rows = [];
+      if (menu && !fix.busy) (Array.isArray(s.menu_options) ? s.menu_options.map((o) => [o, L(at + 'menu_options.' + o) || o.replace(/_/g, ' ')]) : Object.entries(s.menu_options || {})).forEach(([o, l]) => rows.push(go(`data-fix="${esc(o)}"`, l)));
+      if (fields || away) rows.push(go('data-nav="/config/repairs"', T('updates.open_in_ha', 'Open in Home Assistant')));
+      if (/^homeassistant:\/\//.test(learn)) rows.push(go(`data-nav="${esc(learn.replace('homeassistant://', '/'))}"`, T('updates.learn_more', 'Learn More')));
+      else if (/^https?:/.test(learn)) rows.push(`<a class="li pl" href="${esc(learn)}" target="_blank" rel="noreferrer noopener"><span class="tx"><b>${esc(T('updates.learn_more', 'Learn More'))}</b></span>${EXT_SVG}</a>`);
+      if (!i.is_fixable) rows.push(go('data-ignore="1"', T('updates.ignore', 'Ignore')));
+      const html = `<div class="udet urep" style="display:contents"><div class="list"><div class="li upd still"><span class="ic">${ICX(XI.wrench, bad ? '#FF453A' : '#FF9F0A')}</span><span class="tx"><b>${esc(r.title)}</b><small>${esc(T('updates.reported_by', 'Reported by {name}', { name: from }))}</small></span></div></div>`
+        + (err ? `<div class="nt msg error">${esc(err)}</div>` : '') + (notes ? '<div class="nt" data-t></div>' : '') + (rows.length ? `<div class="list">${rows.join('')}</div>` : '') + '</div>';
+      const boot = /restart|reboot/.test((s && s.step_id) || '');
+      const label = fix.busy ? (boot ? T('updates.restarting', 'Restarting') : T('updates.working', 'Working')) + '…' : form ? L(at + 'submit') || L('ui.panel.config.integrations.config_flow.submit') || T('updates.submit', 'Submit') : '';
+      const foot = label ? footBtn('data-fix="1"', label, fix.busy, boot) : '';
+      this._foot(foot);
+      const sig = html + notes;
+      if (body._html === sig) return;
+      body._html = sig; body.innerHTML = html;
+      body.querySelectorAll('.nt[data-t]').forEach((d) => this._md(d, notes));
+    }
+    _foot(html) {
+      const uf = this.shadowRoot.querySelector('.ufoot');
+      if ((uf._html || '') !== html) { uf._html = html; uf.innerHTML = html; }
+      this.shadowRoot.querySelector('.wrap').classList.toggle('ft', !!html);
     }
     _logo(e) {
       let pic = e.attributes.entity_picture || null;
@@ -3069,13 +3363,10 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       return pic ? `<span class="ic logo"><img src="${esc(pic)}" alt="" loading="lazy" onerror="this.parentNode.className='ic nologo';this.remove()"></span>` : `<span class="ic">${ICX(XI.box)}</span>`;
     }
     // Rows change in place as installs move along: a finished one closes up, a moved one slides, and none flash by being rebuilt.
-    _rows(body, list, lbl, rows) {
+    _rows(body, list, rows) {
       const E = 'cubic-bezier(0.32, 0.72, 0, 1)', still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const make = (h) => { const t = document.createElement('template'); t.innerHTML = h.trim(); const el = t.content.firstElementChild; el._h = h; el._ic = (el.querySelector('.ic') || {}).outerHTML || ''; return el; };
-      const old = body.querySelector(':scope > .lbl');
-      if (lbl) { const nl = make(lbl); if (!old) body.insertBefore(nl, list); else if (old._h !== lbl && old.outerHTML !== nl.outerHTML) old.replaceWith(nl); }
-      else if (old) old.remove();
-      const have = new Map([...list.children].map((li) => [li.dataset.id, li])), want = new Set(rows.map((r) => r[0]));
+      const keyOf = (li) => li.dataset.id || li.dataset.x, have = new Map([...list.children].map((li) => [keyOf(li), li])), want = new Set(rows.map((r) => r[0]));
       const before = new Map([...have].map(([id, li]) => [id, li.getBoundingClientRect().top]));
       const order = [];
       rows.forEach(([id, h]) => {
@@ -3116,24 +3407,27 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
           a.finished.then(() => { li.style.overflow = ''; }, () => {});
           return;
         }
-        const t0 = before.get(li.dataset.id), dy = t0 == null ? 0 : t0 - li.getBoundingClientRect().top;
+        const t0 = before.get(keyOf(li)), dy = t0 == null ? 0 : t0 - li.getBoundingClientRect().top;
         if (Math.abs(dy) > 1) li.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 420, easing: E });
       });
     }
     _paint() {
       const root = this.shadowRoot, body = root.querySelector('.body');
       if (!body) return;
+      const fix = this._fix;
+      if (fix && fix.boot) { if (this._hass.connected === false) fix.down = true; else if (fix.down || Date.now() - fix.boot > 180000) this._fix = null; }
+      const rep = this._rep && (this._fixOf(this._rep) || (this._fix && this._fix.boot && this._fix.r));
+      if (this._rep && !rep) { this._fixEnd(); this._rep = null; body._html = null; this.dispatchEvent(new CustomEvent('hemma-deep', { detail: !!this._all, bubbles: true, composed: true })); }
+      if (!rep) root.querySelector('.hd span').className = '';
       const S = this._hass.states;
-      const nameOf = (e) => { const n = String(e.attributes.title || e.attributes.friendly_name || e.entity_id).replace(/\s+(Update|Firmware)$/i, ''); return UPD_MAIN.indexOf(e.entity_id) > 0 ? n.replace(/^Home Assistant\s+/i, '') : n; };
+      const nameOf = (e) => { const f = e.attributes.friendly_name, t = e.attributes.title, n = String((/^(server|app|client|firmware|software|system)$/i.test(t || '') ? f : t) || f || e.entity_id).replace(/\s+(Update|Firmware)$/i, ''); return UPD_MAIN.indexOf(e.entity_id) > 0 ? n.replace(/^Home Assistant\s+/i, '') : n; };
       const back = root.querySelector('.bback'), dst = this._det && S[this._det];
-      if (this._det && (!dst || dst.state !== 'on')) { this._det = null; body._html = null; this.dispatchEvent(new CustomEvent('hemma-deep', { detail: false, bubbles: true, composed: true })); }
-      back.hidden = !this._det;
-      const wrap = root.querySelector('.wrap'); wrap.classList.toggle('det', !!this._det);
-      if (this._det) requestAnimationFrame(() => wrap.style.setProperty('--ub', getComputedStyle(wrap).paddingBottom));
+      if (this._det && (!dst || dst.state !== 'on')) { this._det = null; body._html = null; this.dispatchEvent(new CustomEvent('hemma-deep', { detail: !!this._all, bubbles: true, composed: true })); }
+      back.hidden = !this._det && !rep && !this._all;
+      if (rep) return this._repair(rep);
       if (this._det) {
         root.querySelector('.hd b').textContent = nameOf(dst);
-        const f = root.querySelector('.ufoot'); if (f._html) { f._html = ''; f.innerHTML = ''; }
-        requestAnimationFrame(() => { const hd = root.querySelector('.hd'); back.style.top = Math.round(hd.offsetTop + hd.offsetHeight / 2 - 22) + 'px'; });
+        this._foot('');
         return this._detail(this._det);
       }
       const rank = (id) => { const i = UPD_MAIN.indexOf(id); return i < 0 ? 9 : i; };
@@ -3143,37 +3437,37 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       const pending = ids.filter((id) => S[id].state === 'on'), restart = ids.filter((id) => owed(S[id])), extra = [];
       const lc = (v) => String(v || '').toLowerCase().replace(/\s+(update|firmware)$/, '').trim();
       (window.hemmaRestartOwed ? window.hemmaRestartOwed() : []).forEach((x) => { const id = ids.find((i) => lc(S[i].attributes.friendly_name) === lc(x.name) || lc(nameOf(S[i])) === lc(x.name)); if (id) { if (!restart.includes(id) && !pending.includes(id)) restart.push(id); } else if (!extra.includes(x.name)) extra.push(x.name); });
-      root.querySelector('.hd b').textContent = this._config.name || T('updates.title', 'Software Updates');
+      root.querySelector('.hd b').textContent = (!this._all && this._config.name) || T('updates.title', 'Software Updates');
       root.querySelector('.hd span').textContent = pending.length ? (pending.length === 1 ? T('updates.one', '1 Update') : T('updates.n', '{n} Updates', { n: pending.length }))
-        : restart.length || extra.length ? T('updates.restart_required', 'Restart required') : T('updates.up_to_date', 'Up to date');
+        : restart.length || extra.length ? Tt('updates.restart_required', 'Restart required') : Tt('updates.up_to_date', 'Up to date');
       const logo = (e) => this._logo(e);
       const row = (id, sub, act, val) => { const e = S[id];
         return `<div class="li upd" role="button" tabindex="0" data-id="${esc(id)}">${logo(e)}<span class="tx"><b>${esc(nameOf(e))}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span>${act || ''}${val ? `<span class="v">${esc(val)}</span>` : ''}</div>`; };
       const ver = (e) => e.attributes.installed_version || e.attributes.latest_version || '';
       let html = '', foot = '';
       const ready = pending.filter((id) => !S[id].attributes.in_progress);
-      let lbl = '', rows = [];
+      let rows = [];
       if (pending.length || restart.length || extra.length) {
-        lbl = (ready.length > 1 ? `<div class="lbl all"><span>${esc(T('updates.available', 'Available Updates'))}</span><button type="button" data-all="${esc(ready.join(','))}">${esc(T('updates.update_all', 'Update All'))}</button></div>` : '');
         rows = pending.map((id) => { const a = S[id].attributes;
             return [id, row(id, a.latest_version || '',
               a.in_progress ? `<span class="pillb busy">${esc(T('updates.updating', 'Updating'))}…</span>` : `<button type="button" class="pillb" data-install="${esc(id)}">${esc(T('updates.update', 'Update'))}</button>`)]; })
           .concat(restart.map((id) => [id, row(id, T('updates.restart_required', 'Restart required'), `<button type="button" class="pillb warn" data-restart="1">${esc(T('updates.restart', 'Restart'))}</button>`)]))
-          .concat(extra.map((nm) => ['restart:' + nm, `<div class="li upd"><span class="ic">${ICX(XI.box)}</span><span class="tx"><b>${esc(nm)}</b><small>${esc(T('updates.restart_required', 'Restart required'))}</small></span><button type="button" class="pillb warn" data-restart="1">${esc(T('updates.restart', 'Restart'))}</button></div>`]));
-        html += lbl + `<div class="list">` + rows.map((r) => r[1]).join('') + `</div>`;
-        foot = (ready.length > 1 ? `<button type="button" class="lpill upill${document.documentElement.classList.contains('hemma-hv') ? ' hv' : ''}" data-all="${esc(ready.join(','))}">${esc(T('updates.update_all', 'Update All'))}</button>` : '');
+          .concat(extra.map((nm) => ['restart:' + nm, `<div class="li upd still" data-x="${esc('restart:' + nm)}"><span class="ic">${ICX(XI.box)}</span><span class="tx"><b>${esc(nm)}</b><small>${esc(T('updates.restart_required', 'Restart required'))}</small></span><button type="button" class="pillb warn" data-restart="1">${esc(T('updates.restart', 'Restart'))}</button></div>`]));
+        if (this._home && !this._all) return this._home({ rows });
+        html += `<div class="list">` + rows.map((r) => r[1]).join('') + `</div>`;
+        foot = (ready.length > 1 ? footBtn(`data-all="${esc(ready.join(','))}"`, T('updates.update_all', 'Update All')) : '');
       } else {
+        if (this._home && !this._all) return this._home({ rows });
         const core = S['update.home_assistant_core_update'], ver = core && (core.attributes.installed_version || '');
         html += `<span class="hero ok"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.2 12.4l3.9 3.9 7.7-8.3" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg></span><div class="note">${ver ? esc(T('updates.ha_version', 'Home Assistant {v}', { v: ver })) + '<br>' : ''}${esc(T('updates.n_checked', '{n} items checked', { n: ids.length }))}</div>`;
       }
-      const reps = window._hemmaRepairs ? window._hemmaRepairs() : [];
-      const repH = reps.length ? `<div class="rep" style="display:contents"><div class="lbl"><span>${esc(T('updates.repairs', 'Repairs'))}</span></div><div class="list">` + reps.map((r) => `<div class="li upd" role="button" tabindex="0" data-nav="/config/repairs"><span class="ic">${ICX(XI.wrench, r.severity === 'critical' || r.severity === 'error' ? '#FF453A' : '#FF9F0A')}</span><span class="tx"><b>${esc(r.title)}</b></span></div>`).join('') + `</div></div>` : '';
+      const reps = window._hemmaRepairs && !this._all ? window._hemmaRepairs() : [];
+      const repH = reps.length ? `<div class="rep" style="display:contents"><div class="lbl"><span>${esc(T('updates.repairs', 'Repairs'))}</span></div><div class="list">` + reps.map((r) => `<div class="li upd" role="button" tabindex="0" data-repair="${esc(r.id)}"><span class="ic">${ICX(XI.wrench, r.severity === 'critical' || r.severity === 'error' ? '#FF453A' : '#FF9F0A')}</span><span class="tx"><b>${esc(r.title)}</b></span>${CHEV_SVG}</div>`).join('') + `</div></div>` : '';
       html += repH;
-      const uf = root.querySelector('.ufoot');
-      if (uf._html !== foot) { uf._html = foot; uf.innerHTML = foot; }
+      this._foot(foot);
       const list = body.querySelector(':scope > .list');
       if (body._html !== html && list && (rows.length || list.children.length)) {
-        body._html = html; this._rows(body, list, lbl, rows);
+        body._html = html; this._rows(body, list, rows);
         const rp = body.querySelector(':scope > .rep');
         if ((rp ? rp.outerHTML : '') !== repH) { if (rp) rp.remove(); if (repH) body.insertAdjacentHTML('beforeend', repH); }
         return;
@@ -3194,6 +3488,372 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     }
   }
   if (!customElements.get('hemma-updates-panel')) customElements.define('hemma-updates-panel', HemmaUpdatesPanel);
+
+  // Everything the System tile, its badge and its popup know about the home, read once and shared.
+  const SYS_AFTER = { '15m': 9e5, '6h': 216e5, '24h': 864e5 };
+  const sysOn = (o, k) => ![false, 'false'].includes((o || {})['system_' + k]);
+  let sysMemo = null;
+  const sysModel = (h, o) => {
+    const opt = Object.assign({}, window.hemmaSystem.opts, o), reps = sysOn(opt, 'repairs') && window._hemmaRepairs ? window._hemmaRepairs() : [];
+    const key = [reps.map((r) => r.id).join(), SYS_PARTS.map((k) => sysOn(opt, k)).join(), opt.system_offline_after || '', [].concat(opt.system_ignore || []).join()].join('|');
+    if (sysMemo && sysMemo.key === key && (sysMemo.S === h.states || Date.now() - sysMemo.at < 1500)) return sysMemo.m;
+    const S = h.states, reg = h.entities || {}, D = h.devices || {}, now = Date.now(), skip = new Set([].concat(opt.system_ignore || []));
+    const devs = {};
+    for (const id of Object.keys(S)) {
+      const e = reg[id];
+      if (!e || !e.device_id || e.hidden || e.hidden_by) continue;
+      const d = D[e.device_id];
+      if (!d || d.entry_type === 'service') continue;
+      (devs[e.device_id] = devs[e.device_id] || []).push(id);
+    }
+    const offline = [];
+    Object.entries(devs).forEach(([dev, ids]) => {
+      if (ids.some((id) => S[id].state !== 'unavailable')) return;
+      // TVs and speakers go unavailable whenever they are switched off, and a restored entity belongs to something that is gone.
+      if (skip.has(dev) || ids.some((id) => id.startsWith('media_player.')) || ids.every((id) => S[id].attributes.restored)) return;
+      const ago = now - Math.max(...ids.map((id) => Date.parse(S[id].last_changed) || now));
+      if (ago >= (SYS_AFTER[opt.system_offline_after] || 36e5)) offline.push({ dev, id: ids.find((id) => BAT_STRONG.includes(id.split('.')[0])) || ids[0], ago });
+    });
+    offline.sort((a, b) => a.ago - b.ago);
+    const gone = new Set(offline.map((x) => x.dev)), bats = HemmaBatteryPanel.prototype._list.call({ _config: {}, _hass: h }).filter((e) => { const r = reg[e.entity_id]; return !(r && (r.hidden || r.hidden_by || gone.has(r.device_id) || skip.has(r.device_id))); });
+    const low = bats.filter((e) => parseFloat(e.state) <= batLow()).map((e) => ({ id: e.entity_id, pct: Math.round(parseFloat(e.state)) }));
+    const upd = Object.keys(S).filter((id) => id.startsWith('update.'));
+    const owed = upd.some((id) => { const e = S[id], a = e.attributes; return e.state === 'off' && a.installed_version && a.installed_version === a.latest_version && /restart/i.test(String(a.release_summary || '')); }) || !!(window.hemmaRestartOwed && window.hemmaRestartOwed().length);
+    const m = { opt, repairs: reps, offline: sysOn(opt, 'offline') ? offline : [], low: sysOn(opt, 'batteries') ? low : [], updates: sysOn(opt, 'updates') ? upd.filter((id) => S[id].state === 'on').length : 0,
+      restart: sysOn(opt, 'updates') && owed, batteries: bats.length };
+    m.alerts = m.repairs.length + m.offline.length + m.low.length;
+    m.active = !!(m.alerts || m.updates || m.restart);
+    sysMemo = { key, S, at: now, m };
+    return m;
+  };
+  const updWord = (n) => (n === 1 ? T('updates.one', '1 Update') : T('updates.n', '{n} Updates', { n }));
+  const sysWord = (m, badge) => (m.alerts ? (badge ? (m.alerts === 1 ? T('system.alert_one', '1 Alert') : T('security.n_alerts', '{n} Alerts', { n: m.alerts })) : T('state.needs_attention', 'Needs Attention'))
+    : m.updates ? updWord(m.updates) : m.restart ? T('updates.restart_required', 'Restart required') : T('state.healthy', 'Healthy'));
+  const SYS_PARTS = ['repairs', 'updates', 'offline', 'batteries', 'backup', 'server'];
+  window.hemmaSystem = {
+    opts: {}, model: sysModel, word: sysWord,
+    // The badge on Home: only when asked for, and with "When Needed" only while there is something to see.
+    badge: (h) => {
+      const how = window.hemmaSystem.opts.system_badge;
+      if (!h || !how) return null;
+      const m = sysModel(h);
+      return how === 'always' || m.active ? { entity: 'hemma.system', name: T('system.title', 'System'), sub: sysWord(m, true), url: iconUrl('home-assistant'), color: m.alerts ? 'var(--hemma-color-orange, #FF9230)' : 'var(--hemma-color-blue, #0A84FF)' } : null;
+    },
+  };
+
+  // Home Assistant sends processor and memory only every few seconds, so the popup opens on the last reading.
+  const SYS_READ = 'hemma_system_read';
+  let sysRead = null;
+  const sysLast = () => { if (!sysRead) { try { sysRead = JSON.parse(localStorage.getItem(SYS_READ)) || {}; } catch (_) { sysRead = {}; } } return sysRead; };
+  const sysKeep = (x) => { const L = sysLast(), at = Date.now(); Object.keys(x).forEach((k) => { L[k] = { v: x[k], at }; }); try { localStorage.setItem(SYS_READ, JSON.stringify(L)); } catch (_) {} };
+
+  class HemmaSystemPanel extends HemmaUpdatesPanel {
+    connectedCallback() { this._feed(); }
+    disconnectedCallback() { super.disconnectedCallback(); if (this._unsub) { const u = this._unsub; this._unsub = null; u.then((f) => f && f()).catch(() => {}); } this._quiet(); }
+    _build() {
+      super._build();
+      if (!this._built) return;
+      const root = this.shadowRoot, st = document.createElement('style');
+      st.textContent = `.sys, .spg { display: contents; }
+        .sys .li .tm { font-style: normal; } .sys .li.nw b { display: block; white-space: nowrap; } .sys .li.nw .v { display: block; } .sys .notm .tm { display: none; }
+        .spg .li b { white-space: nowrap; } .spg .li .v.ok { color: #30D158; }
+        .spg .sgd { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--k); }
+        .spg .nt { flex: none; align-self: stretch; box-sizing: border-box; padding: 14px 16px; font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; }
+        .spg .nt.wait { color: rgba(var(--hv-pk2, 235,235,245),0.6); }
+        :host .wrap.std .sgc { flex: none; min-height: 0; }
+        .sgc .cap { display: flex; justify-content: space-between; font-size: 12px; font-weight: 500; color: rgba(var(--hv-pk2, 235,235,245),0.6); font-variant-numeric: tabular-nums; min-height: 1.2em; }
+        .sgc .pl { position: relative; height: 104px; margin: 4px 4px 6px 0; } .sgc .pl svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
+        .sgc .pl s { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; left: 100%; }
+        .spg .sbar { margin: 2px 0 0; }`;
+      root.appendChild(st);
+      this._stk = []; watchTiles(this);
+      root.querySelector('.bback').onclick = () => { if (this._stk.length && !this._det && !this._rep) return this._step(null); if (!this._det && !this._rep) this._all = false; this._open(null); };
+      const body = root.querySelector('.body'), base = body.onclick;
+      root.querySelector('.ufoot').onclick = body.onclick = (e) => {
+        const p = e.target.closest('[data-page]');
+        if (p) return this._step(p.dataset.page);
+        if (e.target.closest('[data-backup]')) return this._backup();
+        if (e.target.closest('[data-reboot]')) return this._restart();
+        const t = e.target.closest('.li, .ftile');
+        if (t && t.dataset.list) { this._all = true; return this._open(null); }
+        if (t && t.dataset.rest) { this._full = true; body._html = null; return this._paint(); }
+        return base(e);
+      };
+      this._feed();
+    }
+    // Processor and memory come from Home Assistant's own hardware page, storage from its host; a System Monitor sensor stands in where those are not available.
+    _feed() {
+      const h = this._hass, has = (k) => ((h.config && h.config.components) || []).includes(k);
+      if (!this._built || !h || !this.isConnected || this._unsub) return;
+      const o = Object.assign({}, window.hemmaSystem.opts, this._config), admin = !!(h.user && h.user.is_admin);
+      this._srv = this._srv || {};
+      this._none = this._none || {};
+      const set = (x) => { Object.assign(this._srv, x); sysKeep(x); if (this.isConnected) this._paint(); };
+      const none = (...ks) => { ks.forEach((k) => { if (this._srv[k] === undefined) this._none[k] = true; }); if (this.isConnected) this._paint(); };
+      if (sysOn(o, 'server') && admin && has('hardware')) {
+        this._unsub = h.connection.subscribeMessage((r) => { if (!r || !Number.isFinite(r.memory_used_percent)) return; const L = this._hist = this._hist || []; L.push({ t: Date.now(), cpu: r.cpu_percent, mem: r.memory_used_percent }); while (L.length > 2 && L[1].t < Date.now() - 3e5) L.shift(); this._mb = [r.memory_used_mb, r.memory_used_mb + r.memory_free_mb]; set({ cpu: r.cpu_percent, mem: r.memory_used_percent }); this._draw(); }, { type: 'hardware/subscribe_system_status' }).catch(() => { none('cpu', 'mem'); return null; });
+        setTimeout(() => none('cpu', 'mem'), 15000);
+      }
+      if (this._fed) return;
+      this._fed = true;
+      if (sysOn(o, 'server') && admin && has('hassio')) h.callWS({ type: 'supervisor/api', endpoint: '/host/info', method: 'get' }).then((r) => { if (r && r.disk_total > 0) set({ disk: (r.disk_used / r.disk_total) * 100 }); else none('disk'); }, () => none('disk'));
+      if (sysOn(o, 'backup') && admin && has('backup')) h.callWS({ type: 'backup/info' }).then((r) => {
+        const all = ((r && r.backups) || []).map((b) => Date.parse(b.date)).filter(Number.isFinite);
+        set({ backup: all.length ? Math.max(...all) : Date.parse((r && r.last_completed_automatic_backup) || '') || 0 });
+      }, () => none('backup'));
+    }
+    // A reading that is on its way already has its place, so nothing below or beside it moves when it lands.
+    _due(k) {
+      const h = this._hass, has = (c) => ((h.config && h.config.components) || []).includes(c);
+      return !!(h.user && h.user.is_admin) && !(this._none || {})[k] && has({ cpu: 'hardware', mem: 'hardware', disk: 'hassio', backup: 'backup' }[k]);
+    }
+    _server() {
+      const S = this._hass.states, reg = Object.values(this._hass.entities || {}), r = Object.assign({}, this._srv);
+      const sm = (k) => { const e = reg.find((x) => x.platform === 'systemmonitor' && x.translation_key === k && S[x.entity_id]), v = e ? parseFloat(S[e.entity_id].state) : NaN; return Number.isFinite(v) ? v : undefined; };
+      if (r.cpu === undefined) r.cpu = sm('processor_use');
+      if (r.mem === undefined) r.mem = sm('memory_use_percent');
+      if (r.disk === undefined) r.disk = sm('disk_use_percent');
+      if (r.backup === undefined) { const e = reg.find((x) => x.platform === 'backup' && /last_successful_automatic_backup$/.test(x.entity_id)), v = e && S[e.entity_id] ? Date.parse(S[e.entity_id].state) : NaN; if (Number.isFinite(v)) r.backup = v; }
+      ['cpu', 'mem', 'disk', 'backup'].forEach((k) => { const c = sysLast()[k]; if (r[k] === undefined && this._due(k) && c && Date.now() - c.at < (k === 'cpu' ? 6e5 : 864e5)) r[k] = c.v; });
+      return r;
+    }
+    // The System Monitor sensor behind a reading, when that integration is set up.
+    _sm(k) { const S = this._hass.states, e = Object.values(this._hass.entities || {}).find((x) => x.platform === 'systemmonitor' && x.translation_key === { cpu: 'processor_use', mem: 'memory_use_percent', disk: 'disk_use_percent' }[k] && S[x.entity_id]); return e ? e.entity_id : ''; }
+    _day(at) {
+      const day = (t) => calDay(this._hass, t, { year: 'numeric', month: 'numeric', day: 'numeric' }), now = Date.now(), d = day(at);
+      return d === day(now) ? T('saver.today', 'Today') : d === day(now - 864e5) ? T('time.yesterday', 'Yesterday') : d === day(now + 864e5) ? T('saver.tomorrow', 'Tomorrow') : calDay(this._hass, at, { month: 'short', day: 'numeric' });
+    }
+    _when(at) { return this._day(at) + ', ' + calTime(this._hass, at); }
+    _ago(ms) {
+      const L = ((this._hass.locale || {}).language) || this._hass.language || 'en', min = ms / 6e4, [n, u] = min < 60 ? [min, 'minute'] : min < 2880 ? [min / 60, 'hour'] : [min / 1440, 'day'];
+      try { return new Intl.NumberFormat(L, { style: 'unit', unit: u, unitDisplay: 'long', maximumFractionDigits: 0 }).format(Math.max(1, Math.floor(n))); } catch (_) { return Math.floor(n) + ' ' + u; }
+    }
+    _quiet() { clearInterval(this._poll); this._poll = null; if (this._bsub) { const u = this._bsub; this._bsub = null; u.then((f) => f && f()).catch(() => {}); } }
+    _open(id, rep, still) {
+      super._open(id, rep, still);
+      if (!id && !rep && (this._stk || []).length) this.dispatchEvent(new CustomEvent('hemma-deep', { detail: true, bubbles: true, composed: true }));
+    }
+    _step(k) {
+      const root = this.shadowRoot, body = root.querySelector('.body'), push = pushOf(root.querySelector('.wrap')), held = push.hold();
+      if (k) this._stk.push(k); else this._stk.pop();
+      this._quiet(); this._oops = ''; body._html = null; body.classList.remove('done');
+      const now = this._stk[this._stk.length - 1];
+      if (now) this._fetch(now);
+      this._paint();
+      body.scrollTop = 0; root.querySelector('.wrap').scrollTop = 0;
+      this.dispatchEvent(new CustomEvent('hemma-deep', { detail: !!this._stk.length || !!this._all, bubbles: true, composed: true }));
+      if (!push.done(held, !!k) && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) body.animate([{ opacity: 0, transform: `translateX(${k ? 24 : -24}px)` }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.32,.72,0,1)' });
+    }
+    _paint() {
+      const root = this.shadowRoot, k = (this._stk || [])[(this._stk || []).length - 1];
+      if (this._boot && (this._hass.connected === false ? (this._down = true) && 0 : this._down || Date.now() - this._boot > 18e4)) this._boot = this._down = 0;
+      if (!k || this._det || this._rep) return super._paint();
+      const body = root.querySelector('.body'), back = root.querySelector('.bback');
+      if (!body) return;
+      const P = this._page(k);
+      root.querySelector('.hd b').textContent = P.title;
+      const sub = root.querySelector('.hd span'); sub.textContent = titled(P.sub || ''); sub.className = P.tone || '';
+      back.hidden = false;
+      this._foot(P.foot || '');
+      const html = `<div class="spg">${this._oops ? `<div class="nt error">${esc(this._oops)}</div>` : ''}${P.html}</div>`;
+      if (body._html !== html) {
+        const at = body.scrollTop;
+        body._html = html; body.innerHTML = html; body.scrollTop = at;
+        body.querySelectorAll('.nt[data-n]').forEach((d) => this._md(d, String(this._rn[d.dataset.n])));
+      }
+      this._draw();
+    }
+    _ws(m) { return this._hass.callWS(m).catch(() => null); }
+    _sup(ep) { return ((this._hass.config || {}).components || []).includes('hassio') ? this._ws({ type: 'supervisor/api', endpoint: ep, method: 'get' }) : Promise.resolve(null); }
+    async _fetch(k) {
+      const d = this._pd = this._pd || {}, here = () => this.isConnected && this._stk[this._stk.length - 1] === k, done = () => { if (here()) this._paint(); };
+      if (k === 'backup') {
+        this._bsub = this._hass.connection.subscribeMessage((e) => {
+          if (!e || !e.manager_state) return;
+          const busy = e.manager_state === 'idle' ? '' : e.manager_state === 'create_backup' ? (/^(completed|failed)$/.test(e.state || '') ? '' : 'backup') : 'other', was = d.busy;
+          if (e.state === 'failed') this._oops = T('system.backup_failed', "The backup didn't finish. Home Assistant's log has the details.");
+          d.busy = busy;
+          if (was && !busy) this._loadBackups().then(done);
+          done();
+        }, { type: 'backup/subscribe_events' }).catch(() => null);
+        await this._loadBackups();
+      }
+      if (k === 'version') {
+        const [os, su, ho, hw, si] = await Promise.all([this._sup('/os/info'), this._sup('/supervisor/info'), this._sup('/host/info'), this._ws({ type: 'hardware/info' }), this._sysinfo()]);
+        d.ver = { os: os && os.version, sup: su && su.version, board: os && os.board, host: ho || {}, hw: ((hw && hw.hardware) || []).map((x) => x.name).filter(Boolean)[0] || '', type: (si && si.installation_type) || '' };
+      }
+      if (k === 'notes' && !this._rn) {
+        const r = await this._hass.callWS({ type: 'hemma/updates/running' }).catch(() => null);
+        if (!customElements.get('ha-markdown')) { try { if (!window.loadCardHelpers && window.hemmaLovelaceLoad) await window.hemmaLovelaceLoad(); (await window.loadCardHelpers()).createCardElement({ type: 'markdown', content: ' ' }); await Promise.race([customElements.whenDefined('ha-markdown'), new Promise((x) => setTimeout(x, 4000))]); } catch (_) {} }
+        this._rn = r || { mine: '', more: '', url: null, off: true };
+      }
+      if (k === 'cpu' || k === 'mem') {
+        const load = async () => {
+          const l = d.apps || (d.apps = (((await this._sup('/addons')) || {}).addons || []).filter((a) => a.state === 'started'));
+          const rows = await Promise.all([this._sup('/core/stats').then((s) => s && { name: 'Home Assistant', ha: true, s }), this._sup('/supervisor/stats').then((s) => s && { name: 'Supervisor', ha: true, s })].concat(l.map((a) => this._sup(`/addons/${a.slug}/stats`).then((s) => s && { name: a.name, slug: a.slug, icon: a.icon, s }))));
+          d.use = rows.filter(Boolean); done();
+        };
+        await load();
+        if (here() && !this._poll && d.use.length) this._poll = setInterval(() => { if (!document.hidden) load(); }, 3e4);
+      }
+      if (k === 'disk') { const [ho, du] = await Promise.all([this._sup('/host/info'), this._sup('/host/disks/default/usage')]); d.disk = { ho: ho || {}, du: (du && du.children) || [] }; }
+      done();
+    }
+    // Only the schedule is read from the backup settings; the encryption key that comes with them is never kept.
+    async _loadBackups() {
+      const [b, c, a] = await Promise.all([this._ws({ type: 'backup/info' }), this._ws({ type: 'backup/config/info' }), this._ws({ type: 'backup/agents/info' })]);
+      const f = (c && c.config) || {}, d = this._pd, t = (x) => { const v = Date.parse(x || ''); return Number.isFinite(v) ? v : 0; };
+      d.bk = { list: ((b && b.backups) || []).map((x) => ({ ...x, at: t(x.date) })).sort((x, y) => y.at - x.at), next: t(f.next_automatic_backup || (b && b.next_automatic_backup)), tried: t(b && b.last_attempted_automatic_backup), good: t(b && b.last_completed_automatic_backup),
+        errs: Object.values((b && b.agent_errors) || {}), auto: !!(f.automatic_backups_configured && ((f.create_backup || {}).agent_ids || []).length), sched: f.schedule || {}, keep: f.retention || {}, agents: (a && a.agents) || [] };
+      if (b && b.state) d.busy = b.state === 'idle' ? '' : b.state === 'create_backup' ? 'backup' : 'other';
+      const last = d.bk.list.length ? d.bk.list[0].at : d.bk.good;
+      if (b) { this._srv = Object.assign(this._srv || {}, { backup: last }); sysKeep({ backup: last }); }
+    }
+    _sysinfo() {
+      return new Promise((ok) => {
+        let un = null; const end = (v) => { ok(v); if (un) un.then((f) => f && f()).catch(() => {}); };
+        try { un = this._hass.connection.subscribeMessage((e) => { if (e && e.type === 'initial') end(((e.data || {}).homeassistant || {}).info || null); }, { type: 'system_health/info' }); un.catch(() => ok(null)); } catch (_) { ok(null); }
+        setTimeout(() => end(null), 6000);
+      });
+    }
+    async _backup() {
+      const d = this._pd || {}, b = d.bk;
+      if (!b || d.busy || !(await confirmTap(T('system.backup_q', 'Back up Home Assistant now?'), T('system.back_up', 'Back Up')))) return;
+      const mine = (b.agents.find((a) => /\.local$/.test(a.agent_id)) || b.agents[0] || {}).agent_id, hassio = this._hass.config.components.includes('hassio');
+      if (!b.auto && !mine) return;
+      this._oops = ''; d.busy = 'backup'; this._paint();
+      try { await this._hass.callWS(b.auto ? { type: 'backup/generate_with_automatic_settings' } : { type: 'backup/generate', agent_ids: [mine], include_database: true, include_homeassistant: true, include_all_addons: hassio }); }
+      catch (e) { d.busy = ''; this._oops = (e && typeof e.code === 'string' && e.message) || T('updates.repair_failed', "That didn't work."); this._paint(); }
+    }
+    async _restart() {
+      if (this._boot || !(await confirmTap(T('updates.restart_confirm', 'Restart Home Assistant now?'), T('updates.restart_now', 'Restart Now')))) return;
+      this._oops = ''; this._boot = Date.now(); this._down = false; this._paint();
+      try { await this._hass.callService('homeassistant', 'restart', {}); }
+      catch (e) { if (e && typeof e.code === 'string') { this._boot = 0; this._oops = e.message || T('updates.repair_failed', "That didn't work."); this._paint(); } }
+    }
+    _size(b) { return b >= 1073741824 ? this._num(b / 1073741824, 1) + ' GB' : this._num(b / 1048576, 0) + ' MB'; }
+    _num(n, dg) { const L = ((this._hass.locale || {}).language) || undefined; return new Intl.NumberFormat(L, { minimumFractionDigits: 0, maximumFractionDigits: dg }).format(n); }
+    _bkAt(b, x) { return Object.keys(x.agents || {}).map((id) => (/^(hassio|backup)\.local$/.test(id) ? T('system.this_server', 'This Server') : (b.agents.find((a) => a.agent_id === id) || {}).name || id.split('.')[0].replace(/_/g, ' '))).join(', '); }
+    _bkBad(x) { return ['failed_addons', 'failed_agent_ids', 'failed_folders'].some((f) => (x[f] || []).length); }
+    _page(k) {
+      const h = this._hass, S = h.states, d = this._pd || {}, srv = this._server();
+      const row = (b, v, attr, small, cls) => `<div class="li pl${attr ? '' : ' still'}"${attr ? ` role="button" tabindex="0" ${attr}` : ''}><span class="tx"><b>${esc(b)}</b>${small ? `<small${cls === 'bad' ? ' class="late"' : ''}>${esc(small)}</small>` : ''}</span>${v ? `<span class="v${cls && cls !== 'bad' ? ' ' + cls : ''}">${esc(v)}</span>` : ''}${/^data-(page|id="update\.)/.test(attr || '') ? CHEV_SVG : ''}</div>`;
+      const lbl = (t) => `<div class="lbl"><span>${esc(t)}</span></div>`, list = (a) => (a.filter(Boolean).length ? `<div class="list">${a.filter(Boolean).join('')}</div>` : ''), wait = `<div class="nt wait">${esc(T('native.loading', 'Loading…'))}</div>`;
+      const pill = footBtn;
+      const ha = row(T('updates.open_in_ha', 'Open in Home Assistant'), '', 'data-nav="/config/backup"');
+      if (k === 'backup' || k === 'backups') {
+        const b = d.bk, title = T('system.backups', 'Backups');
+        if (!b) return { title, html: wait };
+        const item = (x) => row(this._when(x.at), '', `data-page="bk:${esc(x.backup_id)}"`, this._bkBad(x) ? T('system.incomplete', 'Incomplete') : [this._size(Math.max(0, ...Object.values(x.agents || {}).map((a) => a.size || 0))), this._bkAt(b, x)].filter(Boolean).join(' · '), this._bkBad(x) ? 'bad' : '');
+        if (k === 'backups') return { title: T('system.all_backups', 'All Backups'), sub: T('server.n_total', '{n} total', { n: b.list.length }), html: list(b.list.slice(0, 40).map(item)) + list([ha]) };
+        const failed = b.auto && b.tried > b.good + 6e4 && !d.busy, days = (b.sched.days || []).map((x) => ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'].indexOf(x)).filter((i) => i >= 0);
+        const often = !b.auto || b.sched.recurrence === 'never' ? T('state.off', 'Off') : b.sched.recurrence === 'daily' || days.length === 7 || !days.length ? T('system.daily', 'Daily') : days.map((i) => new Intl.DateTimeFormat((h.locale || {}).language || undefined, { weekday: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, 1 + i)))).join(', ');
+        const keep = !b.auto ? '' : b.keep.copies ? (b.keep.copies === 1 ? T('system.one_copy', '1 Copy') : T('system.n_copies', '{n} Copies', { n: b.keep.copies })) : b.keep.days ? this._ago(b.keep.days * 864e5) : T('system.keep_all', 'All');
+        return { title, sub: d.busy ? (d.busy === 'backup' ? T('system.backing_up', 'Backing Up') + '…' : T('updates.working', 'Working') + '…') : failed ? T('system.last_failed', 'Last Backup Failed') : srv.backup ? this._when(srv.backup) : T('system.never', 'Never'), tone: failed ? 'sevw' : '',
+          html: b.errs.map((e) => `<div class="nt error">${esc(e)}</div>`).join('') + lbl(T('system.auto', 'Automatic'))
+            + list([b.auto && b.next ? row(T('system.next_backup', 'Next Backup'), this._when(b.next)) : '', row(T('system.schedule', 'Schedule'), [often, keep].filter(Boolean).join(', '))])
+            + lbl(T('system.recent', 'Recent')) + (b.list.length ? list(b.list.slice(0, 3).map(item).concat(b.list.length > 3 ? row(T('system.all_backups', 'All Backups'), String(b.list.length), 'data-page="backups"') : ha)) : `<div class="nt wait">${esc(T('system.no_backups', 'No backups yet.'))}</div>`),
+          foot: pill('data-backup="1"', d.busy === 'backup' ? T('system.backing_up', 'Backing Up') + '…' : T('system.back_up_now', 'Back Up Now'), !!d.busy) };
+      }
+      if (k.indexOf('bk:') === 0) {
+        const b = d.bk || { list: [], agents: [] }, x = b.list.find((i) => i.backup_id === k.slice(3)), yes = T('system.included', 'Included'), no = T('system.not_included', 'Not Included');
+        if (!x) return { title: T('system.backup', 'Backup'), html: `<div class="nt wait">${esc(T('system.backup_gone', 'This backup is no longer there.'))}</div>` };
+        const A = Object.values(x.agents || {}), names = (l) => (l || []).map((i) => (typeof i === 'string' ? i : i.name || i.slug || '')).filter(Boolean).join(', ');
+        const F = { share: T('system.folder_share', 'Share'), ssl: 'SSL', media: T('system.media', 'Media'), 'addons/local': T('system.folder_local', 'Local Apps') };
+        const bad = [names(x.failed_addons), names((x.failed_folders || []).map((f) => F[f] || f)), (x.failed_agent_ids || []).length ? this._bkAt(b, { agents: Object.fromEntries(x.failed_agent_ids.map((i) => [i, 1])) }) : ''].filter(Boolean).join(', ');
+        return { title: T('system.backup', 'Backup'), sub: this._when(x.at), html: (bad ? `<div class="nt error">${esc(T('system.not_saved', 'Not saved: {list}', { list: bad }))}</div>` : '')
+          + list([row(T('system.size', 'Size'), this._size(Math.max(0, ...A.map((a) => a.size || 0)))), row(T('system.saved_to', 'Saved To'), this._bkAt(b, x)), row(T('system.encrypted', 'Encrypted'), A.length && A.every((a) => a.protected) ? T('system.yes', 'Yes') : T('system.no', 'No')), x.with_automatic_settings ? row(T('system.type', 'Type'), T('system.auto', 'Automatic')) : ''])
+          + lbl(T('system.contents', 'Contents')) + list([row('Home Assistant', x.homeassistant_included ? x.homeassistant_version || yes : no), row(T('system.history', 'History'), x.database_included ? yes : no), (x.addons || []).length ? row(T('system.apps', 'Apps'), String(x.addons.length)) : '', (x.folders || []).length ? row(T('system.folders', 'Folders'), x.folders.map((f) => F[f] || f).join(', ')) : '']) + list([ha]) };
+      }
+      if (k === 'version') {
+        const v = d.ver, ver = (h.config || {}).version || '', names = ['Core', 'Operating System', 'Supervisor'];
+        const soft = UPD_MAIN.map((id, i) => { const e = S[id], a = (e && e.attributes) || {}, n = [ver, (v && v.os) || a.installed_version, (v && v.sup) || a.installed_version][i]; if (!n) return ''; const up = e && e.state === 'on'; return row(names[i], n, up ? `data-id="${esc(id)}"` : '', up ? T('system.n_available', '{v} Available', { v: a.latest_version || '' }) : '', up ? 'bad' : ''); });
+        const B = { green: 'Home Assistant Green', yellow: 'Home Assistant Yellow', 'rpi3-64': 'Raspberry Pi 3', 'rpi4-64': 'Raspberry Pi 4', 'rpi5-64': 'Raspberry Pi 5' }, host = (v && v.host) || {};
+        const on = v ? v.hw || B[v.board] || (host.chassis === 'vm' || v.board === 'ova' ? T('system.vm', 'Virtual Machine') : /^generic/.test(v.board || '') ? T('system.pc', 'Computer') : '') : '', up = host.boot_timestamp > 0 ? Date.now() - host.boot_timestamp / 1000 : 0;
+        const info = [on ? row(T('system.runs_on', 'Runs On'), on) : '', up > 0 ? row(T('system.running_for', 'Running For'), titled(this._ago(up))) : ''];
+        return { title: 'Home Assistant', sub: ver, html: lbl(T('system.software', 'Software')) + list(soft.concat(row(T('updates.whats_new', "What's New"), '', 'data-page="notes"'))) + (!v ? lbl(T('system.server', 'Server')) + wait : info.some(Boolean) ? lbl(T('system.server', 'Server')) + list(info) : ''),
+          foot: pill('data-reboot="1"', this._boot ? T('updates.restarting', 'Restarting') + '…' : T('updates.restart', 'Restart'), !!this._boot, true) };
+      }
+      if (k === 'notes') {
+        const n = this._rn, e = S[UPD_MAIN[0]], url = (n && n.url) || (e && /^https?:/.test(e.attributes.release_url || '') ? e.attributes.release_url : 'https://www.home-assistant.io/blog/categories/release-notes/'), box = (x) => `<div class="nt" data-n="${x}"></div>`;
+        return { title: T('updates.whats_new', "What's New"), sub: (h.config || {}).version || '', html: (!n ? wait : (n.mine ? lbl(T('updates.for_yours', 'For Your Integrations')) + box('mine') : '') + (n.more ? (n.mine ? lbl(T('updates.everything_else', 'Everything Else')) : '') + box('more') : '') + (!n.mine && !n.more && !n.off ? `<div class="nt wait">${esc(T('updates.no_notes', 'No release notes for this update.'))}</div>` : ''))
+          + `<div class="list"><a class="li pl" href="${esc(url)}" target="_blank" rel="noreferrer noopener"><span class="tx"><b>${esc(T('updates.read_online', 'Full Release Notes'))}</b></span>${EXT_SVG}</a></div>` };
+      }
+      if (k === 'disk') {
+        const D = d.disk, title = T('server.storage', 'Storage');
+        if (!D) return { title, sub: srv.disk === undefined ? '' : T('server.used', '{n} used', { n: Math.round(srv.disk) + '%' }), html: wait };
+        const G = 1073741824, total = (D.ho.disk_total || 0) * G, used = (D.ho.disk_used || 0) * G, of = (i) => (D.du.find((c) => c.id === i) || {}).used_bytes || 0;
+        const parts = [['apps', T('system.apps', 'Apps'), '#0A84FF', of('addons_data') + of('addons_config')], ['backup', T('system.backups', 'Backups'), '#30D158', of('backup')], ['ha', 'Home Assistant', '#00C3D0', of('homeassistant')], ['media', T('system.media', 'Media'), '#FF9F0A', of('media')], ['share', T('system.folder_share', 'Share'), '#BF5AF2', of('share') + of('ssl')]].filter((p) => p[3] > 5e6);
+        if (D.du.length) parts.push(['sys', T('system.system_files', 'System'), '#8E8E93', Math.max(0, used - parts.reduce((a, p) => a + p[3], 0))]);
+        parts.sort((a, b) => b[3] - a[3]);
+        const life = D.ho.disk_life_time;
+        return { title, sub: total ? T('server.free_of', '{free} free of {total}', { free: this._size((D.ho.disk_free || 0) * G), total: this._size(total) }) : '', html: (parts.length && total ? `<div class="sbar">${parts.map((p) => `<i style="--k:${p[2]};width:${(p[3] / total * 100).toFixed(2)}%"></i>`).join('')}</div>` : '')
+          + list(parts.map((p) => `<div class="li pl${p[0] === 'backup' ? '' : ' still'}"${p[0] === 'backup' ? ' role="button" tabindex="0" data-page="backup"' : ''}><span class="sgd" style="--k:${p[2]}"></span><span class="tx"><b>${esc(p[1])}</b></span><span class="v">${esc(this._size(p[3]))}</span>${p[0] === 'backup' ? CHEV_SVG : ''}</div>`))
+          + list([typeof life === 'number' ? row(T('system.drive_life', 'Drive Life Used'), Math.round(life) + '%') : '', this._sm('disk') ? row(T('system.history', 'History'), '', `data-id="${esc(this._sm('disk'))}"`) : '']) };
+      }
+      const cpu = k === 'cpu', u = d.use, mb = this._mb, hassio = h.config.components.includes('hassio');
+      const val = (x) => (cpu ? x.s.cpu_percent : x.s.memory_usage) || 0, apps = (u || []).slice().sort((a, b) => val(b) - val(a)).filter((x) => !cpu || val(x) >= 0.05).slice(0, 8);
+      const icon = (x) => (x.ha ? `<span class="ic">${ICO('home-assistant')}</span>` : x.icon ? `<span class="ic logo"><img src="/api/hassio/addons/${esc(x.slug)}/icon" alt="" onerror="this.parentNode.className='ic nologo';this.remove()"></span>` : `<span class="ic">${ICX(XI.box)}</span>`);
+      return { title: cpu ? T('system.processor', 'Processor') : T('server.memory', 'Memory'), sub: cpu ? (srv.cpu === undefined ? '' : T('server.used', '{n} used', { n: Math.round(srv.cpu) + '%' })) : mb ? T('server.free_of', '{free} free of {total}', { free: this._size((mb[1] - mb[0]) * 1048576), total: this._size(mb[1] * 1048576) }) : srv.mem === undefined ? '' : T('server.used', '{n} used', { n: Math.round(srv.mem) + '%' }),
+        html: `<div class="w fcard sgc" data-c="${k}"><div class="cap"><span class="mx"></span></div><div class="pl"></div><div class="cap"><span class="fr"></span><span>${esc(T('energy.now', 'Now'))}</span></div></div>`
+          + (hassio ? lbl(T('system.using_most', 'Using the Most')) + (!u ? wait : list(apps.map((x) => `<div class="li ap still">${icon(x)}<span class="tx"><b>${esc(x.name)}</b></span><span class="v">${esc(cpu ? this._num(val(x), 1) + '%' : this._size(val(x)))}</span></div>`))) : '')
+          + list([this._sm(k) ? row(T('system.history', 'History'), '', `data-id="${esc(this._sm(k))}"`) : '']) };
+    }
+    // Home Assistant keeps no history of these two, so the graph starts when the popup opens and grows to five minutes.
+    _draw() {
+      const c = this.shadowRoot && this.shadowRoot.querySelector('.sgc'), k = c && c.dataset.c, L = this._hist || [];
+      if (!c) return;
+      const pl = c.querySelector('.pl');
+      if (L.length < 2) { c.querySelector('.mx').textContent = T('native.loading', 'Loading…'); return; }
+      const end = L[L.length - 1].t, from = Math.max(L[0].t, end - 3e5), W = 300, H = 100, most = Math.max(...L.map((p) => p[k])), top = k === 'mem' ? 100 : [10, 25, 50, 100].find((n) => most <= n * 0.9) || 100;
+      const y = (v) => H - 3 - (v / top) * (H - 6), pts = L.filter((p) => p.t >= from).map((p) => [((p.t - from) / (end - from || 1)) * W, y(p[k])]), line = smoothLine(pts), col = k === 'mem' ? '#30D158' : '#00C3D0';
+      const lang = (this._hass.locale || {}).language || undefined, sec = Math.round((end - from) / 1000), rel = new Intl.RelativeTimeFormat(lang, { numeric: 'always' });
+      c.querySelector('.mx').textContent = top + '%';
+      c.querySelector('.fr').textContent = sec < 60 ? rel.format(-sec, 'second') : rel.format(-Math.round(sec / 60), 'minute');
+      pl.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="sg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".45"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs><path d="${line} L${W} ${H} L0 ${H} Z" fill="url(#sg)"/><path d="${line}" fill="none" stroke="${col}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg><s style="top:${pts[pts.length - 1][1].toFixed(1)}%;background:${col}"></s>`;
+    }
+    _home(u) {
+      const root = this.shadowRoot, body = root.querySelector('.body'), h = this._hass, o = Object.assign({}, window.hemmaSystem.opts, this._config), m = sysModel(h, this._config), srv = this._server();
+      const dev = (id) => { this._bd = this._bd || { _config: {} }; this._bd._hass = h; return HemmaBatteryPanel.prototype._device.call(this._bd, id); };
+      const lbl = (t) => `<div class="lbl"><span>${esc(t)}</span></div>`, list = (a) => `<div class="list">${a.join('')}</div>`;
+      const li = (ic, b, small, end, attr, cls) => `<div class="li upd${cls || ''}${attr ? '' : ' still'}"${attr ? ` role="button" tabindex="0" ${attr}` : ''}><span class="ic">${ic}</span><span class="tx"><b>${esc(b)}</b>${small ? `<small>${esc(small)}</small>` : ''}</span>${end || ''}</div>`;
+      const val = (t, late) => `<span class="v${late ? ' late' : ''}">${esc(t)}</span>`, glyphs = [];
+      root.querySelector('.hd b').textContent = this._config.name || T('system.title', 'System');
+      root.querySelector('.hd span').textContent = m.alerts ? (m.alerts === 1 ? T('system.needs_one', '1 Needs Attention') : T('system.needs_n', '{n} Need Attention', { n: m.alerts })) : sysWord(m);
+      const from = (r) => { const i = r.issue; let t = ''; try { t = h.localize(`component.${i.issue_domain && !i.is_fixable ? i.issue_domain : i.domain}.title`) || ''; } catch (_) {} return t || i.domain.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()); };
+      let att = m.repairs.map((r) => li(ICX(XI.wrench, r.severity === 'critical' || r.severity === 'error' ? '#FF453A' : '#FF9F0A'), r.title, from(r), CHEV_SVG, `data-repair="${esc(r.id)}"`))
+        .concat(m.offline.map((x) => { const d = dev(x.id), v = (h.devices || {})[x.dev] || {}, ic = d.icon !== 'battery' ? d.icon : /dimmer|light|lamp|bulb/i.test(`${v.model} ${v.name_by_user || v.name}`) ? 'light' : /switch|plug|outlet/i.test(`${v.model} ${v.name_by_user || v.name}`) ? 'plug' : 'wifi'; glyphs.push(ic); return li(ICO(ic), d.name, T('system.offline_for', 'Offline for {t}', { t: this._ago(x.ago) }), '', `data-id="${esc(x.id)}"`); }))
+        .concat(m.low.map((x) => li(ICO('battery', '#FF453A'), dev(x.id).name, T('system.battery_at', 'Battery at {n}', { n: x.pct + '%' }), '', `data-id="${esc(x.id)}"`)));
+      if (att.length > 7 && !this._full) att = att.slice(0, 5).concat(li(ICO('exclamation'), T('system.n_more', '{n} More', { n: att.length - 5 }), '', CHEV_SVG.replace('chev', 'chev dn'), 'data-rest="1"'));
+      const G = sysOn(o, 'server') ? [['cpu', T('server.cpu_short', 'Processor')], ['mem', T('server.mem_short', 'Memory')], ['disk', T('server.storage_short', 'Storage')]].filter(([k]) => srv[k] !== undefined || this._due(k)) : [];
+      const adm = !!(h.user && h.user.is_admin), hasC = (c) => ((h.config && h.config.components) || []).includes(c);
+      let html = stdTiles(G.map(([k, t]) => stdTile({ label: t, value: '', kind: k, data: `data-g="${k}"`, attr: adm && hasC(k === 'disk' ? 'hassio' : 'hardware') && !(this._none || {})[k] ? `data-page="${k}"` : this._sm(k) ? `data-id="${esc(this._sm(k))}"` : '' })));
+      if (att.length) html += lbl(T('state.needs_attention', 'Needs Attention')) + list(att);
+      if (sysOn(o, 'updates') && u.rows.length) {
+        const first = (id) => (!h.states[id] || h.states[id].state !== 'on' ? 3 : h.states[id].attributes.in_progress ? 4 : /^update\.home_assistant_core/.test(id) ? 2 : /^update\.home_assistant_/.test(id) ? 1 : 0);
+        const some = u.rows.length > 2 ? u.rows.slice().sort((a, b) => first(b[0]) - first(a[0])).slice(0, 1) : u.rows, more = u.rows.length - some.length;
+        html += lbl(T('system.updates', 'Updates')) + list(some.map((r) => r[1]).concat(more ? [li(ICO(document.documentElement.classList.contains('hemma-hv') ? 'update-fill' : 'updates', '#00C3D0'), T('system.more_updates', '{n} More Updates', { n: more }), '', CHEV_SVG, 'data-list="1"')] : []));
+      }
+      const ver = (h.config || {}).version || '', about = ver ? [li(ICO('home-assistant'), T('native.hist_version', 'Version'), '', val(ver) + (adm ? CHEV_SVG : ''), adm ? 'data-page="version"' : '')] : [];
+      if (sysOn(o, 'backup') && (srv.backup !== undefined || this._due('backup'))) about.push(li(ICX(mdi.url('backup-restore'), '#30D158'), T('system.last_backup', 'Last Backup'), '', (srv.backup === undefined ? val('–') : srv.backup ? `<span class="v${Date.now() - srv.backup > 8 * 864e5 ? ' late' : ''}">${esc(this._day(srv.backup))}<i class="tm">, ${esc(calTime(h, srv.backup))}</i></span>` : val(T('system.never', 'Never'))) + (adm && hasC('backup') ? CHEV_SVG : ''), adm && hasC('backup') ? 'data-page="backup"' : ''));
+      const hvc = document.documentElement.classList.contains('hemma-hv'), calm = !att.length && !(sysOn(o, 'updates') && u.rows.length);
+      if (sysOn(o, 'updates') && !u.rows.length) about.push(li(ICO(hvc ? 'update-fill' : 'updates', '#00C3D0'), T('system.updates', 'Updates'), '', val(Tt('updates.up_to_date', 'Up to date'))));
+      if (calm && sysOn(o, 'batteries') && m.batteries) about.push(li(ICO('battery', '#30D158'), T('battery.title', 'Batteries'), '', val(T('state.healthy', 'Healthy'))));
+      if (about.length) html += lbl('Home Assistant') + list(about);
+      this._foot('');
+      html = `<div class="sys">${html}</div>`;
+      body.classList.remove('done');
+      if (body._html !== html) { body._html = html; body.innerHTML = html; needMdi(glyphs.concat('mdi:backup-restore'), () => { if (!this._det && !this._rep && !this._all) { body._html = null; this._paint(); } }); }
+      body.querySelectorAll('.ftile').forEach((g) => {
+        const k = g.dataset.g, raw = srv[k], b = g.querySelector('.wv'), i = g.querySelector('.bar i'), fresh = !b.textContent;
+        if (raw === undefined) { b.textContent = '–'; return; }
+        const n = Math.max(0, Math.min(100, Math.round(raw))), t = n + '%';
+        if (b.textContent !== t) { b.textContent = t; i.style.background = loadColor(k, n); if (fresh) i.style.width = t; else requestAnimationFrame(() => { i.style.width = t; }); }
+      });
+      body.querySelectorAll('.tm').forEach((t) => { const r = t.closest('.li'); r.classList.add('nw'); r.classList.remove('notm'); const b = r.querySelector('b'); if (b.scrollWidth > b.clientWidth) r.classList.add('notm'); });
+    }
+  }
+  if (!customElements.get('hemma-system-panel')) customElements.define('hemma-system-panel', HemmaSystemPanel);
 
   const PLANT_ICON = { moisture: XI.drop, humidity: null, illuminance: XI.sun, temperature: null, conductivity: XI.beaker, battery: null };
   const PLANT_NAMED = { humidity: 'humidity', temperature: 'temp-medium', battery: 'battery' };
@@ -3217,23 +3877,28 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
   };
   plantAI.assess = (hass, eid) => hass.callWS({ type: 'hemma/plant_ai/assess', entity_id: eid });
   const PAI_CSS = `
-    .pai { flex: none; align-self: stretch; box-sizing: border-box; margin-top: 8px; min-height: 54px; padding: 10px 12px 10px 14px; border-radius: var(--hemma-pop-tile-r, 20px); background: var(--hv-tile, rgba(var(--hv-pd, 0,0,0),0.2)); color: var(--hv-pi, #fff); text-align: left; display: flex; align-items: center; gap: 12px; position: relative; }
-    .pai[hidden], .pdet[hidden] { display: none; }
+    .pai { position: relative; flex: none; align-self: stretch; box-sizing: border-box; height: 113px; padding: 0 14px 0 12px; border-radius: 20px; background: var(--sc); color: var(--hv-pi, #fff); text-align: left; display: flex; align-items: center; gap: 14px; }
+    .pdet[hidden] { display: none; }
     .pai.res { cursor: pointer; -webkit-tap-highlight-color: transparent; }
-    .pai .px { flex: 1; min-width: 0; display: grid; gap: 2px; }
-    .pai .pk, .pdet .pk { font-size: 13px; font-weight: 600; color: var(--hv-tile-head, rgba(var(--hv-pk2, 235,235,245),0.6)); }
-    .pai .ps { margin: 0; font-size: 13px; line-height: 1.3; color: rgba(var(--hv-pk2, 235,235,245),0.6); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-    .pai.res .ps { -webkit-line-clamp: 1; }
-    .pv { display: flex; align-items: center; gap: 7px; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; min-width: 0; }
-    .pv i { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
+    .pai::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--hv-hov-bg, #000); opacity: 0; transition: opacity .40s ease; pointer-events: none; }
+    @media (hover: hover) { .pai.res:hover::after { opacity: var(--hv-hov-op, .14); transition: opacity .18s ease; } }
+    .pphoto { flex: none; width: 88px; height: 88px; border-radius: 50%; display: grid; place-items: center; background: rgba(var(--hv-pk, 255,255,255),0.10) center / cover no-repeat; box-shadow: var(--hv-photo-sh, 0 0 0 3px rgba(255,255,255,0.12)); }
+    .pphoto i { width: 42px; height: 42px; display: block; background: var(--hemma-color-green, #30D158); -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat; }
+    .pai .px { flex: 1; min-width: 0; display: grid; gap: 1px; justify-items: start; }
+    .pai .px small { font-size: 13px; line-height: 16px; color: rgba(var(--hv-pk2, 235,235,245),0.6); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .pai .px small:empty, .pai .pm:not(:empty) + .wc { display: none; }
+    .pai .chev { width: 7px; height: 12px; flex: none; color: rgba(var(--hv-pk2, 235,235,245),0.38); }
+    .pdet .pk { font-size: 13px; font-weight: 600; color: rgba(var(--hv-pk2, 235,235,245),0.6); }
+    .pv { display: flex; align-items: center; gap: 7px; max-width: 100%; font-size: 17px; line-height: 23px; font-weight: 600; letter-spacing: -0.01em; min-width: 0; }
+    .pv i { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--c); }
     .good { --c: var(--hemma-color-green, #30D158); }
     .watch { --c: var(--hemma-color-orange, #FF9230); }
     .act { --c: var(--hemma-color-red, #FF4245); }
-    .pai .pillb { min-width: 0; }
-    .pai .pspin { flex: none; width: 20px; height: 20px; margin-right: 6px; border-radius: 50%; border: 2px solid rgba(var(--hv-pk, 255,255,255),0.18); border-top-color: rgba(var(--hv-pk, 255,255,255),0.75); box-sizing: border-box; animation: paispin 0.9s linear infinite; }
+    .pai .pillb { min-width: 0; margin-top: 7px; }
+    .pai .pspin { display: block; flex: none; width: 20px; height: 20px; margin-right: 2px; border-radius: 50%; border: 2px solid rgba(var(--hv-pk, 255,255,255),0.18); border-top-color: rgba(var(--hv-pk, 255,255,255),0.75); box-sizing: border-box; animation: paispin 0.9s linear infinite; }
     @keyframes paispin { to { transform: rotate(360deg); } }
     @media (prefers-reduced-motion: reduce) { .pai .pspin { animation-duration: 2.4s; } }
-    .pdet { flex: 1 1 auto; min-height: 0; align-self: stretch; box-sizing: border-box; padding: 12px 16px 14px; border-radius: var(--hemma-pop-tile-r, 20px); background: var(--hv-tile, rgba(var(--hv-pd, 0,0,0),0.2)); color: var(--hv-pi, #fff); text-align: left; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+    .pdet { flex: 1 1 auto; min-height: 0; align-self: stretch; box-sizing: border-box; padding: 12px 16px 14px; border-radius: 20px; background: var(--sc); color: var(--hv-pi, #fff); text-align: left; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
     .pdet::-webkit-scrollbar { display: none; }
     .pdet .mhd { display: flex; align-items: center; gap: 10px; flex: none; }
     .pdet .mhd .back { width: 34px; height: 34px; }
@@ -3244,69 +3909,17 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     .pdet .pcols { display: grid; gap: 10px; flex: none; }
     .pdet .pcols > div { display: grid; gap: 5px; }
     .pdet ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 5px; }
-    .pdet li { position: relative; padding-left: 14px; font-size: 13px; line-height: 1.32; color: rgba(var(--hv-pk2, 235,235,245),0.75); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .pdet li { position: relative; padding-left: 14px; font-size: 13px; line-height: 1.32; color: rgba(var(--hv-pk2, 235,235,245),0.75); }
     .pdet li::before { content: ""; position: absolute; left: 2px; top: 0.55em; width: 5px; height: 5px; border-radius: 50%; background: rgba(var(--hv-pk2, 235,235,245),0.45); }
     .pdet .tips li::before { background: var(--hemma-color-green, #30D158); }
-    .pdet .pillb { flex: none; min-width: 0; padding: 0 12px; font-size: 14px; }
-    .pdet .pillb.again { background: var(--hv-plant-btn, var(--hv-pill-bg, rgba(255,255,255,0.14))); color: var(--hv-plant-btn-ink, var(--hv-pill-ink, #5ac8fa)); }
+    .pdet .pillb.again { flex: none; align-self: center; margin: 6px auto 0; min-width: 0; height: 34px; padding: 0 22px; border-radius: 17px; font-size: 14px; background: var(--hv-plant-btn, var(--hv-pill-bg, rgba(255,255,255,0.14))); color: var(--hv-plant-btn-ink, var(--hv-pill-ink, #5ac8fa)); }
     .pdet .mt .pv span, .pdet .mt small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-    .wrap.plant, .plant .slab { position: relative; }
-    .plant.det .ptiles { opacity: 0; pointer-events: none; }
+    :host .wrap.std.plant .prows { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; }
+    :host .wrap.std.plant .pai + .prows { margin-top: 14px; }
+    :host .wrap.std.plant .prows .li { flex: 0 1 70px; min-height: 46px; } :host .wrap.std.plant .prows .li:is(:first-child, :last-child) { flex-basis: 72px; min-height: 48px; }
+    .plant.det .prows { opacity: 0; pointer-events: none; }
     .plant:is(.det, .det-closing) .pai { visibility: hidden; }
     .pdet.fly { position: absolute; z-index: 2; margin: 0 !important; overflow-y: auto !important; }
-    @media (max-width: 768px) {
-      .slab .pai, .slab .pdet { background: var(--hv-plant-list, rgba(var(--hv-pk, 255,255,255),0.08)); }
-      .slab .pdet { flex: none; overflow: visible; }
-      .slab .pdet li { display: block; -webkit-line-clamp: unset; }
-    }
-    @media (min-width: 769px) {
-      :host .wrap.plant { --rmax: 100px; }
-      :host .wrap.plant > .hd { margin-bottom: 14px; }
-      :host .wrap.plant .pphoto { width: 84px; height: 84px; margin: 0 0 10px; }
-      :host .wrap.plant .wpill { margin: 0; padding: 3px 10px; font-size: 12px; gap: 5px; }
-      :host .wrap.plant .wpill i { width: 12px; height: 12px; }
-      :host .wrap.plant .ptiles { flex: 1 1 auto; min-height: 0; margin: 12px 0 0; gap: 8px; grid-auto-rows: minmax(0, 1fr); max-height: calc(3 * var(--rmax) + 16px); }
-      :host .wrap.plant .pt { padding: 9px 11px 10px; gap: 6px; align-content: space-between; }
-      :host .wrap.plant .pt .top { font-size: 12px; gap: 6px; }
-      :host .wrap.plant .pt .top i { width: 14px; height: 14px; }
-      :host .wrap.plant .pt strong { font-size: 20px; }
-      :host .wrap.plant .pt strong em { font-size: 12px; }
-      :host .wrap.plant .pt .w { font-size: 12px; margin-top: -2px; }
-      :host .wrap.plant .pai { margin-top: 10px; }
-      :host .wrap.plant .pdet { margin-top: 2px; }
-    }
-    @media (min-width: 769px) and (pointer: coarse) {
-      :host .wrap.plant { --rmax: 128px; }
-      :host .wrap.plant .pphoto { width: 110px; height: 110px; margin-bottom: 12px; }
-      :host .wrap.plant .pt { padding: 12px 13px 13px; }
-      :host .wrap.plant .pt .top { font-size: 13px; }
-      :host .wrap.plant .pt strong { font-size: 24px; }
-    }
-    .pt .car, .pdet .again { display: none; }
-    @media all {
-      :host .wrap.plant .ptiles { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 0; max-height: none; margin: 20px 0 0; padding: 0; border-radius: var(--hemma-pop-tile-r, 20px); background: var(--hv-plant-list, var(--hv-tile, rgba(var(--hv-pd, 0,0,0),0.2))); overflow: hidden; }
-      :host .wrap.plant .pt { width: 100%; display: flex; align-items: center; gap: 10px; padding: 0 14px 0 16px; flex: 0 1 48px; min-height: 36px; border-radius: 0; background: none; }
-      :host .wrap.plant .pt + .pt::before { content: ""; position: absolute; left: 46px; right: 33px; top: 0; height: 1px; background: rgba(var(--hv-pk, 255,255,255),0.08); }
-      :host .wrap.plant .pt .top { flex: 1; gap: 12px; font-size: 15px; color: var(--hv-pi, #fff); }
-      :host .wrap.plant .pt .top i { width: 18px; height: 18px; }
-      :host .wrap.plant .pt strong { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
-      :host .wrap.plant .pt strong em { font-size: 12px; font-weight: 500; }
-      :host .wrap.plant .pt.bad strong, :host .wrap.plant .pt.bad strong em { color: var(--hv-plant-bad, var(--hemma-color-orange, #FF9230)); }
-      :host .wrap.plant .pt .top i { background: var(--hv-plant-ico, var(--k, rgba(var(--hv-pk2, 235,235,245),0.6))); }
-      :host .wrap.plant .pt :is(.rng, .w) { display: none; }
-      :host .wrap.plant .pt .car { display: block; flex: none; width: 7px; height: 12px; margin-left: 2px; background: rgba(var(--hv-pk2, 235,235,245),0.35); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 12'%3E%3Cpath d='M1 1l5 5-5 5' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 12'%3E%3Cpath d='M1 1l5 5-5 5' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; }
-      :host .wrap.plant .ptiles > .pt:last-child:nth-child(odd) { width: 100%; justify-self: stretch; }
-      :host .wrap.plant .pai.res { min-height: 46px; padding: 0 14px 0 16px; }
-      :host .wrap.plant .pai.res .ps { display: none; }
-      :host .wrap.plant .pt:is(:hover, :focus-visible)::before, :host .wrap.plant .pt:is(:hover, :focus-visible) + .pt::before { opacity: 0; }
-      :host .wrap.plant .wpill { margin: 2px 0 0; padding: 5px 12px; font-size: 13px; gap: 6px; }
-      :host .wrap.plant .wpill i { width: 13px; height: 13px; }
-      :host .wrap.plant .pphoto { margin-bottom: 12px; }
-      :host .wrap.plant .pai.res .pillb { display: none; }
-      :host .wrap.plant .pai.res::after { content: ""; flex: none; width: 7px; height: 12px; margin-right: 2px; background: rgba(var(--hv-pk2, 235,235,245),0.35); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 12'%3E%3Cpath d='M1 1l5 5-5 5' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 12'%3E%3Cpath d='M1 1l5 5-5 5' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; }
-      :host .wrap.plant .pdet .mhd .pillb { display: none; }
-      :host .wrap.plant .pdet .again { display: block; flex: none; align-self: center; margin: 6px auto 0; height: 34px; padding: 0 22px; border-radius: 17px; }
-    }
   `;
   class HemmaPlantPanel extends HTMLElement {
     hemmaAnchor() { const el = this.shadowRoot && this.shadowRoot.querySelector('.slab'); return el ? { el, card: true } : null; }
@@ -3350,8 +3963,8 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     _build() {
       if (!this._config || !this._hass) return;
       this._built = true;
-      this.shadowRoot.innerHTML = `<style>${SHEET_CSS}${LIST_CSS}${SLAB_CSS}${BIG_CSS}${PAI_CSS}</style><div class="wrap multi lst plant"><div class="hd"><b></b><span></span></div><div class="slab"><span class="pphoto"></span><span class="wpill">${ICX(XI.drop)}<span class="wc"></span></span><div class="ptiles"></div><div class="pai" hidden></div><div class="pdet" hidden></div></div></div>`;
-      this.shadowRoot.querySelector('.ptiles').onclick = (e) => { const b = e.target.closest('.pt'); if (b) moreInfo(this, b.dataset.id); };
+      this.shadowRoot.innerHTML = `<style>${SHEET_CSS}${LIST_CSS}${BIG_CSS}${STD_CSS}${PAI_CSS}</style><div class="wrap multi lst std plant"><div class="hd"><b></b><span></span></div><div class="slab"><div class="pai"><span class="pphoto"></span><div class="px"><span class="pv"></span><small class="pm"></small><small class="wc"></small><span class="pb"></span></div><span class="pe"></span></div><div class="list prows"></div><div class="pdet" hidden></div></div></div>`;
+      this.shadowRoot.querySelector('.prows').onclick = (e) => { const b = e.target.closest('.li'); if (b) moreInfo(this, b.dataset.id); };
       const check = () => {
         this._aiRefused = '';
         plantAI.assess(this._hass, this._config.entity).catch((err) => {
@@ -3370,11 +3983,11 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       const moist = this._sensors().find((s) => this._type(s) === 'moisture');
       const wc = this.shadowRoot.querySelector('.wc');
       if (moist && window._hemmaUI && window._hemmaUI.plantWater) window._hemmaUI.plantWater(wc, moist, this._limit('moisture', 'min'));
-      else wc.parentNode.remove();
+      else wc.remove();
       this._paint();
     }
     _paint() {
-      const root = this.shadowRoot, grid = root.querySelector('.ptiles');
+      const root = this.shadowRoot, grid = root.querySelector('.prows');
       if (!grid) return;
       const S = this._hass.states, plant = S[this._config.entity], a = (plant && plant.attributes) || {}, sensors = this._sensors();
       const state = plant && plant.state;
@@ -3398,7 +4011,8 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
         if (dir('moisture')) advice = dir('moisture') === 'low' ? T('plant.needs_watering', 'Needs watering') : T('plant.soil_too_wet', 'Soil is too wet');
       } else advice = gradable.some((s) => this._num(s) != null) ? T('plant.waiting_for_data', 'Waiting for plant data') : T('plant.sensor_unavailable', 'Sensor data unavailable');
       root.querySelector('.hd b').textContent = this._config.name || a.friendly_name || T('plant.title', 'Plant');
-      root.querySelector('.hd span').textContent = advice;
+      root.querySelector('.hd span').textContent = titled(advice);
+      this._look = [ok ? 'good' : bad ? 'watch' : '', ok ? T('plant.ai_good', 'All good') : bad ? T('common.needs_attention', 'Needs attention') : advice];
       const pName = String(a.friendly_name || '').trim();
       const label = (eid) => {
         let n = S[eid].attributes.friendly_name || eid.split('.').pop() || '';
@@ -3406,36 +4020,20 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
         return n.replace(/_/g, ' ').trim().replace(/\w\S*/g, (t) => t.charAt(0).toUpperCase() + t.slice(1).toLowerCase());
       };
       const fmt = (v) => v >= 1000 ? (v / 1000).toFixed(v >= 10000 ? 0 : 1).replace(/\.0$/, '') + 'k' : String(Math.round(v));
-      const word = (type, val) => {
-        if (val == null) return ['', false];
-        if (type === 'battery') return val <= BAT_LOW ? [T('plant.word_low', 'Low'), true] : [T('plant.word_good', 'Good'), false];
-        if (blind || !type) return ['', false];
-        const d = badTypes[type];
-        if (!d) return [ok || bad ? T('plant.word_good', 'Good') : '', false];
-        if (type === 'moisture') return [d === 'low' ? T('plant.word_dry', 'Dry') : T('plant.word_wet', 'Wet'), true];
-        return [d === 'low' ? T('plant.word_low', 'Low') : T('plant.word_high', 'High'), true];
-      };
+      const off = (type, val) => (val == null ? false : type === 'battery' ? val <= batLow() : !blind && !!badTypes[type]);
       // A fixed order keeps a card's readings in one place: water, light, temperature, fertilizer, humidity, battery.
       const RANK = { moisture: 0, illuminance: 1, temperature: 2, conductivity: 3, humidity: 4, battery: 5 };
       const order = sensors.slice().sort((x, y) => (RANK[this._type(x)] ?? 9) - (RANK[this._type(y)] ?? 9));
       const NAME = { moisture: T('plant.water', 'Water'), illuminance: T('plant.light', 'Light'), conductivity: T('plant.fertilizer', 'Fertilizer') };
-      // Where the reading sits against the plant's own healthy range, the range drawn green.
-      const bar = (type, val) => {
-        if (val == null) return '';
-        let lo = type === 'battery' ? BAT_LOW : this._limit(type, 'min'), hi = type === 'battery' ? 100 : this._limit(type, 'max');
-        if (lo == null || hi == null || hi <= lo) return '';
-        const pad = (hi - lo) * 0.25, a = Math.max(0, lo - pad), b = hi + pad, at = (x) => Math.max(0, Math.min(100, (x - a) / (b - a) * 100));
-        return `<span class="rng"><i style="left:${at(lo).toFixed(1)}%;width:${(at(hi) - at(lo)).toFixed(1)}%"></i><s style="left:${Math.max(3, Math.min(97, at(val))).toFixed(1)}%"></s></span>`;
-      };
+      const HUE = { moisture: 'var(--hemma-color-blue, #0A84FF)', illuminance: 'var(--hemma-color-yellow, #FFD60A)', conductivity: 'var(--hemma-color-green, #30D158)', humidity: 'var(--hemma-color-teal, #00C3D0)', temperature: 'var(--hemma-color-orange, #FF9230)', battery: 'var(--hemma-color-green, #30D158)' };
       const photo = root.querySelector('.pphoto');
-      if (photo) { const pic = a.entity_picture; photo.style.backgroundImage = pic ? `url("${String(pic).replace(/"/g, '%22')}")` : ''; photo.hidden = !pic; }
+      const pic = a.entity_picture;
+      photo.style.backgroundImage = pic ? `url("${String(pic).replace(/"/g, '%22')}")` : '';
+      swapHTML(photo, pic ? '' : ICO('plant'));
       const html = order.length ? order.map((eid) => {
-        const type = this._type(eid), val = this._num(eid), unit = S[eid].attributes.unit_of_measurement || '';
-        const [w, warn] = word(type, val);
-        const ic = PLANT_ICON[type] ? ICX(PLANT_ICON[type]) : ICO(PLANT_NAMED[type] || 'plant');
-        const w2 = type === 'illuminance' && badTypes[type] === 'low' ? T('plant.too_dark', 'Too dark') : w;
-        return `<button type="button" class="pt${warn ? ' bad' : ''}" data-id="${esc(eid)}"><span class="top">${ic}<span>${esc(NAME[type] || label(eid))}</span></span>`
-          + `<strong>${val == null ? '—' : esc(fmt(val))}${val != null && unit ? `<em>${esc(unit)}</em>` : ''}</strong>${bar(type, val)}<span class="w${warn ? ' bad' : w2 ? ' good' : ''}">${esc(w2)}</span><span class="car"></span></button>`;
+        const type = this._type(eid), val = this._num(eid), unit = S[eid].attributes.unit_of_measurement || '', k = HUE[type];
+        const ic = PLANT_ICON[type] ? ICX(PLANT_ICON[type], k) : ICO(PLANT_NAMED[type] || 'plant', k);
+        return `<button type="button" class="li" data-id="${esc(eid)}"><span class="ic">${ic}</span><span class="tx"><b>${esc(NAME[type] || label(eid))}</b></span><span class="v${off(type, val) ? ' warn' : ''}">${esc(val == null ? '—' : fmt(val) + (/^[%°]/.test(unit) || !unit ? unit : ' ' + unit))}</span></button>`;
       }).join('') : `<div class="empty">${esc(T('plant.none_configured', 'No plant sensors configured'))}</div>`;
       swapHTML(grid, html);
       this._paintAI();
@@ -3448,10 +4046,14 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       const r = (able && plantAI.data[eid]) || {}, refused = this._aiRefused;
       const res = able && !refused && r.status !== 'running' && r.status !== 'error' && !!(r.verdict && r.summary);
       if (!res) this._aiOpen = false;
-      box.hidden = !able;
-      if (!able) { this._aiSync(false); return; }
+      const [tone, word] = this._look || ['', ''];
+      const say = (cls, title, note, act, end) => {
+        const c = 'pai' + (cls ? ' ' + cls : ''); if (box.className !== c) box.className = c;
+        swapHTML(box.querySelector('.pv'), (/good|watch|act/.test(cls) ? '<i></i>' : '') + `<span>${esc(titled(title))}</span>`);
+        swapHTML(box.querySelector('.pm'), esc(note || '')); swapHTML(box.querySelector('.pb'), act || ''); swapHTML(box.querySelector('.pe'), end || '');
+      };
+      if (!able) { say(tone, word); this._aiSync(false); return; }
       const btn = (label) => `<button type="button" class="pillb" data-check="1">${esc(label)}</button>`;
-      const row = (text, end) => `<div class="px"><span class="pk">${esc(T('plant.ai_title', 'Assessment'))}</span><p class="ps">${esc(text)}</p></div>${end}`;
       const spin = '<span class="pspin"></span>';
       const ERR = {
         no_ai: T('plant.ai_err_no_ai', 'No AI is set up in Home Assistant.'),
@@ -3460,11 +4062,12 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
         cooldown: T('plant.ai_err_cooldown', 'Wait a minute before checking again.'),
         busy: T('plant.ai_running', 'Checking the last 7 days…'),
       };
-      let cls = '', html, dhtml = '';
-      if (r.status === 'running') html = row(T('plant.ai_running', 'Checking the last 7 days…'), spin);
+      let cls = '', dhtml = '';
+      const ai = T('plant.ai_title', 'Assessment');
+      if (r.status === 'running') say('', ai, T('plant.ai_running', 'Checking the last 7 days…'), '', spin);
       else if (refused || r.status === 'error') {
         const code = refused || r.error;
-        html = row(ERR[code] || T('plant.ai_err_failed', "The check didn't finish."), refused === 'busy' ? spin : btn(T('plant.ai_retry', 'Try Again')));
+        say('', ai, ERR[code] || T('plant.ai_err_failed', "The check didn't finish."), refused === 'busy' ? '' : btn(T('plant.ai_retry', 'Try Again')), refused === 'busy' ? spin : '');
       } else if (res) {
         cls = ['good', 'watch', 'act'].includes(r.verdict) ? r.verdict : 'watch';
         const head = { good: T('plant.ai_good', 'All good'), watch: T('plant.ai_watch', 'Keep an eye'), act: T('plant.ai_act', 'Act now') }[cls];
@@ -3473,13 +4076,11 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
           : mins < 1440 ? T(hrs === 1 ? 'time.hr_ago' : 'time.hrs_ago', hrs === 1 ? '{n} hr ago' : '{n} hrs ago', { n: hrs })
           : T(days === 1 ? 'time.day_ago' : 'time.days_ago', days === 1 ? '{n} day ago' : '{n} days ago', { n: days });
         const list = (items, c, label) => (Array.isArray(items) && items.length ? `<div><span class="pk">${esc(label)}</span><ul class="${c}">${items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '');
-        html = `<div class="px"><span class="pv"><i></i>${esc(head)}</span><p class="ps">${esc(r.summary)}</p></div>${btn(T('plant.ai_again', 'Check Again'))}`;
-        dhtml = `<div class="mhd"><button type="button" class="back" aria-label="${esc(T('ui.back', 'Back'))}">${BACK_SVG}</button><span class="mt"><span class="pv"><i></i><span>${esc(head)}</span></span><small>${esc(T('plant.ai_footer', 'Assessment · {when}', { when }))}</small></span>${btn(T('plant.ai_again', 'Check Again'))}</div>`
+        say('res ' + cls, head, '', '', CHEV_SVG);
+        dhtml = `<div class="mhd"><button type="button" class="back" aria-label="${esc(T('ui.back', 'Back'))}">${BACK_SVG}</button><span class="mt"><span class="pv"><i></i><span>${esc(titled(head))}</span></span><small>${esc(T('plant.ai_footer', 'Assessment · {when}', { when }))}</small></span></div>`
           + `<p>${esc(r.summary)}</p><div class="pcols">${list(r.points, 'pts', T('plant.ai_points', 'Observations'))}${list(r.tips, 'tips', T('plant.ai_tips', 'Care tips'))}</div>`
           + `<button type="button" class="pillb again" data-check="1">${esc(T('plant.ai_again', 'Check Again'))}</button>`;
-      } else html = row(T('plant.ai_idle', "Checks the last 7 days of readings against this plant's needs."), btn(T('plant.ai_check', 'Check Now')));
-      swapHTML(box, html);
-      box.className = 'pai' + (cls ? ' res ' + cls : '');
+      } else say('', ai, '', btn(T('plant.ai_check', 'Check Now')));
       swapHTML(det, dhtml);
       det.className = 'pdet' + (cls ? ' ' + cls : '') + (this._aiShown || this._aiClosing ? ' fly' : '');
       this._aiSync(!!this._aiOpen);
@@ -3487,7 +4088,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     _aiSync(want) {
       if (want === !!this._aiShown) return;
       this._aiShown = want;
-      const root = this.shadowRoot, det = root.querySelector('.pdet'), box = root.querySelector('.pai'), grid = root.querySelector('.ptiles'), wrap = root.querySelector('.wrap');
+      const root = this.shadowRoot, det = root.querySelector('.pdet'), box = root.querySelector('.pai'), grid = root.querySelector('.prows'), wrap = root.querySelector('.wrap');
       if (!det || !box || !grid || !wrap) return;
       const MS = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 440, E = 'cubic-bezier(0.32, 0.72, 0, 1)';
       (this._aiAnims || []).forEach((a) => a.cancel());
@@ -3498,7 +4099,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
         det.hidden = false;
         det.classList.add('fly');
         const op = det.offsetParent || wrap, A = at(box, op), G = at(grid, op);
-        const to = { top: G.top, height: A.top + A.height - G.top };
+        const to = { top: A.top, height: Math.max(A.height, G.top + G.height - A.top) };
         Object.assign(det.style, { left: A.left + 'px', width: A.width + 'px', top: to.top + 'px', height: to.height + 'px' });
         det.scrollTop = 0;
         wrap.classList.remove('det-closing');
@@ -3904,21 +4505,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     setConfig(c) { this._config = c || {}; this._built = false; }
     getCardSize() { return 8; }
     set hass(h) { this._hass = h; if (!this._built) this._build(); else this._paint(); }
-    hemmaHero() { const a = this.shadowRoot.querySelector('.av'); return a ? { el: a, icon: a, clone: () => this._avClone(a) } : null; }
-    _avClone(a) {
-      const c = cloneShown(a).el, ar = layoutRect(a);
-      c.style.boxShadow = getComputedStyle(a).boxShadow;
-      const zb = a.querySelector('.zb');
-      const old = [...c.children].pop();
-      if (zb && !zb.hidden && zb.getBoundingClientRect().width) {
-        if (old && old.style.width === zb.offsetWidth + 'px') old.remove();
-        const z = cloneShown(zb).el, zr = layoutRect(zb);
-        Object.assign(z.style, { position: 'absolute', left: (zr.left - ar.left) + 'px', top: (zr.top - ar.top) + 'px', boxShadow: getComputedStyle(zb).boxShadow });
-        [...z.children].forEach((k) => { k.style.position = 'absolute'; });
-        c.appendChild(z);
-      }
-      return c;
-    }
+    hemmaHero() { const a = this.shadowRoot.querySelector('.av'); return a ? { el: a, icon: a, face: true, badge: a.querySelector('.zb') } : null; }
     _st() { return this._hass.states[this._config.entity]; }
     _build() {
       if (!this._config || !this._hass || !this._st()) return;
@@ -3927,7 +4514,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       root.innerHTML = `<style>${SHEET_CSS}${PERSON_CSS}${BIG_CSS}</style><div class="wrap person"><div class="hd"><b></b><span></span></div>`
         + `<div class="av"><img alt=""><span class="ini"></span><span class="zb" hidden><i></i></span></div><div class="pmap" hidden></div><div class="pdet"></div>`
         + `<button type="button" class="corner gear" aria-label="${esc(T('lights.settings', 'Settings'))}"><i style="--i:url(&quot;${GEAR_SOLID}&quot;)"></i></button></div>`;
-      root.querySelector('.gear').onclick = () => moreInfo(this, this._config.entity);
+      root.querySelector('.gear').onclick = () => this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: this._config.entity }, bubbles: true, composed: true }));
       this._paint();
     }
     // The phone that places them: their tracker's device, for its name and battery.
@@ -3947,11 +4534,11 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       const zone = Object.values(h.states).find((z) => z.entity_id.startsWith('zone.') && z.attributes.friendly_name === s);
       const fmt = h.formatEntityState ? h.formatEntityState(st) : s;
       const where = s === 'home' || s === 'not_home' || !zone ? fmt : T('presence.at', 'At {zone}', { zone: s });
-      const t = new Date(st.last_changed), today = new Date().toDateString() === t.toDateString();
+      const t = window.hemmaHere(st.last_changed), today = window.hemmaHere(Date.now()).toDateString() === t.toDateString();
       const lang = (h.locale && h.locale.language) || undefined;
       const when = today ? fmtDT(t, lang, { hour: 'numeric', minute: '2-digit' }) : fmtDT(t, lang, { weekday: 'short', hour: 'numeric', minute: '2-digit' });
       root.querySelector('.hd b').textContent = name;
-      root.querySelector('.hd span').textContent = where + ' · ' + T('presence.since', 'since {t}', { t: when });
+      root.querySelector('.hd span').textContent = where + ' ' + T('presence.since', 'since {t}', { t: when });
       const img = root.querySelector('.av img');
       if (a.entity_picture) { if (img.getAttribute('src') !== a.entity_picture) img.src = a.entity_picture; } else img.removeAttribute('src');
       root.querySelector('.ini').textContent = a.entity_picture ? '' : String(name).trim().charAt(0).toUpperCase();
@@ -4143,7 +4730,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       d.style.visibility = vis;
       return box;
     }
-    _range() { const a = this._st().attributes; return [Number(a.min_temp) || 45, Number(a.max_temp) || 95, Number(this._config.temp_step) || Number(a.target_temp_step) || 0.5]; }
+    _range() { const a = this._st().attributes, c = /C/.test((((this._hass || {}).config || {}).unit_system || {}).temperature || ''), n = (v, d) => (v == null || v === '' || !Number.isFinite(Number(v)) ? d : Number(v)); return [n(a.min_temp, c ? 7 : 45), n(a.max_temp, c ? 35 : 95), Number(this._config.temp_step) || Number(a.target_temp_step) || 0.5]; }
     _attr(k, v) { return attrName(this._hass, this._st(), k, v); }
     _modeName(m) { return this._hass.formatEntityState ? this._hass.formatEntityState({ ...this._st(), state: m }) : m; }
     _build() {
@@ -4500,7 +5087,7 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
     : /office|desk|computer|\bpc\b|mac|imac/i.test(nm) ? 'desktop' : /lab|server|nas|rack|router|network/i.test(nm) ? 'network'
     : /fridge|freezer/i.test(nm) ? 'fridge' : /lamp|light/i.test(nm) ? 'lamp-table' : /speaker|sonos|homepod/i.test(nm) ? 'speaker' : /fan/i.test(nm) ? 'fan' : 'plug';
   class HemmaEnergyPanel extends HTMLElement {
-    hemmaAnchor() { const el = this.shadowRoot && this.shadowRoot.querySelector('.slab'); return el ? { el, card: true } : null; }
+    hemmaAnchor() { return stdBox(this.shadowRoot); }
     constructor() { super(); this.attachShadow({ mode: 'open' }); this._range = 'day'; this._series = {}; }
     setConfig(c) { this._config = c || {}; this._built = false; }
     getCardSize() { return 8; }
@@ -4517,18 +5104,15 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
       if (!this._config || !this._hass) return;
       this._built = true; watchTiles(this);
       const root = this.shadowRoot;
-      root.innerHTML = `<style>${WIDGET_CSS}${SLAB_CSS} @media (max-width: 768px) { .wrap:has(.slab) { padding-bottom: 64px; } .one .slab { max-height: calc(100svh - 280px); } }
-        .one .plot { height: var(--nch, 110px); min-height: var(--nch, 110px); } .one .plot svg.chart, .one .plot .empty { height: 100%; }
-        .one .fcard .seg { height: 28px; box-sizing: border-box; padding: 2px; } .one .fcard .seg .sth { top: 2px; left: 2px; height: calc(100% - 4px); }
-        .one .fcard .seg button { padding: 0 13px; } .one .fcard .seg button::after { content: ""; position: absolute; inset: -8px 0; }</style><div class="wrap"><div class="page one">`
+      root.innerHTML = `<style>${WIDGET_CSS}${STD_CSS}</style><div class="wrap std"><div class="page one">`
         + `<div class="h"><b>${esc(this._config.name || T('filter.energy', 'Energy'))}</b><span class="tier"></span></div>`
-        + `<div class="slab"><div class="ftiles c2"><button type="button" class="w ftile pw"><div class="wt">${esc(T('energy.current_draw', 'In use'))}</div><div class="wv pwv"></div></button><button type="button" class="w ftile a"></button></div>`
+        + `<div class="pane"><div class="slab"><div class="ftbox" style="display:contents"></div>`
         + `<div class="w fcard"><div class="seg" role="group">${[['day', T('energy.today', 'Today')], ['week', T('energy.week', 'Week')], ['month', T('energy.month', 'Month')]]
           .map(([k, l]) => `<button type="button" data-r="${k}" aria-pressed="${k === this._range}">${esc(l)}</button>`).join('')}</div>`
         + `<div class="plot"></div><div class="wt axis"></div></div>`
-        + `<div class="list rowsx"></div></div>`
+        + `<div class="list rowsx"></div></div></div>`
         + `</div><div class="page two"><button type="button" class="back" aria-label="${esc(T('ui.back', 'Back'))}">${BACK_SVG}</button>`
-        + `<div class="h"><b>${esc(T('energy.top_devices', 'Usage by Device'))}</b><span class="tot"></span></div><div class="slab"><div class="list devs"></div></div></div></div>`;
+        + `<div class="h"><b>${esc(T('energy.top_devices', 'Usage by Device'))}</b><span class="tot"></span></div><div class="pane"><div class="slab"><div class="list devs"></div></div></div></div></div>`;
       const seg = root.querySelector('.seg');
       requestAnimationFrame(() => segSlide(seg, false));
       root.querySelectorAll('.seg button').forEach((b) => { b.onclick = () => {
@@ -4539,12 +5123,10 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
         this._load();
       }; });
       const wrap = root.querySelector('.wrap');
-      this._deep = () => { this._devices(); wrap.classList.add('deep'); this.dispatchEvent(new CustomEvent('hemma-deep', { detail: true, bubbles: true, composed: true })); };
-      root.querySelector('.back').onclick = () => { wrap.classList.remove('deep'); this.dispatchEvent(new CustomEvent('hemma-deep', { detail: false, bubbles: true, composed: true })); };
+      this._deep = () => { this._devices(); wrap.classList.add('deep'); pushOf(wrap).turn(true); this.dispatchEvent(new CustomEvent('hemma-deep', { detail: true, bubbles: true, composed: true })); };
+      root.querySelector('.back').onclick = () => { wrap.classList.remove('deep'); pushOf(wrap).turn(false); this.dispatchEvent(new CustomEvent('hemma-deep', { detail: false, bubbles: true, composed: true })); };
       const info = (id) => id && this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: id }, bubbles: true, composed: true }));
-      const cc = this._config;
-      root.querySelector('.w.a').onclick = () => info(cc.entity_usage_today || cc.entity_cost_today);
-      root.querySelector('.pw').onclick = () => info(cc.entity_power);
+      root.querySelector('.ftbox').onclick = (ev) => { const b = ev.target.closest('[data-id]'); if (b) info(b.dataset.id); };
       root.querySelector('.rowsx').onclick = (ev) => { const b = ev.target.closest('.li'); if (b) { if (b.dataset.id) info(b.dataset.id); else this._deep(); } };
       this._paint();
       this._load();
@@ -4555,14 +5137,15 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
       if (!id || !this._hass.callWS) { plot.innerHTML = `<div class="empty">—</div>`; return; }
       const r = this._range;
       const now = new Date();
-      const start = r === 'day' ? new Date(now.getFullYear(), now.getMonth(), now.getDate())
+      const CC = window.hemmaCal, hz = CC.home(this._hass), W = (t) => CC.wall(this._hass, t, hz);
+      const start = r === 'day' ? new Date(CC.dayStart(this._hass, now.getTime(), hz))
         : new Date(now.getTime() - (r === 'week' ? 7 : 30) * 864e5);
-      const key = r + start.toDateString();
+      const key = r + W(start).toDateString();
       const stats = (from, period) => this._hass.callWS({ type: 'recorder/statistics_during_period', start_time: from.toISOString(), statistic_ids: [id], period, types: ['mean'] })
         .then((res) => ((res && res[id]) || []).filter((p) => p.mean != null).map((p) => ({ t: p.start, v: p.mean }))).catch(() => []);
       if (!this._series[key]) this._series[key] = stats(start, r === 'month' ? 'day' : 'hour');
       // HA writes an hour's mean only once the hour ends, so the hour in progress comes from the five-minute table.
-      const hour = new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours());
+      const hour = new Date(Math.floor(now.getTime() / 36e5) * 36e5);
       const [done, fresh] = await Promise.all([this._series[key], r === 'day' ? stats(hour, '5minute') : Promise.resolve([])]);
       if (this._range !== r) return;
       const live = watts(this._hass.states[id]);
@@ -4573,55 +5156,52 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
       plot.innerHTML = svg || `<div class="empty">${esc(T('energy.no_history', 'No history yet'))}</div>`;
       axis.style.display = svg ? '' : 'none';
       const fmt = (d, o) => fmtDT(d, this._hass.locale && this._hass.locale.language || undefined, o);
-      if (svg) scrub(plot, series, (v) => powerParts(v).join(' '), (t) => fmt(new Date(t), r === 'month' ? { month: 'short', day: 'numeric' } : r === 'week' ? { weekday: 'short', hour: 'numeric' } : { hour: 'numeric', minute: '2-digit' }), false, top);
-      this._fitOk = false; requestAnimationFrame(() => this._fitChart()); setTimeout(() => { this._fitOk = false; this._fitChart(); }, 700);
+      if (svg) scrub(plot, series, (v) => powerParts(v).join(' '), (t) => fmt(W(t), r === 'month' ? { month: 'short', day: 'numeric' } : r === 'week' ? { weekday: 'short', hour: 'numeric' } : { hour: 'numeric', minute: '2-digit' }), false, top);
       axis.innerHTML = r === 'day'
-        ? `<span>${fmt(start, { hour: 'numeric' })}</span><span>${esc(T('energy.now', 'Now'))}</span>`
-        : `<span>${fmt(start, { month: 'short', day: 'numeric' })}</span><span>${esc(T('energy.now', 'Now'))}</span>`;
+        ? `<span>${fmt(W(start), { hour: 'numeric' })}</span><span>${esc(T('energy.now', 'Now'))}</span>`
+        : `<span>${fmt(W(start), { month: 'short', day: 'numeric' })}</span><span>${esc(T('energy.now', 'Now'))}</span>`;
     }
     _paint() {
       const c = this._config, S = this._hass.states, root = this.shadowRoot;
-      const big = root.querySelector('.pwv');
-      if (!big) return;
+      const box = root.querySelector('.ftbox');
+      if (!box) return;
       const w = watts(S[c.entity_power]);
       const [v, u] = powerParts(w);
-      big.innerHTML = `${esc(v)}<small>${esc(u)}</small>`;
       root.querySelector('.tier').textContent = this._tier(w);
       const unit = (st, d) => (st && st.attributes.unit_of_measurement) || d;
       const val = (st, digits) => { const n = num(st); return n == null ? '—' : cached(NF, Intl.NumberFormat, undefined, { maximumFractionDigits: digits, minimumFractionDigits: digits }).format(n); };
-      // A currency reads $34.55 at one size.
       const money = (st) => {
         const n = num(st), u = unit(st, '');
-        if (n == null) return '—';
-        const sym = /^[$€£¥₩₹]$/.test(u) ? u : null;
-        const [w, f] = n.toFixed(2).split('.');
-        const whole = Number(w).toLocaleString();
-        return sym ? `${esc(sym)}${esc(whole)}.${f}` : `${esc(whole)}.${f}<small>${esc(u)}</small>`;
+        return n == null ? '—' : (/^[$€£¥₩₹]$/.test(u) ? u : '') + (n >= 1000 ? Math.round(n).toLocaleString() : n.toFixed(2));
       };
-      const a = root.querySelector('.w.a');
       const today = S[c.entity_usage_today], costToday = S[c.entity_cost_today];
       const costMonth = S[c.entity_cost_month], month = S[c.entity_usage_month];
       const cost = c.usage_shows !== 'energy' && (c.usage_shows === 'cost' || (costToday && costMonth));
-      const kwh = (st, d) => esc(val(st, d)) + `<small>${esc(unit(st, 'kWh'))}</small>`;
-      a.innerHTML = `<div class="wt">${esc(T('energy.today', 'Today'))}</div><div class="wv">${cost && costToday ? money(costToday) : today ? kwh(today, 1) : costToday ? money(costToday) : '—'}</div>`;
-      const monthId = cost && costMonth ? c.entity_cost_month : month ? c.entity_usage_month : costMonth ? c.entity_cost_month : null;
-      const devs = (c.power_entities || []).filter((id) => S[id]), room = 4 - (monthId ? 1 : 0);
+      // Money first where a price is known, with the energy behind it underneath.
+      const spent = (label, cSt, eSt, dg) => {
+        const use = eSt ? val(eSt, dg) : '', un = unit(eSt, 'kWh'), cu = unit(cSt, '');
+        return cost && cSt ? { label, value: money(cSt), sub: use ? use + ' ' + un : /^[$€£¥₩₹]$/.test(cu) ? '' : cu } : eSt ? { label, value: use, sub: un } : cSt ? { label, value: money(cSt), sub: /^[$€£¥₩₹]$/.test(cu) ? '' : cu } : null;
+      };
+      const tiles = [{ label: Tt('energy.current_draw', 'In use'), value: v, sub: u === 'kW' ? T('energy.kilowatts', 'Kilowatts') : u ? T('energy.watts', 'Watts') : '', id: c.entity_power }];
+      const td = spent(T('energy.today', 'Today'), costToday, today, 1), mo = spent(T('energy.this_month', 'This Month'), costMonth, month, 0);
+      if (td) tiles.push(Object.assign(td, { id: c.entity_usage_today || c.entity_cost_today }));
+      const monthId = mo && cost && costMonth ? c.entity_cost_month : month ? c.entity_usage_month : costMonth ? c.entity_cost_month : null;
+      if (mo) tiles.push(Object.assign(mo, { id: monthId }));
+      swapHTML(box, stdTiles(tiles.map((t) => stdTile({ label: t.label, value: t.value, sub: t.sub, attr: `data-id="${esc(t.id)}"` }))));
+      const devs = (c.power_entities || []).filter((id) => S[id]), room = 3;
       // Picked once per opening, so rows don't trade places as readings change.
       if (!this._top || this._top.some((id) => !S[id])) this._top = devs.slice().sort((x, y) => (watts(S[y]) || 0) - (watts(S[x]) || 0)).slice(0, devs.length > room ? room - 1 : room);
-      const row = (id, icon, color, name, v) => `<button type="button" class="li"${id ? ` data-id="${esc(id)}"` : ''} style="--c:${color}"><span class="ic"><i style="--i:url('${escU(iconUrl(icon))}')"></i></span><span class="n"><b>${esc(name)}</b></span><span class="v">${v}</span>${CHEV_SVG}</button>`;
-      const rows = monthId ? [row(monthId, 'calendar', 'var(--hemma-color-blue, #0088FF)', T('energy.this_month', 'This Month'), monthId === c.entity_cost_month ? money(costMonth) : esc(val(month, 0) + ' ' + unit(month, 'kWh')))] : [];
+      const row = (id, icon, color, name, v) => stdRow({ attr: id ? `data-id="${esc(id)}"` : 'data-all="1"', icon: iconUrl(icon), color, name, value: v, chev: !id }), rows = [];
       this._top.forEach((id) => {
         const [dv, du] = ['unavailable', 'unknown'].includes(S[id].state) ? [T('energy.no_response', 'No Response'), ''] : powerParts(watts(S[id]) || 0), nm = this._nameOf(id);
-        rows.push(row(id, (c.power_icons || {})[id] || energyGlyph(nm), 'var(--hemma-color-orange, #FF9230)', nm, esc(du ? dv + ' ' + du : dv)));
+        rows.push(row(id, (c.power_icons || {})[id] || energyGlyph(nm), 'var(--hemma-color-orange, #FF9230)', nm, du ? dv + ' ' + du : dv));
       });
       if (devs.length > this._top.length) rows.push(row('', 'plug', 'var(--hemma-color-green, #30D158)', T('energy.top_devices', 'Usage by Device'), String(devs.length)));
       const list = root.querySelector('.rowsx');
       swapHTML(list, rows.join(''));
       list.style.display = rows.length ? '' : 'none';
-      if (!this._fitOk) requestAnimationFrame(() => this._fitChart());
       if (root.querySelector('.wrap.deep')) this._devices();
     }
-    _fitChart() { if (fitPlot(this)) this._fitOk = true; }
     _nameOf(id) { const S = this._hass.states, nm = (this._hass.entities && this._hass.entities[id] && this._hass.entities[id].name) || S[id].attributes.friendly_name || id; return String(nm).replace(/\s*power$/i, '').trim() || nm; }
     _devices() {
       const c = this._config, S = this._hass.states;
@@ -4631,11 +5211,11 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
       const nameOf = (id) => this._nameOf(id);
       const icons = c.power_icons || {};
       const [tv, tu] = powerParts(total || 0);
-      this.shadowRoot.querySelector('.tot').textContent = total ? T('energy.total_in_use', '{w} in use', { w: tv + ' ' + tu }) : '';
+      this.shadowRoot.querySelector('.tot').textContent = total ? Tt('energy.total_in_use', '{w} in use', { w: tv + ' ' + tu }) : '';
       swapHTML(this.shadowRoot.querySelector('.devs'), !rows.length ? `<div class="none">${esc(T('energy.no_devices', 'No devices report their power yet.'))}</div>` : rows.map((r) => {
         const [v, u] = r.off ? [T('energy.no_response', 'No Response'), ''] : powerParts(r.w);
         const share = total ? Math.round((r.w / total) * 100) : null;
-        return `<button type="button" class="li" data-id="${esc(r.id)}" style="--c:rgba(var(--hv-pk, 255,255,255),0.1);--k:var(--hv-pi, #fff)"><span class="ic"><i style="--i:url('${escU(iconUrl(icons[r.id] || energyGlyph(nameOf(r.id))))}')"></i></span>`
+        return `<button type="button" class="li" data-id="${esc(r.id)}" style="--c:var(--hemma-color-orange, #FF9230)"><span class="ic"><i style="--i:url('${escU(iconUrl(icons[r.id] || energyGlyph(nameOf(r.id))))}')"></i></span>`
           + `<span class="n"><b>${esc(nameOf(r.id))}</b>${share != null && r.w > 0 ? `<small>${esc(T('energy.pct_of_draw', '{n}% of total', { n: share }))}</small>` : ''}</span>`
           + `<span class="v">${esc(u ? v + ' ' + u : v)}</span></button>`;
       }).join(''));
@@ -4697,7 +5277,7 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
         .hc { gap: 10px; padding-top: 10px; }
         .hh { display: flex; align-items: center; gap: 10px; border: 0; background: none; color: inherit; font: inherit; padding: 0; cursor: pointer; text-align: left; }
         .hh b { flex: 1; font-size: 15px; font-weight: 600; }
-        .hi { width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; background: var(--hv-hi-bg, var(--c)); flex: none; }
+        .hi { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--hv-hi-bg, var(--c)); flex: none; }
         .hi i { width: 16px; height: 16px; display: block; background: var(--hv-hi-ink, #fff); -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat; }
         .hv { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
         .hv small { font-size: 12px; font-weight: 500; color: rgba(255,255,255,0.6); margin-left: 3px; }</style>`
@@ -4758,7 +5338,7 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
         const v = n == null ? st.state : (Math.abs(n) >= 100 ? Math.round(n) : Math.round(n * 10) / 10);
         return `<div class="w hc" data-id="${esc(id)}" style="--accent:${l.color}">`
           + `<button type="button" class="hh"><span class="hi" style="--c:${l.color}"><i style="--i:url('${escU(iconUrl(l.icon))}')"></i></span><b>${esc(l.label)}</b>`
-          + `<span class="hv">${esc(String(v))}<small>${esc(u)}</small></span>${CHEV_SVG}</button><div class="plot"></div></div>`;
+          + `<span class="hv">${esc(String(v))}<small>${esc(u)}</small></span></button><div class="plot"></div></div>`;
       }).join('');
       box.querySelectorAll('.hh').forEach((b) => { b.onclick = () => this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: b.parentElement.dataset.id }, bubbles: true, composed: true })); });
       if (!this._hass.callWS) return;
@@ -4980,26 +5560,8 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
   }
   if (!customElements.get('hemma-sensor-panel')) customElements.define('hemma-sensor-panel', HemmaSensorPanel);
 
-  const mbps = (st) => {
-    const n = num(st);
-    if (n == null) return null;
-    const u = String((st.attributes || {}).unit_of_measurement || 'Mbit/s');
-    return /^kbit|^kb/i.test(u) ? n / 1000 : /^gbit|^gb/i.test(u) ? n * 1000 : /B\/s$/.test(u) && !/bit/i.test(u) ? n * 8 : n;
-  };
+  const mbps = (st, v) => window.hemmaMbps(st, v);
   const mbpsText = (v) => (v == null ? '—' : v >= 100 ? String(Math.round(v)) : v >= 10 ? v.toFixed(1) : v.toFixed(2));
-  const fitPlot = (host) => {
-    const R = host.shadowRoot, els = R ? [R.querySelector('.page.one'), R.querySelector('.one .slab')].filter((e) => e && e.clientHeight) : [];
-    if (!els.length || !host.isConnected) return false;
-    let h = 110;
-    host.style.setProperty('--nch', h + 'px');
-    for (let i = 0; i < 4 && h > 56; i++) {
-      const over = Math.max(0, ...els.map((e) => e.scrollHeight - e.clientHeight));
-      if (!over) break;
-      h = Math.max(56, h - over - 8);
-      host.style.setProperty('--nch', h + 'px');
-    }
-    return true;
-  };
   // Small popup tiles shrink a line that almost fits, down to 80%, and the whole row shares the size.
   const fitTiles = (host) => {
     host.shadowRoot.querySelectorAll('.ftiles').forEach((row) => {
@@ -5028,7 +5590,7 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
     soon();
   };
   class HemmaNetworkPanel extends HTMLElement {
-    hemmaAnchor() { const el = this.shadowRoot && this.shadowRoot.querySelector('.slab'); return el ? { el, card: true } : null; }
+    hemmaAnchor() { return stdBox(this.shadowRoot); }
     constructor() { super(); this.attachShadow({ mode: 'open' }); this._series = null; }
     setConfig(c) { this._config = c || {}; this._built = false; }
     getCardSize() { return 8; }
@@ -5036,7 +5598,7 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
     _tier(v) {
       const c = this._config;
       if (v == null) return T('network.connected', 'Connected');
-      if (v < (c.idle_threshold || 1)) return T('network.connection_idle', 'Connection idle');
+      if (v < (c.idle_threshold || 1)) return T('network.idle', 'Idle');
       if (v < (c.light_threshold || 10)) return T('network.light', 'Light');
       if (v < (c.heavy_threshold || 50)) return T('network.active', 'Active');
       return T('network.heavy', 'Heavy');
@@ -5085,12 +5647,9 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
       this._built = true; watchTiles(this);
       const root = this.shadowRoot, c = this._config;
       const name = c.name || T('network.title', 'Network');
-      root.innerHTML = `<style>${WIDGET_CSS}${SLAB_CSS} :host { --accent: var(--hemma-color-blue, #0088FF); } @media (max-width: 768px) { .wrap:has(.slab) { padding-bottom: 64px; } .slab { max-height: calc(100svh - 280px); } }
+      root.innerHTML = `<style>${WIDGET_CSS}${STD_CSS} :host { --accent: var(--hemma-color-blue, #0088FF); }
         .acts .li.done .n b { color: var(--hemma-color-green, #30D158); }
         .acts .li.done { cursor: default; }
-        .dv .li .v { margin-left: auto; }
-        .one .plot { height: var(--nch, 110px); min-height: var(--nch, 110px); } .one .plot .empty { height: 100%; }
-        .dv small.warn { color: var(--hemma-color-orange, #FF9230); }
         .acts .li { overflow: hidden; }
         .acts .li > .ic, .acts .li > .n { transition: transform .36s cubic-bezier(.36,0,.16,1); }
         .acts .li.armed > .ic, .acts .li.armed > .n { transform: translateX(calc(-1 * var(--okw, 92px))); }
@@ -5099,36 +5658,17 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
         .acts .li:not(.armed) .ok { pointer-events: none; }
         .acts .li.armed .ok { transform: none; }
         @media (hover: hover) { .acts .ok:hover { background: #FF6961; } }
-        @media (max-width: 768px) {
-          .slab .acts { margin-left: 0; margin-right: 0; }
-          .slab .acts .li { padding-left: 0; padding-right: 0; }
-          .slab .acts .li + .li::before { left: 68px; right: 20px; }
-          .slab .stats:not(:empty) + .acts { margin-top: -14px; }
-          .slab .stats:not(:empty) + .nav { margin-top: -14px; }
-          .slab .stats:not(:empty) + .nav .li:first-child::before { content: ""; position: absolute; top: 0; left: 48px; right: 0; height: .5px; background: rgba(var(--hv-pk, 255,255,255),0.12); }
-          .slab .stats:not(:empty) + .acts .li:first-child::before { content: ""; position: absolute; top: 0; left: 68px; right: 20px; height: .5px; background: rgba(255,255,255,0.12); }
-          .two .slab { padding: 0; overflow: hidden; clip-path: inset(0 round 36px); }
-          .two .slab .list .li:first-child { padding-top: 17px; min-height: 63px; }
-          .two .slab .list .li:last-child { padding-bottom: 17px; min-height: 63px; }
-          .two .slab .list .li:first-child:last-child { min-height: 70px; }
-          .two .slab > .list { margin-top: 0 !important; margin-bottom: 0 !important; }
-          .two .slab .list .li { padding-left: 20px; padding-right: 20px; }
-          .two .slab .list .li + .li::before { left: 62px; right: 20px; }
-        }</style>`
-        + `<div class="wrap"><div class="page one"><div class="h"><b>${esc(name)}</b><span class="tier"></span></div>`
-        + `<div class="slab"><div class="ftiles c2"><button type="button" class="w ftile dl"></button><button type="button" class="w ftile ul"></button></div>`
-        + `<div class="w fcard"><div class="flg"><span data-s="0"><i style="background:var(--hemma-color-blue, #0088FF)"></i>${esc(T('network.download', 'Download'))}</span><span data-s="1"><i style="background:var(--hemma-color-teal, #00C3D0)"></i>${esc(T('network.upload', 'Upload'))}</span></div><div class="plot"></div><div class="wt axis"></div></div>`
-        + `<div class="list stats"></div><div class="list nav"></div><div class="list acts"></div></div></div>`
-        + `<div class="page two"><button type="button" class="back" aria-label="${esc(T('ui.back', 'Back'))}">${BACK_SVG}</button><div class="h"><b></b><span class="tier"></span></div><div class="slab"><div class="list sp"></div><div class="list dv"></div></div></div></div>`;
+        </style>`
+        + `<div class="wrap std"><div class="page one"><div class="h"><b>${esc(name)}</b><span class="tier"></span></div>`
+        + `<div class="pane"><div class="slab"><div class="ftbox" style="display:contents"></div><div class="w fcard"><div class="fhd">${esc(T('network.traffic', 'Traffic'))}</div><div class="plot"></div><div class="wt axis"></div></div>`
+        + `<div class="list nav"></div><div class="list acts"></div></div></div></div>`
+        + `<div class="page two"><button type="button" class="back" aria-label="${esc(T('ui.back', 'Back'))}">${BACK_SVG}</button><div class="h"><b></b><span class="tier"></span></div><div class="pane"><div class="slab"><div class="list sp"></div><div class="list dv"></div></div></div></div></div>`;
       const info = (id) => id && this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: id }, bubbles: true, composed: true }));
       const wrap = root.querySelector('.wrap');
-      const deep = (pg) => { this._pg = pg; wrap.classList.toggle('deep', !!pg); this._navKey = null; this._paint(); this.dispatchEvent(new CustomEvent('hemma-deep', { detail: !!pg, bubbles: true, composed: true })); };
+      const deep = (pg) => { this._pg = pg; wrap.classList.toggle('deep', !!pg); this._navKey = null; this._paint(); pushOf(wrap).turn(!!pg); this.dispatchEvent(new CustomEvent('hemma-deep', { detail: !!pg, bubbles: true, composed: true })); };
       root.querySelector('.two .back').onclick = () => deep(null);
-      if (!this._fitBound) { this._fitBound = true; window.addEventListener('resize', () => { this._fitOk = false; requestAnimationFrame(() => this._fitChart()); }); }
-      root.querySelectorAll('.one .flg [data-s]').forEach((b) => { b.onclick = (ev) => { ev.stopPropagation(); const i = +b.dataset.s; this._solo = this._solo === i ? null : i; root.querySelectorAll('.one .flg [data-s]').forEach((x) => x.classList.toggle('dim', this._solo != null && +x.dataset.s !== this._solo)); this._load(); }; });
       root.querySelector('.one .slab').onclick = (ev) => { const b = ev.composedPath().find((n) => n.dataset && n.dataset.page); if (b) deep(b.dataset.page); };
-      root.querySelector('.w.dl').onclick = () => info(c.entity_download);
-      root.querySelector('.w.ul').onclick = () => info(c.entity_upload);
+      root.querySelector('.ftbox').onclick = (ev) => { const b = ev.target.closest('[data-id]'); if (b) info(b.dataset.id); };
       this._paint();
       this._load();
     }
@@ -5138,106 +5678,80 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
       const start = new Date(Date.now() - 36e5), ids = [id].concat(up && this._hass.states[up] ? [up] : []);
       if (!this._series) {
         this._series = this._hass.callWS({ type: 'history/history_during_period', start_time: start.toISOString(), entity_ids: ids, minimal_response: true, no_attributes: true })
-          .then((res) => ids.map((x) => ((res && res[x]) || []).map((p) => ({ t: Math.round(Number(p.lu || p.lc) * 1000), v: parseFloat(p.s) })).filter((p) => Number.isFinite(p.v)))).catch(() => [[]]);
+          .then((res) => ids.map((x) => ((res && res[x]) || []).map((p) => ({ t: Math.round(Number(p.lu || p.lc) * 1000), v: mbps(this._hass.states[x], p.s) })).filter((p) => Number.isFinite(p.v)))).catch(() => [[]]);
       }
       const [series, upS] = await this._series;
-      const so = upS && upS.length > 1 ? this._solo : null, dn = so !== 1, un = so !== 0;
-      const top = Math.max(0.1, ...(dn ? series.map((p) => p.v) : []), ...(un ? (upS || []).map((p) => p.v) : [])) * 1.15;
-      const svg = dn ? chartSvg(series.map((p) => p.v), 'var(--hemma-color-blue, #0088FF)', false, top) : '', svgU = un && upS && upS.length > 1 ? chartSvg(upS.map((p) => p.v), 'var(--hemma-color-teal, #00C3D0)', false, top) : '';
+      const top = Math.max(0.1, ...series.map((p) => p.v), ...(upS || []).map((p) => p.v)) * 1.15;
+      const svg = chartSvg(series.map((p) => p.v), 'var(--hemma-color-blue, #0088FF)', false, top), svgU = upS && upS.length > 1 ? chartSvg(upS.map((p) => p.v), 'var(--hemma-color-teal, #00C3D0)', false, top) : '';
       plot.innerHTML = svg || svgU ? `${svg ? `<div class="lyr">${svg}</div>` : ''}${svgU ? `<div class="lyr">${svgU}</div>` : ''}` : `<div class="empty">${esc(T('energy.no_history', 'No history yet'))}</div>`;
       const lang = (this._hass.locale && this._hass.locale.language) || undefined;
       if (svg || svgU) scrub(plot, svg ? series : upS, (v) => mbpsText(v) + ' Mbit/s', (t) => fmtDT(new Date(t), lang, { hour: 'numeric', minute: '2-digit' }));
       this.shadowRoot.querySelector('.axis').innerHTML = `<span>${esc(T('network.hour_ago', '1 hour ago'))}</span><span>${esc(T('energy.now', 'Now'))}</span>`;
-      this._fitOk = false; requestAnimationFrame(() => this._fitChart()); setTimeout(() => { this._fitOk = false; this._fitChart(); }, 700);
     }
     _paint() {
       const c = this._config, S = this._hass.states, root = this.shadowRoot;
-      const dlBox = root.querySelector('.w.dl');
-      if (!dlBox) return;
+      const box = root.querySelector('.ftbox');
+      if (!box) return;
       const dl = mbps(S[c.entity_download]), ul = mbps(S[c.entity_upload]);
       const status = S[c.entity_status];
       root.querySelector('.tier').textContent = status && !/^(on|connected|online|up)$/i.test(status.state) ? (this._hass.formatEntityState ? this._hass.formatEntityState(status) : status.state) : this._tier(dl);
-      const box = (label, v) => `<div class="wt">${esc(label)}</div><div class="wv">${esc(mbpsText(v))}<small>Mbit/s</small></div>`;
-      dlBox.innerHTML = box(T('network.download', 'Download'), dl);
-      root.querySelector('.w.ul').innerHTML = box(T('network.upload', 'Upload'), ul);
-      // The old popup's own labels: stat 1/2 are wired, 3/4 Wi-Fi.
-      const DN = 'var(--hemma-color-blue, #0088FF)', UP = 'var(--hemma-color-teal, #00C3D0)';
-      const stats = [[c.entity_ping, T('network.ping', 'Ping'), 'network', 'var(--hemma-color-green, #30D158)'], [c.entity_stat_1, T('network.wired_download', 'Wired download'), 'arrow-down', DN],
-        [c.entity_stat_2, T('network.wired_upload', 'Wired upload'), 'arrow-up', UP], [c.entity_stat_3, T('network.wifi_download', 'Wi-Fi download'), 'wifi', DN],
-        [c.entity_stat_4, T('network.wifi_upload', 'Wi-Fi upload'), 'wifi', UP]].filter(([id]) => id && S[id] && id !== c.entity_upload && id !== c.entity_download);
+      const DN = 'var(--hemma-color-blue, #0088FF)', UP = 'var(--hemma-color-teal, #00C3D0)', pst = S[c.entity_ping], pn = num(pst);
+      const pu = (pst && pst.attributes.unit_of_measurement) || 'ms', ms = pn == null ? null : pu === 's' ? pn * 1000 : pn;
+      const lag = ms == null ? 'rgba(142,142,147,0.7)' : ms < 50 ? 'var(--hemma-color-green, #30D158)' : ms < 100 ? 'var(--hemma-color-yellow, #FFCC00)' : 'var(--hemma-color-red, #FF4245)';
+      const tile = (id, label, value, sub, dot) => (id && S[id] ? stdTile({ label, value, sub, dot, attr: `data-id="${esc(id)}"` }) : '');
+      swapHTML(box, stdTiles([tile(c.entity_download, T('network.down_short', 'Download'), mbpsText(dl), 'Mbit/s', DN), tile(c.entity_upload, T('network.up_short', 'Upload'), mbpsText(ul), 'Mbit/s', UP),
+        tile(c.entity_ping, T('network.ping', 'Latency'), pn == null ? '—' : String(pn < 10 ? Math.round(pn * 10) / 10 : Math.round(pn)), pu, lag)]));
+      const wd = T('network.wired', 'Wired'), wf = T('network.wifi', 'Wi-Fi'), down = T('network.download', 'Download'), up = T('network.upload', 'Upload');
+      // Stat 1 and 2 are wired, 3 and 4 Wi-Fi.
+      const stats = [[c.entity_stat_1, wd, down, 'arrow-down', DN], [c.entity_stat_2, wd, up, 'arrow-up', UP], [c.entity_stat_3, wf, down, 'wifi', DN], [c.entity_stat_4, wf, up, 'wifi', UP]].filter(([id]) => id && S[id] && id !== c.entity_upload && id !== c.entity_download);
       const X = this._asus();
       if (X && X.links.length) {
-        stats.splice(0, stats.length, ...stats.filter((x) => x[0] === c.entity_ping));
+        stats.length = 0;
         X.links.forEach((l) => {
-          if (l.download && S[l.download]) stats.push([l.download, T('network.band_download', '{band} download', { band: l.wifi ? l.band : T('network.wired', 'Wired') }), l.wifi ? 'wifi' : 'arrow-down', DN]);
-          if (l.upload && S[l.upload]) stats.push([l.upload, T('network.band_upload', '{band} upload', { band: l.wifi ? l.band : T('network.wired', 'Wired') }), l.wifi ? 'wifi' : 'arrow-up', UP]);
+          if (l.download && S[l.download]) stats.push([l.download, l.wifi ? l.band : wd, down, l.wifi ? 'wifi' : 'arrow-down', DN]);
+          if (l.upload && S[l.upload]) stats.push([l.upload, l.wifi ? l.band : wd, up, l.wifi ? 'wifi' : 'arrow-up', UP]);
         });
       }
-      const list = root.querySelector('.stats'), sp = root.querySelector('.two .sp');
-      const ph = true;
-      const ping = stats.filter((x) => x[0] === c.entity_ping), speeds = stats.filter((x) => x[0] !== c.entity_ping);
-      const split = ph && speeds.length > 0;
-      list.style.display = (split ? ping : stats).length ? '' : 'none';
-      // Only the rows whose set changed are rebuilt; a value update just rewrites the number, so a hovered row keeps its highlight.
-      const key = stats.map((x) => x[0]).join('|') + (split ? '|ph' : '');
-      if (list.dataset.key === key) {
-        root.querySelectorAll('.stats .li[data-id], .sp .li[data-id]').forEach((b) => { const st = S[b.dataset.id]; if (!st) return; b.querySelector('.v').textContent = this._hass.formatEntityState ? this._hass.formatEntityState(st) : st.state; });
-      } else {
-        list.dataset.key = key;
-        const rows = (set) => set.map(([id, label, icon, color]) => {
-          const st = S[id], v = this._hass.formatEntityState ? this._hass.formatEntityState(st) : st.state;
-          return `<button type="button" class="li" data-id="${esc(id)}" style="--c:${color}"><span class="ic"><i style="--i:url('${escU(iconUrl(icon))}')"></i></span><span class="n"><b>${esc(label)}</b></span><span class="v">${esc(v)}</span>${CHEV_SVG}</button>`;
-        }).join('');
-        list.innerHTML = rows(split ? ping : stats);
-        this._navKey = null;
-        sp.innerHTML = split ? rows(speeds) : '';
-        root.querySelectorAll('.stats .li[data-id], .sp .li[data-id]').forEach((b) => { b.onclick = () => this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: b.dataset.id }, bubbles: true, composed: true })); });
-      }
+      const sp = root.querySelector('.two .sp'), split = stats.length > 0, say = (st) => (this._hass.formatEntityState ? this._hass.formatEntityState(st) : st.state);
+      swapHTML(sp, stats.map(([id, name, sub, icon, color]) => stdRow({ attr: `data-id="${esc(id)}"`, icon: iconUrl(icon), color, name, sub, value: say(S[id]) })).join(''));
+      sp.onclick = (ev) => { const b = ev.target.closest('[data-id]'); if (b) moreInfo(this, b.dataset.id); };
       this._paintActs();
-      this._paintNav(split, speeds);
+      this._paintNav(split);
     }
-    _paintNav(split, speeds) {
+    _paintNav(split) {
       const root = this.shadowRoot, S = this._hass.states, nav = root.querySelector('.list.nav'), acts = root.querySelector('.acts');
       const A = this._actions(), routerPg = A.length > 0;
       const home = root.querySelector('.one .slab'), away = root.querySelector('.two .slab');
       if (acts.parentNode !== (routerPg ? away : home)) (routerPg ? away : home).appendChild(acts);
-      const row = (page, icon, color, name, val) => `<button type="button" class="li" data-page="${page}" style="--c:${color}"><span class="ic"><i style="--i:url('${escU(icon)}')"></i></span><span class="n"><b>${esc(name)}</b></span>${val != null ? `<span class="v">${esc(val)}</span>` : ''}${CHEV_SVG}</button>`;
+      const row = (page, icon, color, name, value, tone) => stdRow({ attr: `data-page="${page}"`, icon, color, name, value, tone, chev: true });
       const X = this._asus(), fmt = (id) => (S[id] ? (this._hass.formatEntityState ? this._hass.formatEntityState(S[id]) : S[id].state) : '');
       const total = X && X.total && S[X.total] && S[X.total].state !== 'unavailable' ? S[X.total].state : null, devPg = total != null && X.places.length > 0;
       const down = X ? X.nodes.filter((n) => n.conn && S[n.conn] && S[n.conn].state !== 'on') : [];
-      const html = (devPg ? row('devices', iconUrl('laptop'), 'var(--hemma-color-green, #30D158)', T('network.devices', 'Devices'), down.length ? T('network.node_offline', '{name} Offline', { name: down[0].name }) : total) : '')
+      const html = (devPg ? row('devices', iconUrl('laptop'), 'var(--hemma-color-green, #30D158)', T('network.devices', 'Devices'), down.length ? T('network.node_offline', '{name} Offline', { name: down[0].name }) : total, down.length ? 'warn' : '') : '')
         + (split ? row('speeds', iconUrl('wifi'), 'var(--hemma-color-blue, #0088FF)', T('network.speeds', 'Speeds')) : '')
-        + (routerPg ? row('router', iconUrl('settings'), 'rgba(142,142,147,1)', T('network.system_settings', 'System Settings')) : '');
-      const stats = root.querySelector('.one .stats'), into = stats && stats.querySelector('.li') ? stats : nav;
-      if (html !== this._navKey || !into.querySelector('[data-page]') === !!html) {
-        this._navKey = html;
-        root.querySelectorAll('.one [data-page]').forEach((n) => n.remove());
-        into.insertAdjacentHTML('beforeend', html);
-        if (into === stats) stats.style.display = '';
-        this._fitOk = false;
-      }
-      if (!this._fitOk) requestAnimationFrame(() => this._fitChart());
-      nav.style.display = into === nav && html ? '' : 'none';
+        + (routerPg ? row('router', iconUrl('settings'), '', T('network.system_settings', 'System Settings')) : '');
+      if (swapHTML(nav, html)) nav.style.display = html ? '' : 'none';
       const dv = root.querySelector('.two .dv');
       if (devPg) {
         const rowsD = X.places.concat(X.guests && S[X.guests] ? [{ name: T('network.guests', 'Guests'), id: X.guests }] : []).filter((p) => S[p.id] && S[p.id].state !== 'unavailable');
         const dh = rowsD.map((p) => {
           const n = p.node, up = !n || !n.conn || (S[n.conn] && S[n.conn].state === 'on');
           const sub = p.router ? T('network.router', 'Router') : n ? [n.back && S[n.back] && S[n.back].state !== 'unavailable' ? fmt(n.back) : '', up ? '' : T('network.offline', 'Offline')].filter(Boolean).join(' · ') : '';
-          const ic = p.id === X.guests ? iconUrl('person') : n ? XI.mesh : iconUrl('wifi'), col = n ? 'var(--hemma-color-indigo, #5E5CE6)' : 'var(--hemma-color-green, #30D158)';
+          const ic = p.id === X.guests ? iconUrl('person') : n ? XI.mesh : iconUrl('wifi'), col = n ? 'var(--hemma-color-indigo, #7D7AFF)' : 'var(--hemma-color-green, #30D158)';
           return `<button type="button" class="li" data-id="${esc(n && n.conn ? n.conn : p.id)}" style="--c:${col}"><span class="ic"><i style="--i:url('${escU(ic)}')"></i></span><span class="n"><b>${esc(p.name)}</b>${sub ? `<small${up ? '' : ' class="warn"'}>${esc(sub)}</small>` : ''}</span><span class="v">${esc(S[p.id].state)}</span></button>`;
         }).join('');
         if (dv.dataset.key !== dh) { dv.dataset.key = dh; dv.innerHTML = dh; dv.querySelectorAll('.li[data-id]').forEach((b) => { b.onclick = () => this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: b.dataset.id }, bubbles: true, composed: true })); }); }
       }
       const pg = (this._pg === 'speeds' && split) || (this._pg === 'router' && routerPg) || (this._pg === 'devices' && devPg) ? this._pg : null;
       if (this._pg && !pg) { this._pg = null; root.querySelector('.wrap').classList.remove('deep'); }
-      root.querySelector('.two .h b').textContent = pg === 'router' ? T('network.system_settings', 'System Settings') : pg === 'devices' ? T('network.devices', 'Devices') : T('network.speeds', 'Speeds');
-      root.querySelector('.two .tier').textContent = pg === 'router' ? '' : pg === 'devices' ? T('network.n_connected', '{n} Connected', { n: total }) : T('network.wired_and_wifi', 'Wired and Wi-Fi');
-      dv.style.display = pg === 'devices' ? '' : 'none'; dv.hidden = pg !== 'devices';
-      { const sp = root.querySelector('.two .sp'); sp.style.display = pg === 'speeds' ? '' : 'none'; sp.hidden = pg !== 'speeds'; }
-      if (routerPg) { acts.style.display = pg === 'router' ? '' : 'none'; acts.hidden = pg !== 'router'; }
+      const at = pg || this._was;
+      if (pg) this._was = pg;
+      root.querySelector('.two .h b').textContent = at === 'router' ? T('network.system_settings', 'System Settings') : at === 'devices' ? T('network.devices', 'Devices') : T('network.speeds', 'Speeds');
+      root.querySelector('.two .tier').textContent = at === 'router' ? '' : at === 'devices' ? T('network.n_connected', '{n} Connected', { n: total }) : T('network.wired_and_wifi', 'Wired and Wi-Fi');
+      dv.style.display = at === 'devices' ? '' : 'none'; dv.hidden = at !== 'devices';
+      { const sp = root.querySelector('.two .sp'); sp.style.display = at === 'speeds' ? '' : 'none'; sp.hidden = at !== 'speeds'; }
+      if (routerPg) { acts.style.display = at === 'router' ? '' : 'none'; acts.hidden = at !== 'router'; }
     }
-    _fitChart() { if (fitPlot(this)) this._fitOk = true; }
     // A restart asks once: Cancel or the red action, and a confirm nobody answers cancels itself.
     _off(id) { if (id && this._hass.states[id] && this._hass.states[id].state === 'on') Promise.resolve(this._hass.callService('input_boolean', 'turn_off', { entity_id: id })).catch(() => {}); }
     _clearActs() { this._actions().forEach((a) => { this._off(a.confirm); this._off(a.done); }); }
@@ -5249,12 +5763,12 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
       if (!acts) return;
       if (!this._cleared) { this._cleared = true; this._clearActs(); }
       const A = this._actions();
-      acts.style.display = A.length && (this._pg === 'router' || !acts.closest('.two')) ? '' : 'none'; acts.hidden = acts.style.display === 'none';
+      acts.style.display = A.length && ((this._pg || this._was) === 'router' || !acts.closest('.two')) ? '' : 'none'; acts.hidden = acts.style.display === 'none';
       const nameOf = (a) => a.label || ((this._hass.entities || {})[a.id] || {}).name || S[a.id].attributes.friendly_name || a.id;
       const key = A.map(nameOf).join('|') + '|' + (this._busy || '');
       if (key === this._actKey) return;
       this._actKey = key;
-      const look = (a) => { const t = (a.id + ' ' + nameOf(a)).toLowerCase(); const net = /mesh|node|reconnect/.test(t); return /reboot|restart/.test(t) ? [net ? XI.mesh : XI.restart, 'var(--hemma-color-red, #FF453A)'] : net ? [XI.mesh, 'var(--hemma-color-indigo, #5E5CE6)'] : [XI.bolt, 'rgba(142,142,147,1)']; };
+      const look = (a) => { const t = (a.id + ' ' + nameOf(a)).toLowerCase(); const net = /mesh|node|reconnect/.test(t); return /reboot|restart/.test(t) ? [net ? XI.mesh : XI.restart, 'var(--hemma-color-red, #FF453A)'] : net ? [XI.mesh, 'var(--hemma-color-indigo, #7D7AFF)'] : [XI.bolt, 'initial']; };
       acts.innerHTML = A.map((a, i) => `<button type="button" data-i="${i}" class="li${this._busy === a.id ? ' done' : ''}" style="--c:${look(a)[1]}"><span class="ic"><i style="--i:url('${escU(look(a)[0])}')"></i></span><span class="n"><b>${esc(this._busy === a.id ? (/reconnect/.test(a.id + ' ' + nameOf(a).toLowerCase()) ? T('network.reconnecting', 'Reconnecting…') : T('network.restarting', 'Restarting…')) : nameOf(a))}</b></span>`
         + `<span class="ok" role="button" tabindex="-1">${esc(nameOf(a).split(' ')[0])}</span></button>`).join('');
       // As in Hemma Studio: the first tap slides the red confirm in from the right, the confirm runs it, anywhere else puts it away.
@@ -5288,6 +5802,186 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
   }
   if (!customElements.get('hemma-network-panel')) customElements.define('hemma-network-panel', HemmaNetworkPanel);
 
+  const APPL_COLOR = { washer: 'var(--hemma-color-blue, #0A84FF)', dryer: 'var(--hemma-color-orange, #FF9230)', dishwasher: 'var(--hemma-color-teal, #00C3D0)' };
+  const kwhText = (n) => (n < 0.1 ? n.toFixed(2) : n < 100 ? n.toFixed(1) : String(Math.round(n))) + ' kWh';
+  class HemmaAppliancePanel extends HTMLElement {
+    hemmaAnchor() { return stdBox(this.shadowRoot); }
+    constructor() { super(); this.attachShadow({ mode: 'open' }); }
+    setConfig(c) { this._config = c || {}; this._built = false; }
+    getCardSize() { return 8; }
+    set hass(h) { this._hass = h; if (!this._built) this._build(); else this._paint(); }
+    connectedCallback() {
+      this._on = this._on || (() => this._paint());
+      window.addEventListener('hemma-appliance', this._on);
+      clearInterval(this._tick); this._tick = setInterval(this._on, 15000);
+    }
+    disconnectedCallback() { window.removeEventListener('hemma-appliance', this._on); clearInterval(this._tick); clearTimeout(this._busyT); this._busy = null; }
+    _build() {
+      if (!this._config || !this._hass) return;
+      this._built = true; watchTiles(this);
+      const root = this.shadowRoot;
+      root.innerHTML = `<style>${WIDGET_CSS}${SHEET_CSS}${LIST_CSS}${BIG_CSS}${BBACK_CSS}${STD_CSS}
+        :host .wrap.std .apg { flex: 1 0 auto; box-sizing: border-box; min-height: 92px; max-height: 150px; padding: 14px 14px 12px; border-radius: 20px; background: var(--sc); display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
+        :host .wrap.std :is(.ftiles, .list, .apg) + :is(.apg, .list, .fcard) { margin-top: 14px; }
+        :host .wrap.std .apg.flat { flex: none; min-height: 74px; }
+        .apg .top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; line-height: 22px; }
+        .apg .top b { font-size: 17px; font-weight: 600; } .apg .top span { font-size: 16px; color: rgba(var(--hv-pk2, 235,235,245),0.66); font-variant-numeric: tabular-nums; }
+        .apg .sgs { display: flex; gap: 4px; } .apg .sgm { min-width: 0; }
+        .apg .trk { display: block; height: 8px; border-radius: 4px; background: rgba(var(--hv-pk, 255,255,255),0.16); overflow: hidden; }
+        .apg .trk i { display: block; height: 100%; border-radius: 4px; background: var(--k); transition: width .6s cubic-bezier(.32,.72,0,1); }
+        .apg small { display: block; margin-top: 7px; font-size: 12px; line-height: 15px; font-weight: 500; color: rgba(var(--hv-pk2, 235,235,245),0.66); white-space: nowrap; overflow: hidden; text-overflow: clip; }
+        .apg .sgm:last-child:not(:first-child) { display: flex; flex-direction: column; align-items: flex-end; } .apg .sgm:last-child > .trk { align-self: stretch; } .apg .sgm:last-child:not(:first-child) small { min-width: 100%; overflow: visible; }
+        .apg .now small { color: var(--hv-pi, #fff); font-weight: 600; }
+        .li .ck { flex: none; width: 20px; height: 20px; background: var(--hemma-color-teal, #00C3D0); -webkit-mask: url("${XI.check}") center / contain no-repeat; mask: url("${XI.check}") center / contain no-repeat; }
+        </style><div class="wrap multi lst std"><button type="button" class="bback" hidden aria-label="${esc(T('ui.back', 'Back'))}">${BACK_SVG}</button><div class="hd"><b></b><span></span></div><div class="pane"><div class="body slab"></div></div><div class="ufoot"></div></div>`;
+      const body = root.querySelector('.body'), push = pushOf(root.querySelector('.wrap'));
+      const go = (on) => {
+        const h = push.hold();
+        this._pick = on; this._paint();
+        this.dispatchEvent(new CustomEvent('hemma-deep', { detail: on, bubbles: true, composed: true }));
+        if (push.done(h, on)) return;
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) body.animate([{ opacity: 0, transform: `translateX(${on ? 24 : -24}px)` }, { opacity: 1, transform: 'none' }], { duration: 260, easing: PUSH_EASE });
+      };
+      root.querySelector('.bback').onclick = () => go(false);
+      body.onclick = (e) => {
+        const b = e.target.closest('[data-page], [data-id], [data-opt]');
+        if (!b) return;
+        if (b.dataset.page) return go(true);
+        if (b.dataset.opt != null) { const id = this._m.parts.chooser; this._chose = b.dataset.opt; this._call({ domain: id.split('.')[0], service: 'select_option', data: { entity_id: id, option: b.dataset.opt } }).catch(() => { this._chose = null; this._paint(); }); return go(false); }
+        moreInfo(this, b.dataset.id);
+      };
+      root.querySelector('.ufoot').onclick = async (e) => {
+        const b = e.target.closest('[data-act]'), m = this._m;
+        if (!b || !m || this._busy) return;
+        const act = b.dataset.act;
+        if (act === 'empty') return window.hemmaAppliance.markEmptied(m.id, m.finishedAt);
+        const call = m.actions[act];
+        if (!call) return;
+        if (act === 'start') {
+          const tap = window.hemmaTap, q = T('appliance.start_q', 'Start {name} now?', { name: this._name(m) }), verb = T('appliance.start', 'Start');
+          if (!(tap && tap.ask ? await tap.ask(q, verb) : window.confirm(q))) return;
+        }
+        this._busy = m.raw; this._paint();
+        clearTimeout(this._busyT);
+        const free = () => { this._busy = null; this._paint(); };
+        this._busyT = setTimeout(free, 12000);
+        this._call(call).catch(free);
+      };
+      this._paint();
+    }
+    _call(c) { return Promise.resolve(this._hass.callService(c.domain, c.service, c.data)); }
+    _name(m) { return this._config.name || window.hemmaAppliance.typeName(m.type); }
+    _energy(m) {
+      const key = m.id + '|' + m.state + '|' + (m.started || 0) + '|' + (m.finishedAt || 0);
+      if (this._eKey === key && Date.now() - this._eAt < 3e5) return;
+      if (this._eKey !== key && !/^(running|paused|problem)$/.test(m.state)) this._e = null;
+      this._eKey = key; this._eAt = Date.now();
+      window.hemmaAppliance.detail(this._hass, m).then((d) => { if (this._eKey === key) { this._e = d; this._paint(); } });
+    }
+    _ago(ts) {
+      const n = Math.floor((Date.now() - ts) / 60000), h = Math.floor(n / 60);
+      return n < 1 ? T('time.just_now_cap', 'Just now') : n === 1 ? T('time.minute_ago', '{n} minute ago', { n }) : n < 60 ? T('time.minutes_ago', '{n} minutes ago', { n }) : h === 1 ? T('time.hour_ago', '{n} hour ago', { n: h }) : T('time.hours_ago', '{n} hours ago', { n: h });
+    }
+    _day(ts) {
+      const d = new Date(ts), a = new Date(), L = (this._hass.locale || {}).language || this._hass.language;
+      const days = Math.round((new Date(a.getFullYear(), a.getMonth(), a.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);
+      return days <= 0 ? T('energy.today', 'Today') : days === 1 ? T('time.yesterday', 'Yesterday') : fmtDT(d, L, { weekday: 'long' });
+    }
+    _paint() {
+      const A = window.hemmaAppliance, root = this.shadowRoot, body = root.querySelector('.body');
+      if (!body || !A || !this._hass) return;
+      const c = this._config, m = this._m = A.model(this._hass, c.entity, c), r = m.parts || {}, S = this._hass.states;
+      if (this._busy != null && this._busy !== m.raw) { this._busy = null; clearTimeout(this._busyT); }
+      if (m.parts) this._energy(m);
+      const e = this._e || {}, K = APPL_COLOR[m.type], opts = r.chooser && S[r.chooser] && S[r.chooser].state !== 'unavailable' ? S[r.chooser].attributes.options || [] : [];
+      if (this._chose && r.chooser && S[r.chooser] && S[r.chooser].state === this._chose) this._chose = null;
+      if (this._pick && opts.length < 2) { this._pick = false; this.dispatchEvent(new CustomEvent('hemma-deep', { detail: false, bubbles: true, composed: true })); }
+      const hd = root.querySelector('.hd'), uf = root.querySelector('.ufoot');
+      root.querySelector('.bback').hidden = !this._pick;
+      const foot = (h) => { if ((uf._html || '') !== h) { uf._html = h; uf.innerHTML = h; } root.querySelector('.wrap').classList.toggle('ft', !!h); };
+      const cur = this._chose || (r.chooser && S[r.chooser] ? S[r.chooser].state : '');
+      if (this._pick) {
+        hd.querySelector('b').textContent = T('appliance.program', 'Program'); hd.querySelector('span').textContent = this._name(m);
+        swapHTML(body, `<div class="list">${opts.map((o) => `<button type="button" class="li pl" data-opt="${esc(o)}"><span class="n"><b>${esc(A.optionName(this._hass, r.chooser, o))}</b></span>${o === cur ? '<i class="ck"></i>' : ''}</button>`).join('')}</div>`);
+        return foot('');
+      }
+      hd.querySelector('b').textContent = this._name(m); hd.querySelector('span').textContent = m.word;
+      const at = (t) => calTime(this._hass, t), tile = stdTile, tap = (id) => (id && S[id] ? `data-id="${esc(id)}"` : '');
+      const TEAL = 'var(--hemma-color-teal, #00C3D0)', IND = 'var(--hemma-color-indigo, #7D7AFF)', YEL = 'var(--hemma-color-yellow, #FFCC00)', GRN = 'var(--hemma-color-green, #30D158)', ORG = 'var(--hemma-color-orange, #FF9230)', BLU = 'var(--hemma-color-blue, #0A84FF)';
+      const program = this._chose && !m.lit ? A.optionName(this._hass, r.chooser, this._chose) : m.program;
+      const door = m.door ? stdRow({ icon: iconUrl(m.door === 'locked' ? 'lock-fill' : m.door === 'open' ? 'door-open' : 'door-closed'), color: m.door === 'open' ? ORG : TEAL, name: T('appliance.door', 'Door'),
+        value: m.door === 'locked' ? T('appliance.door.locked', 'Locked') : m.door === 'open' ? T('appliance.door.open', 'Open') : T('appliance.door.closed', 'Closed'), attr: tap(r.door) }) : '';
+      const count = A.weekly(m), week = m.ready ? stdRow({ icon: XI.cycle, color: m.plug ? GRN : BLU, name: T('appliance.this_week', 'This Week'), value: count === 1 ? T('appliance.one_cycle', '1 Cycle') : T('appliance.n_cycles', '{n} Cycles', { n: count }) }) : '';
+      const used = (name, v, id) => (v == null ? '' : stdRow({ icon: iconUrl('energy'), color: YEL, name, value: kwhText(v), attr: tap(id || r.energy) }));
+      const list = (rows) => { const h = rows.filter(Boolean).join(''); return h ? `<div class="list">${h}</div>` : ''; };
+      const label = (t, rows) => { const h = list(rows); return h ? `<div class="lbl">${esc(t)}</div>${h}` : ''; };
+      const PIC = { door: iconUrl('door-open'), fault: iconUrl('exclamation') };
+      let html = label(T('appliance.needs_attention', 'Needs Attention'), m.problems.map((p) => stdRow({ icon: PIC[p.kind] || XI.drop, color: p.kind === 'door' ? ORG : p.kind === 'fault' ? 'var(--hemma-color-red, #FF453A)' : BLU, name: p.title, sub: p.sub, attr: tap(p.entity) })));
+      let f = '', trace = null;
+      const pTile = program ? tile({ label: T('appliance.program', 'Program'), value: program, sub: m.programSub }) : '';
+      const pow = m.watts != null ? m.watts : r.power && num(S[r.power]) != null ? num(S[r.power]) * (S[r.power].attributes.unit_of_measurement === 'kW' ? 1000 : 1) : null;
+      const wTile = pow == null ? '' : tile({ label: T('appliance.power', 'Power'), value: String(pow < 10 ? Math.round(pow * 10) / 10 : Math.round(pow)), sub: T('appliance.watts', 'Watts'), attr: tap(r.power) });
+      if (/^(running|paused|problem)$/.test(m.state)) {
+        const still = m.state === 'paused' || m.halted, timed = m.left != null;
+        const t1 = timed ? tile({ label: T('appliance.time_left', 'Time Left'), value: A.span(m.left), sub: still ? T('appliance.paused', 'Paused') : T('appliance.done_at', 'Done at {time}', { time: at(m.end) }) })
+          : m.started ? tile({ label: T('appliance.running_for', 'Running For'), value: A.span((Date.now() - m.started) / 60000), sub: T('appliance.since', 'Since {time}', { time: at(m.started) }) }) : '';
+        html += stdTiles([t1, pTile || wTile]);
+        const doing = still ? T('appliance.paused', 'Paused') : m.state === 'problem' ? T('appliance.stopped', 'Stopped') : m.stage ? A.stageDoing(m.stage) : T('appliance.running', 'Running');
+        const top = `<div class="top"><b>${esc(doing)}</b><span>${m.pct == null ? '' : m.pct + '%'}</span></div>`;
+        if (m.steps) html += `<div class="apg" style="--k:${K}">${top}<div class="sgs">${m.steps.map((s) => `<div class="sgm${s.now ? ' now' : ''}" style="flex:${s.share} 1 0"><span class="trk"><i style="width:${Math.round(s.fill * 100)}%"></i></span><small>${esc(s.name)}</small></div>`).join('')}</div></div>`;
+        else if (m.pct != null) html += `<div class="apg flat" style="--k:${K}">${top}<span class="trk"><i style="width:${m.pct}%"></i></span></div>`;
+        else if (m.plug) trace = A.trace(m, 36e5);
+        if (trace && trace.length > 1) html += `<div class="w fcard"><div class="fhd">${esc(T('appliance.power', 'Power'))}</div><div class="plot"></div><div class="wt axis"><span>${esc(T('network.hour_ago', '1 hour ago'))}</span><span>${esc(T('energy.now', 'Now'))}</span></div></div>`;
+        const supplies = r.watch && r.watch.length && m.type === 'dishwasher' && !m.problems.some((p) => /salt|rinse/.test(p.kind)) ? ['salt', 'rinse'].filter((k) => r.watch.some((id) => ((this._hass.entities[id] || {}).translation_key || '').includes(k))) : [];
+        html += list([door, timed && m.started ? stdRow({ icon: iconUrl('clock'), color: IND, name: T('appliance.started', 'Started'), value: at(m.started) }) : '',
+          m.plug ? used(T('appliance.energy_today', 'Energy Today'), e.today) : used(T('appliance.energy', 'Energy'), e.cycle, r.cycleEnergy),
+          supplies.length ? stdRow({ icon: XI.drop, color: BLU, name: supplies.length > 1 ? T('appliance.salt_and_rinse', 'Salt and Rinse Aid') : supplies[0] === 'salt' ? T('appliance.salt', 'Salt') : T('appliance.rinse_aid', 'Rinse Aid'), value: T('appliance.ok', 'OK') }) : '',
+          m.plug ? week : '']);
+        const act = m.state === 'running' ? 'pause' : m.state === 'paused' ? 'resume' : '';
+        if (act && m.actions[act]) f = footBtn(`data-act="${act}"`, act === 'pause' ? (this._busy != null ? T('appliance.pausing', 'Pausing…') : T('appliance.pause', 'Pause')) : this._busy != null ? T('appliance.resuming', 'Resuming…') : T('appliance.resume', 'Resume'), this._busy != null);
+      } else if (m.state === 'finished') {
+        const took = m.last ? A.span((m.last.e - m.last.s) / 60000) : '';
+        html += stdTiles([tile({ label: T('appliance.finished', 'Finished'), value: at(m.finishedAt), sub: this._ago(m.finishedAt) }),
+          program ? tile({ label: T('appliance.program', 'Program'), value: program, sub: took }) : took ? tile({ label: T('appliance.duration', 'Duration'), value: took, sub: T('appliance.since', 'Since {time}', { time: at(m.last.s) }) }) : '']);
+        const cur$ = (this._hass.config || {}).currency || 'USD', L = (this._hass.locale || {}).language || this._hass.language;
+        let cost = '';
+        if (e.cost != null) { try { cost = new Intl.NumberFormat(L, { style: 'currency', currency: cur$ }).format(e.cost); } catch (x) { cost = e.cost.toFixed(2) + ' ' + cur$; } }
+        html += label(T('appliance.this_cycle', 'This Cycle'), [door, used(T('appliance.energy', 'Energy'), e.cycle, r.cycleEnergy), cost ? stdRow({ icon: XI.dollar, color: GRN, name: T('appliance.cost', 'Cost'), value: cost }) : '', week]);
+        f = footBtn('data-act="empty"', T('appliance.mark_emptied', 'Mark as Emptied'));
+      } else {
+        const last = m.last, soon = m.state === 'delayed' && m.end != null;
+        html += stdTiles([soon ? tile({ label: T('appliance.done_by', 'Done By'), value: at(m.end), sub: this._day(m.end) }) : '',
+          last ? tile({ label: T('appliance.last_cycle', 'Last Cycle'), value: this._day(last.e), sub: A.span((last.e - last.s) / 60000) }) : '',
+          m.ready && !(soon && last) ? tile({ label: T('appliance.this_week', 'This Week'), value: String(count), sub: count === 1 ? T('appliance.cycle', 'Cycle') : T('appliance.cycles', 'Cycles') }) : '']);
+        const canStart = m.state !== 'delayed' && m.state !== 'offline' && m.actions.start;
+        html += label(canStart ? T('appliance.ready_to_start', 'Ready to Start') : T('appliance.details', 'Details'), [
+          program ? stdRow({ icon: iconUrl(m.type), color: K, name: T('appliance.program', 'Program'), value: program, attr: opts.length > 1 ? 'data-page="program"' : '', chev: opts.length > 1 }) : '',
+          door, m.remote != null ? stdRow({ icon: XI.remote, color: IND, name: T('appliance.remote_start', 'Remote Start'), value: m.remote ? T('security.on', 'On') : T('state.off', 'Off') }) : '',
+          used(T('appliance.energy_month', 'Energy This Month'), e.month, r.monthEnergy)]);
+        if (canStart) f = footBtn('data-act="start"', this._busy != null ? T('appliance.starting', 'Starting…') : T('appliance.start', 'Start'), this._busy != null);
+      }
+      if (!html) html = `<div class="empty" style="text-align:center">${esc(m.state === 'offline' ? T('appliance.no_answer', 'Not answering right now') : T('appliance.no_cycles', 'No cycles yet'))}</div>`;
+      // The drawn graph is set aside while the rest is swapped, so new readings do not close its tooltip.
+      const old = body.querySelector('.plot');
+      if (old && old._k) { const n = document.createElement('div'); n.className = 'plot'; old.replaceWith(n); }
+      swapHTML(body, html);
+      const plot = body.querySelector('.plot');
+      if (plot && trace) {
+        const now = Date.now(), k = Math.floor(now / 60000) + '|' + trace[trace.length - 1].t;
+        if (old && old._k && (old._k === k || old.classList.contains('on'))) plot.replaceWith(old);
+        else {
+          let i = 0;
+          const pts = Array.from({ length: 61 }, (_, n) => { const t = now - (60 - n) * 60000; while (i + 1 < trace.length && trace[i + 1].t <= t) i++; return { t, v: trace[i].w }; }).filter((p) => p.t >= trace[0].t);
+          plot.innerHTML = chartSvg(pts.map((p) => p.v), K, false, 100) || '';
+          scrub(plot, pts, (v) => Math.round(v) + ' W', (t) => at(t), false, 100);
+          plot._k = k;
+        }
+      }
+      foot(f);
+    }
+  }
+  if (!customElements.get('hemma-appliance-panel')) customElements.define('hemma-appliance-panel', HemmaAppliancePanel);
+
   const SRV_NAMES = { adguard: 'AdGuard Home', flaresolverr: 'FlareSolverr', qbittorrentvpn: 'qBittorrent VPN', qbittorrent: 'qBittorrent', sabnzbd: 'SABnzbd', haos: 'Home Assistant' };
   const SRV_CAPS = { lvm: 'LVM', zfs: 'ZFS', nfs: 'NFS', cifs: 'CIFS', ssd: 'SSD', nvme: 'NVMe', pbs: 'PBS', vpn: 'VPN', dns: 'DNS' };
   const srvPretty = (raw) => {
@@ -5306,14 +6000,6 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
   const srvGBText = (v) => (v == null ? '—' : v >= 1000 ? (v >= 1e4 ? Math.round(v / 1000) : (v / 1000).toFixed(1)) + ' TB' : v >= 100 ? Math.round(v) + ' GB' : v >= 1 ? v.toFixed(1) + ' GB' : Math.round(v * 1000) + ' MB');
   const srvGBShort = (v) => (v != null && v >= 10 && v < 1000 ? Math.round(v) + ' GB' : srvGBText(v));
   const srvPct = (v) => (v == null ? '—' : Math.round(v) + '%');
-  const srvUp = (st) => {
-    const t = st && Date.parse(st.state);
-    if (!t) return '';
-    const h = Math.max(0, (Date.now() - t) / 36e5), d = Math.floor(h / 24);
-    if (d >= 2) return T('server.up_days', 'Up {n} days', { n: d });
-    if (d === 1) return T('server.up_day', 'Up 1 day');
-    return Math.round(h) <= 1 ? T('server.up_hour', 'Up 1 hour') : T('server.up_hours', 'Up {n} hours', { n: Math.round(h) });
-  };
   const srvCache = new Map();
   const srvOne = (g, k) => (g && g.k[k] ? g.k[k][0] : null);
   const pveModel = (devs, myDev) => {
@@ -5501,42 +6187,10 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
 
   const SRV_ICONS = ['server', 'home-assistant', 'cube-outline', 'monitor', 'harddisk', 'database', 'expansion-card', 'docker'];
   const SRV_CSS = `
-    .sec { flex: none; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 6px 4px -4px; font-size: 15px; font-weight: 600; }
-    .sec small { font-size: 13px; font-weight: 500; color: rgba(var(--hv-pk, 255,255,255),0.55); text-align: right; }
-    .host { gap: 12px; }
-    .trio { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 14px; }
-    .ga { min-width: 0; display: grid; gap: 2px; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-    .ga .wv { font-size: 22px; }
-    .gs { font-size: 12px; font-weight: 500; color: rgba(var(--hv-pk, 255,255,255),0.55); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 14px; }
-    .bar { height: 6px; border-radius: 3px; background: rgba(var(--hv-pk, 255,255,255),0.14); overflow: hidden; margin: 4px 0 3px; }
-    .bar i { display: block; height: 100%; border-radius: 3px; background: var(--b); }
-    .n .bar { height: 4px; margin: 7px 0 1px; }
-    .n small span { font-size: inherit !important; }
-    .li > .v { min-width: 3.4em; text-align: right; }
-    .warn { color: var(--hemma-color-orange, #FF9230) !important; }
-    .bad { color: var(--hemma-color-red, #FF4245) !important; }
-    .v2 { display: grid; justify-items: end; font-size: 13px; font-weight: 500; line-height: 1.3; color: rgba(var(--hv-pk, 255,255,255),0.65); font-variant-numeric: tabular-nums; }
-    .chips { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .chip { display: flex; align-items: center; gap: 9px; min-width: 0; height: 44px; padding: 0 13px; border: 0; border-radius: 14px; background: rgba(var(--hv-pd, 0,0,0),0.2); color: inherit; font: inherit; text-align: left; cursor: pointer; transition: filter .4s ease; }
-    .chip b { font-size: 14px; font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--hemma-color-green, #30D158); }
-    .chip.off .dot { background: rgba(142,142,147,1); }
-    .chip.off b { color: rgba(var(--hv-pk, 255,255,255),0.5); }
-    .chip.busy, .li.busy { opacity: .55; pointer-events: none; }
-    .chip.busy .dot { animation: srvbusy 1s ease-in-out infinite alternate; }
-    @keyframes srvbusy { to { opacity: .25; } }
-    @media (prefers-reduced-motion: reduce) { .chip.busy .dot { animation: none; } }
-    @media (hover: hover) { .chip:hover, button.w:hover { filter: brightness(0.84); transition: filter .18s ease; } }
-    .none { padding: 24px 8px; text-align: center; font-size: 14px; color: rgba(var(--hv-pk, 255,255,255),0.6); }
-    @media (max-width: 768px) {
-      .slab .host { background: none; padding: 0; }
-      .slab .sec { margin: 8px 4px 0; }
-      .slab .chips { display: grid; grid-template-columns: 1fr; gap: 0; background: var(--hv-slab-group, rgba(var(--hv-pk, 255,255,255),0.07)); border-radius: 20px; padding: 0 14px; }
-      .slab .chip { height: 44px; padding: 0; border-radius: 0; background: none; justify-content: flex-start; box-shadow: 0 -0.5px 0 rgba(var(--hv-pk, 255,255,255),0.12); }
-      .slab .chip:first-child { box-shadow: none; }
-    }`;
+    .li { transition: opacity .2s ease; } .li.busy { opacity: .55; pointer-events: none; }
+    .none { padding: 24px 8px; text-align: center; font-size: 14px; color: rgba(var(--hv-pk, 255,255,255),0.6); }`;
   class HemmaServerPanel extends HTMLElement {
-    hemmaAnchor() { const el = this.shadowRoot && this.shadowRoot.querySelector('.slab'); return el ? { el, card: true } : null; }
+    hemmaAnchor() { return stdBox(this.shadowRoot); }
     constructor() { super(); this.attachShadow({ mode: 'open' }); }
     setConfig(c) { this._config = c || {}; this._last = null; }
     getCardSize() { return 8; }
@@ -5547,10 +6201,10 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
       const root = this.shadowRoot;
       if (!this._built) {
         this._built = true; watchTiles(this);
-        root.innerHTML = `<style>${WIDGET_CSS}${SLAB_CSS}${CAPS_CSS}${SRV_CSS} :host { --accent: var(--hemma-color-blue, #0088FF); } @media (max-width: 768px) { .wrap:has(.slab) { padding-bottom: 64px; } .one .slab { max-height: calc(100svh - 280px); } } .one .plot { height: var(--nch, 110px); min-height: var(--nch, 110px); }</style>`
-          + '<div class="wrap"><div class="page one"><div class="h"><b></b><span class="tier"></span></div><div class="slab"></div></div>'
-          + `<div class="page two"><button type="button" class="back" aria-label="${esc(T('ui.back', 'Back'))}">${BACK_SVG}</button><div class="h"><b></b><span class="tier"></span></div><div class="slab"></div></div></div>`;
-        const deep = (pg) => { this._pg = pg; this._last = null; this._paint(); root.querySelector('.wrap').classList.toggle('deep', !!pg); this.dispatchEvent(new CustomEvent('hemma-deep', { detail: !!pg, bubbles: true, composed: true })); };
+        root.innerHTML = `<style>${WIDGET_CSS}${CAPS_CSS}${SRV_CSS}${STD_CSS} :host { --accent: var(--hemma-color-blue, #0088FF); }</style>`
+          + '<div class="wrap std"><div class="page one"><div class="h"><b></b><span class="tier"></span></div><div class="pane"><div class="slab"></div></div></div>'
+          + `<div class="page two"><button type="button" class="back" aria-label="${esc(T('ui.back', 'Back'))}">${BACK_SVG}</button><div class="h"><b></b><span class="tier"></span></div><div class="pane"><div class="slab"></div></div></div></div>`;
+        const deep = (pg) => { this._pg = pg; this._last = null; this._paint(); root.querySelector('.wrap').classList.toggle('deep', !!pg); pushOf(root.querySelector('.wrap')).turn(!!pg); this.dispatchEvent(new CustomEvent('hemma-deep', { detail: !!pg, bubbles: true, composed: true })); };
         root.addEventListener('click', (ev) => {
           const path = ev.composedPath();
           const sb = path.find((n) => n.dataset && n.dataset.s !== undefined && n.parentElement && n.parentElement.classList.contains('flg'));
@@ -5566,170 +6220,112 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
         Promise.all(SRV_ICONS.map((n) => mdi.load(n))).then(() => { this._last = null; this._paint(); });
       }
       const m = serverModel(h, c.entity, c);
-      const out = m ? (m.kind === 'proxmox' ? this._pve(m) : m.kind === 'unraid' ? this._unraid(m) : this._generic(m)) : { title: c.name || '', tier: '', body: `<div class="none">${esc(T('server.not_found', 'No server sensors found for this tile.'))}</div>` };
-      const ph = !!(out.nav && out.nav.length > 0);
-      const pg = ph && this._pg && out.pages && out.pages[this._pg];
-      const body = ph ? out.top + '<div class="list">' + out.nav.join('') + '</div>' : out.body;
+      const out = m ? (m.kind === 'proxmox' ? this._pve(m) : m.kind === 'unraid' ? this._unraid(m) : this._generic(m)) : { title: c.name || '', tier: '', nav: [], top: `<div class="none">${esc(T('server.not_found', 'No server sensors found for this tile.'))}</div>` };
+      const pg = this._pg && out.pages && out.pages[this._pg];
+      const body = out.top + (out.nav.length ? '<div class="list">' + out.nav.join('') + '</div>' : '');
       const key = out.title + '|' + out.tier + '|' + body + '|' + (pg ? this._pg + pg.tier + pg.body : '');
       if (key === this._last) return;
       this._last = key;
-      requestAnimationFrame(() => fitPlot(this)); setTimeout(() => fitPlot(this), 700);
       const put = (sel, v, html) => { const e = root.querySelector(sel); if (html) return swapHTML(e, v); if (e._sv !== v) { e._sv = v; e.textContent = v; } };
       put('.one .h b', c.name || out.title);
-      put('.one .tier', out.tier);
+      put('.one .tier', titled(out.tier));
       put('.one .slab', body, 1);
-      if (pg) { put('.two .h b', pg.title); put('.two .tier', pg.tier || ''); put('.two .slab', pg.body, 1); }
-      else if (this._pg && !ph) { this._pg = null; root.querySelector('.wrap').classList.remove('deep'); }
+      if (pg) { put('.two .h b', pg.title); put('.two .tier', titled(pg.tier || '')); put('.two .slab', pg.body, 1); }
+      else if (this._pg) { this._pg = null; root.querySelector('.wrap').classList.remove('deep'); }
     }
     _kit() {
       const S = this._hass.states, st = (x) => (x ? S[x] : undefined), n = (x) => num(st(x));
       const tone = (v, w, b) => (v == null ? '' : v >= b ? 'bad' : v >= w ? 'warn' : '');
-      const TONE = { '': 'var(--hemma-color-blue, #0088FF)', warn: 'var(--hemma-color-orange, #FF9230)', bad: 'var(--hemma-color-red, #FF4245)' };
-      const bar = (v, t) => `<div class="bar"><i style="width:${Math.max(2, Math.min(100, v || 0))}%;--b:${TONE[t]}"></i></div>`;
-      const gauge = (label, id, sub, w, b) => {
-        const v = n(id);
-        if (v == null) return '';
-        const t = tone(v, w, b);
-        return `<button type="button" class="ga w ftile" data-id="${esc(id)}"><div class="wt">${esc(label)}</div><div class="wv ${t}">${srvPct(v)}</div>${bar(v, t)}<div class="gs">${esc(sub || '')}</div></button>`;
-      };
-      const card = (title, right, gauges) => {
-        const g = gauges.filter(Boolean);
-        return g.length ? `${title || right ? `<div class="sec"><span>${esc(title)}</span><small>${esc(right || '')}</small></div>` : ''}<div class="ftiles c${Math.min(3, g.length)}">${g.join('')}</div>` : '';
-      };
-      const row = (id, icon, color, name, sub, right, extra) => `<button type="button" class="li" data-id="${esc(id || '')}" style="--c:${color}"><span class="ic"><i style="--i:url('${escU(iconUrl('mdi:' + icon))}')"></i></span><span class="n"><b>${esc(name)}</b><small>${sub}</small>${extra || ''}</span>${right}</button>`;
-      const sec = (t, r, cls) => `<div class="sec"><span>${esc(t)}</span><small class="${cls || ''}">${esc(r || '')}</small></div>`;
-      const nav = (page, icon, color, name, sub) => `<button type="button" class="li" data-page="${page}" style="--c:${color}"><span class="ic"><i style="--i:url('${escU(iconUrl('mdi:' + icon))}')"></i></span><span class="n"><b>${esc(name)}</b><small>${sub}</small></span>${CHEV_SVG}</button>`;
-      const pct = (v, w, b) => (v == null ? '–' : `<span class="${tone(v, w, b)}">${srvPct(v)}</span>`);
+      const tile = (kind, label, id, page) => (n(id) == null ? '' : stdTile({ label, value: srvPct(n(id)), kind, load: n(id), attr: page ? `data-page="${page}"` : `data-id="${esc(id)}"` }));
+      const row = (id, icon, color, name, sub, value, tn, extra, subTone, attr) => stdRow({ attr: `data-id="${esc(id || '')}"${attr || ''}`, icon: iconUrl('mdi:' + icon), color, name, sub, value, tone: tn, extra, subTone });
+      const sec = (t, r, cls) => `<div class="lbl"><span>${esc(t)}</span><small class="${cls || ''}">${esc(r || '')}</small></div>`;
+      // A long name keeps its line to itself and carries the value underneath.
+      const nav = (page, icon, color, name, value, tn) => { const under = name.length + String(value || '').length > 23; return stdRow({ attr: `data-page="${page}"`, icon: iconUrl(icon === 'home-assistant' ? icon : 'mdi:' + icon), color, name, value: under ? '' : value, sub: under ? value : '', tone: tn, subTone: tn, chev: true }); };
+      const list = (rows) => { const r = rows.filter(Boolean); return r.length ? `<div class="list">${r.join('')}</div>` : ''; };
+      const line = (name, value, tn) => (value == null || value === '' ? '' : stdRow({ name, value, tone: tn }));
+      const past = (id) => stdRow({ attr: `data-id="${esc(id)}"`, name: T('system.history', 'History') });
+      const graph = (id, kind, title) => this._liveCard({ win: 36e5, min: 5, cap: kind === 'cpu' ? 0 : 100, title, ago: T('network.hour_ago', '1 hour ago'), series: [{ id, color: kind === 'cpu' ? 'var(--hemma-color-teal, #00C3D0)' : 'var(--hemma-color-green, #30D158)', k: 1 }] });
+      const page = (title, kind, id, lines) => ({ title, tier: T('server.used', '{n} used', { n: srvPct(n(id)) }), body: (kind === 'disk' ? `<div class="sbar"><i style="--k:${loadColor(kind, n(id))};width:${Math.max(2, Math.min(100, n(id) || 0)).toFixed(1)}%"></i></div>` : graph(id, kind, T('server.last_hour', 'Last Hour'))) + list(lines.concat(past(id))) });
       const deg = (id) => { const v = n(id); return v == null ? null : Math.round(v) + '°'; };
       const word = () => { const s = serverSummary(this._hass, this._config.entity, S, this._config); return s ? s.text : ''; };
-      const ran = (on, total) => (on === total ? T('server.all_running', 'All running') : T('server.n_stopped', '{n} stopped', { n: total - on }));
-      const hot = (id) => { const v = n(id); if (v == null) return ''; const f = /F/.test(String((st(id).attributes || {}).unit_of_measurement || '')); return (f ? v >= 140 : v >= 60) ? Math.round(v) + '°' : ''; };
+      const ran = (on, total) => (on === total ? Tt('server.all_running', 'All running') : Tt('server.n_stopped', '{n} stopped', { n: total - on }));
       const heat = (id, ssd) => {
         const v = n(id);
         if (v == null) return null;
         const f = /F/.test(String((st(id).attributes || {}).unit_of_measurement || '')), c = f ? (v - 32) * 5 / 9 : v, lim = ssd ? [60, 70] : [45, 55];
         return { v, txt: Math.round(v) + '°', tone: c >= lim[1] ? 'bad' : c >= lim[0] ? 'warn' : '' };
       };
-      const left = (used, total) => (used == null || total == null ? '' : T('server.free', '{n} free', { n: srvGBShort(Math.max(0, total - used)) }));
-      return { S, st, n, tone, bar, gauge, card, row, sec, nav, pct, deg, word, ran, hot, heat, left };
+      const hot = (id) => { const v = n(id); if (v == null) return ''; const f = /F/.test(String((st(id).attributes || {}).unit_of_measurement || '')); return (f ? v >= 140 : v >= 60) ? Math.round(v) + '°' : ''; };
+      // Used, free and total, from whichever two of them the server reports.
+      const space = (pct, used, free, total) => {
+        const p = pct == null ? null : pct / 100;
+        if (total == null) total = used != null && free != null ? used + free : used != null && p ? used / p : free != null && p != null && p < 1 ? free / (1 - p) : null;
+        if (used == null && total != null) used = free != null ? total - free : p != null ? total * p : null;
+        if (free == null && total != null && used != null) free = Math.max(0, total - used);
+        return [used, free, total].map((v) => (v == null ? '' : srvGBShort(v)));
+      };
+      const room = (...a) => { const L = [T('server.used_label', 'Used'), T('server.free_label', 'Free'), T('server.total_label', 'Total')]; return space(...a).map((v, i) => line(L[i], v)); };
+      const free = (pct, used, left, total) => space(n(pct), srvGB(st(used)), srvGB(st(left)), srvGB(st(total)))[1];
+      return { free, st, n, tone, tile, row, sec, nav, list, line, graph, page, deg, word, ran, hot, heat, room };
     }
     _pve(m) {
-      const K = this._kit(), { st, n } = K, N = m.node;
-      const online = !(st(N.status) && st(N.status).state === 'off');
-      const tier = online ? K.word() : T('server.offline', 'Offline');
-      const nav = [], pages = {};
-      let body = K.card('', '', [
-        K.gauge(T('server.cpu', 'CPU'), N.cpu, n(N.load) == null ? '' : T('server.load_n', 'Load {n}', { n: n(N.load).toFixed(2) }), 80, 95),
-        K.gauge(T('server.memory', 'Memory'), N.mem, K.left(srvGB(st(N.memUsed)), srvGB(st(N.memTotal))), 85, 95),
-        K.gauge(T('server.disk', 'Disk'), N.disk, srvGB(st(N.diskFree)) == null ? '' : T('server.free', '{n} free', { n: srvGBShort(srvGB(st(N.diskFree))) }), 80, 90)]);
-      if (st(N.cpu)) body += this._liveCard({ win: 36e5, min: 5, ago: T('network.hour_ago', '1 hour ago'), series: [{ id: N.cpu, color: 'var(--hemma-color-blue, #0088FF)', k: 1 }],
-        legend: `<span><i style="background:var(--hemma-color-blue, #0088FF)"></i>${esc(T('server.cpu', 'CPU'))}</span>` });
-      const top = body;
+      const K = this._kit(), { st, n } = K, N = m.node, gb = (id) => srvGB(st(id));
+      const CPU = T('system.processor', 'Processor'), MEM = T('server.memory', 'Memory'), DISK = T('server.storage', 'Storage');
+      const tier = st(N.status) && st(N.status).state === 'off' ? T('server.offline', 'Offline') : K.word(), nav = [], pages = {};
+      const top = stdTiles([K.tile('cpu', T('server.cpu_short', 'Processor'), N.cpu, 'cpu'), K.tile('mem', T('server.mem_short', 'Memory'), N.mem, 'mem'), K.tile('disk', T('server.storage_short', 'Storage'), N.disk, 'disk')]) + (st(N.cpu) ? K.graph(N.cpu, 'cpu', CPU) : '');
+      if (this._pg === 'cpu') pages.cpu = K.page(CPU, 'cpu', N.cpu, [K.line(T('server.load', 'Load'), n(N.load) == null ? '' : n(N.load).toFixed(2))]);
+      if (this._pg === 'mem') pages.mem = K.page(MEM, 'mem', N.mem, K.room(n(N.mem), gb(N.memUsed), null, gb(N.memTotal)));
+      if (this._pg === 'disk') pages.disk = K.page(DISK, 'disk', N.disk, K.room(n(N.disk), null, gb(N.diskFree), null));
       const ha = m.ha, isOn = (g) => !(st(g.status) && st(g.status).state === 'off');
       if (ha) {
-        const haOn = isOn(ha);
-        nav.push(K.nav('ha', 'home-assistant', 'var(--hemma-color-blue, #0088FF)', T('server.ha', 'Home Assistant'), haOn ? esc(T('server.cpu', 'CPU')) + ' ' + K.pct(n(ha.cpu), 80, 95) + ' · ' + esc(T('server.memory', 'Memory')) + ' ' + K.pct(n(ha.mem), 101, 101) : `<span class="bad">${esc(T('server.stopped', 'Stopped'))}</span>`));
-        pages.ha = { title: T('server.ha', 'Home Assistant'), tier: haOn ? T('server.running', 'Running') : T('server.stopped', 'Stopped'), body: K.card('', '', [
-          K.gauge(T('server.cpu', 'CPU'), ha.cpu, '', 80, 95),
-          K.gauge(T('server.memory', 'Memory'), ha.mem, K.left(srvGB(st(ha.memUsed)), srvGB(st(ha.memTotal))), 97, 99),
-          K.gauge(T('server.disk', 'Disk'), ha.disk, srvGB(st(ha.diskFree)) == null ? '' : T('server.free', '{n} free', { n: srvGBShort(srvGB(st(ha.diskFree))) }), 80, 90)]) };
-        body += K.card(T('server.ha', 'Home Assistant'), haOn ? '' : T('server.stopped', 'Stopped'), [
-          K.gauge(T('server.cpu', 'CPU'), ha.cpu, '', 80, 95),
-          K.gauge(T('server.memory', 'Memory'), ha.mem, K.left(srvGB(st(ha.memUsed)), srvGB(st(ha.memTotal))), 97, 99),
-          K.gauge(T('server.disk', 'Disk'), ha.disk, srvGB(st(ha.diskFree)) == null ? '' : T('server.free', '{n} free', { n: srvGBShort(srvGB(st(ha.diskFree))) }), 80, 90)]);
+        const on = isOn(ha), name = T('server.ha', 'Home Assistant');
+        nav.push(K.nav('ha', 'home-assistant', '', name, on ? srvPct(n(ha.cpu)) : T('server.stopped', 'Stopped'), on ? K.tone(n(ha.cpu), 80, 95) : 'bad'));
+        if (this._pg === 'ha') pages.ha = { title: name, tier: on ? T('server.running', 'Running') : T('server.stopped', 'Stopped'), body: stdTiles([K.tile('cpu', T('server.cpu_short', 'Processor'), ha.cpu), K.tile('vm', T('server.mem_short', 'Memory'), ha.mem), K.tile('disk', T('server.storage_short', 'Storage'), ha.disk)]) + (st(ha.cpu) ? K.graph(ha.cpu, 'cpu', CPU) : '')
+          + K.list([K.line(T('server.memory_free', 'Free Memory'), K.free(ha.mem, ha.memUsed, null, ha.memTotal)), K.line(T('server.storage_free', 'Free Storage'), K.free(ha.disk, null, ha.diskFree, null))]) };
       }
       if (m.guests.length) {
-        const vms = m.guests.filter((g) => g.vm).length, cts = m.guests.length - vms;
-        const head = !vms ? T('server.containers', 'Containers') : !cts ? T('server.vms', 'Virtual machines') : T('server.guests', 'VMs and containers');
-        const gOn = m.guests.filter(isOn).length, gRan = K.ran(gOn, m.guests.length);
-        nav.push(K.nav('guests', vms && !cts ? 'monitor' : 'cube-outline', 'var(--hemma-color-teal, #00C3D0)', head, (gOn < m.guests.length ? `<span class="bad">${esc(gRan)}</span>` : esc(gRan)) + ' · ' + esc(T('server.n_total', '{n} total', { n: m.guests.length }))));
-        body += K.sec(head, gRan);
-        const glist = '<div class="list">' + m.guests.map((g) => {
-          const on = isOn(g), mt = K.tone(n(g.mem), 97, 99);
-          const right = on && n(g.mem) != null ? `<span class="v ${mt}">${esc(T('server.ram_short', 'RAM {n}', { n: srvPct(n(g.mem)) }))}</span>` : '';
-          const sub = on ? esc(T('server.running', 'Running')) : `<span class="bad">${esc(T('server.stopped', 'Stopped'))}</span>`;
-          return K.row(g.status || g.cpu, g.vm ? 'monitor' : 'cube-outline', g.vm ? 'var(--hemma-color-blue, #0088FF)' : 'var(--hemma-color-teal, #00C3D0)', g.name, sub, right);
-        }).join('') + '</div>';
-        body += glist;
-        pages.guests = { title: head, tier: gRan, body: glist };
+        const vms = m.guests.filter((g) => g.vm).length, cts = m.guests.length - vms, on = m.guests.filter(isOn).length, ran = K.ran(on, m.guests.length);
+        const head = !vms ? T('server.containers', 'Containers') : !cts ? Tt('server.vms', 'Virtual machines') : Tt('server.guests', 'VMs and containers');
+        nav.push(K.nav('guests', vms && !cts ? 'monitor' : 'cube-outline', 'var(--hemma-color-teal, #00C3D0)', head, ran, on < m.guests.length ? 'bad' : ''));
+        pages.guests = { title: head, tier: ran, body: K.list(m.guests.map((g) => K.row(g.status || g.cpu, g.vm ? 'monitor' : 'cube-outline', g.vm ? 'var(--hemma-color-blue, #0A84FF)' : 'var(--hemma-color-teal, #00C3D0)', g.name, isOn(g) ? T('server.running', 'Running') : T('server.stopped', 'Stopped'),
+          isOn(g) && n(g.mem) != null ? T('server.ram_short', 'RAM {n}', { n: srvPct(n(g.mem)) }) : '', K.tone(n(g.mem), 97, 99), '', isOn(g) ? '' : 'bad'))) };
       }
-      const store = body.length;
-      const pools = m.storage.filter((p) => n(p.pct) != null);
-      if (pools.length) {
-        body += K.sec(T('server.storage', 'Storage'));
-        body += '<div class="list">' + pools.map((p) => {
-          const v = n(p.pct), t = K.tone(v, 80, 90), free = srvGB(st(p.free)), total = srvGB(st(p.total));
-          const sub = free != null && total != null ? T('server.free_of', '{free} free of {total}', { free: srvGBText(free), total: srvGBText(total) }) : T('server.used', '{n} used', { n: srvPct(v) });
-          return K.row(p.pct, 'database', 'var(--hemma-color-indigo, #5E5CE6)', p.name, esc(sub), `<span class="v ${t}">${srvPct(v)}</span>`, K.bar(v, t));
-        }).join('') + '</div>';
+      const pools = m.storage.filter((p) => n(p.pct) != null), sick = m.disks.filter((d) => st(d.health) && st(d.health).state === 'on').length;
+      if (pools.length || m.disks.length) {
+        const worst = pools.reduce((a, p) => Math.max(a, n(p.pct)), 0);
+        const disks = K.list(m.disks.map((d) => { const bad = st(d.health) && st(d.health).state === 'on', size = gb(d.size), wear = n(d.wear);
+          return K.row(d.health || d.temp, 'expansion-card', 'var(--hemma-color-indigo, #7D7AFF)', d.name + (size ? ' · ' + srvGBText(size) : ''), [bad ? Tt('server.check_disk', 'Check disk') : T('server.healthy', 'Healthy'), wear == null ? '' : Tt('server.worn', '{n} worn', { n: srvPct(wear) })].filter(Boolean).join(' · '), K.hot(d.temp), 'warn', '', bad ? 'bad' : ''); }));
+        nav.push(K.nav('storage', 'database', 'var(--hemma-color-indigo, #7D7AFF)', pools.length ? DISK : T('server.disks', 'Disks'), sick ? Tt('server.n_to_check', '{n} to check', { n: sick }) : pools.length === 1 ? srvPct(worst) : pools.length ? Tt('server.n_pools', '{n} pools', { n: pools.length }) : String(m.disks.length), sick ? 'bad' : K.tone(worst, 80, 90)));
+        pages.storage = { title: pools.length ? DISK : T('server.disks', 'Disks'), tier: pools.length > 1 ? T('server.n_pools', '{n} pools', { n: pools.length }) : '', body: K.list(pools.map((p) => this._volume(K, p.pct, p.name, gb(p.free), gb(p.total)))) + (disks && pools.length ? K.sec(T('server.disks', 'Disks')) : '') + disks };
       }
-      if (m.disks.length) {
-        body += K.sec(T('server.disks', 'Disks'));
-        body += '<div class="list">' + m.disks.map((d) => {
-          const bad = st(d.health) && st(d.health).state === 'on', size = srvGB(st(d.size)), wear = n(d.wear);
-          const parts = [bad ? `<span class="bad">${esc(T('server.check_disk', 'Check disk'))}</span>` : esc(T('server.healthy', 'Healthy'))];
-          if (wear != null) parts.push(esc(T('server.worn', '{n} worn', { n: srvPct(wear) })));
-          return K.row(d.health || d.temp, 'expansion-card', 'var(--hemma-color-indigo, #5E5CE6)', d.name + (size ? ' · ' + srvGBText(size) : ''), parts.join(' · '), `<span class="v warn">${esc(K.hot(d.temp))}</span>`);
-        }).join('') + '</div>';
-      }
-      if (body.length > store) {
-        const lead = pools[0], worst = pools.reduce((a, p) => Math.max(a, n(p.pct)), 0), sick = m.disks.filter((d) => st(d.health) && st(d.health).state === 'on').length;
-        const sub = sick ? `<span class="bad">${esc(T('server.n_to_check', '{n} to check', { n: sick }))}</span>` : pools.length === 1 ? esc(lead.name) + ' · ' + K.pct(n(lead.pct), 80, 90) + ' ' + esc(T('server.used_word', 'used'))
-          : pools.length ? esc(T('server.n_pools', '{n} pools', { n: pools.length })) + ' · ' + K.pct(worst, 80, 90) + ' ' + esc(T('server.highest', 'highest')) : esc(T('server.n_disks', '{n} disks', { n: m.disks.length }));
-        nav.push(K.nav('storage', 'database', 'var(--hemma-color-indigo, #5E5CE6)', T('server.storage', 'Storage'), sub));
-        pages.storage = { title: T('server.storage', 'Storage'), tier: '', body: ((b, h) => (b.indexOf(h) === 0 ? b.slice(h.length) : b))(body.slice(store), K.sec(T('server.storage', 'Storage'))) };
-      }
-      return { title: m.label, tier, body, top, nav, pages };
+      return { title: m.label, tier, top, nav, pages };
+    }
+    _volume(K, id, name, free, total, bad, fb) {
+      const v = K.n(id), sub = bad ? Tt('server.check_disk', 'Check disk') : free != null && total != null ? Tt('server.free_of', '{free} free of {total}', { free: srvGBText(free), total: srvGBText(total) }) : free != null ? Tt('server.free', '{n} free', { n: srvGBText(free) }) : v != null ? Tt('server.used', '{n} used', { n: srvPct(v) }) : '';
+      return K.row(id || fb, 'database', 'var(--hemma-color-indigo, #7D7AFF)', name, sub, v == null ? '' : srvPct(v), K.tone(v, 80, 90), v == null ? '' : loadBar('disk', v), bad ? 'bad' : '');
     }
     _generic(m) {
-      const K = this._kit(), { st, n } = K, H = m.host;
-      const online = !(st(H.status) && st(H.status).state === 'off') && !(st(H.cpu) && st(H.cpu).state === 'unavailable');
-      const tier = online ? K.word() : T('server.offline', 'Offline');
-      const memUsed = srvGB(st(H.memUsed)), memPct = n(H.mem), memTotal = srvGB(st(H.memTotal)) != null ? srvGB(st(H.memTotal)) : memUsed != null && memPct ? memUsed / (memPct / 100) : null;
-      const cpuSub = '';
-      const lead = m.volumes.find((v) => n(v.pct) != null);
-      const volSub = (v, short) => {
-        const free = srvGB(st(v.free)) != null ? srvGB(st(v.free)) : srvGB(st(v.total)) != null && srvGB(st(v.used)) != null ? srvGB(st(v.total)) - srvGB(st(v.used)) : null, total = srvGB(st(v.total));
-        return free != null && total != null && !short ? T('server.free_of', '{free} free of {total}', { free: srvGBText(free), total: srvGBText(total) }) : free != null ? T('server.free', '{n} free', { n: srvGBText(free) }) : n(v.pct) != null ? T('server.used', '{n} used', { n: srvPct(n(v.pct)) }) : '';
-      };
-      let body = K.card('', '', [
-        K.gauge(T('server.cpu', 'CPU'), H.cpu, cpuSub, 80, 95),
-        K.gauge(T('server.memory', 'Memory'), H.mem, K.left(memUsed, memTotal), 85, 95),
-        lead ? K.gauge(T('server.disk', 'Disk'), lead.pct, volSub(lead, true), 80, 90) : '']);
-      const top = body, nav = [], pages = {}, store = body.length;
-      const vols = m.volumes.filter((v) => v !== lead || m.volumes.length > 1).filter((v) => v.name);
-      if (vols.length) {
-        body += K.sec(T('server.storage', 'Storage'));
-        body += '<div class="list">' + vols.map((v) => {
-          const p = n(v.pct), t = K.tone(p, 80, 90), bad = st(v.status) && !SRV_OK.test(st(v.status).state);
-          const sub = bad ? `<span class="bad">${esc(T('server.check_disk', 'Check disk'))}</span>` : esc(volSub(v));
-          return K.row(v.pct || v.free || v.status, 'database', 'var(--hemma-color-indigo, #5E5CE6)', v.name, sub, p == null ? '' : `<span class="v ${t}">${srvPct(p)}</span>`, p == null ? '' : K.bar(p, t));
-        }).join('') + '</div>';
-      }
-      if (m.disks.length) {
-        body += K.sec(T('server.disks', 'Disks'));
-        body += '<div class="list">' + m.disks.map((d) => {
-          const bad = (st(d.status) && !SRV_OK.test(st(d.status).state)) || (st(d.bad) && st(d.bad).state === 'on');
-          const sub = bad ? `<span class="bad">${esc(T('server.check_disk', 'Check disk'))}</span>` : esc(T('server.healthy', 'Healthy'));
-          return K.row(d.status || d.temp, 'harddisk', 'var(--hemma-color-indigo, #5E5CE6)', d.name, sub, `<span class="v warn">${esc(K.hot(d.temp))}</span>`);
-        }).join('') + '</div>';
-      }
-      if (body.length > store) {
-        const sick = m.disks.filter((d) => (st(d.status) && !SRV_OK.test(st(d.status).state)) || (st(d.bad) && st(d.bad).state === 'on')).length;
-        const sub = sick ? `<span class="bad">${esc(T('server.n_to_check', '{n} to check', { n: sick }))}</span>` : vols.length ? esc(T('server.n_volumes', '{n} volumes', { n: vols.length })) : esc(T('server.n_disks', '{n} disks', { n: m.disks.length }));
-        nav.push(K.nav('storage', 'database', 'var(--hemma-color-indigo, #5E5CE6)', T('server.storage', 'Storage'), sub));
-        pages.storage = { title: T('server.storage', 'Storage'), tier: '', body: ((b, h) => (b.indexOf(h) === 0 ? b.slice(h.length) : b))(body.slice(store), K.sec(T('server.storage', 'Storage'))) };
+      const K = this._kit(), { st, n } = K, H = m.host, gb = (id) => srvGB(st(id)), nav = [], pages = {};
+      const CPU = T('system.processor', 'Processor'), MEM = T('server.memory', 'Memory'), DISK = T('server.storage', 'Storage');
+      const online = !(st(H.status) && st(H.status).state === 'off') && !(st(H.cpu) && st(H.cpu).state === 'unavailable'), lead = m.volumes.find((v) => n(v.pct) != null);
+      const top = stdTiles([K.tile('cpu', T('server.cpu_short', 'Processor'), H.cpu, 'cpu'), K.tile('mem', T('server.mem_short', 'Memory'), H.mem, 'mem'), lead ? K.tile('disk', T('server.storage_short', 'Storage'), lead.pct, 'disk') : '']) + (n(H.cpu) == null ? '' : K.graph(H.cpu, 'cpu', CPU));
+      if (this._pg === 'cpu') pages.cpu = K.page(CPU, 'cpu', H.cpu, [K.line(T('temp.title', 'Temperature'), K.deg(H.temp))]);
+      if (this._pg === 'mem') pages.mem = K.page(MEM, 'mem', H.mem, K.room(n(H.mem), gb(H.memUsed), null, gb(H.memTotal)));
+      if (this._pg === 'disk' && lead) pages.disk = K.page(DISK, 'disk', lead.pct, K.room(n(lead.pct), gb(lead.used), gb(lead.free), gb(lead.total)));
+      const vols = m.volumes.filter((v) => v !== lead || m.volumes.length > 1).filter((v) => v.name), ill = (d) => (st(d.status) && !SRV_OK.test(st(d.status).state)) || (st(d.bad) && st(d.bad).state === 'on');
+      if (vols.length || m.disks.length) {
+        const sick = m.disks.filter(ill).length, name = vols.length ? DISK : T('server.disks', 'Disks');
+        const disks = K.list(m.disks.map((d) => K.row(d.status || d.temp, 'harddisk', 'var(--hemma-color-indigo, #7D7AFF)', d.name, ill(d) ? Tt('server.check_disk', 'Check disk') : T('server.healthy', 'Healthy'), K.hot(d.temp), 'warn', '', ill(d) ? 'bad' : '')));
+        nav.push(K.nav('storage', 'database', 'var(--hemma-color-indigo, #7D7AFF)', name, sick ? Tt('server.n_to_check', '{n} to check', { n: sick }) : vols.length ? Tt('server.n_volumes', '{n} volumes', { n: vols.length }) : String(m.disks.length), sick ? 'bad' : ''));
+        pages.storage = { title: name, tier: '', body: K.list(vols.map((v) => { const total = gb(v.total), used = gb(v.used); return this._volume(K, v.pct, v.name, gb(v.free) != null ? gb(v.free) : total != null && used != null ? total - used : null, total, st(v.status) && !SRV_OK.test(st(v.status).state), v.free || v.status); })) + (disks && vols.length ? K.sec(T('server.disks', 'Disks')) : '') + disks };
       }
       if (m.apps.length) {
-        const cs = m.apps.filter((id) => st(id)).map((id) => ({ id, on: !/^(unavailable|unknown)$/.test(st(id).state), name: srvPretty(String(st(id).attributes.friendly_name || id).replace(/\s*container\s+cpu.*$/i, '').replace(/^.*?\s(?=\S+$)/, '')) }))
-          .sort((a, b) => a.name.localeCompare(b.name));
+        const cs = m.apps.filter((id) => st(id)).map((id) => ({ id, on: !/^(unavailable|unknown)$/.test(st(id).state), name: srvPretty(String(st(id).attributes.friendly_name || id).replace(/\s*container\s+cpu.*$/i, '').replace(/^.*?\s(?=\S+$)/, '')) })).sort((a, b) => a.name.localeCompare(b.name));
         const on = cs.filter((c) => c.on).length, ran = K.ran(on, cs.length);
-        const chips = '<div class="chips">' + cs.map((c) => `<button type="button" class="chip${c.on ? '' : ' off'}" data-id="${esc(c.id)}"><span class="dot"></span><b>${esc(c.name)}</b></button>`).join('') + '</div>';
-        body += K.sec(T('server.containers', 'Containers'), ran) + chips;
-        nav.push(K.nav('apps', 'cube-outline', 'var(--hemma-color-teal, #00C3D0)', T('server.containers', 'Containers'), (on < cs.length ? `<span class="bad">${esc(ran)}</span>` : esc(ran)) + ' · ' + esc(T('server.n_containers', '{n} containers', { n: cs.length }))));
-        pages.apps = { title: T('server.containers', 'Containers'), tier: ran, body: chips };
+        nav.push(K.nav('apps', 'cube-outline', 'var(--hemma-color-teal, #00C3D0)', T('server.containers', 'Containers'), ran, on < cs.length ? 'bad' : ''));
+        pages.apps = { title: T('server.containers', 'Containers'), tier: ran, body: K.list(cs.map((c) => K.row(c.id, 'cube-outline', c.on ? 'var(--hemma-color-teal, #00C3D0)' : 'rgba(142,142,147,1)', c.name, c.on ? T('server.running', 'Running') : T('server.stopped', 'Stopped')))) };
       }
-      return { title: m.label || (st(H.cpu) && st(H.cpu).attributes.friendly_name) || '', tier, body, top, nav, pages };
+      return { title: m.label || (st(H.cpu) && st(H.cpu).attributes.friendly_name) || '', tier: online ? K.word() : T('server.offline', 'Offline'), top, nav, pages };
     }
     _ctl(chip) {
       const id = chip.dataset.id, h = this._hass, st = h.states[id];
@@ -5754,7 +6350,7 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
     _liveCard(spec) {
       const S = this._hass.states, val = (x) => { const v = parseFloat((S[x.id] || {}).state); return Number.isFinite(v) ? v * (x.k || 1) : null; };
       const sig = spec.series.map((x) => x.id).join('|');
-      const L = this._lv && this._lv.sig === sig ? this._lv : (this._lv = { sig, spec, pts: spec.series.map(() => []), loaded: false });
+      const all = this._lvs = this._lvs || {}, L = all[sig] || (all[sig] = { sig, n: Object.keys(all).length, spec, pts: spec.series.map(() => []), loaded: false });
       L.spec = spec;
       if (!L.loaded) { L.loaded = true; this._liveLoad(L); }
       spec.series.forEach((x, i) => {
@@ -5763,9 +6359,7 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
       });
       if (!this._lvTimer) this._lvTimer = setInterval(() => this._liveDraw(), 1000);
       requestAnimationFrame(() => this._liveDraw());
-      let k = 0;
-      const legend = spec.series.length > 1 ? spec.legend.replace(/<span>/g, () => { const i = k++; return `<span data-s="${i}"${this._lvSolo != null && this._lvSolo !== i ? ' class="dim"' : ''}>`; }) : spec.legend;
-      return `<div class="w fcard"><div class="flg">${legend}</div><div class="plot live"></div><div class="wt axis"><span>${esc(spec.ago)}</span><span>${esc(T('energy.now', 'Now'))}</span></div></div>`;
+      return `<div class="w fcard"><div class="fhd"><span>${esc(spec.title)}</span>${spec.legend || ''}</div><div class="plot live" data-lv="${esc(sig)}"></div><div class="wt axis"><span>${esc(spec.ago)}</span><span>${esc(T('energy.now', 'Now'))}</span></div></div>`;
     }
     async _liveLoad(L) {
       const h = this._hass;
@@ -5781,17 +6375,19 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
       this._liveDraw();
     }
     _liveDraw() {
-      const el = this.shadowRoot && this.shadowRoot.querySelector('.plot.live'), L = this._lv;
-      if (!el || !L || !this.isConnected) { if (!this.isConnected && this._lvTimer) { clearInterval(this._lvTimer); this._lvTimer = null; } return; }
+      if (!this.isConnected) { clearInterval(this._lvTimer); this._lvTimer = null; return; }
+      this.shadowRoot.querySelectorAll('.plot.live').forEach((el) => { const L = (this._lvs || {})[el.dataset.lv]; if (L) this._livePlot(el, L); });
+    }
+    _livePlot(el, L) {
       const sp = L.spec, now = Date.now(), win = sp.win, from = now - win, W = 300, H = 110, pad = 6;
       const clip = (arr) => { let i = arr.findIndex((p) => p.t >= from); if (i < 0) i = arr.length; const pts = (i > 0 ? [{ t: from, v: arr[i - 1].v }] : []).concat(arr.slice(i)); if (pts.length) pts.push({ t: now, v: pts[pts.length - 1].v }); return pts; };
       const sets = L.pts.map(clip), so = sets.length > 1 && this._lvSolo != null && this._lvSolo < sets.length ? this._lvSolo : null;
       if (sets.some((x) => x.length < 2)) return;
-      const top = Math.max(sp.min || 0.1, ...[].concat(...sets.filter((_, i) => so == null || i === so)).map((p) => p.v)) * 1.15;
+      const top = sp.cap || Math.max(sp.min || 0.1, ...[].concat(...sets.filter((_, i) => so == null || i === so)).map((p) => p.v)) * 1.15;
       const x = (t) => ((t - from) / win) * W, y = (v) => H - pad - (v / top) * (H - pad * 2);
       el.innerHTML = sets.map((pts, i) => {
         if (so != null && i !== so) return '';
-        const c = sp.series[i].color, gid = 'lv' + i, line = smoothLine(pts.map((p) => [x(p.t), y(p.v)])), end = pts[pts.length - 1];
+        const c = sp.series[i].color, gid = 'lv' + L.n + '_' + i, line = smoothLine(pts.map((p) => [x(p.t), y(p.v)])), end = pts[pts.length - 1];
         return `<div class="lyr"><svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="${gid}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" style="stop-color:${c};stop-opacity:.5"/><stop offset="1" style="stop-color:${c};stop-opacity:0"/></linearGradient></defs>`
           + `<path d="${line} L${W} ${H} L0 ${H} Z" fill="url(#${gid})"/><path d="${line}" fill="none" style="stroke:${c}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`
           + `<span class="enddot" style="left:100%;top:${(y(end.v) / H * 100).toFixed(2)}%;background:${c}"></span></div>`;
@@ -5800,52 +6396,35 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
       L.pts.forEach((arr) => { while (arr.length > 2 && arr[1].t < cut) arr.shift(); });
     }
     _unraid(m) {
-      const K = this._kit(), { st, n } = K, H = m.host;
-      const started = !(st(H.started) && st(H.started).state === 'off'), checking = st(H.parityRun) && st(H.parityRun).state === 'on';
-      const tier = K.word();
-      const ramUsed = srvGB(st(H.ramUsed)), ramPct = n(H.ram), ramTotal = ramUsed != null && ramPct ? ramUsed / (ramPct / 100) : null;
-      const cpuSub = [K.deg(H.temp), n(H.power) == null ? '' : Math.round(n(H.power)) + ' W'].filter(Boolean).join(' · ');
-      const arraySub = checking ? T('server.parity_n', 'Parity {n}', { n: srvPct(n(H.parityPct)) }) : started ? T('server.started', 'Started') : T('server.stopped', 'Stopped');
-      let body = K.card('', '', [
-        K.gauge(T('server.cpu', 'CPU'), H.cpu, cpuSub, 80, 95),
-        K.gauge(T('server.memory', 'Memory'), H.ram, K.left(ramUsed, ramTotal), 85, 95),
-        K.gauge(T('server.array', 'Array'), H.array, arraySub, 80, 90)]);
+      const K = this._kit(), { st, n } = K, H = m.host, nav = [], pages = {};
+      const CPU = T('system.processor', 'Processor'), MEM = T('server.memory', 'Memory'), ARR = T('server.array', 'Array');
+      const started = !(st(H.started) && st(H.started).state === 'off'), checking = st(H.parityRun) && st(H.parityRun).state === 'on', invalid = st(H.parityValid) && st(H.parityValid).state === 'on';
+      let top = stdTiles([K.tile('cpu', T('server.cpu_short', 'Processor'), H.cpu, 'cpu'), K.tile('mem', T('server.mem_short', 'Memory'), H.ram, 'mem'), K.tile('disk', ARR, H.array, 'array')]);
       if (m.net) {
-        const mbv = (id) => { const v = parseFloat((this._hass.states[id] || {}).state) * 8; return Number.isFinite(v) ? (v < 10 ? v.toFixed(1) : String(Math.round(v))) : '—'; };
-        const dot = (c) => `<i style="background:${c}"></i>`;
-        body += this._liveCard({ win: 6e5, ago: T('server.ten_min_ago', '10 minutes ago'), series: [{ id: m.net.inb, color: 'var(--hemma-color-blue, #0088FF)', k: 8 }, { id: m.net.out, color: 'var(--hemma-color-teal, #00C3D0)', k: 8 }],
-          legend: `<span>${dot('var(--hemma-color-blue, #0088FF)')}${esc(T('server.in', 'In'))} ${esc(mbv(m.net.inb))} Mbit/s</span><span>${dot('var(--hemma-color-teal, #00C3D0)')}${esc(T('server.out', 'Out'))} ${esc(mbv(m.net.out))} Mbit/s</span>` });
-      }
-      const top = body, nav = [], pages = {};
+        const mb = (id) => { const v = parseFloat((this._hass.states[id] || {}).state) * 8; return Number.isFinite(v) ? (v < 10 ? v.toFixed(1) : String(Math.round(v))) : '—'; }, IN = 'var(--hemma-color-blue, #0A84FF)', OUT = 'var(--hemma-color-teal, #00C3D0)';
+        const key = (i, c, l, id) => `<span data-s="${i}"${this._lvSolo != null && this._lvSolo !== i ? ' class="dim"' : ''}><i style="background:${c}"></i>${esc(l)} ${esc(mb(id))}</span>`;
+        top += this._liveCard({ win: 6e5, title: T('network.traffic', 'Traffic'), ago: T('server.ten_min_ago', '10 minutes ago'), series: [{ id: m.net.inb, color: IN, k: 8 }, { id: m.net.out, color: OUT, k: 8 }],
+          legend: `<div class="flg">${key(0, IN, T('server.in', 'In'), m.net.inb)}${key(1, OUT, T('server.out', 'Out'), m.net.out)}<span>Mbit/s</span></div>` });
+      } else if (n(H.cpu) != null) top += K.graph(H.cpu, 'cpu', CPU);
+      if (this._pg === 'cpu') pages.cpu = K.page(CPU, 'cpu', H.cpu, [K.line(T('temp.title', 'Temperature'), K.deg(H.temp)), K.line(T('energy.power', 'Power'), n(H.power) == null ? '' : Math.round(n(H.power)) + ' W')]);
+      if (this._pg === 'mem') pages.mem = K.page(MEM, 'mem', H.ram, K.room(n(H.ram), srvGB(st(H.ramUsed)), null, null));
+      if (this._pg === 'array') pages.array = K.page(ARR, 'disk', H.array, [K.line(T('updates.status', 'Status'), started ? T('server.started', 'Started') : T('server.stopped', 'Stopped'), started ? '' : 'bad'),
+        H.parityValid || checking ? K.line(T('server.parity', 'Parity'), checking ? srvPct(n(H.parityPct)) : invalid ? T('server.invalid', 'Invalid') : T('server.valid', 'Valid'), !checking && invalid ? 'bad' : '') : '']);
       if (m.disks.length) {
-        const invalid = st(H.parityValid) && st(H.parityValid).state === 'on';
-        const parity = H.parityValid ? (invalid ? T('server.parity_invalid', 'Parity invalid') : T('server.parity_valid', 'Parity valid')) : '';
-        const sick = m.disks.filter((d) => st(d.health) && st(d.health).state === 'on').length;
+        const parity = H.parityValid ? (invalid ? Tt('server.parity_invalid', 'Parity invalid') : Tt('server.parity_valid', 'Parity valid')) : '', sick = m.disks.filter((d) => st(d.health) && st(d.health).state === 'on').length;
         const warm = m.disks.map((d) => ({ d, h: K.heat(d.temp, d.ssd) })).filter((x) => x.h && x.h.tone).sort((a, b) => (b.h.tone === 'bad') - (a.h.tone === 'bad') || b.h.v - a.h.v)[0];
-        nav.push(K.nav('disks', 'harddisk', 'var(--hemma-color-indigo, #5E5CE6)', T('server.disks', 'Disks'), (sick ? `<span class="bad">${esc(T('server.n_to_check', '{n} to check', { n: sick }))}</span>` : esc(T('server.n_healthy', '{n} healthy', { n: m.disks.length })))
-          + (warm ? ' · ' + `<span class="${warm.h.tone}">${esc(warm.d.name)} ${esc(warm.h.txt)}</span>` : parity ? ' · ' + (invalid ? `<span class="bad">${esc(parity)}</span>` : esc(parity)) : '')));
-        body += K.sec(T('server.disks', 'Disks'), parity, invalid ? 'bad' : '');
-        const dlist = '<div class="list">' + m.disks.map((d) => {
-          const bad = st(d.health) && st(d.health).state === 'on', v = n(d.usage), t = K.tone(v, 80, 90);
-          const sub = (bad ? `<span class="bad">${esc(T('server.check_disk', 'Check disk'))}</span>` : esc(T('server.healthy', 'Healthy'))) + (v == null ? '' : ' · ' + esc(T('server.used', '{n} used', { n: srvPct(v) })));
-          const h = K.heat(d.temp, d.ssd);
-          return K.row(d.health || d.usage || d.temp, d.ssd ? 'expansion-card' : 'harddisk', 'var(--hemma-color-indigo, #5E5CE6)', d.name, sub,
-            `<span class="v ${h ? h.tone : ''}">${h ? esc(h.txt) : ''}</span>`, v == null ? '' : K.bar(v, t));
-        }).join('') + '</div>';
-        body += dlist;
-        pages.disks = { title: T('server.disks', 'Disks'), tier: parity, body: dlist };
+        const [val, tn] = sick ? [Tt('server.n_to_check', '{n} to check', { n: sick }), 'bad'] : invalid ? [parity, 'bad'] : warm ? [warm.d.name + ' ' + warm.h.txt, warm.h.tone] : [Tt('server.n_healthy', '{n} healthy', { n: m.disks.length }), ''];
+        nav.push(K.nav('disks', 'harddisk', 'var(--hemma-color-indigo, #7D7AFF)', T('server.disks', 'Disks'), val, tn));
+        pages.disks = { title: T('server.disks', 'Disks'), tier: parity, body: K.list(m.disks.map((d) => { const bad = st(d.health) && st(d.health).state === 'on', v = n(d.usage), h = K.heat(d.temp, d.ssd);
+          return K.row(d.health || d.usage || d.temp, d.ssd ? 'expansion-card' : 'harddisk', 'var(--hemma-color-indigo, #7D7AFF)', d.name, [bad ? Tt('server.check_disk', 'Check disk') : T('server.healthy', 'Healthy'), v == null ? '' : Tt('server.used', '{n} used', { n: srvPct(v) })].filter(Boolean).join(' · '), h ? h.txt : '', h ? h.tone : '', v == null ? '' : loadBar('disk', v), bad ? 'bad' : ''); })) };
       }
       if (m.containers.length) {
-        const cs = m.containers.filter((id) => st(id)).map((id) => ({ id, on: st(id).state === 'on', name: srvPretty(String(st(id).attributes.friendly_name || id).replace(/^.*?container\s+/i, '')) }))
-          .sort((a, b) => a.name.localeCompare(b.name));
+        const cs = m.containers.filter((id) => st(id)).map((id) => ({ id, on: st(id).state === 'on', name: srvPretty(String(st(id).attributes.friendly_name || id).replace(/^.*?container\s+/i, '')) })).sort((a, b) => a.name.localeCompare(b.name));
         const on = cs.filter((c) => c.on).length, ran = K.ran(on, cs.length);
-        const chips = '<div class="list">' + cs.map((c) => K.row(c.id, 'docker', c.on ? 'var(--hemma-color-blue, #0088FF)' : 'rgba(142,142,147,1)', c.name, esc(c.on ? T('server.running', 'Running') : T('server.stopped', 'Stopped')), '')
-          .replace('class="li"', `class="li${c.on ? '' : ' off'}" data-ctl="1" data-name="${esc(c.name)}" aria-haspopup="menu"`)).join('') + '</div>';
-        body += K.sec(T('server.docker', 'Docker'), ran) + chips;
-        nav.push(K.nav('docker', 'docker', 'var(--hemma-color-blue, #0088FF)', T('server.docker', 'Docker'), (on < cs.length ? `<span class="bad">${esc(ran)}</span>` : esc(ran)) + ' · ' + esc(T('server.n_containers', '{n} containers', { n: cs.length }))));
-        pages.docker = { title: T('server.docker', 'Docker'), tier: ran, body: chips };
+        nav.push(K.nav('docker', 'docker', 'var(--hemma-color-blue, #0A84FF)', T('server.docker', 'Docker'), ran, on < cs.length ? 'bad' : ''));
+        pages.docker = { title: T('server.docker', 'Docker'), tier: ran, body: K.list(cs.map((c) => K.row(c.id, 'docker', c.on ? 'var(--hemma-color-blue, #0A84FF)' : 'rgba(142,142,147,1)', c.name, c.on ? T('server.running', 'Running') : T('server.stopped', 'Stopped'), '', '', '', '', ` data-ctl="1" data-name="${esc(c.name)}" aria-haspopup="menu"`))) };
       }
-      return { title: m.label, tier, body, top, nav, pages };
+      return { title: m.label, tier: K.word(), top, nav, pages };
     }
   }
   if (!customElements.get('hemma-server-panel')) customElements.define('hemma-server-panel', HemmaServerPanel);
@@ -6448,7 +7027,7 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
         const l2 = grp ? F.first(it) : it.tv ? [F.clean(it.number), F.second(it)].filter(Boolean).join(' \u00b7 ') : [g1, yr].filter(Boolean).join(' \u00b7 ');
         const rt = Number(it.runtime) || 0, h = Math.floor(rt / 60), m = rt % 60;
         const run = grp || !rt ? '' : !h ? T('plex.runtime_m', '{m} min', { m }) : !m ? T('plex.runtime_h', '{h} hr', { h }) : T('plex.runtime_hm', '{h} hr {m} min', { h, m });
-        const at = new Date(it.airdate), d0 = new Date(); d0.setHours(0, 0, 0, 0);
+        const at = window.hemmaHere(it.airdate), d0 = window.hemmaHere(Date.now()); d0.setHours(0, 0, 0, 0);
         const a0 = new Date(at); a0.setHours(0, 0, 0, 0);
         const n = Math.round((d0 - a0) / 864e5), lang = (this._hass && this._hass.language) || undefined;
         const day = isNaN(at) ? '' : n <= 0 ? T('saver.today', 'Today').toLocaleLowerCase(lang) : n === 1 ? T('time.yesterday', 'Yesterday').toLocaleLowerCase(lang) : n < 7 ? fmtDT(at, lang, { weekday: 'long' }) : fmtDT(at, lang, { month: 'short', day: 'numeric' });
@@ -6523,6 +7102,8 @@ th.animate([{ transform: `translateX(${fromX}px)`, width: fromW + 'px' }, { tran
   // Recently Added as a screensaver: full screen, moving on by itself, the time in the corner. Tapping a poster opens its details as in the popup; any other tap goes back to the dashboard.
   const SAVER = { layer: null, last: Date.now() };
   const wallNow = () => window.hemmaCal.wall(CAMS.hassNow(), Date.now());
+  const saverCalEvery = (fn, layer, min) => { SAVER.cal = setInterval(fn, min * 60000); SAVER.calNow = () => { if (SAVER.layer === layer) fn(); }; };
+  window.addEventListener('hemma-cal-live', () => { if (SAVER.calNow) SAVER.calNow(); });
   try { window.CSS.registerProperty({ name: '--agk', syntax: '<number>', inherits: true, initialValue: '0' }); } catch (_) {}
   // Kept on the device too, so a reloaded dashboard paints the artwork's color at once instead of the default first.
   const keptMap = (key, max) => {
@@ -7622,14 +8203,14 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       if (!wid || !hs.connection) return;
       hs.connection.sendMessagePromise({ type: 'call_service', domain: 'weather', service: 'get_forecasts', service_data: { type: 'daily' }, target: { entity_id: wid }, return_response: true }).then((r) => {
         fc = (((r && r.response) || {})[wid] || {}).forecast || null;
-        if (fc) $('.fc').innerHTML = fc.slice(1, 6).map((d) => `<div><span>${esc(fmtDT(new Date(d.datetime), lang, { weekday: 'short' }))}</span><i style="--i:url('${wxIcon(d.condition)}')"></i><span>${Math.round(d.temperature)}° / ${Math.round(d.templow != null ? d.templow : d.temperature)}°</span></div>`).join('');
+        if (fc) $('.fc').innerHTML = fc.slice(1, 6).map((d) => `<div><span>${esc(fmtDT(window.hemmaHere(d.datetime), lang, { weekday: 'short' }))}</span><i style="--i:url('${wxIcon(d.condition)}')"></i><span>${Math.round(d.temperature)}° / ${Math.round(d.templow != null ? d.templow : d.temperature)}°</span></div>`).join('');
         wx(); media();
       }).catch(() => {});
     };
     setTimeout(() => { const g = $('.stg'); if (g) g.classList.remove('still'); }, 2500);
     wx(); forecast(); calendar();
     SAVER.wx = setInterval(() => { wx(); }, 60000);
-    SAVER.cal = setInterval(calendar, 5 * 60000);
+    saverCalEvery(calendar, layer, 5);
     SAVER.fc = setInterval(forecast, 30 * 60000);
     saverDrift([['.dt', '.ck'], ['.md'], ['.wx', '.fc'], ['.cal', '.gl']].map((g) => g.map((q) => $(q))));
     if (keep) saverMini(sr, 'pill');
@@ -8333,7 +8914,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     const x0 = (fr.left - sb.left) / k, y0 = (fr.top - sb.top) / k, y1 = (fr.bottom - sb.top) / k;
     const H = y1 - y0, n = Math.max(2, Math.min(5, Math.floor((H - 74) / 61)));
     const now = (from.querySelector('.cd') || {}).textContent || '', tp = (from.querySelector('.tp') || {}).textContent || '';
-    const day = (d, i) => i ? fmtDT(new Date(d.datetime), lang, { weekday: 'short' }) : T('saver.today', 'Today');
+    const day = (d, i) => i ? fmtDT(window.hemmaHere(d.datetime), lang, { weekday: 'short' }) : T('saver.today', 'Today');
     const dim = Object.assign(document.createElement('div'), { className: 'sn-dim' }), box = Object.assign(document.createElement('div'), { className: 'sn sw' });
     Object.assign(box.style, { left: x0 + 'px', top: y0 + 'px', width: Math.max(300, stg.offsetWidth - x0 - 24) + 'px', bottom: 'auto' });
     const ico = (c) => `<b style="--i:url(&quot;${wxIcon(c)}&quot;)"></b>`;
@@ -8723,7 +9304,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       SAVER.clock = setInterval(draw, 10000);
       forecast(); SAVER.fc = setInterval(forecast, 30 * 60000);
       if (kind === 'week') {
-        calendar(); SAVER.cal = setInterval(calendar, 5 * 60000);
+        calendar(); saverCalEvery(calendar, layer, 5);
         let artFor = null;
         const artwork = () => {
           if (o.bg !== 'artwork' && o.bg !== 'album') return;
@@ -9059,7 +9640,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
           const cl = (t) => String(t || '').replace(/\s+/g, ' ').trim(), se = /S(\d+)E(\d+)/i.exec(cl(it.number));
           const sub = it.eps && it.eps.length > 1 ? T('plex.n_new_episodes', '{n} new episodes', { n: it.eps.length }) : it.tv ? [se ? `S${Number(se[1])}, E${Number(se[2])}` : cl(it.number), cl(it.episode)].filter(Boolean).join(' · ') : [T('plex.movie', 'Movie'), (String(it.aired || '').match(/^(\d{4})/) || [])[1] || ''].filter(Boolean).join(' · ');
           $('.mp .sub2').textContent = sub;
-          const at = new Date(it.airdate), days = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(at.getFullYear(), at.getMonth(), at.getDate())) / 864e5);
+          const at = window.hemmaHere(it.airdate), days = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(at.getFullYear(), at.getMonth(), at.getDate())) / 864e5);
           $('.mp .wh').textContent = !isFinite(days) ? '' : days <= 0 ? T('plex.added_today', 'Added today') : days === 1 ? T('plex.added_yesterday', 'Added yesterday') : days < 7 ? T('plex.added_on', 'Added {day}', { day: fmtDT(at, lang, { weekday: 'long' }) }) : T('plex.added_on', 'Added {day}', { day: fmtDT(at, lang, { month: 'short', day: 'numeric' }) });
           sr.querySelectorAll('.mp .dots i').forEach((x, k) => x.classList.toggle('on', k === raIdx));
         }
@@ -9085,7 +9666,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     forecast(); upNext();
     SAVER.clock = setInterval(paint, 1000);
     SAVER.fc = setInterval(forecast, 30 * 60000);
-    SAVER.cal = setInterval(upNext, 10 * 60000);
+    saverCalEvery(upNext, layer, 10);
     const onRs = () => { if (SAVER.layer === layer) build(); };
     window.addEventListener('resize', onRs);
     SAVER.unfit = () => window.removeEventListener('resize', onRs);
@@ -9200,9 +9781,9 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       };
       // Under New Media, the day the poster in front arrived: Today, Yesterday, a weekday this week, then the date.
       const dayOf = (t) => {
-        const at = new Date(typeof t === 'number' && t < 1e12 ? t * 1000 : t);
+        const at = window.hemmaHere(typeof t === 'number' && t < 1e12 ? t * 1000 : t);
         if (isNaN(at)) return '';
-        const d0 = new Date(); d0.setHours(0, 0, 0, 0);
+        const d0 = window.hemmaHere(Date.now()); d0.setHours(0, 0, 0, 0);
         const a0 = new Date(at); a0.setHours(0, 0, 0, 0);
         const n = Math.round((d0 - a0) / 86400000);
         if (n <= 0) return T('saver.today', 'Today');
@@ -9291,10 +9872,10 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
   }
   // The room sensor: someone there, the room empty long enough, and whether a film (or a switch) holds the wake back.
   const saverRoom = window._hemmaSaverRoom = (c, S, now) => {
-    const st = S && S[c.wake], no = S && c.wnot && S[c.wnot];
+    const st = S && S[c.wake], no = S && c.wnot ? [].concat(c.wnot).map((id) => S[id]) : [];
     const on = !!st && st.state === 'on', since = st && st.state === 'off' ? Date.parse(st.last_changed) : NaN;
     return { on, empty: Number.isFinite(since) && now - since >= c.empty * 60000,
-      held: !!no && !['off', 'idle', 'standby', 'unavailable', 'unknown'].includes(no.state) };
+      held: no.some((x) => x && !['off', 'idle', 'standby', 'unavailable', 'unknown'].includes(x.state)) };
   };
   const saverDim = (on, now) => {
     const d = SAVER.layer && SAVER.layer.shadowRoot && SAVER.layer.shadowRoot.querySelector('.dark');
@@ -9559,7 +10140,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       const S = this._hass.states;
       const logs = sib.filter((k) => k.startsWith('sensor.') && S[k] && S[k].attributes.device_class === 'timestamp' && 'category' in S[k].attributes);
       const evs = sib.filter((k) => k.startsWith('event.'));
-      const start = new Date(); start.setHours(0, 0, 0, 0);
+      const start = new Date(window.hemmaCal.dayStart(this._hass, Date.now()));
       const out = [];
       try {
         if (logs.length) {
@@ -9571,7 +10152,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
         } else if (evs.length) {
           const rows = await this._hass.callWS({ type: 'logbook/get_events', start_time: start.toISOString(), entity_ids: evs });
           (rows || []).filter((r) => r.state && !['unknown', 'unavailable'].includes(r.state)).forEach((r) => {
-            out.push({ id: r.entity_id, kind: /ding|doorbell|button|press/.test(r.entity_id) ? 'ding' : 'motion', at: new Date(r.when * 1000) });
+            out.push({ id: r.entity_id, kind: window.hemmaIsRing(r.entity_id, (((S[r.entity_id] || {}).attributes) || {}).device_class) ? 'ding' : 'motion', at: new Date(r.when * 1000) });
           });
         }
       } catch (_) {}
@@ -9579,7 +10160,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       this._acts = out.filter((a) => { const k = a.id + a.at.getTime(); if (seen.has(k)) return false; seen.add(k); return true; }).sort((a, b) => b.at - a.at).slice(0, 6);
       this._paint();
     }
-    _time(d) { return fmtDT(d, (this._hass.locale && this._hass.locale.language) || undefined, { hour: 'numeric', minute: '2-digit' }); }
+    _time(d) { return fmtDT(window.hemmaHere(d), (this._hass.locale && this._hass.locale.language) || undefined, { hour: 'numeric', minute: '2-digit' }); }
     _paint() {
       const root = this.shadowRoot, wrap = root.querySelector('.wrap');
       if (!wrap || !this._hass) return;
@@ -9713,7 +10294,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       const sib = sibs(hass, id), S = hass.states;
       const logs = sib.filter((k) => k.startsWith('sensor.') && S[k] && S[k].attributes.device_class === 'timestamp' && 'category' in S[k].attributes);
       const evs = sib.filter((k) => k.startsWith('event.'));
-      const start = new Date(); start.setHours(0, 0, 0, 0);
+      const start = new Date(window.hemmaCal.dayStart(hass, Date.now()));
       const out = [];
       try {
         if (logs.length) {
@@ -9727,7 +10308,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
         } else if (evs.length) {
           const rows = await hass.callWS({ type: 'logbook/get_events', start_time: start.toISOString(), entity_ids: evs });
           (rows || []).filter((r) => r.state && !['unknown', 'unavailable'].includes(r.state)).forEach((r) => {
-            out.push({ kind: /ding|doorbell|button|press/.test(r.entity_id) ? 'ding' : 'motion', at: new Date(r.when * 1000) });
+            out.push({ kind: window.hemmaIsRing(r.entity_id, (((S[r.entity_id] || {}).attributes) || {}).device_class) ? 'ding' : 'motion', at: new Date(r.when * 1000) });
           });
         }
       } catch (_) {}
@@ -10057,9 +10638,105 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     document.documentElement.classList.toggle('hemma-cam-lock', !!on);
   };
 
+  // Positions are shares of the picture, so the same spot stays put when it changes size.
+  const zoomView = (stage, box, tap, busy) => {
+    const MAX = 6, lim = (v, lo, hi) => Math.min(hi, Math.max(lo, v)), now = () => Date.now();
+    let z = 1, x = 0, y = 0, g = null, moved = 0, timer = 0, off = 0, gs = 1;
+    const fit = (t, lo, hi) => (z <= hi - lo ? (lo + hi - z) / 2 : lim(t, hi - z, lo));
+    const draw = (ease) => {
+      const b = box.getBoundingClientRect(), v = box.closest('.imm') ? stage.getBoundingClientRect() : b;
+      if (!b.width || !b.height) return;
+      x = fit(x, (v.left - b.left) / b.width, (v.right - b.left) / b.width);
+      y = fit(y, (v.top - b.top) / b.height, (v.bottom - b.top) / b.height);
+      clearTimeout(off);
+      box.classList.add('zoomed');
+      box.classList.toggle('zease', !!ease);
+      [['--z', z.toFixed(4)], ['--zx', (x * 100).toFixed(3) + '%'], ['--zy', (y * 100).toFixed(3) + '%']].forEach(([k, val]) => box.style.setProperty(k, val));
+      if (z > 1) return;
+      const done = () => box.classList.remove('zoomed', 'zease');
+      if (ease) off = setTimeout(done, 340); else done();
+    };
+    const at = (cx, cy, to, ease) => {
+      const b = box.getBoundingClientRect(), n = lim(to, 1, MAX), k = n / z;
+      if (!b.width || !b.height) return;
+      const px = (cx - b.left) / b.width, py = (cy - b.top) / b.height;
+      x = px - (px - x) * k; y = py - (py - y) * k; z = n;
+      draw(ease);
+    };
+    const pan = (dx, dy) => { const b = box.getBoundingClientRect(); x += dx / b.width; y += dy / b.height; draw(); };
+    const reset = (ease) => { z = 1; g = null; if (box.classList.contains('zoomed')) draw(ease); };
+    const mid = (t) => ({ x: (t[0].clientX + t[1].clientX) / 2, y: (t[0].clientY + t[1].clientY) / 2, d: Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY) || 1 });
+    const hold = (e) => { e.stopPropagation(); if (e.cancelable) e.preventDefault(); };
+    const one = (t) => ({ x: t.clientX, y: t.clientY, far: false });
+    stage.addEventListener('touchstart', (e) => {
+      if (busy()) return;
+      if (e.touches.length === 2) { g = Object.assign(mid(e.touches), { two: true }); hold(e); }
+      else if (e.touches.length === 1 && z > 1) { g = one(e.touches[0]); e.stopPropagation(); }
+    }, { passive: false });
+    stage.addEventListener('touchmove', (e) => {
+      if (!g) return;
+      hold(e);
+      if (g.two) {
+        if (e.touches.length < 2) return;
+        const m = mid(e.touches);
+        at(g.x, g.y, z * m.d / g.d); pan(m.x - g.x, m.y - g.y);
+        g = Object.assign(m, { two: true }); moved = now();
+        return;
+      }
+      const t = e.touches[0], dx = t.clientX - g.x, dy = t.clientY - g.y;
+      if (!g.far && Math.hypot(dx, dy) < 6) return;
+      g = Object.assign(one(t), { far: true }); moved = now();
+      pan(dx, dy);
+    }, { passive: false });
+    const lift = (e) => {
+      if (!g) return;
+      if (z < 1.08) reset(true); else g = e.touches.length === 1 ? one(e.touches[0]) : null;
+    };
+    stage.addEventListener('touchend', lift);
+    stage.addEventListener('touchcancel', lift);
+    let m = null;
+    stage.addEventListener('pointerdown', (e) => { m = e.pointerType === 'mouse' && e.button === 0 && z > 1 ? { x: e.clientX, y: e.clientY, far: false } : null; });
+    stage.addEventListener('pointermove', (e) => {
+      if (!m || e.pointerType !== 'mouse') return;
+      const dx = e.clientX - m.x, dy = e.clientY - m.y;
+      if (!m.far) { if (Math.hypot(dx, dy) < 4) return; try { stage.setPointerCapture(e.pointerId); } catch (_) {} box.classList.add('zdrag'); }
+      m = { x: e.clientX, y: e.clientY, far: true };
+      pan(dx, dy);
+    });
+    const drop = () => { if (m && m.far) moved = now(); m = null; box.classList.remove('zdrag'); };
+    stage.addEventListener('pointerup', drop);
+    stage.addEventListener('pointercancel', drop);
+    stage.addEventListener('wheel', (e) => {
+      if (z === 1 && e.deltaY >= 0) return;
+      e.preventDefault();
+      const d = lim(e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1), -120, 120), n = z * Math.exp(-d * (e.ctrlKey ? 0.01 : 0.003));
+      at(e.clientX, e.clientY, n < 1.02 && d > 0 ? 1 : n);
+    }, { passive: false });
+    // Safari on a Mac reports a trackpad pinch only this way; a touchscreen sends it on top of the touches above.
+    ['gesturestart', 'gesturechange'].forEach((k) => stage.addEventListener(k, (e) => {
+      e.preventDefault();
+      if (navigator.maxTouchPoints > 0) return;
+      if (k === 'gesturestart') gs = z; else at(e.clientX, e.clientY, gs * e.scale);
+    }, { passive: false }));
+    stage.addEventListener('click', (e) => {
+      if (now() - moved < 350 || (e.target === stage && z === 1)) return;
+      if (timer) {
+        clearTimeout(timer); timer = 0;
+        if (z > 1) reset(true); else at(e.clientX, e.clientY, 2.5, true);
+        return;
+      }
+      timer = setTimeout(() => { timer = 0; if (!box.isConnected) return; tap(); setTimeout(() => { if (z > 1) draw(true); }, 400); }, 250);
+    });
+    return { reset, get on() { return z > 1; }, step: (k) => { const r = stage.getBoundingClientRect(); at(r.left + r.width / 2, r.top + r.height / 2, z * k < 1.08 ? 1 : z * k, true); } };
+  };
+
   // Camera view: a timeline sidebar that folds away, the live picture centered, and a tap that takes it full screen.
   class HemmaCameraView extends HTMLElement {
-    constructor() { super(); this.attachShadow({ mode: 'open' }); this._onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); if (this._imm) this._setImm(false); else this.close(); } }; }
+    constructor() { super(); this.attachShadow({ mode: 'open' }); this._onKey = (e) => { 
+      const Z = this._zoom;
+      if (e.key === 'Escape') { e.stopPropagation(); if (Z && Z.on) Z.reset(true); else if (this._imm) this._setImm(false); else this.close(); }
+      else if (Z && !e.metaKey && !e.ctrlKey && !e.altKey && ['+', '=', '-', '0'].includes(e.key)) { e.stopPropagation(); if (e.key === '0') Z.reset(true); else Z.step(e.key === '-' ? 1 / 1.5 : 1.5); }
+    }; }
     open(id, ids, from) {
       this._id = id; this._ids = ids && ids.length ? ids : [id]; this._clip = false; this._muted = true; this._imm = false;
       this._hass = CAMS.hassNow();
@@ -10091,6 +10768,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       } catch (_) {}
       clearInterval(this._watch); clearInterval(this._evT); clearInterval(this._muteT);
       this._feedTok = null;
+      if (this._zoom) this._zoom.reset();
       document.removeEventListener('keydown', this._onKey, true);
       const done = () => { this.remove(); this.shadowRoot.innerHTML = ''; if (!camHost().querySelector('hemma-camera-page')) lockScroll(false); };
       const a = this._morphOut() || this.animate([{ transform: this.style.transform || 'none' }, { transform: 'translateY(100%)' }], { duration: 380, easing: 'cubic-bezier(0.32, 0.72, 0, 1)', fill: 'forwards' });
@@ -10153,6 +10831,14 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
         .root.imm .mn { background: #000; }
         .root.imm .stage { left: 0; right: 0; top: 0; bottom: 0; }
         .root.imm .vbox { border-radius: 0; box-shadow: none; }
+        .stage { touch-action: pan-y; }
+        .vbox.zoomed { cursor: grab; touch-action: none; }
+        .vbox.zdrag { cursor: grabbing; }
+        .vbox.zoomed :is(.still, .feed) { transform-origin: 0 0; transform: translate(var(--zx), var(--zy)) scale(var(--z)); }
+        .vbox.zease :is(.still, .feed) { transition: transform .32s cubic-bezier(0.32, 0.72, 0, 1), opacity .35s ease; }
+        .root.imm .stage { overflow: hidden; }
+        .root.imm .vbox.zoomed { overflow: visible; background: none; }
+        @media (prefers-reduced-motion: reduce) { .vbox.zease :is(.still, .feed) { transition: none; } }
         .root.imm :is(.sbf, .gmenu), .root.imm:not(.wside) .grp { opacity: 0; pointer-events: none; }
         .root.imm:not(.wside) .hdr { opacity: 0; }
         @media (max-width: 767px) {
@@ -10206,7 +10892,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
           if (a === 'set') { this.close(); setTimeout(() => moreInfo(document.querySelector('home-assistant'), this._id), 220); }
         }, root);
       };
-      q('.vbox').onclick = () => this._setImm(!this._imm);
+      this._zoom = zoomView(q('.stage'), q('.vbox'), () => this._setImm(!this._imm), () => !!this.style.transform);
       // On the phone a downward swipe on the picture or the header puts the camera away.
       if (!this._swipe) { this._swipe = true; swipeAway(this, ['ptl', 'tl', 'gmenu'], () => { if (!this._imm) this.close(); }); }
       this._feedFor();
@@ -10293,6 +10979,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       const h = this._hass, show = this._show(), box = this.shadowRoot.querySelector('.vbox');
       if (!box) return;
       const tok = this._feedTok = {};
+      if (this._zoom) this._zoom.reset();
       box.querySelectorAll('.feed, .na').forEach((n) => n.remove());
       box.classList.remove('live');
       const img = box.querySelector('.still');
@@ -10645,7 +11332,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
   };
 
   // The media popup shows only the controls a player declares; everything else stays behind the gear in HA's own dialog.
-  const MF = { PAUSE: 1, SEEK: 2, VOL: 4, MUTE: 8, PREV: 16, NEXT: 32, ON: 128, OFF: 256, SOURCE: 2048, PLAY: 16384, BROWSE: 131072 };
+  const MF = { PAUSE: 1, SEEK: 2, VOL: 4, MUTE: 8, PREV: 16, NEXT: 32, ON: 128, OFF: 256, SOURCE: 2048, PLAY: 16384, SHUFFLE: 32768, BROWSE: 131072, REPEAT: 262144 };
   const MD_I = {
     prev: '<svg class="g2" viewBox="0 0 30.91 17.43"><path fill="currentColor" d="M27.653 2.324L27.653 15.105Q27.653 16.964 26.046 16.028L15.085 9.65Q13.478 8.714 15.085 7.779L26.046 1.4Q27.653 0.465 27.653 2.324ZM14.64 2.324L14.64 15.105Q14.64 16.964 13.033 16.028L2.072 9.65Q0.465 8.714 2.072 7.779L13.033 1.4Q14.64 0.465 14.64 2.324Z"/></svg>',
     next: '<svg class="g2" viewBox="0 0 30.91 17.43"><path fill="currentColor" d="M3.253 2.324L3.253 15.105Q3.253 16.964 4.86 16.028L15.822 9.65Q17.429 8.714 15.822 7.779L4.86 1.4Q3.253 0.465 3.253 2.324ZM16.267 2.324L16.267 15.105Q16.267 16.964 17.874 16.028L28.835 9.65Q30.442 8.714 28.835 7.779L17.874 1.4Q16.267 0.465 16.267 2.324Z"/></svg>',
@@ -11005,6 +11692,25 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
   .trow > button.lbt svg { width: 15px; height: 15px; }
   .trow > button.lbt::before { inset: 0; }
   :host(.fullp) .trow > button.lbt { display: none; }
+  .trow > .lbt + .lbt { margin-left: -4px; }
+  .trow > button.lbt.opn { background: rgba(var(--hv-pk, 255,255,255),0.34); }
+  :host .wrap.med .tp.sr, :host .wrap.med.wash .tp.sr { padding: 0; }
+  .tp button.mdb { position: relative; color: rgba(var(--hv-pk, 255,255,255),0.5); transition: color .2s ease, opacity .2s ease; }
+  .tp button.mdb svg { position: relative; height: 17px; }
+  :host(.fullp) .tp button.mdb svg { height: 22px; }
+  @media (min-width: 769px) { :host(.fullp) .fcol > .tp button.mdb svg { height: calc(var(--A) * 0.051); } }
+  .tp button.mdb::before { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: rgba(var(--hv-pk, 255,255,255),0.2); opacity: 0; transform: scale(0.8); transition: opacity .2s ease, transform .2s ease; }
+  .tp button.mdb.on { color: var(--hv-pi, #fff); }
+  .tp button.mdb.on::before { opacity: 1; transform: none; }
+  .spk .sr .mv { position: relative; flex: none; height: 30px; border: 0; border-radius: 15px; padding: 0 13px; background: rgba(var(--hv-pk, 255,255,255),0.2); color: var(--hv-pi, #fff); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: opacity .2s ease; }
+  .spk .sr.on .mv { display: none; }
+  .spk .sr .mv:active { opacity: .7; } .spk .sr .mv:disabled { opacity: .45; cursor: default; }
+  @media (max-width: 768px) {
+    :host(.fullp) .frow > .spt { display: none; }
+    :host(.fullp) .fcol > .tp.sr { grid-template-columns: repeat(5, auto); justify-content: space-between; column-gap: 0; }
+    :host(.fullp) .fcol > .tp.sr .rsp { display: block !important; width: 44px; }
+    :host(.fullp) .fcol > .tp.sr > .mdb { width: 44px; height: 44px; }
+  }
   :host(.fullp) .trow > .frow { flex: 1; min-width: 0; }
   .wrap.libnow > *, .wrap.libnow > .lbp { transition: none !important; }
   .wrap > .lbp { position: absolute; inset: calc(-1 * var(--rx-t, 0px)) 0 calc(-1 * var(--rx-b, 0px)); z-index: 6; display: flex; flex-direction: column; transform: translateX(100%); opacity: 0; pointer-events: none;
@@ -11131,6 +11837,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
   .lbp .lhx .hbt .hpl svg { width: 15px; height: 16px; }
   .lbp .lhx .hbt .hsh { width: 48px; height: 48px; background: var(--hs, rgba(255,255,255,.14)); color: var(--ht, #fff); }
   .lbp .lhx .hbt .hsh svg { width: 22px; height: 22px; }
+  .lbp .lhx .hbt .hshuf svg { width: 20px; }
   .lbp .lhx .hbt button:active { filter: brightness(.88); }
   .lbp .lhx .hbt .hsh[hidden] { display: grid; visibility: hidden; }
   .lbp.hro .tl2 { padding: 8px 14px 0; }
@@ -11177,7 +11884,9 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
   vauto: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8.6 16.5 12 7.5l3.4 9M9.8 13.4h4.4" stroke-linecap="round"/></svg>',
   vgrid: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="3.5" y="3.5" width="7.5" height="7.5" rx="2"/><rect x="13" y="3.5" width="7.5" height="7.5" rx="2"/><rect x="3.5" y="13" width="7.5" height="7.5" rx="2"/><rect x="13" y="13" width="7.5" height="7.5" rx="2"/></svg>',
   vlist: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M9 6h11.5M9 12h11.5M9 18h11.5"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor" stroke="none"/></svg>',
-  shuffle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h3.5c2 0 3.2 1 4.3 2.7l2.4 4.6c1.1 1.7 2.3 2.7 4.3 2.7H21M3 17h3.5c1.4 0 2.4-.5 3.2-1.4M13.3 8.4c.8-.9 1.8-1.4 3.2-1.4H21M18.5 4.5 21 7l-2.5 2.5M18.5 14.5 21 17l-2.5 2.5"/></svg>',
+  shuffle: '<svg viewBox="0 -0.096 22.4435 17.918" fill="currentColor"><path d="M17.3743 0.640637L17.3743 6.81966C17.3743 7.2157 17.6085 7.4417 18.0088 7.4417C18.183 7.4417 18.3696 7.37538 18.5045 7.2571L22.2027 4.19924C22.5161 3.94811 22.5161 3.55358 22.2027 3.2714L18.5045 0.205305C18.3696 0.097377 18.183 0.0310522 18.0088 0.0310522C17.6085 0.0310522 17.3743 0.246708 17.3743 0.640637ZM0 13.8711C0 14.3646 0.366897 14.6879 0.899605 14.6879L3.1278 14.6879C4.74692 14.6879 5.67687 14.2271 6.85393 12.8652L12.7707 5.95774C13.6121 4.98328 14.3141 4.62593 15.3919 4.62593L18.8176 4.62593C19.2654 4.62593 19.6344 4.25693 19.6344 3.80913C19.6344 3.35923 19.2654 2.99233 18.8176 2.99233L15.3342 2.99233C13.713 2.99233 12.7727 3.45319 11.5977 4.81505L5.68923 11.7225C4.83746 12.697 4.16648 13.0647 3.17152 13.0647L0.899605 13.0647C0.371117 13.0647 0 13.3944 0 13.8711ZM17.3743 17.1163C17.3743 17.5102 17.6085 17.7259 18.0088 17.7259C18.183 17.7259 18.3696 17.6596 18.5045 17.5413L22.2027 14.4856C22.5161 14.2034 22.5161 13.8088 22.2027 13.5577L18.5045 10.4999C18.3696 10.3816 18.183 10.3153 18.0088 10.3153C17.6085 10.3153 17.3743 10.5309 17.3743 10.9269ZM0 3.88581C0 4.36254 0.371117 4.69226 0.899605 4.69226L3.17152 4.69226C4.16648 4.69226 4.83746 5.04961 5.68923 6.03442L11.5977 12.9419C12.7727 14.3038 13.713 14.7646 15.3342 14.7646L18.8176 14.7646C19.2654 14.7646 19.6344 14.3977 19.6344 13.9478C19.6344 13.5 19.2654 13.131 18.8176 13.131L15.3919 13.131C14.3141 13.131 13.6121 12.7737 12.7707 11.7889L6.85393 4.89173C5.67687 3.52775 4.74692 3.06901 3.1278 3.06901L0.899605 3.06901C0.366897 3.06901 0 3.39239 0 3.88581Z"/></svg>',
+  repeat: '<svg viewBox="0 -0.27 20.884 17.918" fill="currentColor"><path d="M8.65655 16.7686L8.65655 10.5792C8.65655 10.1853 8.42019 9.96966 8.01993 9.96966C7.84568 9.96966 7.66127 10.036 7.51596 10.1543L3.82602 13.2121C3.52293 13.4632 3.50223 13.8681 3.82602 14.1378L7.51596 17.1957C7.66127 17.314 7.84568 17.3782 8.01993 17.3782C8.42019 17.3782 8.65655 17.1647 8.65655 16.7686ZM20.0112 8.34934C19.5427 8.34934 19.1944 8.70799 19.1944 9.18071L19.1944 10.1087C19.1944 11.7818 18.0292 12.8744 16.2668 12.8744L7.21319 12.8744C6.76328 12.8744 6.39428 13.2434 6.39428 13.6808C6.39428 14.1307 6.76328 14.4976 7.21319 14.4976L16.1136 14.4976C19.0181 14.4976 20.8383 12.8536 20.8383 10.2226L20.8383 9.18071C20.8383 8.70799 20.4818 8.34934 20.0112 8.34934Z"/><path d="M12.1839 0.624156L12.1839 6.81353C12.1839 7.20746 12.4099 7.42311 12.8081 7.42311C12.9927 7.42311 13.1688 7.35679 13.3141 7.23851L17.002 4.191C17.3154 3.92952 17.3361 3.52464 17.002 3.25492L13.3141 0.197064C13.1688 0.0787857 12.9927 0.0145711 12.8081 0.0145711C12.4099 0.0145711 12.1839 0.228117 12.1839 0.624156ZM0.82715 9.04344C1.28529 9.04344 1.64395 8.68478 1.64395 8.21207L1.64395 7.28403C1.64395 5.61095 2.7988 4.51841 4.56121 4.51841L13.6273 4.51841C14.0751 4.51841 14.4337 4.1494 14.4337 3.71196C14.4337 3.26205 14.0751 2.89516 13.6273 2.89516L4.72682 2.89516C1.82021 2.89516 0 4.5392 0 7.17017L0 8.21207C0 8.68478 0.358656 9.04344 0.82715 9.04344Z"/></svg>',
+  repeat1: '<svg viewBox="0 0 20.884 17.918" fill="currentColor"><path d="M10.0866 0.894076L10.0866 7.08345C10.0866 7.47738 10.323 7.69303 10.7211 7.69303C10.8954 7.69303 11.0819 7.62671 11.2272 7.50843L14.9172 4.46092C15.2285 4.19944 15.2388 3.79456 14.9172 3.52484L11.2272 0.466985C11.0819 0.348706 10.8954 0.284491 10.7211 0.284491C10.323 0.284491 10.0866 0.498037 10.0866 0.894076ZM0.82715 9.31336C1.28529 9.31336 1.64395 8.9547 1.64395 8.48199L1.64395 7.55395C1.64395 5.88087 2.7988 4.78833 4.56121 4.78833L11.53 4.78833C11.9778 4.78833 12.3468 4.41932 12.3468 3.98188C12.3468 3.53197 11.9778 3.16508 11.53 3.16508L4.72682 3.16508C1.82021 3.16508 3.55271e-15 4.80912 3.55271e-15 7.44009L3.55271e-15 8.48199C3.55271e-15 8.9547 0.358656 9.31336 0.82715 9.31336ZM8.65655 17.0385L8.65655 10.8492C8.65655 10.4552 8.42019 10.2396 8.01993 10.2396C7.84568 10.2396 7.66127 10.3059 7.51596 10.4242L3.82602 13.482C3.52293 13.7332 3.50223 14.138 3.82602 14.4078L7.51596 17.4656C7.66127 17.5839 7.84568 17.6481 8.01993 17.6481C8.42019 17.6481 8.65655 17.4346 8.65655 17.0385ZM20.0112 8.61926C19.5427 8.61926 19.1944 8.97791 19.1944 9.45063L19.1944 10.3787C19.1944 12.0517 18.0292 13.1443 16.2668 13.1443L7.21319 13.1443C6.76328 13.1443 6.39428 13.5133 6.39428 13.9507C6.39428 14.4006 6.76328 14.7675 7.21319 14.7675L16.1136 14.7675C19.0181 14.7675 20.8383 13.1235 20.8383 10.4925L20.8383 9.45063C20.8383 8.97791 20.4818 8.61926 20.0112 8.61926Z"/><path d="M20.0215 6.51005C20.5564 6.51005 20.884 6.18033 20.884 5.63727L20.884 1.08421C20.884 0.431111 20.463 0 19.8266 0C19.3169 0 19.0079 0.161592 18.612 0.478644L17.3073 1.47552C17.0937 1.64133 17.0356 1.78855 17.0356 1.98964C17.0356 2.28197 17.2678 2.49973 17.6078 2.49973C17.7365 2.49973 17.8712 2.45411 18.0081 2.35251L19.0449 1.53009L19.1488 1.53009L19.1488 5.63727C19.1488 6.18033 19.4785 6.51005 20.0215 6.51005Z"/></svg>',
   more: '<svg viewBox="0 0 18 4" fill="currentColor"><circle cx="2" cy="2" r="2"/><circle cx="9" cy="2" r="2"/><circle cx="16" cy="2" r="2"/></svg>',
   next: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M4 11h10M4 16h6"/><path d="M16.5 13.5v6l4.5-3z" fill="currentColor"/></svg>',
   queue: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 6h12M4 11h12M4 16h7M18 14v6M15 17h6"/></svg>',
@@ -11341,7 +12050,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
   `;
   const TV_INFO = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="#000" fill-rule="evenodd" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 4.4a1.45 1.45 0 1 1 0 2.9 1.45 1.45 0 0 1 0-2.9ZM13.35 17.4h-2.7v-6.9h2.7v6.9Z"/></svg>');
   const TV_ICONS = ['palette', 'brightness-6', 'leaf', 'eye-outline', 'television-play', 'video-input-hdmi', 'video-vintage', 'link-variant', 'palette-swatch', 'lock-check', 'speedometer', 'gamepad-variant', 'speaker', 'tune-vertical', 'volume-high', 'volume-mute', 'timer-outline', 'television-shimmer', 'autorenew', 'alert-circle-outline', 'thermometer', 'cpu-64-bit', 'memory', 'harddisk', 'clock-start', 'tag-outline'];
-  const TVX_CSS = `
+  const TVX_CSS = `${RIC_CSS}
     .tvx { display: none; }
     .wrap.med.tvd > :not(.tvx):not(.gmenu) { display: none !important; }
     .wrap.med.tvd > .tvx { display: flex; flex-direction: column; align-self: stretch; min-width: 0; }
@@ -11399,7 +12108,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       // The cover box can be wider than its picture; the flight follows the picture itself, or it lands cropped and swaps at the end.
       const im = pop && art && art.querySelector('img');
       const imR = im && (parseFloat(getComputedStyle(im).borderTopLeftRadius) ? getComputedStyle(im).borderTopLeftRadius : getComputedStyle(art).borderTopLeftRadius);
-      if (im && im.complete && im.naturalWidth && im.getBoundingClientRect().width) return { el: im, icon: im, radius: imR, clone: () => {
+      if (im && im.complete && im.naturalWidth && im.getBoundingClientRect().width) return { el: im, icon: im, radius: imR, face: true, src: im, shade: art, clone: () => {
         const r = layoutRect(im), ics = getComputedStyle(im), c = document.createElement('div'), k = document.createElement('img');
         c.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;margin:0;overflow:hidden;pointer-events:none;border-radius:${imR};box-shadow:${ics.boxShadow !== 'none' ? ics.boxShadow : getComputedStyle(art).boxShadow};`;
         k.src = im.currentSrc || im.src;
@@ -11407,14 +12116,14 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
         c.appendChild(k);
         return c;
       } };
-      if (pop && !pic && art && !art.classList.contains('ph') && art.getBoundingClientRect().width) return { el: art, icon: art, clone: () => { const c = cloneShown(art).el; c.style.boxShadow = getComputedStyle(art).boxShadow; return c; } };
+      if (pop && !pic && art && !art.classList.contains('ph') && art.getBoundingClientRect().width) return { el: art, icon: art, face: true, clone: () => { const c = cloneShown(art).el; c.style.boxShadow = getComputedStyle(art).boxShadow; return c; } };
       if (pop && art && pic && !art.getBoundingClientRect().width) {
         // The cover is empty until its picture decodes; it takes the picture's square now, so the tile's art has somewhere to grow.
         art.style.width = art.style.height = 'var(--med-art, min(296px, 36svh))';
         const t0 = Date.now(), done = () => { const im = art.querySelector('img'); if ((im && im.complete && im.naturalWidth) || Date.now() - t0 > 6000 || !art.isConnected) { art.style.width = art.style.height = ''; return; } requestAnimationFrame(done); };
         requestAnimationFrame(done);
       }
-      if (pop && art && pic && art.getBoundingClientRect().width) return { el: art, icon: art, clone: () => { const c = cloneShown(art).el, im = document.createElement('img'); c.innerHTML = ''; c.style.boxShadow = getComputedStyle(art).boxShadow; const u = this._hass.hassUrl ? this._hass.hassUrl(pic) : pic; im.onerror = () => { im.style.visibility = 'hidden'; }; im.src = (window.hemmaArtCleanNow && window.hemmaArtCleanNow(u)) || u; im.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit;'; c.appendChild(im); return c; } };
+      if (pop && art && pic && art.getBoundingClientRect().width) return { el: art, icon: art, face: true, clone: () => { const c = cloneShown(art).el, im = document.createElement('img'); c.innerHTML = ''; c.style.boxShadow = getComputedStyle(art).boxShadow; const u = this._hass.hassUrl ? this._hass.hassUrl(pic) : pic; im.onerror = () => { im.style.visibility = 'hidden'; }; im.src = (window.hemmaArtCleanNow && window.hemmaArtCleanNow(u)) || u; im.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit;'; c.appendChild(im); return c; } };
       const pw = this.shadowRoot && this.shadowRoot.querySelector('.slab.bare > .pw');
       if (pw && pw.getBoundingClientRect().width) return { el: pw, icon: pw.querySelector('svg') || pw };
       const el = this.shadowRoot && this.shadowRoot.querySelector('.slab:not(.bare)'); return el && el.getBoundingClientRect().width ? { el, card: true } : null;
@@ -11751,17 +12460,45 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       const L = rm ? `<button type="button" class="rmb" data-notip>${RM_I.remote}</button>` : '',
         R = spk ? `<button type="button" class="apb spb" data-notip>${RM_I.air}</button>` : apps ? `<button type="button" class="apb${conn ? ' dev' : ''}" data-notip>${conn ? RM_I.air : RM_I.apps}</button>`
           : rm && atv && f(MF.SOURCE) ? `<button type="button" class="apb" data-notip disabled>${RM_I.apps}</button>` : '';
-      const l = L || (R ? '<span class="rsp"></span>' : ''), r = R || (L ? '<span class="rsp"></span>' : '');
+      const gap = '<span class="rsp"></span>', l = L || (R ? gap : ''), r = R || (L ? gap : '');
       // Playback a player can't take from Home Assistant isn't offered: only the remote, apps or speakers stay.
-      if (!(f(MF.PAUSE) || f(MF.PLAY) || f(MF.PREV) || f(MF.NEXT) || f(MF.SEEK))) return L || R ? `<div class="tp side">${l}<span class="rsp"></span>${r}</div>` : '';
+      if (!(f(MF.PAUSE) || f(MF.PLAY) || f(MF.PREV) || f(MF.NEXT) || f(MF.SEEK))) return L || R ? `<div class="tp side">${l}${gap}${r}</div>` : '';
       if (this._video()) {
         return `<div class="tp">${l}<button type="button" class="back10" aria-label="${esc(T('media.back_10', 'Back 10 seconds'))}">${MD_I.b10}</button>`
           + `<button type="button" class="pp"></button><button type="button" class="fwd10" aria-label="${esc(T('media.forward_10', 'Forward 10 seconds'))}">${MD_I.f10}</button>${r}</div>`;
       }
-      return `<div class="tp">${l}<button type="button" class="prev" aria-label="${esc(T('media.previous', 'Previous'))}"${f(MF.PREV) ? '' : ' disabled'}>${MD_I.prev}</button>`
-        + `<button type="button" class="pp"></button><button type="button" class="next" aria-label="${esc(T('media.next', 'Next'))}"${f(MF.NEXT) ? '' : ' disabled'}>${MD_I.next}</button>${r}</div>`;
+      const prev = `<button type="button" class="prev" aria-label="${esc(T('media.previous', 'Previous'))}"${f(MF.PREV) ? '' : ' disabled'}>${MD_I.prev}</button><button type="button" class="pp"></button><button type="button" class="next" aria-label="${esc(T('media.next', 'Next'))}"${f(MF.NEXT) ? '' : ' disabled'}>${MD_I.next}</button>`;
+      if (rm || !(f(MF.SHUFFLE) || f(MF.REPEAT))) return `<div class="tp">${l}${prev}${r}</div>`;
+      // Shuffle and repeat take the two ends, so the speakers button moves up beside the library.
+      this._up = R ? R.replace('class="apb', `aria-label="${esc(spk || conn ? T('media.speakers', 'Speakers') : T('media.apps', 'Apps'))}" class="lbt spt apb`) : '';
+      return `<div class="tp sr">${f(MF.SHUFFLE) ? '<button type="button" class="mdb shf" data-notip></button>' : gap}${prev}${f(MF.REPEAT) ? '<button type="button" class="mdb rpt" data-notip></button>' : gap}</div>`;
+    }
+    _wired() { return /^(tv|line-in)$/i.test(String(((this._st() || {}).attributes || {}).source || '')); }
+    // What was just tapped shows right away, until the player reports it.
+    _modes() {
+      const a = (this._st() || {}).attributes || {}, h = this._modeHold && Date.now() < this._modeHold.until ? this._modeHold : {};
+      if (this._wired()) return { shuffle: null, repeat: null };
+      return { shuffle: h.shuffle != null ? h.shuffle : a.shuffle, repeat: h.repeat != null ? h.repeat : a.repeat };
+    }
+    _setMode(k, v) {
+      const now = Date.now(), was = this._modeHold && now < this._modeHold.until ? this._modeHold : {};
+      this._modeHold = Object.assign({}, was, { [k]: v, until: now + 2500 });
+      this._paintModes();
+      setTimeout(() => this._paintModes(), 2600);
+      return this._hass.callService('media_player', k + '_set', { entity_id: this._config.entity, [k]: v }).catch(() => { this._modeHold = null; this._paintModes(); });
+    }
+    _paintModes() {
+      const root = this.shadowRoot, sh = root.querySelector('.shf'), rp = root.querySelector('.rpt'), m = this._modes();
+      const put = (b, ic, on, label, dead) => {
+        if (b._ic !== ic) { b._ic = ic; b.innerHTML = ic; }
+        b.classList.toggle('on', on); b.disabled = dead;
+        b.setAttribute('aria-label', label); b.setAttribute('aria-pressed', String(on));
+      };
+      if (sh) put(sh, LIB_I.shuffle, m.shuffle === true, T('media.shuffle', 'Shuffle'), m.shuffle == null);
+      if (rp) put(rp, m.repeat === 'one' ? LIB_I.repeat1 : LIB_I.repeat, m.repeat === 'one' || m.repeat === 'all', m.repeat === 'one' ? T('media.repeat_one', 'Repeat One') : m.repeat === 'all' ? T('media.repeat_all', 'Repeat All') : T('media.repeat', 'Repeat'), m.repeat == null);
     }
     _build(mode) {
+      this._up = '';
       const root = this.shadowRoot, f = (b) => this._f(b), a = (this._st() || {}).attributes || {}, tvg = !this._config.kind && mode !== 'gone' && this._gh();
       const step = f(MF.VOL) || f(1024);
       // A player that claims volume_set but never reports a level (Apple TV) ignores the slider; it gets the step buttons.
@@ -11797,7 +12534,8 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
           + (level ? `<div class="vs">${MD_I.vlo}<div class="bar level" role="slider" aria-label="${esc(T('media.volume', 'Volume'))}"><i></i></div>${MD_I.vhi}</div>`
             : step ? `<div class="vb"><button type="button" class="vdn" aria-label="${esc(T('media.volume_down', 'Volume down'))}">${RM_I.vdn}</button><button type="button" class="vup" aria-label="${esc(T('media.volume_up', 'Volume up'))}">${RM_I.vup}</button></div>` : '');
       }
-      if (f(MF.BROWSE) && mode !== 'gone' && mode !== 'tv') body = body.replace(/<div class="trk( quiet)?">[\s\S]*?<\/div>/, (m) => `<div class="trow">${m}<button type="button" class="lbb lbt" data-notip aria-label="${esc(T('media.library', 'Library'))}">${LIB_I.lib}</button></div>`);
+      const tops = this._up + (f(MF.BROWSE) && mode !== 'gone' && mode !== 'tv' ? `<button type="button" class="lbb lbt" data-notip aria-label="${esc(T('media.library', 'Library'))}">${LIB_I.lib}</button>` : '');
+      if (tops) body = body.replace(/<div class="trk( quiet)?">[\s\S]*?<\/div>/, (m) => `<div class="trow">${m}${tops}</div>`);
       const hero = mode === 'media' || mode === 'plex' || mode === 'activity';
       const rm = mode === 'plex' || mode === 'activity' || mode === 'gone' ? null : this._remoteFor(this._config.entity);
       this._rid = rm;
@@ -11823,12 +12561,14 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
           trk.replaceWith(row);
           row.appendChild(trk);
           row.insertAdjacentHTML('beforeend', `<button type="button" class="fmore" data-notip aria-label="${esc(T('media.more_info', 'More info'))}"><svg viewBox="0 0 20 20" fill="#fff"><circle cx="4.5" cy="10" r="1.8"/><circle cx="10" cy="10" r="1.8"/><circle cx="15.5" cy="10" r="1.8"/></svg></button>`);
-          row.querySelector('.fmore').onclick = (e) => { e.stopPropagation(); if (window.hemmaPopup) window.hemmaPopup.moreInfo(this._config.entity); };
+          const spt = col.querySelector('.trow > .spt');
+          if (spt) { spt.classList.add('fmore'); row.appendChild(spt); }
+          row.querySelector('.fmore:not(.spt)').onclick = (e) => { e.stopPropagation(); if (window.hemmaPopup) window.hemmaPopup.moreInfo(this._config.entity); };
         }
         // On the phone the transport's side buttons become capsules at the bottom, each pressing the button it stands for.
         const tp = col.querySelector('.tp'), pills = [];
         if (tp) {
-          const spb = tp.querySelector('.spb'), apb = tp.querySelector('.apb:not(.spb)'), rmb = tp.querySelector('.rmb');
+          const spb = col.querySelector('.spb'), apb = col.querySelector('.apb:not(.spb)'), rmb = tp.querySelector('.rmb');
           if (spb) pills.push([spb, RM_I.air, T('media.speakers', 'Speakers')]);
           if (rmb) pills.push([rmb, RM_I.remote, T('media.remote', 'Remote')]);
           if (apb) pills.push(apb.classList.contains('dev') ? [apb, RM_I.air, T('media.speakers', 'Speakers')] : [apb, RM_I.apps, T('media.apps', 'Apps')]);
@@ -11840,7 +12580,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
           box.className = 'fpills';
           pills.forEach(([src, ic, label]) => {
             const b = document.createElement('button');
-            b.type = 'button'; b.innerHTML = ic + `<span>${esc(label)}</span>`; b.disabled = !!src.disabled;
+            b.type = 'button'; if (src.classList.contains('spb')) b.className = 'spp'; b.innerHTML = ic + `<span>${esc(label)}</span>`; b.disabled = !!src.disabled;
             b.onclick = (e) => { e.stopPropagation(); this._anchor = b; src.click(); this._anchor = null; };
             box.appendChild(b);
           });
@@ -12141,7 +12881,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       if (m) m.classList.toggle('on', !!a.is_volume_muted);
     }
     _bind(root) {
-      const q = (sel) => root.querySelector(sel), id = this._config.entity;
+      const q = (sel) => root.querySelector(sel);
       const fexp = q('.fexp');
       if (fexp) fexp.onclick = (e) => {
         e.stopPropagation();
@@ -12163,7 +12903,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
           this._call('select_source', { source: src });
         }, root.querySelector('.wrap'));
       };
-      q('.gear:not(.rmc)').onclick = () => moreInfo(this, id);
+      q('.gear:not(.rmc)').onclick = () => moreInfo(this, this._config.entity);
       const pw = q('.pw');
       if (pw) pw.onclick = () => { const on = !this._isOff(); pw.classList.toggle('on', !on); this._call(on ? 'turn_off' : 'turn_on'); };
       const wheel = q('.wheel');
@@ -12196,6 +12936,9 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       const prev = q('.prev'), next = q('.next');
       if (prev) prev.onclick = () => this._call('media_previous_track');
       if (next) next.onclick = () => this._call('media_next_track');
+      const shf = q('.shf'), rpt = q('.rpt');
+      if (shf) shf.onclick = () => this._setMode('shuffle', this._modes().shuffle !== true);
+      if (rpt) rpt.onclick = () => this._setMode('repeat', ({ off: 'all', all: 'one' })[this._modes().repeat] || 'off');
       const vdn = q('.vdn'), vup = q('.vup');
       if (vdn) vdn.onclick = () => this._call('volume_down');
       if (vup) vup.onclick = () => this._call('volume_up');
@@ -12220,29 +12963,62 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
         if (done && d) this._call('media_seek', { seek_position: Math.round(v * d) });
       });
     }
-    _speakers(btn) {
+    // Only where leaving the group, or handing over the queue, keeps the music going; sound from the TV or a line-in stays with its speaker.
+    _canMove() {
+      const s = this._st(), a = (s && s.attributes) || {}, plat = ((this._hass.entities || {})[this._config.entity] || {}).platform;
+      return !!s && /^(playing|paused)$/.test(s.state) && !this._wired() && (plat === 'sonos' || (plat === 'music_assistant' && a.shuffle != null));
+    }
+    _leader() {
+      const m = ((this._st() || {}).attributes || {}).group_members;
+      return Array.isArray(m) && m.includes(this._config.entity) ? m[0] : this._config.entity;
+    }
+    async _until(ok, ms) {
+      for (const end = Date.now() + ms; Date.now() < end;) { if (ok()) return true; await new Promise((r) => setTimeout(r, 150)); }
+      return ok();
+    }
+    async _moveTo(id) {
+      const st = (x) => this._hass.states[x] || { state: '', attributes: {} }, lead = this._leader(), was = st(lead).state;
+      const group = [...(st(lead).attributes.group_members || []), lead].filter((x, i, a) => x !== id && a.indexOf(x) === i);
+      if (((this._hass.entities || {})[lead] || {}).platform === 'music_assistant') await this._hass.callService('music_assistant', 'transfer_queue', { entity_id: id, source_player: lead });
+      else {
+        await this._hass.callService('media_player', 'join', { entity_id: lead, group_members: [id] });
+        // Leaving before the new speaker has joined would stop the music.
+        if (!(await this._until(() => (st(id).attributes.group_members || []).includes(lead), 6000))) return false;
+        await this._hass.callService('media_player', 'unjoin', { entity_id: group });
+      }
+      const live = await this._until(() => (was === 'playing' ? st(id).state === 'playing' : /^(playing|paused)$/.test(st(id).state)), 6000);
+      if (!live && was === 'playing') return false;
+      this._config = Object.assign({}, this._config, { entity: id, name: '' });
+      this._volHold = this._seekHold = this._modeHold = null;
+      this._render();
+      return true;
+    }
+    _speakers(btn, stay) {
       const wrap = this.shadowRoot.querySelector('.wrap'), old = wrap.querySelector('.spk');
-      if (old) { old._close(); return; }
+      if (old && !stay) { old._close(); return; }
+      if (old) old._close(true);
       const h = () => this._hass, me = this._config.entity;
       const ids = this._groupable().sort((a, b) => (b === me) - (a === me));
-      const box = document.createElement('div');
+      const box = document.createElement('div'), canMove = this._canMove();
       box.className = 'spk';
       const name = (id) => { const reg = (h().entities || {})[id] || {}, dv = reg.device_id && (h().devices || {})[reg.device_id], ar = (h().areas || {})[reg.area_id || (dv && dv.area_id)]; return (ar && ar.name) || h().states[id].attributes.friendly_name || id; };
       // Output picker: what is playing on top, then a row per speaker with its icon and a circle that ticks; a row's fill is its volume, dragged sideways.
       const a0 = (h().states[me] || {}).attributes || {}, pic = a0.entity_picture ? (a0.entity_picture.startsWith('/') && h().hassUrl ? h().hassUrl(a0.entity_picture) : a0.entity_picture) : '';
       const t1 = a0.media_title || T('media.not_playing', 'Not Playing'), t2 = [a0.media_artist, a0.media_album_name].filter(Boolean).join(' · ');
       box.innerHTML = `<div class="sh"><span class="sa"${pic ? ` style="background-image:url('${escU(pic)}')"` : ''}></span><span class="st"><b>${esc(t1)}</b>${t2 ? `<small>${esc(t2)}</small>` : ''}</span></div>`
-        + ids.map((id) => `<div class="sr" data-id="${esc(id)}"><span class="f"></span><span class="si">${RM_I.air}</span><b>${esc(name(id))}</b><em><span class="c0">${RM_I.ckoff}</span><span class="c1">${RM_I.ckon}</span></em></div>`).join('');
+        + ids.map((id) => `<div class="sr" data-id="${esc(id)}"><span class="f"></span><span class="si">${RM_I.air}</span><b>${esc(name(id))}</b>${id !== me && canMove ? `<button type="button" class="mv" aria-label="${esc(T('media.move_to', 'Move music to {name}', { name: name(id) }))}">${esc(T('media.move', 'Move'))}</button>` : ''}<em><span class="c0">${RM_I.ckoff}</span><span class="c1">${RM_I.ckon}</span></em></div>`).join('');
       wrap.appendChild(box);
       const wr = wrap.getBoundingClientRect(), br = btn.getBoundingClientRect();
-      box.style.bottom = Math.max(8, wr.bottom - br.top + 8) + 'px';
+      if (wr.width > 520) Object.assign(box.style, { width: '380px', right: 'auto', left: Math.max(14, Math.min(br.right - wr.left - 380, wr.width - 394)) + 'px' });
+      box.style.bottom = Math.max(8, Math.min(wr.bottom - br.top + 8, wr.height - box.offsetHeight - 8)) + 'px';
+      btn.classList.add('opn');
       let tick = 0;
       const paint = () => {
         if (!box.isConnected) { clearInterval(tick); return; }
         const S = h().states, members = (S[me] && S[me].attributes.group_members) || [me];
         box.querySelectorAll('.sr').forEach((r) => {
           const id = r.dataset.id, a = (S[id] || {}).attributes || {};
-          r.classList.toggle('on', members.indexOf(id) >= 0);
+          r.classList.toggle('on', id === me || members.indexOf(id) >= 0);
           if (!r._drag) r.querySelector('.f').style.width = ((Number(a.volume_level) || 0) * 100) + '%';
         });
       };
@@ -12255,15 +13031,29 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
           e.stopPropagation();
           if (id === me) return;
           const on = r.classList.contains('on');
-          h().callService('media_player', on ? 'unjoin' : 'join', on ? { entity_id: id } : { entity_id: me, group_members: [id] }).catch(() => {});
+          h().callService('media_player', on ? 'unjoin' : 'join', on ? { entity_id: id } : { entity_id: this._leader(), group_members: [id] }).catch(() => {});
           r.classList.toggle('on', !on);
+        };
+        const mv = r.querySelector('.mv');
+        if (mv) mv.addEventListener('pointerdown', (e) => e.stopPropagation());
+        if (mv) mv.onclick = async (e) => {
+          e.stopPropagation();
+          const all = [...box.querySelectorAll('.mv')], open = () => box.isConnected && !box._shut;
+          all.forEach((b) => { b.disabled = true; });
+          const drawn = this.shadowRoot.querySelector('.wrap'), shown = open();
+          const moved = await this._moveTo(id).catch(() => false);
+          all.forEach((b) => { b.disabled = false; });
+          if (!moved || !shown || box._shut) return;
+          if (drawn !== this.shadowRoot.querySelector('.wrap')) box._close(true);
+          const at = [...this.shadowRoot.querySelectorAll('.spp, .spb')].find((b) => b.getBoundingClientRect().width);
+          if (at) this._speakers(at, true); else if (open()) box._close();
         };
         const set = (e, done) => { const rr = r.getBoundingClientRect(), v = Math.max(0, Math.min(1, (e.clientX - rr.left) / rr.width)); r.querySelector('.f').style.width = v * 100 + '%'; clearTimeout(r._t); r._t = setTimeout(() => h().callService('media_player', 'volume_set', { entity_id: id, volume_level: Math.round(v * 100) / 100 }).catch(() => {}), done ? 0 : 150); };
         r.addEventListener('pointerdown', (e) => { try { r.setPointerCapture(e.pointerId); } catch (_) {} r._drag = true; set(e, false); });
         r.addEventListener('pointermove', (e) => { if (r._drag) set(e, false); });
         r.addEventListener('pointerup', (e) => { if (r._drag) { set(e, true); setTimeout(() => { r._drag = false; }, 2500); } });
       });
-      box.animate([{ opacity: 0, transform: 'scale(0.92)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' });
+      if (!stay) box.animate([{ opacity: 0, transform: 'scale(0.92)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' });
       const away = (e) => {
         if (e.composedPath().includes(box) || e.composedPath().includes(btn)) return;
         // The tap that puts the sheet away ends there, rather than also landing on the popup's background and closing it.
@@ -12272,7 +13062,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
         setTimeout(() => ['click', 'touchend', 'pointerup', 'mouseup'].forEach((t) => document.removeEventListener(t, eat, true)), 450);
         box._close();
       };
-      box._close = () => { clearInterval(tick); document.removeEventListener('pointerdown', away, true); box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' }).finished.then(() => box.remove(), () => box.remove()); };
+      box._close = (now) => { box._shut = true; clearInterval(tick); btn.classList.remove('opn'); document.removeEventListener('pointerdown', away, true); if (now) { box.remove(); return; } box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' }).finished.then(() => box.remove(), () => box.remove()); };
       setTimeout(() => document.addEventListener('pointerdown', away, true), 0);
     }
     _libWho() { const st = this._st(); return String((st && st.attributes.friendly_name) || this._config.entity || ''); }
@@ -12304,7 +13094,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
         window.hemmaCapPick(vw, [['auto', T('media.view_auto', 'Auto'), LIB_I.vauto], ['grid', T('media.view_grid', 'Grid'), LIB_I.vgrid], ['list', T('media.view_list', 'List'), LIB_I.vlist]], this._libView(), (k) => {
           try { localStorage.setItem('hemma_lib_view', k); } catch (_) {}
           const top = this._lstack && this._lstack[this._lstack.length - 1];
-          if (top) this._libDraw(top, 0);
+          if (top) { top.y = 0; this._libDraw(top, 0); }
         }, this.shadowRoot.querySelector('.wrap'));
       };
       const inp = pg.querySelector('.lf input'), lf = pg.querySelector('.lf');
@@ -12348,6 +13138,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       if (title != null) { pg.querySelector('.lt b').textContent = title; pg.querySelector('.lt small').textContent = sub || ''; }
       pg.classList.remove('flt');
       pg.querySelector('.lvw').hidden = true;
+      pg.querySelector('.ls').onscroll = null;
       pg.querySelector('.ls').innerHTML = `<div class="lspin" role="progressbar" aria-label="${esc(T('media.library_loading', 'Loading'))}">${[0, 1, 2, 3, 4, 5, 6, 7].map((k) => `<i style="transform:rotate(${k * 45}deg);opacity:${(0.25 + 0.75 * (k + 1) / 8).toFixed(2)}"></i>`).join('')}</div>`;
     }
     _libUrl(url) {
@@ -12397,13 +13188,14 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       this._libMarkSt = null;
       this._libReclip();
       this._libTok = null;
+      this._libBusy = false;
       const wrap = this.shadowRoot.querySelector('.wrap');
       if (wrap && wrap.classList.contains('libon')) { wrap.classList.remove('libon'); this._libDeep(false); }
     }
     _libBack() {
       if (!this._lstack) return;
+      if (!this._libTok) this._lstack.pop();
       this._libTok = null;
-      this._lstack.pop();
       if (!this._lstack.length) { this._libClose(); return; }
       this._libDraw(this._lstack[this._lstack.length - 1], -1);
     }
@@ -12443,7 +13235,8 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     _libFilter(q) {
       const pg = this.shadowRoot.querySelector('.lbp');
       if (!pg) return;
-      const k = String(q || '').trim().toLowerCase(), ls = pg.querySelector('.ls');
+      const k = String(q || '').trim().toLowerCase(), ls = pg.querySelector('.ls'), top = this._lstack && this._lstack[this._lstack.length - 1];
+      if (top) top.q = String(q || '');
       pg.querySelector('.lf').classList.toggle('has', !!k);
       let n = 0;
       ls.querySelectorAll('[data-i]').forEach((el) => { const on = !k || (el._t || '').indexOf(k) >= 0; el.hidden = !on; if (on) n++; });
@@ -12452,6 +13245,12 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       if (k && !n) { if (!none) { none = document.createElement('div'); none.className = 'lnone'; ls.appendChild(none); } none.textContent = T('media.library_none', 'No matches'); }
       else if (none) none.remove();
       ls.querySelectorAll('.lr:not([hidden])').forEach((el, i) => el.classList.toggle('l1', i === 0));
+    }
+    _libPlace(node, ls) {
+      const y = node.y || 0, on = ls.onscroll;
+      ls.onscroll = () => { node.y = ls.scrollTop; on(); };
+      ls.scrollTop = y;
+      on();
     }
     _libHero(node, dir) {
       const pg = this._libPage(), n = node.n, res = node.res, cls = (n && (n.media_class || '')) || (res && res.media_class) || '';
@@ -12509,6 +13308,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       ls.querySelectorAll('[data-m]').forEach((el) => { el.onclick = (e) => { e.stopPropagation(); queue(el, kids[+el.dataset.m]); }; });
       ls.querySelectorAll('[data-i]').forEach((el) => { el.onclick = (e) => { e.stopPropagation(); const c = kids[+el.dataset.i]; if (c.can_expand && !(c.can_play && (c.media_class === 'track' || c.media_class === 'episode'))) this._libPush(c, 1); else if (c.can_play) play(c); }; });
       ls.onscroll = () => { const h = ha.offsetHeight - 70; pg.classList.toggle('hsc', ls.scrollTop > h); };
+      this._libPlace(node, ls);
       this._libMark();
       if (dir && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) ls.animate([{ transform: `translateX(${dir * 36}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: 'cubic-bezier(0.2, 0.9, 0.25, 1)' });
       return true;
@@ -12559,7 +13359,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       const ls = pg.querySelector('.ls'), inp = pg.querySelector('.lf input');
       pg.querySelector('.lvw').hidden = true;
       const name = depth === 1 ? T('media.library', 'Library') : src ? src.name : (res && res.title) || '';
-      inp.value = ''; pg.querySelector('.lf').classList.remove('has');
+      inp.value = node.q || ''; pg.querySelector('.lf').classList.toggle('has', !!node.q);
       inp.placeholder = T('media.library_filter', 'Filter {name}', { name });
       pg.classList.toggle('flt', kids.length > 6);
       if (!res || !kids.length) { ls.innerHTML = `<div class="lo2">${esc(res ? T('media.library_empty', 'Nothing here') : T('media.library_na', 'Not available'))}</div>`; return; }
@@ -12585,6 +13385,8 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       pg.classList.remove('scd');
       ls.onscroll = () => { const on = ls.scrollTop > 2; if (on && !pg.classList.contains('scd')) pg.querySelector('.lsv').style.top = ls.offsetTop + 'px'; pg.classList.toggle('scd', on); };
       kids.forEach((c, i) => { const el = ls.querySelector(`[data-i="${i}"]`); if (el) el._t = String(c.title || '').toLowerCase(); });
+      if (node.q) this._libFilter(node.q);
+      this._libPlace(node, ls);
       ls.querySelectorAll('[data-u]').forEach((el) => this._libArt(el, el.dataset.u));
       const pick = (c) => {
         if (!c) return;
@@ -12691,6 +13493,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
         pp.disabled = !live || !(playing ? (this._f(MF.PAUSE) || this._f(4096)) : (this._f(MF.PLAY) || this._f(MF.PAUSE)));
         if (!live) root.querySelectorAll('.prev, .next').forEach((b) => { b.disabled = true; });
       }
+      this._paintModes();
       const lv = q('.level > i');
       if (lv && !(q('.level')._drag) && !(this._volHold && Date.now() < this._volHold)) lv.style.width = ((Number(a.volume_level) || 0) * 100) + '%';
       this._progress();
@@ -13507,7 +14310,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     /* A device's extra functions as small tiles in the dashboard's own style, white when on, each with its state. */
     .btns { flex: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: min(100%, 300px); margin: 26px 0 66px; }
     .btns:has(> .btn:only-child) { grid-template-columns: minmax(0, 1fr); width: min(100%, 150px); }
-    .btns > .btn:nth-child(3):last-child { grid-column: 1 / -1; justify-self: center; width: calc(50% - 5px); }
+    .btns > .btn:nth-child(3):last-child { grid-column: 1 / -1; }
     .btns:empty { display: none; }
     .btn { position: relative; height: 60px; border: 0; border-radius: 18px; padding: 0 12px 0 10px; display: flex; align-items: center; gap: 10px; min-width: 0; text-align: left;
       background: rgba(var(--hv-pd, 0,0,0),0.26); color: var(--hv-pi, #fff); font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color .3s ease, color .3s ease, filter .4s ease; }
@@ -13525,6 +14328,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     .btn .tx small { font-size: 12.5px; font-weight: 500; color: rgba(var(--hv-pk2, 235,235,245),0.6); }
     .btn.on .tx small { color: rgba(60,60,67,0.6); }
     @media (min-width: 769px) { .btns { margin-bottom: 0; } :host .wrap.acts-wrap > :is(.ctl, .run, .orb, .stp) { margin: 30px 0 0; } }
+    @media (min-width: 769px) { :host .wrap.acts-wrap:has(> .btns > .btn:nth-child(3)) > .ctl, :host .wrap.acts-wrap:has(> .btns > .btn:nth-child(3)) > .stp > .ctl { height: calc(var(--ch) - 70px); } }
     .acts-wrap.bare .btns { display: flex; justify-content: center; width: auto; }
     .acts-wrap.bare .btn { width: 60px; padding: 0; justify-content: center; }
     .acts-wrap.bare .btn .tx { display: none; }
@@ -13599,7 +14403,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       if (c.icon && c.icon !== 'default') return c.icon;
       return (window.hemmaDomainGlyph && window.hemmaDomainGlyph(c.entity)) || 'default';
     }
-    _slots() { return [1, 2, 3].filter((n) => this._config['action_' + n + '_enabled'] !== false && this._config['action_' + n + '_entity']); }
+    _slots() { return [1, 2, 3, 4].filter((n) => this._config['action_' + n + '_enabled'] !== false && this._config['action_' + n + '_entity']); }
     _label(n) {
       const c = this._config, own = c['action_' + n + '_label'];
       if (own) return String(own);
@@ -14035,7 +14839,11 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
         try { d = canvasOf(lr.width, lr.height, (ctx) => ctx.drawImage(k, ...fitIn(k.naturalWidth, k.naturalHeight, lr.width, lr.height, getComputedStyle(k).objectFit))); } catch (_) { d = null; }
       }
       if (!d && k.tagName === 'IMG') { d = document.createElement('img'); d.src = k.src; }
-      if (!d && k instanceof SVGElement) { d = k.cloneNode(true); d.style.color = getComputedStyle(k).color; }
+      if (!d && k instanceof SVGElement) {
+        d = k.cloneNode(true); d.style.color = getComputedStyle(k).color;
+        const to = [d, ...d.querySelectorAll('*')];
+        [k, ...k.querySelectorAll('*')].forEach((n, i) => { const s = getComputedStyle(n); if (s.stroke !== 'none') ['fill', 'stroke', 'stroke-width', 'stroke-opacity', 'stroke-linecap', 'stroke-dasharray', 'stroke-dashoffset', 'opacity', 'transform'].forEach((x) => to[i].style.setProperty(x, s.getPropertyValue(x))); });
+      }
       if (!d) d = document.createElement('div');
       const kcs = d instanceof SVGElement ? getComputedStyle(k) : copyStyle(k, d);
       if (d.tagName === 'DIV') paintMask(kcs, d, lr.width, lr.height);
@@ -14129,7 +14937,8 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
   const LAND = 0.92, LAND_CARD = 0.7;
   const tileFade = (card, dur, out, late) => {
     const el = (card.shadowRoot && card.shadowRoot.querySelector('ha-card')) || card;
-    const look = late && tileLook(card), swap = look && alphaOf(look.fill) < 0.95;
+    if (!out && late === 'face') { card.style.visibility = 'hidden'; return { cancel() {} }; }
+    const look = late && tileLook(card), swap = look && (late === 'face' || alphaOf(look.fill) < 0.95);
     const at = late === 'card' ? LAND_CARD : LAND;
     const a = el.animate(out ? [{ opacity: 0 }, { opacity: 0, offset: swap ? at : late ? 0.4 : 0.35 }, { opacity: 1, offset: swap ? at : late ? 0.6 : 0.7 }, { opacity: 1 }] : [{ opacity: 1 }, { opacity: 0, offset: 0.25 }, { opacity: 0 }],
       { duration: dur, easing: 'linear', fill: 'forwards' });
@@ -14150,8 +14959,18 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       return `${fn}(${(id + (n - id) * k).toFixed(3)}${unit})`;
     }).join(' ');
   };
-  const material = (el, look, endBg, endFilter, dur, out, handoff) => {
+  const material = (el, look, endBg, endFilter, dur, out, handoff, ease) => {
     if (!endFilter || endFilter === 'none') endFilter = 'blur(0px)';
+    if (handoff === 'face') {
+      const bf = filterAt(endFilter, 0, look.blur || 0, look.filter), tile = { backgroundColor: look.fill, backdropFilter: bf, webkitBackdropFilter: bf };
+      const pane = { backgroundColor: endBg, backdropFilter: endFilter, webkitBackdropFilter: endFilter };
+      // Closing, the color keeps pace with the shape: a panel already tile-sized but still gray reads as a flash.
+      if (out) {
+        if (alphaOf(look.fill) >= 0.95) { tile.backdropFilter = endFilter; tile.webkitBackdropFilter = endFilter; }
+        el.animate([{ ...pane, offset: 0 }, { ...tile, offset: 0.86 }, { ...tile, offset: 1 }], { duration: dur, easing: ease || 'linear', fill: 'forwards' });
+      } else el.animate([{ ...tile, offset: 0 }, { ...pane, offset: 0.3 }, { ...pane, offset: 1 }], { duration: dur, easing: 'linear', fill: 'backwards' });
+      return;
+    }
     const f = (k) => filterAt(endFilter, k, 0);
     const at = (c, x, o) => ({ backgroundColor: c, backdropFilter: f(x), webkitBackdropFilter: f(x), offset: o });
     // Opening, a solid tile's glass starts as the tile and hides it. Closing, every glass clears at the end so the real tile, text and all, shows through as it lands.
@@ -14192,8 +15011,114 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     const d = Math.hypot(x + W / 2 - (t.left + t.width / 2), y + H / 2 - (t.top + t.height / 2));
     return { ease: spring.ease, dur: Math.round(spring.dur * (1 + Math.min(0.35, d / 1800))) };
   };
+  // A round photo only travels between its two circles; the panel itself is what becomes the tile.
+  const faceFly = (card, look, hero, grow, dur, ease, layer) => {
+    const sr = card.shadowRoot, cell = sr && sr.querySelector('#img-cell'), av = hero.el;
+    const cr = cell && layoutRect(cell), ar = layoutRect(av), acs = getComputedStyle(av);
+    const play = (el, frames, easing) => el.animate(grow ? frames : frames.map((f) => (f.offset == null ? f : { ...f, offset: +(1 - f.offset).toFixed(3) })).reverse(), { duration: dur, easing: easing || 'linear', fill: 'both' });
+    const fill = 'position:absolute;inset:0;border-radius:50%;';
+    if (!hero.glass) {
+      const box = document.createElement('div');
+      box.style.cssText = `position:fixed;left:${look.rect.left}px;top:${look.rect.top}px;width:${look.rect.width}px;height:${look.rect.height}px;border-radius:${look.radius}px;background:${look.fill};`;
+      if (look.filter && look.filter !== 'none') { box.style.backdropFilter = look.filter; box.style.webkitBackdropFilter = look.filter; }
+      layer.appendChild(box);
+      play(box, [{ opacity: 1, offset: 0 }, { opacity: 1, offset: grow ? 0 : 0.56 }, { opacity: 0, offset: grow ? 0.3 : 0.82 }, { opacity: 0, offset: 1 }]);
+    }
+    const words = document.createElement('div');
+    words.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:1;';
+    ['#name', '#state', '#label'].forEach((sel) => { const n = sr && sr.querySelector(sel); if (n && n.textContent.trim() && n.getBoundingClientRect().width) words.appendChild(cloneText(n).el); });
+    layer.appendChild(words);
+    play(words, grow ? [{ opacity: 1, offset: 0 }, { opacity: 0, offset: 0.14 }, { opacity: 0, offset: 1 }] : [{ opacity: 1, offset: 0 }, { opacity: 1, offset: 0.48 }, { opacity: 0, offset: 0.74 }, { opacity: 0, offset: 1 }]);
+    if (hero.glass && cr && cr.width && ar.width) play(words, [{ transform: 'none', offset: 0 }, { transform: `translate(${ar.left + ar.width - cr.left - cr.width}px, ${ar.top + ar.height / 2 - cr.top - cr.height / 2}px)`, offset: 1 }], ease);
+    // Artwork eases between the tile icon's circle and its own rounded corners, with the tile's icon underneath until it is covered.
+    const coverFly = () => {
+      const s = Math.min(ar.width, ar.height), k = cr.width / s, dx = cr.left + cr.width / 2 - ar.left - ar.width / 2, dy = cr.top + cr.height / 2 - ar.top - ar.height / 2;
+      const tilePic = cell.querySelector('img'), same = !!tilePic && !/^data:image\/svg|\/hemma_assets\/icons\//.test(tilePic.currentSrc || tilePic.src || '');
+      const src = [hero.src, same && tilePic].find((i) => i && i.complete && i.naturalWidth), was = hero.clone(), shadow = was.style.boxShadow;
+      const rad = parseFloat(hero.radius) || parseFloat(acs.borderTopLeftRadius) || 0;
+      const trip = document.createElement('div'), shade = document.createElement('div');
+      trip.style.cssText = `position:fixed;left:${ar.left}px;top:${ar.top}px;width:${ar.width}px;height:${ar.height}px;pointer-events:none;z-index:1;`;
+      shade.style.cssText = `position:absolute;inset:0;border-radius:${rad}px;box-shadow:${shadow && shadow !== 'none' ? shadow : 'none'};`;
+      let photo = was;
+      if (src) photo = canvasOf(ar.width, ar.height, (ctx) => ctx.drawImage(src, ...fitIn(src.naturalWidth, src.naturalHeight, ar.width, ar.height, 'cover')));
+      Object.assign(photo.style, { position: 'absolute', left: '0', top: '0', width: '100%', height: '100%', margin: '0', boxShadow: 'none', borderRadius: '0', visibility: 'visible' });
+      trip.append(shade, photo);
+      const disc = cloneShown(cell).el;
+      disc.style.zIndex = '1';
+      layer.append(disc, trip);
+      const x = (ar.width - s) / 2, y = (ar.height - s) / 2;
+      const clip = (p, offset) => ({ clipPath: `inset(${y * (1 - p)}px ${x * (1 - p)}px round ${s / 2 + (rad - s / 2) * p}px)`, offset });
+      if (grow && !same) play(photo, [clip(0, 0), clip(0, 0.12), clip(0.5, 0.19), clip(0.8, 0.27), clip(0.94, 0.36), clip(1, 0.5), clip(1, 1)]);
+      else play(photo, [clip(0, 0), clip(1, 1)], ease);
+      if (!same) play(photo, [{ opacity: 0, offset: 0 }, { opacity: 0, offset: grow ? 0 : 0.12 }, { opacity: 1, offset: grow ? 0.13 : 0.5 }, { opacity: 1, offset: 1 }]);
+      play(shade, [{ opacity: 0, offset: 0 }, { opacity: 0, offset: grow ? 0.45 : 0.85 }, { opacity: 1, offset: 1 }]);
+      play(disc, [{ transform: 'none', offset: 0 }, { transform: `translate(${-dx}px, ${-dy}px) scale(${(1 / k).toFixed(4)})`, offset: 1 }], ease);
+      play(disc, [{ opacity: 1, offset: 0 }, { opacity: 1, offset: grow ? 0.13 : 0.5 }, { opacity: 0, offset: grow ? 0.17 : 0.54 }, { opacity: 0, offset: 1 }]);
+      play(trip, [{ transform: `translate(${dx}px, ${dy}px) scale(${k.toFixed(4)})`, offset: 0 }, { transform: 'none', offset: 1 }], ease);
+    };
+    if (cr && cr.width && ar.width) {
+      if (hero.clone) coverFly();
+      else {
+        const im = av.querySelector('img'), pic = cell.querySelector('img');
+        const same = !!(im && pic && im.getAttribute('src') && new URL(im.src, location.href).href === new URL(pic.src, location.href).href);
+        const src = same && [im, pic].find((i) => i.complete && i.naturalWidth);
+        const dx = cr.left + cr.width / 2 - ar.left - ar.width / 2, dy = cr.top + cr.height / 2 - ar.top - ar.height / 2, k = cr.width / ar.width;
+        const there = `translate(${dx}px, ${dy}px) scale(${k.toFixed(4)})`;
+        const disc = cloneShown(cell).el;
+        if (src) disc.querySelectorAll('canvas, img').forEach((n) => n.remove());
+        disc.style.zIndex = '1';
+        const trip = document.createElement('div');
+        trip.style.cssText = `position:fixed;left:${ar.left}px;top:${ar.top}px;width:${ar.width}px;height:${ar.height}px;pointer-events:none;z-index:1;`;
+        const back = document.createElement('div');
+        back.style.cssText = fill + `background:${acs.background};`;
+        const ring = document.createElement('div');
+        ring.style.cssText = fill + `box-shadow:${acs.boxShadow};`;
+        trip.append(ring, back);
+        let photo = null;
+        if (src) {
+          photo = canvasOf(ar.width, ar.height, (ctx) => ctx.drawImage(src, ...fitIn(src.naturalWidth, src.naturalHeight, ar.width, ar.height, 'cover')));
+          photo.style.cssText = fill + 'width:100%;height:100%;';
+          trip.appendChild(photo);
+        } else {
+          const own = cloneShown(av).el;
+          Object.assign(own.style, { position: 'absolute', left: '0', top: '0', overflow: 'hidden', visibility: 'visible' });
+          const ini = av.querySelector('.ini');
+          if (own.lastChild && hero.badge && !hero.badge.hidden) own.lastChild.remove();
+          if (ini && ini.textContent.trim()) { const t = cloneText(ini), h = ini.getBoundingClientRect(); Object.assign(t.el.style, { position: 'absolute', left: (h.left - ar.left) + 'px', top: (h.top - ar.top) + 'px', overflow: 'visible' }); own.appendChild(t.el); }
+          back.appendChild(own);
+        }
+        const full = grow ? 0.3 : 0.9;
+        if (!src || getComputedStyle(cell).backgroundImage !== acs.backgroundImage) play(back, [{ opacity: 0, offset: 0 }, { opacity: 0, offset: grow ? 0 : 0.55 }, { opacity: 1, offset: full }, { opacity: 1, offset: 1 }]);
+        play(ring, [{ opacity: 0, offset: 0 }, { opacity: 0, offset: grow ? 0.2 : 0.6 }, { opacity: 1, offset: 1 }]);
+        if (hero.badge && !hero.badge.hidden && hero.badge.getBoundingClientRect().width) {
+          const b = cloneShown(hero.badge), z = b.el;
+          Object.assign(z.style, { position: 'absolute', left: (b.rect.left - ar.left) + 'px', top: (b.rect.top - ar.top) + 'px', boxShadow: getComputedStyle(hero.badge).boxShadow });
+          trip.appendChild(z);
+          play(z, [{ opacity: 0, transform: 'scale(0.4)', offset: 0 }, { opacity: 0, transform: 'scale(0.4)', offset: grow ? 0.3 : 0.7 }, { opacity: 1, transform: 'none', offset: grow ? 0.6 : 0.98 }, { opacity: 1, transform: 'none', offset: 1 }]);
+        }
+        layer.append(disc, trip);
+        const out = `translate(${-dx}px, ${-dy}px) scale(${(1 / k).toFixed(4)})`;
+        play(disc, [{ transform: 'none', offset: 0 }, { transform: out, offset: 1 }], ease);
+        play(disc, [{ opacity: 1, offset: 0 }, { opacity: 1, offset: full }, { opacity: 0, offset: full + 0.04 }, { opacity: 0, offset: 1 }]);
+        play(trip, [{ transform: there, offset: 0 }, { transform: 'none', offset: 1 }], ease);
+      }
+    }
+    if (grow) return;
+    // One frame swaps every copy for the real tile, so none of it shows twice.
+    const clock = words.getAnimations()[0], tileEl = (sr && sr.querySelector('ha-card')) || card;
+    const hand = () => {
+      if (!layer.isConnected) return;
+      if (((clock && clock.currentTime) || 0) < dur * LAND - 20) { requestAnimationFrame(hand); return; }
+      tileEl.getAnimations().forEach((x) => { try { if (x.effect.getKeyframes().some((f) => 'opacity' in f)) x.finish(); } catch (e) {} });
+      layer.style.visibility = 'hidden';
+      [...layer.querySelectorAll('*')].forEach((n) => { n.style.visibility = 'hidden'; });
+      if (hero.glass) hero.glass.style.visibility = 'hidden';
+    };
+    requestAnimationFrame(hand);
+  };
   // The tile becomes the panel's main control: same spot, size, corners and colors, its icon travelling into the control's.
   const heroFly = (card, look, hero, grow, dur, ease, layer) => {
+    if (hero.face) return faceFly(card, look, hero, grow, dur, ease, layer);
     const hr = hero.el.getBoundingClientRect(), hcs = getComputedStyle(hero.el), tr = look.rect;
     // A control drawn as a shape inside a plain box (the thermostat's ring) has no corners of its own; its outline is round.
     const ownR = hero.radius || (parseFloat(hcs.borderTopLeftRadius) ? hcs.borderTopLeftRadius : Math.min(hr.width, hr.height) / 2 + 'px');

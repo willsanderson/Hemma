@@ -62,8 +62,8 @@ const ELIST = `
 .band.detail .card .row .combo.hasdot2 > input { padding-left: 42px !important; }
 .band.detail .card .row .combo.hasdot > .cdot.lead { left: 0 !important; }
 .band.detail .card .row .combo.hasdot2 > .cdot.lead.dk { left: 20px !important; }
-.band.detail .col { background: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: none !important; padding: 0 !important; clip-path: none !important; border-radius: 0 !important; }
-.band.detail .col::before, .band.detail .col::after { display: none !important; }
+.band.detail :is(.col, .tilegrid) { background: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: none !important; padding: 0 !important; clip-path: none !important; border-radius: 0 !important; }
+.band.detail :is(.col, .tilegrid)::before, .band.detail :is(.col, .tilegrid)::after { display: none !important; }
 .col.badgecol > section.card:not([data-bid]) { order: 1; }
 .band.detail .card .adv { margin: 0 !important; padding: 0 !important; position: relative; }
 .band.detail .card .adv::before { content: ""; position: absolute; top: 0; left: 10px; right: 10px; height: .5px; background: var(--el-sep); }
@@ -87,6 +87,7 @@ const ELIST = `
 .band.detail .card .row > label { flex: 1 1 auto; min-width: 0; margin: 0 !important; align-self: center !important; padding: 0 !important; font-size: 15px !important; font-weight: 400 !important; color: var(--el-1) !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .band.detail .card .row > .drop { display: none !important; }
 .band.detail .card .row > .combo, .band.detail .card .row > div:not(.combo):has(> .combo), .band.detail .card .row > input { flex: 0 1 56%; min-width: 0; width: auto !important; }
+.band.detail .card .row > input.numf { flex: 0 0 76px; }
 .band.detail .card .row .combo > input, .band.detail .card .row > input { height: 40px !important; min-height: 0 !important; background-color: transparent !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; text-align: right; font-size: 15px !important; color: var(--el-2) !important; padding: 0 19px 0 0 !important; }
 .band.detail .card .row .combo::after, .band.detail .card .row .colorfield::after { right: 0 !important; }
 .band.detail .card .row > input { padding-right: 0 !important; }
@@ -152,7 +153,7 @@ const ELIST = `
 .band.detail .card.grouped > :is(.subcard, .gfoot, .camnote) + .subcard { margin-top: 20px !important; }
 .band.detail .card.grouped > :is(.gfoot, .camnote) { padding-left: 10px !important; padding-right: 10px !important; }
 .band.detail .card.grouped > .subtitle { margin: 20px 10px 8px !important; font-size: 13px !important; font-weight: 700 !important; letter-spacing: 0; text-transform: none; color: var(--el-1) !important; }
-.band.detail .card .row { min-height: 44px; padding: 0 10px !important; gap: 10px; }
+.band.detail .card .row { min-height: 50px; padding: 0 10px !important; gap: 10px; }
 .band.detail .card :is(.empty-note, .cdesc, .subhead) { padding-left: 10px !important; padding-right: 10px !important; }
 .band.detail .card .row + .row::before, .band.detail .card .row + .shots + .row::before, .band.detail :is(.card, .tile) .addrow::before { left: 10px !important; right: 10px !important; }
 .band.detail .card .row > label, .band.detail .card .colorfield, .band.detail .card .colorfield .clabel { font-size: 14px !important; }
@@ -175,25 +176,38 @@ const ELIST = `
 .band.detail :is(.card, .tile) .addrow i { width: 17px; height: 17px; }
 .band.detail .card .row:has(> .chipwrap) { padding: 11px 10px !important; }
 .band.detail .card .shots { padding: 12px 10px 34px !important; }
-.band.detail .card .sw { width: 38px !important; height: 22px !important; flex: 0 0 38px !important; }
-.band.detail .card .sw::after { top: 2px !important; left: 2px !important; width: 22px !important; height: 18px !important; }
-.band.detail .card .sw[aria-checked="true"]::after { transform: translateX(12px) !important; }
+.sw { box-sizing: border-box; width: 38px !important; height: 22px !important; flex: 0 0 38px !important; }
+.sw::after { top: 2px !important; left: 2px !important; width: 22px !important; height: 18px !important; }
+.sw[aria-checked="true"]::after { transform: translateX(12px) !important; }
 .phonepanel .chead h2, .grouprow .chead h2, .badgecol .card .chead h2, .tilegrid .tile .thead .grow, .sortstrip .bandtog { font-size: 14px !important; }
 @media (pointer: coarse) {
   .col.phonepanel, .band.detail .card.sel:not(.grouped), .band.detail .card.grouped > .subcard { border-radius: 14px !important; }
   .col.phonepanel { clip-path: inset(0 round 14px) !important; }
   .band.detail .col.phonepanel { clip-path: none !important; }
-  .band.detail .card .row, .band.detail :is(.card, .tile) .addrow { min-height: 44px; padding: 0 14px !important; }
+  .band.detail .card .row, .band.detail :is(.card, .tile) .addrow { padding: 0 14px !important; }
   .band.detail .card .row + .row::before, .band.detail .card .row + .shots + .row::before, .band.detail :is(.card, .tile) .addrow::before { left: 14px !important; right: 14px !important; }
   .band.detail .card .row > label, .band.detail .card .row .combo > input, .band.detail .card .row > input, .band.detail .card .colorfield, .band.detail :is(.card, .tile) .addrow, .band.detail .card.grouped > .subtitle { font-size: 15px !important; }
   .band.detail .card.grouped > .subtitle { margin: 20px 14px 8px !important; }
   .band.detail .card.grouped > :is(.gfoot, .camnote) { padding-left: 14px !important; padding-right: 14px !important; }
-  .band.detail .card .sw { width: 50px !important; height: 30px !important; flex: 0 0 50px !important; }
-  .band.detail .card .sw::after { width: 32px !important; height: 26px !important; }
-  .band.detail .card .sw[aria-checked="true"]::after { transform: translateX(14px) !important; }
+  .sw { width: 50px !important; height: 30px !important; flex: 0 0 50px !important; }
+  .sw::after { width: 32px !important; height: 26px !important; }
+  .sw[aria-checked="true"]::after { transform: translateX(14px) !important; }
   .phonepanel .chead h2, .grouprow .chead h2, .badgecol .card .chead h2, .tilegrid .tile .thead .grow, .sortstrip .bandtog { font-size: 15px !important; }
 }
 `;
+const TILE_ROWS = `
+.band.detail .tile.tnew .tbody .row > .combo.hasicon.hasicon > input { padding-left: 40px !important; text-align: right !important; }
+.band.detail .tile.tnew .tbody .row > .combo > .eidline { position: absolute; top: calc(50% + 4px); right: 19px; max-width: calc(100% - 19px); font-size: 11.5px; line-height: 1.2; color: var(--el-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+.band.detail .tile.tnew .tbody .row.hasid > .combo > input { transform: translateY(-8px); }
+.band.detail .tile.tnew .tilehero { border-radius: 12px; }
+@media (pointer: coarse) { .band.detail .tile.tnew .tilehero { border-radius: 14px; } }
+`;
+// One set of rules: whatever styles a settings page also styles a tile's page.
+const asTile = (css) => css.replace(/([^{}]+)\{([^{}]*)\}/g, (m, sel, body) => {
+  const t = sel.split(/,(?![^(]*\))/).filter((x) => x.includes(".band.detail .card")).map((x) => x.trim()
+    .replace(".card.grouped >", ".tile.tnew.grouped .tbody >").replace(".card.sel", ".tile.tnew.sel").replace(".detail .card ", ".detail .tile.tnew .tbody "));
+  return t.length ? `${m}\n${t.join(", ")} {${body}}` : m;
+});
 const TAB_SVG = '<svg viewBox="0 0 24 19" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.2" y="1.2" width="21.6" height="16.6" rx="4.5"/><path d="M8.6 1.2v16.6"/></svg>';
 const EN_WIDE = `
   :host { padding: 0 !important; }
@@ -211,10 +225,10 @@ const HCLK = `url('data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://w
 const CHEV = `url('data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 15"><path d="M1.5 1.5 7.5 7.5 1.5 13.5" fill="none" stroke="black" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>')}')`;
 const PLUS = `url('data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 18"><path d="M9 3v12M3 9h12" fill="none" stroke="black" stroke-width="2.2" stroke-linecap="round"/></svg>')}')`;
 const TOGGLE = ["light", "switch", "fan", "input_boolean", "humidifier", "cover", "lock"];
-const PANELS = { light: "light", cover: "cover", fan: "fan", climate: "thermostat", humidifier: "humidifier", lock: "lock", plant: "plant", media_player: "media", vacuum: "vacuum", timer: "timer" };
+const PANELS = { light: "light", cover: "cover", fan: "fan", climate: "thermostat", humidifier: "humidifier", lock: "lock", plant: "plant", media_player: "media", vacuum: "vacuum", timer: "timer", person: "person" };
 const TEAL = "var(--hemma-color-teal, #00C3D0)", YEL = "var(--hemma-color-yellow, #FFCC00)";
 const FALLBACK_C = "var(--hemma-icon-fallback-color, rgba(255,255,255,0.95))";
-const ON_COLOR = { light: YEL, fan: TEAL, humidifier: TEAL, climate: TEAL, vacuum: "var(--hemma-badge-vacuum-color, var(--hemma-color-orange, #FF9230))", cover: TEAL, media_player: TEAL, lock: TEAL, plant: YEL, timer: "var(--hemma-color-orange, #FF9230)" };
+const ON_COLOR = { light: YEL, fan: TEAL, humidifier: TEAL, climate: TEAL, vacuum: "var(--hemma-badge-vacuum-color, var(--hemma-color-orange, #FF9230))", cover: TEAL, media_player: TEAL, lock: TEAL, plant: YEL, timer: "var(--hemma-color-orange, #FF9230)", person: "var(--hemma-color-blue, #0A84FF)" };
 const domainOf = (id) => String(id).split(".")[0];
 let NATIVE_NBK = false;
 let NATIVE_NPC = false;
@@ -353,6 +367,7 @@ const CSS = `
   .mnu button.red { color: #FF6961; }
   .mnu.pop2 { position: fixed; z-index: 75; }
   .mnu.ricp { width: 292px; padding: 12px; }
+  .mnu.inpane { background: rgba(62,62,65,.97); }
   .mnu.ricp .pt { display: block; margin: 0 2px 10px; font-size: 14px; font-weight: 600; }
   .mnu .icg { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; max-height: 260px; overflow-y: auto; }
   .mnu .ic2 { all: unset; box-sizing: border-box; aspect-ratio: 1; border-radius: 10px; display: grid; place-items: center; background: rgba(255,255,255,.1); cursor: pointer; }
@@ -643,23 +658,19 @@ const CSS = `
   .edwarm { position: fixed; top: 0; bottom: 0; right: -460px; width: 416px; visibility: hidden; pointer-events: none; overflow: hidden; }
   .edb .studio.pending { opacity: 0; pointer-events: none; }
   .edsk { position: absolute; inset: 0; z-index: 1; padding: 0 18px; pointer-events: none; }
-  .edsk .skh { display: block; width: 74px; height: 11px; margin: 46.25px 14px 12.25px; border-radius: 6px; background: rgba(255,255,255,.12); }
-  .edsk .skg + .skh { margin-top: 24px; }
-  .edsk > .skg:first-child { margin-top: 18.5px; }
   .edsk { overflow: hidden; }
-  .edsk .skg .skd { flex: none; margin-left: auto; width: 52px; height: 11px; border-radius: 6px; background: rgba(255,255,255,.08); animation: edsk 1.4s ease-in-out infinite; }
-  .edsk .skg span.ska { height: 52px; }
-  .edsk .skg span.ska em { width: 26%; background: color-mix(in oklab, var(--acc, #FF9230) 35%, rgba(255,255,255,.12)); }
+  .edsk .skh { display: block; height: 11px; margin: 30.5px 14px 12px; border-radius: 6px; background: rgba(255,255,255,.12); }
   .edsk .skg { border-radius: 12px; background: rgba(255,255,255,.08); padding: 4px 0; }
-  .edsk .skg span { display: flex; align-items: center; gap: 12px; height: 52px; padding: 0 14px; }
-  .edsk .skg span + span { box-shadow: inset 52px .5px 0 -52px transparent, 0 -.5px 0 0 rgba(255,255,255,.06); }
+  .edsk .skg span { position: relative; display: flex; align-items: center; gap: 12px; height: 52px; padding: 0 14px; }
+  .edsk .skg span + span::before { content: ""; position: absolute; left: 14px; right: 14px; top: 0; height: 1px; background: rgba(255,255,255,.1); }
+  .edsk .skg span:not(.ska)::after { content: ""; position: absolute; right: 14px; top: 16px; width: 20px; height: 20px; background: rgba(255,255,255,.2); --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E"); -webkit-mask: var(--m) center/contain no-repeat; mask: var(--m) center/contain no-repeat; }
   .edsk .skg b { flex: none; width: 30px; height: 30px; border-radius: 8px; background: rgba(255,255,255,.12); }
-  .edsk .skg em { width: 46%; height: 12px; border-radius: 6px; background: rgba(255,255,255,.12); }
-  .edsk .skg span:nth-child(3n+2) em { width: 34%; }
-  .edsk .skg span:nth-child(3n) em { width: 56%; }
-  .edsk :is(.skh, b, em) { animation: edsk 1.4s ease-in-out infinite; }
+  .edsk .skg em { flex: none; height: 12px; border-radius: 6px; background: rgba(255,255,255,.12); }
+  .edsk .skg .skd { flex: none; margin: 0 32px 0 auto; height: 11px; border-radius: 6px; background: rgba(255,255,255,.08); }
+  .edsk .skg span.ska em { background: color-mix(in oklab, #0A84FF 45%, rgba(255,255,255,.12)); }
+  .edsk :is(.skh, b, em, .skd) { animation: edsk 1.4s ease-in-out infinite; }
   @keyframes edsk { 50% { opacity: .45; } }
-  @media (prefers-reduced-motion: reduce) { .edsk :is(.skh, b, em) { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .edsk :is(.skh, b, em, .skd) { animation: none; } }
   .edres { position: absolute; inset: 0; z-index: 4; overflow-y: auto; padding: 6px 20px 24px; background: var(--edp, var(--solid)); }
   .edres[hidden] { display: none; }
   .rg { border-radius: 18px; background: rgba(255,255,255,.1); overflow: hidden; }
@@ -877,11 +888,17 @@ const CSS = `
   .t .ic.pic, .t.on .ic.pic { overflow: hidden; background: rgba(255,255,255,.14); }
   .t.on .ic.pic { background: rgba(118,118,128,.14); }
   .t .ic.pic { position: relative; }
+  .t[data-e^="person."] .ic { background: linear-gradient(135deg, var(--hemma-color-blue, #0A84FF), #3a5bd9) !important; color: #fff !important; }
   .t .ic.pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 50%; }
   .t .ic ha-icon { --mdc-icon-size: 24px; display: flex; }
   .t .ic i { width: 27px; height: 27px; background: currentColor; -webkit-mask: var(--i) center/contain no-repeat; mask: var(--i) center/contain no-repeat; }
   .t .ic.num { color: rgba(255,255,255,0.9); }
   .t.on .ic { background: var(--c, #FFCC00); color: #fff; }
+  :host .t.apr.on .ic.ic { position: relative; background: none; color: var(--c); transition: none; }
+  .t.apr .ic i { width: 53%; height: 53%; }
+  .t .prg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--c); stroke-width: 3; transform: rotate(-90deg); }
+  .t .prg circle:first-child { stroke-opacity: .2; }
+  .t .prg circle:last-child { stroke-linecap: round; stroke-dasharray: 100 100; transition: stroke-dashoffset .8s ease; }
   .t .tx { min-width: 0; }
   .t b { display: block; font-size: 15px; font-weight: 550; line-height: 17.25px; color: rgba(255,255,255,0.98); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .t .tx > span { display: block; font-size: 15px; line-height: 17.25px; color: rgba(255,255,255,0.72); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1101,7 +1118,7 @@ const CSS = `
     :host(.ph) .main.sub .scs + h3 { margin-top: 36px; }
     :host(.ph) .main.sub :is(.bds, .chips) + h3 { margin-top: 28.5px; }
     :host(.ph) .main.sub .grid + h3 { margin-top: 26px; }
-    :host(.ph) { font-family: var(--nfont, var(--ha-font-family-body, -apple-system, BlinkMacSystemFont, system-ui, sans-serif)); }
+    :host(.ph) { font-family: var(--nfont, var(--primary-font-family, -apple-system, BlinkMacSystemFont, system-ui, sans-serif)); }
     :host(.ph) .top h1 { letter-spacing: -0.5px; position: relative; top: 0.5px; }
     :host(.ph) h3 { letter-spacing: -0.3px; position: relative; top: 0.5px; }
     :host(.ph) .t .tx { position: relative; top: 0.7px; }
@@ -1306,6 +1323,7 @@ const CSS = `
   .main.fx .frow .t { flex: none; width: var(--fcol); height: var(--fh); border-radius: 26px; padding: 13px 15px 15px; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 0; }
   .main.fx .frow .t .ic { width: calc(var(--fh) * 0.22); height: calc(var(--fh) * 0.22); font-size: calc(var(--fh) * 0.09); }
   .main.fx .frow .t .ic i { width: 63%; height: 63%; }
+  .main.fx .frow .t.apr .ic i { width: 53%; height: 53%; }
   .main.fx .frow .t .tx { width: 100%; }
   .main.fx .frow .t b { font-size: 19px; font-weight: 550; letter-spacing: -0.18px; line-height: 1.15; }
   .main.fx .frow .t .tx > span { font-size: 16px; line-height: 1.15; }
@@ -1414,7 +1432,7 @@ const CSS = `
   :host(.mini.lt.tab) .page.sideon .side button.tg, :host(.mini.lt.fd:not(.tab):not(.ph)) .page .side button.tg { background: rgba(255,255,255,.8); color: #111; }
   :host(.mini.fd:not(.tab):not(.ph)) .page .side button.tg::before, :host(.mini.fd:not(.tab):not(.ph)) .page .side button.tg::after, :host(.mini.tab) .page.sideon .side button.tg::before, :host(.mini.tab) .page.sideon .side button.tg::after { display: none; }
   :host(.tab) .page.sideon .side button.tg.tg { position: fixed; left: calc(var(--sw, 264px) - 54px); top: 32px; opacity: 1; }
-  :host(.fd) .nav { position: absolute; z-index: 2; top: 42px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 4px; box-sizing: border-box; height: 44px; max-width: calc(100% - 420px); padding: 0 6px; border-radius: 9999px; overflow-x: auto; scrollbar-width: none; pointer-events: auto; background: var(--hv-tab-fill, var(--hemma-pill-fill, rgba(40,40,44,.78))); transition: opacity .3s ease; }
+  :host(.fd) .nav { position: absolute; z-index: 2; top: 42px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 4px; box-sizing: border-box; height: 44px; max-width: calc(100% - 9vw - 452px); padding: 0 6px; border-radius: 9999px; overflow-x: auto; scrollbar-width: none; pointer-events: auto; background: var(--hv-tab-fill, var(--hemma-pill-fill, rgba(40,40,44,.78))); transition: opacity .3s ease; }
   :host(.mini.fd) .nav { background: rgba(255,255,255,.2); }
   :host(.fd.cat:not(.tab):not(.ph)) .main:not(.fx) { padding-top: 39.1px; }
   :host(.fd.cat:not(.tab):not(.ph)) .hdr .back { top: 42px; }
@@ -1665,6 +1683,9 @@ const CSS = `
   :host(.edl) .pl { background: rgba(118,118,128,.16); }
   :host(.edl) .edsk .skh, :host(.edl) .edsk .skg b, :host(.edl) .edsk .skg em { background: rgba(0,0,0,.08); }
   :host(.edl) .edsk .skg .skd { background: rgba(0,0,0,.06); }
+  :host(.edl) .edsk .skg span + span::before { background: rgba(60,60,67,.18); }
+  :host(.edl) .edsk .skg span:not(.ska)::after { background: rgba(60,60,67,.2); }
+  :host(.edl) .edsk .skg span.ska em { background: color-mix(in oklab, #0A84FF 35%, rgba(0,0,0,.08)); }
   :host(.edl) .edcl .rv { background: rgba(118,118,128,.14); }
   :host(.glass.gd) .er1 .edx, :host(.glass.gd) .eur { background: rgba(118,118,128,.14); }
   :host(.glass.gd) .edsr { background: rgba(118,118,128,.14); color: rgba(60,60,67,.6); }
@@ -1887,13 +1908,63 @@ const CSS = `
   .tseg > .knob ~ button.on { background: transparent; box-shadow: none; }
   .tseg button { all: unset; position: relative; z-index: 1; height: 30px; border-radius: 15px; text-align: center; line-height: 30px; font-size: 14px; font-weight: 500; cursor: pointer; transition: background-color .22s ease; }
   .tseg button.on { background: rgba(255,255,255,.22); box-shadow: 0 1px 3px rgba(0,0,0,.18); }
-  .tsw { all: unset; flex: none; position: relative; width: 63px; height: 28px; margin-left: auto; border-radius: 14px; background: rgba(120,120,128,.32); cursor: pointer; transition: background-color .25s ease; }
-  .tsw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 38px; height: 24px; border-radius: 12px; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,.2); transition: left .3s cubic-bezier(.32,.72,0,1); }
+  .tsw { all: unset; flex: none; position: relative; width: 38px; height: 22px; margin-left: auto; border-radius: 15px; background: rgba(120,120,128,.32); cursor: pointer; transition: background-color .25s ease; }
+  .tsw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 22px; height: 18px; border-radius: 13px; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,.2); transition: left .3s cubic-bezier(.32,.72,0,1); }
   .tsw.on { background: #34c759; }
-  .tsw.on::after { left: 23px; }
+  .tsw.on::after { left: 14px; }
+  @media (pointer: coarse) { .tsw { width: 50px; height: 30px; } .tsw::after { width: 32px; height: 26px; } .tsw.on::after { left: 16px; } }
 `;
 
+const WL_SEEN = "2.8.0";
+const WL_HELLO = "M-3.8 222.0C58.6 194.0 133.4 118.0 154.6 54.0C166.4 18.0 162.8 0.0 149.8 0.0C130.8 0.0 114.6 34.0 103.8 70.0C87.0 126.0 66.0 196.0 48.0 256.0C64.8 200.0 103.2 152.0 132.2 152.0C157.2 152.0 155.2 172.0 147.6 194.0C143.0 206.0 139.2 212.0 135.6 224.0C129.6 244.0 136.0 256.0 152.0 256.0C184.0 256.0 253.2 212.0 262.2 182.0C268.2 162.0 259.2 152.0 245.2 152.0C221.2 152.0 200.0 176.0 191.0 206.0C182.0 236.0 194.0 256.0 220.0 256.0C253.0 256.0 341.4 138.0 368.0 56.0C380.4 18.0 376.8 0.0 363.8 0.0C344.8 0.0 328.6 34.0 317.8 70.0C304.0 116.0 289.6 164.0 275.8 210.0C266.8 240.0 272.0 256.0 292.0 256.0C325.0 256.0 413.4 138.0 440.0 56.0C452.4 18.0 448.8 0.0 435.8 0.0C416.8 0.0 400.6 34.0 389.8 70.0C376.0 116.0 361.6 164.0 347.8 210.0C338.8 240.0 344.0 256.0 364.0 256.0C392.0 256.0 414.6 234.0 431.0 206.0C449.2 172.0 473.2 152.0 497.2 152.0C465.2 152.0 438.0 176.0 429.0 206.0C420.0 236.0 434.0 256.0 461.0 256.0C490.0 256.0 517.2 232.0 526.5 201.0C535.8 170.0 521.2 152.0 497.2 152.0C475.2 152.0 469.4 178.0 494.5 181.0C525.6 184.0 565.2 172.0 597.8 150.0";
 const WL_CSS = `
+.wl.nw .wl-art{background:radial-gradient(circle at 12% 0,#c79d51,transparent 62%),radial-gradient(circle at 92% 110%,#6b3b5a,transparent 72%),radial-gradient(circle at 90% -10%,#e39a6f,transparent 55%),#bb644c}
+.wl.nw:not(.ph) .wl-art{height:min(300px,38vh)}
+.wl.nw .wl-tx :is(h2,p){text-wrap:balance}
+.wl-tx small{font-size:14px;line-height:1.2;font-weight:600;color:#6b6e75}
+.wl.hl .wl-sh{visibility:hidden;transition:none}
+.wl.hl .wl-scrim{background:none;transition:none}
+.wl-hi{position:absolute;inset:0;overflow:hidden;background:#bb644c;cursor:pointer}
+.wl-hi b{position:absolute;width:120%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,var(--k) 0,color-mix(in srgb,var(--k) 55%,transparent) 38%,transparent 70%);animation:wlDrift 13s ease-in-out infinite alternate}
+.wl-hi b:nth-child(1){--k:#c79d51;left:-45%;top:-50%}
+.wl-hi b:nth-child(2){--k:#6b3b5a;right:-50%;bottom:-60%;animation-duration:17s;animation-direction:alternate-reverse}
+.wl-hi b:nth-child(3){--k:#e39a6f;right:-30%;top:-65%;animation-duration:15s}
+.wl.ph .wl-hi b{width:230%}
+@keyframes wlDrift{to{transform:translate(14%,12%) scale(1.15)}}
+.wl-wd{position:absolute;inset:0}
+.wl-hi svg{position:absolute;left:50%;top:50%;width:min(50%,900px);transform:translate(-50%,-52%);overflow:visible}
+.wl.ph .wl-hi svg{width:min(72%,520px)}
+.wl-hi path{fill:none;stroke:#fff;stroke-width:17;stroke-linecap:round;stroke-linejoin:round}
+.wl-st{display:grid;gap:10px}
+.wl-tl{display:flex;align-items:center;gap:12px;width:276px;box-sizing:border-box;padding:13px 16px;border-radius:22px;background:#fff;color:#111;text-align:left;font-size:15px;font-weight:600;line-height:1.25;box-shadow:0 8px 24px rgba(0,0,0,.14)}
+.wl-tl>span,.wl-mv>div>span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wl-tl em,.wl-mv em{display:block;font-style:normal;font-weight:500;font-size:14px;color:#6b6e75}
+.wl-gi{width:38px;height:38px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff}
+.wl-ic{display:block;flex:none;width:22px;height:22px;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+.wl-up{animation:wlUp .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,0s)}
+@keyframes wlUp{from{opacity:0;transform:translateY(18px)}}
+.wl-d3{display:flex;gap:18px}
+.wl-d3>div{display:grid;gap:10px;justify-items:center;color:#fff;font-size:15px;font-weight:600}
+.wl-mini{width:98px;height:176px;box-sizing:border-box;border-radius:20px;border:4px solid #111;padding:18px 8px 0;display:grid;grid-template-columns:1fr 1fr;gap:5px;align-content:start}
+.wl-mini i{height:22px;border-radius:7px;background:#fff}
+.wl-mini i:first-child{grid-column:1/-1;height:9px;width:62%;border-radius:5px;margin-bottom:5px}
+.wl-mini i.o{background:rgba(0,0,0,.28)}
+.wl-mini i.w{grid-column:1/-1;height:40px;background:rgba(255,255,255,.45)}
+.wl-rg{position:relative;width:44px;height:44px;flex:none;display:grid;place-items:center;color:#00a7b3}
+.wl-rg svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.wl-rg circle{fill:none;stroke-width:4;stroke:#e3e6ea}
+.wl-rg circle+circle{stroke:#00c0cf;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:var(--o);animation:wlFill 1.6s .35s cubic-bezier(.3,0,.2,1) both}
+@keyframes wlFill{from{stroke-dashoffset:100}}
+.wl-mv{width:296px;box-sizing:border-box;border-radius:26px;background:rgba(255,255,255,.96);color:#111;padding:8px 16px;box-shadow:0 10px 30px rgba(0,0,0,.18);text-align:left}
+.wl-mv>div{display:flex;align-items:center;gap:12px;height:56px;font-size:16px;font-weight:600;line-height:1.3}
+.wl-mv>div+div{border-top:1px solid #e6e7eb}
+.wl-al{width:38px;height:38px;border-radius:9px;background:linear-gradient(#5b1f2b,#f0713a 55%,#ffd27a);flex:none}
+.wl-eq{display:flex;flex:none;gap:3px;align-items:flex-end;height:18px;color:#00808a}
+.wl-eq i{width:4px;height:100%;border-radius:2px;background:currentColor;transform-origin:50% 100%;animation:wlEq .8s ease-in-out infinite alternate}
+.wl-eq i:nth-child(2){animation-delay:-.4s}.wl-eq i:nth-child(3){animation-delay:-.65s}
+@keyframes wlEq{from{transform:scaleY(.3)}}
+.wl-a1{opacity:0;animation:wlOut .4s 1.5s both}.wl-a2{animation:wlIn .4s 1.5s both}
+@keyframes wlOut{from{opacity:1}to{opacity:0}}@keyframes wlIn{from{opacity:0}}
 .wl{position:fixed;inset:0;z-index:2147483000;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .wl-scrim{position:absolute;inset:0;background:rgba(10,8,10,0);transition:background-color .4s ease}
 .wl.in .wl-scrim{background:rgba(10,8,10,.5)}
@@ -1988,7 +2059,7 @@ class HemmaNativePanel extends HTMLElement {
     if (this._stale(h)) return;
     if (window.hemmaTimerWatch) window.hemmaTimerWatch(h, this._timerIds());
     if (first) { this._boot(); this._startLocal(); this._vacWarm(); }
-    else if (this._layout) {
+    else if (this._layout && !this._hiOn) {
       if (typeof this._pvDark !== "boolean" && this._hvDark !== undefined && this._darkNow() !== this._hvDark && !this._edit) this._darkFade();
       else { this._hvSet(); this._refresh(); }
     }
@@ -2071,7 +2142,24 @@ class HemmaNativePanel extends HTMLElement {
     window.addEventListener("keydown", this._onKeyCap, true);
     window.addEventListener("keydown", this._onKey);
     window.hemmaSensorPop = (id) => this.isConnected && !this._miBusy && this._sensorPop(id);
-    window.hemmaOpenUpdates = (id) => { if (!this.isConnected || !customElements.get("hemma-updates-panel")) return false; this._openPanel(id, { type: "custom:hemma-updates-panel" }); return true; };
+    window.hemmaOpenUpdates = (id, repair) => { if (!this.isConnected || !customElements.get("hemma-updates-panel")) return false; this._openPanel(id || "update.repairs", Object.assign({ type: "custom:hemma-updates-panel" }, id ? {} : { name: T("updates.title", "Software Updates") }, repair ? { repair } : {})); return true; };
+    const tilesOf = (tpl) => ((this._layout && this._layout.rooms) || []).flatMap((r) => r.cards || []).filter((c) => c && !c.cc && (c.tpl || []).includes(tpl));
+    window.hemmaApplianceTiles = () => {
+      const seen = new Set();
+      return (this.isConnected ? tilesOf("hemma_appliance") : []).filter((c) => c.entity && !seen.has(c.entity) && seen.add(c.entity)).map((c) => ({ entity: c.entity, name: c.name || "", variables: c.V || {} }));
+    };
+    window.hemmaOpenTile = (names, id) => {
+      if (!this.isConnected || !this._layout) return false;
+      if (names.includes("hemma_appliance")) {
+        if (!id) return false;
+        this._openCard(tilesOf("hemma_appliance").find((c) => c.entity === id || Object.values(c.V || {}).includes(id)) || { tpl: ["hemma_appliance"], entity: id, V: {}, name: "" });
+        return true;
+      }
+      const k = names.includes("hemma_battery") ? "battery" : names.includes("hemma_plex_recently_added") ? "plex_recently_added" : "";
+      if (!k) return false;
+      this._openCard(tilesOf("hemma_" + k)[0] || { tpl: ["hemma_" + k], entity: "sensor." + k, V: {}, name: "" });
+      return true;
+    };
     window.hemmaPushPeer = () => {
       const m = this.isConnected && this._host.classList.contains("ph") && !this._xing && this._root.querySelector(".main:not(.prev):not(.under)");
       return m ? { els: [...m.children], V: window.innerWidth } : null;
@@ -2283,12 +2371,111 @@ class HemmaNativePanel extends HTMLElement {
   }
 
   _storeCfgs() {
-    if (!this._scP) this._scP = this._hass.callWS({ type: "hemma/layout/dashboards" }).then((r) => (r && r.desktop ? r : null), () => null).finally(() => setTimeout(() => { this._scP = null; }, 1000));
+    if (!this._scP) {
+      const type = "hemma/layout/dashboards", H = this._hass;
+      this._scP = (this._boardsOff ? H.callWS({ type }) : H.callWS({ type, board: this._boardWant() }).catch((e) => { if (!e || e.code !== "invalid_format") throw e; this._boardsOff = true; return H.callWS({ type }); }))
+        .then((r) => { if (r && r.board) this._boardTook(r); return r && r.desktop ? r : null; }, (e) => { if (this._board) throw e; return null; })
+        .finally(() => setTimeout(() => { this._scP = null; }, 1000));
+      this._scP.catch(() => {});
+    }
     return this._scP;
   }
 
+  _boardPinned() { try { return localStorage.getItem("hemma_board") || ""; } catch (e) { return ""; } }
+
+  _boardVisit() { try { return sessionStorage.getItem("hemma_board_visit") || ""; } catch (e) { return ""; } }
+
+  _boardWant() {
+    if (PV) { const o = (window.frameElement || {})._pvOwner; return (o && o._board) || "main"; }
+    return (this._edit && (this._board || "main")) || this._boardVisit() || this._boardPinned() || "auto";
+  }
+
+  _boardHome() { const pin = this._boardPinned(); return pin && (this._boards || []).some((b) => b.id === pin) ? pin : this._mine || "main"; }
+
+  _boardSet(r) {
+    if (!r || !r.boards) return;
+    this._boards = r.boards;
+    this._mine = r.mine;
+  }
+
+  _boardTook(r) {
+    this._boardSet(r);
+    this._board = r.board === "main" ? null : r.board;
+    if (PV) return;
+    const has = (id) => r.boards.some((b) => b.id === id);
+    try {
+      if (this._boardVisit() && !has(this._boardVisit())) sessionStorage.removeItem("hemma_board_visit");
+      const pin = this._boardPinned();
+      if (pin && !has(pin)) localStorage.removeItem("hemma_board");
+      else if (pin && Date.now() - (+localStorage.getItem("hemma_board_seen") || 0) > 864e5) this._boardTell(pin);
+    } catch (e) {}
+  }
+
+  async _boardTell(id) {
+    let dev = "";
+    try {
+      dev = localStorage.getItem("hemma_device_id") || "";
+      if (!dev) { dev = [...crypto.getRandomValues(new Uint8Array(9))].map((n) => n.toString(16).padStart(2, "0")).join(""); localStorage.setItem("hemma_device_id", dev); }
+      localStorage.setItem("hemma_board_seen", String(Date.now()));
+    } catch (e) { return; }
+    try { this._boardSet(await this._hass.callWS({ type: "hemma/boards/device", device: dev, board: id || null })); } catch (e) {}
+  }
+
+  async _boardPin(id) {
+    try { if (id) localStorage.setItem("hemma_board", id); else localStorage.removeItem("hemma_board"); } catch (e) {}
+    await this._boardTell(id);
+  }
+
+  _boardName(b) { return (b && b.name) || (b && b.id !== "main" ? T("boards.one", "Dashboard") : T("boards.main", "Default Dashboard")); }
+
+  async _boardGo(id, settings) {
+    if (this._edit) {
+      if (this._setm) await this._setmEnd(false); else await this._edCancel();
+      if (this._edit) return false;
+    }
+    try { if (id === this._boardHome()) sessionStorage.removeItem("hemma_board_visit"); else sessionStorage.setItem("hemma_board_visit", id); } catch (e) {}
+    if (id !== (this._board || "main")) await this._boardLoad();
+    if (settings) this._phSettings();
+    return true;
+  }
+
+  async _boardLoad() {
+    const pg = this._root.querySelector(".page:not(.snapv)"), still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    this._closePanel(true);
+    const out = pg && !still ? pg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, easing: "ease-out", fill: "forwards" }) : null;
+    this._scP = null;
+    await Promise.all([this._edReload(), out && out.finished.catch(() => {})]);
+    this._catRoom = null;
+    this._page = "home";
+    this._room = 0;
+    history.replaceState(null, "", "/hemma/home");
+    this._render();
+    if (out) { pg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 280, easing: "ease-out" }); out.cancel(); }
+  }
+
+  async _boardSync() {
+    if (PV || this._boardsOff || this._edit || !this._layout) return;
+    let r = null;
+    try { r = await this._hass.callWS({ type: "hemma/boards/list" }); } catch (e) { return; }
+    if (this._edit) return;
+    this._boardSet(r);
+    const visit = this._boardVisit(), want = visit && r.boards.some((b) => b.id === visit) ? visit : this._boardHome();
+    if (want !== (this._board || "main")) await this._boardLoad();
+  }
+
+  async _boardStudio(s) {
+    const b = this._board || null;
+    if ((s._board || null) === b) return;
+    s._board = b;
+    Object.assign(s, { _lyP: null, _undoStack: [], _redoStack: [], _sel: null, _brdSel: null, _room: 0, _state: null, _clean: "" });
+    try { await s._load(); } catch (e) {}
+  }
+
+  _edDash(s) { return this._board ? "board:" + this._board : s._embedDash; }
+
   async _lcfg(kind) {
     const r = await this._storeCfgs();
+    if (this._board) { if (r && r[kind]) return r[kind]; throw new Error("This dashboard has no " + kind + " layout"); }
     if (r && r[kind] && (r.owned || this._useStore())) return r[kind];
     return this._hass.callWS({ type: "lovelace/config", url_path: (await this._dashGet())[kind] });
   }
@@ -2348,6 +2535,8 @@ class HemmaNativePanel extends HTMLElement {
     H.setProperty("--solid", `var(--hv-bg-solid, ${comp["--hv-bg-solid"] || `linear-gradient(rgba(255,255,255,0.16), rgba(255,255,255,0.16)), ${bg}`})`);
     H.setProperty("--veil", `var(--hv-veil, ${comp["--hv-veil"] || `linear-gradient(${bg} 46%, transparent)`})`);
     H.setProperty("--chev", `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")`);
+    window.addEventListener("hemma-repairs", () => { if (window.hemmaSystem && this._layout && this._host && this._host.isConnected && (this._cards || []).concat((this._dashV || {}).system_badge ? 1 : []).some((c) => c === 1 || this._kind(c) === "system")) this._renderKeep(); });
+    window.addEventListener("hemma-appliance", () => { if (this._layout && this._host && this._host.isConnected && (this._cards || []).some((c) => this._kind(c) === "appliance")) this._refresh(); });
     window.addEventListener("hemma-restart-owed", () => { if (this._layout && this._host && this._host.isConnected) this._renderKeep(); });
     this._root.addEventListener("pointerdown", (e) => { if (e.target.closest && e.target.closest(".t .rsz, .t .hb")) e.stopPropagation(); }, true);
     this._root.addEventListener("pointerdown", () => { this._touching = true; }, true);
@@ -2399,20 +2588,27 @@ class HemmaNativePanel extends HTMLElement {
       };
       document.addEventListener("visibilitychange", this._onVis);
     }
-    setTimeout(() => { if (this.isConnected) this._welcome().catch(() => {}); }, 900);
-    setTimeout(() => (window.requestIdleCallback || ((f) => setTimeout(f, 0)))(() => { if (this.isConnected) this._edStudio().catch(() => {}); }), 3000);
+    const wl = new Promise((ok) => setTimeout(() => { if (this.isConnected) this._welcome().then(ok, ok); else ok(); }, 900));
+    setTimeout(() => wl.then(() => this._wlP).then(() => (window.requestIdleCallback || ((f) => setTimeout(f, 0)))(() => { if (this.isConnected) this._edStudio().catch(() => {}); })), 3000);
   }
 
   async _welcome() {
     if (PV || this._wlOn || this._root.querySelector(".wl")) return;
-    const H = this._hass, KEY = "hemma_welcome", force = /[?&]hemma_welcome=1(&|$)/.test(location.search);
+    const H = this._hass, KEY = "hemma_welcome", force = (/[?&]hemma_welcome=(1|intro)(&|$)/.exec(location.search) || [])[1], num = (v) => String(v).split(".").reduce((a, x) => a * 1000 + (parseInt(x, 10) || 0), 0);
+    let news = force === "1";
     if (!force) {
-      try { const r = await H.callWS({ type: "frontend/get_user_data", key: KEY }); if (r && r.value && r.value.seen) return; } catch (e) { return; }
+      try {
+        const r = await H.callWS({ type: "frontend/get_user_data", key: KEY }), seen = r && r.value && r.value.seen;
+        if (seen && num(seen) >= num(WL_SEEN)) return;
+        news = !!seen;
+      } catch (e) { return; }
     }
     if (!this.isConnected || this._root.querySelector(".wl")) return;
     this._wlOn = true;
+    let shut = null;
+    this._wlP = new Promise((ok) => { shut = ok; });
     let old = "";
-    if (H.user && H.user.is_admin && !window.__hemmaFresh) {
+    if (!news && H.user && H.user.is_admin && !window.__hemmaFresh) {
       try {
         const d = this._dash || (await this._dashGet()), sfx = T("native.old_dash", "{name} (Old)", { name: "" }).trim();
         const x = ((await H.callWS({ type: "lovelace/dashboards/list" })) || []).find((y) => y.url_path === d.desktop);
@@ -2423,7 +2619,23 @@ class HemmaNativePanel extends HTMLElement {
     const tx = (k, en) => esc(T(k, en)), mt = (on, w, c) => `<div class="wl-mt${on ? " on" : ""}"><div class="wl-mi"${c ? ` style="background:${c}"` : ""}></div><div class="wl-ln" style="width:${w}px"></div></div>`;
     const ok = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17 19 7"/></svg>';
     const ed = (on) => `<div class="wl-wob">${mt(on, 40)}</div>`;
-    const pages = [
+    const ic = (n) => `<i class="wl-ic" style="--i:${this._icon(n)}"></i>`;
+    const tl = (i, lead, t, sub) => `<div class="wl-tl wl-up" style="--d:${(0.05 + i * 0.12).toFixed(2)}s">${lead}<span>${esc(t)}<em>${esc(sub)}</em></span></div>`;
+    const gi = (n, c) => `<div class="wl-gi" style="background:${c}">${ic(n)}</div>`;
+    const ring = (n, o) => `<div class="wl-rg"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="20" pathLength="100"/><circle cx="22" cy="22" r="20" pathLength="100" style="--o:${o}"/></svg>${ic(n)}</div>`;
+    const mini = (i, name, bg, t) => `<div class="wl-up" style="--d:${(0.05 + i * 0.12).toFixed(2)}s"><div class="wl-mini" style="background:${bg}"><i></i>${[...t].map((c) => `<i class="${c === "." ? "" : c}"></i>`).join("")}</div>${esc(name)}</div>`;
+    const eq = (c) => `<div class="wl-eq ${c}"><i></i><i></i><i></i></div>`, left = (h, m) => T("appliance.left", "{time} left", { time: h ? T("appliance.h_m", "{h}h {m}m", { h, m }) : T("appliance.min", "{n} min", { n: m }) });
+    const isNew = [
+      H.user && H.user.is_admin && { t: T("native.wl_dash_t", "A dashboard for everyone"), b: T("native.wl_dash_b", "Give each person their own rooms, tiles and look."),
+        a: `<div class="wl-d3">${mini(0, "Alex", "linear-gradient(160deg,#6db3ad,#1d4f6e)", "w..o.")}${mini(1, "Sam", "linear-gradient(160deg,#c9a6c0,#6b3b5a)", ".o..w")}${mini(2, T("native.pv_tablet", "Tablet"), "linear-gradient(160deg,#b9c98a,#3e5f4a)", "..wo.")}</div>` },
+      { t: T("native.wl_sys_t", "The System tile"), b: T("native.wl_sys_b", "Repairs, offline devices, low batteries and updates in one place."),
+        a: `<div class="wl-st">${tl(0, gi("wifi", "#ff9500"), T("native.wl_sys_1", "Hallway Sensor"), T("system.offline_for", "Offline for {t}", { t: T("appliance.h", "{h}h", { h: 2 }) }))}${tl(1, gi("battery", "#ff3b30"), T("native.wl_sys_2", "Back Door"), T("system.battery_at", "Battery at {n}", { n: "8%" }))}${tl(2, gi("updates", "#0088ff"), T("updates.n", "{n} Updates", { n: 3 }), "Home Assistant")}</div>` },
+      { t: T("native.wl_app_t", "Washer, dryer, dishwasher"), b: T("native.wl_app_b", "See the time left and when it's done."),
+        a: `<div class="wl-st">${tl(0, ring("washer", 38), T("appliance.washer", "Washer"), left(0, 32))}${tl(1, ring("dryer", 72), T("appliance.dryer", "Dryer"), left(1, 5))}${tl(2, ring("dishwasher", 0), T("appliance.dishwasher", "Dishwasher"), T("appliance.finished", "Finished"))}</div>` },
+      { t: T("native.wl_mus_t", "Move the music"), b: T("native.wl_mus_b", "Send it to another Sonos or Music Assistant speaker. Shuffle and repeat are new too."),
+        a: `<div class="wl-mv wl-up"><div><div class="wl-al"></div><span>Slow Burn<em>June Atlas</em></span></div><div>${ic("homepod-fill")}<span>${tx("native.wl_kitchen", "Kitchen")}</span>${eq("wl-a1")}</div><div>${ic("homepod-fill")}<span>${tx("native.wl_room", "Living Room")}</span>${eq("wl-a2")}</div></div>` },
+    ];
+    const pages = news ? isNew.filter(Boolean) : [
       { t: T("native.wl_home_t", "A new Home"),
         b: tab ? T("native.wl_home_bp", "Hemma is now its own app. Home brings Favorites, Cameras and Now Playing together, with Rooms and Devices in the tab bar.") : T("native.wl_home_b", "Hemma is now its own app in Home Assistant. Home brings Favorites, Cameras and Now Playing together, in Focus or Overview."),
         a: `<div style="display:flex;flex-direction:column;align-items:center;gap:12px"><div class="wl-g"><div class="wl-r1 wl-h">${tx("greeting.morning", "Good morning")}</div><div class="wl-r2" style="display:flex;gap:8px"><div style="flex:1;height:54px;border-radius:14px;background:rgba(255,255,255,.14);display:flex;align-items:center;gap:8px;padding:0 8px"><div style="width:38px;height:38px;border-radius:9px;background:linear-gradient(135deg,#ff2d8a,#a12cff);flex:none"></div><div style="display:flex;flex-direction:column;gap:5px;flex:1"><div class="wl-ln" style="width:70%"></div><div class="wl-ln" style="width:45%"></div></div></div><div style="width:96px;height:54px;border-radius:14px;background:linear-gradient(160deg,#c9d2d8,#5f6b75)"></div></div><div class="wl-r3 wl-s">${tx("nav.favorites", "Favorites")}</div><div class="wl-r4" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">${mt(true, 50)}${mt(false, 44)}${mt(false, 56)}${mt(true, 40, "#00c3d0")}</div></div>${tab ? `<div class="wl-r4" style="display:flex;gap:26px;padding:10px 22px;border-radius:999px;background:rgba(40,28,34,.6);color:#fff;font-size:12px;font-weight:600"><span style="color:#7fe3ea">${tx("nav.home", "Home")}</span><span>${tx("nav.rooms", "Rooms")}</span><span>${tx("native.devices", "Devices")}</span></div>` : ""}</div>` },
@@ -2441,19 +2653,19 @@ class HemmaNativePanel extends HTMLElement {
       b: T("native.wl_old_b", "Your rooms, tiles, photos and style moved over.") + " " + (ph ? T("native.wl_old_kept_p", "The old dashboard is kept as {name}, and its links open the new Home.", { name: old }) : T("native.wl_old_kept", "Your old dashboard is kept as {name}, hidden from the sidebar, and its links open the new Home.", { name: old })),
       a: `<div style="display:flex;align-items:center;gap:18px"><div style="animation:wlOld 6s infinite both;width:124px;padding:10px;box-sizing:border-box;border-radius:12px;background:rgba(30,22,27,.6);display:flex;flex-direction:column;gap:6px;text-align:left"><div style="font-size:11px;font-weight:600;color:rgba(255,255,255,.85)">${tx("native.wl_your_dash", "Your Dashboard")}</div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px"><div style="height:22px;border-radius:5px;background:rgba(255,255,255,.25)"></div><div style="height:22px;border-radius:5px;background:rgba(255,255,255,.25)"></div><div style="height:22px;border-radius:5px;background:rgba(255,255,255,.25)"></div><div style="height:22px;border-radius:5px;background:rgba(255,255,255,.25)"></div></div></div><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-5-5 5 5-5 5"/></svg><div style="animation:wlFlow 6s ease-out infinite both;display:flex;flex-direction:column;gap:9px">${[["native.wl_c_rooms", "Rooms"], ["native.wl_c_tiles", "Tiles"], ["native.wl_c_photos", "Photos"], ["native.wl_c_style", "Style"]].map(([k, en], i) => `<div class="wl-ck"><i style="animation-delay:${i * 0.45}s">${ok}</i>${tx(k, en)}</div>`).join("")}</div></div>` });
     const n = pages.length, w = document.createElement("div");
-    w.className = "wl" + (ph ? " ph" : "");
+    w.className = "wl hl nw" + (ph ? " ph" : "");
     w.setAttribute("role", "dialog");
     w.setAttribute("aria-modal", "true");
     w.setAttribute("aria-label", T("native.wl_label", "What's New in Hemma"));
-    w.innerHTML = `<style>${WL_CSS}</style><div class="wl-scrim"></div><div class="wl-sh"><div class="wl-vp"><div class="wl-tr">${pages.map((p, i) => `<section class="wl-pg" aria-hidden="${i ? "true" : "false"}"><div class="wl-art" aria-hidden="true">${p.a}</div><div class="wl-tx"><h2>${esc(p.t)}</h2><p>${esc(p.b)}</p></div></section>`).join("")}</div></div><div class="wl-ft"><div class="wl-dots" aria-hidden="true">${pages.map((p, i) => `<div class="wl-dot${i ? "" : " on"}"></div>`).join("")}</div><div class="wl-bt"><button type="button" class="wl-skip">${tx("native.wl_skip", "Skip")}</button><button type="button" class="wl-next">${tx("native.wl_next", "Next")}</button></div></div></div>`;
+    w.innerHTML = `<style>${WL_CSS}</style><div class="wl-scrim"></div><div class="wl-sh"><div class="wl-vp"><div class="wl-tr">${pages.map((p, i) => `<section class="wl-pg" aria-hidden="${i ? "true" : "false"}"><div class="wl-art" aria-hidden="true">${p.a}</div><div class="wl-tx">${news ? `<small>${esc(T("native.wl_new", "New in {v}", { v: "2.8" }))}</small>` : ""}<h2>${esc(p.t)}</h2><p>${esc(p.b)}</p></div></section>`).join("")}</div></div><div class="wl-ft"><div class="wl-dots" aria-hidden="true">${pages.map((p, i) => `<div class="wl-dot${i ? "" : " on"}"></div>`).join("")}</div><div class="wl-bt"><button type="button" class="wl-skip">${tx("native.wl_skip", "Skip")}</button><button type="button" class="wl-next">${tx("native.wl_next", "Next")}</button></div></div></div><div class="wl-hi" aria-hidden="true"><b></b><b></b><b></b><div class="wl-wd"><svg viewBox="0 0 602 256"><path d="${WL_HELLO}"/></svg></div></div>`;
     this._root.appendChild(w);
     const tr = w.querySelector(".wl-tr"), vp = w.querySelector(".wl-vp"), next = w.querySelector(".wl-next");
-    let k = 0, done = false;
-    const go = (i) => {
+    let k = 0, done = false, skip = null;
+    const go = (i, again) => {
       k = Math.max(0, Math.min(n - 1, i));
       tr.style.transform = `translateX(${-100 * k}%)`;
       w.querySelectorAll(".wl-dot").forEach((d, j) => d.classList.toggle("on", j === k));
-      w.querySelectorAll(".wl-pg").forEach((s, j) => { const on = j === k, was = s.getAttribute("aria-hidden") === "false"; s.setAttribute("aria-hidden", on ? "false" : "true"); if (on && !was) { const a = s.querySelector(".wl-art"); if (a) a.innerHTML = a.innerHTML; } });
+      w.querySelectorAll(".wl-pg").forEach((s, j) => { const on = j === k, was = s.getAttribute("aria-hidden") === "false"; s.setAttribute("aria-hidden", on ? "false" : "true"); if (on && (!was || again)) { const a = s.querySelector(".wl-art"); if (a) a.innerHTML = a.innerHTML; } });
       w.classList.toggle("last", k === n - 1);
       next.textContent = k === n - 1 ? T("native.wl_start", "Get Started") : T("native.wl_next", "Next");
     };
@@ -2461,11 +2673,12 @@ class HemmaNativePanel extends HTMLElement {
       if (done) return;
       done = true;
       window.removeEventListener("keydown", key, true);
-      if (!force) H.callWS({ type: "frontend/set_user_data", key: KEY, value: { seen: "2.6.0", at: new Date().toISOString() } }).catch(() => {});
+      if (!force) H.callWS({ type: "frontend/set_user_data", key: KEY, value: { seen: WL_SEEN, at: new Date().toISOString() } }).catch(() => {});
       w.classList.remove("in");
-      setTimeout(() => { w.remove(); this._wlOn = false; }, 520);
+      setTimeout(() => { w.remove(); this._wlOn = false; shut(); }, 520);
     };
     const key = (e) => {
+      if (w.classList.contains("hl")) { if (e.key === "Escape" || e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); skip(); } return; }
       if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); }
       else if (e.key === "ArrowRight") { e.preventDefault(); e.stopPropagation(); go(k + 1); }
       else if (e.key === "ArrowLeft") { e.preventDefault(); e.stopPropagation(); go(k - 1); }
@@ -2491,7 +2704,30 @@ class HemmaNativePanel extends HTMLElement {
     vp.addEventListener("pointerup", up);
     vp.addEventListener("pointercancel", up);
     go(0);
-    requestAnimationFrame(() => requestAnimationFrame(() => { w.classList.add("in"); try { next.focus({ preventScroll: true }); } catch (e) {} }));
+    const hi = w.querySelector(".wl-hi"), word = hi.querySelector("path"), calm = matchMedia("(prefers-reduced-motion: reduce)").matches, len = word.getTotalLength() + 30;
+    const run = [], anim = (el, kf, o) => { const a = el.animate(kf, { fill: "both", ...o }); run.push(a); return a.finished; };
+    const card = () => {
+      if (!w.isConnected || !w.classList.contains("hl")) return;
+      const s = w.querySelector(".wl-sh"), a = w.querySelector(".wl-art").offsetHeight, r = s.getBoundingClientRect(), W = hi.offsetWidth, h = hi.offsetHeight, c = ph ? 30 : 34;
+      w.classList.remove("hl");
+      const end = () => { hi.remove(); free(); try { next.focus({ preventScroll: true }); } catch (e) {} };
+      const fade = () => { go(k, true); hi.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, fill: "both" }).finished.then(end, end); };
+      if (calm) { fade(); return; }
+      const svg = hi.querySelector("svg"), dx = r.left + r.width / 2 - W / 2, dy = r.top + a / 2 - h / 2, z = (r.width * (ph ? 0.6 : 0.56)) / svg.clientWidth;
+      svg.animate([{ transform: "translate(-50%,-52%) scale(1)" }, { transform: `translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(${z})` }], { duration: 760, easing: "cubic-bezier(.32,.72,0,1)", fill: "both" });
+      hi.querySelector(".wl-wd").animate([{ opacity: 1, filter: "blur(0px)" }, { opacity: 0, filter: "blur(16px)" }], { duration: 340, delay: 600, easing: "ease-in-out", fill: "both" });
+      hi.animate([{ clipPath: "inset(0px 0px 0px 0px round 0px)" }, { clipPath: `inset(${r.top}px ${W - r.right}px ${h - r.top - a}px ${r.left}px round ${c}px ${c}px 0px 0px)` }], { duration: 760, easing: "cubic-bezier(.32,.72,0,1)", fill: "both" }).finished.then(fade, fade);
+    };
+    const free = () => { if (!this._hiOn) return; this._hiOn = false; if (this.isConnected && this._layout) this.hass = this._hass; };
+    this._hiOn = true;
+    setTimeout(free, 9000);
+    word.style.strokeDasharray = len;
+    w.classList.add("in");
+    skip = () => run.forEach((a) => a.finish());
+    hi.addEventListener("click", () => skip());
+    anim(hi, [{ opacity: 0 }, { opacity: 1 }], { duration: 500 });
+    anim(word, [{ strokeDashoffset: calm ? 0 : len }, { strokeDashoffset: 0 }], { duration: 2600, delay: 500, easing: "cubic-bezier(.35,.15,.65,.85)" });
+    anim(hi.querySelector("svg"), [{ opacity: 1 }, { opacity: 1 }], { duration: 1, delay: calm ? 1800 : 4200 }).then(card, card);
   }
 
   async _firstRun() {
@@ -2550,6 +2786,7 @@ class HemmaNativePanel extends HTMLElement {
   _sensorPop(id, name) {
     const st = this._hass.states[id], dc = st && String(st.attributes.device_class || "");
     if (st && domainOf(id) === "event" && dc === "motion" && customElements.get("hemma-binary-panel") && st.state !== "unavailable") { this._openPanel(id, Object.assign({ type: "custom:hemma-binary-panel" }, name ? { name } : {})); return true; }
+    if (st && domainOf(id) === "person" && customElements.get("hemma-person-panel") && st.state !== "unavailable") { this._openPanel(id, name ? { name } : undefined); return true; }
     if (!st || domainOf(id) !== "binary_sensor" || !customElements.get("hemma-binary-panel") || ["unavailable", "unknown"].includes(st.state)) return false;
     if (!/^(door|window|opening|garage_door|motion|occupancy|presence|smoke|gas|moisture|carbon_monoxide|heat|cold|tamper|safety)$/.test(dc)) return false;
     this._openPanel(id, Object.assign({ type: "custom:hemma-binary-panel" }, name ? { name } : {}));
@@ -2557,14 +2794,36 @@ class HemmaNativePanel extends HTMLElement {
   }
 
   _openPanel(id, content, opts) {
+    if (domainOf(id) === "camera" && !(content && content.type)) content = Object.assign({ cameras: [id] }, content || {}, { type: customElements.get("hemma-cam-popup-panel") ? "custom:hemma-cam-popup-panel" : "custom:hemma-camera-panel" });
     const kind = content && content.type ? String(content.type).replace(/^custom:hemma-|-panel$/g, "") : PANELS[domainOf(id)];
     const tag = kind && "hemma-" + kind + "-panel";
     const st0 = this._hass.states[id];
-    if (!tag || !customElements.get(tag) || (!["card", "battery", "calendar", "updates", "recent", "cam-popup"].includes(kind) && (!st0 || st0.state === "unavailable"))) { this._moreInfo(id); return; }
+    if (!tag || !customElements.get(tag) || (!["card", "battery", "calendar", "updates", "system", "recent", "cam-popup", "appliance"].includes(kind) && (!st0 || st0.state === "unavailable"))) { this._moreInfo(id); return; }
     this._closePanel(true);
     const st = this._hass.states[id];
     const t = (this._layout.rooms[this._room].tiles || []).find((x) => x.entity === id) || {};
-    const name = t.name || (st ? this._shortName(id, st.attributes.friendly_name || id) : id);
+    const name = this._customName(id, t.name) || (st ? this._shortName(id, st.attributes.friendly_name || id) : id);
+    if (this._entityOnly() && st) {
+      content = { ...content };
+      if (kind === PANELS[domainOf(id)]) content.name = this._customName(id, content.name) ?? name;
+      if (["light", "lock", "cover"].includes(kind)) {
+        const labels = {};
+        const collect = (key) => {
+          const state = this._hass.states[key];
+          if (!state || labels[key]) return;
+          labels[key] = this._entityLabel(key, state.attributes.friendly_name);
+          const members = state.attributes.entity_id;
+          if (Array.isArray(members)) members.forEach(collect);
+        };
+        collect(id);
+        const members = content[kind + "s"];
+        if (Array.isArray(members)) members.forEach(collect);
+        for (const tile of this._layout.rooms[this._room].tiles || []) {
+          if (tile.name && labels[tile.entity]) labels[tile.entity] = this._customName(tile.entity, tile.name) || labels[tile.entity];
+        }
+        content.entity_names = labels;
+      }
+    }
     const core = this._core && typeof this._core.open === "function" ? this._core : null;
     if (core) {
       const from = this._tapEl && this._tapEl.isConnected && Date.now() - this._tapAt < 1000 ? this._tapEl : null;
@@ -2708,7 +2967,30 @@ class HemmaNativePanel extends HTMLElement {
     return { on, text };
   }
 
+  _customName(id, name) {
+    const state = this._hass.states[id];
+    return this._entityOnly() && state && name === state.attributes.friendly_name ? undefined : name;
+  }
+
+  _entityOnly() {
+    return (this._dashV || {}).hemma_entity_name_display === "entity";
+  }
+
+  _entityLabel(id, full) {
+    const entry = (this._hass.entities || {})[id] || {};
+    const device = (this._hass.devices || {})[entry.device_id];
+    const prefix = device && (device.name_by_user || device.name);
+    const label = entry.name || full;
+    if (prefix && label && label.toLowerCase().startsWith(prefix.toLowerCase() + " ")) return label.slice(prefix.length + 1).trim() || label;
+    return label || prefix || id;
+  }
+
   _fname(id, st) {
+    const full = this._fullName(id, st);
+    return this._entityOnly() ? this._entityLabel(id, full) : full;
+  }
+
+  _fullName(id, st) {
     const M = this._fnCache || (this._fnCache = (() => { try { return JSON.parse(localStorage.getItem("hemma_native_fn") || "{}"); } catch (e) { return {}; } })());
     const fn = st && st.attributes && st.attributes.friendly_name;
     if (fn) {
@@ -2727,8 +3009,8 @@ class HemmaNativePanel extends HTMLElement {
       return `<button type="button" class="t" data-e="__cameras" data-r="${this._layout.rooms.indexOf(room)}" data-n="${cams.length}"><span class="ic"><i style="--i:${this._icon("doorbell")}"></i></span><span class="tx"><b>${esc(T("cameras.title", "Cameras"))}</b><span>${busy ? esc(T("cameras.motion", "Motion")) : esc(T("cameras.no_alerts", "No Alerts"))}</span></span></button>`;
     }
     const st = this._hass.states[t.entity], s = this._state(t.entity), d = domainOf(t.entity);
-    const name = t.name || this._fname(t.entity, st);
-    const short = t.name ? t.name : this._shortName(t.entity, name, room);
+    const name = this._customName(t.entity, t.name) || this._fname(t.entity, st);
+    const short = (t.name || this._entityOnly()) ? name : this._shortName(t.entity, name, room);
     return `<button type="button" class="t${s.on ? " on" : ""}" data-e="${esc(t.entity)}" style="--c:${ON_COLOR[d] || FALLBACK_C}"><span class="ic"></span><span class="tx"><b>${esc(short)}</b><span>${esc(s.text)}</span></span></button>`;
   }
 
@@ -2806,6 +3088,7 @@ class HemmaNativePanel extends HTMLElement {
 
   _shortName(id, name, R = this._layout.rooms[this._room]) {
     const H = this._hass, reg = (H.entities || {})[id] || {}, dev = (H.devices || {})[reg.device_id];
+    if (this._entityOnly()) return this._entityLabel(id, name);
     const room = R.name;
     if (reg.name) return reg.name;
     for (const pre of [dev && (dev.name_by_user || dev.name), room]) {
@@ -2911,6 +3194,7 @@ class HemmaNativePanel extends HTMLElement {
         if (wrap) Object.assign(this._psw, { wrap, A: wrap.querySelector(":scope > .main, :scope > .one"), B: wrap.querySelector(":scope > .list, :scope > .two"), C: wrap.querySelector(":scope > .lbp"), bk: wrap.querySelector(":scope > .lbp .lb, :scope > .list .back, :scope > .two .back, .back") });
       }
       if (!this._psw.wrap) { this._psw = null; return false; }
+      this._psw.ps = this._psw.wrap._push || null;
       e.stopImmediatePropagation();
       return true;
     }
@@ -2942,10 +3226,12 @@ class HemmaNativePanel extends HTMLElement {
         if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { this._psw = null; return true; }
         if (dx < 8 || dx < Math.abs(dy)) return true;
         w.on = true; w.x0 = t.clientX - 1;
+        if (w.ps && !w.ps.start()) w.ps = null;
       }
       e.preventDefault();
       w.pts.push([t.clientX, e.timeStamp]); if (w.pts.length > 6) w.pts.shift();
-      if (A && B) put(Math.max(0, t.clientX - w.x0), 0);
+      if (w.ps) w.ps.move(t.clientX - w.x0);
+      else if (A && B) put(Math.max(0, t.clientX - w.x0), 0);
       else if (w.C) { w.C.style.transition = "none"; w.C.style.transform = `translateX(${Math.max(0, t.clientX - w.x0).toFixed(1)}px)`; }
       return true;
     }
@@ -2953,6 +3239,7 @@ class HemmaNativePanel extends HTMLElement {
     if (!w.on) return true;
     const a = w.pts[0], b = w.pts[w.pts.length - 1], v = b[1] > a[1] ? (b[0] - a[0]) / (b[1] - a[1]) : 0, x = Math.max(0, b[0] - w.x0);
     const go = w.force || e.type === "touchcancel" && x > 4 || (x > W * 0.33 && v > -0.2) || v > 0.45, ms = Math.round(go ? 160 + 220 * (1 - x / W) : 260);
+    if (w.ps) { w.ps.end(go, () => this._edgeBack(w.bk)); return true; }
     if ((!A || !B) && w.C) {
       const C = w.C, done = () => { C.style.transition = "none"; C.style.removeProperty("transform"); requestAnimationFrame(() => C.style.removeProperty("transition")); if (go && w.gen) C.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: "ease-out" }); };
       C.style.transition = `transform ${ms}ms cubic-bezier(0.2, 0.8, 0.2, 1)`;
@@ -3506,7 +3793,8 @@ class HemmaNativePanel extends HTMLElement {
         return s === "idle";
       };
       const P = window._hemmaPCSources ? window._hemmaPCSources(S, {}) || {} : {};
-      let n = ids.filter(live).length + (P.discord ? 1 : 0) + (P.steam ? 1 : 0);
+      const on = ids.filter(live);
+      let n = (window._hemmaOneSpeaker ? window._hemmaOneSpeaker(on, S) : on).length + (P.discord ? 1 : 0) + (P.steam ? 1 : 0);
       const NV = this._npV || window._hemmaLastNPV;
       if (window._hemmaNP && NV && !this._chipRm) { try { n = (window._hemmaNP(S, NV) || []).filter((r) => r && r.entity && (r.playing || r.state === "paused")).length; } catch (e) {} }
       return n === 0 ? T("media.none_playing", "None Playing") : T("media.n_playing", "{n} Playing", { n });
@@ -3577,11 +3865,18 @@ class HemmaNativePanel extends HTMLElement {
     const V = this._chipV || {}, D = V.found ? this._dashV || {} : {}, ord = Array.isArray(V.badge_order) ? V.badge_order : Array.isArray(D.badge_order) ? D.badge_order : [];
     const rank = (id) => { const i = ord.indexOf(id); return i < 0 ? ord.length + CAT_ORDER.indexOf(id) : i; };
     const shown = CATS.filter(([k]) => (!keep || keep(k)) && (k === active || (V["show_" + k] !== false && D["show_" + k] !== false)));
-    const stat = V.found && !keep && window.hemmaStatusItems ? window.hemmaStatusItems(this._hass, "home", () => this._statusChips()) : [];
+    const stat = V.found && !keep && window.hemmaStatusItems ? this._statusList(() => this._statusChips()) : [];
     if (V.found && !keep && window.hemmaStatusSub && !this._statUnsub) this._statUnsub = window.hemmaStatusSub(() => this._statusChips());
     const slots = shown.map((c) => [rank(c[0]), c]).concat(stat.length ? [[rank("status"), null]] : []).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
     const stHtml = stat.map((it) => `<button type="button" class="chip stb" data-stb="${esc(it.entity)}" style="--c:${esc(it.color)}"><i style="--i:url('${String(it.url).replace(/'/g, "%27")}')"></i><span><b>${esc(it.name)}</b>${it.sub ? `<span>${esc(it.sub)}</span>` : ""}</span></button>`).join("");
     return `<div class="chips">${slots.map((c) => c ? [c] : null).map((g) => !g ? stHtml : g.map(([k, label, ic]) => { const sub = this._chipText(k); return `<button type="button" class="chip${k === active ? " on" : ""}" data-cat="${k}"${k === "climate" && this._hvacRun() ? ' data-spin="1"' : ""} style="--c:${((cc) => k === active ? this._chipOn(k, cc) : cc || COL[k])(this._chipColor(k, sub))}"><i style="--i:${this._icon(this._chipIcon(k, ic))}"></i><span><b>${esc(categoryLabel(k, label))}</b>${sub ? `<span>${esc(sub)}</span>` : ""}</span></button>`; }).join("")).join("")}</div>`;
+  }
+
+  _statusList(redraw) {
+    const Y = window.hemmaSystem;
+    if (Y) Y.opts = this._dashV || {};
+    const y = Y && Y.badge(this._hass);
+    return window.hemmaStatusItems(this._hass, "home", redraw).concat(y || []);
   }
 
   _statusChips() {
@@ -3589,7 +3884,7 @@ class HemmaNativePanel extends HTMLElement {
     if (!R || !window.hemmaStatusItems || !this._hass) return;
     clearTimeout(this._statT);
     this._statT = setTimeout(() => {
-      const items = window.hemmaStatusItems(this._hass, "home", null), have = [...R.querySelectorAll(".main:not(.prev) .chip[data-stb]")];
+      const items = this._statusList(null), have = [...R.querySelectorAll(".main:not(.prev) .chip[data-stb]")];
       if (!this._chipV || !this._chipV.found) return;
       const box = R.querySelector(".main:not(.prev) .chips:not([data-room])");
       if (!box) return;
@@ -3692,12 +3987,51 @@ class HemmaNativePanel extends HTMLElement {
     if (n && y) { n.scrollTop = y; if (n.onscroll) n.onscroll(); }
   }
 
+  _edSkel() {
+    const rooms = (this._layout && this._layout.rooms) || [], on = !!(this._boards && !this._boardsOff);
+    const room = (r) => [Math.min(180, String((r && r.name) || "").length * 7.5 || 70), 42];
+    let S = null;
+    try { S = JSON.parse(localStorage.getItem("hemma_settings_shape") || "null"); } catch (e) {}
+    if (!S || !Array.isArray(S.g) || S.on !== on || S.board !== (this._board || "")) S = { n: rooms.length, g: [
+      [24, 0, (on ? [[76, 45]] : []).concat([[38, 73]])],
+      [45.5, 48, rooms.map(room).concat([[77, 0, 1]])],
+      [53.5, 85, [[139], [43], [53], [31], [78], [122]]],
+      [53.5, 77, [[49], [80], [47], [64], [47], [56]]],
+    ] };
+    const px = (v) => (Number(v) || 0) + "px";
+    return `<div class="edsk" aria-hidden="true">${S.g.map(([gap, head, rows]) => {
+      const at = rows.findIndex((r) => r[2]);
+      if (at >= 0 && S.n !== rooms.length) rows = rooms.map(room).concat(rows.slice(at));
+      return `${head ? `<i class="skh" style="width:${px(head)};margin-top:${px(gap - 23)}"></i>` : ""}<div class="skg"${head ? "" : ` style="margin-top:${px(gap)}"`}>${rows.map((r) => (r[2] ? `<span class="ska"><em style="width:${px(r[0])}"></em></span>` : `<span><b></b><em style="width:${px(r[0])}"></em>${r[1] ? `<i class="skd" style="width:${px(r[1])}"></i>` : ""}</span>`)).join("")}</div>`;
+    }).join("")}</div>`;
+  }
+
+  _edShape() {
+    const s = this._studio, L = !PV && s && s.shadowRoot && s.shadowRoot.querySelector(".phtop"), box = this._root.querySelector(".ed .edb");
+    if (!L || !box || !L.getClientRects().length || s._sel) return;
+    const wide = (n) => { if (!n || !n.textContent.trim()) return 0; const g = document.createRange(); g.selectNodeContents(n); return Math.round(g.getBoundingClientRect().width * 4) / 4; };
+    const g = [];
+    let end = 0, head = 0;
+    [...L.children].forEach((n) => {
+      const r = n.getBoundingClientRect();
+      if (!r.height) return;
+      if (n.classList.contains("sidehead")) { head = wide(n); return; }
+      if (!n.classList.contains("phonepanel")) return;
+      const rows = [...n.querySelectorAll(":scope > .card")].filter((c) => c.getClientRects().length).map((c) => [wide(c.querySelector("h2")), wide(c.querySelector(".count"))].concat(c.classList.contains("phadd") ? 1 : []));
+      if (!rows.length) return;
+      g.push([g.length ? Math.round((r.top - end) * 4) / 4 : 24, head, rows]);
+      end = r.bottom;
+      head = 0;
+    });
+    if (g.length) try { localStorage.setItem("hemma_settings_shape", JSON.stringify({ on: !!(this._boards && !this._boardsOff), board: this._board || "", n: ((this._layout && this._layout.rooms) || []).length, g })); } catch (e) {}
+  }
+
   async _edOpen() {
     const R = this._root, H = this._hass;
     R.querySelectorAll(".ed, .edhalo").forEach((n) => n.remove());
     const ed = document.createElement("div");
     ed.className = "ed";
-    ed.innerHTML = `<div class="grab"></div><div class="edh"><div class="er1"><button type="button" class="edx" aria-label="${esc(T("native.cancel", "Cancel"))}" title="${esc(T("native.cancel", "Cancel"))}"><i class="sfx" aria-hidden="true"></i></button><b class="edtt"></b><button type="button" class="edok" aria-label="${esc(T("native.done", "Done"))}" title="${esc(T("native.done", "Done"))}"><i class="sfc" aria-hidden="true"></i></button><label class="edsr"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.8" cy="6.8" r="5.3" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="m10.8 10.8 3.7 3.7" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg><input type="search" class="edq" autocomplete="off" spellcheck="false" placeholder="${esc(T("native.search", "Search"))}" aria-label="${esc(T("native.search", "Search"))}"><kbd>${/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || "") ? "⌘K" : "Ctrl K"}</kbd></label><span class="eur"><button type="button" class="edu" aria-label="${esc(T("native.undo", "Undo"))}" title="${esc(T("native.undo", "Undo"))}" disabled><i class="sfi sfu" aria-hidden="true"></i></button><button type="button" class="edr" aria-label="${esc(T("native.redo", "Redo"))}" title="${esc(T("native.redo", "Redo"))}" disabled><i class="sfi sfr" aria-hidden="true"></i></button></span><button type="button" class="edhi" aria-label="${esc(T("native.history", "Version History"))}" title="${esc(T("native.history", "Version History"))}"><i class="sfi sfh" aria-hidden="true"></i></button></div><div class="er0"><button type="button" class="edroom" aria-haspopup="menu"><i></i><span></span><svg width="9" height="14" viewBox="0 0 8 14" aria-hidden="true"><path d="M1 5 4 2l3 3M1 9l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div><div class="edb"><div class="edsk" aria-hidden="true"><div class="skg"><span><b></b><em></em><i class="skd"></i></span></div><i class="skh"></i><div class="skg">${"<span><b></b><em></em><i class=\"skd\"></i></span>".repeat(3)}<span class="ska"><em></em></span></div><i class="skh"></i><div class="skg">${"<span><b></b><em></em></span>".repeat(6)}</div><i class="skh"></i><div class="skg">${"<span><b></b><em></em></span>".repeat(4)}</div></div><div class="edres" hidden></div></div><button type="button" class="edchg" hidden aria-haspopup="dialog" aria-expanded="false"><span></span><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8l4-4 4 4"/></svg></button>`;
+    ed.innerHTML = `<div class="grab"></div><div class="edh"><div class="er1"><button type="button" class="edx" aria-label="${esc(T("native.cancel", "Cancel"))}" title="${esc(T("native.cancel", "Cancel"))}"><i class="sfx" aria-hidden="true"></i></button><b class="edtt"></b><button type="button" class="edok" aria-label="${esc(T("native.done", "Done"))}" title="${esc(T("native.done", "Done"))}"><i class="sfc" aria-hidden="true"></i></button><label class="edsr"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.8" cy="6.8" r="5.3" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="m10.8 10.8 3.7 3.7" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg><input type="search" class="edq" autocomplete="off" spellcheck="false" placeholder="${esc(T("native.search", "Search"))}" aria-label="${esc(T("native.search", "Search"))}"><kbd>${/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || "") ? "⌘K" : "Ctrl K"}</kbd></label><span class="eur"><button type="button" class="edu" aria-label="${esc(T("native.undo", "Undo"))}" title="${esc(T("native.undo", "Undo"))}" disabled><i class="sfi sfu" aria-hidden="true"></i></button><button type="button" class="edr" aria-label="${esc(T("native.redo", "Redo"))}" title="${esc(T("native.redo", "Redo"))}" disabled><i class="sfi sfr" aria-hidden="true"></i></button></span><button type="button" class="edhi" aria-label="${esc(T("native.history", "Version History"))}" title="${esc(T("native.history", "Version History"))}"><i class="sfi sfh" aria-hidden="true"></i></button></div><div class="er0"><button type="button" class="edroom" aria-haspopup="menu"><i></i><span></span><svg width="9" height="14" viewBox="0 0 8 14" aria-hidden="true"><path d="M1 5 4 2l3 3M1 9l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div><div class="edb">${this._edSkel()}<div class="edres" hidden></div></div><button type="button" class="edchg" hidden aria-haspopup="dialog" aria-expanded="false"><span></span><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8l4-4 4 4"/></svg></button>`;
     R.appendChild(ed);
     // Firefox doesn't re-run :has() here when sheets come and go, so the cover is a class.
     const cover = () => ed.classList.toggle("cover", !!ed.querySelector(".edhist, .edadd.in:not(.out), .edres:not([hidden])"));
@@ -3740,6 +4074,7 @@ class HemmaNativePanel extends HTMLElement {
     s.classList.add("pending");
     this._studio = s;
     s._askCard = (o) => this._cardDialog(o);
+    await this._boardStudio(s);
     const ready = () => s._state && s._clean && !s.classList.contains("booting") && s.shadowRoot && s.shadowRoot.querySelector("#save");
     if (s._edUsed && ready() && (s._isDirty() || Date.now() - (s._edAt || 0) > 60000)) { try { await s._load(); } catch (e) {} }
     for (let i = 0; i < 200 && !ready(); i++) await new Promise((r) => setTimeout(r, 50));
@@ -3752,10 +4087,12 @@ class HemmaNativePanel extends HTMLElement {
     this._edStyle = this._edHomeStyle(this._studio);
     this._edPrint = s._lastPrint;
     this._wireEdit();
+    if ((this._rows || []).some((r) => !r.fav && !this._edByName(r.name))) this._edPreview(true, true);
     s._edUsed = true; s._edAt = Date.now();
     this._edHead();
     ed.querySelector(".edq").disabled = false;
     this._edDraftOffer(s);
+    this._edShape();
     const sk = ed.querySelector(".edsk"), calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (calm) { s.classList.remove("pending"); if (sk) sk.remove(); return; }
     s.style.willChange = "opacity";
@@ -3777,14 +4114,16 @@ class HemmaNativePanel extends HTMLElement {
       const s = document.createElement("hemma-panel");
       s._embedDash = (this._dash && this._dash.desktop) || "hemma-dashboard";
       s._embedHost = this;
+      s._board = this._board || null;
       s.className = "studio";
-      const css = ".top, .bgwrap, #bigtitle, .curtain { display: none !important; } .shell { position: absolute !important; inset: 0 !important; } .body { padding-top: 6px !important; } .hint:not(.tilegrid > .hint), .shothint { display: none !important; } :host(.hvbg) { --studio-hv: var(--hv-bg) !important; } :host(.phone.hvbg:not(.is-light)) { --hv-panel: color-mix(in oklab, var(--hv-bg) 74%, #fff) !important; } :host(.is-light) .detailbar h3 { color: #000 !important; } :host(:not(.hvbg)) { --card-tint: rgba(255,255,255,.09); --pane: none; --g-blur: none; --g-rim: none; --hemma-pill-fill: rgba(255,255,255,.12); --hemma-pill-backdrop: none; --hemma-pill-rim: none; --hemma-pill-edge: transparent; --hemma-pill-highlight: none; } :host(:not(.hvbg).is-light) { --card-tint: rgba(255,255,255,.6); --hemma-pill-fill: rgba(255,255,255,.72); } :host(:not(.hvbg)) .detailbar .plus { background-color: rgba(255,255,255,.16) !important; background-image: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: none !important; } :host(:not(.hvbg)) .detailbar .plus::before, :host(:not(.hvbg)) .detailbar .plus::after { display: none !important; } :host(:not(.hvbg).is-light) .detailbar .plus { background-color: rgba(118,118,128,.14) !important; color: #000 !important; } .embadd { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px 0 12px; border-radius: 20px; background: var(--chip, rgba(255,255,255,.14)); color: var(--ink, #fff); font-size: 16px; font-weight: 500; cursor: pointer; } .embadd:hover { filter: brightness(1.08); } .embadd svg { width: 18px; height: 18px; } .psheet-panel { left: calc(50% - min(280px, 50vw - 16px)) !important; right: auto !important; bottom: auto !important; width: min(560px, calc(100vw - 32px)) !important; top: max(48px, 9vh) !important; max-height: min(640px, 78vh) !important; border-radius: 20px !important; } .phonelist > h2.sidehead:first-of-type { font-size: 28px !important; font-weight: 700 !important; color: inherit !important; letter-spacing: -.4px !important; line-height: 1.15 !important; padding: 0 4px !important; margin: -2px 0 16px !important; } .shell { overflow-x: hidden !important; touch-action: pan-y; } .navrow:has(> .detailbar) { height: auto !important; min-height: 0 !important; margin-bottom: 10px !important; } .navrow > .detailbar { position: relative !important; inset: auto !important; flex-wrap: nowrap !important; column-gap: 8px !important; min-height: 44px; margin-top: -8px !important; padding-top: 0 !important; } .detailbar .back { order: 0; flex: none !important; width: auto !important; min-width: 0 !important; height: 44px !important; padding: 0 17px 0 12px !important; gap: 4px; display: inline-flex !important; align-items: center; border-radius: 22px !important; font-size: 17px; font-weight: 400; color: inherit !important; background-color: rgba(255,255,255,.12) !important; background-image: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: none !important; margin-left: 0 !important; } .detailbar .back::before { display: none !important; } .detailbar .back::after { display: inline !important; content: attr(data-prev) !important; position: static !important; inset: auto !important; padding: 0 !important; background: none !important; -webkit-mask: none !important; mask: none !important; border-radius: 0 !important; } .detailbar .back { white-space: nowrap !important; max-width: none !important; } .detailbar .back::after { white-space: nowrap; flex: none; } .detailbar .back svg { width: 18px !important; height: 18px !important; flex: none; } .detailbar > :not(.back):not(h3) { order: 1; } .detailbar > h3 + * { margin-left: auto !important; } .detailbar .plus { width: 36px !important; height: 36px !important; flex-basis: 36px !important; } .detailbar .plus svg { width: 18px !important; height: 18px !important; } .row.extrarow > .rowmenu { width: 30px !important; height: 30px !important; box-shadow: none !important; } .detailbar > h3 { position: absolute !important; left: 50% !important; top: 50% !important; transform: translate(-50%,-50%); flex: none !important; width: auto !important; max-width: 52%; margin: 0 !important; font-size: 17px !important; font-weight: 600 !important; letter-spacing: -.2px !important; line-height: 1.2 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; } :host(.is-light) .detailbar .back { background-color: rgba(118,118,128,.14) !important; color: #000 !important; } :host(.is-light) .detailbar .plus { background-color: rgba(118,118,128,.14) !important; color: #000 !important; } .detailbar .back { background: none !important; padding: 0 6px 0 2px !important; gap: 6px; color: #fff !important; font-size: 17px !important; font-weight: 400; } .detailbar .back::after { opacity: 1 !important; color: inherit !important; font-size: 17px !important; } .detailbar .back svg { width: 12px !important; height: 20px !important; } :host(.is-light) .detailbar .back { background: none !important; color: #000 !important; } .detailbar .back { -webkit-tap-highlight-color: transparent; transition: opacity .2s ease; } .detailbar .back:active:not(:disabled) { opacity: .35; transform: none !important; transition: none; }" + ELIST + (window.hemmaCapsCss || "");
-      try { const sh = new CSSStyleSheet(), sc = new CSSStyleSheet(); sh.replaceSync(css); sc.replaceSync(EMBED_C); s.shadowRoot.adoptedStyleSheets = [...s.shadowRoot.adoptedStyleSheets, sh, sc]; }
+      const css = ".top, .bgwrap, #bigtitle, .curtain { display: none !important; } .shell { position: absolute !important; inset: 0 !important; } .body { padding-top: 6px !important; } .hint:not(.tilegrid > .hint), .shothint { display: none !important; } :host(.hvbg) { --studio-hv: var(--hv-bg) !important; } :host(.phone.hvbg:not(.is-light)) { --hv-panel: color-mix(in oklab, var(--hv-bg) 74%, #fff) !important; } :host(.is-light) .detailbar h3 { color: #000 !important; } :host(:not(.hvbg)) { --card-tint: rgba(255,255,255,.09); --pane: none; --g-blur: none; --g-rim: none; --hemma-pill-fill: rgba(255,255,255,.12); --hemma-pill-backdrop: none; --hemma-pill-rim: none; --hemma-pill-edge: transparent; --hemma-pill-highlight: none; } :host(:not(.hvbg).is-light) { --card-tint: rgba(255,255,255,.6); --hemma-pill-fill: rgba(255,255,255,.72); } :host(:not(.hvbg)) .detailbar .plus { background-color: rgba(255,255,255,.16) !important; background-image: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: none !important; } :host(:not(.hvbg)) .detailbar .plus::before, :host(:not(.hvbg)) .detailbar .plus::after { display: none !important; } :host(:not(.hvbg).is-light) .detailbar .plus { background-color: rgba(118,118,128,.14) !important; color: #000 !important; } .embadd { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px 0 12px; border-radius: 20px; background: var(--chip, rgba(255,255,255,.14)); color: var(--ink, #fff); font-size: 16px; font-weight: 500; cursor: pointer; } .embadd:hover { filter: brightness(1.08); } .embadd svg { width: 18px; height: 18px; } .psheet-panel { left: calc(50% - min(280px, 50vw - 16px)) !important; right: auto !important; bottom: auto !important; width: min(560px, calc(100vw - 32px)) !important; top: max(48px, 9vh) !important; max-height: min(640px, 78vh) !important; border-radius: 20px !important; } .phonelist > h2.sidehead:first-of-type { font-size: 28px !important; font-weight: 700 !important; color: inherit !important; letter-spacing: -.4px !important; line-height: 1.15 !important; padding: 0 4px !important; margin: -2px 0 16px !important; } .shell { overflow-x: hidden !important; touch-action: pan-y; } .navrow:has(> .detailbar) { height: auto !important; min-height: 0 !important; margin-bottom: 10px !important; } .navrow > .detailbar { position: relative !important; inset: auto !important; flex-wrap: nowrap !important; column-gap: 8px !important; min-height: 44px; margin-top: -8px !important; padding-top: 0 !important; } .detailbar .back { order: 0; flex: none !important; width: auto !important; min-width: 0 !important; height: 44px !important; padding: 0 17px 0 12px !important; gap: 4px; display: inline-flex !important; align-items: center; border-radius: 22px !important; font-size: 17px; font-weight: 400; color: inherit !important; background-color: rgba(255,255,255,.12) !important; background-image: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: none !important; margin-left: 0 !important; } .detailbar .back::before { display: none !important; } .detailbar .back::after { display: inline !important; content: attr(data-prev) !important; position: static !important; inset: auto !important; padding: 0 !important; background: none !important; -webkit-mask: none !important; mask: none !important; border-radius: 0 !important; } .detailbar .back { white-space: nowrap !important; max-width: none !important; } .detailbar .back::after { white-space: nowrap; flex: none; } .detailbar .back svg { width: 18px !important; height: 18px !important; flex: none; } .detailbar > :not(.back):not(h3) { order: 1; } .detailbar > h3 + * { margin-left: auto !important; } .detailbar .plus { width: 36px !important; height: 36px !important; flex-basis: 36px !important; } .detailbar .plus svg { width: 18px !important; height: 18px !important; } .row.extrarow > .rowmenu { width: 30px !important; height: 30px !important; box-shadow: none !important; } .detailbar > h3 { position: absolute !important; left: 50% !important; top: 50% !important; transform: translate(-50%,-50%); flex: none !important; width: auto !important; max-width: 52%; margin: 0 !important; font-size: 17px !important; font-weight: 600 !important; letter-spacing: -.2px !important; line-height: 1.2 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; } :host(.is-light) .detailbar .back { background-color: rgba(118,118,128,.14) !important; color: #000 !important; } :host(.is-light) .detailbar .plus { background-color: rgba(118,118,128,.14) !important; color: #000 !important; } .detailbar .back { background: none !important; padding: 0 6px 0 2px !important; gap: 6px; color: #fff !important; font-size: 17px !important; font-weight: 400; } .detailbar .back::after { opacity: 1 !important; color: inherit !important; font-size: 17px !important; } .detailbar .back svg { width: 12px !important; height: 20px !important; } :host(.is-light) .detailbar .back { background: none !important; color: #000 !important; } .detailbar .back { -webkit-tap-highlight-color: transparent; transition: opacity .2s ease; } .detailbar .back:active:not(:disabled) { opacity: .35; transform: none !important; transition: none; }" + asTile(ELIST) + TILE_ROWS + (window.hemmaCapsCss || "");
+      try { const sh = new CSSStyleSheet(), sc = new CSSStyleSheet(); sh.replaceSync(css); sc.replaceSync(asTile(EMBED_C)); s.shadowRoot.adoptedStyleSheets = [...s.shadowRoot.adoptedStyleSheets, sh, sc]; }
       catch (e) { const st = document.createElement("style"); st.textContent = css; s._edCss = st; }
       s.addEventListener("hemma-studio-change", () => { if (this._studio === s && this._edReady) { this._edPreview(); this._edHead(); this._edDraftSoon(); } });
       const host = this, rt = s._renderTabs;
       s._renderTabs = function (...a) { const r = rt.apply(this, a); if (host._studio === s && host._edReady) { s._markDirty(); host._edFollow(); host._edHead(); } return r; };
       s._embedLight = false;
+      s._embedIconPop = (anchor, o) => (this._studio === s ? this._iconPop(anchor, o) : null);
       s._embedRoomIcon = (anchor, sr) => (this._studio === s ? this._roomIconPop(anchor, sr, () => { try { s._renderForm(); } catch (e) {} }) : null);
       s._embedReveal = () => (this._studio === s && this._edit && this._edHomeStyle(s) !== this._edStyle ? this._edPreview(true, true) : null);
       s._embedAddTile = (room) => { const k = this._edKeyFor(room); if (k) this._edAdd(k); };
@@ -3858,7 +4197,7 @@ class HemmaNativePanel extends HTMLElement {
     if (!s || !s._state || !this._edReady || !s._clean) return;
     try {
       if (!s._isDirty()) { localStorage.removeItem(this._edDraftKey()); return; }
-      localStorage.setItem(this._edDraftKey(), JSON.stringify({ v: 1, dash: s._embedDash, base: this._edHash(s._clean), at: Date.now(), n: s._embedCount(), snap: s._snap() }));
+      localStorage.setItem(this._edDraftKey(), JSON.stringify({ v: 1, dash: this._edDash(s), base: this._edHash(s._clean), at: Date.now(), n: s._embedCount(), snap: s._snap() }));
     } catch (e) {}
   }
 
@@ -3870,7 +4209,7 @@ class HemmaNativePanel extends HTMLElement {
   async _edDraftOffer(s) {
     let d = null;
     try { d = JSON.parse(localStorage.getItem(this._edDraftKey()) || "null"); } catch (e) { d = null; }
-    if (!d || !d.snap || d.dash !== s._embedDash) return;
+    if (!d || !d.snap || d.dash !== this._edDash(s)) return;
     if (s._isDirty() || d.base !== this._edHash(s._clean || "")) { this._edDraftDrop(); return; }
     const when = fmtDT(new Date(d.at), (this._hass && this._hass.language) || undefined, { weekday: "short", hour: "numeric", minute: "2-digit" });
     const n = d.n || 1;
@@ -3983,14 +4322,14 @@ class HemmaNativePanel extends HTMLElement {
   }
 
   _edWhen(at, withDay) {
-    const d = new Date(at * 1000), L = (this._hass && this._hass.language) || undefined;
+    const d = (window.hemmaHere || ((x) => new Date(x)))(at * 1000), L = (this._hass && this._hass.language) || undefined;
     const t = fmtDT(d, L, { hour: "numeric", minute: "2-digit" });
     if (!withDay) return t;
     return this._edDay(at) + ", " + t;
   }
 
   _edDay(at) {
-    const d = new Date(at * 1000), now = new Date(), L = (this._hass && this._hass.language) || undefined;
+    const here = window.hemmaHere || ((x) => new Date(x)), d = here(at * 1000), now = here(Date.now()), L = (this._hass && this._hass.language) || undefined;
     const day = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
     const diff = Math.round((day(now) - day(d)) / 86400000);
     if (diff === 0) return T("native.today", "Today");
@@ -4022,7 +4361,7 @@ class HemmaNativePanel extends HTMLElement {
     if (!box) return;
     box.innerHTML = `<div class="msg">${esc(T("native.loading", "Loading…"))}</div>`;
     let items = null;
-    try { items = (await this._edHistWs({ op: "list", args: { dash: s._embedDash } })).items || []; }
+    try { items = (await this._edHistWs({ op: "list", args: { dash: this._edDash(s) } })).items || []; }
     catch (e) { box.innerHTML = `<div class="msg">${esc(T("native.hist_restart", "Version history starts after Home Assistant restarts once."))}</div>`; return; }
     if (!box.isConnected) return;
     if (!items.length) { box.innerHTML = `<div class="msg">${esc(T("native.hist_empty", "No versions yet. Each time you save, a version is kept so you can go back to it."))}</div>`; return; }
@@ -4111,7 +4450,7 @@ class HemmaNativePanel extends HTMLElement {
   async _edHistSave(s, base, lines) {
     if (!s || !this._hass) return;
     try {
-      const dash = s._embedDash, list = (await this._edHistWs({ op: "list", args: { dash } })).items || [];
+      const dash = this._edDash(s), list = (await this._edHistWs({ op: "list", args: { dash } })).items || [];
       if (!list.length && base) await this._edHistWs({ op: "add", args: { dash, snap: JSON.parse(JSON.stringify(base)), name: T("native.hist_original", "Before First Edit") } });
       await this._edHistWs({ op: "add", args: { dash, snap: JSON.parse(JSON.stringify(s._snap())), lines: lines.slice(0, 8), n: lines.length } });
     } catch (e) {}
@@ -4171,7 +4510,7 @@ class HemmaNativePanel extends HTMLElement {
     const add = (o) => { o.hay = norm([o.label, o.sub, o.words].join(" ")); out.push(o); };
     const rooms = st.compact.rooms, cur = this._edPageRoom() || this._edFav();
     const A = T("native.k_action", "Action"), RM = T("native.k_room", "Room"), SE = T("native.k_setting", "Setting"), TI = T("native.k_tile", "Tile"), DV = T("native.k_device", "Device");
-    add({ kind: "action", tag: A, label: T("native.add_tile", "Add a tile"), sub: cur && cur.name, icon: PLUS, words: "new tile device", run: () => this._edGoThen(cur, () => this._edAdd(this._edKeyFor(cur))) });
+    add({ kind: "action", tag: A, label: T("native.add_tile", "Add a Tile"), sub: cur && cur.name, icon: PLUS, words: "new tile device", run: () => this._edGoThen(cur, () => this._edAdd(this._edKeyFor(cur))) });
     add({ kind: "action", tag: A, label: T("native.add_room", "Add a room"), icon: this._icon("home"), words: "new room", run: () => s._addRoom() });
     add({ kind: "action", tag: A, label: T("native.rename_room", "Rename this room"), sub: s._state.compact.rooms[s._room] && s._state.compact.rooms[s._room].name, icon: this._icon("pencil"), words: "rename name room", run: () => s._roomMenuAction("rename", s._room) });
     add({ kind: "action", tag: A, label: T("native.room_icon", "Change room icon"), icon: this._icon("home"), words: "icon room", run: () => s._roomIconMenu(this._root.querySelector(".edroom"), s._room) });
@@ -4195,7 +4534,7 @@ class HemmaNativePanel extends HTMLElement {
         if (!c.entity || has.has(c.entity)) return;
         has.add(c.entity);
         const a = S[c.entity] && S[c.entity].attributes;
-        add({ kind: "tile", tag: TI, label: c.name || (a && a.friendly_name) || c.entity, sub: r.name, icon: this._tileIconFor(c.entity), words: [c.entity, a && a.friendly_name].join(" "), run: () => this._edJump(r, c.entity) });
+        add({ kind: "tile", tag: TI, label: c.name || (this._kind(c) === "appliance" && this._kindState(c).name) || (a && a.friendly_name) || c.entity, sub: r.name, icon: this._tileIconFor(c.entity), words: [c.entity, a && a.friendly_name].join(" "), run: () => this._edJump(r, c.entity) });
       });
     });
     const DEV = ["light", "switch", "fan", "climate", "cover", "lock", "media_player", "humidifier", "vacuum", "camera", "plant", "water_heater"];
@@ -4243,6 +4582,7 @@ class HemmaNativePanel extends HTMLElement {
   }
 
   _edClose() {
+    this._edShape();
     this._host.classList.remove("phs");
     this._edChangesClose();
     this._edHistClose();
@@ -5531,6 +5871,7 @@ class HemmaNativePanel extends HTMLElement {
   async _quickStudio() {
     const s = await this._edStudio();
     if (!s) return null;
+    await this._boardStudio(s);
     const ready = () => s._state && s._clean && !s.classList.contains("booting") && s.shadowRoot && s.shadowRoot.querySelector("#save");
     if (s._edUsed && ready() && (s._isDirty() || Date.now() - (s._edAt || 0) > 60000)) { try { await s._load(); } catch (e) {} }
     for (let i = 0; i < 200 && !ready(); i++) await new Promise((r) => setTimeout(r, 50));
@@ -5900,7 +6241,7 @@ class HemmaNativePanel extends HTMLElement {
     if (!s || !s._state) return;
     const grid = this._root.querySelector(".main:not(.prev) .grid[data-k]"), key = grid && grid.dataset.k;
     const items = [];
-    if (key) items.push({ label: T("native.add_tile", "Add a tile"), run: () => { this._phSheet("full"); this._edAdd(key, true); } });
+    if (key) items.push({ label: T("native.add_tile", "Add a Tile"), run: () => { this._phSheet("full"); this._edAdd(key, true); } });
     items.push({ label: T("native.add_room", "Add a room"), run: () => { this._phSheet("full"); s._addRoom(); } });
     items.push({ label: T("native.dash_settings", "Dashboard Settings"), run: () => { s._group = "rooms"; s._sel = null; try { s._renderForm(); } catch (e) {} this._phSheet("full"); } });
     if (s._isDirty && s._isDirty()) items.push({ label: T("native.discard", "Discard"), red: true, run: () => this._edCancel() });
@@ -5930,6 +6271,7 @@ class HemmaNativePanel extends HTMLElement {
     const SHORT = {
       energy_tile: T("filter.energy", "Energy"),
       battery: T("battery.title", "Batteries"),
+      system: T("system.title", "System"),
       plex: T("plex.recently_added", "Recently Added"),
       game: T("native.tile_game", "Game Activity"),
       lock_group: T("locks.popup.title", "Locks"),
@@ -5938,13 +6280,15 @@ class HemmaNativePanel extends HTMLElement {
       air_purifier: T("sensors.purifier", "Purifier"),
       timer: T("native.kind_timer", "Timer"),
       calendar: T("calendar.title", "Calendar"),
+      appliance: T("native.tile_appliance", "Appliance"),
     };
     const PICK = { light: "light", thermostat: "climate", media: "media_player", fan: "fan", air_purifier: "fan", humidifier: "humidifier", cover: "cover", lock: "lock", vacuum: "vacuum", plant: "plant", timer: "timer" };
-    const special = ["light", "thermostat", "media", "fan", "air_purifier", "humidifier", "cover", "lock", "vacuum", "plant", "timer", "energy_tile", "calendar", "battery", "network", "server", "updates", "plex", "game", "lock_group", "cover_group"].map((id) => types.find((t) => t.id === id)).filter(Boolean)
+    const special = ["light", "thermostat", "media", "fan", "air_purifier", "humidifier", "cover", "lock", "vacuum", "appliance", "plant", "timer", "energy_tile", "calendar", "battery", "network", "server", "system", "updates", "plex", "game", "lock_group", "cover_group"].map((id) => types.find((t) => t.id === id)).filter(Boolean)
       .filter((t) => !PICK[t.id] || all.some((e) => domainOf(e.id) === PICK[t.id]))
+      .filter((t) => t.id !== "appliance" || (window.hemmaAppliance && window.hemmaAppliance.find(H).length) || Object.keys(S).some((id) => (S[id].attributes || {}).device_class === "power"))
       .filter((t) => t.id !== "calendar" || Object.keys(S).some((id) => id.indexOf("calendar.") === 0))
       .map((t) => Object.assign({}, t, { short: SHORT[t.id] || t.label }));
-    if (s._embedCustomCard) special.push({ id: "custom", label: "Custom card", icon: "default", short: T("native.tile_custom", "Custom card") });
+    if (s._embedCustomCard) special.push({ id: "custom", label: "Custom Card", icon: "default", short: T("native.tile_custom", "Custom Card") });
     const buttons = types.find((t) => t.id === "entity_actions");
     const CAT = [
       ["light", T("filter.lights", "Lights"), "light"],
@@ -6001,8 +6345,8 @@ class HemmaNativePanel extends HTMLElement {
       } else {
         h2.textContent = head;
         const TG = [
-          [T("native.devices", "Devices"), ["light", "thermostat", "media", "fan", "air_purifier", "humidifier", "cover", "lock", "vacuum", "plant", "timer"]],
-          [T("native.tiles_home", "Home"), ["energy_tile", "calendar", "battery", "network", "server", "updates"]],
+          [T("native.devices", "Devices"), ["light", "thermostat", "media", "fan", "air_purifier", "humidifier", "cover", "lock", "vacuum", "appliance", "plant", "timer"]],
+          [T("native.tiles_home", "Home"), ["energy_tile", "calendar", "battery", "network", "server", "system", "updates"]],
           [T("media.title", "Media"), ["plex", "game"]],
           [T("native.tiles_groups", "Groups"), ["lock_group", "cover_group"]],
           [T("native.tiles_other", "Other"), ["custom"]],
@@ -6083,6 +6427,8 @@ class HemmaNativePanel extends HTMLElement {
     if (has("hemma_updates")) return S["sensor.pending_updates"] ? "sensor.pending_updates" : ids.find((id) => id.indexOf("update.") === 0) || "";
     if (has("hemma_lock")) return (Array.isArray(v.locks) && v.locks[0]) || ids.find((id) => id.indexOf("lock.") === 0) || "";
     if (has("hemma_battery")) return dc("battery") || "";
+    if (has("hemma_appliance")) { const A = window.hemmaAppliance, own = v.entity_status || v.entity_power; if (own && own !== "none") return own; return ((A ? A.find(this._hass) : [])[0] || {}).entity || ""; }
+    if (has("hemma_system")) return ["zone.home", "sun.sun"].find((id) => S[id]) || ids[0] || "";
     if (has("hemma_calendar")) { const pick = (this._dashV || {}).hemma_screensaver_calendars; return (Array.isArray(pick) && pick.find((id) => S[id])) || ids.filter((id) => id.indexOf("calendar.") === 0).sort()[0] || ""; }
     return "";
   }
@@ -6105,6 +6451,10 @@ class HemmaNativePanel extends HTMLElement {
     const name = st ? this._shortName(id, String(st.attributes.friendly_name || id), nr || { name: room.name }) : "";
     const tile = s._embedNewTile(id, name, typeId || undefined);
     if (!tile) return;
+    if (!tile.entity && tile.template === "hemma_appliance" && window.hemmaAppliance) {
+      const used = new Set(this._layout.rooms.concat(room).flatMap((x) => (x.tiles || []).map((y) => y && y.entity))), nx = window.hemmaAppliance.find(this._hass).find((x) => !used.has(x.entity));
+      if (nx) tile.entity = nx.entity;
+    }
     if (!tile.entity) { const e = this._sysEntity(tile.template, tile.variables); if (e) tile.entity = e; }
     if (tile.template === "hemma_network" && tile.entity && !(tile.variables || {}).entity_upload) { const up = s._twinOf(tile.entity, "download", "upload"); if (up) tile.variables = Object.assign({}, tile.variables, { entity_upload: up }); }
     room.tiles.push(tile);
@@ -6147,6 +6497,7 @@ class HemmaNativePanel extends HTMLElement {
     this._edDraftDrop();
     await this._edReload();
     this._setEdit(false);
+    this._boardSync();
   }
 
   async _edCancel() {
@@ -6155,6 +6506,7 @@ class HemmaNativePanel extends HTMLElement {
     this._edDraftDrop();
     this._setEdit(false);
     if (dirty) { await Promise.all([this._edReload(), new Promise((r) => setTimeout(r, 500))]); if (!this._edit) this._renderKeep(); }
+    this._boardSync();
   }
 
   _followDash() {
@@ -6162,7 +6514,7 @@ class HemmaNativePanel extends HTMLElement {
     if (PV || this._llSub || !C) return;
     this._llSub = C.subscribeEvents((ev) => {
       const u = (ev.data || {}).url_path, d = this._dash || {};
-      if (!u || (u !== d.desktop && u !== d.mobile)) return;
+      if (!u || this._board || (u !== d.desktop && u !== d.mobile)) return;
       clearTimeout(this._llT);
       this._llT = setTimeout(async () => {
         if (this._edit || !this._layout || !this._host.isConnected || Date.now() - (this._reloadAt || 0) < 3000) return;
@@ -6170,7 +6522,9 @@ class HemmaNativePanel extends HTMLElement {
         if (!this._edit) this._renderKeep();
       }, 1500);
     }, "lovelace_updated").catch(() => { this._llSub = null; });
-    if (!this._lySub) this._lySub = C.subscribeMessage(() => {
+    if (!this._lySub) this._lySub = C.subscribeMessage((ev) => {
+      if (ev && ev.boards) { this._boardSync(); return; }
+      if (ev && ev.board && ev.board !== (this._board || "main")) return;
       this._scP = null;
       clearTimeout(this._lyT);
       this._lyT = setTimeout(async () => {
@@ -6369,7 +6723,7 @@ class HemmaNativePanel extends HTMLElement {
     const inp = document.createElement("input");
     inp.className = "ren";
     inp.value = sr.name || "";
-    inp.setAttribute("aria-label", T("native.room_name", "Room name"));
+    inp.setAttribute("aria-label", T("native.room_name", "Room Name"));
     inp.spellcheck = false;
     const f = getComputedStyle(sp);
     Object.assign(inp.style, { left: r.left - 9 + "px", top: br.top + (br.height - 32) / 2 + "px", width: Math.max(120, br.right - r.left - 44) + "px", fontFamily: f.fontFamily, fontSize: f.fontSize, fontWeight: f.fontWeight, letterSpacing: f.letterSpacing, lineHeight: "normal" });
@@ -6398,8 +6752,10 @@ class HemmaNativePanel extends HTMLElement {
     m.innerHTML = html;
     R.appendChild(m);
     const a = anchor.getBoundingClientRect(), w = m.offsetWidth, h = m.offsetHeight;
-    m.style.left = Math.max(8, Math.min(innerWidth - w - 8, a.right - w + 8)) + "px";
+    const pane = this._studio && anchor.getRootNode() === this._studio.shadowRoot && anchor.closest(".card");
+    m.style.left = Math.max(8, Math.min(innerWidth - w - 8, pane ? pane.getBoundingClientRect().left : a.right - w + 8)) + "px";
     m.style.top = (a.bottom + 6 + h < innerHeight - 8 ? a.bottom + 6 : Math.max(8, a.top - h - 6)) + "px";
+    if (pane) m.classList.add("inpane");
     anchor.classList.add("open");
     let done = false;
     const close = (after) => {
@@ -6434,11 +6790,16 @@ class HemmaNativePanel extends HTMLElement {
   _roomIconPop(anchor, sr, after) {
     const s = this._studio;
     if (!s || !sr) return;
-    const info = s._embedRoomIcons(sr), url = (g) => (window.hemmaIconUrl ? window.hemmaIconUrl(g) : "");
-    const cell = (id, g, label) => `<button type="button" class="ic2${(info.chosen || "") === id ? " on" : ""}" data-id="${esc(id)}" title="${esc(label)}" aria-label="${esc(label)}"><i style="--g:url('${url(g)}')"></i></button>`;
-    const m = this._popAt(anchor, `<b class="pt">${esc(T("native.room_icon_title", "Icon for {name}", { name: sr.name }))}</b><div class="icg">${cell("", info.auto, T("native.automatic", "Automatic"))}${info.choices.map((c) => cell(c.id, c.id, c.label)).join("")}</div>`, "ricp");
-    if (s.classList.contains("is-light")) m.classList.add("lit");
-    m.querySelectorAll(".ic2").forEach((b) => { b.onclick = () => m._close(() => { s._embedSetRoomIcon(sr, b.dataset.id); this._edPreview(true); if (after) after(); }); });
+    const info = s._embedRoomIcons(sr);
+    this._iconPop(anchor, { name: sr.name, on: info.chosen || "", list: [{ id: "", icon: info.auto, label: T("native.automatic", "Automatic") }].concat(info.choices),
+      pick: (id) => { s._embedSetRoomIcon(sr, id); this._edPreview(true); if (after) after(); } });
+  }
+
+  _iconPop(anchor, o) {
+    const url = (g) => (window.hemmaIconUrl ? window.hemmaIconUrl(g) : "");
+    const m = this._popAt(anchor, `<b class="pt">${esc(o.name ? T("native.room_icon_title", "Icon for {name}", { name: o.name }) : T("native.choose_icon", "Choose Icon"))}</b><div class="icg">${o.list.map((c) => `<button type="button" class="ic2${o.on === c.id ? " on" : ""}" data-id="${esc(c.id)}" title="${esc(c.label)}" aria-label="${esc(c.label)}"><i style="--g:url('${url(c.icon || c.id)}')"></i></button>`).join("")}</div>`, "ricp");
+    if (this._studio && this._studio.classList.contains("is-light")) m.classList.add("lit");
+    m.querySelectorAll(".ic2").forEach((b) => { b.onclick = () => m._close(() => o.pick(b.dataset.id)); });
   }
 
   async _sbDelete(i) {
@@ -7195,7 +7556,7 @@ class HemmaNativePanel extends HTMLElement {
 
   _kind(c) {
     if (c.cc) return "custom";
-    const K = ["thermostat", "lock", "light", "cover", "battery", "network", "energy", "plex_recently_added", "updates", "cameras", "entity_actions", "vacuum", "plant", "air_purifier", "server", "calendar"];
+    const K = ["thermostat", "lock", "light", "cover", "battery", "network", "energy", "plex_recently_added", "updates", "cameras", "entity_actions", "vacuum", "plant", "air_purifier", "server", "system", "calendar", "appliance"];
     for (const t of c.tpl) { const k = String(t).replace(/^hemma_/, ""); if (K.includes(k)) return k; }
     return "";
   }
@@ -7228,11 +7589,11 @@ class HemmaNativePanel extends HTMLElement {
     } else if (k === "battery") {
       const reg = this._hass.entities || {}, all = (V.batteries || V.entity_filter || Object.keys(S)).map((id) => S[id]).filter((e) => e && (e.attributes || {}).device_class === "battery" && !(reg[e.entity_id] && (reg[e.entity_id].hidden || reg[e.entity_id].hidden_by || reg[e.entity_id].disabled_by)));
       const list = all.filter((e) => !["unavailable", "unknown"].includes(e.state) && !isNaN(parseFloat(e.state)));
-      const gone = all.filter((e) => e.state === "unavailable").length, low = list.some((e) => parseFloat(e.state) <= 20);
+      const gone = all.filter((e) => e.state === "unavailable").length, low = list.some((e) => parseFloat(e.state) <= window.hemmaBatLow());
       r.text = !all.length ? T("battery.no_sensors", "No Sensors") : low ? T("state.needs_attention", "Needs Attention") : gone ? T("battery.n_offline", "{n} Offline", { n: gone }) : T("state.healthy", "Healthy");
       r.on = low || gone > 0; r.icon = "battery"; r.color = low || gone ? "#FFD600" : "#30D158";
     } else if (k === "network") {
-      const dl = num(V.entity_download || c.entity), ul = num(V.entity_upload || V.upload_sensor), dlOk = Number.isFinite(dl), ulOk = Number.isFinite(ul);
+      const rate = (id) => window.hemmaMbps(S[id]), dl = rate(V.entity_download || c.entity), ul = rate(V.entity_upload || V.upload_sensor), dlOk = Number.isFinite(dl), ulOk = Number.isFinite(ul);
       const max = Math.max(dlOk ? dl : 0, ulOk ? ul : 0), idle = Number(V.idle_threshold ?? 1), light = Number(V.light_threshold ?? 10), heavy = Number(V.heavy_threshold ?? 50);
       const fit = (t) => t;
       if (max < idle) r.text = fit(T("network.idle", "Idle"));
@@ -7262,7 +7623,7 @@ class HemmaNativePanel extends HTMLElement {
       r.on = n > 0; r.hide = n <= 0; r.icon = "plex"; r.color = "#FFCC00";
     } else if (k === "calendar") {
       let nx = window.hemmaCalNext ? window.hemmaCalNext(this._hass, this._dashV || {}) : null;
-      if (!nx) { try { const cc = JSON.parse(localStorage.getItem("hemma_cal_soon") || "null"), now = Date.now(), end = new Date(); end.setHours(24, 0, 0, 0); const live = ((cc && cc.events) || []).filter((e) => e.b > now); const lit = live.find((e) => !e.day && e.a < end.getTime()); const ev = lit || live.find((e) => e.day && e.a < end.getTime()) || live[0]; if (ev) nx = { text: ev.title, lit: !!lit, ev, list: [], day: new Date().getDate() }; } catch (e) {} }
+      if (!nx) { try { const cc = JSON.parse(localStorage.getItem("hemma_cal_soon") || "null"), now = Date.now(), end = new Date(); if (window.hemmaCal) end.setTime(window.hemmaCal.addDays(this._hass, now, 1)); else end.setHours(24, 0, 0, 0); const live = ((cc && cc.events) || []).filter((e) => e.b > now); const lit = live.find((e) => !e.day && e.a < end.getTime()); const ev = lit || live.find((e) => e.day && e.a < end.getTime()) || live[0]; if (ev) nx = { text: ev.title, lit: !!lit, ev, list: [], day: (window.hemmaHere ? window.hemmaHere(now) : new Date()).getDate() }; } catch (e) {} }
       r.text = nx ? nx.text : "";
       r.on = !!(nx && nx.lit);
       if (nx && nx.soon && !this._edit && String(V.size || "").toLowerCase() !== "large") { r.name = nx.text; r.text = nx.soon; }
@@ -7274,6 +7635,18 @@ class HemmaNativePanel extends HTMLElement {
       const n = Number(st && st.state);
       r.text = Number.isFinite(n) && n === 1 ? T("updates.one", "1 Update") : Number.isFinite(n) && n > 1 ? T("updates.n", "{n} Updates", { n }) : restart ? T("updates.restart_required", "Restart required") : T("updates.up_to_date", "Up to date");
       r.on = (Number.isFinite(n) && n > 0) || restart; r.hide = !r.on; r.icon = document.documentElement.classList.contains("hemma-hv") ? "update-fill" : "updates"; r.color = "#00c3d0";
+    } else if (k === "system") {
+      const Y = window.hemmaSystem;
+      if (Y) Y.opts = this._dashV || {};
+      const m = Y ? Y.model(this._hass) : null;
+      r.name = c.name || T("system.title", "System");
+      r.text = m ? Y.word(m) : ""; r.on = !!(m && m.active); r.hide = !r.on; r.icon = V.icon || "home-assistant"; r.color = "var(--hemma-color-blue, #0A84FF)";
+    } else if (k === "appliance") {
+      const A = window.hemmaAppliance, m = A ? A.model(this._hass, c.entity, V) : null, dry = m && m.type === "dryer";
+      r.icon = V.icon || (m ? m.type : "washer"); r.on = !!(m && m.lit); r.text = m ? m.sub : "";
+      r.name = c.name || (m ? A.typeName(m.type) : "");
+      r.color = m && m.state === "problem" ? (dry ? "var(--hemma-color-red, #FF453A)" : "var(--hemma-color-orange, #FF9230)") : dry ? "var(--hemma-color-orange, #FF9230)" : m && m.type === "dishwasher" ? "var(--hemma-color-teal, #00C3D0)" : "var(--hemma-color-blue, #0A84FF)";
+      if (m && (m.state === "running" || m.state === "paused")) r.ring = m.pct == null ? 0 : Math.max(1, m.pct);
     } else if (k === "cameras") {
       const cams = (V.cameras || [c.entity]).filter((id) => S[id] && !(S[id].state === "unavailable" && S[id].attributes.restored)), dead = cams.filter((id) => ["unavailable", "unknown", ""].includes(S[id].state)).length;
       r.text = !cams.length ? T("cameras.none", "No Cameras") : dead === cams.length ? (cams.length === 1 ? T("cameras.offline", "Offline") : T("cameras.all_offline", "All Offline")) : dead ? T("cameras.n_offline", "{n} Offline", { n: dead }) : T("cameras.no_alerts", "No Alerts");
@@ -7322,7 +7695,8 @@ class HemmaNativePanel extends HTMLElement {
       const game = (g && !["none", "unknown", "unavailable"].includes(g)) || !["playing", "paused", "idle", "on", "off", "home", "away", "online", "offline", "standby", "unavailable", "unknown", "none", "null", ""].includes(s);
       r.hide = !(c.tpl.includes("hemma_game") ? game && !["offline", "off", "none", "unavailable", "unknown", ""].includes(s) : r.on);
     }
-    if (k !== "custom" && !["battery", "calendar", "updates", "cameras", "plex_recently_added"].includes(k) && c.entity && (!st || st.state === "unavailable")) r.off = true;
+    if (this._edit && !this._setm && !V.hemma_derived) r.hide = false;
+    if (k !== "custom" && !["battery", "calendar", "updates", "system", "cameras", "plex_recently_added", "appliance"].includes(k) && c.entity && (!st || st.state === "unavailable")) r.off = true;
     if (r.dead) r.off = true;
     else if (r.off) {
       const ms = st ? Date.now() - Date.parse(st.last_changed) : NaN, age = ms >= 60000 && window.hemmaCams && window.hemmaCams.age ? window.hemmaCams.age(ms) : "";
@@ -7338,7 +7712,7 @@ class HemmaNativePanel extends HTMLElement {
 
   _cardHtml(c, i) {
     const st = this._hass.states[c.entity], r = this._kindState(c), k = this._kind(c);
-    const name = r.name || c.name || (c.entity ? this._fname(c.entity, st) : "");
+    const name = this._customName(c.entity, r.name || c.name) || (c.entity ? this._fname(c.entity, st) : "");
     const V = c.V || {}, tg = V.show_toggle === true || (V.show_toggle == null && k === "lock");
     const tgOn = st && ["on", "open", "opening", "playing", "unlocked", "unlocking", "cleaning", "returning", "cool", "heat"].concat([].concat((c.V || {}).active_states || []).map((x) => String(x).toLowerCase())).includes(String(st.state).toLowerCase());
     const sz = String(V.size || "").toLowerCase(), big = sz === "large" || (this._host.classList.contains("ph") && k === "entity_actions" && sz !== "small");
@@ -7385,7 +7759,7 @@ class HemmaNativePanel extends HTMLElement {
     if (!st || s === "unavailable" || s === "unknown") return false;
     if (k === "lock" && domainOf(t) === "lock") { H.callService("lock", ["unlocked", "unlocking", "open", "opening"].includes(s) ? "lock" : "unlock", { entity_id: t }); return true; }
     if (k === "cover" && domainOf(t) === "cover") { H.callService("cover", ["open", "opening"].includes(s) ? "close_cover" : "open_cover", { entity_id: t }); return true; }
-    if (["lock", "cover"].includes(k)) return false;
+    if (["lock", "cover", "appliance"].includes(k)) return false;
     if (k === "media" || domainOf(t) === "media_player" || domainOf(c.entity) === "media_player") {
       const mp = domainOf(c.entity) === "media_player" ? c.entity : t;
       if (((H.entities || {})[mp] || {}).platform === "apple_tv") return false;
@@ -7412,6 +7786,8 @@ class HemmaNativePanel extends HTMLElement {
       network: Object.assign({ type: "custom:hemma-network-panel", name: "", entity_download: V.entity_download || e, entity_upload: V.entity_upload || V.upload_sensor || null }, Object.fromEntries(["entity_ping", "entity_status", "entity_stat_1", "entity_stat_2", "entity_stat_3", "entity_stat_4", "action_1_entity", "action_1_label", "action_1_status", "action_1_confirm_helper", "action_1_done_helper", "action_2_entity", "action_2_label", "action_2_status", "action_2_confirm_helper", "action_2_done_helper"].map((x) => [x, V[x] || null])), { idle_threshold: V.idle_threshold, light_threshold: V.light_threshold, heavy_threshold: V.heavy_threshold }),
       energy: { type: "custom:hemma-energy-panel", name: "", entity_power: V.entity_power || e, entity_usage_today: V.entity_usage_today, entity_usage_month: V.entity_usage_month, entity_cost_today: V.entity_cost_today, entity_cost_month: V.entity_cost_month, usage_shows: V.usage_shows || "", power_entities: Array.isArray(V.power_entities) ? V.power_entities : [], power_icons: V.power_icons || {}, normal_threshold: V.normal_threshold, heavy_threshold: V.heavy_threshold, extreme_threshold: V.extreme_threshold },
       updates: { type: "custom:hemma-updates-panel" },
+      system: { type: "custom:hemma-system-panel", name: nm || T("system.title", "System") },
+      appliance: Object.assign({ type: "custom:hemma-appliance-panel", name: nm || this._kindState(c).name }, Object.fromEntries(["appliance_type", "entity_status", "entity_time", "entity_program", "entity_door", "entity_power", "finished_until"].map((x) => [x, V[x] || ""]))),
       calendar: { type: "custom:hemma-calendar-panel", name: nm || "", calendars: Array.isArray((this._dashV || {}).hemma_screensaver_calendars) ? this._dashV.hemma_screensaver_calendars : [], week_start: (this._dashV || {}).hemma_week_start || "", default_calendar: (this._dashV || {}).hemma_calendar_default || "" },
       server: { type: "custom:hemma-server-panel", name: V.room_name || "", entity: e, entity_memory: V.entity_memory || null, entity_disk: V.entity_disk || null, entity_status: V.entity_status || null },
       plex_recently_added: { type: "custom:hemma-recent-panel", hide_spoilers: V.hide_spoilers === true },
@@ -7421,7 +7797,7 @@ class HemmaNativePanel extends HTMLElement {
       light: { type: "custom:hemma-light-panel", name: nm, lights: Array.isArray(V.lights) && V.lights.length ? V.lights : undefined },
       entity_actions: Object.assign({ type: "custom:hemma-actions-panel", name: nm }, V),
     };
-    if (k === "cameras") { const cams = V.cameras || [e]; this._openPanel(cams[0], { type: customElements.get("hemma-cam-popup-panel") ? "custom:hemma-cam-popup-panel" : "custom:hemma-camera-panel", cameras: cams }); return; }
+    if (k === "cameras" || domainOf(e) === "camera") { const cams = Array.isArray(V.cameras) && V.cameras.length ? V.cameras : [e]; this._openPanel(cams[0], { type: customElements.get("hemma-cam-popup-panel") ? "custom:hemma-cam-popup-panel" : "custom:hemma-camera-panel", cameras: cams }); return; }
     if (k === "entity_actions" && domainOf(e) === "timer") { this._openPanel(e, { type: "custom:hemma-timer-panel", name: nm }); return; }
     this._openPanel(e, map[k] || (nm ? { name: nm } : undefined));
   }
@@ -7502,7 +7878,7 @@ class HemmaNativePanel extends HTMLElement {
   _snapKey() { return "hemma_native_snap"; }
 
   _snapSave() {
-    if (!this._layout || this._edit || !this._root) return;
+    if (!this._layout || this._edit || !this._root || (this._board || "main") !== this._boardHome()) return;
     const P = this._root.querySelector(".page:not(.snapv)");
     if (!P || !P.querySelector(".main *")) return;
     const c = this._host.className.split(/\s+/).filter((k) => k && !/^(nboot|edit|edmv|edcl|nco|phs|cat)$/.test(k)).join(" ");
@@ -8463,11 +8839,12 @@ class HemmaNativePanel extends HTMLElement {
     main.querySelectorAll(".t").forEach((b) => this._wireTile(b));
     this._wireBadges();
     main.querySelectorAll(".t .ic").forEach((ic) => this._iconOf(ic));
+    main.querySelectorAll(".t[data-c]").forEach((b) => { const c = this._cards && this._cards[+b.dataset.c]; if (c && this._kind(c) === "appliance") this._apRing(b, this._kindState(c).ring); });
     main.querySelectorAll(".sc").forEach((b) => { b.onclick = () => { if (!this._edit) this._scene(b); }; });
     R.querySelectorAll("[data-room]:not(.chips)").forEach((b) => { b.onclick = () => { if (!this._sbDragged) this._sideGo("room", +b.dataset.room); }; });
     this._wireSide();
     R.querySelectorAll(".chip[data-cat]").forEach((b) => this._chipHold(b));
-    R.querySelectorAll(".chip[data-stb]").forEach((b) => { b.onclick = () => { if (!this._edit) this._openPanel(b.dataset.stb); }; });
+    R.querySelectorAll(".chip[data-stb]").forEach((b) => { b.onclick = () => { if (this._edit) return; if (b.dataset.stb === "hemma.system") this._openPanel("zone.home", { type: "custom:hemma-system-panel", name: T("system.title", "System") }); else this._openPanel(b.dataset.stb); }; });
     R.querySelectorAll("[data-cat]").forEach((b) => { b.onclick = () => {
       if (b._eatUntil && Date.now() < b._eatUntil) { b._eatUntil = 0; return; }
       if (b.closest(".side")) { this._catRoom = null; this._sideGo(b.dataset.cat); return; }
@@ -8780,7 +9157,7 @@ class HemmaNativePanel extends HTMLElement {
     });
     this._root.querySelectorAll(".main:not(.prev) .bd[data-lt]").forEach((b) => {
       const ids = b.dataset.lt.split(",").filter(Boolean), id = ids[0];
-      const popup = () => { const g = this._hass.states[id]; this._openPanel(id, Object.assign({ type: "custom:hemma-light-panel", name: ids.length > 1 ? (this._layout.rooms[this._room] || {}).name || "" : (g && g.attributes.friendly_name) || "" }, ids.length > 1 ? { lights: this._lightUnits(ids) } : {})); };
+      const popup = () => { const g = this._hass.states[id]; this._openPanel(id, Object.assign({ type: "custom:hemma-light-panel", name: ids.length > 1 ? (this._layout.rooms[this._room] || {}).name || "" : this._entityOnly() ? undefined : (g && g.attributes.friendly_name) || "" }, ids.length > 1 ? { lights: this._lightUnits(ids) } : {})); };
       const toggle = () => this._hass.callService("hemma", "light_smart_toggle", ids.length > 1 ? { light_entity: ids, key: b.dataset.ltk || ids.join("_") } : { light_entity: id });
       let t = 0, held = false;
       b.onpointerdown = (e) => { if (this._edit || e.button > 0) return; held = false; clearTimeout(t); t = setTimeout(() => { held = true; popup(); }, 500); };
@@ -9083,7 +9460,7 @@ class HemmaNativePanel extends HTMLElement {
         if (dev) Object.keys(E).forEach((id) => {
           if (E[id].device_id !== dev) return;
           const dc = ((H.states[id] || {}).attributes || {}).device_class;
-          if ((id.startsWith("event.") || id.startsWith("binary_sensor.")) && (dc === "doorbell" || /ding|doorbell/.test(id))) m[id] = cam;
+          if ((id.startsWith("event.") || id.startsWith("binary_sensor.")) && window.hemmaIsRing(id, dc)) m[id] = cam;
         });
       });
       const own = V.cameras_doorbell_sensor;
@@ -9626,6 +10003,7 @@ class HemmaNativePanel extends HTMLElement {
       if (this._kind(c) === "calendar") { const nb = b.querySelector(".tx > b"), nm = r.name || c.name || this._fname(c.entity, this._hass.states[c.entity]); if (nb.textContent !== nm) nb.textContent = nm; }
       if (r.icon && this._kind(c) !== "thermostat") b.dataset.icon = r.icon;
       this._iconOf(b.querySelector(".ic"));
+      this._apRing(b, r.ring);
     });
     this._fanSpin();
     this._timerTick();
@@ -9644,7 +10022,7 @@ class HemmaNativePanel extends HTMLElement {
     });
     this._chipV = home;
     this._chipRm = null;
-    if (R.querySelector(".chip[data-stb]")) this._statusChips();
+    if (R.querySelector(".chip[data-stb]") || (this._dashV || {}).system_badge) this._statusChips();
     this._fanSpin();
     this._timerTick();
     if (this._resortLater) { this._resortLater = false; this._resortArm(this._calm() ? 0 : 2000); }
@@ -9674,6 +10052,17 @@ class HemmaNativePanel extends HTMLElement {
       if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
       t.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], { duration: 520, easing: "cubic-bezier(0.32, 0.72, 0, 1)" });
     });
+  }
+
+  _apRing(b, pct) {
+    const ic = b.querySelector(".ic"), on = pct != null;
+    let s = ic && ic.querySelector(".prg");
+    b.classList.toggle("apr", on);
+    if (!on) { if (s) s.remove(); return; }
+    if (!s) { ic.insertAdjacentHTML("beforeend", '<svg class="prg" viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="19.5"/><circle cx="21" cy="21" r="19.5" pathLength="100"/></svg>'); s = ic.lastChild; }
+    const bar = s.lastChild;
+    bar.style.opacity = pct ? "1" : "0";
+    bar.style.strokeDashoffset = String(100 - pct);
   }
 
   _iconOf(ic) {
@@ -10039,7 +10428,10 @@ class HemmaNativePanel extends HTMLElement {
     const admin = !!(this._hass.user && this._hass.user.is_admin);
     const items = [
       { key: "refresh", label: T("ui.common.refresh", "Refresh"), icon: mask("refresh"), run: () => window.location.reload() },
-    ].concat(admin ? [{ key: "edit", label: this._editLabel(), icon: GRID4, away: true, run: () => { this._edPanel = false; this._setEdit(true); } }] : []);
+    ];
+    const boards = this._boards || [], now = this._board || "main";
+    if (boards.length > 1) { items[0].sep = true; items.unshift(...boards.map((b) => ({ key: "b:" + b.id, label: this._boardName(b), icon: mask(b.icon || (b.id === "main" ? "home" : "person")), check: b.id === now, run: () => { if (b.id !== now) this._boardGo(b.id); } }))); }
+    if (admin) items.push({ key: "edit", label: this._editLabel(), icon: GRID4, away: true, run: () => { this._edPanel = false; this._setEdit(true); } });
     if (ph && admin) items.push({ key: "reorder", label: T("native.reorder_sections", "Reorder Sections"), icon: '<i style="display:block;width:20px;height:20px;background:currentColor;-webkit-mask:url(&quot;data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 12.5542 20.6878%27%3E%3Cpath d=%27M0 18.1341C0 19.6564 1.06029 20.6671 2.65509 20.6671L9.88878 20.6671C11.4815 20.6671 12.5542 19.6564 12.5542 18.1341L12.5542 2.53299C12.5542 1.01064 11.4815 0 9.88878 0L2.65509 0C1.06029 0 0 1.01064 0 2.53299ZM1.57069 17.8753L1.57069 2.79176C1.57069 2.00512 2.03828 1.57069 2.85597 1.57069L9.68789 1.57069C10.5159 1.57069 10.9732 2.00512 10.9732 2.79176L10.9732 17.8753C10.9732 18.662 10.5159 19.0985 9.68789 19.0985L2.85597 19.0985C2.03828 19.0985 1.57069 18.662 1.57069 17.8753Z%27/%3E%3Cpath d=%27M3.68292 8.28432L8.87129 8.28432C9.39063 8.28432 9.73743 7.93752 9.73743 7.39748L9.73743 5.57698C9.73743 5.03694 9.39063 4.69015 8.87129 4.69015L3.68292 4.69015C3.16358 4.69015 2.81679 5.03694 2.81679 5.57698L2.81679 7.39748C2.81679 7.93752 3.16358 8.28432 3.68292 8.28432ZM3.68292 15.9579L8.87129 15.9579C9.39063 15.9579 9.73743 15.6112 9.73743 15.0711L9.73743 13.2485C9.73743 12.7085 9.39063 12.3617 8.87129 12.3617L3.68292 12.3617C3.16358 12.3617 2.81679 12.7085 2.81679 13.2485L2.81679 15.0711C2.81679 15.6112 3.16358 15.9579 3.68292 15.9579Z%27/%3E%3C/svg%3E&quot;) center/contain no-repeat;mask:url(&quot;data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 12.5542 20.6878%27%3E%3Cpath d=%27M0 18.1341C0 19.6564 1.06029 20.6671 2.65509 20.6671L9.88878 20.6671C11.4815 20.6671 12.5542 19.6564 12.5542 18.1341L12.5542 2.53299C12.5542 1.01064 11.4815 0 9.88878 0L2.65509 0C1.06029 0 0 1.01064 0 2.53299ZM1.57069 17.8753L1.57069 2.79176C1.57069 2.00512 2.03828 1.57069 2.85597 1.57069L9.68789 1.57069C10.5159 1.57069 10.9732 2.00512 10.9732 2.79176L10.9732 17.8753C10.9732 18.662 10.5159 19.0985 9.68789 19.0985L2.85597 19.0985C2.03828 19.0985 1.57069 18.662 1.57069 17.8753Z%27/%3E%3Cpath d=%27M3.68292 8.28432L8.87129 8.28432C9.39063 8.28432 9.73743 7.93752 9.73743 7.39748L9.73743 5.57698C9.73743 5.03694 9.39063 4.69015 8.87129 4.69015L3.68292 4.69015C3.16358 4.69015 2.81679 5.03694 2.81679 5.57698L2.81679 7.39748C2.81679 7.93752 3.16358 8.28432 3.68292 8.28432ZM3.68292 15.9579L8.87129 15.9579C9.39063 15.9579 9.73743 15.6112 9.73743 15.0711L9.73743 13.2485C9.73743 12.7085 9.39063 12.3617 8.87129 12.3617L3.68292 12.3617C3.16358 12.3617 2.81679 12.7085 2.81679 13.2485L2.81679 15.0711C2.81679 15.6112 3.16358 15.9579 3.68292 15.9579Z%27/%3E%3C/svg%3E&quot;) center/contain no-repeat"></i>', run: () => this._reorderSheet() });
     if (admin) items.push({ key: "settings", label: T("native.dash_settings", "Dashboard Settings"), icon: mask("settings"), run: () => this._phSettings() });
     if (!ph && window._hemmaSaverSet && window._hemmaSaverSet()) items.push({ key: "saver", label: T("menu.screensaver", "Start Screensaver"), icon: mdi("mdi:clock-outline"), run: () => { if (window._hemmaSaverNow) window._hemmaSaverNow(); } });
@@ -10053,7 +10445,7 @@ class HemmaNativePanel extends HTMLElement {
       wrap.innerHTML = `<style>${window.hemmaCapsCss || ""} .mwrap .gmenu { pointer-events: auto; }</style>`;
       this._root.appendChild(wrap);
     }
-    P(anchor.closest(".pill") || anchor, items.map((it) => [it.key, it.label, it.icon]), null, (k) => { const it = items.find((x) => x.key === k); if (it) it.run(); }, wrap);
+    P(anchor.closest(".pill") || anchor, items.map((it) => [it.key, it.label, it.icon, null, it.sep]), boards.length > 1 ? "b:" + now : null, (k) => { const it = items.find((x) => x.key === k); if (it) it.run(); }, wrap);
   }
 
 

@@ -27,6 +27,7 @@ from .plant_ai import async_setup_plant_ai
 from .renames import async_setup_renames
 from .theme import async_setup_theme
 from .native import async_setup_native, async_unload_native
+from .boards import async_setup_boards
 from .layout import async_setup_layout
 from .helpers import async_setup_helpers
 from .template_refresh import async_setup_template_refresh
@@ -254,6 +255,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     _LOGGER.debug("Registered Hemma panel at /%s", PANEL_URL)
     await async_setup_native(hass, panel_dir)
     async_setup_layout(hass)
+    async_setup_boards(hass)
 
     return True
 

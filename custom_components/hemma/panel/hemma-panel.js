@@ -1,5 +1,5 @@
 
-const PANEL_VERSION = "2.7.6";
+const PANEL_VERSION = "2.8.0";
 const SETUP_KEY = "hemma_panel_setup";
 const TEMPLATES_URL = "/api/hemma/templates";
 const TEMPLATES_URL_STATIC = "/hemma_panel/hemma-templates.json";
@@ -202,7 +202,7 @@ const wrapCustomCard = (card, extra) => {
   const out = {
     type: "custom:button-card",
     template: CUSTOM_TEMPLATE,
-    name: inner.name || inner.title || "Custom card",
+    name: inner.name || inner.title || "Custom Card",
     custom_fields: { card: inner },
   };
   const vars = { ...own, ...(extra || {}) };
@@ -861,6 +861,18 @@ function linkPair(dstate, mstate) {
     if (at >= 0) usedSection.add(at);
     return { room: i, section: at < 0 ? null : at, overview };
   });
+  // A room renamed by an older Hemma left its section under the old name; its tiles still tell whose it is.
+  links.forEach((l) => {
+    if (l.section !== null || l.overview) return;
+    const keys = new Set((rooms[l.room].tiles || []).filter(Boolean).map(tileTwinKey));
+    let at = -1, best = 0;
+    sections.forEach((sc, n) => {
+      if (usedSection.has(n) || isFav(sc)) return;
+      const tiles = (sc.tiles || []).filter(Boolean), hit = tiles.filter((t) => keys.has(tileTwinKey(t))).length;
+      if (hit * 2 > tiles.length && hit > best) { at = n; best = hit; }
+    });
+    if (at >= 0) { usedSection.add(at); l.section = at; }
+  });
   const orphanSections = sections
     .map((sc, n) => (usedSection.has(n) ? null : { section: n, name: sc.name }))
     .filter(Boolean);
@@ -1222,7 +1234,7 @@ function syncPairTiles(pair) {
     (room.tiles || []).forEach((t) => {
       // No entity means a tile nobody has finished setting up, except a hosted
       // card, whose entity is the card's business rather than the host's.
-      if (!t || (!t.entity && t.template !== CUSTOM_TEMPLATE && !/^hemma_(network|plex_recently_added|energy|updates|lock|battery|server)$/.test([].concat(t.template || [])[0] || ""))) return;
+      if (!t || (!t.entity && t.template !== CUSTOM_TEMPLATE && !/^hemma_(network|plex_recently_added|energy|updates|system|lock|battery|server|appliance)$/.test([].concat(t.template || [])[0] || ""))) return;
       const key = tileTwinKey(t);
       if (onPhone.has(key)) return;
       onPhone.add(key);
@@ -1261,6 +1273,29 @@ function syncPairTiles(pair) {
   return { synced, added, dropped, moved, unmatched };
 }
 
+function syncPairNames(pair) {
+  const rooms = (pair.desktop.compact || {}).rooms || [];
+  const sections = (pair.mobile.compact || {}).rooms || [];
+  const moved = new Map();
+  (pair.link.links || []).forEach((l) => {
+    const room = rooms[l.room], sec = l.section === null ? null : sections[l.section];
+    if (!room || !sec || isFav(sec) || !String(room.name || "").trim() || sec.name === room.name) return;
+    moved.set(sec.name, room.name);
+    sec.name = room.name;
+  });
+  if (!moved.size) return 0;
+  (((pair.mobile || {}).chrome || {}).items || []).forEach((it) => {
+    const c = it.card;
+    if (!c) return;
+    if (c.type === FILTER_OVERLAY && moved.has(c.room)) c.room = moved.get(c.room);
+    const chips = c.template === MOBILE_CHIPS && (c.variables || {}).room_chips;
+    if (!chips) return;
+    const keys = new Map([...moved].map(([a, b]) => [roomKeyOf(a), roomKeyOf(b)]));
+    c.variables.room_chips = Object.fromEntries(Object.entries(chips).map(([k, v]) => [keys.get(k) || k, v]));
+  });
+  return moved.size;
+}
+
 // Rooms come and go on the wide side; the phone's sections have to follow.
 // linkPair already works out which side is missing a partner, but until now
 // that only reached the log, so a deleted room left its phone section behind.
@@ -1269,6 +1304,14 @@ function syncPairSections(pair) {
   const mobile = pair.mobile.compact || {};
   const sections = mobile.rooms || [];
   if (!rooms.length || !sections.length) return { added: 0, removed: 0 };
+
+  const linked = new Set((pair.link.links || []).map((l) => l.room));
+  const fresh = rooms.map((r, i) => ({ room: i, name: r.name })).filter((o) => !linked.has(o.room));
+  if (fresh.length) {
+    pair.link = { ...pair.link, links: pair.link.links.concat(fresh.map((o) => ({ room: o.room, section: null, overview: false }))),
+      orphanRooms: (pair.link.orphanRooms || []).concat(fresh) };
+  }
+  syncPairNames(pair);
 
   // Hemma only takes back what Hemma put there. A section holding anything
   // placed by hand keeps its tiles, so it keeps its section.
@@ -1305,7 +1348,19 @@ function syncPairSections(pair) {
     added++;
   });
 
-  if (added || removed) pair.link = linkPair(pair.desktop, pair.mobile);
+  if (added || removed) {
+    const items = (pair.mobile.chrome || {}).items;
+    if (items) {
+      const count = (mobile.rooms || []).length, kept = items.filter((it) => it.room === undefined || it.room < count);
+      const have = new Set(kept.map((it) => it.room));
+      let at = kept.length;
+      kept.forEach((it, i) => { if (it.room !== undefined) at = i + 1; });
+      const extra = mobile.rooms.map((_, n) => n).filter((n) => !have.has(n)).map((n) => ({ room: n }));
+      kept.splice(at, 0, ...extra);
+      pair.mobile.chrome.items = kept;
+    }
+    pair.link = linkPair(pair.desktop, pair.mobile);
+  }
   return { added, removed };
 }
 
@@ -1360,6 +1415,7 @@ const E = (key, label, domains) => ({ key, label, domains });
 const accMatch = (V) => V.hemma_accent_artwork === true || (String(V.sidebar_icon_color || "").indexOf("hv-album-accent") >= 0 && V.hemma_accent_artwork !== false);
 const PHONE_SAVERS = [["", "Clock and Weather"], ["cal", "Clock and Calendar"], ["analog", "Analog"], ["digital", "Digital"], ["np", "Now Playing"], ["ra", "Recently Added"]];
 const AUTO_ENTITY = "__automatic__";
+const NONE_ENTITY = "__none__";
 const T = (key, label) => ({ key, label, type: "text" });
 const roomLabelOf = (app, room) => {
   if (!room) return "";
@@ -1417,7 +1473,7 @@ const acctFields = (kind, label, ord, integ) => [
   { ...T(kind + "_hide", "Show Games From"), type: "acctviewers", kind, unit: kind + "_hide", sub: kind, ord: ord + 2, integ, when: (v) => acctLive(kind, v) },
 ];
 const mediaRepeats = () => [
-  R("player", "Media player", 10, [{ ...E("media_player_%", "Media player %", ["media_player"]),
+  R("player", "Media Player", 10, [{ ...E("media_player_%", "Media Player %", ["media_player"]),
     sub: "players", ord: 10 }]),
   R("plex", "Plex stream", 2, [{ ...E("plex_stream_%", "Plex stream %", ["sensor"]),
     sub: "plex", ord: 12, integ: ['tautulli', 'tautulli_active_streams', 'plex'], advanced: true, when: (v) => !plexAutoLive(v),
@@ -1432,11 +1488,11 @@ const mediaSources = () => [
   ...acctFields("psn", "PlayStation", 13, ['playstation_network', 'psn']),
   ...acctFields("discord", "Discord", 19, ['discord_game']),
   ...acctFields("steam", "Steam", 29, ['steam_online', 'steam']),
-  { ...E("discord_user", "Discord account", ["sensor"]), unit: "discord", unitLabel: "Discord", when: (v) => !acctLive("discord", v),
+  { ...E("discord_user", "Discord Account", ["sensor"]), unit: "discord", unitLabel: "Discord", when: (v) => !acctLive("discord", v),
     sub: "discord", ord: 20, integ: ['discord_game'],
     hint: "Your Discord Game user sensor. If no game appears, turn on your bot's Presence intent." },
 
-  { ...E("steam_account", "Steam account", ["sensor"]), unit: "steam", unitLabel: "Steam", when: (v) => !acctLive("steam", v),
+  { ...E("steam_account", "Steam Account", ["sensor"]), unit: "steam", unitLabel: "Steam", when: (v) => !acctLive("steam", v),
     sub: "steam", ord: 30, integ: ['steam_online', 'steam'],
     hint: "Your Steam account sensor." },
 ];
@@ -1465,13 +1521,15 @@ const bgFieldValue = (f, v) => { const pal = f._ph ? v.hemma_hv_palette_phone ||
 const hvBgValue = (v) => (hvGradient(v) && HV_PALS.includes(v.hemma_hv_palette) ? "pal:" + v.hemma_hv_palette : ((v.hemma_hv_color === "album" ? v.hemma_hv_rest : v.hemma_hv_color) || ""));
 const SW_LIGHT = { "": "#97a9ae", sand: "#c8b9a2", sage: "#a3b29a", blue: "#93a7c2", rose: "#c6a9ad", lavender: "#afa9c9", sea: "#90b7b6", clay: "#cea796", plum: "#c0a0b4", honey: "#cab992", sky: "#4073b5" };
 const SECTIONS = [
+  { label: "Dashboards", icon: "person", iconColor: "var(--hemma-color-indigo, #6155F5)", group: "rooms", scope: "dashboard", boards: true,
+    fields: [{ key: "__boards", label: "Dashboards", type: "boards", always: true }] },
   {
     label: "Appearance", icon: "home", iconColor: "var(--hemma-color-blue, #0088FF)", group: "rooms",
     fields: [
-      { key: "__name", label: "Room name", type: "text", always: true },
+      { key: "__name", label: "Room Name", type: "text", always: true },
       { key: "hero_title", label: "Title", type: "select", auto: true, homeOnly: true,
-        options: ["", "greeting"], optionLabels: { "": "Room name", greeting: "Greeting" } },
-      { key: "__phone_name", label: "Favorites title", type: "text", always: true,
+        options: ["", "greeting"], optionLabels: { "": "Room Name", greeting: "Greeting" } },
+      { key: "__phone_name", label: "Favorites Title", type: "text", always: true,
         phoneName: true, placeholder: MOBILE_FAVORITES },
       { key: "hemma_style", label: "Style", type: "select", auto: true, scope: "dashboard", reveals: true,
         options: ["", "homeview"], optionLabels: { "": "Glass", homeview: "Minimal" } },
@@ -1504,14 +1562,14 @@ const SECTIONS = [
       { key: "hemma_hv_art", label: "Artwork Style", type: "select", auto: true, scope: "dashboard", joined: true,
         when: (v) => v.hemma_hv_color === "album" && (BG_DEV === "phone" ? phoneBd(v) === "gradient" && !!(v.hemma_hv_palette_phone || v.hemma_hv_palette) : v.hemma_hv_backdrop === "gradient" && !!v.hemma_hv_palette),
         options: ["", "blend"], optionLabels: { "": "Tinted", blend: "Blended" } },
-      { key: "hemma_hv_palette", label: "Gradient colors", type: "select", auto: true, scope: "dashboard", when: () => false,
+      { key: "hemma_hv_palette", label: "Gradient", type: "select", auto: true, scope: "dashboard", when: () => false,
         options: ["", "dynamic", "lagoon", "sunset", "orchard", "mist", "ember", "slate", "dune", "harbor"] },
       { key: "hemma_bg_color", label: "Background", type: "select", auto: true, scope: "dashboard", reveals: true,
         when: () => false,
         options: ["", "slate", "sand", "sage", "blue", "rose"],
         swatches: { "": "conic-gradient(#6b8f6b, #c9a77c, #6f86a8, #6b8f6b)", slate: "#56656b", sand: "#7a6c58", sage: "#5c6b56", blue: "#4c5f7d", rose: "#7a5c62" },
         optionLabels: { "": "Photo", slate: "Slate", sand: "Sand", sage: "Sage", blue: "Blue", rose: "Rose" } },
-      { key: "sidebar_icon_color", label: "Accent color", type: "accent", accentDefault: { label: "Orange", hex: "#FF9230" },
+      { key: "sidebar_icon_color", label: "Accent Color", type: "accent", accentDefault: { label: "Orange", hex: "#FF9230" },
         auto: true, scope: "dashboard" },
       { key: "__acc_match", label: "Accent Follows Artwork", type: "bool", boolDefault: false, auto: true, scope: "dashboard", joined: true },
     ],
@@ -1523,12 +1581,12 @@ const SECTIONS = [
       { key: "home_layout", label: "Desktop", type: "select", auto: true, scope: "dashboard",
         options: ["", "overview"], optionLabels: { "": "Focus", overview: "Overview" } },
       { key: "home_layout_tablet", label: "Tablet", type: "select", auto: true, scope: "dashboard",
-        options: ["", "focus", "overview"], optionLabels: { "": "Same as desktop", focus: "Focus", overview: "Overview" } },
-      { key: "hemma_tile_width", label: "Tile width", type: "select", auto: true, scope: "dashboard",
-        options: ["", "wide", "xwide"], optionLabels: { "": "Standard", wide: "Wide", xwide: "Extra wide" } },
-      { key: "phone_tab_bar", label: "Phone tab bar", type: "bool",
+        options: ["", "focus", "overview"], optionLabels: { "": "Same as Desktop", focus: "Focus", overview: "Overview" } },
+      { key: "hemma_tile_width", label: "Tile Width", type: "select", auto: true, scope: "dashboard",
+        options: ["", "wide", "xwide"], optionLabels: { "": "Standard", wide: "Wide", xwide: "Extra Wide" } },
+      { key: "phone_tab_bar", label: "Tab Bar", type: "bool",
         boolDefault: true, auto: true, scope: "dashboard" },
-      { key: "sidebar_open", label: "Open sidebar on load", type: "bool",
+      { key: "sidebar_open", label: "Open at Start", type: "bool",
         boolDefault: false, auto: true, scope: "dashboard" },
     ],
   },
@@ -1537,28 +1595,31 @@ const SECTIONS = [
     group: "rooms", scope: "dashboard",
     subs: [
       { id: "chrome", label: "Dashboard" },
-      { id: "status", label: "Status bar" },
+      { id: "status", label: "Status Bar" },
       { id: "display", label: "Display" },
     ],
     fields: [
-      { key: "show_assist", sub: "chrome", label: "Show Assist button", type: "bool",
+      { key: "show_assist", sub: "chrome", label: "Assist Button", type: "bool",
         boolDefault: true, auto: true, scope: "dashboard" },
-      { key: "_hemma_theme_all", sub: "chrome", label: "Use Hemma theme everywhere", type: "hatheme", always: true, scope: "dashboard" },
-      { key: "_hemma_start", sub: "chrome", label: "Hemma as start page", type: "hastart", always: true, scope: "dashboard" },
+      { key: "_hemma_theme_all", sub: "chrome", label: "Use Theme Everywhere", type: "hatheme", always: true, scope: "dashboard" },
+      { key: "_hemma_start", sub: "chrome", label: "Set as Start Page", type: "hastart", always: true, scope: "dashboard" },
       { key: "hemma_smart_sort", sub: "chrome", label: "Smart Sort", type: "bool",
         boolDefault: true, auto: true, scope: "dashboard" },
-      { key: "hemma_idle_home", sub: "chrome", label: "Return to Home when idle",
+      { key: "hemma_entity_name_display", sub: "chrome", label: "Device Names",
+        type: "select", auto: true, scope: "dashboard",
+        options: ["", "entity"], optionLabels: { "": "Full Name", "entity": "Short Name" } },
+      { key: "hemma_idle_home", sub: "chrome", label: "Return to Home",
         type: "select", auto: true, scope: "dashboard",
         options: ["", "1", "2", "5", "10"],
-        optionLabels: { "": "Off", "1": "After 1 minute", "2": "After 2 minutes",
-          "5": "After 5 minutes", "10": "After 10 minutes" } },
-      { ...E("status_battery", "Tablet battery", ["sensor"]), sub: "status", classes: ["battery"], auto: true,
+        optionLabels: { "": "Off", "1": "After 1 Minute", "2": "After 2 Minutes",
+          "5": "After 5 Minutes", "10": "After 10 Minutes" } },
+      { ...E("status_battery", "Tablet Battery", ["sensor"]), sub: "status", classes: ["battery"], auto: true,
         hint: "The Home Assistant app's battery sensor, shown at the top right." },
       { key: "font", sub: "display", label: "Font", type: "select", auto: true, scope: "dashboard",
         options: ["", "inter", "hanken", "system"],
-        optionLabels: { "": "Default (theme)", inter: "Inter",
-          hanken: "Hanken Grotesk", system: "System font" } },
-      { key: "performance", sub: "display", label: "Performance mode", type: "select",
+        optionLabels: { "": "Theme Default", inter: "Inter",
+          hanken: "Hanken Grotesk", system: "System" } },
+      { key: "performance", sub: "display", label: "Performance Mode", type: "select",
         auto: true, scope: "dashboard",
         options: ["", "auto", "on"],
         optionLabels: { "": "Off", auto: "Automatic", on: "On" },
@@ -1589,42 +1650,43 @@ const SECTIONS = [
         optionLabels: { artwork: "Blended", album: "Tinted" } },
       { key: "hemma_screensaver_ra_bg", label: "Background", type: "select", auto: true, scope: "dashboard",
         when: (vars) => vars.hemma_screensaver_style === "recent",
-        options: ["", "color"], optionLabels: { "": "Backdrop", color: "Poster color" } },
+        options: ["", "color"], optionLabels: { "": "Backdrop", color: "Poster Color" } },
       { key: "hemma_screensaver_idle", label: "Widget", type: "select", auto: true, scope: "dashboard",
         when: (vars) => saverIsClock(vars.hemma_screensaver_style),
         options: ["", "glance", "none"],
-        optionLabels: { "": "Calendar", glance: "Home at a glance", none: "Nothing" } },
-      { key: "hemma_screensaver_np", label: "While music plays", type: "select", auto: true, scope: "dashboard",
-        when: (vars) => saverIsClock(vars.hemma_screensaver_style),
-        options: ["", "keep"], optionLabels: { "": "Show Now Playing", keep: "Keep widget" } },
+        optionLabels: { "": "Calendar", glance: "Home Summary", none: "None" } },
+      { key: "hemma_screensaver_np", label: "Show Now Playing", type: "bool", boolDefault: true, offValue: "keep", auto: true, scope: "dashboard",
+        when: (vars) => saverIsClock(vars.hemma_screensaver_style) },
       { key: "hemma_screensaver_week_days", label: "Days", type: "select", auto: true, scope: "dashboard",
         when: (vars) => vars.hemma_screensaver_style === "week",
-        options: ["", "5"], optionLabels: { "": "7 days", "5": "5 days" } },
+        options: ["", "5"], optionLabels: { "": "7 Days", "5": "5 Days" } },
       { key: "hemma_screensaver_cameras", label: "Cameras", type: "list", domains: ["camera"], auto: true, scope: "dashboard", empty: "All cameras",
         when: (vars) => vars.hemma_screensaver_style === "cameras" || (Array.isArray(vars.hemma_screensaver_cycle) ? vars.hemma_screensaver_cycle.includes("cameras") : !!vars.hemma_screensaver_rotate) },
-      { key: "hemma_screensaver", label: "Start screensaver", type: "select", auto: true, scope: "dashboard", reveals: true,
+      { key: "hemma_screensaver", label: "Start", type: "select", auto: true, scope: "dashboard", reveals: true,
         options: ["", "0.5", "1", "2", "5", "10", "15"],
-        optionLabels: { "": "Off", "0.5": "After 30 seconds", "1": "After 1 minute", "2": "After 2 minutes", "5": "After 5 minutes", "10": "After 10 minutes", "15": "After 15 minutes" } },
-      { key: "hemma_screensaver_on", label: "Show on", type: "select", auto: true, scope: "dashboard",
+        optionLabels: { "": "Off", "0.5": "After 30 Seconds", "1": "After 1 Minute", "2": "After 2 Minutes", "5": "After 5 Minutes", "10": "After 10 Minutes", "15": "After 15 Minutes" } },
+      { key: "hemma_screensaver_on", label: "Devices", type: "select", auto: true, scope: "dashboard",
         when: (vars) => !!vars.hemma_screensaver,
-        options: ["", "all"], optionLabels: { "": "Tablets", all: "Tablets and desktops" } },
-      { ...E("hemma_screensaver_wake", "Wake on", ["binary_sensor"]), classes: ["motion", "occupancy", "presence"], auto: true, scope: "dashboard", reveals: true,
+        options: ["", "all"], optionLabels: { "": "Tablets", all: "Tablets and Desktops" } },
+      { ...E("hemma_screensaver_wake", "Motion Sensor", ["binary_sensor"]), classes: ["motion", "occupancy", "presence"], named: /motion|occupan|presence|\bpir\b|mmwave/i, auto: true, scope: "dashboard", redraw: true,
         when: (vars) => !!vars.hemma_screensaver },
-      { key: "hemma_screensaver_wake_shows", label: "When someone is there", type: "select", auto: true, scope: "dashboard", reveals: true,
+      { key: "hemma_screensaver_wake_shows", label: "Wake To", type: "select", auto: true, scope: "dashboard", reveals: true,
         when: (vars) => !!vars.hemma_screensaver && !!vars.hemma_screensaver_wake,
-        options: ["", "saver"], optionLabels: { "": "Show Dashboard", saver: "Show Screensaver" } },
-      { key: "hemma_screensaver_empty", label: "Turn dark when empty", type: "select", auto: true, scope: "dashboard",
+        options: ["", "saver"], optionLabels: { "": "Dashboard", saver: "Screensaver" } },
+      { key: "hemma_screensaver_empty", label: "Turn Screen Off", type: "select", auto: true, scope: "dashboard",
         when: (vars) => !!vars.hemma_screensaver && !!vars.hemma_screensaver_wake && vars.hemma_screensaver_wake_shows === "saver",
-        options: ["1", "", "10", "30"], optionLabels: { "1": "After 1 minute", "": "After 5 minutes", "10": "After 10 minutes", "30": "After 30 minutes" } },
-      { ...E("hemma_screensaver_wake_not", "Don't wake during", ["media_player", "input_boolean", "switch"]), auto: true, scope: "dashboard",
+        options: ["1", "", "10", "30"], optionLabels: { "1": "After 1 Minute", "": "After 5 Minutes", "10": "After 10 Minutes", "30": "After 30 Minutes" } },
+      { key: "hemma_screensaver_wake_not", label: "Do Not Disturb", type: "list", domains: ["media_player", "input_boolean", "switch"], addLabel: "Add Device", auto: true, scope: "dashboard",
+        rowIcon: (st) => (!st || st.entity_id.indexOf("media_player.") !== 0 ? "power_on" : (st.attributes || {}).device_class === "speaker" ? "speaker" : "tv"), rowTint: "var(--hemma-color-indigo, #6155F5)",
+        foot: "While a device here is on, motion won't wake the screen.",
         when: (vars) => !!vars.hemma_screensaver && !!vars.hemma_screensaver_wake },
-      { key: "hemma_screensaver_swipe", label: "Swipe between screensavers", type: "bool", boolDefault: false, auto: true, scope: "dashboard",
+      { key: "hemma_screensaver_swipe", label: "Swipe to Change", type: "bool", boolDefault: false, auto: true, scope: "dashboard",
         when: (vars) => !!vars.hemma_screensaver },
-      { key: "hemma_screensaver_rotate", label: "Rotate screensavers", type: "select", auto: true, scope: "dashboard",
+      { key: "hemma_screensaver_rotate", label: "Auto-Cycle", type: "select", auto: true, scope: "dashboard",
         when: (vars) => !!vars.hemma_screensaver,
         options: ["", "1", "2", "5", "15", "30", "60"],
-        optionLabels: { "": "Off", "1": "Every minute", "2": "Every 2 minutes", "5": "Every 5 minutes", "15": "Every 15 minutes", "30": "Every 30 minutes", "60": "Every hour" } },
-      { key: "hemma_screensaver_cycle", label: "Cycle Through", type: "savercycle", auto: true, scope: "dashboard",
+        optionLabels: { "": "Off", "1": "Every Minute", "2": "Every 2 Minutes", "5": "Every 5 Minutes", "15": "Every 15 Minutes", "30": "Every 30 Minutes", "60": "Every Hour" } },
+      { key: "hemma_screensaver_cycle", label: "Screensavers", type: "savercycle", auto: true, scope: "dashboard",
         when: (vars) => !!vars.hemma_screensaver && !!vars.hemma_screensaver_rotate },
       { key: "hemma_screensaver_transition", label: "Transition", type: "select", auto: true, scope: "dashboard",
         when: (vars) => !!vars.hemma_screensaver && !!vars.hemma_screensaver_rotate,
@@ -1632,9 +1694,9 @@ const SECTIONS = [
       { key: "hemma_screensaver_night", label: "Night Mode", type: "select", auto: true, scope: "dashboard", reveals: true,
         when: (vars) => !!vars.hemma_screensaver,
         options: ["", "sensor", "schedule"], optionLabels: { "": "Off", sensor: "Light Sensor", schedule: "Schedule" } },
-      { ...E("hemma_screensaver_night_sensor", "Sensor", ["sensor"]), classes: ["illuminance"], auto: true, scope: "dashboard",
+      { ...E("hemma_screensaver_night_sensor", "Light Sensor", ["sensor"]), classes: ["illuminance"], auto: true, scope: "dashboard",
         when: (vars) => !!vars.hemma_screensaver && vars.hemma_screensaver_night === "sensor" },
-      { key: "hemma_screensaver_night_below", label: "Turn red below", type: "select", auto: true, scope: "dashboard",
+      { key: "hemma_screensaver_night_below", label: "Turn On Below", type: "select", auto: true, scope: "dashboard",
         when: (vars) => !!vars.hemma_screensaver && vars.hemma_screensaver_night === "sensor",
         options: ["", "5", "20", "50"],
         optionLabels: (vars) => /brightness/.test(vars.hemma_screensaver_night_sensor || "") ? { "": "10%", "5": "5%", "20": "20%", "50": "50%" } : { "": "10 lx", "5": "5 lx", "20": "20 lx", "50": "50 lx" } },
@@ -1645,12 +1707,12 @@ const SECTIONS = [
         when: (vars) => !!vars.hemma_screensaver && vars.hemma_screensaver_night === "schedule" && vars.hemma_screensaver_night_hours === "custom" },
       { key: "hemma_screensaver_night_off", label: "Turn Off", type: "time", timeDefault: "07:00", auto: true, scope: "dashboard",
         when: (vars) => !!vars.hemma_screensaver && vars.hemma_screensaver_night === "schedule" && vars.hemma_screensaver_night_hours === "custom" },
-      { key: "hemma_screensaver_every", label: "Next poster every", type: "select", auto: true, scope: "dashboard",
+      { key: "hemma_screensaver_every", label: "Change Poster", type: "select", auto: true, scope: "dashboard",
         when: (vars) => !!vars.hemma_screensaver && !saverIsClock(vars.hemma_screensaver_style) && vars.hemma_screensaver_style !== "face",
-        options: ["", "10", "15"], optionLabels: { "": "6 seconds", "10": "10 seconds", "15": "15 seconds" } },
-      { key: "hemma_screensaver_dark", label: "Turn dark after", type: "select", auto: true, scope: "dashboard",
+        options: ["", "10", "15"], optionLabels: { "": "Every 6 Seconds", "10": "Every 10 Seconds", "15": "Every 15 Seconds" } },
+      { key: "hemma_screensaver_dark", label: "Turn Screen Off", type: "select", auto: true, scope: "dashboard",
         when: (vars) => !!vars.hemma_screensaver && !(vars.hemma_screensaver_wake && vars.hemma_screensaver_wake_shows === "saver"),
-        options: ["", "30", "120", "0"], optionLabels: { "": "1 hour", "30": "30 minutes", "120": "2 hours", "0": "Never" } },
+        options: ["", "30", "120", "0"], optionLabels: { "": "After 1 Hour", "30": "After 30 Minutes", "120": "After 2 Hours", "0": "Never" } },
     ],
   },
   {
@@ -1659,23 +1721,22 @@ const SECTIONS = [
     fields: [
       { key: "hemma_phone_saver_style", label: "Screen", type: "phonehero", auto: true, scope: "dashboard" },
       { key: "hemma_screensaver_phone", label: "Start", type: "select", auto: true, scope: "dashboard", reveals: true,
-        options: ["", "idle", "standby"], optionLabels: { "": "Off", idle: "When idle", standby: "When turned sideways" } },
-      { key: "hemma_phone_saver_wait", label: "Wait", type: "select", auto: true, scope: "dashboard",
+        options: ["", "idle", "standby"], optionLabels: { "": "Off", idle: "When Idle", standby: "In Landscape" } },
+      { key: "hemma_phone_saver_wait", label: "Start After", type: "select", auto: true, scope: "dashboard",
         when: (vars) => vars.hemma_screensaver_phone === "idle" || vars.hemma_screensaver_phone === true,
         options: ["", "0.5", "2", "5", "10", "15"],
-        optionLabels: { "": "1 minute", "0.5": "30 seconds", "2": "2 minutes", "5": "5 minutes", "10": "10 minutes", "15": "15 minutes" } },
-      { key: "hemma_phone_saver_rotate", label: "Change screens", type: "select", auto: true, scope: "dashboard",
+        optionLabels: { "": "1 Minute", "0.5": "30 Seconds", "2": "2 Minutes", "5": "5 Minutes", "10": "10 Minutes", "15": "15 Minutes" } },
+      { key: "hemma_phone_saver_rotate", label: "Auto-Cycle", type: "select", auto: true, scope: "dashboard",
         when: (vars) => !!vars.hemma_screensaver_phone,
-        options: ["", "1", "5", "15"], optionLabels: { "": "Swipe only", "1": "Every minute", "5": "Every 5 minutes", "15": "Every 15 minutes" } },
-      { key: "hemma_phone_saver_np", label: "While music plays", type: "select", auto: true, scope: "dashboard",
-        when: (vars) => !!vars.hemma_screensaver_phone,
-        options: ["", "keep"], optionLabels: { "": "Show Now Playing", keep: "Keep screen" } },
+        options: ["", "1", "5", "15"], optionLabels: { "": "Off", "1": "Every Minute", "5": "Every 5 Minutes", "15": "Every 15 Minutes" } },
+      { key: "hemma_phone_saver_np", label: "Show Now Playing", type: "bool", boolDefault: true, offValue: "keep", auto: true, scope: "dashboard",
+        when: (vars) => !!vars.hemma_screensaver_phone },
       { key: "hemma_phone_night", label: "Night Mode", type: "select", auto: true, scope: "dashboard", reveals: true,
         when: (vars) => !!vars.hemma_screensaver_phone,
         options: ["", "sensor", "schedule"], optionLabels: { "": "Off", sensor: "Light Sensor", schedule: "Schedule" } },
-      { ...E("hemma_phone_night_sensor", "Sensor", ["sensor"]), classes: ["illuminance"], auto: true, scope: "dashboard",
+      { ...E("hemma_phone_night_sensor", "Light Sensor", ["sensor"]), classes: ["illuminance"], auto: true, scope: "dashboard",
         when: (vars) => !!vars.hemma_screensaver_phone && vars.hemma_phone_night === "sensor" },
-      { key: "hemma_phone_night_below", label: "Turn red below", type: "select", auto: true, scope: "dashboard",
+      { key: "hemma_phone_night_below", label: "Turn On Below", type: "select", auto: true, scope: "dashboard",
         when: (vars) => !!vars.hemma_screensaver_phone && vars.hemma_phone_night === "sensor",
         options: ["", "5", "20", "50"],
         optionLabels: (vars) => /brightness/.test(vars.hemma_phone_night_sensor || "") ? { "": "10%", "5": "5%", "20": "20%", "50": "50%" } : { "": "10 lx", "5": "5 lx", "20": "20 lx", "50": "50 lx" } },
@@ -1704,8 +1765,8 @@ const SECTIONS = [
   {
     label: "Time", icon: "clock", iconColor: "var(--hemma-color-orange, #FF9230)", group: "rooms", scope: "dashboard",
     fields: [
-      E("time_entity", "Time sensor", ["sensor"]),
-      { key: "use_12h", label: "12-hour clock", type: "bool", boolDefault: true, auto: true },
+      E("time_entity", "Time Sensor", ["sensor"]),
+      { key: "use_12h", label: "12-Hour Clock", type: "bool", boolDefault: true, auto: true },
       { ...T("time_suffix", "Suffix"),
         auto: true, advanced: true, noAdd: true },
     ],
@@ -1714,9 +1775,11 @@ const SECTIONS = [
     label: "Notifications", icon: "bell", iconColor: "var(--hemma-color-red, #FF453A)",
     group: "rooms", scope: "dashboard", toggle: "show_notifications",
     fields: [
-      { key: "notify_safety", glyph: "exclamation", tone: "var(--hemma-popup-ui-bad, #FF453A)", label: "Leaks, smoke and CO", type: "bool", boolDefault: true,
+      { key: "notify_safety", glyph: "exclamation", tone: "var(--hemma-popup-ui-bad, #FF453A)", label: "Smoke, CO, and Leaks", type: "bool", boolDefault: true,
         always: true, ord: 0, abc: true },
-      { key: "notify_air", glyph: "co2-fill", tone: "var(--hemma-popup-ui-warn, #FF9F0A)", label: "High carbon dioxide", type: "bool", boolDefault: true,
+      { key: "notify_tamper", glyph: "lock-open-fill", tone: "var(--hemma-popup-ui-bad, #FF453A)", label: "Tampering", type: "bool", boolDefault: true,
+        always: true, ord: 0, abc: true },
+      { key: "notify_air", glyph: "co2-fill", tone: "var(--hemma-popup-ui-warn, #FF9F0A)", label: "Carbon Dioxide", type: "bool", boolDefault: true,
         always: true, ord: 0, abc: true },
       { key: "notify_locks", glyph: "lock-fill", tone: "var(--hemma-popup-ui-good, #30D158)", label: "Locks", type: "bool", boolDefault: true,
         always: true, ord: 0, abc: true },
@@ -1726,7 +1789,7 @@ const SECTIONS = [
         always: true, ord: 0, abc: true },
       { key: "notify_doors", glyph: "door-open", tone: "var(--hemma-popup-ui-warn, #FF9F0A)", label: "Doors", type: "bool", boolDefault: true,
         always: true, ord: 0, abc: true },
-      { key: "notify_people", glyph: "person", tone: "var(--hemma-popup-ui-good, #30D158)", label: "People", type: "bool", boolDefault: true,
+      { key: "notify_people", glyph: "person", tone: "var(--hemma-popup-ui-good, #30D158)", label: "People", type: "bool", boolDefault: true, reveals: true,
         always: true, ord: 0, abc: true },
       { key: "notify_vacuum", glyph: "vacuum-charge", tone: "var(--hemma-color-teal, #00C3D0)", label: "Vacuum", type: "bool", boolDefault: true,
         always: true, ord: 0, abc: true },
@@ -1734,36 +1797,37 @@ const SECTIONS = [
         always: true, ord: 0, abc: true },
       { key: "notify_plants", glyph: "plant", tone: "var(--hemma-color-green, #30D158)", label: "Plants", type: "bool", boolDefault: true,
         always: true, ord: 0, abc: true },
-      { key: "notify_battery", glyph: "battery", tone: "var(--hemma-popup-ui-bad, #FF453A)", label: "Low battery", type: "bool", boolDefault: true,
+      { key: "notify_battery", glyph: "battery", tone: "var(--hemma-popup-ui-bad, #FF453A)", label: "Low Battery", type: "bool", boolDefault: true,
         always: true, ord: 0, abc: true },
       { key: "notify_updates", glyph: "updates", tone: "var(--hemma-color-teal, #00C3D0)", label: "Updates", type: "bool", boolDefault: true,
         always: true, ord: 0, abc: true },
-      { key: "notify_restart", glyph: "exclamation", tone: "var(--hemma-popup-ui-warn, #FF9F0A)", label: "Restart pending", type: "bool", boolDefault: true,
+      { key: "notify_restart", glyph: "exclamation", tone: "var(--hemma-popup-ui-warn, #FF9F0A)", label: "Restart Needed", type: "bool", boolDefault: true,
         always: true, ord: 0, abc: true },
       { key: "notify_plex", glyph: "plex", tone: "var(--hemma-popup-ui-warn, #FF9F0A)", label: "Recently Added", type: "bool", boolDefault: true,
         always: true, ord: 0, abc: true },
 
       { key: "_hemma_hazard_phones", label: "Alarm on Phones", type: "hazardphones", always: true, ord: 10 },
 
-      { key: "notify_people_mine", glyph: "person-walking-motion", tone: "var(--hemma-popup-ui-good, #30D158)", label: "My arrivals and departures", type: "bool", boolDefault: true,
-        always: true, advanced: true, ord: 11 },
+      { key: "notify_people_mine", glyph: "person-walking-motion", tone: "var(--hemma-popup-ui-good, #30D158)", label: "Include Me", type: "bool", boolDefault: true,
+        always: true, advanced: true, ord: 0, abc: true, abcOf: "People", when: (vars) => vars.notify_people !== false },
 
-      { ...LIST("notification_appliances", "Appliances to watch",
+      { ...LIST("notification_appliances", "Devices",
         ["sensor", "binary_sensor", "switch", "vacuum"]),
         always: true, advanced: true, ord: 12 },
 
-      { ...MAP("notification_appliance_timers", "Time remaining",
+      { ...MAP("notification_appliance_timers", "Time Remaining",
         "notification_appliances", ["sensor"]),
         auto: true, advanced: true, noAdd: true, ord: 13,
         emptyHint: "Add an appliance above first." },
 
-      { ...T("notification_co2_ppm", "CO2 above (ppm)"),
+      { ...T("notification_co2_ppm", "Carbon Dioxide Limit (ppm)"),
         auto: true, advanced: true, noAdd: true, ord: 20, placeholder: "1400" },
-      { ...T("notification_open_minutes", "Door open (min)"),
+      { ...T("notification_open_minutes", "Door Left Open (min)"),
         auto: true, advanced: true, noAdd: true, ord: 21, placeholder: "10" },
-      { ...T("notification_battery_threshold", "Battery below (%)"),
-        auto: true, advanced: true, noAdd: true, ord: 22, placeholder: "20" },
-      { ...T("notification_battery_hold_minutes", "Battery hold (min)"),
+      { ...T("notification_battery_threshold", "Low Battery Level (%)"),
+        auto: true, advanced: true, noAdd: true, ord: 22, placeholder: "20",
+        foot: "Low Battery Level also applies to the Batteries and System tiles." },
+      { ...T("notification_battery_hold_minutes", "Low Battery Delay (min)"),
         auto: true, advanced: true, noAdd: true, ord: 23, placeholder: "30" },
     ],
   },
@@ -1778,14 +1842,14 @@ const SECTIONS = [
     toggleFn: "nowplaying",
     subs: [
       { id: "np", label: "" },
-      { id: "players", label: "Media players" },
+      { id: "players", label: "Media Players" },
       { id: "plex", label: "Plex" },
       { id: "psn", label: "PlayStation" },
       { id: "discord", label: "Discord" },
       { id: "steam", label: "Steam" },
     ],
     fields: [
-      { key: "start_minimized", label: "Start minimized", type: "bool", boolDefault: false,
+      { key: "start_minimized", label: "Start Minimized", type: "bool", boolDefault: false,
         auto: true, scope: "dashboard", ord: 5 },
 
       ...mediaSources(),
@@ -1798,10 +1862,27 @@ const SECTIONS = [
       { key: "hemma_screensaver_calendars", label: "Calendars", type: "calendars", always: true, ord: 1 },
       { key: "hemma_calendar_default", label: "Default Calendar", type: "select", always: true, ord: 2, lead: true,
         foot: "New events go to the default calendar unless you pick another.",
-        options: () => ["", ...calWritable()], optionLabels: () => Object.assign({ "": "First available" }, ...calWritable().map((id) => ({ [id]: calName(id) }))),
+        options: () => ["", ...calWritable()], optionLabels: () => Object.assign({ "": "First Available" }, ...calWritable().map((id) => ({ [id]: calName(id) }))),
         when: () => calWritable().length > 1 },
       { key: "hemma_week_start", label: "Start Week On", type: "select", always: true, ord: 3, lead: true,
         options: ["", "sun", "mon"], optionLabels: { "": "System Setting", sun: "Sunday", mon: "Monday" } },
+    ],
+  },
+  {
+    label: "System", icon: "home-assistant", iconColor: "var(--hemma-color-blue, #0A84FF)", group: "rooms", scope: "dashboard",
+    fields: [
+      { key: "system_repairs", glyph: "exclamation", tone: "var(--hemma-popup-ui-warn, #FF9F0A)", label: "Repairs", type: "bool", boolDefault: true, always: true, ord: 1 },
+      { key: "system_updates", glyph: "updates", tone: "var(--hemma-color-teal, #00C3D0)", label: "Updates", type: "bool", boolDefault: true, always: true, ord: 2 },
+      { key: "system_offline", glyph: "wifi", tone: "var(--hemma-color-blue, #0A84FF)", label: "Offline Devices", type: "bool", boolDefault: true, always: true, redraw: true, ord: 3 },
+      { key: "system_batteries", glyph: "battery", tone: "var(--hemma-popup-ui-bad, #FF453A)", label: "Low Batteries", type: "bool", boolDefault: true, always: true, ord: 4 },
+      { key: "system_backup", glyph: "clock", tone: "var(--hemma-popup-ui-good, #30D158)", label: "Last Backup", type: "bool", boolDefault: true, always: true, ord: 5 },
+      { key: "system_server", glyph: "server", tone: "var(--hemma-color-indigo, #6155F5)", label: "Server", type: "bool", boolDefault: true, always: true, ord: 6 },
+      { key: "system_badge", label: "Show on Home", type: "select", always: true, ord: 7,
+        options: ["", "active", "always"], optionLabels: { "": "Off", active: "When Needed", always: "Always" } },
+      { key: "system_offline_after", label: "Show After", type: "select", always: true, ord: 8, when: (v) => v.system_offline !== false,
+        options: ["15m", "", "6h", "24h"], optionLabels: { "15m": "15 Minutes", "": "1 Hour", "6h": "6 Hours", "24h": "24 Hours" },
+        foot: "TVs and speakers are never listed, because many go offline when they are switched off." },
+      { key: "system_ignore", label: "Ignored Devices", type: "list", devices: true, addLabel: "Add Device", rowIcon: "wifi", rowTint: "var(--hemma-color-gray, #8E8E93)", always: true, ord: 9, when: (v) => v.system_offline !== false },
     ],
   },
   {
@@ -1809,10 +1890,10 @@ const SECTIONS = [
     scope: "dashboard", toggleFn: "cameras",
     fields: [
       { key: "cameras_hidden", label: "Cameras", type: "cams", always: true, ord: 1 },
-      { key: "cameras_doorbell_front", label: "Doorbell banner", type: "bool", boolDefault: true, always: true, ord: 2 },
-      { ...E("cameras_doorbell_sensor", "Doorbell sensor", ["binary_sensor", "event"]), always: true, ord: 2.5 },
-      { ...T("cameras_refresh", "Preview refresh (seconds)"), advanced: true, ord: 3, placeholder: "10" },
-      { ...T("cameras_motion_minutes", "Motion dot (minutes)"), advanced: true, ord: 4, placeholder: "5" },
+      { key: "cameras_doorbell_front", label: "Doorbell Banner", type: "bool", boolDefault: true, always: true, ord: 2 },
+      { ...E("cameras_doorbell_sensor", "Doorbell Sensor", ["binary_sensor", "event"]), always: true, ord: 2.5 },
+      { ...T("cameras_refresh", "Refresh Every (sec)"), advanced: true, ord: 3, placeholder: "10" },
+      { ...T("cameras_motion_minutes", "Motion Dot (min)"), advanced: true, ord: 4, placeholder: "5" },
     ],
   },
   {
@@ -1820,19 +1901,19 @@ const SECTIONS = [
     iconColor: "var(--hemma-badge-climate-color, var(--hemma-color-teal, #00C3D0))", group: "badges",
     fields: [
       { ...E("humidity_sensor", "Humidity", ["sensor"]), ord: 3, box: "Sensors" },
-      { ...E("quality_sensor", "Air quality", ["sensor"]), ord: 4, box: "Sensors" },
+      { ...E("quality_sensor", "Air Quality", ["sensor"]), ord: 4, box: "Sensors" },
       { key: "temp_unit", label: "Unit", lead: true, type: "select", options: ["", "F", "C"], auto: true, ord: 1,
         get optionLabels() { let c = false; try { c = /C/.test(document.querySelector("home-assistant").hass.config.unit_system.temperature); } catch (e) {} return { "": c ? "Automatic (\u00b0C)" : "Automatic (\u00b0F)", F: "Fahrenheit \u00b0F", C: "Celsius \u00b0C" }; } },
-      { ...E("aqi_entity_pm25", "PM2.5", ["sensor"]), box: "Air quality popup", unit: "aqi", unitLabel: "Air quality popup", menuGroup: "Popup detail" },
-      { ...E("aqi_entity_pm10", "PM10", ["sensor"]), box: "Air quality popup", unit: "aqi" },
-      { ...E("aqi_entity_voc", "VOC", ["sensor"]), box: "Air quality popup", unit: "aqi" },
-      { ...E("aqi_entity_co2", "CO2", ["sensor"]), box: "Air quality popup", unit: "aqi" },
-      { ...E("aqi_entity_temp", "Temperature", ["sensor"]), box: "Air quality popup", unit: "aqi" },
-      { ...E("aqi_entity_humidity", "Humidity reading", ["sensor"]), box: "Air quality popup", unit: "aqi" },
+      { ...E("aqi_entity_pm25", "PM2.5", ["sensor"]), box: "Air Quality Popup", unit: "aqi", unitLabel: "Air Quality Popup", menuGroup: "Popup Detail" },
+      { ...E("aqi_entity_pm10", "PM10", ["sensor"]), box: "Air Quality Popup", unit: "aqi" },
+      { ...E("aqi_entity_voc", "VOC", ["sensor"]), box: "Air Quality Popup", unit: "aqi" },
+      { ...E("aqi_entity_co2", "CO2", ["sensor"]), box: "Air Quality Popup", unit: "aqi" },
+      { ...E("aqi_entity_temp", "Temperature", ["sensor"]), box: "Air Quality Popup", unit: "aqi" },
+      { ...E("aqi_entity_humidity", "Humidity Reading", ["sensor"]), box: "Air Quality Popup", unit: "aqi" },
     ],
     repeats: [
       R("thermostat", "Thermostat", 3, [{ ...E("climate_entity_%", "Thermostat %", ["climate"]), ord: 0, box: "Thermostats" }]),
-      R("temp", "Temperature sensor", 5, [{ ...E("temp_sensor_%", "Temperature %", ["sensor"]), ord: 2, box: "Sensors" }]),
+      R("temp", "Temperature Sensor", 5, [{ ...E("temp_sensor_%", "Temperature %", ["sensor"]), ord: 2, box: "Sensors" }]),
     ],
   },
   {
@@ -1864,14 +1945,14 @@ const SECTIONS = [
       { ...E("security_lock_entity_2", "Lock 2", ["lock"]), noAdd: true, ord: 0 },
 
       { ...LIST("security_locks", "Locks", ["lock"]), unitLabel: "Locks", addLabel: "Add Lock", rowIcon: "lock-fill", rowTint: "var(--hemma-color-teal, #00C3D0)", ord: 2 },
-      { ...T("security_locks_label", "Heading"), unitLabel: "Lock group heading",
+      { ...T("security_locks_label", "Heading"), unitLabel: "Heading",
         advanced: true, needs: "security_locks", ord: 3 },
-      { ...MAP("security_door_sensors", "Door sensor", "security_locks", ["binary_sensor"]),
-        unitLabel: "Door and window sensors", advanced: true, needs: "security_locks", ord: 4,
+      { ...MAP("security_door_sensors", "Door Sensor", "security_locks", ["binary_sensor"]),
+        unitLabel: "Doors and Windows", advanced: true, needs: "security_locks", ord: 4,
         hint: "Shown next to each lock in the popup.",
         emptyHint: "Add locks to the group first." },
       { ...MAP("security_lock_batteries", "Battery", "security_locks", ["sensor"]),
-        unitLabel: "Lock batteries", advanced: true, needs: "security_locks", ord: 5,
+        unitLabel: "Lock Batteries", advanced: true, needs: "security_locks", ord: 5,
         emptyHint: "Add locks to the group first." },
 
     ],
@@ -1892,23 +1973,23 @@ const SECTIONS = [
     label: "Energy", bid: "energy", icon: "energy", toggle: "show_energy",
     iconColor: "var(--hemma-badge-energy-color, var(--hemma-color-green, #30D158))", group: "badges",
     fields: [
-      { ...E("energy_power_entity", "Room power", ["sensor"]), classes: ["power"], ord: 1, head: "Totals",
+      { ...E("energy_power_entity", "Room Power", ["sensor"]), classes: ["power"], ord: 1, head: "Totals",
         hint: "The number the Energy badge shows. Without it, the badge shows today's cost." },
-      { ...E("energy_usage_today", "Usage today", ["sensor"]), classes: ["energy"], auto: true, ord: 2 },
-      { ...E("energy_usage_month", "Usage this month", ["sensor"]), classes: ["energy"], auto: true, ord: 3 },
-      { ...E("energy_cost_today", "Cost today", ["sensor"]), classes: ["monetary"], auto: true, ord: 4 },
-      { ...E("energy_cost_month", "Cost this month", ["sensor"]), classes: ["monetary"], auto: true, ord: 5 },
+      { ...E("energy_usage_today", "Usage Today", ["sensor"]), classes: ["energy"], auto: true, ord: 2 },
+      { ...E("energy_usage_month", "Usage This Month", ["sensor"]), classes: ["energy"], auto: true, ord: 3 },
+      { ...E("energy_cost_today", "Cost Today", ["sensor"]), classes: ["monetary"], auto: true, ord: 4 },
+      { ...E("energy_cost_month", "Cost This Month", ["sensor"]), classes: ["monetary"], auto: true, ord: 5 },
     ],
     repeats: [
       R("enitem", "Sub-badge", 6, [
         { ...E("energy_entity_%", "Sensor", ["sensor"]), ord: 6 },
-        { key: "energy_unit_%", label: "Shows", type: "select", ord: 6,
+        { key: "energy_unit_%", label: "Show", type: "select", ord: 6,
           options: ["", "cost", "power", "energy"],
-          optionLabels: { "": "Automatic", cost: "Running cost",
-            power: "Power now (W)", energy: "Energy used (kWh)" },
+          optionLabels: { "": "Automatic", cost: "Cost",
+            power: "Power (W)", energy: "Energy (kWh)" },
           hint: "Automatic picks cost, kWh or watts from the sensor." },
         { ...T("energy_label_%", "Label"), advanced: true, ord: 6 },
-        { ...E("energy_cost_%", "Also show cost", ["sensor"]), classes: ["monetary"],
+        { ...E("energy_cost_%", "Show Cost", ["sensor"]), classes: ["monetary"],
           advanced: true, ord: 6, placeholder: "Optional",
           hint: "Adds cost to a watts or kWh badge, like 8 W · $1.23." },
       ]),
@@ -1916,10 +1997,10 @@ const SECTIONS = [
         { ...T("energy_popup_name_%", "Name"), needs: "energy_entity_%", ord: 7 },
         { ...E("energy_popup_power_%", "Power", ["sensor"]), classes: ["power"], needs: "energy_entity_%", ord: 7 },
         { ...E("energy_popup_today_%", "Today", ["sensor"]), classes: ["energy"], needs: "energy_entity_%", ord: 7 },
-        { ...E("energy_popup_month_%", "This month", ["sensor"]), classes: ["energy"], needs: "energy_entity_%", ord: 7 },
-        { ...E("energy_popup_cost_today_%", "Cost today", ["sensor"]), classes: ["monetary"], needs: "energy_entity_%", ord: 7 },
-        { ...E("energy_popup_cost_month_%", "Cost this month", ["sensor"]), classes: ["monetary"], needs: "energy_entity_%", ord: 7 },
-      ], "Popup detail"),   // one per sub-badge: what its popup shows instead of the room's totals
+        { ...E("energy_popup_month_%", "This Month", ["sensor"]), classes: ["energy"], needs: "energy_entity_%", ord: 7 },
+        { ...E("energy_popup_cost_today_%", "Cost Today", ["sensor"]), classes: ["monetary"], needs: "energy_entity_%", ord: 7 },
+        { ...E("energy_popup_cost_month_%", "Cost This Month", ["sensor"]), classes: ["monetary"], needs: "energy_entity_%", ord: 7 },
+      ], "Popup Detail"),   // one per sub-badge: what its popup shows instead of the room's totals
     ],
   },
   {
@@ -1981,7 +2062,7 @@ function sectionFields(sec) {
       });
     }
   });
-  const popup = new Set(out.filter((f) => f.menuGroup === "Popup detail").map(unitOf));
+  const popup = new Set(out.filter((f) => f.menuGroup === "Popup Detail").map(unitOf));
   sec._flat = out.map((f) =>
     (popup.has(unitOf(f)) && !f.advanced) ? { ...f, advanced: true } : f);
   return sec._flat;
@@ -2210,11 +2291,16 @@ const EMBED_HIDE = /^(start_minimized|time_suffix|cameras_refresh|cameras_motion
 const EMBED_ROWS = new Set(["plex_hide_users", "psn_hide", "discord_hide", "steam_hide", "weather_temp_sensor", "security_door_sensors", "security_lock_batteries"]);
 
 // Titles for the devices a badge finds on its own.
-const AUTO_BOX = { climate: (id) => (id.indexOf("climate.") === 0 ? "Thermostats" : "Sensors"), lights: () => "Lights", people: () => "People", media: () => "Media players", motion: () => "Sensors", occupancy: () => "Sensors", energy: () => "Sensors", security: (id) => (id.indexOf("lock.") === 0 ? "Locks" : "Sensors") };
+const AUTO_BOX = { climate: (id) => (id.indexOf("climate.") === 0 ? "Thermostats" : "Sensors"), lights: () => "Lights", people: () => "People", media: () => "Media Players", motion: () => "Sensors", occupancy: () => "Sensors", energy: () => "Sensors", security: (id) => (id.indexOf("lock.") === 0 ? "Locks" : "Sensors") };
 
 const EMBED_SUBS = {
   Cameras: [
     { id: "cams", label: "Cameras", keys: ["cameras_hidden"] },
+  ],
+  System: [
+    { id: "show", label: "Show", keys: ["system_repairs", "system_updates", "system_offline", "system_batteries", "system_backup", "system_server"] },
+    { id: "badge", label: "Badge", keys: ["system_badge"] },
+    { id: "off", label: "Offline Devices", keys: ["system_offline_after", "system_ignore"] },
   ],
   Appearance: [
     { id: "page", label: "Page", keys: ["__name", "hero_title", "__phone_name"] },
@@ -2229,7 +2315,8 @@ const EMBED_SUBS = {
   Screensaver: [
     { id: "look", label: "Look", keys: ["hemma_screensaver_style", "hemma_screensaver_face", "__sv_bg", "__sv_match", "__sv_np", "hemma_screensaver_ra_bg", "hemma_screensaver_idle", "hemma_screensaver_np", "hemma_screensaver_week_days", "hemma_screensaver_cameras", "hemma_screensaver_calendars"] },
     { id: "when", label: "Behavior", keys: ["hemma_screensaver", "hemma_screensaver_on", "hemma_screensaver_swipe", "hemma_screensaver_rotate", "hemma_screensaver_cycle", "hemma_screensaver_transition", "hemma_screensaver_every", "hemma_screensaver_dark"] },
-    { id: "wake", label: "Room Sensor", keys: ["hemma_screensaver_wake", "hemma_screensaver_wake_shows", "hemma_screensaver_empty", "hemma_screensaver_wake_not"] },
+    { id: "wake", label: "Motion", keys: ["hemma_screensaver_wake", "hemma_screensaver_wake_shows", "hemma_screensaver_empty"] },
+    { id: "dnd", label: "", keys: ["hemma_screensaver_wake_not"] },
     { id: "night", label: "Night", keys: ["hemma_screensaver_night", "hemma_screensaver_night_sensor", "hemma_screensaver_night_below", "hemma_screensaver_night_hours", "hemma_screensaver_night_on", "hemma_screensaver_night_off"] },
   ],
   "Phone Screensaver": [
@@ -2238,7 +2325,7 @@ const EMBED_SUBS = {
     { id: "night", label: "Night", keys: ["hemma_phone_night", "hemma_phone_night_sensor", "hemma_phone_night_below", "hemma_phone_night_hours", "hemma_phone_night_on", "hemma_phone_night_off"] },
   ],
   Notifications: [
-    { id: "safe", label: "Safety and Security", keys: ["notify_safety", "notify_air", "notify_locks", "notify_alarm", "notify_doorbell", "notify_doors"] },
+    { id: "safe", label: "Safety and Security", keys: ["notify_safety", "notify_tamper", "notify_air", "notify_locks", "notify_alarm", "notify_doorbell", "notify_doors"] },
     { id: "home", label: "Around the Home", keys: ["notify_people", "notify_vacuum", "notify_appliances", "notify_plex", "notify_plants", "notify_battery", "notify_updates", "notify_restart", "notify_people_mine"] },
     { id: "push", label: "Alarm on Phones", keys: ["_hemma_hazard_phones"] },
     { id: "watch", label: "Appliances", keys: ["notification_appliances", "notification_appliance_timers"] },
@@ -2725,7 +2812,7 @@ const ROOM_GLYPHS = {
   "pantry": "fridge",
   "bedroom": "bedroom",
   "master bedroom": "bedroom", "primary bedroom": "bedroom",
-  "guest room": "bedroom", "guest bedroom": "bedroom", "nursery": "bedroom",
+  "guest room": "bedroom", "guest bedroom": "bedroom",
   "dining room": "chair", "dining": "chair",
   "office": "desktop", "study": "desktop", "desk": "desktop",
   "media room": "tv", "theater": "tv", "theatre": "tv", "cinema": "tv", "tv room": "tv",
@@ -2741,13 +2828,17 @@ const ROOM_GLYPHS = {
 const ROOM_ICON_CHOICES = [
   "home", "living-room", "kitchen", "dining", "bedroom", "desktop",
   "tv", "console", "music", "door-closed", "garage-closed", "washer",
-  "plant", "person", "default",
+  "shower", "bathtub", "toilet", "teddy-bear", "stroller", "books", "dumbbell", "hanger", "cabinet", "stairs",
+  "plant", "tree", "pool", "person", "default",
 ];
 
 const ROOM_ICON_LABEL = {
   "living-room": "Living Room", "dining": "Dining", "lamp-table": "Lamp", "lamp-ceiling": "Pendant",
   "desktop": "Office", "default": "No Icon", "tv": "TV Room", "console": "Game Room", "music": "Music Room",
   "garage-closed": "Garage", "washer": "Laundry", "plant": "Garden", "door-closed": "Entry",
+  "shower": "Bathroom", "bathtub": "Bathtub", "toilet": "Toilet", "teddy-bear": "Kids Room", "stroller": "Nursery",
+  "books": "Library", "dumbbell": "Gym", "hanger": "Closet", "cabinet": "Storage Room", "stairs": "Stairs",
+  "tree": "Outdoors", "pool": "Pool",
 };
 
 const titleCase = (s) => String(s).replace(/-/g, " ")
@@ -2755,8 +2846,37 @@ const titleCase = (s) => String(s).replace(/-/g, " ")
 
 const roomIconLabel = (g) => (ROOM_ICON_LABEL[g] ? _sx(ROOM_ICON_LABEL[g]) : titleCase(g));
 
-const autoRoomGlyph = (name) =>
-  ROOM_GLYPHS[String(name || "").toLowerCase().trim()] || "default";
+const ROOM_WORDS = Object.entries({
+  "washer": "laundry waschkuche waschraum hauswirtschaft tvattstuga buanderie lavadero lavanderia garbitegi 洗衣",
+  "toilet": "toilet toalett wc klo aseo powder komuna 厕所",
+  "shower": "bath badezimmer bad gastebad duschbad dusche badrum bain bano banheiro komun shower 浴室 卫生间",
+  "stroller": "nursery baby bebe 婴儿",
+  "teddy-bear": "kids child kinder spielzimmer playroom barnrum enfant infantil ninos crianca haur 儿童",
+  "dumbbell": "gym fitness workout gimnasio 健身",
+  "pool": "pool piscin schwimm igerileku 泳池",
+  "hanger": "closet wardrobe dressing ankleide garderob kladkammare vestidor 衣帽",
+  "cabinet": "storage utility abstell lagerraum forrad trastero deposito debarras 储",
+  "books": "library bibliot liburutegi 图书",
+  "garage-closed": "garage garaje carport 车库",
+  "stairs": "stair basement cellar treppe keller trappa kallare escalier escalera escada sotano porao 楼梯 地下室",
+  "kitchen": "kitchen kuche kok cuisine cocina cozinha sukalde 厨房",
+  "chair": "dining esszimmer matsal manger comedor jantar jangela 餐厅",
+  "desktop": "office buro arbeitszimmer kontor bureau oficina despacho escritorio bulego 办公 书房",
+  "tv": "tv kino cinema theat fernseh 电视",
+  "console": "game gaming spelrum juegos jeux jogos joko 游戏",
+  "music": "music musik musique 音乐",
+  "bedroom": "bedroom schlaf gastezimmer sovrum chambre dormitor quarto logela 卧室",
+  "plant": "garden garten tradgard jardin jardim terras terrace balkon balcon varanda lorategi 花园 阳台",
+  "door-closed": "hallway entry entrance entree entrada eingang flur diele korridor corridor couloir pasillo sarrera 玄关 走廊",
+  "living-room": "living wohn vardagsrum salon sala egongela 客厅",
+}).map(([g, w]) => [g, w.split(" ")]);
+const autoRoomGlyph = (name) => {
+  const n = String(name || "").toLowerCase().trim();
+  if (ROOM_GLYPHS[n]) return ROOM_GLYPHS[n];
+  const flat = n.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/(up|down)stairs/g, ""), parts = flat.split(/[^a-z]+/);
+  const hit = ROOM_WORDS.find(([, words]) => words.some((w) => (/^[a-z]{1,3}$/.test(w) ? parts.includes(w) : flat.includes(w))));
+  return hit ? hit[0] : "default";
+};
 
 const MENU_ICONS = {
   "export": "<path d=\"M12 14V4M8 7.5l4-3.5 4 3.5\"/><path d=\"M5 14.5v2.5a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3v-2.5\"/>",
@@ -3330,6 +3450,25 @@ const ICON_DATA = {
   "play": "data:image/svg+xml,%3C%3Fxml%20version%3D%221.0%22%20encoding%3D%22UTF-8%22%3F%3E%0A%3C%21--Generator%3A%20Apple%20Native%20CoreSVG%20341--%3E%0A%3C%21DOCTYPE%20svg%0APUBLIC%20%22-//W3C//DTD%20SVG%201.1//EN%22%0A%20%20%20%20%20%20%20%22http%3A//www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd%22%3E%0A%3Csvg%20version%3D%221.1%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20xmlns%3Axlink%3D%22http%3A//www.w3.org/1999/xlink%22%20viewBox%3D%220%200%2020.2289%2019.6992%22%3E%0A%20%3Cg%3E%0A%20%20%3Crect%20height%3D%2219.6992%22%20opacity%3D%220%22%20width%3D%2220.2289%22%20x%3D%220%22%20y%3D%220%22/%3E%0A%20%20%3Cpath%20d%3D%22M2.13281%2017.9766C2.13281%2019.1367%202.80078%2019.6875%203.59766%2019.6875C3.94922%2019.6875%204.3125%2019.5703%204.67578%2019.3828L18.3281%2011.4023C19.3008%2010.8398%2019.6289%2010.4531%2019.6289%209.84375C19.6289%209.22266%2019.3008%208.84766%2018.3281%208.28516L4.67578%200.304688C4.3125%200.105469%203.94922%200%203.59766%200C2.80078%200%202.13281%200.550781%202.13281%201.71094Z%22%20fill%3D%22white%22%20fill-opacity%3D%220.85%22/%3E%0A%20%3C/g%3E%0A%3C/svg%3E%0A",
   "plex": "data:image/svg+xml,%3C%3Fxml%20version%3D%221.0%22%20encoding%3D%22UTF-8%22%3F%3E%0A%3Csvg%20version%3D%221.1%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2020%2020%22%3E%0A%20%3Cg%3E%0A%20%20%3Crect%20height%3D%2220%22%20opacity%3D%220%22%20width%3D%2220%22%20x%3D%220%22%20y%3D%220%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M3.913%200L9.7101%200L16.087%2010L9.7101%2020L3.913%2020L10.2899%2010Z%22%20fill%3D%22white%22%20fill-opacity%3D%220.85%22%2F%3E%0A%20%3C%2Fg%3E%0A%3C%2Fsvg%3E",
   "plug": "data:image/svg+xml,%3C%3Fxml%20version%3D%221.0%22%20encoding%3D%22UTF-8%22%3F%3E%0A%3C%21--Generator%3A%20Apple%20Native%20CoreSVG%20362--%3E%0A%3C%21DOCTYPE%20svg%0APUBLIC%20%22-//W3C//DTD%20SVG%201.1//EN%22%0A%20%20%20%20%20%20%20%22http%3A//www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd%22%3E%0A%3Csvg%20version%3D%221.1%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20xmlns%3Axlink%3D%22http%3A//www.w3.org/1999/xlink%22%20viewBox%3D%22-0.8%200%2015.6743%2022.2967%22%3E%0A%20%3Cg%3E%0A%20%20%3Crect%20height%3D%2222.2967%22%20opacity%3D%220%22%20width%3D%2214.0743%22%20x%3D%220%22%20y%3D%220%22/%3E%0A%20%20%3Cpath%20d%3D%22M5.87143%2022.2842L8.19257%2022.2842C9.43475%2022.2842%2010.1565%2021.581%2010.1565%2020.3222L10.1565%2016.4784C10.1565%2015.5242%2010.5985%2015.0583%2011.5251%2014.3789C13.1919%2013.1457%2014.0743%2011.2336%2014.0743%209.23416L14.0743%206.77354C14.0743%205.53558%2013.3651%204.99805%2012.1271%204.99805L11.2402%204.99805L11.2402%201.23836C11.2402%200.54768%2010.6967%200%2010.0122%200C9.32551%200%208.76959%200.54768%208.76959%201.23836L8.76959%204.99805L5.30666%204.99805L5.30666%201.23836C5.30666%200.54768%204.74039%200%204.07041%200C3.38375%200%202.82783%200.54768%202.82783%201.23836L2.82783%204.99805L1.91598%204.99805C0.663649%204.99805%200%205.53558%200%206.77354L0%209.23416C0%2011.2336%200.855584%2013.1457%202.54103%2014.3789C3.47178%2015.0583%203.91997%2015.5242%203.91997%2016.4784L3.91997%2020.3222C3.91997%2021.5707%204.59819%2022.2842%205.87143%2022.2842ZM5.87143%2020.7031C5.6404%2020.7031%205.49067%2020.5595%205.49067%2020.3222L5.49067%2016.4784C5.49067%2014.9938%204.79175%2014.0782%203.47973%2013.1149C2.14028%2012.1221%201.57069%2010.8648%201.57069%209.23416L1.57069%206.9495C1.57069%206.72059%201.70796%206.5791%201.91598%206.5791L12.1271%206.5791C12.3518%206.5791%2012.5036%206.72059%2012.5036%206.9495L12.5036%209.23416C12.5036%2010.8545%2011.9176%2012.1221%2010.5864%2013.1149C9.27858%2014.0761%208.57544%2014.9814%208.57544%2016.4784L8.57544%2020.3222C8.57544%2020.5595%208.42359%2020.7031%208.19257%2020.7031Z%22%20fill%3D%22white%22%20fill-opacity%3D%220.85%22/%3E%0A%20%3C/g%3E%0A%3C/svg%3E%0A",
+  "shower": "data:image/svg+xml,%3C%3Fxml%20version%3D%221.0%22%20encoding%3D%22UTF-8%22%3F%3E%0A%3C!--Generator%3A%20Apple%20Native%20CoreSVG%20362--%3E%0A%3C!DOCTYPE%20svg%0APUBLIC%20%22-%2F%2FW3C%2F%2FDTD%20SVG%201.1%2F%2FEN%22%0A%20%20%20%20%20%20%20%22http%3A%2F%2Fwww.w3.org%2FGraphics%2FSVG%2F1.1%2FDTD%2Fsvg11.dtd%22%3E%0A%3Csvg%20version%3D%221.1%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20xmlns%3Axlink%3D%22http%3A%2F%2Fwww.w3.org%2F1999%2Fxlink%22%20viewBox%3D%220%200%2015.8303%2021.1213%22%3E%0A%20%3Cg%3E%0A%20%20%3Crect%20height%3D%2221.1213%22%20opacity%3D%220%22%20width%3D%2215.8303%22%20x%3D%220%22%20y%3D%220%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M3.01485%2020.9966C3.40285%2020.9966%203.70995%2020.6792%203.70995%2020.3015C3.70995%2019.9156%203.40285%2019.6085%203.01485%2019.6085C2.6372%2019.6085%202.33221%2019.9156%202.33221%2020.3015C2.33221%2020.6792%202.6372%2020.9966%203.01485%2020.9966ZM6.27209%2020.9966C6.66008%2020.9966%206.96719%2020.6792%206.96719%2020.3015C6.96719%2019.9156%206.66008%2019.6085%206.27209%2019.6085C5.89655%2019.6085%205.57909%2019.9156%205.57909%2020.3015C5.57909%2020.6792%205.89655%2020.9966%206.27209%2020.9966ZM9.53143%2020.9966C9.91732%2020.9966%2010.2244%2020.6792%2010.2244%2020.3015C10.2244%2019.9156%209.91732%2019.6085%209.53143%2019.6085C9.15378%2019.6085%208.83633%2019.9156%208.83633%2020.3015C8.83633%2020.6792%209.15378%2020.9966%209.53143%2020.9966Z%22%20fill%3D%22white%22%20fill-opacity%3D%220.85%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M3.01485%2018.0796C3.40285%2018.0796%203.70995%2017.7725%203.70995%2017.3845C3.70995%2017.0069%203.40285%2016.6894%203.01485%2016.6894C2.6372%2016.6894%202.33221%2017.0069%202.33221%2017.3845C2.33221%2017.7725%202.6372%2018.0796%203.01485%2018.0796ZM6.27209%2018.0796C6.66008%2018.0796%206.96719%2017.7725%206.96719%2017.3845C6.96719%2017.0069%206.66008%2016.6894%206.27209%2016.6894C5.89655%2016.6894%205.57909%2017.0069%205.57909%2017.3845C5.57909%2017.7725%205.89655%2018.0796%206.27209%2018.0796ZM9.53143%2018.0796C9.91732%2018.0796%2010.2244%2017.7725%2010.2244%2017.3845C10.2244%2017.0069%209.91732%2016.6894%209.53143%2016.6894C9.15378%2016.6894%208.83633%2017.0069%208.83633%2017.3845C8.83633%2017.7725%209.15378%2018.0796%209.53143%2018.0796Z%22%20fill%3D%22white%22%20fill-opacity%3D%220.85%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M3.01485%2015.1709C3.40285%2015.1709%203.70995%2014.8535%203.70995%2014.4779C3.70995%2014.0899%203.40285%2013.7828%203.01485%2013.7828C2.6372%2013.7828%202.33221%2014.0899%202.33221%2014.4779C2.33221%2014.8535%202.6372%2015.1709%203.01485%2015.1709ZM6.27209%2015.1709C6.66008%2015.1709%206.96719%2014.8535%206.96719%2014.4779C6.96719%2014.0899%206.66008%2013.7828%206.27209%2013.7828C5.89655%2013.7828%205.57909%2014.0899%205.57909%2014.4779C5.57909%2014.8535%205.89655%2015.1709%206.27209%2015.1709ZM9.53143%2015.1709C9.91732%2015.1709%2010.2244%2014.8535%2010.2244%2014.4779C10.2244%2014.0899%209.91732%2013.7828%209.53143%2013.7828C9.15378%2013.7828%208.83633%2014.0899%208.83633%2014.4779C8.83633%2014.8535%209.15378%2015.1709%209.53143%2015.1709Z%22%20fill%3D%22white%22%20fill-opacity%3D%220.85%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M10.8977%200L8.24564%200C6.58612%200%205.55095%201.01024%205.55095%202.63449L5.55095%204.34315L7.02849%204.34315L7.02849%202.63449C7.02849%201.92%207.49377%201.47965%208.24564%201.47965L10.8977%201.47965C13.0091%201.47965%2014.3632%202.93336%2014.3632%205.20045L14.3632%2020.3628C14.3632%2020.7897%2014.6699%2021.1067%2015.0968%2021.1067C15.5215%2021.1067%2015.8303%2020.7897%2015.8303%2020.3628L15.8303%205.20045C15.8303%202.03606%2013.9064%200%2010.8977%200ZM0%2011.9231C0%2012.2755%200.290221%2012.5636%200.640436%2012.5636L11.9411%2012.5636C12.2913%2012.5636%2012.5816%2012.2755%2012.5816%2011.9231C12.5816%2011.5708%2012.3017%2011.2827%2011.9597%2011.2827L11.8991%2011.2827C11.8203%209.17991%2010.4855%207.3589%208.64188%206.50603L8.64188%205.75797C8.64188%204.40304%207.66229%203.4131%206.28455%203.4131C4.90892%203.4131%203.93967%204.40304%203.93967%205.75797L3.93967%206.50603C2.09606%207.3589%200.748765%209.17991%200.68033%2011.2827L0.619735%2011.2827C0.27987%2011.2827%200%2011.5708%200%2011.9231Z%22%20fill%3D%22white%22%20fill-opacity%3D%220.85%22%2F%3E%0A%20%3C%2Fg%3E%0A%3C%2Fsvg%3E%0A",
+  "bathtub": "data:image/svg+xml,%3C%3Fxml%20version%3D%221.0%22%20encoding%3D%22UTF-8%22%3F%3E%0A%3C!--Generator%3A%20Apple%20Native%20CoreSVG%20362--%3E%0A%3C!DOCTYPE%20svg%0APUBLIC%20%22-%2F%2FW3C%2F%2FDTD%20SVG%201.1%2F%2FEN%22%0A%20%20%20%20%20%20%20%22http%3A%2F%2Fwww.w3.org%2FGraphics%2FSVG%2F1.1%2FDTD%2Fsvg11.dtd%22%3E%0A%3Csvg%20version%3D%221.1%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20xmlns%3Axlink%3D%22http%3A%2F%2Fwww.w3.org%2F1999%2Fxlink%22%20viewBox%3D%220%200%2025.0133%2015.4196%22%3E%0A%20%3Cg%3E%0A%20%20%3Crect%20height%3D%2215.4196%22%20opacity%3D%220%22%20width%3D%2225.0133%22%20x%3D%220%22%20y%3D%220%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M0%201.27192C0%201.97527%200.566472%202.54174%201.26981%202.54174L23.7414%202.54174C24.4365%202.54174%2025.0133%201.97527%2025.0133%201.27192C25.0133%200.566472%2024.4365%200%2023.7414%200L1.26981%200C0.566472%200%200%200.566472%200%201.27192ZM6.86699%2013.0742L18.1464%2013.0742C21.8188%2013.0742%2023.7243%2011.2745%2023.7243%207.77855L23.7243%203.87517L1.28901%203.87517L1.28901%207.77855C1.28901%2011.2745%203.18418%2013.0742%206.86699%2013.0742ZM4.14347%2015.2599C4.54544%2015.4029%205.01162%2015.1854%205.15462%2014.7813L5.99121%2012.4895L4.50966%2011.9549L3.68342%2014.2363C3.53218%2014.6508%203.73728%2015.1087%204.14347%2015.2599ZM20.8699%2015.2599C21.2636%2015.1087%2021.4708%2014.6508%2021.3278%2014.2363L20.5016%2011.9549L19.0221%2012.4895L19.8463%2014.7813C19.9996%2015.1854%2020.4555%2015.4029%2020.8699%2015.2599Z%22%20fill%3D%22white%22%20fill-opacity%3D%220.85%22%2F%3E%0A%20%3C%2Fg%3E%0A%3C%2Fsvg%3E%0A",
+  "toilet": "data:image/svg+xml,%3C%3Fxml%20version%3D%221.0%22%20encoding%3D%22UTF-8%22%3F%3E%0A%3C!--Generator%3A%20Apple%20Native%20CoreSVG%20362--%3E%0A%3C!DOCTYPE%20svg%0APUBLIC%20%22-%2F%2FW3C%2F%2FDTD%20SVG%201.1%2F%2FEN%22%0A%20%20%20%20%20%20%20%22http%3A%2F%2Fwww.w3.org%2FGraphics%2FSVG%2F1.1%2FDTD%2Fsvg11.dtd%22%3E%0A%3Csvg%20version%3D%221.1%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20xmlns%3Axlink%3D%22http%3A%2F%2Fwww.w3.org%2F1999%2Fxlink%22%20viewBox%3D%220%200%2013.5843%2023.6292%22%3E%0A%20%3Cg%3E%0A%20%20%3Crect%20height%3D%2223.6292%22%20opacity%3D%220%22%20width%3D%2213.5843%22%20x%3D%220%22%20y%3D%220%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M0.79157%201.59963L12.7928%201.59963C13.2279%201.59963%2013.5781%201.24942%2013.5781%200.814288C13.5781%200.387398%2013.2279%200.028942%2012.7928%200.028942L0.79157%200.028942C0.366789%200.028942%200.00622349%200.387398%200.00622349%200.814288C0.00622349%201.24942%200.366789%201.59963%200.79157%201.59963ZM12.4207%208.08474L12.782%202.68384L0.802321%202.68384L1.16369%208.08685C2.55871%207.50561%204.5183%207.19007%206.79534%207.19007C9.06816%207.19007%2011.0381%207.50561%2012.4207%208.08474ZM6.79534%2013.1214C10.7569%2013.1214%2013.5843%2012.1163%2013.5843%2010.6875C13.5843%209.26904%2010.7276%208.27428%206.79534%208.27428C2.86099%208.27428%200.0103507%209.26904%200.0103507%2010.6875C0.0103507%2012.1163%202.86099%2013.1214%206.79534%2013.1214ZM6.79534%2011.6807C3.99123%2011.6807%202.15314%2011.263%202.15314%2010.6875C2.15314%2010.1348%203.99123%209.71703%206.79534%209.71703C9.60558%209.71703%2011.4312%2010.1348%2011.4312%2010.6875C11.4312%2011.263%209.60558%2011.6807%206.79534%2011.6807ZM6.4616%2017.7674L7.12274%2017.7674C10.4055%2017.7674%2012.9074%2015.8596%2013.4743%2012.6645C12.1462%2013.622%209.7729%2014.1517%206.79534%2014.1517C3.82622%2014.1517%201.44025%2013.6199%200.120389%2012.6602C0.66445%2015.8575%203.17674%2017.7674%206.4616%2017.7674ZM6.79323%2023.6292C8.38441%2023.6292%2010.4927%2023.1952%2011.4138%2022.2702C11.659%2022.0128%2011.6755%2021.6746%2011.5737%2021.3255L10.6202%2018.1358C9.55333%2018.6068%208.33507%2018.8516%207.12485%2018.8516L6.41809%2018.8516C5.22857%2018.8516%204.03101%2018.6068%202.97454%2018.1565L2.01063%2021.3255C1.90883%2021.6746%201.92531%2022.0128%202.17051%2022.2702C3.10197%2023.1952%205.21029%2023.6292%206.79323%2023.6292Z%22%20fill%3D%22white%22%20fill-opacity%3D%220.85%22%2F%3E%0A%20%3C%2Fg%3E%0A%3C%2Fsvg%3E%0A",
+  "teddy-bear": "data:image/svg+xml,%3C%3Fxml%20version%3D%221.0%22%20encoding%3D%22UTF-8%22%3F%3E%0A%3C!--Generator%3A%20Apple%20Native%20CoreSVG%20362--%3E%0A%3C!DOCTYPE%20svg%0APUBLIC%20%22-%2F%2FW3C%2F%2FDTD%20SVG%201.1%2F%2FEN%22%0A%20%20%20%20%20%20%20%22http%3A%2F%2Fwww.w3.org%2FGraphics%2FSVG%2F1.1%2FDTD%2Fsvg11.dtd%22%3E%0A%3Csvg%20version%3D%221.1%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20xmlns%3Axlink%3D%22http%3A%2F%2Fwww.w3.org%2F1999%2Fxlink%22%20viewBox%3D%220%200%2020.7556%2024.0546%22%3E%0A%20%3Cg%3E%0A%20%20%3Crect%20height%3D%2224.0546%22%20opacity%3D%220%22%20width%3D%2220.7556%22%20x%3D%220%22%20y%3D%220%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M10.3737%2013.6172C14.0138%2013.6172%2016.9666%2010.6665%2016.9666%207.02426C16.9666%206.88467%2016.9645%206.75333%2016.9582%206.6241C18.5925%206.45849%2019.8656%205.08397%2019.8656%203.40827C19.8656%201.62907%2018.4165%200.182093%2016.6291%200.182093C15.5553%200.182093%2014.6%200.707763%2014.0084%201.52003C12.9617%200.830262%2011.7175%200.431311%2010.3737%200.431311C9.01734%200.431311%207.77315%200.830262%206.72643%201.52003C6.1473%200.707763%205.19203%200.182093%204.11828%200.182093C2.32872%200.182093%200.879637%201.62907%200.879637%203.40827C0.879637%205.08397%202.15276%206.45849%203.78706%206.6241C3.77037%206.75333%203.76826%206.88467%203.76826%207.02426C3.76826%2010.6665%206.73146%2013.6172%2010.3737%2013.6172ZM7.82018%206.58792C7.3739%206.58792%206.98168%206.20394%206.98168%205.73696C6.98168%205.26998%207.3739%204.87776%207.82018%204.87776C8.28716%204.87776%208.67114%205.26998%208.67114%205.73696C8.67114%206.20394%208.28716%206.58792%207.82018%206.58792ZM12.925%206.58792C12.4684%206.58792%2012.0741%206.20394%2012.0741%205.73696C12.0741%205.26998%2012.4684%204.87776%2012.925%204.87776C13.3817%204.87776%2013.7657%205.26998%2013.7657%205.73696C13.7657%206.20394%2013.3817%206.58792%2012.925%206.58792ZM4.11828%201.57762C4.7565%201.57762%205.32819%201.91045%205.64394%202.42004C4.88975%203.18649%204.31845%204.15864%204.01939%205.21822C3.9592%205.21822%203.899%205.20787%203.84916%205.19752C2.96765%205.07331%202.28763%204.32083%202.28763%203.40827C2.28763%202.40045%203.11045%201.57762%204.11828%201.57762ZM16.6291%201.57762C17.6348%201.57762%2018.4472%202.40045%2018.4472%203.40827C18.4472%204.31048%2017.7797%205.08366%2016.8857%205.19752C16.8255%205.20787%2016.755%205.21822%2016.7155%205.21822C16.4164%204.15864%2015.8451%203.18649%2015.1013%202.42004C15.417%201.91045%2015.9887%201.57762%2016.6291%201.57762ZM10.3944%2012.8004C8.71847%2012.8004%207.3748%2011.4567%207.3748%209.78083C7.3748%208.12775%208.72883%206.76549%2010.3944%206.76549C12.0453%206.76549%2013.3994%208.1174%2013.3994%209.78083C13.3994%2011.4464%2012.0453%2012.8004%2010.3944%2012.8004ZM10.3737%2010.1652C10.9528%2010.1652%2011.8941%209.28451%2011.8941%209.04564C11.8941%208.64478%2011.2523%208.09017%2010.3737%208.09017C9.49085%208.09017%208.81585%208.64478%208.81585%209.04564C8.81585%209.28451%209.79454%2010.1652%2010.3737%2010.1652ZM18.8001%2012.2474L15.2128%2010.623L11.3032%2013.2378L9.44814%2013.2378L5.55309%2010.623L1.96585%2012.2474C0.259501%2013.0238-0.471273%2015.0581%200.317586%2016.7459C0.710205%2017.5831%201.40651%2018.1979%202.2441%2018.4757C2.76917%2016.5906%204.18681%2015.2619%205.91154%2015.2619C8.10116%2015.2619%209.8073%2017.4023%209.8073%2020.0844C9.8073%2021.2824%209.47719%2022.36%208.91876%2023.2111C9.83403%2023.3382%2010.9152%2023.3258%2011.8368%2023.2111C11.2887%2022.36%2010.9504%2021.2824%2010.9504%2020.0844C10.9504%2017.4023%2012.6544%2015.2619%2014.844%2015.2619C16.5688%2015.2619%2017.9968%2016.5906%2018.5115%2018.4757C19.347%2018.1958%2020.0454%2017.5831%2020.438%2016.7459C21.2269%2015.0581%2020.4961%2013.0238%2018.8001%2012.2474ZM5.91154%2024.0546C7.60141%2024.0546%208.91554%2022.2833%208.91554%2020.0844C8.91554%2017.9208%207.60141%2016.1516%205.91154%2016.1516C4.22379%2016.1516%202.90755%2017.9208%202.90755%2020.0844C2.90755%2022.2833%204.22379%2024.0546%205.91154%2024.0546ZM14.844%2024.0546C16.5318%2024.0546%2017.848%2022.2833%2017.848%2020.0844C17.848%2017.9208%2016.5318%2016.1516%2014.844%2016.1516C13.1542%2016.1516%2011.84%2017.9208%2011.84%2020.0844C11.84%2022.2833%2013.1542%2024.0546%2014.844%2024.0546Z%22%20fill%3D%22white%22%20fill-opacity%3D%220.85%22%2F%3E%0A%20%3C%2Fg%3E%0A%3C%2Fsvg%3E%0A",
+  "stroller": "data:image/svg+xml,%3C%3Fxml%20version%3D%221.0%22%20encoding%3D%22UTF-8%22%3F%3E%0A%3C!--Generator%3A%20Apple%20Native%20CoreSVG%20362--%3E%0A%3C!DOCTYPE%20svg%0APUBLIC%20%22-%2F%2FW3C%2F%2FDTD%20SVG%201.1%2F%2FEN%22%0A%20%20%20%20%20%20%20%22http%3A%2F%2Fwww.w3.org%2FGraphics%2FSVG%2F1.1%2FDTD%2Fsvg11.dtd%22%3E%0A%3Csvg%20version%3D%221.1%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20xmlns%3Axlink%3D%22http%3A%2F%2Fwww.w3.org%2F1999%2Fxlink%22%20viewBox%3D%220%200%2021.0168%2021.2509%22%3E%0A%20%3Cg%3E%0A%20%20%3Crect%20height%3D%2221.2509%22%20opacity%3D%220%22%20width%3D%2221.0168%22%20x%3D%220%22%20y%3D%220%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M11.1528%206.59787L20.084%206.59787C19.7334%203.46365%2017.0217%200.0517536%2012.4062%200.0517536C11.6631%200.0517536%2011.1528%200.588883%2011.1528%201.36277ZM8.65976%2014.0516L14.8864%2014.0516C18.8879%2014.0516%2019.9759%2011.5201%2020.1172%209.14183L20.335%209.14183C20.7101%209.14183%2021.0168%208.83513%2021.0168%208.45999C21.0168%208.07661%2020.7101%207.7678%2020.335%207.7678L3.19333%207.7678C2.8203%207.7678%202.51149%208.07661%202.51149%208.45999C2.51149%208.83513%202.8203%209.14183%203.19333%209.14183L3.43511%209.14183L3.84843%2010.7906C4.35872%2012.7878%205.90559%2014.0516%208.65976%2014.0516ZM6.75122%208.51365L8.82357%208.51365L3.63459%203.32678C3.40436%203.10479%203.16609%203.0053%202.84864%203.0053L0.733593%203.0053C0.339864%203.0053%200%203.34517%200%203.7389C0%204.14509%200.339864%204.48284%200.733593%204.48284L2.71217%204.48284ZM6.64249%2016.4686L7.65807%2017.538L11.4239%2013.7722L10.3669%2012.7441ZM15.8789%2017.6622L16.9483%2016.6342L13.2321%2012.9304L12.0509%2013.8343ZM7.9524%2019.1123L15.5311%2019.1123L15.5311%2017.8314L7.9524%2017.8314ZM5.7637%2021.2509C7.30996%2021.2509%208.53033%2020.0285%208.53033%2018.4719C8.53033%2016.9131%207.30996%2015.7031%205.7637%2015.7031C4.20497%2015.7031%202.9846%2016.9131%202.9846%2018.4719C2.9846%2020.0285%204.20497%2021.2509%205.7637%2021.2509ZM5.7637%2019.968C4.92419%2019.968%204.26547%2019.3092%204.26547%2018.4719C4.26547%2017.6323%204.92419%2016.9736%205.7637%2016.9736C6.60109%2016.9736%207.24946%2017.6323%207.24946%2018.4719C7.24946%2019.3092%206.60109%2019.968%205.7637%2019.968ZM17.6511%2021.0543C19.0753%2021.0543%2020.2232%2019.9043%2020.2232%2018.4719C20.2232%2017.0477%2019.0753%2015.8977%2017.6511%2015.8977C16.2166%2015.8977%2015.0687%2017.0477%2015.0687%2018.4719C15.0687%2019.9043%2016.227%2021.0543%2017.6511%2021.0543ZM17.6511%2019.968C16.8137%2019.968%2016.155%2019.3092%2016.155%2018.4719C16.155%2017.6323%2016.8137%2016.9736%2017.6511%2016.9736C18.4885%2016.9736%2019.1494%2017.6323%2019.1494%2018.4719C19.1494%2019.3092%2018.4885%2019.968%2017.6511%2019.968Z%22%20fill%3D%22white%22%20fill-opacity%3D%220.85%22%2F%3E%0A%20%3C%2Fg%3E%0A%3C%2Fsvg%3E%0A",
+  "stairs": "data:image/svg+xml,%3C%3Fxml%20version%3D%221.0%22%20encoding%3D%22UTF-8%22%3F%3E%0A%3C!--Generator%3A%20Apple%20Native%20CoreSVG%20362--%3E%0A%3C!DOCTYPE%20svg%0APUBLIC%20%22-%2F%2FW3C%2F%2FDTD%20SVG%201.1%2F%2FEN%22%0A%20%20%20%20%20%20%20%22http%3A%2F%2Fwww.w3.org%2FGraphics%2FSVG%2F1.1%2FDTD%2Fsvg11.dtd%22%3E%0A%3Csvg%20version%3D%221.1%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20xmlns%3Axlink%3D%22http%3A%2F%2Fwww.w3.org%2F1999%2Fxlink%22%20viewBox%3D%220%200%2018.8042%2018.8249%22%3E%0A%20%3Cg%3E%0A%20%20%3Crect%20height%3D%2218.8249%22%20opacity%3D%220%22%20width%3D%2218.8042%22%20x%3D%220%22%20y%3D%220%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M0.783236%2018.8042C1.22048%2018.8042%201.57069%2018.4561%201.57069%2018.0209L1.57069%2014.7294L4.9891%2014.7294C5.54864%2014.7294%205.95694%2014.3233%205.95694%2013.7658L5.95694%2010.3432L9.37535%2010.3432C9.93489%2010.3432%2010.3432%209.937%2010.3432%209.37957L10.3432%205.95694L13.7616%205.95694C14.3211%205.95694%2014.7294%205.55075%2014.7294%204.99332L14.7294%201.57069L18.0167%201.57069C18.454%201.57069%2018.8042%201.22259%2018.8042%200.787457C18.8042%200.360566%2018.454%200%2018.0167%200L14.1327%200C13.5732%200%2013.1588%200.41865%2013.1588%200.978191L13.1588%204.38625L9.74647%204.38625C9.18693%204.38625%208.7725%204.8049%208.7725%205.36444L8.7725%208.7725L5.36022%208.7725C4.80068%208.7725%204.38625%209.19115%204.38625%209.75069L4.38625%2013.1588L0.97397%2013.1588C0.41443%2013.1588%200%2013.5774%200%2014.1369L0%2018.0209C0%2018.4561%200.356346%2018.8042%200.783236%2018.8042Z%22%20fill%3D%22white%22%20fill-opacity%3D%220.85%22%2F%3E%0A%20%3C%2Fg%3E%0A%3C%2Fsvg%3E%0A",
+  "dumbbell": "data:image/svg+xml,%3C%3Fxml%20version%3D%221.0%22%20encoding%3D%22UTF-8%22%3F%3E%0A%3C!--Generator%3A%20Apple%20Native%20CoreSVG%20362--%3E%0A%3C!DOCTYPE%20svg%0APUBLIC%20%22-%2F%2FW3C%2F%2FDTD%20SVG%201.1%2F%2FEN%22%0A%20%20%20%20%20%20%20%22http%3A%2F%2Fwww.w3.org%2FGraphics%2FSVG%2F1.1%2FDTD%2Fsvg11.dtd%22%3E%0A%3Csvg%20version%3D%221.1%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20xmlns%3Axlink%3D%22http%3A%2F%2Fwww.w3.org%2F1999%2Fxlink%22%20viewBox%3D%220%200%2024.6976%2014.4742%22%3E%0A%20%3Cg%3E%0A%20%20%3Crect%20height%3D%2214.4742%22%20opacity%3D%220%22%20width%3D%2224.6976%22%20x%3D%220%22%20y%3D%220%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M1.38829%2012.3047C2.17273%2012.3047%202.7787%2011.6987%202.7787%2010.9289L2.7787%203.5371C2.7787%202.75267%202.17273%202.1467%201.38829%202.1467C0.605965%202.1467%200%202.75267%200%203.5371L0%2010.9289C0%2011.6987%200.605965%2012.3047%201.38829%2012.3047ZM6.02227%2014.4617C7.32142%2014.4617%208.23047%2013.5903%208.23047%2012.3619L8.23047%202.11023C8.23047%200.871464%207.32142%200%206.02227%200C4.73346%200%203.82441%200.871464%203.82441%202.11023L3.82441%2012.3619C3.82441%2013.5903%204.73346%2014.4617%206.02227%2014.4617ZM9.36934%209.11398L15.4318%209.11398L15.4318%205.34776L9.36934%205.34776ZM18.7685%2014.4617C20.0677%2014.4617%2020.9767%2013.5903%2020.9767%2012.3619L20.9767%202.11023C20.9767%200.871464%2020.0677%200%2018.7685%200C17.4797%200%2016.5707%200.871464%2016.5707%202.11023L16.5707%2012.3619C16.5707%2013.5903%2017.4797%2014.4617%2018.7685%2014.4617ZM23.3093%2012.3047C24.0938%2012.3047%2024.6976%2011.6987%2024.6976%2010.9289L24.6976%203.5371C24.6976%202.75267%2024.0938%202.1467%2023.3093%202.1467C22.5249%202.1467%2021.921%202.75267%2021.921%203.5371L21.921%2010.9289C21.921%2011.6987%2022.5249%2012.3047%2023.3093%2012.3047Z%22%20fill%3D%22white%22%20fill-opacity%3D%220.85%22%2F%3E%0A%20%3C%2Fg%3E%0A%3C%2Fsvg%3E%0A",
+  "books": "data:image/svg+xml,%3C%3Fxml%20version%3D%221.0%22%20encoding%3D%22UTF-8%22%3F%3E%0A%3C!--Generator%3A%20Apple%20Native%20CoreSVG%20362--%3E%0A%3C!DOCTYPE%20svg%0APUBLIC%20%22-%2F%2FW3C%2F%2FDTD%20SVG%201.1%2F%2FEN%22%0A%20%20%20%20%20%20%20%22http%3A%2F%2Fwww.w3.org%2FGraphics%2FSVG%2F1.1%2FDTD%2Fsvg11.dtd%22%3E%0A%3Csvg%20version%3D%221.1%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20xmlns%3Axlink%3D%22http%3A%2F%2Fwww.w3.org%2F1999%2Fxlink%22%20viewBox%3D%220%200%2023.354%2022.2743%22%3E%0A%20%3Cg%3E%0A%20%20%3Crect%20height%3D%2222.2743%22%20opacity%3D%220%22%20width%3D%2223.354%22%20x%3D%220%22%20y%3D%220%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M1.19856%2021.6018L3.04329%2021.6018C3.81627%2021.6018%204.24185%2021.1635%204.24185%2020.4011L4.24185%203.9048C4.24185%203.14448%203.81627%202.70624%203.04329%202.70624L1.19856%202.70624C0.425582%202.70624%200%203.14448%200%203.9048L0%2020.4011C0%2021.1635%200.425582%2021.6018%201.19856%2021.6018ZM6.58139%2021.6018L10.542%2021.6018C11.3274%2021.6018%2011.7509%2021.1635%2011.7509%2020.4011L11.7509%207.2378C11.7509%206.47537%2011.3274%206.03713%2010.542%206.03713L6.58139%206.03713C5.8063%206.03713%205.38072%206.47537%205.38072%207.2378L5.38072%2020.4011C5.38072%2021.1635%205.8063%2021.6018%206.58139%2021.6018ZM7.5224%209.52912C7.16796%209.52912%206.90056%209.26382%206.90056%208.91973C6.90056%208.586%207.16796%208.3207%207.5224%208.3207L9.6299%208.3207C9.9761%208.3207%2010.2332%208.586%2010.2332%208.91973C10.2332%209.26382%209.9761%209.52912%209.6299%209.52912ZM7.5224%2019.3285C7.16796%2019.3285%206.90056%2019.0529%206.90056%2018.7191C6.90056%2018.3854%207.16796%2018.1201%207.5224%2018.1201L9.6299%2018.1201C9.9761%2018.1201%2010.2332%2018.3854%2010.2332%2018.7191C10.2332%2019.0529%209.9761%2019.3285%209.6299%2019.3285ZM14.0904%2021.6018L16.4932%2021.6018C17.2786%2021.6018%2017.7021%2021.1635%2017.7021%2020.4011L17.7021%201.19856C17.7021%200.438243%2017.2786%200%2016.4932%200L14.0904%200C13.3071%200%2012.8919%200.438243%2012.8919%201.19856L12.8919%2020.4011C12.8919%2021.1635%2013.3071%2021.6018%2014.0904%2021.6018ZM20.7325%2021.6434L22.2966%2021.4237C23.0592%2021.32%2023.4267%2020.8526%2023.3416%2020.0923L21.4702%203.89132C21.3955%203.13101%2020.9325%202.73015%2020.1471%202.83596L18.5851%203.05564C17.8204%203.16146%2017.4529%203.62673%2017.538%204.38494L19.4136%2020.588C19.4987%2021.3483%2019.9492%2021.7471%2020.7325%2021.6434Z%22%20fill%3D%22white%22%20fill-opacity%3D%220.85%22%2F%3E%0A%20%3C%2Fg%3E%0A%3C%2Fsvg%3E%0A",
+  "hanger": "data:image/svg+xml,%3C%3Fxml%20version%3D%221.0%22%20encoding%3D%22UTF-8%22%3F%3E%0A%3C!--Generator%3A%20Apple%20Native%20CoreSVG%20362--%3E%0A%3C!DOCTYPE%20svg%0APUBLIC%20%22-%2F%2FW3C%2F%2FDTD%20SVG%201.1%2F%2FEN%22%0A%20%20%20%20%20%20%20%22http%3A%2F%2Fwww.w3.org%2FGraphics%2FSVG%2F1.1%2FDTD%2Fsvg11.dtd%22%3E%0A%3Csvg%20version%3D%221.1%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20xmlns%3Axlink%3D%22http%3A%2F%2Fwww.w3.org%2F1999%2Fxlink%22%20viewBox%3D%220%200%2024.4955%2021.4119%22%3E%0A%20%3Cg%3E%0A%20%20%3Crect%20height%3D%2221.4119%22%20opacity%3D%220%22%20width%3D%2224.4955%22%20x%3D%220%22%20y%3D%220%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M-2.22045e-16%2017.6547C-2.22045e-16%2018.7132%200.718113%2019.6779%202.0238%2019.6779L22.4717%2019.6779C23.7774%2019.6779%2024.4955%2018.7132%2024.4955%2017.6547C24.4955%2016.8742%2024.0843%2016.0524%2023.2397%2015.5896L12.2467%209.41445L1.25584%2015.5896C0.411211%2016.0524-2.22045e-16%2016.8742-2.22045e-16%2017.6547ZM1.57491%2017.5801C1.57491%2017.3218%201.70414%2017.0927%202.03295%2016.9179L12.2467%2011.1924L22.4604%2016.9179C22.7914%2017.0927%2022.9206%2017.3218%2022.9206%2017.5801C22.9206%2017.8698%2022.7267%2018.1175%2022.3078%2018.1175L2.1877%2018.1175C1.76876%2018.1175%201.57491%2017.8698%201.57491%2017.5801ZM11.4945%2010.144L13.001%2010.144L13.001%209.10734C13.001%208.23197%2013.4299%207.88859%2014.1942%207.26765C14.9919%206.62792%2016.2451%205.72923%2016.2451%203.7616C16.2451%201.50295%2014.6673%200%2012.2965%200C9.96524%200%208.39787%201.65248%208.39787%204.12297C8.39787%204.59337%208.72527%204.91042%209.13146%204.91042C9.55011%204.91042%209.86506%204.59337%209.86506%204.22436C9.86506%202.57048%2010.8522%201.48789%2012.2965%201.48789C13.7907%201.48789%2014.7779%202.40025%2014.7779%203.7616C14.7779%204.98106%2014.1255%205.52552%2013.4668%206.06366C12.5966%206.7676%2011.4945%207.3824%2011.4945%209.10734Z%22%20fill%3D%22white%22%20fill-opacity%3D%220.85%22%2F%3E%0A%20%3C%2Fg%3E%0A%3C%2Fsvg%3E%0A",
+  "cabinet": "data:image/svg+xml,%3C%3Fxml%20version%3D%221.0%22%20encoding%3D%22UTF-8%22%3F%3E%0A%3C!--Generator%3A%20Apple%20Native%20CoreSVG%20362--%3E%0A%3C!DOCTYPE%20svg%0APUBLIC%20%22-%2F%2FW3C%2F%2FDTD%20SVG%201.1%2F%2FEN%22%0A%20%20%20%20%20%20%20%22http%3A%2F%2Fwww.w3.org%2FGraphics%2FSVG%2F1.1%2FDTD%2Fsvg11.dtd%22%3E%0A%3Csvg%20version%3D%221.1%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20xmlns%3Axlink%3D%22http%3A%2F%2Fwww.w3.org%2F1999%2Fxlink%22%20viewBox%3D%220%200%2015.8632%2022.7853%22%3E%0A%20%3Cg%3E%0A%20%20%3Crect%20height%3D%2222.7853%22%20opacity%3D%220%22%20width%3D%2215.8632%22%20x%3D%220%22%20y%3D%220%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M2.25976%2020.9662L7.26383%2020.9662L7.26383%200L2.25976%200C0.908847%200%200%200.931859%200%202.32859L0%2018.6376C0%2020.0343%200.908847%2020.9662%202.25976%2020.9662ZM4.8869%2011.8779C4.3141%2011.8779%203.84923%2011.413%203.84923%2010.8506C3.84923%2010.2778%204.3141%209.8129%204.8869%209.8129C5.44725%209.8129%205.92247%2010.2778%205.92247%2010.8506C5.92247%2011.413%205.44725%2011.8779%204.8869%2011.8779ZM13.6034%2020.9662C14.9522%2020.9662%2015.8632%2020.0343%2015.8632%2018.6376L15.8632%202.32859C15.8632%200.931859%2014.9522%200%2013.6034%200L8.59937%200L8.59937%2020.9662ZM10.9721%2011.8779C10.4096%2011.8779%209.93651%2011.413%209.93651%2010.8506C9.93651%2010.2778%2010.4096%209.8129%2010.9721%209.8129C11.5449%209.8129%2012.0098%2010.2778%2012.0098%2010.8506C12.0098%2011.413%2011.5449%2011.8779%2010.9721%2011.8779ZM2.85999%2022.7726C3.33884%2022.7726%203.67679%2022.4346%203.67679%2021.9558L3.67679%2019.9905L2.04319%2019.9905L2.04319%2021.9558C2.04319%2022.4346%202.36869%2022.7726%202.85999%2022.7726ZM13.0032%2022.7726C13.4924%2022.7726%2013.82%2022.4346%2013.82%2021.9558L13.82%2019.9905L12.1968%2019.9905L12.1968%2021.9558C12.1968%2022.4346%2012.5244%2022.7726%2013.0032%2022.7726Z%22%20fill%3D%22white%22%20fill-opacity%3D%220.85%22%2F%3E%0A%20%3C%2Fg%3E%0A%3C%2Fsvg%3E%0A",
+  "tree": "data:image/svg+xml,%3C%3Fxml%20version%3D%221.0%22%20encoding%3D%22UTF-8%22%3F%3E%0A%3C!--Generator%3A%20Apple%20Native%20CoreSVG%20362--%3E%0A%3C!DOCTYPE%20svg%0APUBLIC%20%22-%2F%2FW3C%2F%2FDTD%20SVG%201.1%2F%2FEN%22%0A%20%20%20%20%20%20%20%22http%3A%2F%2Fwww.w3.org%2FGraphics%2FSVG%2F1.1%2FDTD%2Fsvg11.dtd%22%3E%0A%3Csvg%20version%3D%221.1%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20xmlns%3Axlink%3D%22http%3A%2F%2Fwww.w3.org%2F1999%2Fxlink%22%20viewBox%3D%220%200%2025.263%2025.6229%22%3E%0A%20%3Cg%3E%0A%20%20%3Crect%20height%3D%2225.6229%22%20opacity%3D%220%22%20width%3D%2225.263%22%20x%3D%220%22%20y%3D%220%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M12.6356%2025.6229C13.5711%2025.6229%2014.1853%2025.3222%2014.1853%2024.8516C14.1853%2024.2374%2014.0129%2022.4842%2014.0129%2021.1111C14.0129%2019.3945%2015.3796%2016.52%2017.1602%2013.1156L15.8558%2012.4174C14.4978%2014.8763%2013.9901%2015.8625%2013.4342%2017.1014L13.3825%2012.4322L11.8081%2012.3494L11.8288%2017.1118C11.2832%2015.8728%2010.7031%2014.7749%209.49825%2012.7051L8.50429%2014.0326C9.88123%2016.52%2011.25%2019.3945%2011.25%2021.1111C11.25%2022.4842%2011.0777%2024.2374%2011.0777%2024.8516C11.0777%2025.3222%2011.7022%2025.6229%2012.6356%2025.6229Z%22%20fill%3D%22white%22%20fill-opacity%3D%220.85%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M0%2015.4442C0%2017.7986%201.58787%2019.4238%203.85918%2019.4238C4.58382%2019.4238%205.36655%2019.2369%206.1951%2018.8236C6.79001%2019.3731%208.27637%2020.1491%2010.0009%2020.219C9.66045%2018.6702%208.59614%2016.5205%207.95621%2015.3388C9.46409%2015.2033%2010.3039%2014.3812%2010.7042%2013.2707C11.236%2013.6635%2011.8442%2013.8713%2012.6356%2013.8713C13.4187%2013.8713%2014.027%2013.6635%2014.5671%2013.2707C14.9591%2014.3812%2015.8092%2015.2033%2017.3068%2015.3388C16.6668%2016.5205%2015.6025%2018.6702%2015.2621%2020.219C16.9866%2020.1491%2018.473%2019.3731%2019.0782%2018.8236C19.9068%2019.2369%2020.6791%2019.4238%2021.4038%2019.4238C23.6833%2019.4238%2025.263%2017.7986%2025.263%2015.4442C25.263%2014.2503%2024.7709%2012.9943%2023.6515%2011.8626C24.5487%2010.9407%2024.9058%209.83631%2024.9058%208.75201C24.9058%206.42242%2023.1138%204.26788%2020.8612%204.0066C20.7641%201.74544%2018.2566%200.136069%2015.8563%200.136069C14.6228%200.136069%2013.4827%200.516428%2012.6356%201.39291C11.7802%200.516428%2010.6401%200.136069%209.40671%200.136069C7.00637%200.136069%204.49891%201.74544%204.40173%204.0066C2.14921%204.26788%200.357147%206.42242%200.357147%208.75201C0.357147%209.83631%200.724644%2010.9407%201.61148%2011.8626C0.492107%2012.9943%200%2014.2503%200%2015.4442Z%22%20fill%3D%22white%22%20fill-opacity%3D%220.85%22%2F%3E%0A%20%3C%2Fg%3E%0A%3C%2Fsvg%3E%0A",
+  "pool": "data:image/svg+xml,%3C%3Fxml%20version%3D%221.0%22%20encoding%3D%22UTF-8%22%3F%3E%0A%3C!--Generator%3A%20Apple%20Native%20CoreSVG%20362--%3E%0A%3C!DOCTYPE%20svg%0APUBLIC%20%22-%2F%2FW3C%2F%2FDTD%20SVG%201.1%2F%2FEN%22%0A%20%20%20%20%20%20%20%22http%3A%2F%2Fwww.w3.org%2FGraphics%2FSVG%2F1.1%2FDTD%2Fsvg11.dtd%22%3E%0A%3Csvg%20version%3D%221.1%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20xmlns%3Axlink%3D%22http%3A%2F%2Fwww.w3.org%2F1999%2Fxlink%22%20viewBox%3D%220%200%2023.1097%2012.962%22%3E%0A%20%3Cg%3E%0A%20%20%3Crect%20height%3D%2212.962%22%20opacity%3D%220%22%20width%3D%2223.1097%22%20x%3D%220%22%20y%3D%220%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M16.7029%205.03875C17.878%205.03875%2018.8352%204.08156%2018.8352%202.90431C18.8352%201.71881%2017.878%200.771977%2016.7029%200.771977C15.5256%200.771977%2014.5685%201.71881%2014.5685%202.90431C14.5685%204.08156%2015.5256%205.03875%2016.7029%205.03875ZM8.34923%206.42915C9.45152%206.89231%2010.0786%207.67675%2011.5497%207.67675C13.2821%207.67675%2013.7642%206.61224%2015.2917%206.22153L9.78234%200.492107C9.35254%200.0477335%208.70266-0.0124609%208.17528%200.357147L4.35078%203.07705C3.68844%203.54424%203.75074%204.24396%204.13281%204.65919C4.45257%205.00176%205.01523%205.14708%205.56542%204.76712L8.67774%202.57248L10.4322%204.3747C10.6274%204.58231%2010.6876%204.88962%2010.3824%205.08688ZM0.536929%2010.2563L1.53109%2010.2563C4.14287%2010.2563%204.74139%208.64881%206.54039%208.64881C8.34974%208.64881%208.94615%2010.2563%2011.5497%2010.2563C14.1615%2010.2563%2014.76%208.64881%2016.559%208.64881C18.3683%208.64881%2018.9647%2010.2563%2021.5683%2010.2563L22.5624%2010.2563C22.863%2010.2563%2023.1097%2010.022%2023.1097%209.71934C23.1097%209.40631%2022.863%209.17207%2022.5624%209.17207L21.5683%209.17207C19.7028%209.17207%2019.0628%207.5646%2016.559%207.5646C14.0634%207.5646%2013.4256%209.17207%2011.5497%209.17207C9.68417%209.17207%209.04424%207.5646%206.54039%207.5646C4.04478%207.5646%203.40696%209.17207%201.53109%209.17207L0.536929%209.17207C0.236357%209.17207%200%209.40631%200%209.71934C0%2010.022%200.236357%2010.2563%200.536929%2010.2563ZM0.807049%2012.962C1.12239%2012.962%201.37754%2012.7172%201.37754%2012.3936C1.37754%2012.0783%201.12239%2011.8231%200.807049%2011.8231C0.483466%2011.8231%200.238668%2012.0783%200.238668%2012.3936C0.238668%2012.7172%200.483466%2012.962%200.807049%2012.962ZM2.63459%2012.6422C2.94993%2012.6422%203.20508%2012.3871%203.20508%2012.0739C3.20508%2011.7482%202.94993%2011.5034%202.63459%2011.5034C2.311%2011.5034%202.06621%2011.7482%202.06621%2012.0739C2.06621%2012.3871%202.311%2012.6422%202.63459%2012.6422ZM4.34365%2011.8325C4.66934%2011.8325%204.91414%2011.5794%204.91414%2011.2641C4.91414%2010.9384%204.66934%2010.6936%204.34365%2010.6936C4.03041%2010.6936%203.77526%2010.9384%203.77526%2011.2641C3.77526%2011.5794%204.03041%2011.8325%204.34365%2011.8325ZM6.19379%2011.3923C6.50914%2011.3923%206.76429%2011.1496%206.76429%2010.8239C6.76429%2010.5086%206.50914%2010.2535%206.19379%2010.2535C5.8681%2010.2535%205.62541%2010.5086%205.62541%2010.8239C5.62541%2011.1496%205.8681%2011.3923%206.19379%2011.3923ZM8.03148%2011.8325C8.35718%2011.8325%208.59986%2011.5794%208.59986%2011.2641C8.59986%2010.9384%208.35718%2010.6936%208.03148%2010.6936C7.71614%2010.6936%207.46099%2010.9384%207.46099%2011.2641C7.46099%2011.5794%207.71614%2011.8325%208.03148%2011.8325ZM9.76546%2012.6422C10.0808%2012.6422%2010.3338%2012.3871%2010.3338%2012.0739C10.3338%2011.7482%2010.0808%2011.5034%209.76546%2011.5034C9.45012%2011.5034%209.19497%2011.7482%209.19497%2012.0739C9.19497%2012.3871%209.45012%2012.6422%209.76546%2012.6422ZM11.5621%2012.962C11.8878%2012.962%2012.1326%2012.7172%2012.1326%2012.3936C12.1326%2012.0783%2011.8878%2011.8231%2011.5621%2011.8231C11.2468%2011.8231%2010.9917%2012.0783%2010.9917%2012.3936C10.9917%2012.7172%2011.2468%2012.962%2011.5621%2012.962ZM13.3692%2012.6422C13.6845%2012.6422%2013.9397%2012.3871%2013.9397%2012.0739C13.9397%2011.7482%2013.6845%2011.5034%2013.3692%2011.5034C13.0435%2011.5034%2012.8008%2011.7482%2012.8008%2012.0739C12.8008%2012.3871%2013.0435%2012.6422%2013.3692%2012.6422ZM15.0928%2011.8325C15.4185%2011.8325%2015.6633%2011.5794%2015.6633%2011.2641C15.6633%2010.9384%2015.4185%2010.6936%2015.0928%2010.6936C14.7775%2010.6936%2014.5327%2010.9384%2014.5327%2011.2641C14.5327%2011.5794%2014.7775%2011.8325%2015.0928%2011.8325ZM16.9409%2011.3923C17.2562%2011.3923%2017.5092%2011.1496%2017.5092%2010.8239C17.5092%2010.5086%2017.2562%2010.2535%2016.9409%2010.2535C16.6255%2010.2535%2016.3704%2010.5086%2016.3704%2010.8239C16.3704%2011.1496%2016.6255%2011.3923%2016.9409%2011.3923ZM18.7806%2011.8325C19.1042%2011.8325%2019.349%2011.5794%2019.349%2011.2641C19.349%2010.9384%2019.1042%2010.6936%2018.7806%2010.6936C18.4653%2010.6936%2018.2205%2010.9384%2018.2205%2011.2641C18.2205%2011.5794%2018.4653%2011.8325%2018.7806%2011.8325ZM20.4979%2012.6422C20.8236%2012.6422%2021.0684%2012.3871%2021.0684%2012.0739C21.0684%2011.7482%2020.8236%2011.5034%2020.4979%2011.5034C20.1847%2011.5034%2019.9296%2011.7482%2019.9296%2012.0739C19.9296%2012.3871%2020.1847%2012.6422%2020.4979%2012.6422ZM22.3213%2012.962C22.6366%2012.962%2022.8918%2012.7172%2022.8918%2012.3936C22.8918%2012.0783%2022.6366%2011.8231%2022.3213%2011.8231C22.008%2011.8231%2021.7529%2012.0783%2021.7529%2012.3936C21.7529%2012.7172%2022.008%2012.962%2022.3213%2012.962Z%22%20fill%3D%22white%22%20fill-opacity%3D%220.85%22%2F%3E%0A%20%3C%2Fg%3E%0A%3C%2Fsvg%3E%0A",
+  "light-switch": "data:image/svg+xml,%3C%3Fxml%20version%3D%221.0%22%20encoding%3D%22UTF-8%22%3F%3E%0A%3C!--Generator%3A%20Apple%20Native%20CoreSVG%20362--%3E%0A%3C!DOCTYPE%20svg%0APUBLIC%20%22-%2F%2FW3C%2F%2FDTD%20SVG%201.1%2F%2FEN%22%0A%20%20%20%20%20%20%20%22http%3A%2F%2Fwww.w3.org%2FGraphics%2FSVG%2F1.1%2FDTD%2Fsvg11.dtd%22%3E%0A%3Csvg%20version%3D%221.1%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20xmlns%3Axlink%3D%22http%3A%2F%2Fwww.w3.org%2F1999%2Fxlink%22%20viewBox%3D%220%200%2014.3099%2021.5954%22%3E%0A%20%3Cg%3E%0A%20%20%3Crect%20height%3D%2221.5954%22%20opacity%3D%220%22%20width%3D%2214.3099%22%20x%3D%220%22%20y%3D%220%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M14.3099%203.06359L14.3099%2018.5278C14.3099%2020.5639%2013.3052%2021.5914%2011.2877%2021.5914L3.02218%2021.5914C1.00683%2021.5914%200%2020.5639%200%2018.5278L0%203.06359C0%201.01718%201.00683%200%203.02218%200L11.2877%200C13.3052%200%2014.3099%201.01718%2014.3099%203.06359ZM3.45903%202.61641C2.798%202.61641%202.5336%202.87045%202.5336%203.52113L2.5336%208.34071C2.5336%208.9935%202.798%209.24543%203.45903%209.24543L10.8095%209.24543C11.4726%209.24543%2011.7349%208.9935%2011.7349%208.34071L11.7349%203.52113C11.7349%202.87045%2011.4726%202.61641%2010.8095%202.61641Z%22%20fill%3D%22white%22%20fill-opacity%3D%220.85%22%2F%3E%0A%20%3C%2Fg%3E%0A%3C%2Fsvg%3E%0A",
+  "switches": "data:image/svg+xml,%3C%3Fxml%20version%3D%221.0%22%20encoding%3D%22UTF-8%22%3F%3E%0A%3C!--Generator%3A%20Apple%20Native%20CoreSVG%20362--%3E%0A%3C!DOCTYPE%20svg%0APUBLIC%20%22-%2F%2FW3C%2F%2FDTD%20SVG%201.1%2F%2FEN%22%0A%20%20%20%20%20%20%20%22http%3A%2F%2Fwww.w3.org%2FGraphics%2FSVG%2F1.1%2FDTD%2Fsvg11.dtd%22%3E%0A%3Csvg%20version%3D%221.1%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20xmlns%3Axlink%3D%22http%3A%2F%2Fwww.w3.org%2F1999%2Fxlink%22%20viewBox%3D%220%200%2018.619%2018.4645%22%3E%0A%20%3Cg%3E%0A%20%20%3Crect%20height%3D%2218.4645%22%20opacity%3D%220%22%20width%3D%2218.619%22%20x%3D%220%22%20y%3D%220%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M4.17281%2018.4331L14.4379%2018.4331C16.7529%2018.4331%2018.619%2016.8156%2018.619%2014.4222C18.619%2012.0288%2016.7529%2010.4114%2014.4379%2010.4114L4.17281%2010.4114C1.85568%2010.4114%200%2012.0288%200%2014.4222C0%2016.8156%201.85568%2018.4331%204.17281%2018.4331ZM11.6064%2016.9407C10.1666%2016.9407%209.00083%2015.9245%209.00083%2014.4119C9.00083%2012.9096%2010.1666%2011.8934%2011.6064%2011.8934L14.5976%2011.8934C16.0498%2011.8934%2017.2031%2012.9096%2017.2031%2014.4222C17.2031%2015.9245%2016.0498%2016.9407%2014.5976%2016.9407Z%22%20fill%3D%22white%22%20fill-opacity%3D%220.85%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M4.60261%208.90697L14.0081%208.90697C16.5635%208.90697%2018.619%207.10877%2018.619%204.45348C18.619%201.79819%2016.5635%200%2014.0081%200L4.60261%200C2.05756%200%200%201.79819%200%204.45348C0%207.10877%202.05756%208.90697%204.60261%208.90697ZM4.60261%207.42943C2.90713%207.42943%201.52929%206.2364%201.52929%204.45348C1.52929%202.67057%202.90713%201.47754%204.60261%201.47754L14.0081%201.47754C15.7118%201.47754%2017.0814%202.67268%2017.0814%204.45348C17.0814%206.23429%2015.7118%207.42943%2014.0081%207.42943Z%22%20fill%3D%22white%22%20fill-opacity%3D%220.85%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M4.60261%206.76498L7.45104%206.76498C8.76657%206.76498%209.83921%205.83363%209.83921%204.45348C9.83921%203.06299%208.76657%202.13164%207.45104%202.13164L4.60261%202.13164C3.28497%202.13164%202.21444%203.06299%202.21444%204.44313C2.21444%205.83363%203.28497%206.76498%204.60261%206.76498Z%22%20fill%3D%22white%22%20fill-opacity%3D%220.85%22%2F%3E%0A%20%3C%2Fg%3E%0A%3C%2Fsvg%3E%0A",
+  "outlet-a": "data:image/svg+xml,%3C%3Fxml%20version%3D%221.0%22%20encoding%3D%22UTF-8%22%3F%3E%0A%3C!--Generator%3A%20Apple%20Native%20CoreSVG%20362--%3E%0A%3C!DOCTYPE%20svg%0APUBLIC%20%22-%2F%2FW3C%2F%2FDTD%20SVG%201.1%2F%2FEN%22%0A%20%20%20%20%20%20%20%22http%3A%2F%2Fwww.w3.org%2FGraphics%2FSVG%2F1.1%2FDTD%2Fsvg11.dtd%22%3E%0A%3Csvg%20version%3D%221.1%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20xmlns%3Axlink%3D%22http%3A%2F%2Fwww.w3.org%2F1999%2Fxlink%22%20viewBox%3D%220%200%2020.922%2016.7909%22%3E%0A%20%3Cg%3E%0A%20%20%3Crect%20height%3D%2216.7909%22%20opacity%3D%220%22%20width%3D%2220.922%22%20x%3D%220%22%20y%3D%220%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M17.6038%200.710073C19.6886%202.69116%2020.922%205.56924%2020.922%208.38923C20.922%2011.2092%2019.6886%2014.0873%2017.6038%2016.0684C17.1138%2016.5252%2016.4559%2016.7763%2015.7357%2016.7763L5.17391%2016.7763C4.46403%2016.7763%203.80823%2016.5252%203.31612%2016.0684C1.23132%2014.0873%200%2011.2092%200%208.38923C0%205.60029%201.21062%202.76362%203.22296%200.790769C3.73155%200.286401%204.43298%200%205.17391%200L15.7357%200C16.4538%200%2017.1159%200.255349%2017.6038%200.710073ZM5.37358%205.30716L5.37358%2011.5873C5.37358%2012.0868%205.75082%2012.4641%206.25861%2012.4641C6.76027%2012.4641%207.16032%2012.0868%207.16032%2011.5873L7.16032%205.30716C7.16032%204.80761%206.75816%204.40544%206.25861%204.40544C5.74871%204.40544%205.37358%204.80761%205.37358%205.30716ZM13.7596%205.31751L13.7596%2011.5645C13.7596%2012.064%2014.1493%2012.4641%2014.6488%2012.4641C15.1608%2012.4641%2015.5381%2012.0661%2015.5381%2011.5645L15.5381%205.31751C15.5381%204.8055%2015.1608%204.40544%2014.6488%204.40544C14.1493%204.40544%2013.7596%204.80761%2013.7596%205.31751Z%22%20fill%3D%22white%22%20fill-opacity%3D%220.85%22%2F%3E%0A%20%3C%2Fg%3E%0A%3C%2Fsvg%3E%0A",
+  "outlet-b": "data:image/svg+xml,%3C%3Fxml%20version%3D%221.0%22%20encoding%3D%22UTF-8%22%3F%3E%0A%3C!--Generator%3A%20Apple%20Native%20CoreSVG%20362--%3E%0A%3C!DOCTYPE%20svg%0APUBLIC%20%22-%2F%2FW3C%2F%2FDTD%20SVG%201.1%2F%2FEN%22%0A%20%20%20%20%20%20%20%22http%3A%2F%2Fwww.w3.org%2FGraphics%2FSVG%2F1.1%2FDTD%2Fsvg11.dtd%22%3E%0A%3Csvg%20version%3D%221.1%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20xmlns%3Axlink%3D%22http%3A%2F%2Fwww.w3.org%2F1999%2Fxlink%22%20viewBox%3D%220%200%2018.5851%2017.999%22%3E%0A%20%3Cg%3E%0A%20%20%3Crect%20height%3D%2217.999%22%20opacity%3D%220%22%20width%3D%2218.5851%22%20x%3D%220%22%20y%3D%220%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M18.5851%203.04922L18.5851%2014.9665C18.5851%2016.9776%2017.57%2017.999%2015.5236%2017.999L3.06359%2017.999C1.02753%2017.999%200%2016.9819%200%2014.9665L0%203.04922C0%201.03386%201.02753%200.0166814%203.06359%200.0166814L15.5236%200.0166814C17.57%200.0166814%2018.5851%201.03808%2018.5851%203.04922ZM7.62951%2012.9829L7.62951%2014.1236C7.62951%2014.4284%207.77462%2014.588%208.10223%2014.588L10.4953%2014.588C10.8105%2014.588%2010.9619%2014.4284%2010.9619%2014.1236L10.9619%2012.9829C10.9619%2012.0527%2010.233%2011.3011%209.29255%2011.3011C8.35205%2011.3011%207.62951%2012.0403%207.62951%2012.9829ZM4.91272%204.88349L4.91272%207.9957C4.91272%208.51806%205.28786%208.89531%205.79987%208.89531C6.29941%208.89531%206.69947%208.51595%206.69947%207.9957L6.69947%204.88349C6.69947%204.38605%206.29941%203.97142%205.79987%203.97142C5.28786%203.97142%204.91272%204.38394%204.91272%204.88349ZM11.8835%204.88349L11.8835%207.9957C11.8835%208.51806%2012.269%208.89531%2012.7707%208.89531C13.2702%208.89531%2013.6724%208.51595%2013.6724%207.9957L13.6724%204.88349C13.6724%204.38605%2013.2702%203.97142%2012.7707%203.97142C12.269%203.97142%2011.8835%204.38394%2011.8835%204.88349Z%22%20fill%3D%22white%22%20fill-opacity%3D%220.85%22%2F%3E%0A%20%3C%2Fg%3E%0A%3C%2Fsvg%3E%0A",
+  "outlet-c": "data:image/svg+xml,%3C%3Fxml%20version%3D%221.0%22%20encoding%3D%22UTF-8%22%3F%3E%0A%3C!--Generator%3A%20Apple%20Native%20CoreSVG%20362--%3E%0A%3C!DOCTYPE%20svg%0APUBLIC%20%22-%2F%2FW3C%2F%2FDTD%20SVG%201.1%2F%2FEN%22%0A%20%20%20%20%20%20%20%22http%3A%2F%2Fwww.w3.org%2FGraphics%2FSVG%2F1.1%2FDTD%2Fsvg11.dtd%22%3E%0A%3Csvg%20version%3D%221.1%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20xmlns%3Axlink%3D%22http%3A%2F%2Fwww.w3.org%2F1999%2Fxlink%22%20viewBox%3D%220%200%2019.9197%2019.9218%22%3E%0A%20%3Cg%3E%0A%20%20%3Crect%20height%3D%2219.9218%22%20opacity%3D%220%22%20width%3D%2219.9197%22%20x%3D%220%22%20y%3D%220%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M19.9197%209.95469C19.9197%2015.4407%2015.4511%2019.9094%209.95469%2019.9094C4.46866%2019.9094%204.44089e-16%2015.4407%204.44089e-16%209.95469C4.44089e-16%204.46866%204.46866%200%209.95469%200C15.4511%200%2019.9197%204.46866%2019.9197%209.95469ZM3.96671%209.95469C3.96671%2011.0073%204.8035%2011.8545%205.86439%2011.8545C6.90669%2011.8545%207.76418%2011.0073%207.76418%209.95469C7.76418%208.90204%206.90669%208.05489%205.86439%208.05489C4.8035%208.05489%203.96671%208.90204%203.96671%209.95469ZM12.1555%209.95469C12.1555%2011.0073%2013.0027%2011.8545%2014.0553%2011.8545C15.1059%2011.8545%2015.953%2011.0073%2015.953%209.95469C15.953%208.90204%2015.1059%208.05489%2014.0553%208.05489C13.0027%208.05489%2012.1555%208.90204%2012.1555%209.95469Z%22%20fill%3D%22white%22%20fill-opacity%3D%220.85%22%2F%3E%0A%20%3C%2Fg%3E%0A%3C%2Fsvg%3E%0A",
+  "outlet-d": "data:image/svg+xml,%3C%3Fxml%20version%3D%221.0%22%20encoding%3D%22UTF-8%22%3F%3E%0A%3C!--Generator%3A%20Apple%20Native%20CoreSVG%20362--%3E%0A%3C!DOCTYPE%20svg%0APUBLIC%20%22-%2F%2FW3C%2F%2FDTD%20SVG%201.1%2F%2FEN%22%0A%20%20%20%20%20%20%20%22http%3A%2F%2Fwww.w3.org%2FGraphics%2FSVG%2F1.1%2FDTD%2Fsvg11.dtd%22%3E%0A%3Csvg%20version%3D%221.1%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20xmlns%3Axlink%3D%22http%3A%2F%2Fwww.w3.org%2F1999%2Fxlink%22%20viewBox%3D%220%200%2018.5851%2017.999%22%3E%0A%20%3Cg%3E%0A%20%20%3Crect%20height%3D%2217.999%22%20opacity%3D%220%22%20width%3D%2218.5851%22%20x%3D%220%22%20y%3D%220%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M18.5851%203.04922L18.5851%2014.9665C18.5851%2016.9776%2017.57%2017.999%2015.5236%2017.999L3.06359%2017.999C1.02753%2017.999%200%2016.9819%200%2014.9665L0%203.04922C0%201.03386%201.02753%200.0166814%203.06359%200.0166814L15.5236%200.0166814C17.57%200.0166814%2018.5851%201.03808%2018.5851%203.04922ZM4.32988%2012.4509C4.32988%2013.2894%205.01483%2013.9743%205.84298%2013.9743C6.67324%2013.9743%207.35819%2013.2894%207.35819%2012.4509C7.35819%2011.6206%206.67324%2010.946%205.84298%2010.946C5.01483%2010.946%204.32988%2011.6206%204.32988%2012.4509ZM11.229%2012.4509C11.229%2013.2894%2011.9119%2013.9743%2012.7525%2013.9743C13.5724%2013.9743%2014.2573%2013.2894%2014.2573%2012.4509C14.2573%2011.6206%2013.5724%2010.946%2012.7525%2010.946C11.9119%2010.946%2011.229%2011.6206%2011.229%2012.4509ZM7.41597%205.90126C7.41597%206.94336%208.2608%207.7696%209.29255%207.7696C10.3243%207.7696%2011.1712%206.94336%2011.1712%205.90126C11.1712%204.86127%2010.3243%204.02468%209.29255%204.02468C8.2608%204.02468%207.41597%204.86127%207.41597%205.90126Z%22%20fill%3D%22white%22%20fill-opacity%3D%220.85%22%2F%3E%0A%20%3C%2Fg%3E%0A%3C%2Fsvg%3E%0A",
+  "outlet-f": "data:image/svg+xml,%3C%3Fxml%20version%3D%221.0%22%20encoding%3D%22UTF-8%22%3F%3E%0A%3C!--Generator%3A%20Apple%20Native%20CoreSVG%20362--%3E%0A%3C!DOCTYPE%20svg%0APUBLIC%20%22-%2F%2FW3C%2F%2FDTD%20SVG%201.1%2F%2FEN%22%0A%20%20%20%20%20%20%20%22http%3A%2F%2Fwww.w3.org%2FGraphics%2FSVG%2F1.1%2FDTD%2Fsvg11.dtd%22%3E%0A%3Csvg%20version%3D%221.1%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20xmlns%3Axlink%3D%22http%3A%2F%2Fwww.w3.org%2F1999%2Fxlink%22%20viewBox%3D%220%200%2022.1958%2020.7817%22%3E%0A%20%3Cg%3E%0A%20%20%3Crect%20height%3D%2220.7817%22%20opacity%3D%220%22%20width%3D%2222.1958%22%20x%3D%220%22%20y%3D%220%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M20.1162%206.42764L20.1162%207.35668L20.9651%207.35668C21.706%207.35668%2022.1958%207.84859%2022.1958%208.58951L22.1958%2012.1797C22.1958%2012.9206%2021.706%2013.4125%2020.9651%2013.4125L20.1162%2013.4125L20.1162%2014.3416C20.1162%2017.6947%2015.7814%2020.7692%2011.0979%2020.7692C6.41438%2020.7692%202.08993%2017.6947%202.08993%2014.3416L2.08993%2013.4125L1.23896%2013.4125C0.489796%2013.4125%205.77316e-15%2012.9206%205.77316e-15%2012.1797L5.77316e-15%208.58951C5.77316e-15%207.84859%200.489796%207.35668%201.23896%207.35668L2.08993%207.35668L2.08993%206.42764C2.08993%203.07454%206.41438%200%2011.0979%200C15.7814%200%2020.1162%203.07454%2020.1162%206.42764ZM4.52203%2010.3846C4.52203%2011.4372%205.37952%2012.2844%206.43006%2012.2844C7.48271%2012.2844%208.32985%2011.4372%208.32985%2010.3846C8.32985%209.33195%207.48271%208.4848%206.43006%208.4848C5.37952%208.4848%204.52203%209.33195%204.52203%2010.3846ZM13.8763%2010.3846C13.8763%2011.4372%2014.711%2012.2844%2015.774%2012.2844C16.8163%2012.2844%2017.6738%2011.4372%2017.6738%2010.3846C17.6738%209.33195%2016.8163%208.4848%2015.774%208.4848C14.711%208.4848%2013.8763%209.33195%2013.8763%2010.3846Z%22%20fill%3D%22white%22%20fill-opacity%3D%220.85%22%2F%3E%0A%20%3C%2Fg%3E%0A%3C%2Fsvg%3E%0A",
   "power_off": "data:image/svg+xml,%3C%3Fxml%20version%3D%221.0%22%20encoding%3D%22UTF-8%22%3F%3E%0A%3C%21--Generator%3A%20Apple%20Native%20CoreSVG%20341--%3E%0A%3C%21DOCTYPE%20svg%0APUBLIC%20%22-//W3C//DTD%20SVG%201.1//EN%22%0A%20%20%20%20%20%20%20%22http%3A//www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd%22%3E%0A%3Csvg%20version%3D%221.1%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20xmlns%3Axlink%3D%22http%3A//www.w3.org/1999/xlink%22%20viewBox%3D%220%200%2024.2578%2023.918%22%3E%0A%20%3Cg%3E%0A%20%20%3Crect%20height%3D%2223.918%22%20opacity%3D%220%22%20width%3D%2224.2578%22%20x%3D%220%22%20y%3D%220%22/%3E%0A%20%20%3Cpath%20d%3D%22M11.9531%2023.9062C18.5508%2023.9062%2023.9062%2018.5508%2023.9062%2011.9531C23.9062%205.35547%2018.5508%200%2011.9531%200C5.35547%200%200%205.35547%200%2011.9531C0%2018.5508%205.35547%2023.9062%2011.9531%2023.9062ZM11.9531%2021.9141C6.44531%2021.9141%201.99219%2017.4609%201.99219%2011.9531C1.99219%206.44531%206.44531%201.99219%2011.9531%201.99219C17.4609%201.99219%2021.9141%206.44531%2021.9141%2011.9531C21.9141%2017.4609%2017.4609%2021.9141%2011.9531%2021.9141Z%22%20fill%3D%22white%22%20fill-opacity%3D%220.85%22/%3E%0A%20%3C/g%3E%0A%3C/svg%3E%0A",
   "power_on": "data:image/svg+xml,%3C%3Fxml%20version%3D%221.0%22%20encoding%3D%22UTF-8%22%3F%3E%0A%3C%21--Generator%3A%20Apple%20Native%20CoreSVG%20341--%3E%0A%3C%21DOCTYPE%20svg%0APUBLIC%20%22-//W3C//DTD%20SVG%201.1//EN%22%0A%20%20%20%20%20%20%20%22http%3A//www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd%22%3E%0A%3Csvg%20version%3D%221.1%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20xmlns%3Axlink%3D%22http%3A//www.w3.org/1999/xlink%22%20viewBox%3D%220%200%2024.2578%2025.2773%22%3E%0A%20%3Cg%3E%0A%20%20%3Crect%20height%3D%2225.2773%22%20opacity%3D%220%22%20width%3D%2224.2578%22%20x%3D%220%22%20y%3D%220%22/%3E%0A%20%20%3Cpath%20d%3D%22M11.9531%2024.5859C18.5508%2024.5859%2023.9062%2019.2305%2023.9062%2012.6328C23.9062%208.92969%2022.2891%205.89453%2020.0273%203.84375C18.9961%202.89453%2017.6602%204.32422%2018.6914%205.28516C20.6836%207.11328%2021.9141%209.71484%2021.9141%2012.6328C21.9141%2018.1406%2017.4609%2022.5938%2011.9531%2022.5938C6.44531%2022.5938%201.99219%2018.1406%201.99219%2012.6328C1.99219%209.69141%203.23438%207.10156%205.21484%205.27344C6.25781%204.30078%204.93359%202.92969%203.89062%203.85547C1.60547%205.85938%200%209.03516%200%2012.6328C0%2019.2305%205.35547%2024.5859%2011.9531%2024.5859ZM11.9531%2012.5156C12.5156%2012.5156%2012.9023%2012.1055%2012.9023%2011.5195L12.9023%200.996094C12.9023%200.398438%2012.5156%200%2011.9531%200C11.3906%200%2011.0156%200.398438%2011.0156%200.996094L11.0156%2011.5195C11.0156%2012.1055%2011.3906%2012.5156%2011.9531%2012.5156Z%22%20fill%3D%22white%22%20fill-opacity%3D%220.85%22/%3E%0A%20%3C/g%3E%0A%3C/svg%3E%0A",
   "playstation": "data:image/svg+xml,%3C%3Fxml%20version%3D%221.0%22%20encoding%3D%22UTF-8%22%3F%3E%0A%3C%21--Generator%3A%20Apple%20Native%20CoreSVG%20362--%3E%0A%3C%21DOCTYPE%20svg%0APUBLIC%20%22-//W3C//DTD%20SVG%201.1//EN%22%0A%20%20%20%20%20%20%20%22http%3A//www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd%22%3E%0A%3Csvg%20version%3D%221.1%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20xmlns%3Axlink%3D%22http%3A//www.w3.org/1999/xlink%22%20viewBox%3D%220%200%2025.8807%2020.0247%22%3E%0A%20%3Cg%3E%0A%20%20%3Crect%20height%3D%2220.0247%22%20opacity%3D%220%22%20width%3D%2225.8807%22%20x%3D%220%22%20y%3D%220%22/%3E%0A%20%20%3Cpath%20d%3D%22M9.7005%200C11.4949%200.386289%2014.0369%201.15887%2015.4575%201.63238C19.0213%202.82863%2020.2798%204.34887%2020.2798%207.78809C20.2798%2010.2803%2019.121%2011.6011%2017.4014%2011.6011C16.8282%2011.6011%2016.2051%2011.4516%2015.5322%2011.1276L15.5322%204.90961C15.5322%204.19934%2015.4575%203.56383%2014.7596%203.35199C14.1864%203.16508%2013.8998%203.66352%2013.8998%204.34887L13.8998%2019.9998L9.7005%2018.6789ZM14.6849%2017.2833L14.6849%2019.6883L23.2705%2016.6229C24.5539%2016.1743%2025.3514%2015.7257%2025.6505%2015.327C26.124%2014.7164%2025.9122%2013.7444%2024.0555%2013.1089C22.1365%2012.4485%2019.8935%2012.2366%2018.0992%2012.3737C16.9901%2012.4609%2015.6568%2012.8223%2014.6849%2013.1463L14.6849%2015.7257L19.1957%2014.0933C19.9559%2013.8192%2021.0275%2013.7818%2021.6879%2014.0061C22.311%2014.2179%2022.2487%2014.5668%2021.4512%2014.8659ZM1.55105%2016.8472C3.44511%2017.5201%205.86253%2018.0684%208.85316%2017.4204L8.85316%2015.2522L6.85941%2015.9874C6.03698%2016.2864%204.71612%2016.3363%204.25507%2016.1868C3.59464%2015.9625%203.73171%2015.5263%204.60398%2015.2148L8.85316%2013.6946L8.85316%2011.2896L3.02144%2013.3955C2.2364%2013.6821%201.45136%2013.9064%200.554171%2014.517C-0.430243%2015.1899-0.106259%2016.2615%201.55105%2016.8472Z%22%20fill%3D%22black%22%20fill-opacity%3D%220.85%22/%3E%0A%20%3C/g%3E%0A%3C/svg%3E%0A",
@@ -3360,6 +3499,7 @@ const ICON_DATA = {
   "tv-play": "data:image/svg+xml,%3C%3Fxml%20version%3D%221.0%22%20encoding%3D%22UTF-8%22%3F%3E%0A%3C%21--Generator%3A%20Apple%20Native%20CoreSVG%20341--%3E%0A%3C%21DOCTYPE%20svg%0APUBLIC%20%22-//W3C//DTD%20SVG%201.1//EN%22%0A%20%20%20%20%20%20%20%22http%3A//www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd%22%3E%0A%3Csvg%20version%3D%221.1%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20xmlns%3Axlink%3D%22http%3A//www.w3.org/1999/xlink%22%20viewBox%3D%22-0.5%20-0.6%2030.6484%2024.6492%22%3E%0A%20%3Cg%3E%0A%20%20%3Crect%20height%3D%2223.4492%22%20opacity%3D%220%22%20width%3D%2229.6484%22%20x%3D%220%22%20y%3D%220%22/%3E%0A%20%20%3Cpath%20d%3D%22M3.01172%2019.4531L26.2852%2019.4531C28.2891%2019.4531%2029.2969%2018.4805%2029.2969%2016.4414L29.2969%203.01172C29.2969%200.972656%2028.2891%200%2026.2852%200L3.01172%200C1.01953%200%200%200.972656%200%203.01172L0%2016.4414C0%2018.4805%201.01953%2019.4531%203.01172%2019.4531ZM8.75391%2023.4258L20.543%2023.4258C21.0586%2023.4258%2021.4922%2023.0039%2021.4922%2022.4766C21.4922%2021.9492%2021.0586%2021.5273%2020.543%2021.5273L8.75391%2021.5273C8.23828%2021.5273%207.80469%2021.9492%207.80469%2022.4766C7.80469%2023.0039%208.23828%2023.4258%208.75391%2023.4258Z%22%20fill%3D%22white%22%20fill-opacity%3D%220.2125%22/%3E%0A%20%20%3Cpath%20d%3D%22M10.7109%2014.6953L10.7109%204.76953C10.7109%204.13672%2011.3789%203.91406%2011.8828%204.20703L20.0039%208.98828C20.5781%209.32812%2020.6016%2010.125%2020.0156%2010.4648L11.8828%2015.2578C11.3789%2015.5508%2010.7109%2015.3281%2010.7109%2014.6953Z%22%20fill%3D%22white%22%20fill-opacity%3D%220.85%22/%3E%0A%20%3C/g%3E%0A%3C/svg%3E%0A",
   "tv": "data:image/svg+xml,%3C%3Fxml%20version%3D%221.0%22%20encoding%3D%22UTF-8%22%3F%3E%0A%3C%21--Generator%3A%20Apple%20Native%20CoreSVG%20341--%3E%0A%3C%21DOCTYPE%20svg%0APUBLIC%20%22-//W3C//DTD%20SVG%201.1//EN%22%0A%20%20%20%20%20%20%20%22http%3A//www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd%22%3E%0A%3Csvg%20version%3D%221.1%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20xmlns%3Axlink%3D%22http%3A//www.w3.org/1999/xlink%22%20viewBox%3D%22-0.5%20-0.6%2030.6484%2024.6492%22%3E%0A%20%3Cg%3E%0A%20%20%3Crect%20height%3D%2223.4492%22%20opacity%3D%220%22%20width%3D%2229.6484%22%20x%3D%220%22%20y%3D%220%22/%3E%0A%20%20%3Cpath%20d%3D%22M3.04688%2017.5781C2.32031%2017.5781%201.88672%2017.1445%201.88672%2016.4297L1.88672%203.03516C1.88672%202.32031%202.32031%201.88672%203.04688%201.88672L26.25%201.88672C26.9766%201.88672%2027.4102%202.32031%2027.4102%203.03516L27.4102%2016.4297C27.4102%2017.1445%2026.9766%2017.5781%2026.25%2017.5781Z%22%20fill%3D%22white%22%20fill-opacity%3D%220.18%22/%3E%0A%20%20%3Cpath%20d%3D%22M3.01172%2019.4648L26.2852%2019.4648C28.1602%2019.4648%2029.2969%2018.3164%2029.2969%2016.4531L29.2969%203.01172C29.2969%201.14844%2028.1602%200%2026.2852%200L3.01172%200C1.14844%200%200%201.14844%200%203.01172L0%2016.4531C0%2018.3164%201.14844%2019.4648%203.01172%2019.4648ZM3.04688%2017.5781C2.32031%2017.5781%201.88672%2017.1445%201.88672%2016.4297L1.88672%203.03516C1.88672%202.32031%202.32031%201.88672%203.04688%201.88672L26.25%201.88672C26.9766%201.88672%2027.4102%202.32031%2027.4102%203.03516L27.4102%2016.4297C27.4102%2017.1445%2026.9766%2017.5781%2026.25%2017.5781ZM8.75391%2023.4375L20.543%2023.4375C21.0586%2023.4375%2021.4922%2023.0156%2021.4922%2022.4883C21.4922%2021.9609%2021.0586%2021.5391%2020.543%2021.5391L8.75391%2021.5391C8.23828%2021.5391%207.80469%2021.9609%207.80469%2022.4883C7.80469%2023.0156%208.23828%2023.4375%208.75391%2023.4375Z%22%20fill%3D%22white%22/%3E%0A%20%3C/g%3E%0A%3C/svg%3E%0A",
   "unmute": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20height%3D%2224px%22%20viewBox%3D%220%20-960%20960%20960%22%20width%3D%2224px%22%20fill%3D%22%23FFFFFF%22%3E%3Cpath%20d%3D%22M340-436v-88h114l118-118v324L454-436H340Zm20-20h102l90%2090v-228l-90%2090H360v48Zm100-24Z%22/%3E%3C/svg%3E",
+  "home-assistant": "data:image/svg+xml,%3Csvg width=%22249%22 height=%22249%22 viewBox=%22-4.5 6 249 249%22 fill=%22none%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cpath d=%22M229.39 109.153L130.61 10.3725C124.78 4.5425 115.23 4.5425 109.4 10.3725L10.61 109.153C4.78 114.983 0 126.512 0 134.762V224.762C0 233.012 6.75 239.762 15 239.762H107.27L66.64 199.132C64.55 199.852 62.32 200.262 60 200.262C48.7 200.262 39.5 191.062 39.5 179.762C39.5 168.462 48.7 159.262 60 159.262C71.3 159.262 80.5 168.462 80.5 179.762C80.5 182.092 80.09 184.322 79.37 186.412L111 218.042V102.162C104.2 98.8225 99.5 91.8425 99.5 83.7725C99.5 72.4725 108.7 63.2725 120 63.2725C131.3 63.2725 140.5 72.4725 140.5 83.7725C140.5 91.8425 135.8 98.8225 129 102.162V183.432L160.46 151.972C159.84 150.012 159.5 147.932 159.5 145.772C159.5 134.472 168.7 125.272 180 125.272C191.3 125.272 200.5 134.472 200.5 145.772C200.5 157.072 191.3 166.272 180 166.272C177.5 166.272 175.12 165.802 172.91 164.982L129 208.892V239.772H225C233.25 239.772 240 233.022 240 224.772V134.772C240 126.522 235.23 115.002 229.39 109.162V109.153Z%22 fill=%22%231D2126%22/%3E%3C/svg%3E",
   "updates": "data:image/svg+xml,%3C%3Fxml%20version%3D%221.0%22%20encoding%3D%22UTF-8%22%3F%3E%0A%3C%21--Generator%3A%20Apple%20Native%20CoreSVG%20341--%3E%0A%3C%21DOCTYPE%20svg%0APUBLIC%20%22-//W3C//DTD%20SVG%201.1//EN%22%0A%20%20%20%20%20%20%20%22http%3A//www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd%22%3E%0A%3Csvg%20version%3D%221.1%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20xmlns%3Axlink%3D%22http%3A//www.w3.org/1999/xlink%22%20viewBox%3D%220%200%2021.1523%2026.0039%22%3E%0A%20%3Cg%3E%0A%20%20%3Crect%20height%3D%2226.0039%22%20opacity%3D%220%22%20width%3D%2221.1523%22%20x%3D%220%22%20y%3D%220%22/%3E%0A%20%20%3Cpath%20d%3D%22M20.8008%2011.1328L20.8008%2020.1562C20.8008%2023.3086%2019.043%2025.0547%2015.8906%2025.0547L4.89844%2025.0547C1.74609%2025.0547%200%2023.3086%200%2020.1562L0%2011.1328C0%207.99219%201.74609%206.23438%204.89844%206.23438L9.46875%206.23438L9.46875%2012.832L9.53906%2014.5781L8.88281%2013.8867L7.06641%2011.9531C6.90234%2011.7656%206.65625%2011.6719%206.42188%2011.6719C5.92969%2011.6719%205.57812%2012.0234%205.57812%2012.4922C5.57812%2012.75%205.68359%2012.9375%205.85938%2013.1133L9.72656%2016.8398C9.96094%2017.0742%2010.1602%2017.1562%2010.4062%2017.1562C10.6406%2017.1562%2010.8398%2017.0742%2011.0742%2016.8398L14.9414%2013.1133C15.1172%2012.9375%2015.2227%2012.75%2015.2227%2012.4922C15.2227%2012.0234%2014.8477%2011.6719%2014.3672%2011.6719C14.1328%2011.6719%2013.8984%2011.7656%2013.7344%2011.9531L11.918%2013.8867L11.2617%2014.5781L11.332%2012.832L11.332%206.23438L15.8906%206.23438C19.043%206.23438%2020.8008%207.99219%2020.8008%2011.1328Z%22%20fill%3D%22white%22%20fill-opacity%3D%220.2125%22/%3E%0A%20%20%3Cpath%20d%3D%22M10.4062%200C10.9102%200%2011.332%200.410156%2011.332%200.902344L11.332%2012.832L11.2617%2014.5781L11.918%2013.8867L13.7344%2011.9531C13.8984%2011.7656%2014.1328%2011.6719%2014.3672%2011.6719C14.8477%2011.6719%2015.2227%2012.0234%2015.2227%2012.4922C15.2227%2012.75%2015.1172%2012.9375%2014.9414%2013.1133L11.0742%2016.8398C10.8398%2017.0742%2010.6406%2017.1562%2010.4062%2017.1562C10.1602%2017.1562%209.96094%2017.0742%209.72656%2016.8398L5.85938%2013.1133C5.68359%2012.9375%205.57812%2012.75%205.57812%2012.4922C5.57812%2012.0234%205.92969%2011.6719%206.42188%2011.6719C6.65625%2011.6719%206.90234%2011.7656%207.06641%2011.9531L8.88281%2013.8867L9.53906%2014.5781L9.46875%2012.832L9.46875%200.902344C9.46875%200.410156%209.90234%200%2010.4062%200Z%22%20fill%3D%22white%22%20fill-opacity%3D%220.85%22/%3E%0A%20%3C/g%3E%0A%3C/svg%3E%0A",
   "vacuum-charge": "data:image/svg+xml,%3C%3Fxml%20version%3D%221.0%22%20encoding%3D%22UTF-8%22%3F%3E%0A%3C%21--Generator%3A%20Apple%20Native%20CoreSVG%20341--%3E%0A%3C%21DOCTYPE%20svg%0APUBLIC%20%22-//W3C//DTD%20SVG%201.1//EN%22%0A%20%20%20%20%20%20%20%22http%3A//www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd%22%3E%0A%3Csvg%20version%3D%221.1%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20xmlns%3Axlink%3D%22http%3A//www.w3.org/1999/xlink%22%20viewBox%3D%220%200%2026.7422%2024.293%22%3E%0A%20%3Cg%3E%0A%20%20%3Crect%20height%3D%2224.293%22%20opacity%3D%220%22%20width%3D%2226.7422%22%20x%3D%220%22%20y%3D%220%22/%3E%0A%20%20%3Cpath%20d%3D%22M21.0469%2024.293C22.1484%2024.293%2023.0391%2023.4023%2023.0391%2022.2891C23.0391%2021.1875%2022.1484%2020.2969%2021.0469%2020.2969C19.9336%2020.2969%2019.043%2021.1875%2019.043%2022.2891C19.043%2023.4023%2019.9336%2024.293%2021.0469%2024.293Z%22%20fill%3D%22white%22%20fill-opacity%3D%220.425%22/%3E%0A%20%20%3Cpath%20d%3D%22M13.1953%2024.293C14.3086%2024.293%2015.1992%2023.4023%2015.1992%2022.2891C15.1992%2021.1875%2014.3086%2020.2969%2013.1953%2020.2969C12.0938%2020.2969%2011.2031%2021.1875%2011.2031%2022.2891C11.2031%2023.4023%2012.0938%2024.293%2013.1953%2024.293Z%22%20fill%3D%22white%22%20fill-opacity%3D%220.425%22/%3E%0A%20%20%3Cpath%20d%3D%22M5.35547%2024.293C6.48047%2024.293%207.37109%2023.4023%207.37109%2022.2891C7.37109%2021.1875%206.48047%2020.2969%205.35547%2020.2969C4.25391%2020.2969%203.36328%2021.1875%203.36328%2022.2891C3.36328%2023.4023%204.25391%2024.293%205.35547%2024.293Z%22%20fill%3D%22white%22%20fill-opacity%3D%220.425%22/%3E%0A%20%20%3Cpath%20d%3D%22M13.1953%2010.5703C19.3594%2010.5703%2026.2148%208.35547%2026.2148%205.74219C26.2148%203.16406%2020.3906%201.06641%2013.1953%201.06641C6%201.06641%200.175781%203.16406%200.175781%205.74219C0.175781%208.35547%207.04297%2010.5703%2013.1953%2010.5703ZM4.76953%2016.418C5.0625%2016.5117%205.25%2016.3594%205.25%2016.0664L5.25%2014.9648C5.25%2014.4727%205.64844%2014.2148%206.10547%2014.3438C8.50781%2015.0234%2011.2969%2015.2227%2013.2773%2015.2227C15.2812%2015.2227%2018.0586%2015.0234%2020.4609%2014.3438C20.918%2014.2148%2021.3164%2014.4727%2021.3164%2014.9648L21.3164%2016.0078C21.3164%2016.3125%2021.5039%2016.4531%2021.7969%2016.3594C24.5977%2015.3867%2026.3906%2013.8633%2026.3906%2011.9648L26.3906%208.12109C24.5859%2010.207%2019.1719%2011.9414%2013.1953%2011.9414C7.33594%2011.9414%201.80469%2010.207%200%208.12109L0%2011.9648C0%2013.9102%201.86328%2015.4453%204.76953%2016.418ZM13.1953%205.91797C10.8281%205.91797%209.50391%205.29688%209.50391%204.37109C9.50391%203.46875%2010.793%202.82422%2013.1953%202.82422C15.6094%202.82422%2016.8984%203.46875%2016.8984%204.37109C16.8984%205.29688%2015.5742%205.91797%2013.1953%205.91797ZM13.1953%204.99219C14.6953%204.99219%2015.4688%204.71094%2015.4688%204.37109C15.4688%204.03125%2014.7422%203.73828%2013.1953%203.73828C11.6484%203.73828%2010.9102%204.03125%2010.9102%204.37109C10.9102%204.71094%2011.6953%204.99219%2013.1953%204.99219ZM9.07031%208.42578C8.39062%208.42578%207.82812%208.15625%207.82812%207.81641C7.82812%207.48828%208.39062%207.21875%209.07031%207.21875C9.75%207.21875%2010.3125%207.48828%2010.3125%207.81641C10.3125%208.15625%209.75%208.42578%209.07031%208.42578ZM13.1953%208.90625C12.5273%208.90625%2011.9648%208.625%2011.9648%208.29688C11.9648%207.95703%2012.5273%207.67578%2013.1953%207.67578C13.875%207.67578%2014.4375%207.95703%2014.4375%208.29688C14.4375%208.625%2013.875%208.90625%2013.1953%208.90625ZM17.332%208.42578C16.6523%208.42578%2016.0898%208.15625%2016.0898%207.81641C16.0898%207.48828%2016.6523%207.21875%2017.332%207.21875C18.0117%207.21875%2018.5742%207.48828%2018.5742%207.81641C18.5742%208.15625%2018.0117%208.42578%2017.332%208.42578Z%22%20fill%3D%22white%22%20fill-opacity%3D%220.85%22/%3E%0A%20%3C/g%3E%0A%3C/svg%3E%0A",
   "vacuum-clean": "data:image/svg+xml,%3C%3Fxml%20version%3D%221.0%22%20encoding%3D%22UTF-8%22%3F%3E%0A%3C%21--Generator%3A%20Apple%20Native%20CoreSVG%20341--%3E%0A%3C%21DOCTYPE%20svg%0APUBLIC%20%22-//W3C//DTD%20SVG%201.1//EN%22%0A%20%20%20%20%20%20%20%22http%3A//www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd%22%3E%0A%3Csvg%20version%3D%221.1%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20xmlns%3Axlink%3D%22http%3A//www.w3.org/1999/xlink%22%20viewBox%3D%220%200%2026.7422%2032.5431%22%3E%0A%20%3Cg%3E%0A%20%20%3Crect%20height%3D%2232.5431%22%20opacity%3D%220%22%20width%3D%2226.7422%22%20x%3D%220%22%20y%3D%220%22/%3E%0A%20%20%3Cpath%20d%3D%22M13.1953%2021.4922C19.3594%2021.4922%2026.2148%2019.2774%2026.2148%2016.6641C26.2148%2014.086%2020.3906%2011.9883%2013.1953%2011.9883C6%2011.9883%200.175781%2014.086%200.175781%2016.6641C0.175781%2019.2774%207.04297%2021.4922%2013.1953%2021.4922ZM4.76953%2027.3399C5.0625%2027.4336%205.25%2027.2813%205.25%2026.9883L5.25%2025.8868C5.25%2025.3946%205.64844%2025.1368%206.10547%2025.2657C8.50781%2025.9336%2011.2969%2026.1446%2013.2773%2026.1446C15.2812%2026.1446%2018.0586%2025.9336%2020.4609%2025.2657C20.918%2025.1368%2021.3164%2025.3946%2021.3164%2025.8868L21.3164%2026.9297C21.3164%2027.2344%2021.5039%2027.3751%2021.7969%2027.2813C24.5977%2026.3086%2026.3906%2024.7852%2026.3906%2022.8868L26.3906%2019.043C24.5859%2021.129%2019.1719%2022.8633%2013.1953%2022.8633C7.33594%2022.8633%201.80469%2021.129%200%2019.043L0%2022.8868C0%2024.8321%201.86328%2026.3672%204.76953%2027.3399ZM13.1953%2016.8399C10.8281%2016.8399%209.50391%2016.2188%209.50391%2015.293C9.50391%2014.3907%2010.793%2013.7344%2013.1953%2013.7344C15.6094%2013.7344%2016.8984%2014.3907%2016.8984%2015.293C16.8984%2016.2188%2015.5742%2016.8399%2013.1953%2016.8399ZM13.1953%2015.9141C14.6953%2015.9141%2015.4688%2015.6329%2015.4688%2015.293C15.4688%2014.9532%2014.7422%2014.6602%2013.1953%2014.6602C11.6484%2014.6602%2010.9102%2014.9532%2010.9102%2015.293C10.9102%2015.6329%2011.6953%2015.9141%2013.1953%2015.9141ZM9.07031%2019.3477C8.39062%2019.3477%207.82812%2019.0782%207.82812%2018.7383C7.82812%2018.4102%208.39062%2018.129%209.07031%2018.129C9.75%2018.129%2010.3125%2018.4102%2010.3125%2018.7383C10.3125%2019.0782%209.75%2019.3477%209.07031%2019.3477ZM13.1953%2019.8282C12.5273%2019.8282%2011.9648%2019.5469%2011.9648%2019.2188C11.9648%2018.879%2012.5273%2018.5977%2013.1953%2018.5977C13.875%2018.5977%2014.4375%2018.879%2014.4375%2019.2188C14.4375%2019.5469%2013.875%2019.8282%2013.1953%2019.8282ZM17.332%2019.3477C16.6523%2019.3477%2016.0898%2019.0782%2016.0898%2018.7383C16.0898%2018.4102%2016.6523%2018.129%2017.332%2018.129C18.0117%2018.129%2018.5742%2018.4102%2018.5742%2018.7383C18.5742%2019.0782%2018.0117%2019.3477%2017.332%2019.3477Z%22%20fill%3D%22white%22%20fill-opacity%3D%220.425%22/%3E%0A%20%20%3Cpath%20d%3D%22M9.38672%207.86334L17.1914%207.86334C17.7305%207.86334%2017.9766%207.26568%2017.6602%206.73834L13.8984%200.351617C13.6172-0.128851%2012.9609-0.105414%2012.6914%200.351617L8.90625%206.73834C8.625%207.2188%208.84766%207.86334%209.38672%207.86334Z%22%20fill%3D%22white%22%20fill-opacity%3D%220.85%22/%3E%0A%20%3C/g%3E%0A%3C/svg%3E%0A",
@@ -3393,7 +3533,7 @@ const HEMMA_ICONS = Object.keys(ICON_DATA)
 
 const ICON_KINDS = {
   light: ["light", "lamp-ceiling", "lamp-table", "lamp-floor", "lamp-desk", "chandelier", "light-cylinder", "light-recessed", "light-recessed-3", "light-panel", "light-strip", "light-ribbon"],
-  switch: ["plug", "power_on", "light", "lamp-table", "fan"],
+  switch: ["light-switch", "switches", "plug", "outlet-a", "outlet-b", "outlet-c", "outlet-d", "outlet-f", "power_on", "light", "lamp-table", "fan"],
   fan: ["fan", "fan-desk", "fan-floor", "fan-ceiling"],
   humidifier: ["humidifier", "purifier", "humidity"],
   vacuum: ["vacuum"],
@@ -3461,10 +3601,10 @@ const TILE_ICON = {
   light: "light", thermostat: "thermostat", media: "speaker", fan: "fan",
   game: "play",
   cover: "curtain-open", vacuum: "vacuum", air_purifier: "purifier",
-  humidifier: "humidifier", updates: "updates", plant: "plant",
+  humidifier: "humidifier", updates: "updates", system: "home-assistant", plant: "plant",
   energy_tile: "energy", calendar: "calendar", battery: "battery", network: "wifi", server: "server", plex: "plex",
   lock: "lock-fill", lock_group: "lock-fill", cover_group: "curtain-open",
-  cameras: "doorbell",
+  cameras: "doorbell", appliance: "washer",
   entity_actions: "plug",
   timer: "timer",
 };
@@ -3477,7 +3617,7 @@ const TILE_GROUP = {
     single: "hemma_lock", group: ["hemma_lock", "hemma_popup_lock"],
     // Keyed by lock entity_id in hemma_popup_lock_group, not lists.
     perMember: [
-      { key: "door_sensors", label: "Door sensor", domains: ["binary_sensor"] },
+      { key: "door_sensors", label: "Door Sensor", domains: ["binary_sensor"] },
       { key: "battery_entities", label: "Battery", domains: ["sensor"] },
     ],
   },
@@ -3500,7 +3640,7 @@ const TILE_GROUP = {
 TILE_GROUP.lock_group = TILE_GROUP.lock;
 TILE_GROUP.cover_group = TILE_GROUP.cover;
 
-const TOGGLE_FIELD = { key: "show_toggle", label: "Toggle button", type: "bool",
+const TOGGLE_FIELD = { key: "show_toggle", label: "Toggle Button", type: "bool",
   boolDefault: false };
 const TOGGLE_FIELD_ON = { ...TOGGLE_FIELD, boolDefault: true };
 
@@ -3510,9 +3650,9 @@ const MEDIA_ACTIVE_STATES = {
   idle: ["idle", "paused", "buffering", "on"],
 };
 const MEDIA_ACTIVE_FIELD = {
-  key: "active_states", label: "Active when", type: "states",
+  key: "active_states", label: "Active", type: "states",
   options: ["", "paused", "idle"],
-  optionLabels: { "": "Playing", paused: "Playing or paused", idle: "Powered on" },
+  optionLabels: { "": "Playing", paused: "Playing or Paused", idle: "Powered on" },
   values: MEDIA_ACTIVE_STATES,
   hint: "A console that is on with nothing running reports idle, not playing.",
 };
@@ -3532,7 +3672,7 @@ const listOption = (values, cur) => {
 };
 
 const PROGRESS_FIELDS = [
-  { key: "show_progress", label: "Progress ring", type: "bool", boolDefault: false },
+  { key: "show_progress", label: "Progress Ring", type: "bool", boolDefault: false },
   // Almost never set, so Advanced.
   { key: "progress_entity", label: "Progress from",
     domains: ["media_player", "vacuum", "sensor"], advanced: true,
@@ -3540,28 +3680,28 @@ const PROGRESS_FIELDS = [
     when: (vars) => !!vars.show_progress },
 ];
 
-const BATTERY_FIELD = { key: "battery_entity", label: "Battery sensor",
+const BATTERY_FIELD = { key: "battery_entity", label: "Battery Sensor",
   domains: ["sensor"], classes: ["battery"], placeholder: "None",
   hint: "Appears on the tile at 20% or lower." };
 
 const WHEN_FIELD = (activeLabel) => ({ key: "show_when", label: "Show",
   type: "select", options: ["", "always", "available"],
-  optionLabels: { "": activeLabel, always: "Always", available: "While available" } });
+  optionLabels: { "": activeLabel, always: "Always", available: "When Available" } });
 
 const SHOW_FIELD = { key: "show_when", label: "Show", type: "select",
-  options: ["", "available"], optionLabels: { "": "Always", available: "While available" } };
+  options: ["", "available"], optionLabels: { "": "Always", available: "When Available" } };
 
 const GAME_SHOW_FIELD = { key: "show_when", label: "Show", type: "select",
   options: ["", "active", "available"],
-  optionLabels: { "": "Always", active: "While a game is running", available: "While available" } };
+  optionLabels: { "": "Always", active: "When Playing", available: "When Available" } };
 
-const ICON_OPEN_FIELD = { key: "icon_open", label: "Open icon", type: "icon",
+const ICON_OPEN_FIELD = { key: "icon_open", label: "Open Icon", type: "icon",
   iconDefault: "curtain-open", advanced: true };
-const ICON_CLOSED_FIELD = { key: "icon_closed", label: "Closed icon", type: "icon",
+const ICON_CLOSED_FIELD = { key: "icon_closed", label: "Closed Icon", type: "icon",
   iconDefault: "curtain-closed", advanced: true };
-const ICON_LOCKED_FIELD = { key: "icon_locked", label: "Locked icon", type: "icon",
+const ICON_LOCKED_FIELD = { key: "icon_locked", label: "Locked Icon", type: "icon",
   iconDefault: "lock-fill", advanced: true };
-const ICON_UNLOCKED_FIELD = { key: "icon_unlocked", label: "Unlocked icon", type: "icon",
+const ICON_UNLOCKED_FIELD = { key: "icon_unlocked", label: "Unlocked Icon", type: "icon",
   iconDefault: "lock-open-fill", advanced: true };
 
 const PLANT_SLOTS = [
@@ -3569,7 +3709,7 @@ const PLANT_SLOTS = [
   { type: "illuminance", label: "Illuminance", match: (id) => id.includes("illumin") || id.includes("lux") },
   { type: "temperature", label: "Temperature", match: (id) => id.includes("temp") },
   { type: "conductivity", label: "Fertility", match: (id) => id.includes("conductiv") },
-  { type: "humidity", label: "Air humidity", match: (id) => id.includes("humid") },
+  { type: "humidity", label: "Air Humidity", match: (id) => id.includes("humid") },
   { type: "battery", label: "Battery", match: (id) => id.includes("battery") },
 ];
 const plantSlotOf = (id) => {
@@ -3580,7 +3720,7 @@ const plantSlotOf = (id) => {
 
 const ACTION_DOMAINS = [
   "automation", "binary_sensor", "button", "climate", "cover", "fan",
-  "humidifier", "input_boolean", "input_button", "light", "lock",
+  "humidifier", "input_boolean", "input_button", "input_select", "light", "lock",
   "media_player", "number", "remote", "scene", "script", "select", "sensor",
   "siren", "switch", "timer", "vacuum", "valve", "water_heater",
 ];
@@ -3590,33 +3730,34 @@ const actionFields = (n) => {
   const has = (vars) => set(vars["action_" + n + "_entity"]);
   const does = (vars) => vars["action_" + n + "_action"] || "more-info";
   return [
-    { key: "action_" + n + "_entity", label: "Button " + n,
+    { key: "action_" + n + "_entity", label: "Button " + n, box: "Button " + n, boxLabel: "Device",
       domains: ACTION_DOMAINS, reveals: true,
       when: n === 1 ? null
         : n === 2 ? (vars) => set(vars.action_1_entity) || set(vars.action_2_entity)
-        : (vars) => set(vars.action_2_entity) || set(vars.action_3_entity),
-      placeholder: n === 1 ? "The entity this button acts on" : n === 2 ? "A second button" : "A third button" },
-    { key: "action_" + n + "_action", label: "Button " + n + " action",
+        : n === 3 ? (vars) => set(vars.action_2_entity) || set(vars.action_3_entity)
+        : (vars) => set(vars.action_3_entity) || set(vars.action_4_entity),
+      placeholder: n === 1 ? "The entity this button acts on" : n === 2 ? "A second button" : n === 3 ? "A third button" : "A fourth button" },
+    { key: "action_" + n + "_action", label: "Button " + n + " Action", box: "Button " + n, boxLabel: "Action",
       type: "select", when: has, reveals: true,
       options: ["", "press", "toggle", "call-service", "navigate"],
-      optionLabels: { "": "Open more info", press: "Press it", toggle: "Toggle it",
-        "call-service": "Call a service", navigate: "Go to a page" } },
-    { key: "action_" + n + "_service", label: "Button " + n + " service",
+      optionLabels: { "": "Show Details", press: "Press", toggle: "Toggle",
+        "call-service": "Call a Service", navigate: "Go to a Page" } },
+    { key: "action_" + n + "_service", label: "Button " + n + " Service", box: "Button " + n, boxLabel: "Service",
       type: "text", placeholder: "light.turn_on",
       when: (vars) => has(vars) && does(vars) === "call-service" },
-    { key: "action_" + n + "_service_data", label: "Button " + n + " data",
+    { key: "action_" + n + "_service_data", label: "Button " + n + " Data", box: "Button " + n, boxLabel: "Data",
       type: "json", placeholder: "{ \"brightness\": 255 }",
       when: (vars) => has(vars) && does(vars) === "call-service" },
-    { key: "action_" + n + "_navigation_path", label: "Button " + n + " opens",
+    { key: "action_" + n + "_navigation_path", label: "Button " + n + " Opens", box: "Button " + n, boxLabel: "Opens",
       type: "text", placeholder: "/hemma/kitchen",
       when: (vars) => has(vars) && does(vars) === "navigate" },
-    { key: "action_" + n + "_label", label: "Button " + n + " name",
+    { key: "action_" + n + "_label", label: "Button " + n + " Name", box: "Button " + n, boxLabel: "Name",
       type: "text", when: has,
       placeholder: "Its own name, without the tile's" },
-    { key: "action_" + n + "_icon", label: "Button " + n + " icon",
+    { key: "action_" + n + "_icon", label: "Button " + n + " Icon",
       type: "icon", advanced: true, when: has,
       iconNoGhost: true, iconText: "The entity's own icon" },
-    { key: "action_" + n + "_enabled", label: "Button " + n + " shown",
+    { key: "action_" + n + "_enabled", label: "Button " + n + " Shown",
       type: "bool", boolDefault: true, advanced: true, when: has },
   ];
 };
@@ -3632,7 +3773,7 @@ const HEMMA_ACCENTS = [
 ].map(([label, key, hex]) => ({
   label, hex, id: "var(--hemma-color-" + key + ", " + hex + ")",
 })).concat([
-  { label: "Text color", hex: "linear-gradient(135deg, #fff 50%, #1c1c1e 50%)", id: "currentColor" },
+  { label: "Text Color", hex: "linear-gradient(135deg, #fff 50%, #1c1c1e 50%)", id: "currentColor" },
 ]);
 const ACC_BG = "oklch(from var(--hv-bg) 0.8 max(calc(c * 2.2), 0.09) h)";
 // The states a domain can report, for entities that do not publish their own list.
@@ -3825,20 +3966,20 @@ const TILE_TYPES = [
     domains: ["light"], fields: [ICON_FIELD, TOGGLE_FIELD] },
   { id: "thermostat", label: "Thermostat", template: "hemma_thermostat",
     domains: ["climate"], fields: [
-      { key: "temp_sensor", label: "Temperature sensor", domains: ["sensor"], classes: ["temperature"] },
-      { key: "temp_step", label: "Temperature steps", type: "select", options: ["", "1", "0.5"],
-        optionLabels: { "": "Device", "1": "Whole degrees", "0.5": "Half degrees" } },
+      { key: "temp_sensor", label: "Temperature Sensor", domains: ["sensor"], classes: ["temperature"] },
+      { key: "temp_step", label: "Temperature Steps", type: "select", options: ["", "1", "0.5"],
+        optionLabels: { "": "Device", "1": "1°", "0.5": "0.5°" } },
       TOGGLE_FIELD_ON,
     ] },
-  { id: "media", label: "Media player", template: "hemma_media",
+  { id: "media", label: "Media Player", template: "hemma_media",
     domains: ["media_player"], fields: [
       ICON_FIELD,
       MEDIA_ACTIVE_FIELD,
       ...PROGRESS_FIELDS,
       TOGGLE_FIELD,
-      { key: "media_sources", label: "Inputs in popup", type: "sources" },
+      { key: "media_sources", label: "Inputs", type: "sources" },
     ] },
-  { id: "game", label: "Game activity", template: "hemma_game",
+  { id: "game", label: "Game Activity", template: "hemma_game",
     domains: ["sensor"], entityLabel: "Account sensor",
     entityPlaceholder: "Your Steam, Discord or PlayStation sensor",
     fields: [
@@ -3852,50 +3993,55 @@ const TILE_TYPES = [
   { id: "lock", 
     label: "Lock", template: "hemma_lock",
     domains: ["lock"], fields: [TOGGLE_FIELD_ON, ICON_LOCKED_FIELD, ICON_UNLOCKED_FIELD,
-      { key: "show_battery", label: "Battery in popup", type: "bool", boolDefault: false }] },
+      { key: "show_battery", label: "Show Battery", type: "bool", boolDefault: false }] },
   { id: "vacuum", label: "Vacuum", template: "hemma_vacuum",
     domains: ["vacuum"], fields: [
       { ...ICON_FIELD },
       BATTERY_FIELD,
       ...PROGRESS_FIELDS,
     ] },
-  { id: "air_purifier", label: "Air purifier", template: "hemma_air_purifier",
+  { id: "air_purifier", label: "Air Purifier", template: "hemma_air_purifier",
     domains: ["fan"], fields: [ICON_FIELD, TOGGLE_FIELD] },
   { id: "humidifier", label: "Humidifier", template: "hemma_humidifier",
     domains: ["humidifier"], fields: [ICON_FIELD, TOGGLE_FIELD] },
   { id: "updates", label: "Updates", template: "hemma_updates",
     domains: ["sensor"], whenDefault: "active", fields: [
       ICON_FIELD,
-      WHEN_FIELD("When updates are available"),
+      WHEN_FIELD("When Updates Are Available"),
+    ] },
+  { id: "system", label: "System", template: "hemma_system",
+    domains: ["zone", "sun"], noEntity: true, whenDefault: "active", fields: [
+      ICON_FIELD,
+      { ...WHEN_FIELD("When Needed"), options: ["", "always"] },
     ] },
   { id: "plant", label: "Plant", template: "hemma_plant",
     domains: ["plant"], fields: [
       ICON_FIELD,
-      { key: "sensors", label: "Plant sensors", type: "plantsensors", advanced: true },
-      { key: "room_name", label: "Popup title", type: "text",
+      { key: "sensors", label: "Plant Sensors", type: "plantsensors", advanced: true },
+      { key: "room_name", label: "Popup Title", type: "text",
         advanced: true, group: "Popup" },
     ] },
   { id: "energy_tile", label: "Energy", template: "hemma_energy",
     domains: ["sensor"], classes: ["power"], entityLabel: "Power sensor",
     multiEntity: true, fields: [
       ICON_FIELD,
-      { key: "entity_usage_today", label: "Usage today", domains: ["sensor"],
+      { key: "entity_usage_today", label: "Usage Today", domains: ["sensor"],
         classes: ["energy"], advanced: true, group: "Popup" },
-      { key: "entity_usage_month", label: "Usage this month", domains: ["sensor"],
+      { key: "entity_usage_month", label: "Usage This Month", domains: ["sensor"],
         classes: ["energy"], advanced: true },
-      { key: "entity_cost_today", label: "Cost today", domains: ["sensor"],
+      { key: "entity_cost_today", label: "Cost Today", domains: ["sensor"],
         classes: ["monetary"], advanced: true },
-      { key: "entity_cost_month", label: "Cost this month", domains: ["sensor"],
+      { key: "entity_cost_month", label: "Cost This Month", domains: ["sensor"],
         classes: ["monetary"], advanced: true },
-      { key: "usage_shows", label: "Usage rows show", type: "select",
+      { key: "usage_shows", label: "Usage", type: "select",
         options: ["", "cost", "energy"], advanced: true,
-        optionLabels: { "": "Energy and cost", cost: "Cost only",
-          energy: "Energy only" } },
-      { ...LIST("power_entities", "Power sensors", ["sensor"]),
-        classes: ["power"], unitLabel: "Power sensors", advanced: true,
+        optionLabels: { "": "Energy and Cost", cost: "Cost Only",
+          energy: "Energy Only" } },
+      { ...LIST("power_entities", "Power Sensors", ["sensor"]),
+        classes: ["power"], unitLabel: "Power Sensors", advanced: true,
         placeholder: "add power sensor." },
       { ...MAP("power_icons", "Icon", "power_entities", []), kind: "icon",
-        iconDefault: "plug", unitLabel: "Consumer icons", advanced: true,
+        iconDefault: "plug", unitLabel: "Device Icons", advanced: true,
         needs: "power_entities",
         emptyHint: "Add power sensors above first." },
     ] },
@@ -3909,68 +4055,84 @@ const TILE_TYPES = [
     advancedLabel: "Popup",
     twin: { from: "download", to: "upload", key: "entity_upload" },
     multiEntity: true, fields: [
-      { key: "entity_upload", label: "Upload speed", domains: ["sensor"], classes: ["data_rate"] },
+      { key: "entity_upload", label: "Upload Speed", domains: ["sensor"], classes: ["data_rate"] },
       ICON_FIELD,
-      { key: "entity_status", label: "Internet status", domains: ["binary_sensor"],
+      { key: "entity_status", label: "Internet Status", domains: ["binary_sensor"],
         advanced: true, group: "Detail" },
       { key: "entity_ping", label: "Ping", domains: ["sensor"], classes: ["duration"], advanced: true },
-      { key: "entity_stat_1", label: "Wired download", domains: ["sensor"],
+      { key: "entity_stat_1", label: "Wired Download", domains: ["sensor"],
         classes: ["data_rate"], advanced: true },
-      { key: "entity_stat_2", label: "Wired upload", domains: ["sensor"],
+      { key: "entity_stat_2", label: "Wired Upload", domains: ["sensor"],
         classes: ["data_rate"], advanced: true },
-      { key: "entity_stat_3", label: "Wi-Fi download", domains: ["sensor"],
+      { key: "entity_stat_3", label: "Wi-Fi Download", domains: ["sensor"],
         classes: ["data_rate"], advanced: true },
-      { key: "entity_stat_4", label: "Wi-Fi upload", domains: ["sensor"],
+      { key: "entity_stat_4", label: "Wi-Fi Upload", domains: ["sensor"],
         classes: ["data_rate"], advanced: true },
       { key: "action_1_entity", label: "Button 1", domains: ["button", "switch", "script"],
         advanced: true, group: "Buttons" },
-      { key: "action_1_status", label: "Button 1 status", domains: ["binary_sensor", "sensor"], advanced: true },
+      { key: "action_1_status", label: "Button 1 Status", domains: ["binary_sensor", "sensor"], advanced: true },
       { key: "action_2_entity", label: "Button 2", domains: ["button", "switch", "script"], advanced: true },
-      { key: "action_2_status", label: "Button 2 status", domains: ["binary_sensor", "sensor"], advanced: true },
+      { key: "action_2_status", label: "Button 2 Status", domains: ["binary_sensor", "sensor"], advanced: true },
+    ] },
+  { id: "appliance", label: "Appliance", template: "hemma_appliance",
+    domains: ["sensor", "binary_sensor"], entityLabel: "Device", entityPlaceholder: "Choose Appliance", advancedLabel: "Sensors",
+    fields: [
+      { key: "appliance_type", label: "Type", type: "select", options: ["", "washer", "dryer", "dishwasher"],
+        optionLabels: { "": "Automatic", washer: "Washer", dryer: "Dryer", dishwasher: "Dishwasher" } },
+      ICON_FIELD,
+      { key: "entity_status", label: "Status", domains: ["sensor", "binary_sensor", "input_select", "input_boolean"], orAuto: true, advanced: true, group: "Sensors" },
+      { key: "entity_time", label: "Time Left", domains: ["sensor", "input_datetime"], orAuto: true, advanced: true, group: "Sensors" },
+      { key: "entity_program", label: "Program", domains: ["sensor", "select", "input_select"], orAuto: true, advanced: true, group: "Sensors" },
+      { key: "entity_door", label: "Door", domains: ["binary_sensor", "sensor"], orAuto: true, advanced: true, group: "Sensors" },
+      { key: "entity_power", label: "Power", domains: ["sensor"], classes: ["power"], orAuto: true, advanced: true, group: "Sensors",
+        foot: "With only a smart plug, choose its power sensor here." },
+      { key: "finished_until", label: "Show Until", type: "select", advanced: true, group: "When Finished", options: ["", "1h", "emptied", "off"],
+        optionLabels: { "": "Door Opens", "1h": "One Hour", emptied: "Marked as Emptied", off: "Never" } },
+      { key: "finished_notify", label: "Notify", type: "bool", boolDefault: true, advanced: true, group: "When Finished" },
     ] },
   { id: "server", label: "Server", template: "hemma_server", hidden: true,
     domains: ["sensor", "binary_sensor"], entityLabel: "Server sensor",
     entityPlaceholder: "Any sensor from your server",
-    advancedLabel: "Other servers",
+    advancedLabel: "Other Servers",
     fields: [
       ICON_FIELD,
-      { key: "entity_memory", label: "Memory use", domains: ["sensor"], advanced: true },
-      { key: "entity_disk", label: "Disk use", domains: ["sensor"], advanced: true },
+      { key: "entity_memory", label: "Memory", domains: ["sensor"], advanced: true },
+      { key: "entity_disk", label: "Storage", domains: ["sensor"], advanced: true },
       { key: "entity_status", label: "Online", domains: ["binary_sensor"], advanced: true },
-      { key: "room_name", label: "Popup title", type: "text", advanced: true },
+      { key: "room_name", label: "Popup Title", type: "text", advanced: true },
     ] },
-  { id: "plex", label: "Plex recently added", template: "hemma_plex_recently_added",
+  { id: "plex", label: "Recently Added", template: "hemma_plex_recently_added",
     domains: ["sensor"], whenDefault: "active", fields: [
       ICON_FIELD,
-      { key: "show_watched", label: "Watched marker", type: "bool", boolDefault: true },
-      { key: "hide_spoilers", label: "Hide spoilers", type: "bool", boolDefault: false },
-      WHEN_FIELD("When something has been added"),
+      { key: "show_watched", label: "Show Watched", type: "bool", boolDefault: true },
+      { key: "hide_spoilers", label: "Hide Spoilers", type: "bool", boolDefault: false },
+      WHEN_FIELD("When There's Something New"),
     ] },
   { id: "cameras", label: "Cameras", template: "hemma_cameras", hidden: true,
     domains: ["camera"], fields: [
       { ...LIST("cameras", "Cameras", ["camera"]), always: true },
       ICON_FIELD,
-      { key: "room_name", label: "Popup title", type: "text", advanced: true },
+      { key: "room_name", label: "Popup Title", type: "text", advanced: true },
     ] },
-  { id: "custom", label: "Custom card", template: "hemma_custom", hidden: true,
+  { id: "custom", label: "Custom Card", template: "hemma_custom", hidden: true,
     noEntity: true, domains: [], fields: [{ key: "icon", label: "Icon", type: "icon", iconNoGhost: true }] },
-  { id: "lock_group", label: "Lock group", hidden: true, multiEntity: true,
+  { id: "lock_group", label: "Lock Group", hidden: true, multiEntity: true,
     template: ["hemma_lock", "hemma_popup_lock"],
     domains: ["lock"], fields: [
       TOGGLE_FIELD_ON, ICON_LOCKED_FIELD, ICON_UNLOCKED_FIELD,
-      { key: "show_battery", label: "Battery in popup", type: "bool", boolDefault: false },
-      { key: "room_name", label: "Popup title", type: "text", advanced: true },
+      { key: "show_battery", label: "Show Battery", type: "bool", boolDefault: false },
+      { key: "room_name", label: "Popup Title", type: "text", advanced: true },
     ] },
-  { id: "cover_group", label: "Cover group", hidden: true, multiEntity: true,
+  { id: "cover_group", label: "Cover Group", hidden: true, multiEntity: true,
     template: ["hemma_cover", "hemma_popup_cover"],
     domains: ["cover"], fields: [
-      { key: "group_by_type", label: "Group by type", type: "bool",
+      { key: "group_by_type", label: "Group by Type", type: "bool",
         boolDefault: true, advanced: true },
       ICON_OPEN_FIELD, ICON_CLOSED_FIELD,
-      { key: "room_name", label: "Popup title", type: "text", advanced: true },
+      { key: "room_name", label: "Popup Title", type: "text", advanced: true },
     ] },
   { id: "entity_actions",
-    label: "Entity with buttons", template: "hemma_entity_actions",
+    label: "Entity with Buttons", template: "hemma_entity_actions",
     largeByDefault: true,
     domains: ACTION_DOMAINS,
     entityPlaceholder: "The entity this tile shows",
@@ -3981,7 +4143,8 @@ const TILE_TYPES = [
       ...actionFields(1),
       ...actionFields(2),
       ...actionFields(3),
-      { key: "show_button_names", label: "Button names", type: "bool", boolDefault: true },
+      ...actionFields(4),
+      { key: "show_button_names", label: "Button Names", type: "bool", boolDefault: true },
       { key: "active_entities", type: "list", label: "Shows as On When",
         domains: ACTION_DOMAINS, advanced: true },
       { key: "active_entities_mode", label: "Needs", type: "select",
@@ -3994,17 +4157,17 @@ const TILE_TYPES = [
     domains: ["timer"], fields: [ICON_FIELD] },
 ];
 
-const CUSTOM_TILE = { id: "__custom", label: "Custom card\u2026" };
+const CUSTOM_TILE = { id: "__custom", label: "Custom Card\u2026" };
 
 // A pasted card has no template, so none of its own keys are Hemma's to edit.
 // What Hemma reads sits in variables, and that is all this type offers.
-const RAW_TILE = { id: "__raw", label: "Custom card", noEntity: true,
+const RAW_TILE = { id: "__raw", label: "Custom Card", noEntity: true,
   domains: [], fields: [], raw: true };
 const CUSTOM_IN_ROW = "row";
 const CUSTOM_BELOW = "below";
 
 const EXTRAS_FIELD = {
-  key: "__extras", label: "Other cards", type: "extras",
+  key: "__extras", label: "Other Cards", type: "extras",
   hint: "Cards that aren't managed for you. They sit below the tiles, exactly as "
     + "they are written. Add one with Custom card in the tile picker.",
 };
@@ -4399,7 +4562,7 @@ const batteryPack = (V, states) => {
     if (Number.isNaN(parseFloat(e.state))) return false;
     return e.attributes && e.attributes.device_class === "battery";
   });
-  return { count: pack.length, low: pack.some((e) => parseFloat(e.state) <= 20) };
+  return { count: pack.length, low: pack.some((e) => parseFloat(e.state) <= (Number(window.HEMMA_NOTIFY_BATTERY) || 20)) };
 };
 
 // hemma_plex_recently_added counts titles added in the last three days.
@@ -4413,9 +4576,13 @@ const plexAdded = (states) => {
     .filter((i) => i.airdate && new Date(i.airdate).getTime() >= cutoff).length;
 };
 
+const mbpsOf = (states, id) => {
+  const n = numOf(states, id), m = n != null && /^([kmgt]?)(i?)(bits?|b)\s*(?:\/\s*s|ps)/i.exec(String((states[id].attributes || {}).unit_of_measurement || "").trim());
+  return m ? n * Math.pow(m[2] ? 1024 : 1000, " kmgt".indexOf(m[1].toLowerCase() || " ")) * (m[3] === "B" ? 8 : 1) / 1e6 : n;
+};
 const networkWan = (V, ent, states) => {
-  const dl = numOf(states, V.entity_download || (ent && ent.entity_id));
-  const ul = numOf(states, V.entity_upload || V.upload_sensor);
+  const dl = mbpsOf(states, V.entity_download || (ent && ent.entity_id));
+  const ul = mbpsOf(states, V.entity_upload || V.upload_sensor);
   const vals = [dl, ul].filter((v) => v != null);
   return { dl: dl, ul: ul, max: vals.length ? Math.max(...vals) : 0 };
 };
@@ -4583,6 +4750,8 @@ const tileActive = (kind, ent, V, states) => {
       const n = Number(ent.state);
       return Number.isFinite(n) && n > 0;
     }
+    case "appliance": return !!(window.hemmaAppliance && window.hemmaAppliance.model({ states }, ent.entity_id, V).lit);
+    case "system": return !!(window.hemmaSystem && window.hemmaSystem.model({ states }).active);
     case "game": return gameActivity(ent).active;
     case "plex": return plexAdded(states) > 0;
     case "battery": return batteryPack(V, states).low;
@@ -5008,6 +5177,8 @@ const tileStateWord = (kind, tile, ent, states, hass) => {
       const p = batteryPack(V, states);
       return p.count === 0 ? _studioT("battery.no_sensors", "No Sensors") : p.low ? _studioT("state.needs_attention", "Needs Attention") : _studioT("state.healthy", "Healthy");
     }
+    case "appliance": return window.hemmaAppliance && hass ? window.hemmaAppliance.model(hass, ent.entity_id, V).sub : cap(String(ent.state));
+    case "system": return window.hemmaSystem && hass ? window.hemmaSystem.word(window.hemmaSystem.model(hass)) : _studioT("state.healthy", "Healthy");
     case "updates": {
       const n = Number(ent.state);
       if (!Number.isFinite(n) || n <= 0) return _studioT("updates.up_to_date", "Up to date");
@@ -5311,11 +5482,11 @@ class HemmaPanel extends HTMLElement {
       ["#sidelist", "aria-label", _sx("Sections")],
       ["#sidegrip", "aria-label", _sx("Resize the sidebar")],
       ["#railbtn", "title", _sx("Rooms")],
-      ["#railbtn", "aria-label", this.classList.contains("railopen") ? _sx("Hide rooms") : _sx("Show rooms")],
+      ["#railbtn", "aria-label", this.classList.contains("railopen") ? _sx("Hide Rooms") : _sx("Show Rooms")],
       ["#undo", "aria-label", _sx("Undo")],
       ["#undo", "title", _sx("Undo ({key})",
         { key: /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || "") ? "\u2318Z" : "Ctrl+Z" })],
-      ["#save .s-long", "text", _sx("Save changes")], ["#save .s-short", "text", _sx("Save")],
+      ["#save .s-long", "text", _sx("Save Changes")], ["#save .s-short", "text", _sx("Save")],
       ["#donebtn", "title", _sx("Save and open the dashboard")], ["#donebtn", "text", _sx("Done")],
       ["#more", "title", _sx("More")], ["#more", "aria-label", _sx("More")],
       ['[data-size="desktop"]', "text", _sx("Desktop")],
@@ -5908,7 +6079,7 @@ class HemmaPanel extends HTMLElement {
         :host .row > input.tfield, :host(.phone) .row > input.tfield { width:auto; min-width:0; max-width:none; height:34px; min-height:34px; padding:0 12px; margin-left:auto; justify-self:end; align-self:center; text-align:right; border:0; border-radius:999px; background:rgba(127,127,127,.18); box-shadow:none; color:inherit; font-size:17px; }
         input.tfield::-webkit-date-and-time-value { text-align:right; margin:0; }
         input.tfield:focus-visible { outline:2px solid var(--hemma-accent, #0a84ff); outline-offset:2px; }
-        .svh { display:grid; gap:18px; padding:4px 14px 18px; }
+        .svh { display:grid; gap:18px; padding:14px 14px 18px; }
         .svc { display:grid; gap:8px; padding:6px 14px 14px; }
         .svch { display:flex; justify-content:space-between; align-items:baseline; padding:0 4px; font-size:13px; font-weight:600; opacity:.7; }
         .svch .svall { border:0; background:none; padding:0; font:inherit; font-weight:600; color:var(--hemma-color-teal, #00C3D0); cursor:pointer; opacity:1; }
@@ -7359,10 +7530,10 @@ class HemmaPanel extends HTMLElement {
         .choicecard > .row.choice.on > label { color:var(--hemma-color-orange, #FF9230) !important; }
         .choicecard > .row.choice > .ck { flex:none; width:15px; height:9px; margin:0 6px 4px 0; border-left:2.4px solid var(--hemma-color-orange, #FF9230); border-bottom:2.4px solid var(--hemma-color-orange, #FF9230); transform:rotate(-45deg); visibility:hidden; }
         .choicecard > .row.choice.on > .ck { visibility:visible; }
-        .band.detail .tile.tnew .tbody .subcard.choicecard > .row.choice > label { flex:1 1 auto !important; max-width:none !important; }
-        .band.detail .tile.tnew .tbody .subcard.choicecard > .row.choice.on > label { color:var(--hemma-color-orange, #FF9230) !important; }
+        .band.detail .subcard.choicecard.choicecard > .row.choice.on > label { color:var(--hemma-color-orange, #FF9230) !important; }
         .choicecard > .row.choice:focus-visible { outline:2px solid var(--hemma-color-orange, #FF9230); outline-offset:-2px; }
-        .card.roomhead { display:flex !important; align-items:center; gap:16px; padding:12px 14px 12px 12px !important; }
+        :host .band.detail .card.card .subcard.roomhead { padding:12px 14px 12px 12px !important; }
+        .card.roomhead, .card .subcard.roomhead { display:flex !important; align-items:center; gap:16px; padding:12px 14px 12px 12px !important; }
         .roomhead .rhicon { all:unset; flex:none; width:56px; height:56px; border-radius:16px; display:grid; place-items:center; cursor:pointer; box-sizing:border-box; border:2px solid var(--hemma-color-orange, #FF9230); background:rgba(255,255,255,.06); }
         :host(.is-light) .roomhead .rhicon { background:#fff; }
         .roomhead .rhicon i { width:28px; height:28px; background:var(--hemma-color-orange, #FF9230); -webkit-mask:var(--i) center/contain no-repeat; mask:var(--i) center/contain no-repeat; }
@@ -9386,6 +9557,17 @@ class HemmaPanel extends HTMLElement {
         .band.detail .tileadd { display:none; }
         :host(.phone) .col.tilespane { margin-top:10px; }
         .row.camrow > .camchev { flex:none; width:8px; height:8px; margin:0 6px 0 auto; border-right:2.2px solid rgba(235,235,245,.3); border-top:2.2px solid rgba(235,235,245,.3); transform:rotate(45deg); }
+        .brdface { flex:none; width:var(--fs); height:var(--fs); border-radius:50%; background:center/cover; display:grid; place-items:center; color:#fff; font-size:calc(var(--fs) * .46); font-weight:600; }
+        .brdfaces { display:flex; flex:none; margin-left:auto; }
+        .brdfaces .brdface + .brdface { margin-left:-7px; }
+        .row.brdrow > .camchev { margin-left:4px !important; }
+        .row.brdpick { cursor:pointer; }
+        .brdtick { flex:none; width:15px; height:13px; margin-left:auto; background:var(--hemma-color-blue, #0a84ff); -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 12' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 6.5 5 10l7.5-8.5'/%3E%3C/svg%3E") center/contain no-repeat; opacity:0; }
+        .brdpick[aria-checked="true"] > .brdtick { opacity:1; }
+        :host .band.detail .card .addrow.brdact { color:var(--hemma-color-blue, #0a84ff); }
+        :host .band.detail .card .addrow.brdact.red { color:var(--hemma-color-red, #ff453a); }
+        :host .band.detail .card .addrow.brdact:disabled { opacity:.4; pointer-events:none; }
+        :host .band.detail .card .subcard > .addrow.brdact:first-child::before { display:none !important; }
         :host(.is-light) .row.camrow > .camchev { border-color:rgba(60,60,67,.3); }
         .camgroup .camcard > .row { padding:0; min-height:52px; }
         .camhero { position:relative; border-radius:16px; overflow:hidden; margin:4px 0 12px; background:rgba(255,255,255,.06); aspect-ratio:16 / 10; }
@@ -9401,33 +9583,7 @@ class HemmaPanel extends HTMLElement {
         .tile.tnew .tpv .tt { display:grid; min-width:0; line-height:1.2; }
         .tile.tnew .tpv b { font-size:15px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
         .tile.tnew .tpv small { font-size:14px; opacity:.6; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-        .band.detail .tile.tnew .tbody .subcard > .row:not(:has(> .chips, > .members, > textarea)) { display:flex; align-items:center; gap:12px; min-height:50px; padding:4px 0; }
-        .band.detail .tile.tnew .tbody .subcard > .row > label { flex:0 0 auto; max-width:55%; white-space:nowrap; }
-        .band.detail .tile.tnew .tbody .subcard > .row > .combo, .band.detail .tile.tnew .tbody .subcard > .row > input { flex:1 1 auto; min-width:0; }
-        .band.detail .tile.tnew .tbody .subcard > .row > .sw { margin-left:auto; }
-        .band.detail .tile.tnew .tbody .subcard > .row:has(> .chipwrap) { flex-wrap:nowrap !important; align-items:center; }
-        .band.detail .tile.tnew .tbody .subcard > .row > .chipwrap { flex:1 1 auto !important; min-width:0; display:flex; flex-direction:column; align-items:flex-end; }
-        .band.detail .tile.tnew .tbody .subcard > .row > .chipwrap .chips:empty, .band.detail .tile.tnew .tbody .subcard > .row > .chipwrap .none { display:none; }
-        .band.detail .tile.tnew .tbody .subcard > .row > .chipwrap .combo { width:auto !important; background:transparent !important; border:0 !important; box-shadow:none !important; }
-        .band.detail .tile.tnew .tbody .subcard > .row > .chipwrap .combo > input { background:transparent !important; border:0 !important; box-shadow:none !important; text-align:right; padding-right:22px !important; font-size:16px !important; color:var(--ink-2); }
-        .band.detail .tile.tnew .tbody .subcard > .row > .chipwrap .combo::after { right:0 !important; }
-        .band.detail .tile.tnew .tbody .subcard > .row > .chipwrap .chips { flex-basis:100%; }
         .tilegrid > .addrowbar.emptybar + .tile::before, .tilegrid > .addrowbar.emptybar + .hint::before { display:none !important; }
-        .band.detail .tile.tnew .tbody .subcard > .row > .combo > .eidline { position:absolute; right:30px; bottom:-1px; font-size:11.5px; color:var(--ink-2); opacity:.75; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:calc(100% - 30px); pointer-events:none; }
-        .band.detail .tile.tnew .tbody .subcard > .row > .combo::after { right:0 !important; }
-        .band.detail .tile.tnew .tbody .subcard > .row > .combo > input { padding-right:22px !important; }
-        .band.detail .tile.tnew .tbody .subcard > .row > input { padding-right:0 !important; }
-        .band.detail .tile.tnew .tbody .subcard > .row > label, .band.detail .tile.tnew .tbody .subcard > .row > input, .band.detail .tile.tnew .tbody .subcard > .row > .combo > input { font-size:16px !important; }
-        .band.detail .tile.tnew .tbody .subcard > .row.hasid > .combo > input { transform:translateY(-8px); }
-        .band.detail .tile.tnew .tbody .subcard > .row.hasid > .combo > .eidline { top:calc(50% + 4px); bottom:auto; right:22px; max-width:calc(100% - 22px); }
-        .band.detail .tile.tnew .tbody .subcard > .row > input, .band.detail .tile.tnew .tbody .subcard > .row > .combo > input { background:transparent !important; border:0 !important; box-shadow:none !important; text-align:right; color:var(--ink-2); padding-left:0 !important; }
-        .band.detail .tile.tnew .tbody .subcard > .row > .combo { background:transparent !important; border:0 !important; box-shadow:none !important; }
-        .band.detail .tile.tnew .tbody .subcard > .row > .combo.hasent > .entglyph { display:none; }
-        .band.detail .tile.tnew.grouped .tbody .subcard { background-color:var(--slab-card, rgba(255,255,255,0.085)) !important; border-radius:16px; margin:0; padding:0 16px; }
-        :host(.phone.is-light) .band.detail .tile.tnew.grouped .tbody .subcard { background-color:#fff !important; }
-        .band.detail .tile.tnew .tbody .subcard + .subcard { margin-top:14px; }
-        .band.detail .tile.tnew .tbody .subcard > .row > label { font-size:inherit !important; color:var(--ink) !important; font-weight:400; }
-        .band.detail .tile.tnew .tbody > .subtitle { padding:18px 16px 7px; font-size:13px; font-weight:400; color:var(--ink-2); }
         .camnote { font-size:13px; line-height:1.35; color:var(--ink-2, rgba(235,235,245,.6)); padding:7px 16px 0; text-align:left; }
         .camhero > img { width:100%; height:100%; object-fit:cover; display:block; }
         .camhero > span { position:absolute; left:12px; bottom:10px; font-size:13px; font-weight:600; color:#fff; background:rgba(0,0,0,.45); padding:3px 8px; border-radius:8px; }
@@ -10371,7 +10527,7 @@ class HemmaPanel extends HTMLElement {
       <div class="main">
       <div class="top">
         <div class="toprow">
-        <button id="railbtn" class="railbtn" type="button" title="Rooms" aria-label="Show rooms" aria-expanded="false">
+        <button id="railbtn" class="railbtn" type="button" title="Rooms" aria-label="Show Rooms" aria-expanded="false">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="3.2"/><path d="M9.5 4.5v15"/></svg>
         </button>
         <button id="roomtitle" class="roomtitle" type="button" aria-haspopup="menu">
@@ -10386,7 +10542,7 @@ class HemmaPanel extends HTMLElement {
         <button id="undo" class="ghost icon" aria-label="Undo" disabled>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H12"/></svg>
         </button>
-        <button id="save" class="ghost" disabled><span class="s-long">Save changes</span><span class="s-short">Save</span></button>
+        <button id="save" class="ghost" disabled><span class="s-long">Save Changes</span><span class="s-short">Save</span></button>
         <button id="donebtn" class="ghost" title="Save and open the dashboard">Done</button>
         <span class="navsep" aria-hidden="true"></span>
         <button id="more" class="ghost icon" title="More" aria-label="More">
@@ -10511,28 +10667,28 @@ class HemmaPanel extends HTMLElement {
           disabled: !(this._undoStack || []).length }] : []),
         // Phone only: Done also opens the dashboard but saves on the way.
         ...(isPhone(this)
-          ? [{ id: "open", label: _sx("Open dashboard"), icon: "open", group: "nav", quiet: true }] : []),
+          ? [{ id: "open", label: _sx("Open Dashboard"), icon: "open", group: "nav", quiet: true }] : []),
         ...((panelW(this) < PANEL_COMPACT || this.classList.contains("split")) && homes.length > 1 ? homes.map((h) => ({
           id: "dash:" + h.wide.url_path,
           label: h.wide.title || h.wide.url_path, glyph: "home", plainGlyph: true,
           checked: stemOf(h.wide.url_path) === stemOf(this._dashUrl),
           group: "homes", quiet: true,
         })) : []),
-        { id: "create", label: _sx("Create dashboard\u2026"), icon: "plus", group: _sx("Dashboard"), quiet: true },
+        { id: "create", label: _sx("Create Dashboard\u2026"), icon: "plus", group: _sx("Dashboard"), quiet: true },
         ...(this._yamlCandidates().length
           ? [{ id: "import", label: _sx("Import from YAML\u2026"), icon: "import", group: _sx("Dashboard"), quiet: true }] : []),
-        { id: "importfile", label: _sx("Import from file\u2026"), icon: "import", group: _sx("Dashboard"), quiet: true },
+        { id: "importfile", label: _sx("Import from File\u2026"), icon: "import", group: _sx("Dashboard"), quiet: true },
         ...(this._dashUrl && !this._flowMode
-          ? [{ id: "export", label: _sx("Export dashboard"), icon: "export", group: _sx("Dashboard"), quiet: true }] : []),
+          ? [{ id: "export", label: _sx("Export Dashboard"), icon: "export", group: _sx("Dashboard"), quiet: true }] : []),
         ...(this._dashUrl && !this._flowMode && this._lyKnown
           ? [{ id: "versions", label: _sx("Version History\u2026"), icon: "history", group: _sx("Dashboard"), quiet: true }] : []),
         ...(this._dashUrl && !this._flowMode
-          ? [{ id: "renamedash", label: _sx("Rename dashboard\u2026"), icon: "pencil", group: _sx("Dashboard"), quiet: true },
-             { id: "icondash", label: _sx("Dashboard icon\u2026"), icon: "grid", group: _sx("Dashboard"), quiet: true },
-             { id: "delete", label: _sx("Delete dashboard"), icon: "trash", danger: true, group: _sx("Dashboard"), quiet: true }] : []),
+          ? [{ id: "renamedash", label: _sx("Rename Dashboard\u2026"), icon: "pencil", group: _sx("Dashboard"), quiet: true },
+             { id: "icondash", label: _sx("Dashboard Icon\u2026"), icon: "grid", group: _sx("Dashboard"), quiet: true },
+             { id: "delete", label: _sx("Delete Dashboard"), icon: "trash", danger: true, group: _sx("Dashboard"), quiet: true }] : []),
         ...(this._canAddMobile()
-          ? [{ id: "addmobile", label: _sx("Add phone layout"), icon: "phone", group: _sx("Dashboard"), quiet: true }] : []),
-        { id: "setup", label: _sx("Run setup again"), icon: "wrench", group: "setup", quiet: true },
+          ? [{ id: "addmobile", label: _sx("Add Phone Layout"), icon: "phone", group: _sx("Dashboard"), quiet: true }] : []),
+        { id: "setup", label: _sx("Run Setup Again"), icon: "wrench", group: "setup", quiet: true },
       ], (id) => {
         if (id === "undo") return this._undo();
         if (id === "create") { this._setupClear(); return this._createForm(); }
@@ -10950,7 +11106,7 @@ class HemmaPanel extends HTMLElement {
     pane.appendChild(scrim); pane.appendChild(stack);
 
     const h = document.createElement("h3");
-    h.textContent = _sx("Dashboard icon");
+    h.textContent = _sx("Dashboard Icon");
     box.appendChild(h);
 
     const list = document.createElement("div");
@@ -10959,7 +11115,7 @@ class HemmaPanel extends HTMLElement {
     row.className = "frow field";
     const input = document.createElement("input");
     input.className = "fin lead";
-    input.placeholder = _sx("Search icons");
+    input.placeholder = _sx("Search Icons");
     input.spellcheck = false;
     row.appendChild(input);
     list.appendChild(row);
@@ -10999,7 +11155,7 @@ class HemmaPanel extends HTMLElement {
     const paint = () => {
       const q = input.value.trim().toLowerCase().replace(/^mdi:/, "");
       grid.replaceChildren();
-      if (!q) grid.appendChild(cell("", _sx("No icon")));
+      if (!q) grid.appendChild(cell("", _sx("No Icon")));
       let n = 0;
       for (let i = 0; i < names.length && n < CAP; i++) {
         const it = names[i];
@@ -11036,7 +11192,7 @@ class HemmaPanel extends HTMLElement {
 
   async _dashIconAsk(d) {
     const name = await this._ask({
-      title: _sx("Dashboard icon"), value: d.icon || "", placeholder: "mdi:home",
+      title: _sx("Dashboard Icon"), value: d.icon || "", placeholder: "mdi:home",
       message: _sx("Any Material Design Icons name, the way Home Assistant writes it."),
       confirmLabel: _sx("Set"),
     });
@@ -11061,7 +11217,7 @@ class HemmaPanel extends HTMLElement {
 
   async _renameDashboard(d) {
     const name = await this._ask({
-      title: _sx("Rename dashboard"), value: d.title || d.url_path, confirmLabel: _sx("Rename"),
+      title: _sx("Rename Dashboard"), value: d.title || d.url_path, confirmLabel: _sx("Rename"),
     });
     if (!name || name === d.title) return;
     try {
@@ -11177,8 +11333,8 @@ class HemmaPanel extends HTMLElement {
   _dashMenu(anchor, d, home) {
     this._menuAt(anchor, [
       { id: "rename", label: _sx("Rename\u2026") },
-      { id: "icon", label: _sx("Change icon\u2026") },
-      ...(home && !home.phone ? [{ id: "addmobile", label: _sx("Add phone layout") }] : []),
+      { id: "icon", label: _sx("Change Icon\u2026") },
+      ...(home && !home.phone ? [{ id: "addmobile", label: _sx("Add Phone Layout") }] : []),
       { id: "delete", label: _sx("Delete"), destructive: true },
     ], (id) => {
       if (id === "rename") return this._renameDashboard(d);
@@ -11271,20 +11427,27 @@ class HemmaPanel extends HTMLElement {
 
   _layoutCfgs() {
     if (!this._lyP) {
-      this._lyP = this._hass.callWS({ type: "hemma/layout/dashboards" }).then((r) => { this._lyKnown = !!(r && r.desktop); return r && r.desktop ? r : null; }, () => null);
+      const msg = { type: "hemma/layout/dashboards" }, brd = this._board, desk = this._embedDash;
+      if (brd) msg.board = brd;
+      this._lyP = this._hass.callWS(msg).then((r) => {
+        this._lyKnown = !!(r && r.desktop);
+        if (!this._lyKnown) return null;
+        return brd ? { ...r, owned: true, source: { desktop: desk, mobile: r.mobile ? mobilePathOf(desk) : null } } : r;
+      }, () => null);
       setTimeout(() => { this._lyP = null; }, 1500);
     }
     return this._lyP;
   }
 
   async _layoutSave(url, cfg, mcfg, pair) {
-    const ly = await this._layoutCfgs(), src = (ly && ly.source) || {};
+    const ly = await this._layoutCfgs(), src = (ly && ly.source) || {}, brd = this._board;
+    if (brd && (!ly || url !== src.desktop)) throw Object.assign(new Error("This dashboard could not be read"), { code: "not_found" });
     if (!ly || url !== src.desktop || (pair && pair.mobileUrl && pair.mobileUrl !== src.mobile)) return false;
     try {
-      await this._hass.callWS({ type: "hemma/layout/save_dashboards", desktop: cfg, mobile: mcfg || ly.mobile || null, base_rev: ly.rev, note: "Saved in Studio" });
+      await this._hass.callWS({ type: "hemma/layout/save_dashboards", desktop: cfg, mobile: mcfg || ly.mobile || null, base_rev: ly.rev, note: "Saved in Studio", ...(brd ? { board: brd } : {}) });
     } catch (e) {
       this._lyP = null;
-      if (e && e.code === "mismatch") { this._log("Hemma's layout can't hold this save exactly; saving to the dashboards", "warn"); return false; }
+      if (!brd && e && e.code === "mismatch") { this._log("Hemma's layout can't hold this save exactly; saving to the dashboards", "warn"); return false; }
       throw e;
     }
     this._lyP = null;
@@ -11304,6 +11467,7 @@ class HemmaPanel extends HTMLElement {
   async _ws(msg) {
     if (msg && msg.type === "lovelace/config" && msg.url_path) {
       const ly = await this._layoutCfgs(), src = (ly && ly.source) || {};
+      if (this._board && (msg.url_path === this._embedDash || msg.url_path === mobilePathOf(this._embedDash)) && !(ly && (msg.url_path === src.desktop || msg.url_path === src.mobile))) throw Object.assign(new Error("No such dashboard"), { code: "not_found" });
       if (ly && ly.owned && (msg.url_path === src.desktop || (msg.url_path === src.mobile && ly.mobile))) return clone(msg.url_path === src.desktop ? ly.desktop : ly.mobile);
     }
     for (let attempt = 0; ; attempt++) {
@@ -12100,7 +12264,14 @@ class HemmaPanel extends HTMLElement {
     return this._create(url_path, title, picked, null, true);
   }
 
-  async _create(url_path, title, picked, prep, quiet) {
+  async _createConfigs(url_path) {
+    const areas = await this._hass.callWS({ type: "config/area_registry/list" }), sink = {};
+    const picked = (areas || []).map((a) => String(a.name || "").trim()).filter(Boolean).sort((a, b) => a.localeCompare(b));
+    await this._create(url_path, "", picked, null, true, sink);
+    return sink;
+  }
+
+  async _create(url_path, title, picked, prep, quiet, sink) {
     const s = quiet ? null : this._flowScreen({
       icon: "rooms",
       title: _sx("Creating Your Dashboard"),
@@ -12161,6 +12332,12 @@ class HemmaPanel extends HTMLElement {
       this._log(`rewrote ${fixed.rewritten} navigation route list(s)`);
       if (!fixed.rewritten) this._log("no routes list found - nav links may point elsewhere", "warn");
       prog.at(2);
+      if (sink) {
+        sink.desktop = config;
+        await this._createMobileSibling(url_path, title, picked, bundle, rooms, sink);
+        await this._syncFilterOptions(rooms.filter((r) => r.path !== "home"), true);
+        return sink;
+      }
 
       try {
         await this._hass.callWS({
@@ -12266,13 +12443,13 @@ class HemmaPanel extends HTMLElement {
     }
   }
 
-  async _createMobileSibling(url_path, title, picked, bundle, rooms) {
+  async _createMobileSibling(url_path, title, picked, bundle, rooms, sink) {
     if (!bundle.mobile) {
       this._log("bundle has no mobile scaffold - phone layout skipped", "warn");
       return false;
     }
     const mpath = url_path + "-mobile";
-    if ((this._dashList || []).some((d) => d.url_path === mpath)) {
+    if (!sink && (this._dashList || []).some((d) => d.url_path === mpath)) {
       this._log(`"${mpath}" already exists - left alone`);
       return false;
     }
@@ -12285,6 +12462,7 @@ class HemmaPanel extends HTMLElement {
       const cfg = expandAny(st, { extras, templates: bundle.templates });
       if (rooms) { applyScenePick(cfg, rooms); applyKiosk(cfg, rooms); applyStyle(cfg, rooms); }
       markPhoneManaged(cfg);
+      if (sink) { sink.mobile = cfg; return true; }
 
       await this._hass.callWS({
         type: "lovelace/dashboards/create",
@@ -13620,6 +13798,7 @@ class HemmaPanel extends HTMLElement {
       this._ask({ title: _sx("Couldn't Save"), confirmLabel: _sx("OK"), noCancel: true,
         message: code === "conflict" ? _sx("Home was changed on another device after you opened Settings. Close Settings, open it again to get the latest, and make your change again.")
           : code === "mismatch" || code === "unstorable" ? _sx("This change couldn't be saved, so nothing was changed. Please report it on GitHub.")
+          : code === "not_found" ? _sx("This dashboard was deleted on another device.")
           : code === "too_large" ? _sx("Your layout is too large to save. Remove some tiles and try again.")
           : _sx("Something went wrong while saving, so nothing was changed. {error}", { error: e.message || "" }).trim() });
       this._log("save failed: " + e.message, "err");
@@ -13641,6 +13820,7 @@ class HemmaPanel extends HTMLElement {
       .filter((r) => r && r.name && !isFav(r))
       .map((r) => r.name)
       .map(roomKeyOf);
+    add = add || !!(this._embedHost && (this._embedHost._boards || []).length > 1);
     // room_scenes is a category that happens to share the prefix, never a room.
     const kept = add ? have.slice() : have.filter((o) => o === "room_scenes" || !/^room_/.test(o));
     const next = kept.concat(keys.filter((k) => kept.indexOf(k) < 0));
@@ -13733,7 +13913,7 @@ class HemmaPanel extends HTMLElement {
 
   async _versionsMenu() {
     let list = [];
-    try { list = ((await this._hass.callWS({ type: "hemma/layout/versions" })) || {}).versions || []; }
+    try { list = ((await this._hass.callWS({ type: "hemma/layout/versions", ...(this._board ? { board: this._board } : {}) })) || {}).versions || []; }
     catch (e) { this._status(_sx("Couldn't load Version History. {error}", { error: e.message || "" }).trim(), "err"); return; }
     if (!list.length) { this._status(_sx("No earlier versions yet. Each save keeps the one it replaces."), "ok"); return; }
     const items = [{ id: "cur", label: _sx("Current Version"), checked: true, group: _sx("Now") }];
@@ -13754,7 +13934,7 @@ class HemmaPanel extends HTMLElement {
       });
       if (!ok) return;
       try {
-        await this._hass.callWS({ type: "hemma/layout/restore", version_id: v.id });
+        await this._hass.callWS({ type: "hemma/layout/restore", version_id: v.id, ...(this._board ? { board: this._board } : {}) });
       } catch (e) {
         this._ask({ title: _sx("Couldn't Restore"), confirmLabel: _sx("OK"), noCancel: true,
           message: _sx("Something went wrong, so nothing was changed. {error}", { error: e.message || "" }).trim() });
@@ -13892,6 +14072,7 @@ class HemmaPanel extends HTMLElement {
     return {
       s: [s.compact, s.scaffold, s.extras, s.chrome].map(clone),
       m: p && p.safe !== false ? [p.mobile.compact, p.mobile.chrome, p.mobile.scaffold].map(clone) : null,
+      l: p && p.safe !== false ? clone(p.link) : null,
       t: clone(this._tapEdits || {}),
       h: this._themeEdit,
       st: this._startEdit,
@@ -13960,7 +14141,7 @@ class HemmaPanel extends HTMLElement {
     const cur = this._snap(), out = clone(snap);
     out.s = (out.s || []).map((x, i) => (x === null && cur.s[i] === undefined ? undefined : x));
     if (out.m && cur.m) out.m = out.m.map((x, i) => (x === null && cur.m[i] === undefined ? undefined : x));
-    if (!!out.m !== !!cur.m) out.m = cur.m;
+    if (!!out.m !== !!cur.m) { out.m = cur.m; out.l = cur.l; }
     if (out.h === null) out.h = undefined;
     return out;
   }
@@ -13987,7 +14168,7 @@ class HemmaPanel extends HTMLElement {
 
 
   _embedSections() {
-    return SECTIONS.map((sec) => ({ group: sec.group || "rooms", key: sec.label, label: _sx(sec.label), icon: sec.icon || null }));
+    return SECTIONS.filter((sec) => !sec.boards || this._brdOn()).map((sec) => ({ group: sec.group || "rooms", key: sec.label, label: _sx(sec.label), icon: sec.icon || null }));
   }
 
   _applySnap(snap) {
@@ -13998,7 +14179,10 @@ class HemmaPanel extends HTMLElement {
       ? (room.tiles || []).findIndex((t) => this._tileKey(t) === this._sel.key) : -1;
     [s.compact, s.scaffold, s.extras, s.chrome] = snap.s;
     const p = this._pair;
-    if (snap.m && p && p.safe !== false) [p.mobile.compact, p.mobile.chrome, p.mobile.scaffold] = snap.m;
+    if (snap.m && p && p.safe !== false) {
+      [p.mobile.compact, p.mobile.chrome, p.mobile.scaffold] = snap.m;
+      p.link = snap.l || linkPair(p.desktop, p.mobile);
+    }
     this._tapEdits = snap.t || {};
     this._themeEdit = snap.h;
     this._startEdit = snap.st;
@@ -14233,10 +14417,10 @@ class HemmaPanel extends HTMLElement {
 
     const add = document.createElement("button");
     add.className = "tabadd";
-    add.title = _sx("Add room");
-    add.setAttribute("aria-label", _sx("Add room"));
+    add.title = _sx("Add Room");
+    add.setAttribute("aria-label", _sx("Add Room"));
     add.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>'
-      + '<span class="addlabel">' + _sx("Add room") + "</span>";
+      + '<span class="addlabel">' + _sx("Add Room") + "</span>";
     add.onclick = () => this._addRoom();
 
     const host = this.$("rooms");
@@ -14328,13 +14512,16 @@ class HemmaPanel extends HTMLElement {
     L.links = L.links.filter((l) => l.room >= 0).sort((a, b) => a.room - b.room);
     L.orphanRooms = (L.orphanRooms || []).map((o) => Object.assign({}, o, { room: rooms.indexOf(was[o.room]) })).filter((o) => o.room >= 0);
     const secs = (P.mobile && P.mobile.compact && P.mobile.compact.rooms) || [];
+    const mine = L.links.filter((l) => l.section !== null && !isFav(secs[l.section])), slots = mine.map((l) => l.section).sort((a, b) => a - b);
+    const from = mine.map((l) => secs[l.section]);
+    mine.forEach((l, i) => { secs[slots[i]] = from[i]; l.section = slots[i]; });
     gone.forEach((n) => { if (!(L.orphanSections || []).some((o) => o.section === n)) (L.orphanSections = L.orphanSections || []).push({ section: n, name: (secs[n] || {}).name }); });
   }
 
   async _addRoom() {
     const rooms = this._state.compact.rooms;
     const picked = await this._ask({
-      title: _sx("New room"), value: "", placeholder: _sx("Kitchen"), confirmLabel: _sx("Add"), icons: true,
+      title: _sx("New Room"), value: "", placeholder: _sx("Kitchen"), confirmLabel: _sx("Add"), icons: true,
       message: _sx("A room is its own page on desktop and tablet, and a section further down the page on the phone."),
     });
     if (!picked) return;
@@ -14367,7 +14554,7 @@ class HemmaPanel extends HTMLElement {
     const rooms = this._state.compact.rooms;
       const r = rooms[i];
       if (id === "rename") {
-        const name = await this._ask({ title: _sx("Rename room"), value: r.name || r.path, confirmLabel: _sx("Rename") });
+        const name = await this._ask({ title: _sx("Rename Room"), value: r.name || r.path, confirmLabel: _sx("Rename") });
         if (!name) return;
         r.name = name;
         this._renderTabs();
@@ -14643,7 +14830,7 @@ class HemmaPanel extends HTMLElement {
     const btn = this.$("railbtn");
     if (btn) {
       btn.setAttribute("aria-expanded", open ? "true" : "false");
-      btn.setAttribute("aria-label", open ? _sx("Hide rooms") : _sx("Show rooms"));
+      btn.setAttribute("aria-label", open ? _sx("Hide Rooms") : _sx("Show Rooms"));
     }
   }
 
@@ -14718,7 +14905,7 @@ class HemmaPanel extends HTMLElement {
     this._menuAt(anchor, [
       { id: "rename", label: _sx("Rename\u2026") },
       { id: "icon", label: _sx("Change Icon\u2026") },
-      { id: "delete", label: _sx("Delete room"), group: null,
+      { id: "delete", label: _sx("Delete Room"), group: null,
         disabled: rooms.length < 2,
         why: _sx("A dashboard needs at least one room.") },
     ], async (id) => {
@@ -14936,11 +15123,11 @@ class HemmaPanel extends HTMLElement {
         .map((f) => (emb && f.key === "hero_title" ? { ...f, options: ["", "home"], optionLabels: { "": "Greeting", greeting: "Greeting", home: "Home" } } : f))
         .map((f, i) => [f, i])
         .sort((a, b) => (ordOf(a[0]) - ordOf(b[0]))
-          || (a[0].abc && b[0].abc ? _sx(a[0].label).localeCompare(_sx(b[0].label), (this._hass && this._hass.language) || undefined) : 0)
+          || (a[0].abc && b[0].abc ? _sx(a[0].abcOf || a[0].label).localeCompare(_sx(b[0].abcOf || b[0].label), (this._hass && this._hass.language) || undefined) : 0)
           || (a[1] - b[1]))
         .map(([f]) => f)
         .filter((f, i, all) => !(emb && sec.bid === "media") || i === 0)
-        .map((f) => (emb && sec.bid === "media" ? { key: "__np_sources", type: "goto", label: "Media sources", target: "Now Playing" } : f));
+        .map((f) => (emb && sec.bid === "media" ? { key: "__np_sources", type: "goto", label: "Media Sources", target: "Now Playing" } : f));
     };
 
     const sheet = pane;
@@ -15105,6 +15292,7 @@ class HemmaPanel extends HTMLElement {
 
     if (room.variables && splitMotionPick(this._hass, room.variables)) ["motion_entity", "motion_badge_entity", "occupancy_entity"].forEach((k) => this._mirrorToPair(k, room.variables[k], [room]));
     SECTIONS.forEach((sec) => {
+      if (sec.boards && !this._brdOn()) return;
       if (sec.roomOnly && (room.path === "home" || this._statusRoomKey(room) === "home")) return;
       const fs = document.createElement("section");
       fs.className = "card";
@@ -15451,6 +15639,7 @@ class HemmaPanel extends HTMLElement {
 
       const renderField = (f, fs) => {
         if (sec.label === "Cameras" && this._camSel && f.type !== "cams") return;
+        if (f.type === "boards") { this._boardsField(fs); return; }
         if (f.type === "cams") { this._camsField(room, fs, f, setVar, (k) => room.variables[k] ?? anyRoom({ ...f, key: k })); return; }
         if (f.type === "plexviewers") { this._plexViewers(fs, f, setVar, room.variables[f.key] ?? anyRoom(f) ?? ""); return; }
         if (f.type === "acctviewers") { this._acctViewers(fs, f, setVar, room.variables[f.key] ?? anyRoom(f) ?? ""); return; }
@@ -15583,7 +15772,7 @@ class HemmaPanel extends HTMLElement {
             n.style.cssText = "display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap";
             n.textContent = this._prettyEntity(id);
             v.className = "lsub";
-            v.textContent = id;
+            v.textContent = f.devices ? this._subOf(id) : id;
             l.append(n, v);
             const x = document.createElement("button");
             x.type = "button";
@@ -15599,7 +15788,7 @@ class HemmaPanel extends HTMLElement {
             };
             const ic = document.createElement("span");
             ic.className = "sicon";
-            ic.style.setProperty("--i", "url('" + iconUrl(f.rowIcon || "default") + "')");
+            ic.style.setProperty("--i", "url('" + iconUrl((typeof f.rowIcon === "function" ? f.rowIcon(this._hass.states[id]) : f.rowIcon) || "default") + "')");
             if (f.rowTint) ic.style.setProperty("--sc", f.rowTint);
             r.append(ic, l, x);
             fs.appendChild(r);
@@ -15618,11 +15807,12 @@ class HemmaPanel extends HTMLElement {
               fs.appendChild(sr);
             });
           });
-          const options = this._entityList(f.domains || ["sensor"], f.classes).filter((e) => !items.includes(e));
+          const options = (f.devices ? this._offlineDevices().sort((a, b) => (a.name_by_user || a.name).localeCompare(b.name_by_user || b.name)).map((d) => d.id)
+            : this._entityList(f.domains || ["sensor"], f.classes)).filter((e) => !items.includes(e));
           const ar = document.createElement("div");
           ar.className = "row laddrow";
           const add = this._combo("", options, _sx(f.addLabel), (val) => {
-            if (!val || items.includes(val)) return;
+            if (!val || items.includes(val) || (f.devices && !(this._hass.devices || {})[val])) return;
             setVar(f.key, items.concat([val]), f);
             this._syncPreview();
             this._renderForm();
@@ -15788,11 +15978,13 @@ class HemmaPanel extends HTMLElement {
 
         if (f.type === "hazardphones") {
           row.remove();
-          const box = document.createElement("div");
+          const box = document.createElement("div"), note = document.createElement("div");
+          note.className = "gfoot";
           const sel = () => (this._hazEdit ? this._hazEdit : new Set((this._haz && this._haz.selected) || []));
           const paint = () => {
             box.replaceChildren();
             const list = (this._haz && this._haz.phones) || [];
+            note.hidden = !list.length;
             if (this._haz && !list.length) { const r = document.createElement("div"); r.className = "row"; const l = document.createElement("label"); l.textContent = _sx("No phones with the Home Assistant app"); r.appendChild(l); box.appendChild(r); return; }
             list.forEach((ph) => {
               const r = document.createElement("div"); r.className = "row";
@@ -15828,8 +16020,9 @@ class HemmaPanel extends HTMLElement {
             const hd = document.createElement("div"); hd.className = "subtitle"; hd.textContent = _sx(f.label); fs.appendChild(hd);
           }
           paint();
+          note.textContent = _sx("Smoke, gas, leaks and the alarm make a loud alert, even on silent. Tampering sends a normal one.");
           if (!this._haz && this._hass && this._hass.callWS) this._hass.callWS({ type: "hemma/hazard/get" }).then((r) => { this._haz = r || { phones: [], selected: [] }; paint(); }).catch(() => { this._haz = { phones: [], selected: [] }; paint(); });
-          fs.appendChild(box);
+          fs.append(box, note);
           return;
         }
 
@@ -15870,11 +16063,11 @@ class HemmaPanel extends HTMLElement {
         }
 
         if (f.type === "bool") {
-          row.appendChild(this._boolSwitch(cur, f.boolDefault, (v) => {
-            setVar(f.key, v, f);
+          row.appendChild(this._boolSwitch(f.offValue ? cur !== f.offValue : cur, f.boolDefault, (v) => {
+            setVar(f.key, f.offValue ? (v === false ? f.offValue : undefined) : v, f);
             this._syncPreview();
             this._setBackdrop();
-            if (f.reveals) syncWhen();
+            if (f.redraw) this._renderForm(); else if (f.reveals) syncWhen();
           }, f.label));
           addDrop(row, f);
           fs.appendChild(row);
@@ -15944,7 +16137,8 @@ class HemmaPanel extends HTMLElement {
           const pinned = f.repeatKinds && this._slotKind.get(room.path + "|" + unitOf(f));
           const kind = pinned && f.repeatKinds.find((k) => k.id === pinned);
           const doms = (kind && kind.domains) || f.domains;
-          const elist = this._entityList(doms, (kind && kind.classes) || f.classes);
+          const elist = this._entityList(doms, (kind && kind.classes) || f.classes, f.named);
+          if (f.named && cur && !elist.includes(cur)) elist.unshift(cur);
           if (f.single) {
             if (cur) {
               const r = document.createElement("div");
@@ -15992,7 +16186,8 @@ class HemmaPanel extends HTMLElement {
               setVar(f.key, v, f);
               addFault(v);
               this._syncPreview();
-                });
+              if (f.redraw) this._renderForm(); else if (f.reveals) syncWhen();
+            });
           row.appendChild(c.wrap);
           addDrop(row, f);
           fs.appendChild(row);
@@ -16003,6 +16198,7 @@ class HemmaPanel extends HTMLElement {
           input = document.createElement("input");
           input.value = f.phoneName && cur === MOBILE_FAVORITES ? "" : String(cur);
           if (f.placeholder) input.placeholder = _sx(f.placeholder);
+          if (/^[\d.]+$/.test(f.placeholder || "")) input.classList.add("numf");
         }
 
         input.onchange = () => {
@@ -16048,6 +16244,7 @@ class HemmaPanel extends HTMLElement {
           parent.appendChild(h);
         }
         if (uh) headUnit = uh;
+        if (f.addLabel && f.when && !f.when(room.variables || {})) return;
         const had = new Set(parent.children);
         renderField(f, parent);
         if (!f.when) return;
@@ -16253,6 +16450,13 @@ class HemmaPanel extends HTMLElement {
         h3.textContent = _sx((grp && this._headFor(grp, room).label) || this._sel.label) || home;
         const camSec = this._sel.group === "rooms" && this._sel.label === "Cameras";
         const camPage = camSec && this._camSel && ((this._hass || {}).states || {})[this._camSel];
+        const brdPage = this._sel.label === "Dashboards" && this._brdSel;
+        if (brdPage) {
+          h3.textContent = brdPage === "new" ? _sx("New Dashboard") : this._brdLabel(this._brdOf(brdPage));
+          back.dataset.prev = backLabel(_sx("Dashboards"));
+          back.title = _sx("Back to {name}", { name: _sx("Dashboards") });
+          back.setAttribute("aria-label", back.title);
+        }
         if (camPage) {
           h3.textContent = String(camPage.attributes.friendly_name || this._camSel).replace(/\s+(Live View|Live)$/i, "");
           back.dataset.prev = backLabel(_sx("Cameras"));
@@ -16541,7 +16745,7 @@ class HemmaPanel extends HTMLElement {
       ni.value = room.name || "";
       ni.spellcheck = false;
       ni.enterKeyHint = "done";
-      ni.setAttribute("aria-label", _sx("Room name"));
+      ni.setAttribute("aria-label", _sx("Room Name"));
       const clr = document.createElement("button");
       clr.type = "button";
       clr.className = "rhclear";
@@ -16683,7 +16887,17 @@ class HemmaPanel extends HTMLElement {
     slot.style.display = "none";
     const hi = rooms.indexOf(home);
     const favs = (r) => { const n = (r.tiles || []).length; return n === 1 ? _sx("1 favorite") : _sx("{n} favorites", { n }); };
-    if (home) group(null, [mk(_sx("Home"), favs(home), icon("home", "var(--hemma-color-blue, #0088FF)"), () => enter(hi))]);
+    const brd = dash.find((c) => c.dataset.k === "Dashboards");
+    if (brd) {
+      this._brdStale = true;
+      this._brdSel = null;
+      const c = document.createElement("span");
+      c.className = "count";
+      const b = this._brdOf(this._board || "main");
+      c.textContent = b && (b.name || b.id !== "main") ? this._brdLabel(b) : _sx("Default");
+      brd.querySelector(".chead h2").after(c);
+    }
+    if (home) group(null, (brd ? [brd] : []).concat(mk(_sx("Home"), favs(home), icon("home", "var(--hemma-color-blue, #0088FF)"), () => enter(hi))));
     group(_sx("Rooms"), rooms.map((r, i) => (r === home ? null : mk(r.name || r.path, count(r), thumb(r), () => enter(i)))).filter(Boolean)
       .concat(mk(_sx("Add Room…"), "", null, async () => {
         const n = rooms.length;
@@ -16695,10 +16909,10 @@ class HemmaPanel extends HTMLElement {
     const look = ["Layout", "Weather", "Time", "Screensaver", "Phone Screensaver"].map(by).filter(Boolean);
     const style = home ? [mk(_sx("Style and Background"), "", icon("mdi:palette", "var(--hemma-color-green, #30d158)"), () => enter(hi, { group: "rooms", key: "Appearance", label: "Appearance" }))] : [];
     group(_sx("Appearance"), style.concat(look));
-    group(_sx("Dashboard"), dash.filter((c) => look.indexOf(c) < 0));
+    group(_sx("Dashboard"), dash.filter((c) => c !== brd && look.indexOf(c) < 0));
   }
 
-  // The tablet preview follows its own layout unless it is left on "Same as desktop".
+  // The tablet preview follows its own layout unless it is left on "Same as Desktop".
   _ovOn(V) {
     const t = this._miniSize === "tablet" ? (V || {}).home_layout_tablet : "";
     if (t === "focus") return false;
@@ -16738,7 +16952,7 @@ class HemmaPanel extends HTMLElement {
       let label = _sx("Popup"), rows = [];
       const flush = () => { if (rows.length) extra.push(head(label), card(rows)); rows = []; };
       [...tail.children].forEach((n) => {
-        if (n.classList.contains("subhead")) { flush(); label = n.textContent; } else rows.push(n);
+        if (n.classList.contains("subhead")) { flush(); label = n.textContent; } else if (n.classList.contains("gfoot")) { flush(); extra.push(n); } else rows.push(n);
       });
       flush();
     }
@@ -16747,7 +16961,7 @@ class HemmaPanel extends HTMLElement {
     const adv = kids.filter((n) => n.classList.contains("adv"));
     const main = kids.filter((n) => opts.indexOf(n) < 0 && adv.indexOf(n) < 0);
     if (!opts.length || !main.length) {
-      if (extra.length) { body.replaceChildren(card(kids), ...extra); box.classList.add("grouped"); }
+      if (extra.length || this._embedDash) { const rows = kids.filter((n) => adv.indexOf(n) < 0); body.replaceChildren(...(rows.length ? [card(rows)] : []), ...extra, ...adv); box.classList.add("grouped"); }
       return;
     }
     body.replaceChildren(card(main), head(_sx("Options")), card(opts), ...extra, ...adv);
@@ -16931,7 +17145,7 @@ class HemmaPanel extends HTMLElement {
     const below = window.innerHeight - r.bottom - 12;
     const above = r.top - 12;
     const drop = below >= 180 || below >= above;
-    // Sized to its content, so a single "Remove tile" is not 240px wide.
+    // Sized to its content, so a single "Remove Tile" is not 240px wide.
     menu.style.width = "auto";
     const phone = isPhone(this);
     menu.style.minWidth = (this._embedDash ? Math.max(phone ? 170 : 148, Math.round(r.width)) : phone ? 170 : 148) + "px";
@@ -16956,7 +17170,7 @@ class HemmaPanel extends HTMLElement {
     window.addEventListener("resize", close);
   }
 
-  _pickSheet({ title, list, current, onPick, glyph, label, free }) {
+  _pickSheet({ title, list, current, onPick, glyph, label, free, none }) {
     if (this._openCombo) this._openCombo();
     this._trace("before");
     const snap = this._scrollSnap();
@@ -17042,9 +17256,10 @@ class HemmaPanel extends HTMLElement {
         || String(name(o)).toLowerCase().includes(needle));
       listEl.innerHTML = "";
       const typed = q.value.trim();
+      if (none && !needle) listEl.appendChild(row("", none, null, false));
       hits.slice(0, 300).forEach((o) => {
         const nm = name(o);
-        listEl.appendChild(row(o, nm, nm !== o && !label ? o : null, o === current));
+        listEl.appendChild(row(o, nm, nm !== o && !label ? this._subOf(o) : null, o === current));
       });
       if (free !== false && typed && !(list || []).includes(typed) && (!hits.length || typed.includes("."))) {
         listEl.appendChild(row(typed, _sx("Use \u201c{value}\u201d", { value: typed }), null, false));
@@ -17538,8 +17753,16 @@ class HemmaPanel extends HTMLElement {
 
   _prettyEntity(v) {
     if (v === AUTO_ENTITY) return _sx("Automatic");
+    if (v === NONE_ENTITY) return _sx("None");
     const e = v && String(v).includes(".") && this._hass && this._hass.states[v];
-    return (e && e.attributes && e.attributes.friendly_name) || v;
+    const d = !e && v && this._hass && (this._hass.devices || {})[v];
+    return (e && e.attributes && e.attributes.friendly_name) || (d && (d.name_by_user || d.name)) || v;
+  }
+
+  _subOf(id) {
+    if (/^__/.test(id)) return "";
+    const d = !String(id).includes(".") && this._hass && (this._hass.devices || {})[id];
+    return d ? ((this._hass.areas || {})[d.area_id] || {}).name || "" : id;
   }
 
   _boolSwitch(cur, boolDefault, onChange, label) {
@@ -17598,6 +17821,7 @@ class HemmaPanel extends HTMLElement {
     }
     this._navDir = this._sel ? 0 : 1;
     this._camSel = pick.cam || null;
+    this._brdSel = null;
     this._sel = pick;
     this._group = pick.group;
     this._toLevelTop = true;
@@ -18013,6 +18237,7 @@ class HemmaPanel extends HTMLElement {
   _embedNewTile(entity, name, typeId) {
     const dom = String(entity || "").split(".")[0], st = entity && (this._hass.states || {})[entity];
     let id = typeId || AUTO_DOMAIN[dom];
+    if (!typeId && window.hemmaAppliance && window.hemmaAppliance.find(this._hass).some((x) => x.entity === entity)) id = "appliance";
     if (!typeId && id === "fan" && /purifier|air ?clean/i.test(((st && st.attributes) || {}).friendly_name || entity)) id = "air_purifier";
     const ok = (t) => !t.raw && t.id && t.id.indexOf("__") !== 0 && t.id !== "custom";
     const type = (id && TILE_TYPES.find((t) => t.id === id)) || TILE_TYPES.find((t) => ok(t) && (t.domains || []).includes(dom));
@@ -18020,6 +18245,7 @@ class HemmaPanel extends HTMLElement {
     const tile = newTile(type);
     if (entity) tile.entity = entity;
     if (name) tile.name = name;
+    else if (type.id === "appliance") delete tile.name;
     if (dom === "timer") tile.variables = Object.assign({}, tile.variables, { size: "small" });
     return tile;
   }
@@ -18031,7 +18257,7 @@ class HemmaPanel extends HTMLElement {
       return c;
     };
     const got = await (this._askCard || this._ask).call(this, {
-      title: _sx("Custom card"),
+      title: _sx("Custom Card"),
       message: _sx("Paste the card's YAML. It shows as a tile, and a tap opens the card."),
       value: "",
       placeholder: "type: markdown\ncontent: Hello",
@@ -18071,6 +18297,7 @@ class HemmaPanel extends HTMLElement {
     if (this.classList.contains("tileonly")) return;
     if (!this._sel) return;
     if (this._camSel) { this._camSel = null; this._navDir = -1; this._renderForm(); return; }
+    if (this._brdSel) { this._brdSel = null; this._navDir = -1; this._renderForm(); return; }
     this._sel = null;
     this._navDir = -1;
     this._toListScroll = true;
@@ -18349,6 +18576,8 @@ class HemmaPanel extends HTMLElement {
     const comboHost = () => (wrap.closest && wrap.closest(".askpane")) || this.$("overlay");
     wrap.appendChild(input);
     const entityish = !fixed && !iconMode && (list || []).some((o) => String(o).indexOf(".") > 0);
+    const noneOf = () => (!entityish || !current || (opts && opts.keep) || list.includes(AUTO_ENTITY) ? ""
+      : placeholder && _sx(placeholder) === _sx("Automatic") ? _sx("Automatic") : _sx("None"));
 
     let shown = [];
     let active = -1;
@@ -18420,6 +18649,7 @@ class HemmaPanel extends HTMLElement {
     const commit = (v) => {
       current = v;
       input.value = v === ICON_DEFAULT ? "" : pretty(show(v));
+      if (!fixed) input.blur();
       onChange(v === ICON_DEFAULT ? "" : v);
       if (wrap._paintLead) wrap._paintLead();
       if (wrap._paintEnt) wrap._paintEnt();
@@ -18468,6 +18698,8 @@ class HemmaPanel extends HTMLElement {
 
       const ci = shown.indexOf(current), from = ci >= 300 ? ci - 150 : 0;
       shown = shown.slice(from, from + 300);
+      const none = q ? "" : noneOf();
+      if (none) shown.unshift("");
       shown.forEach((o) => {
         const d = document.createElement("div");
         d.className = "combo-opt" + (o === current ? " sel" : "");
@@ -18500,11 +18732,12 @@ class HemmaPanel extends HTMLElement {
         const label = document.createElement("span");
         label.className = "lbl";
         const nm = named ? this._prettyEntity(o) : o;
-        if (named && nm !== o) {
+        if (none && o === "") label.textContent = none;
+        else if (named && nm !== o) {
           label.textContent = nm;
           const sub = document.createElement("span");
           sub.className = "sub";
-          sub.textContent = o;
+          sub.textContent = this._subOf(o);
           label.appendChild(sub);
         } else {
           label.textContent = show(o);
@@ -18592,7 +18825,7 @@ class HemmaPanel extends HTMLElement {
           glyph: (o) => iconUrl(o === ICON_DEFAULT && iconFallback ? iconFallback : o),
           onPick: (v) => commit(v),
         } : {
-          title: rowLabel(), list, current,
+          title: rowLabel(), list, current, none: noneOf(),
           onPick: (v) => commit(v),
         });
       };
@@ -18624,7 +18857,7 @@ class HemmaPanel extends HTMLElement {
         if (active >= Math.min(shown.length, 300)) active = 0;
         paint();
       } else if (ev.key === "Enter") {
-        if (menu.classList.contains("open") && active >= 0 && shown[active]) {
+        if (menu.classList.contains("open") && active >= 0 && shown[active] !== undefined) {
           ev.preventDefault();
           commit(shown[active]);
         }
@@ -18646,16 +18879,22 @@ class HemmaPanel extends HTMLElement {
     return { wrap, input };
   }
 
-  _entityList(domains, classes) {
+  _offlineDevices() {
+    const R = this._hass.entities || {}, kinds = {};
+    Object.keys(R).forEach((id) => { const e = R[id]; if (e.device_id && !e.hidden && this._hass.states[id]) (kinds[e.device_id] = kinds[e.device_id] || []).push(id.split(".")[0]); });
+    return Object.values(this._hass.devices || {}).filter((d) => d.entry_type !== "service" && (d.name_by_user || d.name) && kinds[d.id] && !kinds[d.id].includes("media_player"));
+  }
+
+  _entityList(domains, classes, named) {
     const want = classes && classes.length ? classes : null;
     return Object.keys(this._hass.states)
       .filter((e) => domains.includes(e.split(".")[0]))
       .filter((e) => {
         if (!want) return true;
         const dc = this._hass.states[e]?.attributes?.device_class;
-        return !dc || want.includes(dc);
+        return dc ? want.includes(dc) : !named || named.test(e.replace(/_/g, " ")) || named.test(this._prettyEntity(e));
       })
-      .sort();
+      .sort((a, b) => domains.indexOf(a.split(".")[0]) - domains.indexOf(b.split(".")[0]) || (a < b ? -1 : 1));
   }
 
   // ── room images ───────────────────────────────────────────────────────────
@@ -18730,6 +18969,7 @@ class HemmaPanel extends HTMLElement {
   _tileDefaultName(room, tile) {
     const id = tile && tile.entity, H = this._hass || {}, st = id && (H.states || {})[id];
     if (!st) return "";
+    if ([].concat(tile.template || []).includes("hemma_appliance") && window.hemmaAppliance) return window.hemmaAppliance.typeName(window.hemmaAppliance.parts(H, id, tile.variables).type);
     const reg = (H.entities || {})[id] || {}, dev = (H.devices || {})[reg.device_id];
     if (reg.name) return reg.name;
     const name = String(st.attributes.friendly_name || id);
@@ -18747,7 +18987,7 @@ class HemmaPanel extends HTMLElement {
     const lab = (r) => ((r.querySelector(":scope > label") || {}).textContent || "").trim();
     const nameRow = [...body.querySelectorAll(".row")].find((r) => lab(r) === _sx("Name"));
     body.querySelectorAll(".combo > input").forEach((i) => { if ((i.placeholder || "").length > 12 && i.closest(".combo.hasent")) i.placeholder = _sx("None"); });
-    if (type.id === "entity_actions" && tile.entity && tile.name && [type.label, _sx(type.label)].includes(tile.name.trim())) {
+    if (type.id === "entity_actions" && tile.entity && tile.name && [type.label, _sx(type.label)].some((x) => x.toLowerCase() === tile.name.trim().toLowerCase())) {
       delete tile.name;
       const ni = nameRow && nameRow.querySelector(":scope > input");
       if (ni) { ni.value = ""; ni.placeholder = this._tileDefaultName(null, tile) || ni.placeholder; }
@@ -18755,6 +18995,7 @@ class HemmaPanel extends HTMLElement {
       if (hd && hd.textContent === _sx(type.label)) hd.textContent = this._tileDefaultName(null, tile) || hd.textContent;
     }
     const rows = [...body.querySelectorAll(".row")];
+    rows.forEach((r) => { if (r.querySelector(":scope > .combo.hasent")) r.classList.add("entrow"); });
     const find = (t) => rows.find((r) => lab(r) === t);
     const rename = (t, to) => { const r = find(t); if (r) r.querySelector(":scope > label").textContent = to; };
     rename(_sx("Entity"), _sx("Device"));
@@ -18801,7 +19042,7 @@ class HemmaPanel extends HTMLElement {
       if (ch) {
         const C = ch._choice, L = C.f.optionLabels || {};
         const items = C.f.options.map((v) => ({ label: L[v] || v, on: C.cur === v, pick: () => { C.set(v); this._renderForm(); } }));
-        const out = this._choiceGroup(C.f.label, items, C.f.options.includes("available") ? "While available hides the tile whenever its device is offline or unavailable in Home Assistant." : "");
+        const out = this._choiceGroup(C.f.label, items, C.f.options.includes("available") ? "When Available hides the tile whenever its device is offline or unavailable in Home Assistant." : "");
         if (tail) tail.after(...out); else body.append(...out);
       }
     }
@@ -18823,7 +19064,7 @@ class HemmaPanel extends HTMLElement {
     });
     const H = this._hass || {}, S = H.states || {}, st = tile.entity && S[tile.entity];
     let state = "";
-    try { state = st ? (H.formatEntityState ? H.formatEntityState(st) : st.state) : ""; } catch (e) { state = st ? st.state : ""; }
+    try { state = st ? tileStateWord(type.id, tile, st, S, H) : ""; } catch (e) { state = ""; }
     const on = st && !["off", "unavailable", "unknown", "idle", "standby", "closed", "locked", "docked"].includes(st.state);
     const hero = document.createElement("div");
     hero.className = "tilehero";
@@ -18851,7 +19092,8 @@ class HemmaPanel extends HTMLElement {
         scratch.innerHTML = N._cardHtml(card, N._cards.length);
         N._cards.push(card);
         src = scratch.querySelector(".t");
-        if (src) src.querySelectorAll(".ic").forEach((ic) => { try { N._iconOf(ic); } catch (e) {} });
+        if (src) { src.classList.remove("hide"); src.querySelectorAll(".ic").forEach((ic) => { try { N._iconOf(ic); } catch (e) {} }); }
+        if (src && type.id === "appliance") N._apRing(src, N._kindState(card).ring);
         N._cards = was;
       } catch (e) { src = null; }
     }
@@ -18872,11 +19114,13 @@ class HemmaPanel extends HTMLElement {
       Object.assign(snap.style, { width: r.width + "px", height: r.height + "px", position: "absolute", left: "0", top: "0", margin: "0", transform: k < 1 ? `scale(${k})` : "none", transformOrigin: "0 0", opacity: "1", visibility: "visible", boxShadow: "0 10px 28px rgba(0,0,0,.3)", pointerEvents: "none" });
       snap.removeAttribute("data-tid"); snap.removeAttribute("data-e");
       snap.querySelectorAll(".rsz, .rm, .hb, .edhide, .edeye").forEach((n) => n.remove());
+      snap.querySelectorAll(".prg").forEach((n) => { n.parentNode.style.position = "relative"; Object.assign(n.style, { position: "absolute", inset: "0", transform: "rotate(-90deg)" }); });
       const fit = document.createElement("div");
       fit.style.cssText = `position:relative;width:${r.width * k}px;height:${r.height * k}px;`;
       fit.appendChild(snap);
       hero.replaceChildren(fit);
       if (scratch) scratch.remove();
+      requestAnimationFrame(() => snap.querySelectorAll(".ic[data-n] > i").forEach((i) => { if (i.style.opacity === "0" && window.hemmaIconUrl) N._glyphFit(i, window.hemmaIconUrl(i.parentNode.dataset.n)); }));
       const nm = (src.querySelector(".tx b") || {}).textContent;
       if (nm) {
         if (!tile.name) { const ni = nameRow && nameRow.querySelector(":scope > input"); if (ni) ni.placeholder = nm; }
@@ -19185,13 +19429,13 @@ class HemmaPanel extends HTMLElement {
         const r1 = document.createElement("div");
         r1.className = "row lrow";
         const l1 = document.createElement("label");
-        l1.textContent = _sx("Doorbell banner");
+        l1.textContent = _sx("Doorbell Banner");
         r1.append(l1, this._boolSwitch(get("cameras_doorbell_front"), true, (v) => { put("cameras_doorbell_front", v === false ? false : undefined); this._syncPreview(); this._renderForm(); }, l1.textContent));
         dbox.appendChild(r1);
         const r2 = document.createElement("div");
         r2.className = "row";
         const l2 = document.createElement("label");
-        l2.textContent = _sx("Doorbell sensor");
+        l2.textContent = _sx("Doorbell Sensor");
         const opts = bells.filter((x) => devOf(x) === devOf(cam) || x === own);
         const labels = { "": _sx("Automatic") };
         opts.forEach((x) => { labels[x] = ((S[x] || {}).attributes || {}).friendly_name || x; });
@@ -19225,6 +19469,209 @@ class HemmaPanel extends HTMLElement {
     note.className = "camnote";
     note.textContent = _sx("Cameras from Home Assistant appear here automatically.");
     if (fs.classList.contains("subcard")) queueMicrotask(() => { if (fs.parentNode) fs.after(note); }); else fs.appendChild(note);
+  }
+
+  _brdOn() {
+    const h = this._embedHost;
+    return !!(this._embedDash && h && h._boards && !h._boardsOff);
+  }
+
+  _brdOf(id) { return ((this._embedHost && this._embedHost._boards) || []).find((b) => b.id === id) || null; }
+
+  _brdLabel(b) { return (b && b.name) || (b && b.id !== "main" ? _sx("Dashboard") : _sx("Default Dashboard")); }
+
+  _brdSay(b, named, plain) { return b && (b.name || b.id !== "main") ? _sx(named, { name: this._brdLabel(b) }) : _sx(plain); }
+
+  async _brdDo(msg) {
+    try {
+      const r = await this._hass.callWS(msg);
+      this._embedHost._boardSet(r);
+      return r;
+    } catch (e) {
+      const code = e && e.code;
+      this._ask({ title: _sx("Couldn't Update Dashboards"), confirmLabel: _sx("OK"), noCancel: true,
+        message: code === "not_found" ? _sx("This dashboard was deleted on another device.")
+          : code === "too_many" ? _sx("You've reached the most dashboards you can add. Delete one to make room.")
+          : code === "unstorable" ? _sx("This dashboard can't be copied exactly, so nothing was created. Please report it on GitHub.")
+          : _sx("Something went wrong, so nothing was changed. {error}", { error: (e && e.message) || "" }).trim() });
+      return null;
+    }
+  }
+
+  _brdIcons() {
+    const seen = new Set(), named = { "ipad-landscape": _sx("Tablet"), iphone: _sx("Phone"), person: _sx("Person"), home: _sx("Home") };
+    return ROOM_ICON_CHOICES.filter((x) => x !== "default").concat("ipad-landscape", "iphone", USER_ICONS)
+      .filter((x) => { const u = iconUrl(x); return seen.has(u) ? false : seen.add(u); })
+      .map((x) => ({ id: x, label: named[x] || roomIconLabel(x) }));
+  }
+
+  async _brdMake(o) {
+    if (this._brdBusy) return;
+    this._brdBusy = true;
+    this._renderForm();
+    let r = null;
+    try {
+      const msg = { type: "hemma/boards/create", name: o.name, icon: o.icon || "", users: [...(o.users || [])] };
+      if (o.from === "areas") Object.assign(msg, { mobile: null }, await this._createConfigs(this._embedDash));
+      else msg.source = o.from || "main";
+      r = await this._brdDo(msg);
+    } catch (e) {
+      this._ask({ title: _sx("Couldn't Update Dashboards"), confirmLabel: _sx("OK"), noCancel: true,
+        message: _sx("Something went wrong, so nothing was changed. {error}", { error: (e && e.message) || "" }).trim() });
+    } finally { this._brdBusy = false; }
+    if (r) { this._brdNew = null; this._brdSel = r.id; this._navDir = 0; this._toLevelTop = true; }
+    this._renderForm();
+  }
+
+  _boardsField(fs) {
+    const host = this._embedHost, boards = host._boards || [], many = boards.length > 1;
+    if (this._brdSel && this._brdSel !== "new" && !this._brdOf(this._brdSel)) this._brdSel = null;
+    const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
+    const box = (title, rows, foot) => {
+      if (title) fs.appendChild(el("div", "subtitle", title));
+      const b = el("div", "subcard");
+      rows.forEach((x) => b.appendChild(x));
+      fs.appendChild(b);
+      if (foot) fs.appendChild(el("div", "gfoot", foot));
+    };
+    const row = (label, ...end) => { const x = el("div", "row"); x.append(el("label", "", label), ...end); return x; };
+    const act = (label, fn, red) => {
+      const b = el("button", "row addrow brdact" + (red ? " red" : ""), label);
+      b.type = "button";
+      b.onclick = fn;
+      return b;
+    };
+    const go = (id) => { this._brdSel = id; this._navDir = 1; this._toLevelTop = true; this._renderForm(); };
+    const TONES = ["#5E9BFF,#2F5BE0", "#FF9A62,#E5533D", "#BC82FF,#7A41D8", "#5AD1B0,#1F9A83", "#FF8FB3,#DB3F77", "#FFCB5C,#E08E1B"];
+    const people = this._brdPeople || [];
+    const face = (p, size) => {
+      const f = el("span", "brdface");
+      f.style.setProperty("--fs", size + "px");
+      const pic = p.picture;
+      if (pic) f.style.backgroundImage = `url("${String(pic.startsWith("/") && this._hass.hassUrl ? this._hass.hassUrl(pic) : pic).replace(/["\\\n]/g, "")}")`;
+      else { f.textContent = (p.name || "?").trim().charAt(0).toUpperCase(); f.style.backgroundImage = `linear-gradient(${TONES[Math.max(0, people.indexOf(p)) % TONES.length]})`; }
+      return f;
+    };
+    if ((!this._brdPeople || (this._brdStale && this._sel && this._sel.label === "Dashboards")) && !this._brdPeopleP) {
+      this._brdStale = false;
+      this._brdPeopleP = Promise.all([this._hass.callWS({ type: "hemma/boards/people" }), this._hass.callWS({ type: "config/auth/list" }).catch(() => [])]).then(([r, users]) => {
+        const S = this._hass.states, mine = new Set(Object.keys(S).filter((id) => id.startsWith("person.")).map((id) => S[id].attributes.user_id).filter(Boolean));
+        const low = (x) => String(x || "").trim().toLowerCase(), list = r.people || [];
+        this._brdPeople = list.map((p) => {
+          const user = (users.find((u) => u.id === p.id) || {}).username || "", twin = list.some((o) => o !== p && low(o.name) === low(p.name));
+          return { ...p, twin, person: mine.has(p.id), user: user && (twin || low(user) !== low(p.name)) ? user : "" };
+        });
+      }, () => { this._brdPeople = this._brdPeople || []; }).then(() => { this._brdPeopleP = null; if (this._sel && this._sel.label === "Dashboards") this._renderForm(); });
+    }
+    const who = (b) => (b.users || []).map((id) => people.find((p) => p.id === id)).filter(Boolean);
+    const names = (list) => { try { return new Intl.ListFormat((this._hass && this._hass.language) || "en", { type: "conjunction" }).format(list); } catch (e) { return list.join(", "); } };
+    const headCard = (o) => {
+      const c = el("div", "subcard roomhead"), ic = el("button", "rhicon"), gi = el("i"), ni = el("input", "roomname"), clr = el("button", "rhclear");
+      let cur = o.icon || o.auto;
+      const paint = () => gi.style.setProperty("--i", "url('" + iconUrl(cur) + "')");
+      paint();
+      ic.type = clr.type = "button";
+      ic.setAttribute("aria-label", _sx("Icon"));
+      ic.appendChild(gi);
+      ic.onclick = () => this._embedIconPop && this._embedIconPop(ic, { name: ni.value.trim(), on: cur, list: this._brdIcons(), pick: (v) => { cur = v; paint(); o.setIcon(v); } });
+      ni.type = "text";
+      ni.maxLength = 40;
+      ni.value = o.name;
+      ni.placeholder = _sx("Name");
+      ni.spellcheck = false;
+      ni.enterKeyHint = "done";
+      ni.setAttribute("aria-label", _sx("Name"));
+      clr.setAttribute("aria-label", _sx("Clear"));
+      const sync = () => { clr.classList.toggle("on", !!ni.value); if (o.live) o.live(ni.value); };
+      sync();
+      ni.oninput = sync;
+      clr.onmousedown = (e) => e.preventDefault();
+      clr.onclick = () => { ni.value = ""; sync(); ni.focus(); };
+      ni.onkeydown = (e) => { e.stopPropagation(); if (e.key === "Enter") { e.preventDefault(); ni.blur(); } else if (e.key === "Escape") { ni.value = o.name; sync(); ni.blur(); } };
+      ni.onblur = () => { const v = ni.value.trim(); if (!v && !o.live) { ni.value = o.reset || o.name; sync(); if (o.reset && o.name !== o.reset) o.setName(""); } else if (v !== o.name) o.setName(v); };
+      c.append(ic, ni, clr);
+      fs.appendChild(c);
+    };
+    const opensFor = (on, set) => {
+      if (!people.length) return;
+      const line = (p) => {
+        const x = el("div", "row lrow camrow"), l = el("label");
+        l.append(el("span", "", p.name || _sx("Person")));
+        if (p.user) l.append(el("small", "", p.user));
+        x.append(face(p, 30), l, this._boolSwitch(on.has(p.id), false, (v) => set(p, !!v), p.user && p.twin ? `${p.name} (${p.user})` : p.name));
+        return x;
+      };
+      const folk = people.filter((p) => p.person), rest = people.filter((p) => !p.person);
+      if (folk.length && rest.length) box(_sx("Opens For"), folk.map(line));
+      box(folk.length && rest.length ? _sx("Other Accounts") : _sx("Opens For"), (rest.length ? rest : folk).map(line), this._brdSay(this._brdOf("main"), "Everyone else sees {name}.", "Everyone else sees the default dashboard."));
+    };
+
+    if (this._brdSel === "new") {
+      const o = this._brdNew || (this._brdNew = { name: "", icon: "", from: "main", users: new Set() });
+      const make = act(this._brdBusy ? _sx("Creating…") : _sx("Create Dashboard"), () => { if (o.name.trim()) this._brdMake({ ...o, name: o.name.trim() }); });
+      const sync = () => { make.disabled = this._brdBusy || !o.name.trim(); };
+      headCard({ name: o.name, icon: o.icon, auto: "person", setName: (v) => { o.name = v; }, live: (v) => { o.name = v; sync(); }, setIcon: (v) => { o.icon = v; } });
+      box(_sx("Start From"), [["main", _sx("Copy of {name}", { name: this._brdLabel(this._brdOf("main")) }), _sx("Same rooms, tiles and look to begin with")], ["areas", _sx("Your Rooms"), _sx("Built fresh from your areas")]].map(([id, t, sub]) => {
+        const x = el("div", "row lrow camrow brdpick"), l = el("label");
+        l.append(el("span", "", t), el("small", "", sub));
+        x.append(l, el("span", "brdtick"));
+        x.setAttribute("role", "radio");
+        x.setAttribute("aria-checked", String(o.from === id));
+        x.onclick = () => { o.from = id; x.parentElement.querySelectorAll(".brdpick").forEach((n) => n.setAttribute("aria-checked", String(n === x))); };
+        return x;
+      }));
+      opensFor(o.users, (p, v) => {
+        if (v) o.users.add(p.id); else o.users.delete(p.id);
+        const first = String(p.name || "").trim().split(/\s+/)[0];
+        if (v && first && !o.name.trim()) { o.name = _sx("{name}'s Dashboard", { name: first }).slice(0, 40); this._renderForm(); }
+      });
+      box(null, [make]);
+      sync();
+      return;
+    }
+
+    if (this._brdSel) {
+      const b = this._brdOf(this._brdSel), main = b.id === "main", now = this._board || "main";
+      const put = async (o) => { await this._brdDo({ type: "hemma/boards/update", board: b.id, ...o }); this._renderForm(); };
+      headCard({ name: this._brdLabel(b), reset: main ? _sx("Default Dashboard") : "", icon: b.icon, auto: main ? "home" : "person", setName: (v) => put({ name: v }), setIcon: (v) => put({ icon: v }) });
+      if (!main) opensFor(new Set(b.users || []), (p, v) => { const set = new Set((this._brdOf(b.id) || b).users || []); if (v) set.add(p.id); else set.delete(p.id); put({ users: [...set] }); });
+      const acts = [];
+      if (b.id !== now) acts.push(act(_sx("Edit This Dashboard"), () => host._boardGo(b.id, true)));
+      acts.push(act(this._brdBusy ? _sx("Creating…") : _sx("Duplicate Dashboard"), () => this._brdMake({ name: _sx("{name} Copy", { name: this._brdLabel(b) }).slice(0, 40), icon: b.icon || (main ? "home" : ""), from: b.id })));
+      if (!main) acts.push(act(_sx("Delete Dashboard…"), async () => {
+        const ok = await this._ask({ title: _sx("Delete “{name}”?", { name: this._brdLabel(b) }), confirmLabel: _sx("Delete"), destructive: true,
+          message: this._brdSay(this._brdOf("main"), "Everyone who uses it goes back to {name}. A copy is kept in the hemma_backups folder.", "Everyone who uses it goes back to the default dashboard. A copy is kept in the hemma_backups folder.") });
+        if (!ok) return;
+        if (b.id === (this._board || "main") && !(await host._boardGo("main"))) return;
+        const r = await this._brdDo({ type: "hemma/boards/delete", board: b.id });
+        if (r && this._sel && this._brdSel === b.id) { this._brdSel = null; this._navDir = -1; this._renderForm(); }
+      }, true));
+      box(null, acts);
+      return;
+    }
+
+    const COLORS = ["orange", "indigo", "green", "pink", "teal", "purple"], HEX = { orange: "#FF9230", indigo: "#6155F5", green: "#30d158", pink: "#FF375F", teal: "#00C3D0", purple: "#CB30E0" };
+    box(null, boards.map((b, i) => {
+      const x = el("div", "row lrow goto camrow brdrow"), si = el("span", "sicon"), l = el("label"), main = b.id === "main", u = who(b);
+      x.style.cursor = "pointer";
+      si.style.setProperty("--i", "url('" + iconUrl(b.icon || (main ? "home" : "person")) + "')");
+      const c = COLORS[(i - 1 + COLORS.length) % COLORS.length];
+      si.style.setProperty("--sc", main ? "var(--hemma-color-blue, #0088FF)" : `var(--hemma-color-${c}, ${HEX[c]})`);
+      const n = b.devices || 0, dev = n === 1 ? _sx("Opens on 1 device") : n ? _sx("Opens on {n} devices", { n }) : "";
+      l.append(el("span", "", this._brdLabel(b)), el("small", "", main ? (many ? _sx("Everyone else") : _sx("Everyone"))
+        : u.length ? _sx("Opens for {names}", { names: names(u.map((p) => (p.twin && p.user ? `${p.name} (${p.user})` : p.name))) }) : dev || _sx("Doesn't open on its own")));
+      const faces = el("span", "brdfaces");
+      u.slice(0, 3).forEach((p) => faces.appendChild(face(p, 24)));
+      x.append(si, l, faces, el("span", "camchev"));
+      x.onclick = () => go(b.id);
+      return x;
+    }).concat(act(_sx("Add Dashboard…"), () => { this._brdNew = null; go("new"); })));
+    if (many) {
+      const labels = { "": _sx("Automatic") };
+      boards.forEach((b) => { labels[b.id] = this._brdLabel(b); });
+      box(_sx("This Device"), [row(_sx("Opens"), this._combo(host._boardPinned(), [""].concat(boards.map((b) => b.id)), "", async (v) => { await host._boardPin(v || null); this._renderForm(); }, { fixed: true, labels }).wrap)],
+        host._boardPinned() ? this._brdSay(this._brdOf(host._boardPinned()), "This device always opens {name}, whoever is signed in.", "This device always opens the default dashboard, whoever is signed in.") : _sx("Automatic opens the dashboard of whoever is signed in."));
+    } else fs.appendChild(el("div", "gfoot", _sx("Add a dashboard for someone at home, or for a wall tablet. Each one has its own rooms, tiles and background.")));
   }
 
   _autoRow(fs, id, empty) {
@@ -19265,7 +19712,7 @@ class HemmaPanel extends HTMLElement {
     };
     const title = document.createElement("div");
     title.className = "subtitle";
-    title.textContent = _sx((f && f.label) || "Other cards");
+    title.textContent = _sx((f && f.label) || "Other Cards");
     fs.appendChild(title);
     cards.forEach((card, i) => {
       const row = document.createElement("div");
@@ -19294,9 +19741,9 @@ class HemmaPanel extends HTMLElement {
       dots.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>';
       dots.onpointerdown = (ev) => ev.stopPropagation();
       dots.onclick = () => this._menuAt(dots, [
-        { id: "edit", label: _sx("Edit card\u2026") },
-        { id: "up", label: _sx("Move into the tile row") },
-        { id: "remove", label: _sx("Remove card"), destructive: true },
+        { id: "edit", label: _sx("Edit Card\u2026") },
+        { id: "up", label: _sx("Move Into the Tile Row") },
+        { id: "remove", label: _sx("Remove Card"), destructive: true },
       ], async (id) => {
         if (id === "edit") return this._editExtraCard(room, i);
         if (id === "up") {
@@ -19333,7 +19780,7 @@ class HemmaPanel extends HTMLElement {
     // A phone layout has no slot below the row, so it is not offered one.
     const canPlace = (this._state || {}).surface !== "mobile";
     const got = await this._ask({
-      title: _sx("Custom card"),
+      title: _sx("Custom Card"),
       message: _sx("Paste a card, or a button_card_templates entry to add a tile type "
         + "of your own that every room can use. Same YAML or JSON you would use "
         + "in Home Assistant's raw editor, kept exactly as you write it."),
@@ -19384,7 +19831,7 @@ class HemmaPanel extends HTMLElement {
     const card = (room._extraCards || [])[i];
     if (!card) return;
     const got = await this._ask({
-      title: _sx("Edit card"),
+      title: _sx("Edit Card"),
       message: _sx("The card exactly as it's stored. It isn't managed for you, "
         + "so what you write here is what it draws."),
       value: cardToText(card),
@@ -19424,7 +19871,7 @@ class HemmaPanel extends HTMLElement {
       }
     }
     const got = await (this._askCard || this._ask).call(this, {
-      title: _sx("Edit card"),
+      title: _sx("Edit Card"),
       message: _sx("The card as it's stored. What you set in the dashboard, the size and "
         + "where it shows, is kept for you and is not written here."),
       value: cardToText(shown),
@@ -19554,7 +20001,8 @@ class HemmaPanel extends HTMLElement {
     const send = async (blob, variantValue) => {
       const cur = room.variables.image || "";
       const imgs = await this._images().catch(() => this._imgs || []);
-      const own = !/-demo$/.test(cur) && imgs.some((i) => i.name === cur && i.day);
+      const tag = this._board ? "-" + (slug(this._brdLabel(this._brdOf(this._board))) || this._board.slice(2, 6)) : "";
+      const own = !/-demo$/.test(cur) && imgs.some((i) => i.name === cur && i.day) && (!tag || cur.endsWith(tag));
       let name = cur;
       if (variantValue === "night") {
         if (!own) {
@@ -19565,7 +20013,7 @@ class HemmaPanel extends HTMLElement {
         name = await this._ask({
           title: _sx("Image name"),
           message: _sx("Lowercase letters, digits and hyphens. Uploading the same name replaces it."),
-          value: own ? cur : slug(room.name),
+          value: own ? cur : slug(room.name) + tag,
           confirmLabel: _sx("Upload"),
         });
         if (!name) return;
@@ -22231,7 +22679,7 @@ class HemmaPanel extends HTMLElement {
             : (TILE_COLOR[kind] || TILE_TINT));
         }
       }
-      el.querySelector(".mname").textContent = tile.name || (type && _sx(type.label)) || _sx("Tile");
+      el.querySelector(".mname").textContent = tile.name || (kind === "appliance" && this._tileDefaultName(null, tile)) || (type && _sx(type.label)) || _sx("Tile");
       el.querySelector(".mstate").textContent =
         tileStateWord(kind, tile, ent, this._hass.states, this._hass);
       const ring = tileProgressOn(tile, ent);
@@ -22753,7 +23201,7 @@ class HemmaPanel extends HTMLElement {
         const slot = document.createElement("div");
         slot.className = "mtile ghost" + (i ? " faint" : "");
         if (!i) {
-          slot.innerHTML = '<span class="gplus">+</span><span class="gcap">' + _sx("Add a tile") + "</span>";
+          slot.innerHTML = '<span class="gplus">+</span><span class="gcap">' + _sx("Add a Tile") + "</span>";
           slot.title = _sx("Add a tile to this room");
         }
         slot.onclick = (ev) => {
@@ -23873,9 +24321,6 @@ class HemmaPanel extends HTMLElement {
     sr.replaceChildren(...[...this.shadowRoot.querySelectorAll("style")].map((n) => n.cloneNode(true)));
     const style = document.createElement("style");
     style.textContent = ".ssh-wrap { pointer-events:auto; }"
-      + ".ssh .sw { width:38px !important; height:22px !important; flex:0 0 38px !important; border-radius:11px !important; }"
-      + ".ssh .sw::after { top:2px !important; left:2px !important; width:22px !important; height:18px !important; border-radius:9px !important; }"
-      + ".ssh .sw[aria-checked=\"true\"]::after { transform:translateX(12px) !important; }"
       + ".ssh .ssh-round { --back:36px; background:rgba(255,255,255,0.12) !important; box-shadow:none !important; }"
       + ".ssh .ssh-round:hover:not(:disabled) { background:rgba(255,255,255,0.18) !important; }"
       + ".ssh .ssh-round svg { width:18px !important; height:18px !important; }";
@@ -24054,14 +24499,14 @@ class HemmaPanel extends HTMLElement {
     });
     const add = document.createElement("button");
     add.className = "plus";
-    add.setAttribute("aria-label", _sx("Add a tile"));
+    add.setAttribute("aria-label", _sx("Add a Tile"));
     add.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
     const syncAdd = () => {
       const ready = !!addable.find((t) => t.id === pickType);
       add.disabled = !ready;
-      add.title = ready ? _sx("Add a tile") : _sx("Choose a tile type first");
+      add.title = ready ? _sx("Add a Tile") : _sx("Choose a tile type first");
     };
-    const sel = this._combo(pickType, addable.map((t) => t.id), _sx("Choose type"),
+    const sel = this._combo(pickType, addable.map((t) => t.id), _sx("Choose Type"),
       (v) => { pickType = v; syncAdd(); }, { fixed: true, labels: typeLabels }).wrap;
     sel.style.width = "190px";
     syncAdd();
@@ -24094,7 +24539,7 @@ class HemmaPanel extends HTMLElement {
     eb.type = "button";
     eb.className = "editbtn" + (this._editTiles ? " on" : "");
     eb.title = this._editTiles ? _sx("Finish editing") : _sx("Remove or reorder tiles");
-    eb.setAttribute("aria-label", this._editTiles ? _sx("Finish editing") : _sx("Edit tiles"));
+    eb.setAttribute("aria-label", this._editTiles ? _sx("Finish editing") : _sx("Edit Tiles"));
     eb.setAttribute("aria-pressed", this._editTiles ? "true" : "false");
     const ebl = document.createElement("span");
     ebl.className = "lbl";
@@ -24111,7 +24556,7 @@ class HemmaPanel extends HTMLElement {
       grid.querySelectorAll(".tile.armed").forEach((t) => t.classList.remove("armed"));
       eb.classList.toggle("on", this._editTiles);
       eb.title = this._editTiles ? _sx("Finish editing") : _sx("Remove or reorder tiles");
-      eb.setAttribute("aria-label", this._editTiles ? _sx("Finish editing") : _sx("Edit tiles"));
+      eb.setAttribute("aria-label", this._editTiles ? _sx("Finish editing") : _sx("Edit Tiles"));
       eb.setAttribute("aria-pressed", this._editTiles ? "true" : "false");
     };
     bar.appendChild(eb);
@@ -24183,7 +24628,7 @@ class HemmaPanel extends HTMLElement {
 
   _tileCard(room, tile, i, pane) {
     const type = tileTypeAny(tile) || RAW_TILE;
-    const glyphNow = () => (type.glyphFromEntity
+    const glyphNow = () => (type.id === "appliance" && tile.entity && window.hemmaAppliance ? window.hemmaAppliance.parts(this._hass, tile.entity, tile.variables).type : type.glyphFromEntity
       ? type.glyphFromEntity[String(tile.entity || "").split(".")[0]] : null);
 
     const box = document.createElement("div");
@@ -24196,7 +24641,7 @@ class HemmaPanel extends HTMLElement {
     rm.type = "button";
     rm.className = "rmbtn";
     rm.title = _sx("Remove this tile");
-    rm.setAttribute("aria-label", tile.name ? _sx("Remove {name}", { name: tile.name }) : _sx("Remove tile"));
+    rm.setAttribute("aria-label", tile.name ? _sx("Remove {name}", { name: tile.name }) : _sx("Remove Tile"));
     rm.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"'
       + ' stroke-width="3" stroke-linecap="round"><path d="M6 12h12"/></svg>';
     rm.onpointerdown = (ev) => ev.stopPropagation();
@@ -24278,8 +24723,8 @@ class HemmaPanel extends HTMLElement {
       box.classList.add("off");
     } else {
       const surf = (tile.variables || {}).surfaces;
-      if (!this._embedDash && surf === "phone") notes.push(_sx("Phone only"));
-      else if (!this._embedDash && surf === "desktop") notes.push(_sx("Desktop only"));
+      if (!this._embedDash && surf === "phone") notes.push(_sx("Phone Only"));
+      else if (!this._embedDash && surf === "desktop") notes.push(_sx("Desktop Only"));
       const rs = this._state.compact.rooms, cur = rs[this._room];
       if (this._embedDash && tile.entity && cur && cur === this._phoneHome()) {
         const from = rs.find((r) => r !== cur && (r.tiles || []).some((x) => tileTwin(x, tile)));
@@ -24336,10 +24781,10 @@ class HemmaPanel extends HTMLElement {
     const menu = elsewhere
       ? [{ id: "move", label: _sx("Move to Room\u2026") },
          { id: "copy", label: _sx("Copy to Room\u2026") },
-         { id: "remove", label: _sx("Remove tile") }]
-      : [{ id: "remove", label: _sx("Remove tile") }];
+         { id: "remove", label: _sx("Remove Tile") }]
+      : [{ id: "remove", label: _sx("Remove Tile") }];
     if (type.raw || type.id === "custom") {
-      menu.unshift({ id: "edit", label: _sx("Edit card\u2026") });
+      menu.unshift({ id: "edit", label: _sx("Edit Card\u2026") });
     }
     dots.onclick = () => this._menuAt(dots, menu, (id) => {
       if (id === "edit") return this._editRawCard(room, tile);
@@ -24460,7 +24905,7 @@ class HemmaPanel extends HTMLElement {
     del.type = "button";
     del.className = "delbtn";
     del.textContent = _sx("Delete");
-    del.setAttribute("aria-label", tile.name ? _sx("Delete {name}", { name: tile.name }) : _sx("Delete tile"));
+    del.setAttribute("aria-label", tile.name ? _sx("Delete {name}", { name: tile.name }) : _sx("Delete Tile"));
     del.onpointerdown = (ev) => ev.stopPropagation();
     del.onclick = (ev) => { ev.stopPropagation(); this._armed = null; removeTile(); };
 
@@ -24542,14 +24987,15 @@ class HemmaPanel extends HTMLElement {
       const e = id && this._hass && this._hass.states[id];
       return (e && e.attributes && e.attributes.friendly_name) || null;
     };
-    const entCombo = this._combo(tile.entity || "", this._entityList(type.domains, type.classes),
+    const machines = type.id === "appliance" && window.hemmaAppliance ? window.hemmaAppliance.find(this._hass).map((x) => x.entity) : [];
+    const entCombo = this._combo(tile.entity || "", machines.concat(this._entityList(type.domains, type.classes).filter((x) => !machines.includes(x))),
       _sx(type.entityPlaceholder) || type.domains.map((d) => d + ".").join(" / "),
       (v) => {
         const prev = tile.entity;
         const was = glyphNow();
         tile.entity = v;
         const held = (tile.name || "").trim();
-        if (autoName && (!held || held === type.label || held === _sx(type.label) || held === friendlyOf(prev)
+        if (autoName && (!held || [type.label, _sx(type.label)].some((x) => x.toLowerCase() === held.toLowerCase()) || held === friendlyOf(prev)
             || held === this._prettyEntity(prev))) {
           delete tile.name;
           nameIn.value = "";
@@ -24584,7 +25030,7 @@ class HemmaPanel extends HTMLElement {
         if (type.glyphFromEntity && glyphNow() !== was) rebuild = true;
         if (rebuild) this._renderForm();
         else this._syncPreview();
-      });
+      }, { keep: true });
     const entityLabel = isGroup ? _sx("{noun} {n}", { noun: _sx(grp.noun), n: 1 }) : (_sx(type.entityLabel) || _sx("Entity"));
     const noEntityRow = !!type.noEntity;
     const entityInDrawer = !noEntityRow && !!type.entityAdvanced && !isGroup;
@@ -24594,7 +25040,7 @@ class HemmaPanel extends HTMLElement {
         const eb = document.createElement("button");
         eb.type = "button";
         eb.className = "mini";
-        eb.textContent = _sx("Edit card\u2026");
+        eb.textContent = _sx("Edit Card\u2026");
         eb.onclick = () => this._editRawCard(room, tile);
         addRow(_sx("Card"), eb);
       }
@@ -24937,22 +25383,28 @@ class HemmaPanel extends HTMLElement {
       if (er && er.dataset) er.dataset.opt = "1";
     }
 
+    let boxedSeen = false;
     tfields.filter((f) => (!f.when || f.when(tile.variables || {})) && !(embT && (f.key === "size" || (f.advanced && TILE_HIDE.test(f.key))))).forEach((f) => {
       const cur = (tile.variables || {})[f.key];
       let input;
-      const put = f.advanced ? advRow : ((label, input) => {
+      const boxed = !!(embT && f.box);
+      const inTail = f.advanced || boxed;
+      const place = inTail ? advRow : ((label, input) => {
         const r = addRow(label, input);
         if (r && r.dataset) r.dataset.opt = "1";
         return r;
       });
-      if (f.advanced && f.group && f.group !== firstGroup) advGroupHead(f.group);
+      const put = (label, input, sub) => place(boxed && f.boxLabel ? f.boxLabel : label, input, sub);
+      if (boxed) { advGroupHead(_sx(f.box)); boxedSeen = true; }
+      else if (f.advanced && f.group && f.group !== firstGroup) advGroupHead(f.group);
+      else if (f.advanced && boxedSeen && !f.group) advGroupHead(_sx("Popup"));
       const hintUnder = () => {
         if (!f.hint) return;
         const h = document.createElement("div");
         h.className = "hint";
         h.textContent = _sx(f.hint);
-        if (!f.advanced) h.dataset.opt = "1";
-        (f.advanced && advBody ? advBody : body).appendChild(h);
+        if (!inTail) h.dataset.opt = "1";
+        (inTail && advBody ? advBody : body).appendChild(h);
       };
 
       if (f.type === "plantsensors") {
@@ -25092,7 +25544,7 @@ class HemmaPanel extends HTMLElement {
         const chosen = () => (Array.isArray((tile.variables || {})[f.key]) ? tile.variables[f.key] : []).filter((x) => all.includes(x));
         const paint = () => {
           const n = chosen().length;
-          lb.textContent = n ? _sx("{n} of {total}", { n, total: all.length }) : _sx("All inputs");
+          lb.textContent = n ? _sx("{n} of {total}", { n, total: all.length }) : _sx("All Inputs");
           lb.classList.toggle("ph", !n);
         };
         paint();
@@ -25235,6 +25687,12 @@ class HemmaPanel extends HTMLElement {
             { icon: true, iconFallback: ghost }
           ).wrap);
           hintUnder();
+          return;
+        }
+        if (f.orAuto) {
+          put(f.label, this._combo(cur === "none" ? NONE_ENTITY : cur, [AUTO_ENTITY, NONE_ENTITY].concat(this._entityList(f.domains, f.classes)), "Automatic",
+            (v) => set(v === AUTO_ENTITY ? "" : v === NONE_ENTITY ? "none" : v)).wrap);
+          if (f.foot && embT) { const ft = document.createElement("div"); ft.className = "gfoot"; ft.textContent = _sx(f.foot); advBody.appendChild(ft); }
           return;
         }
         if (f.domains) {

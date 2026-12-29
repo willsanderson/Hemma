@@ -1,0 +1,49 @@
+hemma_appliance:
+  template:
+    - hemma_entity
+    - hemma_popup_appliance
+
+  triggers_update: all
+
+  variables:
+    icon: |
+      [[[ return window.hemmaAppliance ? window.hemmaAppliance.parts(hass, entity?.entity_id, this._config?.variables).type : 'washer'; ]]]
+    idle: |
+      [[[ return !(window.hemmaAppliance && window.hemmaAppliance.model(hass, entity?.entity_id, this._config?.variables).lit); ]]]
+
+  name: |
+    [[[ return window.hemmaAppliance ? window.hemmaAppliance.typeName(window.hemmaAppliance.parts(hass, entity?.entity_id, this._config?.variables).type) : ''; ]]]
+
+  hold_action:
+    action: more-info
+
+  state_display: |
+    [[[ return window.hemmaAppliance ? window.hemmaAppliance.model(hass, entity?.entity_id, this._config?.variables).sub : ''; ]]]
+
+  state:
+    - operator: template
+      value: |
+        [[[ return !!(window.hemmaAppliance && window.hemmaAppliance.model(hass, entity?.entity_id, this._config?.variables).lit); ]]]
+      styles:
+        card:
+          - "--hemma-active-overlay-opacity": "1"
+          - --hemma-entity-overlay-tint: var(--hemma-entity-active-tint-current, rgba(255,255,255,0.94))
+          - "--hemma-active-overlay-dur": "0s"
+          - --hemma-entity-top-gradient: none
+          - box-shadow: var(--button-card-box-shadow-active, var(--button-card-box-shadow)) !important
+        name:
+          - color: var(--hemma-entity-name-active, var(--primary-text-color))
+        state:
+          - color: var(--hemma-entity-state-active-color)
+        img_cell:
+          - opacity: "1 !important"
+          - filter: none !important
+          - background: |
+              [[[
+                const m = window.hemmaAppliance.model(hass, entity?.entity_id, this._config?.variables), dry = m.type === 'dryer';
+                if (m.state === 'problem') return (dry ? 'var(--hemma-color-red, #ff453a)' : 'var(--hemma-color-orange, #ff9230)') + ' !important';
+                return (dry ? 'var(--hemma-color-orange, #ff9230)' : m.type === 'dishwasher' ? 'var(--hemma-color-teal, #00c3d0)' : 'var(--hemma-color-blue, #0a84ff)') + ' !important';
+              ]]]
+        entity_picture:
+          - opacity: "1 !important"
+          - filter: none !important

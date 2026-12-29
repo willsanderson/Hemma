@@ -1281,7 +1281,7 @@ window.hemmaMenuGlass = {
       owed = next;
       if (changed) window.dispatchEvent(new CustomEvent('hemma-restart-owed'));
     }, function () {}).then(function () { busy = false; });
-    if (!subbed) { subbed = true; try { h.connection.subscribeEvents(function () { setTimeout(load, 300); }, 'repairs_issue_registry_updated').catch(function () { subbed = false; }); } catch (e) { subbed = false; } }
+    if (!subbed) { subbed = true; try { h.connection.subscribeEvents(function () { setTimeout(load, 300); if (window._hemmaRepairs) setTimeout(window._hemmaRepairs.load, 300); }, 'repairs_issue_registry_updated').catch(function () { subbed = false; }); } catch (e) { subbed = false; } }
   }
   window.hemmaRestartOwed = function () { if (Date.now() - at > 60000) load(); return owed; };
 })();
@@ -1714,9 +1714,29 @@ window.hemmaMenuGlass = {
     im.onload = im.onerror = function () { requestAnimationFrame(go); };
     im.src = u;
   };
-  window.hemmaBatteryGlyph = function (pct, charging) {
+  window.hemmaMbps = function (st, v) {
+    var n = parseFloat(v === undefined ? st && st.state : v);
+    if (!isFinite(n)) return null;
+    var m = /^([kmgt]?)(i?)(bits?|b)\s*(?:\/\s*s|ps)/i.exec(String((st.attributes || {}).unit_of_measurement || '').trim());
+    return m ? n * Math.pow(m[2] ? 1024 : 1000, ' kmgt'.indexOf(m[1].toLowerCase() || ' ')) * (m[3] === 'B' ? 8 : 1) / 1e6 : n;
+  };
+  window.hemmaBatLow = function () {
+    var n = Number(window.HEMMA_NOTIFY_BATTERY);
+    return isFinite(n) && n > 0 ? n : 20;
+  };
+  // Someone at the door, not merely seen there: a camera named "Doorbell" puts that word in every one of its sensors.
+  var RING_END = /(^|[._])(ding|doorbell|chime|ring|ringing|visitor|button|press|pressed)(_\d+)?$/;
+  var RING_WORD = /doorbell|(^|[._])(ding|chime)([._]|$)/;
+  var SEEN_WORD = /[._](motion|person|people|human|animal|pet|dog|cat|vehicle|car|package|parcel|face|sound|audio|baby|occupancy|presence|moving|movement|object|line|zone|intrusion|tamper|battery|charging|light|connected|connectivity|online|status|recording|privacy|bewegung|fahrzeug|tier|haustier|paket|gesicht|personne|mouvement|vehicule|colis|persona|movimiento|vehiculo|paquete|rorelse|fordon|djur)([._]|$)/;
+  window.hemmaIsRing = function (id, dc) {
+    id = String(id || '').toLowerCase();
+    if (dc === 'doorbell') return true;
+    if (dc && dc !== 'occupancy' && dc !== 'button') return false;
+    return RING_END.test(id) || (RING_WORD.test(id) && !SEEN_WORD.test(id));
+  };
+  window.hemmaBatteryGlyph = function (pct, charging, low) {
     var p = Math.max(0, Math.min(100, Math.round(Number(pct) || 0)));
-    var fill = charging ? 'var(--hv-batt-chg, #34C759)' : (p <= 20 ? '#FF3B30' : 'var(--hv-batt-fill, #fff)');
+    var fill = charging ? 'var(--hv-batt-chg, #34C759)' : (p <= (low || 20) ? '#FF3B30' : 'var(--hv-batt-fill, #fff)');
     var u = 'g' + p + (charging ? 'c' : '');
     var BOLT = 'M14.69 0.15 7.48 7.15H12.25L10.48 12.95 17.55 5.65H12.8z';
     var bolt = charging ? '<path d="' + BOLT + '" style="fill:none;stroke:var(--hv-batt-bolt-edge, rgba(0,0,0,0.55));stroke-width:1.35;stroke-linejoin:round"/>'
@@ -2276,6 +2296,26 @@ window.hemmaMenuGlass = {
     };
   }
 
+  // Music Assistant adds its own player for a speaker that is already here; the two devices share an id or a MAC.
+  window._hemmaOneSpeaker = function (ids, states) {
+    const H = (typeof document !== 'undefined' && (document.querySelector('home-assistant') || {}).hass) || {};
+    const flat = (v) => String(v || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    const info = (id) => {
+      const e = (H.entities || {})[id] || {}, d = (H.devices || {})[e.device_id] || {}, ma = e.platform === 'music_assistant';
+      const keys = (d.identifiers || []).concat(d.connections || []).map((x) => flat(x[1])).filter((k) => k.length >= 8);
+      return { ma, keys: ma ? keys.map((k) => (/^ap[0-9a-f]{12}$/.test(k) ? k.slice(2) : k)) : keys };
+    };
+    const score = (id) => { const s = states[id] || {}; return s.state === 'playing' || s.state === 'buffering' ? 2 : s.state === 'paused' ? 1 : 0; };
+    const out = [];
+    ids.forEach((id) => {
+      const me = info(id);
+      const k = out.findIndex((o) => o.i.ma !== me.ma && o.i.keys.some((x) => me.keys.includes(x)));
+      if (k < 0) out.push({ id, i: me });
+      else if (score(id) > score(out[k].id)) out[k] = { id, i: me };
+    });
+    return out.map((o) => o.id);
+  };
+
   if (typeof window._hemmaNPSources !== 'function') {
     window._hemmaNPSources = function (states, V) {
       const norm = (x) => String(x ?? '').trim();
@@ -2382,6 +2422,8 @@ window.hemmaMenuGlass = {
           posAt: ms(a.media_position_updated_at),
         });
       }
+      const one = window._hemmaOneSpeaker(out.map((r) => r.entity), states);
+      if (one.length < out.length) out.splice(0, out.length, ...out.filter((r) => one.includes(r.entity)));
 
       for (const { i, sid, tau } of window._hemmaPlexSrc(V, states)) {
         const sState = sid && states[sid];
@@ -2722,6 +2764,7 @@ window.hemmaMenuGlass = {
         parts.push(acc.eid + String(sa && sa.state) + String(saa.game || '') + String(saa.game_details || '') + artSig(saa.game_image_main || saa.game_image_large || saa.game_image_header || ''));
       }));
       parts.push('pin:' + String(V.pinned_key || ''));
+      parts.push('dev:' + !!(ha && ha.hass && ha.hass.devices));
       const sig = parts.join('|');
       const c = window._hemmaNPStore(V, 'memo');
       if (c.sig === sig && c.states === states) return c.list;
@@ -6049,18 +6092,20 @@ window.hemmaMenuGlass = {
       const COLORS = ['#00C3D0', '#FFCC00', '#0A84FF', '#FF453A', '#BF5AF2', '#30D158', '#FF9F0A', '#64D2FF', '#FF375F', '#5E5CE6', '#AC8E68', '#66D4CF'];
       const range = this._enRange || 'day';
       const days = range === 'week' ? 7 : range === 'month' ? 30 : 1, n = range === 'day' ? 24 : days;
-      const day = new Date(); day.setHours(0, 0, 0, 0);
+      const CC = window.hemmaCal, W = (t) => (window.hemmaHere ? window.hemmaHere(t, true) : new Date(t));
+      const day = W(Date.now()); day.setHours(0, 0, 0, 0);
       const start = new Date(day); start.setDate(start.getDate() - (days - 1));
+      const from = CC ? new Date(CC.addDays(this._hass, Date.now(), 1 - days, CC.home(this._hass))) : start;
       let stats = {};
       try {
-        stats = await this._hass.callWS({ type: 'recorder/statistics_during_period', start_time: start.toISOString(),
+        stats = await this._hass.callWS({ type: 'recorder/statistics_during_period', start_time: from.toISOString(),
           period: range === 'day' ? 'hour' : 'day', statistic_ids: devices.map((d) => d.stat_consumption), types: ['change'], units: { energy: 'kWh' } });
       } catch (_) { stats = {}; }
       if (!row.isConnected || (this._enRange || 'day') !== range) return;
       const st = (this._hass && this._hass.states) || {};
       const lang = this._hass && this._hass.language;
       const slotOf = (t) => {
-        const d = new Date(typeof t === 'number' ? t : Date.parse(t));
+        const d = W(typeof t === 'number' ? t : Date.parse(t));
         if (range === 'day') return d.getHours();
         const m = new Date(d); m.setHours(0, 0, 0, 0);
         return Math.round((m - start) / 86400000);
@@ -6081,7 +6126,7 @@ window.hemmaMenuGlass = {
       const sum = devs.reduce((a, d) => a + d.total, 0);
       const keep = row._en && row._en.range === range && row._en.n === n && row._en.count === devs.length;
       const E = row._en = { range, n, count: devs.length, sel: keep ? row._en.sel : null, cur: keep ? row._en.cur : null, shown: row._en ? row._en.shown : 0, raf: 0, nraf: 0 };
-      const past = range === 'day' ? new Date().getHours() + 1 : n;
+      const past = range === 'day' ? W(Date.now()).getHours() + 1 : n;
       const sub = range === 'day' ? _hemmaT('nav.energy_today', 'Today') : range === 'week' ? _hemmaT('nav.energy_past_week', 'Past 7 Days') : _hemmaT('nav.energy_past_month', 'Past 30 Days');
       const seg = [['day', _hemmaT('nav.energy_day', 'Day')], ['week', _hemmaT('nav.energy_week', 'Week')], ['month', _hemmaT('nav.energy_month', 'Month')]]
         .map(([k, l]) => '<button type="button" data-r="' + k + '" aria-pressed="' + (k === range) + '">' + esc(l) + '</button>').join('');
@@ -10849,8 +10894,9 @@ window.hemmaMenuGlass = {
 
     _morphStart(card, g, s, root, look, end, box, mo, G, t, x, y, S, ends) {
       var M = window.hemmaMorph;
-      mo.fade = M.tileFade(card, G.dur);
-      M.material(g, look, end.bg, end.filter, G.dur);
+      var hero = M.heroFly && this._heroOf(), face = hero && hero.face ? 'face' : false;
+      mo.fade = M.tileFade(card, G.dur, false, face);
+      M.material(g, look, end.bg, end.filter, G.dur, false, face);
       g.animate([M.geometry(this._morphFrame(t, box, look, 0)), M.geometry(this._morphFrame(null, box, look, 1))], { duration: G.dur, easing: G.ease, fill: 'backwards' })
         .finished.then(() => {
           if (this._morph !== mo) return;
@@ -10858,15 +10904,14 @@ window.hemmaMenuGlass = {
           s.style.removeProperty('overflow');
           this._rescroll();
         }).catch(function () {});
-      var hero = M.heroFly && this._heroOf();
       if (hero) {
         var flight = document.createElement('div');
         flight.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:2;';
         root.appendChild(flight);
         // A card the tile grows into (the media player) is real content that fades in with the morph; only a control the tile flies into waits hidden.
-        if (!hero.card) hero.el.style.visibility = 'hidden';
-        M.heroFly(card, look, hero, true, G.dur, G.ease, flight);
-        ends.push(function () { hero.el.style.visibility = ''; flight.remove(); });
+        if (!hero.card) this._heroHide(hero, true);
+        M.heroFly(card, look, Object.assign({ glass: g }, hero), true, G.dur, G.ease, flight);
+        ends.push(() => { this._heroHide(hero, false); flight.remove(); });
       }
       var self = this;
       var full = { left: x, top: y, right: x + S.width, bottom: y + S.height };
@@ -10884,18 +10929,18 @@ window.hemmaMenuGlass = {
       var held = [], ends = [], animate = Element.prototype.animate;
       Element.prototype.animate = function () { var a = animate.apply(this, arguments); a.pause(); held.push(a); return a; };
       try {
-        mo.fade = M.tileFade(card, G.dur);
+        var hero = M.heroFly && this._heroOf(true);
+        mo.fade = M.tileFade(card, G.dur, false, hero && hero.face ? 'face' : false);
         var layer = document.createElement('div');
         layer.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:2;';
         root.appendChild(layer);
         var t = look.rect;
-        var hero = M.heroFly && this._heroOf(true);
         if (hero && hero.card && M.solid && M.solid(getComputedStyle(hero.el).backgroundColor)) { hero.under = true; layer.style.zIndex = '0'; }
         if (hero) {
-          if (!hero.card) hero.el.style.visibility = 'hidden';
+          if (!hero.card) this._heroHide(hero, true);
           M.heroFly(card, look, hero, true, G.dur, G.ease, layer);
         }
-        ends.push(() => { if (hero) hero.el.style.visibility = ''; layer.remove(); this._rescroll(); });
+        ends.push(() => { if (hero) this._heroHide(hero, false); layer.remove(); this._rescroll(); });
         // Minimal's sheet keeps following the dashboard color while it is open, rather than the color it opened with.
         if (this.hasAttribute('hvl')) ends.push(() => { const sc = root.querySelector('.scrim'); if (!sc || !this._morph) return; sc.style.backgroundColor = 'var(--hemma-stage-dim)'; sc.getAnimations().forEach((a) => a.cancel()); });
         // Corner buttons are fixed to the screen, which a scaling popup turns into fixed to itself: they wait for it to land, then fade in where they belong.
@@ -10953,24 +10998,24 @@ window.hemmaMenuGlass = {
       card.style.visibility = '';
       if (mo.fade) mo.fade.cancel();
       var hero = M.heroFly && this._heroOf(true);
-      mo.fade = M.tileFade(card, S.dur, true, hero ? (hero.card ? 'card' : 'land') : false);
+      mo.fade = M.tileFade(card, S.dur, true, hero ? (hero.card ? 'card' : hero.face ? 'face' : 'land') : false);
       root.querySelector('.scrim').style.removeProperty('background-color');
       root.querySelector('.scrim').animate([this._stageVeil(true), this._stageVeil(false)], { duration: S.dur * 0.85, easing: 'ease-in-out', fill: 'forwards' });
       var holder = document.createElement('div');
       holder.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:2;';
       root.appendChild(holder);
       mo.holder = holder;
-      if (M.bounce) M.bounce(holder, back.rect, S.dur);
+      if (M.bounce && !(hero && hero.face)) M.bounce(holder, back.rect, S.dur);
       if (hero && hero.card && M.solid && M.solid(getComputedStyle(hero.el).backgroundColor)) { hero.under = true; holder.style.zIndex = '0'; }
       if (hero) {
-        if (!hero.card) hero.el.style.visibility = 'hidden';
+        if (!hero.card) this._heroHide(hero, true);
         M.heroFly(card, back, Object.assign({ land: true }, hero), false, S.dur, S.ease, holder);
       }
       var zoom = hero ? null : this._stageZoom(back.rect);
       [this._header, this.content].forEach(function (e) {
         if (!e || e.hidden) return;
         if (zoom) e.animate([{ transform: 'none' }, { transform: zoom }], { duration: S.dur, easing: S.ease, fill: 'forwards' });
-        e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: S.dur * (hero && hero.card ? 0.15 : 0.5), easing: 'ease-in', fill: 'forwards' });
+        e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: S.dur * (hero && hero.card ? 0.15 : hero && hero.face ? 0.25 : 0.5), easing: 'ease-in', fill: 'forwards' });
       });
       return S.dur;
     }
@@ -11069,7 +11114,7 @@ window.hemmaMenuGlass = {
       var S = M.timed ? M.timed(M.shrink, back.rect, R.left, R.top, R.width, R.height) : M.shrink;
       if (mo.fade) mo.fade.cancel();
       var hero = M.heroFly && this._heroOf();
-      mo.fade = M.tileFade(card, S.dur, true, hero ? (hero.card ? 'card' : 'land') : false);
+      mo.fade = M.tileFade(card, S.dur, true, hero ? (hero.card ? 'card' : hero.face ? 'face' : 'land') : false);
       mo.box = { x: R.left, y: R.top, w: R.width, h: R.height };
       this.surface.style.animation = 'none';
       this.surface.style.overflow = 'visible';
@@ -11077,7 +11122,7 @@ window.hemmaMenuGlass = {
       Object.assign(g.style, { inset: 'auto', left: '0px', top: '0px', width: R.width + 'px', height: R.height + 'px', overflow: 'hidden' });
       g.animate([M.geometry(this._morphFrame(null, mo.box, back, 1)), M.geometry(this._morphFrame(back.rect, mo.box, back, 0))],
         { duration: S.dur, easing: S.ease, fill: 'forwards' });
-      M.material(g, back, mo.end.bg, mo.end.filter, S.dur, true, !!hero);
+      M.material(g, back, mo.end.bg, mo.end.filter, S.dur, true, hero && hero.face ? 'face' : !!hero, S.ease);
       mo.look = back;
       var self = this;
       var full = { left: R.left, top: R.top, right: R.right, bottom: R.bottom };
@@ -11086,19 +11131,25 @@ window.hemmaMenuGlass = {
         if (!e || e.hidden) return;
         e.animate([{ clipPath: self._morphClip(e, full, radius) }, { clipPath: self._morphClip(e, back.rect, back.radius) }],
           { duration: S.dur, easing: S.ease, fill: 'forwards' });
-        e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: S.dur * 0.3, easing: 'ease-in', fill: 'forwards' });
+        e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: S.dur * (hero && hero.face ? 0.18 : 0.3), easing: hero && hero.face ? 'ease-out' : 'ease-in', fill: 'forwards' });
       });
       var holder = document.createElement('div');
       holder.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:2;';
       root.appendChild(holder);
       mo.holder = holder;
-      if (M.bounce) M.bounce(holder, back.rect, S.dur);
+      if (M.bounce && !(hero && hero.face)) M.bounce(holder, back.rect, S.dur);
       // The control is what lands as the tile, so the glass clears early and the control takes the tile's fill.
       if (hero) {
-        if (!hero.card) hero.el.style.visibility = 'hidden';
-        M.heroFly(card, back, Object.assign({ land: true }, hero), false, S.dur, S.ease, holder);
+        if (!hero.card) this._heroHide(hero, true);
+        M.heroFly(card, back, Object.assign({ land: true, glass: g }, hero), false, S.dur, S.ease, holder);
       }
       return S.dur;
+    }
+
+    // A cover's shadow belongs to the box around it, which would stay behind as an empty frame.
+    _heroHide(hero, on) {
+      hero.el.style.visibility = on ? 'hidden' : '';
+      if (hero.shade) hero.shade.style.boxShadow = on ? 'none' : '';
     }
 
     // A phone popup with no control to fly into names a card instead; desktop keeps growing from the tile.
@@ -11132,7 +11183,7 @@ window.hemmaMenuGlass = {
       [g, this._header, this.content, root.querySelector('.grab')].forEach(function (e) {
         if (e) e.getAnimations().forEach(function (a) { a.cancel(); });
       });
-      ['inset', 'left', 'top', 'width', 'height', 'overflow', 'animation', 'box-shadow'].forEach(function (k) { g.style.removeProperty(k); });
+      ['inset', 'left', 'top', 'width', 'height', 'overflow', 'animation', 'box-shadow', 'visibility'].forEach(function (k) { g.style.removeProperty(k); });
       ['left', 'top', 'overflow', 'animation', 'visibility', 'transition', 'transform'].forEach((k) => this.surface.style.removeProperty(k));
       if (rim) rim.style.removeProperty('animation');
       this.content.style.removeProperty('animation');
@@ -11206,7 +11257,8 @@ window.hemmaMenuGlass = {
       }
       held.forEach(function (a) { a.play(); });
       this._morphReset();
-      this.surface.addEventListener('animationend', finish, { once: true });
+      var settle = () => Promise.all(this.scrim.getAnimations().map((a) => a.finished.catch(() => {}))).then(finish);
+      this.surface.addEventListener('animationend', settle, { once: true });
       setTimeout(finish, 400);
     }
 
@@ -12980,8 +13032,9 @@ window.hemmaMenuGlass = {
     }
     var bits = [];
     if (watered) {
-      var d0 = new Date(); d0.setHours(0, 0, 0, 0);
-      var dw = new Date(ms(watered)); dw.setHours(0, 0, 0, 0);
+      var here = window.hemmaHere || function (t) { return new Date(t); };
+      var d0 = here(Date.now()); d0.setHours(0, 0, 0, 0);
+      var dw = here(ms(watered)); dw.setHours(0, 0, 0, 0);
       var days = Math.round((d0 - dw) / 86400000);
       bits.push(days <= 0 ? _hemmaT('plant.watered_today', 'Watered today')
         : days === 1 ? _hemmaT('plant.watered_yesterday', 'Watered yesterday') : _hemmaT('plant.watered_days_ago', 'Watered {n} days ago', { n: days }));
@@ -13159,8 +13212,9 @@ window.hemmaMenuGlass = {
     var loc = (h && h.locale) || {};
     var lang = loc.language || (h && h.language) || undefined;
     var hour12 = loc.time_format === '12' ? true : loc.time_format === '24' ? false : undefined;
-    var d = new Date(ms);
-    var now = new Date();
+    var here = window.hemmaHere || function (t) { return new Date(t); };
+    var d = here(ms);
+    var now = here(Date.now());
     var day = function (x) { return new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(); };
     var days = Math.round((day(now) - day(d)) / 864e5);
     try {
@@ -13244,7 +13298,7 @@ window.hemmaMenuGlass = {
   function isDoorbell(id, st) {
     if (id.indexOf('event.') === 0) return dc(st) === 'doorbell';
     if (id.indexOf('binary_sensor.') === 0) {
-      return dc(st) === 'occupancy' && /doorbell|ding|chime/i.test(id);
+      return dc(st) === 'occupancy' && /doorbell|ding|chime/i.test(id) && window.hemmaIsRing(id, 'occupancy');
     }
     return false;
   }
@@ -13471,14 +13525,14 @@ window.hemmaMenuGlass = {
       var list = ((res && res.issues) || []).filter(function (i) { return !i.ignored && i.active !== false && !i.dismissed_version; });
       list.sort(function (a, b) { return (rank[a.severity] == null ? 3 : rank[a.severity]) - (rank[b.severity] == null ? 3 : rank[b.severity]) || String(b.created || '').localeCompare(String(a.created || '')); });
       var doms = [].concat.apply([], list.map(function (i) { return [i.domain, i.issue_domain]; })).filter(function (d) { return d; }).filter(function (d, k, all) { return all.indexOf(d) === k; });
-      var load = doms.length && hass.loadBackendTranslation ? Promise.resolve(hass.loadBackendTranslation('issues', doms)).catch(function () {}) : Promise.resolve();
+      var load = doms.length && hass.loadBackendTranslation ? Promise.all(['issues', 'title'].map(function (c) { return Promise.resolve(hass.loadBackendTranslation(c, doms)).catch(function () {}); })) : Promise.resolve();
       return load.then(function () {
         var H = hassOf() || hass;
         REPAIRS = list.map(function (i) {
           var t = '';
           [i.domain, i.issue_domain].forEach(function (dom) { if (!t && dom) try { t = H.localize('component.' + dom + '.issues.' + i.translation_key + '.title', i.translation_placeholders || {}); } catch (e) {} });
           if (!t) { t = String(i.translation_key || i.issue_id).replace(/_/g, ' '); t = t.charAt(0).toUpperCase() + t.slice(1); }
-          return { id: i.domain + '/' + i.issue_id, severity: i.severity, title: t, when: Date.parse(i.created || '') || Date.now() };
+          return { id: i.domain + '/' + i.issue_id, severity: i.severity, title: t, when: Date.parse(i.created || '') || Date.now(), issue: i };
         });
         var sig = REPAIRS.map(function (r) { return r.id; }).join('|');
         var changed = sig !== repairsSig;
@@ -13488,6 +13542,10 @@ window.hemmaMenuGlass = {
     }).catch(function () { return false; });
   }
   window._hemmaRepairs = function () { return REPAIRS.slice(); };
+  window._hemmaRepairs.load = function () {
+    var h = hassOf();
+    return h ? fetchRepairs(h).then(function (changed) { if (changed) { window.dispatchEvent(new CustomEvent('hemma-repairs')); collect(); } }) : Promise.resolve();
+  };
 
   function standing(hass) {
     var rows = [];
@@ -13539,6 +13597,7 @@ window.hemmaMenuGlass = {
         sub: REPAIRS[0].title,
         icon: 'exclamation',
         tone: 'warn',
+        repair: REPAIRS.length === 1 ? REPAIRS[0].id : 'all',
         nav: '/config/repairs',
       });
     }
@@ -13572,8 +13631,7 @@ window.hemmaMenuGlass = {
       });
     }
 
-    var lowPct = Number(window.HEMMA_NOTIFY_BATTERY);
-    if (!isFinite(lowPct)) lowPct = 20;
+    var lowPct = window.hemmaBatLow();
     var holdMin = Number(window.HEMMA_NOTIFY_BATTERY_HOLD);
     if (!isFinite(holdMin) || holdMin < 0) holdMin = BATTERY_HOLD_MIN;
     var nowMs = Date.now();
@@ -13620,39 +13678,40 @@ window.hemmaMenuGlass = {
       gas: { word: _hemmaT('notify.safety.gas', 'Gas detected'), icon: 'gas' },
       carbon_monoxide: { word: _hemmaT('notify.safety.carbon_monoxide', 'Carbon monoxide detected'), icon: 'exclamation' },
       safety: { word: _hemmaT('notify.safety.safety', 'Safety alert'), icon: 'exclamation' },
+      tamper: { word: _hemmaT('notify.safety.tamper', 'Tampering detected'), icon: 'exclamation' },
     };
-    if (on('safety')) {
+    if (on('safety') || on('tamper')) {
       ids.forEach(function (id) {
         if (id.indexOf('binary_sensor.') !== 0) return;
         var st = S[id];
         if (st.state !== 'on') return;
-        var kind = SAFETY[dc(st)];
-        if (!kind) return;
+        var cls = dc(st), kind = SAFETY[cls], tam = cls === 'tamper';
+        if (!kind || !on(tam ? 'tamper' : 'safety')) return;
         var ep = HAZ.open[id];
         rows.push({
           id: 'hemma:safety:' + id,
           when: (ep && ep.start) || Date.parse(st.last_changed || '') || Date.now(),
           label: kind.word,
-          sub: roomOf(id) || nameOf(st),
+          sub: tam ? nameOf(st).replace(/\s+tamper(ing)?( detection| alarm)?$/i, '') : roomOf(id) || nameOf(st),
           icon: kind.icon,
           tone: 'bad',
           entity: id,
           rank: 1,
-          urgent: true,
+          urgent: !tam,
         });
       });
     }
 
-    var clock = function (ms) { return new Date(ms).toLocaleTimeString((hass.locale && hass.locale.language) || undefined, { hour: 'numeric', minute: '2-digit' }); };
+    var clock = function (ms) { return (window.hemmaHere ? window.hemmaHere(ms) : new Date(ms)).toLocaleTimeString((hass.locale && hass.locale.language) || undefined, { hour: 'numeric', minute: '2-digit' }); };
     HAZ.ended.forEach(function (e) {
-      if (HAZ.open[e.entity] || !(e.kind === 'alarm' ? on('alarm') : on('safety'))) return;
+      if (HAZ.open[e.entity] || !on(e.kind === 'alarm' || e.kind === 'tamper' ? e.kind : 'safety')) return;
       var kind = e.kind === 'alarm' ? { word: _hemmaT('notify.safety.alarm', 'Alarm triggered'), icon: 'alarm-fill' } : SAFETY[e.kind];
       if (!kind) return;
       rows.push({
         id: 'hemma:hazard:' + e.id,
         when: e.end,
         label: kind.word,
-        sub: (e.room || e.name || '') + ' · ' + _hemmaT('notify.hazard_span', '{a} to {b}', { a: clock(e.start), b: clock(e.end) }),
+        sub: (e.kind === 'tamper' ? e.name || e.room || '' : e.room || e.name || '') + ' · ' + _hemmaT('notify.hazard_span', '{a} to {b}', { a: clock(e.start), b: clock(e.end) }),
         icon: kind.icon,
         tone: 'accent',
         entity: S[e.entity] ? e.entity : null,
@@ -13730,7 +13789,7 @@ window.hemmaMenuGlass = {
 
     if (on('plants')) {
       var midnight = new Date();
-      midnight.setHours(0, 0, 0, 0);
+      if (window.hemmaCal) midnight = new Date(window.hemmaCal.dayStart(hass, Date.now())); else midnight.setHours(0, 0, 0, 0);
       ids.forEach(function (id) {
         if (id.indexOf('plant.') !== 0) return;
         var st = S[id];
@@ -13781,6 +13840,32 @@ window.hemmaMenuGlass = {
           tone: 'accent',
           entity: a.entity,
         });
+      });
+    }
+
+    if (on('appliances') && window.hemmaAppliance && window.hemmaApplianceTiles) {
+      var told = {};
+      appliances().forEach(function (a) { told[a.entity] = 1; });
+      window.hemmaApplianceTiles().forEach(function (t) {
+        var V = t.variables || {}, m;
+        if (V.finished_notify === false) return;
+        m = window.hemmaAppliance.model(hass, t.entity, V);
+        if (!m.id || told[m.id] || told[t.entity]) return;
+        told[m.id] = 1;
+        var row = { name: t.name || window.hemmaAppliance.typeName(m.type) };
+        var out = { icon: m.type, entity: t.entity || m.id, opens: ['hemma_appliance', 'hemma_popup_appliance'] };
+        if (m.state === 'finished') {
+          out.id = 'hemma:appliance-done:' + m.id; out.when = m.finishedAt; out.tone = 'good';
+          out.label = _hemmaT('notify.finished', '{name} finished', row); out.sub = roomOf(m.id);
+        } else if (m.state === 'problem') {
+          out.id = 'hemma:appliance-problem:' + m.id; out.when = Date.parse((S[m.id] || {}).last_changed || '') || Date.now(); out.tone = 'warn';
+          out.label = _hemmaT('notify.needs_attention', '{name} needs attention', row); out.sub = (m.problems[0] || {}).title || null;
+        } else if (m.state === 'running' && m.left != null && m.started) {
+          out.id = 'hemma:appliance:' + m.id; out.when = m.started; out.tone = 'accent';
+          out.label = m.left > 0 ? _hemmaT('notify.appliance_running', '{name} is running', row) : _hemmaT('notify.appliance_finishing', '{name} is finishing up', row);
+          out.sub = m.sub;
+        } else return;
+        rows.push(out);
       });
     }
 
@@ -14089,6 +14174,19 @@ window.hemmaMenuGlass = {
   }
 
 
+  function showEntity(id) {
+    if (window.hemmaSensorPop && window.hemmaSensorPop(id)) return;
+    var h = hassOf(), st = h && h.states[id];
+    if (st && st.state !== 'unavailable' && id.indexOf('person.') === 0 && window.hemmaPopup && customElements.get('hemma-person-panel')) {
+      window.hemmaPopup.open({ title: '', dismissable: true, close: false,
+        style: '--popup-min-width: 300px; --popup-max-width: 300px; --popup-min-width-narrow: 300px; --hemma-popup-radius: 34px; --hemma-popup-tint: rgba(0, 0, 5, 0.16);',
+        content: { type: 'custom:hemma-person-panel', entity: id, name: '' } });
+      return;
+    }
+    var ha = document.querySelector('home-assistant');
+    if (ha) ha.dispatchEvent(new CustomEvent('hass-more-info', { bubbles: true, composed: true, detail: { entityId: id } }));
+  }
+
   function openTarget(what, fallbackEntity) {
     // dataset stringifies an array, so a retagged row arrives comma-joined.
     var names = Array.isArray(what) ? what
@@ -14099,6 +14197,7 @@ window.hemmaMenuGlass = {
       if (fallbackEntity && window.hemmaPopup) window.hemmaPopup.moreInfo(fallbackEntity);
     };
     if (!names.length) return fall();
+    if (window.hemmaOpenTile && window.hemmaOpenTile(names, fallbackEntity)) return;
     if (names.indexOf('hemma_updates') !== -1 && window.hemmaOpenUpdates && window.hemmaOpenUpdates(fallbackEntity)) return;
     tapCard(cardWithTemplate(names, fallbackEntity), function (hit) {
       if (hit) return;
@@ -14163,6 +14262,7 @@ window.hemmaMenuGlass = {
       _cleared = { cleared_at: Number(msg && msg.cleared_at) || 0, ids: (msg && msg.ids) || {} };
       keepCleared();
       shown();
+      window.dispatchEvent(new CustomEvent('hemma-appliance'));
     }, { type: 'hemma/notify/subscribe' })).catch(function () {});
     Promise.resolve(conn.subscribeMessage(function (msg) {
       HAZ = { open: (msg && msg.open) || {}, ended: (msg && msg.ended) || [] };
@@ -14527,7 +14627,7 @@ window.hemmaMenuGlass = {
       'hemma:plant': _hemmaT('notify.group.plants', 'Plants'),
       'hemma:appliance': _hemmaT('notify.group.appliances', 'Appliances'),
     };
-    var g = groupOf(r);
+    var g = groupOf(r).replace(/^(hemma:appliance)-\w+$/, '$1');
     if (KIND[g]) return KIND[g];
     var h = hassOf();
     var st = h && h.states && h.states[r.entity];
@@ -14756,16 +14856,11 @@ window.hemmaMenuGlass = {
 
     var activate = function (row) {
       nc._close();
+      if (row.repair && window.hemmaOpenUpdates && window.hemmaOpenUpdates(null, row.repair)) return;
       if (row.nav) { history.pushState(null, '', row.nav); window.dispatchEvent(new CustomEvent('location-changed', { detail: { replace: false } })); return; }
       if (row.opens) { openTarget(row.opens, row.entity); return; }
       if (!row.entity) return;
-      if (window.hemmaSensorPop && window.hemmaSensorPop(row.entity)) return;
-      var h = ha();
-      if (h) {
-        h.dispatchEvent(new CustomEvent('hass-more-info', {
-          bubbles: true, composed: true, detail: { entityId: row.entity },
-        }));
-      }
+      showEntity(row.entity);
     };
 
     var makeHead = function (u) {
@@ -15497,7 +15592,7 @@ window.hemmaMenuGlass = {
   }
 
   // The categories a dashboard can switch off, as the panel writes them.
-  var TYPES = ['safety', 'air', 'locks', 'alarm', 'doorbell', 'doors', 'people', 'people_mine',
+  var TYPES = ['safety', 'tamper', 'air', 'locks', 'alarm', 'doorbell', 'doors', 'people', 'people_mine',
     'vacuum', 'appliances', 'plants', 'battery', 'updates', 'restart', 'plex'];
 
   function configureFrom(V) {
@@ -15547,16 +15642,17 @@ window.hemmaMenuGlass = {
     markAll: seal,
     get count() { return unread(); },
     get rows() { return _rows.slice(); },
+    clearedAt: function (id) { return _cleared.ids[id] || 0; },
+    setCleared: function (id, at) { clearRows([{ id: id, when: at }], false); },
     // What a tap on the row does in the notification center, for places that list the same rows (the screensaver).
     activate: function (row) {
       if (!row) return;
       if (_center) _center._close();
+      if (row.repair && window.hemmaOpenUpdates && window.hemmaOpenUpdates(null, row.repair)) return;
       if (row.nav) { history.pushState(null, '', row.nav); window.dispatchEvent(new CustomEvent('location-changed', { detail: { replace: false } })); return; }
       if (row.opens) { openTarget(row.opens, row.entity); return; }
       if (!row.entity) return;
-      if (window.hemmaSensorPop && window.hemmaSensorPop(row.entity)) return;
-      var h = document.querySelector('home-assistant');
-      if (h) h.dispatchEvent(new CustomEvent('hass-more-info', { bubbles: true, composed: true, detail: { entityId: row.entity } }));
+      showEntity(row.entity);
     },
   };
 
@@ -16519,4 +16615,623 @@ window.hemmaMenuGlass = {
 
   window.hemmaHome = { CATS: CATS, SLOTS: SLOTS, keyOf: keyOf, categoryOf: categoryOf, derive: derive, read: read, compare: compare,
     debug: debug, tileFor: tileFor, roomCards: roomCards };
+})();
+
+(function () {
+  if (window.hemmaAppliance) return;
+  var MIN = 60000, HOUR = 36e5, DAY = 864e5;
+  var T = function (k, en, v) {
+    if (window._hemmaT) return window._hemmaT(k, en, v);
+    var x = String(en);
+    if (v) for (var p in v) x = x.split('{' + p + '}').join(String(v[p]));
+    return x;
+  };
+  var _last = null;
+  function hassOr(h) {
+    if (h && h.entities) _last = h;
+    if (h) return h;
+    var el = document.querySelector('home-assistant');
+    return (el && el.hass) || _last;
+  }
+
+  // ── Reading a state ────────────────────────────────────────────────────────
+
+  var OFFLINE = /^(unavailable|unknown|none|not_connected|disconnected|)$/;
+  var _miele = {};
+  var CUT = /abort|cancel|abgebrochen|avbrut|annul/;
+  var WORDS = [
+    ['off', /^(not_running|power_off|off|stop|stopped|idle|standby|inactive|sleep|aus|av|gestoppt|leerlauf|stoppad|arret|arrete|eteint|apagado|apagada|parado|detenido|itzalita)$/],
+    ['problem', /(^|_)(error|failure|fault|power_fail|hard_stop|exception|program_interrupted|problem|leak|blocked|fehler|storung|fel|erreur|panne|fallo|averia)(_|$)|action_?required/],
+    ['delayed', /delay|waiting_(to|for)_start|reserv|scheduled|verzogert|geplant|schemalagd|differe|programado/],
+    ['paused', /(^|_)(paus[a-z]*|rinse_hold|hold|angehalten)(_|$)/],
+    ['finished', /(^|_)(end|ended|done|finish|finished|complete|completed|fertig|beendet|klar|fardig|termine|terminee|fini|terminado|finalizado|amaituta)$|^(wrinkle_(care|prevent)|anti_crease)$/],
+    ['ready', /^(on|ready|initial|initializing|power_on|programmed|program_selected|setting|preference|display_loadsize|detergent_amount|setdate|start|bereit|redo|pret|listo|available|fota|firmware|diagnosis|lock)$/],
+    ['running', /run|in_use|active|busy|working|wash|rins|spin|dry|soak|drain|tumbl|heat|cool|steam|clean|detect|sens|weigh|soft|refresh|steril|fill|disinfect|in_progress|process|lauft|wasch|spul|schleud|trock|tvatt|skolj|centrif|tork|kor|lavage|rincage|essorage|sechage|marche|lavado|lavando|aclarado|centrifugado|secado|marcha|abian/],
+  ];
+  function plain(s) {
+    s = String(s == null ? '' : s).trim().toLowerCase();
+    try { s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); } catch (e) {}
+    return s.replace(/[\s.\-]+/g, '_');
+  }
+  function kindOf(raw, id) {
+    var s = plain(raw);
+    if (OFFLINE.test(s)) return 'offline';
+    if (id && /^(binary_sensor|input_boolean|switch)\./.test(id)) return s === 'on' ? 'running' : 'off';
+    if (s === 'on' && id && !_miele[id]) return 'running';
+    if (CUT.test(s)) return 'off';
+    for (var i = 0; i < WORDS.length; i++) if (WORDS[i][1].test(s)) return WORDS[i][0];
+    return 'off';
+  }
+
+  // ── What the appliance is ──────────────────────────────────────────────────
+
+  var DISH = /dish[\s_-]*wash|dishcare|geschirrsp|sp(ü|ue|u)lmaschine|diskmaskin|lave[\s_-]*vaisselle|lavavajillas|lavaplatos|ontzi[\s_-]*garbigailu|洗碗/i;
+  var WASH = /washer|wash(ing)?[\s_-]*machine|clothes[\s_-]*wash|waschmaschine|waschtrockner|tv(ä|a)ttmaskin|lave[\s_-]*linge|lavadora|garbigailu|洗衣/i;
+  var DRYR = /dryer|drier|(^|[\s_.-])trockner|w(ä|ae|a)schetrockner|torktumlare|s(è|e)che[\s_-]*linge|secadora|lehorgailu|干衣|烘干/i;
+  var NOT = /hair|hand[\s_-]*dry|pressure|window[\s_-]*wash|filament|nail|haartrock|jet[\s_-]*wash/i;
+  function typeOfText(t) {
+    t = String(t || '');
+    if (!t || NOT.test(t)) return '';
+    if (DISH.test(t)) return 'dishwasher';
+    if (WASH.test(t)) return 'washer';
+    if (DRYR.test(t)) return 'dryer';
+    return '';
+  }
+
+  var _idx = { src: null };
+  function index(hass) {
+    if (_idx.src === hass.entities && _idx.src) return _idx;
+    var by = {}, E = hass.entities || {};
+    Object.keys(E).forEach(function (id) {
+      var d = E[id] && E[id].device_id;
+      if (d) (by[d] = by[d] || []).push(id);
+    });
+    _idx = { src: hass.entities, by: by, res: {} };
+    return _idx;
+  }
+  function keyOf(hass, id) { return String(((hass.entities || {})[id] || {}).translation_key || ''); }
+  function attr(hass, id) { return ((hass.states[id] || {}).attributes) || {}; }
+  function isPower(hass, id) {
+    var a = attr(hass, id);
+    return /^sensor\./.test(id) && (a.device_class === 'power' || /^k?W$/.test(String(a.unit_of_measurement || '')));
+  }
+  function watts(hass, id, raw) {
+    var n = parseFloat(raw);
+    return isFinite(n) ? n * (/^kW$/.test(String(attr(hass, id).unit_of_measurement || '')) ? 1000 : 1) : null;
+  }
+  var STEM = /_(operation_state|machine_state|run_state|current_state|current_status|status|state|running|power)$/;
+  function family(hass, id) {
+    var ix = index(hass), e = (hass.entities || {})[id], d = e && e.device_id;
+    if (d && ix.by[d]) return ix.by[d];
+    var stem = id.split('.')[1].replace(STEM, '');
+    return Object.keys(hass.states).filter(function (x) {
+      return x === id || (!((hass.entities || {})[x] || {}).device_id && x.split('.')[1].indexOf(stem) === 0);
+    });
+  }
+  function typeOf(hass, id) {
+    var e = (hass.entities || {})[id] || {}, d = (hass.devices || {})[e.device_id] || {};
+    var t = typeOfText(id + ' ' + (attr(hass, id).friendly_name || '') + ' ' + keyOf(hass, id));
+    if (t) return t;
+    t = typeOfText([d.name_by_user, d.name, d.model].filter(Boolean).join(' '));
+    if (t) return t;
+    var fam = e.device_id ? family(hass, id) : [];
+    for (var i = 0; i < fam.length; i++) {
+      t = typeOfText(keyOf(hass, fam[i]) + ' ' + (attr(hass, fam[i]).options || []).slice(0, 8).join(' '));
+      if (t) return t;
+    }
+    return '';
+  }
+
+  var STATUS_KEY = /^(operation_state|(washer|dryer|dishwasher)_machine_state|current_state(_for_location)?|status|(washer|dryer|dishwasher)_state)$/;
+  function statusScore(hass, id) {
+    var k = keyOf(hass, id), a = attr(hass, id), n = id.split('.')[1];
+    if (!hass.states[id]) return 0;
+    if (/^sensor\./.test(id)) {
+      if (STATUS_KEY.test(k)) return 100;
+      if (isPower(hass, id)) return 0;
+      if (a.unit_of_measurement || /^(timestamp|duration|energy|temperature|battery|signal_strength)$/.test(a.device_class || '')) return 0;
+      if (/(operation_state|machine_state|run_state|current_state|current_status)$/.test(n)) return 80;
+      if (/(job|door|remote|child|lock|connect|wifi|filter|salt|rinse|update|cloud|error|program|cycle|phase)/.test(n.replace(/^.*?(washer|dryer|machine)/, ''))) return 0;
+      if (/(status|state)$/.test(n)) return 70;
+      if (typeOfText(n) && a.device_class === 'enum') return (a.options || []).some(function (o) { return kindOf(o) === 'running'; }) && (a.options || []).some(function (o) { return /^(off|ready|finished)$/.test(kindOf(o)); }) ? 45 : 0;
+      if (/^[a-z_]*(washer|dryer|dishwasher|washing_machine)$/.test(n)) return 40;
+      return 0;
+    }
+    if (/^binary_sensor\./.test(id)) return a.device_class === 'running' ? 55 : /_running$/.test(n) ? 50 : 0;
+    if (/^input_(select|text)\./.test(id)) return typeOfText(n) ? 40 : 0;
+    if (/^input_boolean\./.test(id)) return typeOfText(n) ? 35 : 0;
+    return 0;
+  }
+  function best(hass, ids) {
+    var top = '', n = 0;
+    ids.forEach(function (id) { var s = statusScore(hass, id); if (s > n) { n = s; top = id; } });
+    return top;
+  }
+
+  var ROLE = {
+    time: function (h, id, k, n, a) {
+      if (!/^(sensor|input_datetime)\./.test(id) || /total|delay|relative|start|elapsed|running_time/.test(k + ' ' + n)) return 0;
+      if (/^(program_finish_time|completion_time|end_time|finish|remain|remaining_time)$/.test(k)) return a.device_class === 'timestamp' ? 100 : 90;
+      return /(finish|finish_time|finish_at|completion_time|end_time|remaining|remain|remaining_time|time_remaining|time_left|restzeit|minutes_left)$/.test(n) ? 60 : 0;
+    },
+    progress: function (h, id, k, n, a) { return /^sensor\./.test(id) && a.unit_of_measurement === '%' && /progress/.test(k + ' ' + n) ? 80 : 0; },
+    program: function (h, id, k, n) {
+      if (!/^(sensor|select|input_select)\./.test(id) || /phase|progress|finish|abort|type|time|dry_level/.test(k)) return 0;
+      var o = /^(active_program|program_id|current_dish_washing_course|current_course)$/.test(k) ? 100 : /^(selected_program|dishwasher_washing_course|washer_mode|dryer_mode|dishwasher_mode)$/.test(k) ? 80 : 0;
+      return o || (/(program|programme|programm|course|cycle|washer_mode|dryer_mode)$/.test(n) && !/count/.test(n) ? 60 : 0);
+    },
+    chooser: function (h, id, k, n) { return /^(select|input_select)\./.test(id) ? (/^(selected_program|dishwasher_washing_course|washer_cycle|dryer_cycle)$/.test(k) ? 100 : /(selected_program|washing_course|_cycle|_course)$/.test(n) ? 60 : 0) : 0; },
+    phase: function (h, id, k, n) { return /^sensor\./.test(id) ? (/_job_state$|^program_phase$/.test(k) ? 100 : /(job_state|program_phase|_phase|_stage)$/.test(n) ? 60 : 0) : 0; },
+    door: function (h, id, k, n, a) {
+      if (/^binary_sensor\./.test(id)) return a.device_class === 'door' ? 90 : a.device_class === 'opening' ? 70 : 0;
+      return /^sensor\./.test(id) && (k === 'door' || /(^|_)door(_state|_status)?$/.test(n)) ? 80 : 0;
+    },
+    power: function (h, id, k, n) { return isPower(h, id) ? (/apparent|reactive|max|limit/.test(n) ? 10 : 80) : 0; },
+    energy: function (h, id, k, n, a) {
+      if (!/^sensor\./.test(id) || a.device_class !== 'energy' || !/^total/.test(a.state_class || '') || /forecast|saved|return|this_month|today|yesterday|last|delta/.test(k + ' ' + n)) return 0;
+      return k === 'energy_consumption' ? 40 : 80;
+    },
+    cycleEnergy: function (h, id, k) { return k === 'energy_consumption' && ((h.entities[id] || {}).platform === 'miele') ? 90 : 0; },
+    monthEnergy: function (h, id, k) { return k === 'energy_usage_this_month' ? 90 : 0; },
+    temp: function (h, id, k) { return /^(washer_temperature|water_temperature|target_temperature)$/.test(k) ? 80 : 0; },
+    spin: function (h, id, k) { return /^((washer_)?spin_speed|spin_level)$/.test(k) ? 80 : 0; },
+    remote: function (h, id, k) { return /^binary_sensor\./.test(id) ? (/^(remote_start|mobile_start)$/.test(k) ? 100 : /^(remote_control|remote_control_enabled)$/.test(k) ? 80 : 0) : 0; },
+    count: function (h, id, k, n) { return /^sensor\./.test(id) && /(cycle_count|cycles_total|total_cycles|wash_count)$/.test(k + ' ' + n) ? 80 : 0; },
+    mode: function (h, id, k) { return /^select\./.test(id) && /^(operating_state|operation_mode)$/.test(k) ? 80 : 0; },
+    start: function (h, id, k, n) { return /^button\./.test(id) ? (/^start(_program)?$/.test(k) ? 100 : /(^|_)start(_program)?$/.test(n) ? 60 : 0) : 0; },
+    pause: function (h, id, k, n) { return /^button\./.test(id) ? (/^pause(_program)?$/.test(k) ? 100 : /(^|_)pause(_program)?$/.test(n) ? 60 : 0) : 0; },
+    resume: function (h, id, k, n) { return /^button\./.test(id) ? (/^resume(_program)?$/.test(k) ? 100 : /(^|_)resume(_program)?$/.test(n) ? 60 : 0) : 0; },
+  };
+  var PICKED = { time: 'entity_time', program: 'entity_program', door: 'entity_door', power: 'entity_power' };
+
+  function parts(hass, entity, V) {
+    V = V || {};
+    var ix = index(hass), sig = [entity, V.appliance_type, V.entity_status, V.entity_time, V.entity_program, V.entity_door, V.entity_power].join('|') + '|' + (hass.states[entity] ? 1 : 0);
+    if (ix.res && ix.res[sig]) return ix.res[sig];
+    var root = entity || V.entity_status || V.entity_power || '';
+    var fam = root && root.indexOf('.') > 0 ? family(hass, root) : [];
+    var r = { entity: root, fam: fam };
+    Object.keys(ROLE).forEach(function (role) {
+      var own = PICKED[role] && V[PICKED[role]];
+      if (own) { r[role] = own === 'none' ? '' : own; return; }
+      var top = '', n = 0;
+      fam.forEach(function (id) {
+        var e = (hass.entities || {})[id] || {};
+        if (e.hidden && id !== root) return;
+        var s = ROLE[role](hass, id, String(e.translation_key || ''), id.split('.')[1], attr(hass, id)) || 0;
+        if (s > n) { n = s; top = id; }
+      });
+      r[role] = top;
+    });
+    var picked = V.entity_status && V.entity_status !== 'none' ? V.entity_status : '';
+    r.status = picked || (root && !isPower(hass, root) && statusScore(hass, root) >= 35 ? root : best(hass, fam));
+    if (r.status && isPower(hass, r.status)) { r.power = r.status; r.status = ''; }
+    if (!picked && (V.entity_status === 'none' || (V.entity_power && V.entity_power !== 'none' && !entity) || (root && isPower(hass, root)))) r.status = '';
+    if (!r.status && !r.power && root) r.status = root;
+    r.plug = !r.status && !!r.power;
+    if (((hass.entities || {})[r.status] || {}).platform === 'miele') _miele[r.status] = 1;
+    r.main = r.status || r.power || root;
+    r.type = V.appliance_type || typeOf(hass, root) || typeOf(hass, r.main) || 'washer';
+    r.watch = fam.filter(function (id) {
+      var k = keyOf(hass, id), a = attr(hass, id);
+      return /^(salt_lack|salt_nearly_empty|rinse_aid_lack|rinse_aid_nearly_empty|rinse_refill|salt_level|rinse_aid_level|rinse_level|whirlpool_tank|detergent_level|softener_level)$/.test(k)
+        || (/^binary_sensor\./.test(id) && a.device_class === 'problem' && k !== 'notification_active');
+    });
+    if (ix.res && hass.states[r.main]) ix.res[sig] = r;
+    return r;
+  }
+
+  function find(hass) {
+    hass = hassOr(hass);
+    if (!hass || !hass.states) return [];
+    var ix = index(hass), out = [], seen = {};
+    var name = function (id, type) {
+      var d = (hass.devices || {})[((hass.entities || {})[id] || {}).device_id] || {};
+      return d.name_by_user || d.name || attr(hass, id).friendly_name || typeName(type);
+    };
+    Object.keys(ix.by).forEach(function (d) {
+      var ids = ix.by[d].filter(function (id) { return !((hass.entities[id] || {}).hidden); });
+      var top = best(hass, ids), dev = (hass.devices || {})[d] || {};
+      var pw = top ? '' : ids.filter(function (id) { return isPower(hass, id); })[0] || '';
+      if (!top && !pw) return;
+      var type = typeOfText([dev.name_by_user, dev.name, dev.model].filter(Boolean).join(' ')) || typeOf(hass, top || pw);
+      if (!type) return;
+      ids.forEach(function (id) { seen[id] = 1; });
+      out.push({ entity: top || pw, name: name(top || pw, type), type: type, plug: !top });
+    });
+    Object.keys(hass.states).forEach(function (id) {
+      var e = (hass.entities || {})[id] || {};
+      if (seen[id] || e.device_id || e.hidden || !/^(sensor|binary_sensor|input_select|input_text|input_boolean)\./.test(id)) return;
+      var type = typeOfText(id.split('.')[1]);
+      if (type && statusScore(hass, id) >= 35) out.push({ entity: id, name: attr(hass, id).friendly_name || typeName(type), type: type, plug: false });
+    });
+    return out.sort(function (a, b) { return a.name.localeCompare(b.name); });
+  }
+
+  // ── The past ───────────────────────────────────────────────────────────────
+
+  function runsOfStates(list, id) {
+    var runs = [], cur = null, gone = 0;
+    list.forEach(function (p) {
+      var k = kindOf(p.s, id);
+      if (k === 'offline') { gone = gone || p.t; return; }
+      if (cur && gone && p.t - gone > 3 * HOUR) { cur.e = gone; cur.cut = true; runs.push(cur); cur = null; }
+      gone = 0;
+      if (k === 'running' || k === 'paused') {
+        var was = runs[runs.length - 1];
+        if (!cur && was && !was.fin && !was.cut && p.t - was.e < 2 * MIN) { cur = runs.pop(); cur.e = null; }
+        if (!cur) cur = { s: p.t, e: null, first: p === list[0] };
+      } else if (cur && k !== 'problem') {
+        cur.e = p.t; cur.fin = k === 'finished'; cur.cut = CUT.test(plain(p.s));
+        runs.push(cur); cur = null;
+      }
+    });
+    if (cur) runs.push(cur);
+    return runs.filter(function (r) { return !r.e || r.e - r.s >= (r.fin ? 4 : 10) * MIN; });
+  }
+
+  var BUSY_W = 10, PEAK_W = 50;
+  function runsOfPower(list, type, now) {
+    var gap = (type === 'dishwasher' ? 15 : 5) * MIN, runs = [], cur = null;
+    for (var i = 0; i < list.length; i++) {
+      var p = list[i], end = i + 1 < list.length ? list[i + 1].t : now;
+      if (p.w == null) { if (cur && end - cur.b > 30 * MIN) { runs.push(cur); cur = null; } continue; }
+      if (p.w >= BUSY_W) {
+        if (cur && p.t - cur.b > gap) { runs.push(cur); cur = null; }
+        if (!cur) cur = { s: p.t, b: p.t, max: 0 };
+        cur.b = Math.max(cur.b, end); cur.max = Math.max(cur.max, p.m || p.w);
+      }
+    }
+    if (cur) { if (now - cur.b <= gap) cur.live = true; runs.push(cur); }
+    return runs.filter(function (r) { return r.max >= PEAK_W && (r.live || r.b - r.s >= 10 * MIN); })
+      .map(function (r) { return { s: r.s, e: r.live ? null : r.b, fin: true }; });
+  }
+
+  var _past = {};
+  function tell() { try { window.dispatchEvent(new CustomEvent('hemma-appliance')); } catch (e) {} }
+  function ws(hass, msg) {
+    try { return Promise.resolve(hass.callWS(msg)); } catch (e) { return Promise.reject(e); }
+  }
+  function past(hass, id, plug, time) {
+    var P = _past[id] = _past[id] || { list: [], at: 0, ok: false };
+    if (!id || P.busy || !hass.callWS || Date.now() - P.at < (P.ok ? 15 : 1) * MIN) return P;
+    P.busy = true;
+    var now = Date.now(), tail = now - 80 * MIN;
+    var hist = ws(hass, { type: 'history/history_during_period', start_time: new Date(plug ? tail : now - 7 * DAY).toISOString(),
+      entity_ids: time ? [id, time] : [id], minimal_response: true, no_attributes: true, significant_changes_only: false });
+    var stat = plug ? ws(hass, { type: 'recorder/statistics_during_period', start_time: new Date(now - 7 * DAY).toISOString(),
+      statistic_ids: [id], period: '5minute', types: ['mean', 'max'] }).catch(function () { return {}; }) : Promise.resolve(null);
+    Promise.all([hist, stat]).then(function (r) {
+      var list = ((r[0] || {})[id] || []).map(function (x) {
+        var t = Number(x.lc != null ? x.lc : x.lu) * 1000;
+        return plug ? { t: t, w: watts(hass, id, x.s), s: x.s } : { t: t, s: x.s };
+      }).filter(function (x) { return isFinite(x.t); });
+      if (plug) {
+        var k = /^kW$/.test(String(attr(hass, id).unit_of_measurement || '')) ? 1000 : 1, prev = 0;
+        var from = list.length ? list[0].t : now;
+        var old = [];
+        ((r[1] || {})[id] || []).forEach(function (b) {
+          var s = typeof b.start === 'number' ? b.start : Date.parse(b.start), e = typeof b.end === 'number' ? b.end : Date.parse(b.end);
+          if (!(s < from)) return;
+          if (prev && s - prev > MIN) old.push({ t: prev, w: null });
+          old.push({ t: s, w: b.mean == null ? null : b.mean * k, m: b.max == null ? 0 : b.max * k });
+          prev = e;
+        });
+        list = old.concat(list);
+      }
+      if (time) P.times = ((r[0] || {})[time] || []).map(function (x) { return { t: Number(x.lu != null ? x.lu : x.lc) * 1000, s: x.s }; });
+      P.list = list; P.ok = true;
+    }).catch(function () {}).then(function () { P.busy = false; P.at = Date.now(); P.v = (P.v || 0) + 1; tell(); });
+    return P;
+  }
+  function live(hass, id, P, plug) {
+    var st = hass.states[id];
+    if (!st || !P.ok) return P.list;
+    var end = P.list[P.list.length - 1], t = Date.parse(plug ? st.last_updated : st.last_changed) || Date.now();
+    if (!end || (end.s !== st.state && t > end.t)) {
+      P.list.push(plug ? { t: t, w: watts(hass, id, st.state), s: st.state } : { t: t, s: st.state });
+      P.v = (P.v || 0) + 1;
+    }
+    return P.list;
+  }
+  function stoppedEarly(hass, time, times, x) {
+    if (!time || !times || !x.e || x.fin || x.cut) return false;
+    var p = times.filter(function (y) { return y.t >= x.s - MIN && y.t < x.e - 5000 && !OFFLINE.test(plain(y.s)); }).pop();
+    var end = p && endAt(p.s, attr(hass, time), p.t), left = end == null ? 0 : end - x.e;
+    return left > 30 * MIN && left > (x.e - x.s + left) * 0.4;
+  }
+  function runs(hass, r, now) {
+    var id = r.main, P = past(hass, id, r.plug, r.plug ? '' : r.time), list = live(hass, id, P, r.plug), ts = !r.plug && r.time && hass.states[r.time];
+    if (ts) {
+      var L = P.times = P.times || [];
+      if (!L.length || L[L.length - 1].s !== ts.state) L.push({ t: Date.parse(ts.last_updated) || now, s: ts.state });
+    }
+    if (!P.ok) return null;
+    if (r.plug) return runsOfPower(list, r.type, now);
+    if (P.rv !== P.v || !P.runs) { P.runs = runsOfStates(list, id); P.runs.forEach(function (x) { if (stoppedEarly(hass, r.time, P.times, x)) x.cut = true; }); P.rv = P.v; }
+    return P.runs;
+  }
+  function doorOpen(s) { return /^(on|open|opened|offen|ajar)$/.test(plain(s)); }
+  function openedSince(hass, id, at) {
+    var st = hass.states[id];
+    if (!st) return false;
+    var P = past(hass, id), list = live(hass, id, P);
+    if (doorOpen(st.state) && Date.parse(st.last_changed) > at) return true;
+    var shut = false;
+    return list.some(function (p) {
+      if (OFFLINE.test(plain(p.s))) return false;
+      if (!doorOpen(p.s)) { shut = true; return false; }
+      return shut && p.t > at;
+    });
+  }
+
+  // ── Now ────────────────────────────────────────────────────────────────────
+
+  function typeName(t) {
+    return t === 'dryer' ? T('appliance.dryer', 'Dryer') : t === 'dishwasher' ? T('appliance.dishwasher', 'Dishwasher') : T('appliance.washer', 'Washer');
+  }
+  var JUNK = /table_\d|course_[0-9a-f]{2}$|^\d+$|^[0-9a-f]{1,2}$|^(unknown|unavailable|none|no_program|not_selected|)$/;
+  var PREFIX = /^(dishcare_dishwasher_program_|laundry_care_(washer|dryer|washer_dryer)_program_|dishcare_dishwasher_|laundry_care_(washer_dryer|washer|dryer)_)/;
+  function nice(s) {
+    return String(s).replace(PREFIX, '').replace(/_/g, ' ').trim().replace(/(^|\s)(\S)/g, function (m, a, b) { return a + b.toUpperCase(); });
+  }
+  function say(hass, id) {
+    var st = id && hass.states[id];
+    if (!st || JUNK.test(plain(st.state))) return '';
+    var w = '';
+    try { w = hass.formatEntityState ? hass.formatEntityState(st) : ''; } catch (e) {}
+    if (w && w !== st.state) return w;
+    var u = attr(hass, id).unit_of_measurement;
+    return u ? st.state + ' ' + u : nice(st.state);
+  }
+  function spinOf(hass, id) {
+    var s = String((hass.states[id] || {}).state || '');
+    return /^\d{3,4}$/.test(s) ? Number(s).toLocaleString((hass.locale || {}).language || hass.language || undefined) + ' rpm' : say(hass, id);
+  }
+  function optionName(hass, id, o) {
+    var w = '';
+    try { w = hass.formatEntityState ? hass.formatEntityState(hass.states[id], o) : ''; } catch (e) {}
+    return w && w !== o ? w : nice(o);
+  }
+
+  var STAGES = {
+    washer: [['wash', 55], ['rinse', 25], ['spin', 20]],
+    dryer: [['dry', 82], ['cool', 30]],
+    dishwasher: [['prewash', 20], ['wash', 34], ['rinse', 21], ['dry', 25]],
+  };
+  function stageOf(raw, type) {
+    var s = plain(raw);
+    if (OFFLINE.test(s) || /not_running|finish|^end|complete|delay|protection/.test(s)) return '';
+    if (type === 'dryer') return /cool|crease|wrinkle/.test(s) ? 'cool' : /dry|heat|tumbl|air/.test(s) ? 'dry' : '';
+    if (type === 'dishwasher' && /pre_?(wash|dish|rins|heat|treat|drain)|soak/.test(s)) return 'prewash';
+    if (/rins|softening/.test(s)) return 'rinse';
+    if (type !== 'dishwasher' && /spin|drain/.test(s)) return 'spin';
+    if (/dry|air|vent/.test(s)) return 'dry';
+    return /wash|soak|weigh|detect|sens|clean|heat|fill|disinfect|steam/.test(s) ? 'wash' : '';
+  }
+  function stageName(k) {
+    return { wash: T('appliance.stage.wash', 'Wash'), rinse: T('appliance.stage.rinse', 'Rinse'), spin: T('appliance.stage.spin', 'Spin'),
+      dry: T('appliance.stage.dry', 'Dry'), cool: T('appliance.stage.cool', 'Cool Down'), prewash: T('appliance.stage.prewash', 'Prewash') }[k] || '';
+  }
+  function stageDoing(k) {
+    return { wash: T('appliance.washing', 'Washing'), rinse: T('appliance.rinsing', 'Rinsing'), spin: T('appliance.spinning', 'Spinning'),
+      dry: T('appliance.drying', 'Drying'), cool: T('appliance.cooling', 'Cooling Down'), prewash: T('appliance.prewashing', 'Prewashing') }[k] || '';
+  }
+  function steps(type, stage, pct) {
+    var L = STAGES[type].slice();
+    if (type === 'washer' && stage === 'dry') L.push(['dry', 60]);
+    var sum = L.reduce(function (n, x) { return n + x[1]; }, 0), at = 0, i = L.map(function (x) { return x[0]; }).indexOf(stage);
+    if (i < 0) return null;
+    return L.map(function (x, n) {
+      var share = x[1] / sum * 100, f = n < i ? 1 : n > i ? 0 : pct == null ? 0.5 : Math.min(0.96, Math.max(0.04, (pct - at) / share));
+      at += share;
+      return { id: x[0], name: stageName(x[0]), share: x[1], fill: f, now: n === i };
+    });
+  }
+
+  function endOf(hass, id) {
+    var st = id && hass.states[id];
+    if (!st || OFFLINE.test(plain(st.state))) return null;
+    return endAt(st.state, st.attributes || {}, Date.parse(st.last_updated) || Date.now());
+  }
+  function endAt(s, a, seen) {
+    var n;
+    if (a.device_class === 'timestamp' || /^\d{4}-\d\d-\d\d[T ]/.test(s)) { n = Date.parse(s); return isFinite(n) ? n : null; }
+    var hm = /^(\d+):(\d\d)(?::(\d\d))?$/.exec(s);
+    if (hm) return seen + (Number(hm[1]) * 60 + Number(hm[2])) * MIN;
+    n = parseFloat(s);
+    if (!isFinite(n) || n < 0) return null;
+    var u = String(a.unit_of_measurement || '').toLowerCase();
+    return seen + n * (/^s(ec|econds?)?$/.test(u) ? 1000 : /^(h|hr|hours?)$/.test(u) ? HOUR : MIN);
+  }
+
+  function span(min) {
+    min = Math.max(0, Math.round(min));
+    var h = Math.floor(min / 60), m = min % 60;
+    return !h ? T('appliance.min', '{n} min', { n: m }) : !m ? T('appliance.h', '{h}h', { h: h }) : T('appliance.h_m', '{h}h {m}m', { h: h, m: m });
+  }
+
+  function troubles(hass, r, state, raw) {
+    var out = [], st = hass.states, low = {};
+    var open = r.door && st[r.door] && doorOpen(st[r.door].state);
+    if (open && state === 'paused') out.push({ kind: 'door', hard: true, icon: 'door-open', title: T('appliance.door_open', 'Door Open'), sub: T('appliance.close_door', 'Close it to continue') });
+    r.watch.forEach(function (id) {
+      var k = keyOf(hass, id), s = plain((st[id] || {}).state);
+      if (OFFLINE.test(s)) return;
+      if (/^binary_sensor\./.test(id) && k !== 'rinse_refill') {
+        if (s === 'on') out.push({ kind: 'fault', hard: true, icon: 'warning', entity: id, title: attr(hass, id).friendly_name || T('appliance.problem', 'Problem'), sub: '' });
+        return;
+      }
+      var n = parseFloat(s), lack = /_lack$/.test(k) || s === 'empty';
+      var hit = s === 'present' || s === 'on' || s === 'low' || s === 'empty' || (isFinite(n) && /_level$/.test(k) && attr(hass, id).unit_of_measurement === '%' && n <= 10);
+      var what = /salt/.test(k) ? 'salt' : /rinse/.test(k) ? 'rinse' : 'soap';
+      if (hit && (!low[what] || lack)) low[what] = { lack: lack, id: id };
+    });
+    Object.keys(low).forEach(function (w) {
+      out.push({ kind: w, hard: false, icon: 'drop', entity: low[w].id,
+        title: w === 'salt' ? T('appliance.salt_low', 'Salt Low') : w === 'rinse' ? T('appliance.rinse_low', 'Rinse Aid Low') : T('appliance.soap_low', 'Detergent Low'),
+        sub: low[w].lack ? T('appliance.refill_now', 'Refill now') : T('appliance.refill_soon', 'Refill soon') });
+    });
+    if (state === 'problem' && !out.some(function (x) { return x.hard; })) {
+      if (open) out.unshift({ kind: 'door', hard: true, icon: 'door-open', title: T('appliance.door_open', 'Door Open'), sub: T('appliance.close_door', 'Close it to continue') });
+      else out.unshift({ kind: 'fault', hard: true, icon: 'warning', entity: r.status, title: raw && !/^(error|failure|problem|fault|actionrequired|action_required)$/.test(plain(raw)) ? say(hass, r.status) : T('appliance.stopped', 'Stopped'),
+        sub: T('appliance.check_display', 'Check its display') });
+    }
+    return out;
+  }
+
+  function usable(hass, id) { var s = id && hass.states[id]; return !!s && s.state !== 'unavailable'; }
+  function actions(hass, r) {
+    var out = {}, opt = function (re) {
+      if (!usable(hass, r.mode)) return null;
+      var o = (attr(hass, r.mode).options || []).filter(function (x) { return re.test(plain(x)); })[0];
+      return o ? { domain: 'select', service: 'select_option', data: { entity_id: r.mode, option: o } } : null;
+    }, press = function (id) { return usable(hass, id) ? { domain: 'button', service: 'press', data: { entity_id: id } } : null; };
+    out.pause = press(r.pause) || opt(/^pause$/);
+    out.resume = press(r.resume) || (r.resume ? null : press(r.start)) || opt(/^(resume|run|start)$/);
+    var ok = !r.remote || ((hass.states[r.remote] || {}).state === 'on');
+    out.start = ok ? press(r.start) || opt(/^(run|start)$/) : null;
+    return out;
+  }
+
+  function emptiedAt(id) {
+    var n = window._hemmaNotify;
+    return (n && n.clearedAt && n.clearedAt('hemma:emptied:' + id)) || 0;
+  }
+  function markEmptied(id, at) {
+    var n = window._hemmaNotify;
+    if (n && n.setCleared) n.setCleared('hemma:emptied:' + id, Math.max(at || 0, Date.now()));
+    tell();
+  }
+
+  function model(hass, entity, V) {
+    hass = hassOr(hass); V = V || {};
+    var m = { type: V.appliance_type || 'washer', state: 'offline', raw: '', left: null, end: null, pct: null, stage: '', steps: null,
+      program: '', programSub: '', door: '', problems: [], runs: [], last: null, started: null, finishedAt: null, actions: {} };
+    if (!hass || !hass.states || !(entity || V.entity_status || V.entity_power)) return m;
+    if (!hass.entities && _last && _last.entities) hass = { states: hass.states, entities: _last.entities, devices: _last.devices, callWS: _last.callWS && _last.callWS.bind(_last), formatEntityState: _last.formatEntityState };
+    var now = Date.now(), r = parts(hass, entity, V), st = hass.states[r.main];
+    m.parts = r; m.type = r.type; m.id = r.main; m.plug = r.plug;
+    if (!st) return m;
+    m.raw = st.state;
+    var R = runs(hass, r, now), done = (R || []).filter(function (x) { return x.e; }), open = R && R.length && !R[R.length - 1].e ? R[R.length - 1] : null;
+    m.ready = !!R; m.runs = done; m.last = done[done.length - 1] || null;
+    if (r.plug) {
+      var w = watts(hass, r.power, st.state);
+      m.watts = w;
+      m.state = w == null ? 'offline' : R ? (open ? 'running' : 'off') : w >= PEAK_W ? 'running' : 'off';
+    } else {
+      m.state = kindOf(st.state, r.status);
+      if (m.state === 'offline' && R) {
+        var known = _past[r.main].list.filter(function (p) { return !OFFLINE.test(plain(p.s)); }).pop();
+        if (known && /^(off|ready|finished)$/.test(kindOf(known.s, r.status))) m.state = 'off';
+      }
+    }
+    var going = m.state === 'running' || m.state === 'paused' || (m.state === 'problem' && !!open);
+    if (!going && m.state !== 'problem' && m.state !== 'delayed') {
+      var at = m.last && !m.last.cut ? m.last.e : m.state === 'finished' && !m.last ? Date.parse(st.last_changed) || now : null;
+      var until = V.finished_until || '', cap = until === '1h' ? HOUR : DAY;
+      var show = at && (R || m.state === 'finished') && until !== 'off' && now - at < cap && emptiedAt(r.main) < at
+        && !(until !== '1h' && until !== 'emptied' && r.door && openedSince(hass, r.door, at));
+      m.finishedAt = at;
+      m.state = show ? 'finished' : m.state === 'finished' ? 'off' : m.state;
+    }
+    if (going || m.state === 'delayed') {
+      m.end = endOf(hass, r.time);
+      if (m.end != null) {
+        var from = m.state === 'paused' || m.state === 'problem' ? Math.min(now, Date.parse(st.last_changed) || now) : now;
+        m.left = Math.max(0, Math.round((m.end - from) / MIN));
+      }
+    }
+    if (going) {
+      m.started = open && !open.first ? open.s : null;
+      var pr = r.progress && parseFloat((hass.states[r.progress] || {}).state);
+      if (r.progress && isFinite(pr)) m.pct = pr;
+      else if (m.started && m.end && m.end > m.started) m.pct = (m.end - m.left * MIN < m.started ? 0 : 1 - m.left * MIN / (m.end - m.started)) * 100;
+      if (m.pct != null) m.pct = Math.max(0, Math.min(99, Math.round(m.pct)));
+      m.stage = stageOf((hass.states[r.phase] || {}).state, r.type) || (r.phase ? '' : stageOf(/^(run|running)$/.test(plain(st.state)) ? '' : st.state, r.type));
+      if (m.stage) m.steps = steps(r.type, m.stage, m.pct);
+    }
+    if (r.door && hass.states[r.door] && !OFFLINE.test(plain(hass.states[r.door].state))) m.door = doorOpen(hass.states[r.door].state) ? 'open' : /lock/.test(plain(hass.states[r.door].state)) ? 'locked' : 'closed';
+    m.problems = troubles(hass, r, m.state, st.state);
+    if (m.state === 'paused' && m.problems.some(function (x) { return x.hard; })) { m.state = 'problem'; m.halted = true; }
+    m.program = say(hass, r.program) || say(hass, r.chooser);
+    m.programSub = [say(hass, r.temp), spinOf(hass, r.spin)].filter(Boolean).join(', ');
+    m.remote = r.remote && hass.states[r.remote] ? hass.states[r.remote].state === 'on' : null;
+    m.actions = actions(hass, r);
+    m.lit = /^(running|paused|finished|problem)$/.test(m.state);
+    m.word = wordOf(m, false); m.sub = wordOf(m, true);
+    return m;
+  }
+
+  function wordOf(m, tile) {
+    if (m.state === 'running') {
+      if (tile && m.left != null) return m.left > 0 ? T('appliance.left', '{time} left', { time: span(m.left) }) : T('appliance.almost_done', 'Almost Done');
+      return tile && m.stage ? stageDoing(m.stage) : T('appliance.running', 'Running');
+    }
+    if (m.state === 'problem') {
+      var n = m.problems.length;
+      return tile || n < 2 ? T('appliance.needs_attention', 'Needs Attention') : T('appliance.n_need_attention', '{n} Need Attention', { n: n });
+    }
+    return { paused: T('appliance.paused', 'Paused'), finished: T('appliance.finished', 'Finished'), delayed: T('appliance.scheduled', 'Scheduled'),
+      ready: T('appliance.ready', 'Ready'), off: T('appliance.off', 'Off') }[m.state] || T('appliance.offline', 'Unavailable');
+  }
+
+  // ── Energy, only when a popup asks ─────────────────────────────────────────
+
+  function change(hass, id, from, to, period) {
+    var q = { type: 'recorder/statistics_during_period', start_time: new Date(from).toISOString(), statistic_ids: [id], period: period, types: ['change'], units: { energy: 'kWh' } };
+    if (to) q.end_time = new Date(to).toISOString();
+    return ws(hass, q).then(function (x) {
+      var L = (x || {})[id] || [];
+      return L.length ? L.reduce(function (n, b) { return n + Math.max(0, b.change || 0); }, 0) : null;
+    }).catch(function () { return null; });
+  }
+  function price(hass) {
+    return ws(hass, { type: 'energy/get_prefs' }).then(function (p) {
+      var out = null;
+      ((p && p.energy_sources) || []).forEach(function (s) {
+        if (out != null || s.type !== 'grid') return;
+        (Array.isArray(s.flow_from) ? s.flow_from : [s]).forEach(function (f) {
+          if (out != null) return;
+          var n = f.number_energy_price != null ? Number(f.number_energy_price) : f.entity_energy_price ? parseFloat((hass.states[f.entity_energy_price] || {}).state) : NaN;
+          if (isFinite(n)) out = n;
+        });
+      });
+      return out;
+    }).catch(function () { return null; });
+  }
+  function kwh(hass, id) {
+    var n = parseFloat((hass.states[id] || {}).state), u = String(attr(hass, id).unit_of_measurement || 'kWh').toLowerCase();
+    return isFinite(n) ? n * (u === 'wh' ? 0.001 : u === 'mwh' ? 1000 : 1) : null;
+  }
+  function detail(hass, m) {
+    hass = hassOr(hass);
+    var r = m.parts || {}, out = { cycle: null, today: null, month: null, cost: null };
+    var day = new Date(); day.setHours(0, 0, 0, 0);
+    var first = new Date(day); first.setDate(1);
+    var five = 5 * MIN, from = m.state === 'finished' && m.last ? m.last.s : m.started, to = m.state === 'finished' && m.last ? m.last.e + five : null;
+    var wait = [];
+    if (r.cycleEnergy) out.cycle = kwh(hass, r.cycleEnergy);
+    else if (r.energy && from) wait.push(change(hass, r.energy, Math.floor(from / five) * five, to, '5minute').then(function (v) { out.cycle = v; }));
+    if (r.energy && r.energy !== r.cycleEnergy) wait.push(change(hass, r.energy, day.getTime(), null, '5minute').then(function (v) { out.today = v; }));
+    if (r.monthEnergy) out.month = kwh(hass, r.monthEnergy);
+    else if (r.energy && r.energy !== r.cycleEnergy) wait.push(change(hass, r.energy, first.getTime(), null, 'day').then(function (v) { out.month = v; }));
+    if (r.energy || r.cycleEnergy) wait.push(price(hass).then(function (v) { out.price = v; }));
+    return Promise.all(wait).then(function () {
+      if (out.price != null && out.cycle != null) out.cost = out.price * out.cycle;
+      return out;
+    });
+  }
+  function trace(m, ms) {
+    var P = _past[m.parts && m.parts.power], from = Date.now() - ms;
+    if (!P || !P.ok || !m.plug) return [];
+    var L = P.list.filter(function (p) { return p.w != null; }), out = L.filter(function (p) { return p.t >= from; }), head = L.filter(function (p) { return p.t < from; }).pop();
+    if (head) out.unshift({ t: from, w: head.w });
+    return out;
+  }
+  function weekly(m) { return m.runs.filter(function (x) { return !x.cut && x.e > Date.now() - 7 * DAY; }).length; }
+
+  window.hemmaAppliance = { find: find, model: model, parts: parts, detail: detail, trace: trace, weekly: weekly, span: span, typeName: typeName, stageDoing: stageDoing,
+    optionName: optionName, say: say, markEmptied: markEmptied, past: past, _kind: kindOf, _type: typeOfText, _runs: runsOfStates, _power: runsOfPower, _reset: function () { _past = {}; _idx = { src: null }; } };
 })();

@@ -164,7 +164,7 @@ Everyone in your home can use the dashboard. Editing it and changing its setting
 
 - **Everything stays home.** Hemma runs inside Home Assistant, with no account, no analytics and no telemetry.
 - **AI only when you ask.** The plant assessment runs when you tap Check Now, on the AI task you set up in Home Assistant, and stays hidden if you don't have one.
-- **Online only for logos.** Integration logos come from `brands.home-assistant.io`; everything else is served by your own Home Assistant.
+- **Online only for logos and release notes.** Integration logos come from `brands.home-assistant.io`, and opening an update can read its release notes from GitHub. Everything else is served by your own Home Assistant.
 
 <details>
 <summary>Everything Hemma does</summary>
@@ -174,12 +174,15 @@ Everyone in your home can use the dashboard. Editing it and changing its setting
 - **Popups for every tile:** lights, climate, fans and air purifiers, humidifiers, locks, covers, vacuums, media with a TV remote, cameras, energy, network, servers, plants, batteries, updates and Plex.
 - **Now Playing** with artwork, controls and a tint of the artwork's color, and a full-screen player. Understands media players, Plex and Tautulli, Discord, Steam and PlayStation.
 - **Cameras** on Home and on the Security page, with a full-screen live view and today's motion and doorbell events.
+- **System:** repairs, offline devices, low batteries, updates and backups in one tile that stays hidden until something needs attention.
+- **A dashboard for each person**, or for a device like a wall tablet, each with its own rooms, tiles and look.
+- **Appliances:** time left, program and finished alerts for washers, dryers and dishwashers, even with only a smart plug.
 - **Server:** one tile for Unraid, Proxmox, TrueNAS, QNAP, Glances or System Monitor, with live charts, disk temperatures, containers and virtual machines.
 - **Energy** with what's in use, today and this month, usage by device, and Day, Week and Month.
 - **A plant assistant** that checks a plant's last week of readings against its needs and tells you what to do, using Home Assistant's AI Task when you have one set up.
 - **Backgrounds** in your own photos, a color, or eight gradients, with Dynamic to follow the sun and Match Artwork to follow the music.
 - **Screensavers** for tablets and a bedside display for iPhone in landscape, each with a red Night Mode for dark rooms.
-- **Your language.** Hemma comes in English, Basque, French, German, Simplified Chinese, Spanish and Swedish, and follows your Home Assistant language and number formats.
+- **Your language.** Hemma comes in English, Basque, Brazilian Portuguese, French, German, Simplified Chinese, Spanish and Swedish, and follows your Home Assistant language and number formats.
 
 </details>
 
@@ -236,6 +239,7 @@ Hemma keeps your layout in its own file and builds ordinary Home Assistant dashb
 - **[Homio](https://github.com/iamtherufus/Homio)** by [@iamtherufus](https://github.com/iamtherufus), the original concept and base implementation.
 - **[@SH1FT-W](https://github.com/SH1FT-W)**, for finding and fixing more of Hemma's rough edges than anyone, and for [Casora](https://github.com/SH1FT-W/casora), whose ideas several 2.4 features build on.
 - The French translation was contributed in [#101](https://github.com/willsanderson/Hemma/issues/101).
+- The Brazilian Portuguese translation was contributed by [@acnazarejr](https://github.com/acnazarejr) in [#136](https://github.com/willsanderson/Hemma/pull/136).
 - Built and maintained by [@willsanderson](https://github.com/willsanderson).
 - Developed with [Claude Code](https://claude.com/claude-code). Every feature is my design, every change is tested on real phones, tablets and desktops, and a release ships only after the automated test suite passes.
 

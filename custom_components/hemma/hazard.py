@@ -1,7 +1,8 @@
-"""Smoke, gas, CO, water and alarm-panel episodes: kept for the bell, pushed to chosen phones as critical alerts."""
+"""Smoke, gas, CO, water, tamper and alarm-panel episodes: kept for the bell, pushed to chosen phones (tamper as a normal alert)."""
 
 from __future__ import annotations
 
+import re
 import time
 from datetime import datetime
 from typing import Any
@@ -20,7 +21,7 @@ from .const import DOMAIN
 
 STORE_KEY = f"{DOMAIN}.hazard"
 DATA_KEY = f"{DOMAIN}_hazard"
-CLASSES = {"smoke", "gas", "carbon_monoxide", "moisture", "safety"}
+CLASSES = {"smoke", "gas", "carbon_monoxide", "moisture", "safety", "tamper"}
 CLEAR_AFTER = 60
 KEEP_DAYS = 30
 MAX_ENDED = 100
@@ -29,23 +30,33 @@ TEXT = {
     "en": {"smoke": ("Smoke detected", "Smoke cleared"), "gas": ("Gas detected", "Gas cleared"),
            "carbon_monoxide": ("Carbon monoxide detected", "Carbon monoxide cleared"), "moisture": ("Water detected", "Water cleared"),
            "safety": ("Safety alert", "Safety alert cleared"), "alarm": ("Alarm triggered", "Alarm ended"),
-           "span": "{a} to {b}", "test": ("Hemma test alert", "This is how a smoke or leak alarm will arrive.")},
+           "tamper": ("Tampering detected", "Tampering ended"), "span": "{a} to {b}", "test": ("Hemma test alert", "This is how a smoke or leak alarm will arrive.")},
     "sv": {"smoke": ("Rök upptäckt", "Röken har försvunnit"), "gas": ("Gas upptäckt", "Gasen har försvunnit"),
            "carbon_monoxide": ("Kolmonoxid upptäckt", "Kolmonoxiden har försvunnit"), "moisture": ("Vatten upptäckt", "Vattnet är borta"),
            "safety": ("Säkerhetslarm", "Säkerhetslarmet är över"), "alarm": ("Larmet har utlösts", "Larmet är över"),
-           "span": "{a} till {b}", "test": ("Hemma testlarm", "Så här kommer ett rök- eller läckagelarm fram.")},
+           "tamper": ("Manipulation upptäckt", "Manipulationen är över"), "span": "{a} till {b}", "test": ("Hemma testlarm", "Så här kommer ett rök- eller läckagelarm fram.")},
     "de": {"smoke": ("Rauch erkannt", "Rauch vorbei"), "gas": ("Gas erkannt", "Gas vorbei"),
            "carbon_monoxide": ("Kohlenmonoxid erkannt", "Kohlenmonoxid vorbei"), "moisture": ("Wasser erkannt", "Wasser vorbei"),
            "safety": ("Sicherheitsalarm", "Sicherheitsalarm vorbei"), "alarm": ("Alarm ausgelöst", "Alarm beendet"),
-           "span": "{a} bis {b}", "test": ("Hemma Testalarm", "So kommt ein Rauch- oder Wasseralarm an.")},
+           "tamper": ("Manipulation erkannt", "Manipulation vorbei"), "span": "{a} bis {b}", "test": ("Hemma Testalarm", "So kommt ein Rauch- oder Wasseralarm an.")},
     "fr": {"smoke": ("Fumée détectée", "Fumée dissipée"), "gas": ("Gaz détecté", "Gaz dissipé"),
            "carbon_monoxide": ("Monoxyde de carbone détecté", "Monoxyde de carbone dissipé"), "moisture": ("Eau détectée", "Eau disparue"),
            "safety": ("Alerte de sécurité", "Alerte de sécurité terminée"), "alarm": ("Alarme déclenchée", "Alarme terminée"),
-           "span": "{a} à {b}", "test": ("Alerte de test Hemma", "Voici comment arrivera une alarme fumée ou fuite.")},
+           "tamper": ("Tentative de manipulation détectée", "Manipulation terminée"), "span": "{a} à {b}", "test": ("Alerte de test Hemma", "Voici comment arrivera une alarme fumée ou fuite.")},
     "zh-Hans": {"smoke": ("检测到烟雾", "烟雾已消除"), "gas": ("检测到燃气", "燃气已消除"),
                 "carbon_monoxide": ("检测到一氧化碳", "一氧化碳已消除"), "moisture": ("检测到漏水", "漏水已消除"),
                 "safety": ("安全警报", "安全警报已解除"), "alarm": ("警报已触发", "警报已结束"),
-                "span": "{a} 至 {b}", "test": ("Hemma 测试警报", "烟雾或漏水警报会这样送达。")},
+                "tamper": ("检测到拆动", "拆动已结束"), "span": "{a} 至 {b}", "test": ("Hemma 测试警报", "烟雾或漏水警报会这样送达。")},
+    "es": {"smoke": ("Humo detectado", "Ya no hay humo"), "gas": ("Gas detectado", "Ya no hay gas"),
+           "carbon_monoxide": ("Monóxido de carbono detectado", "Ya no hay monóxido de carbono"), "moisture": ("Agua detectada", "Ya no hay agua"),
+           "safety": ("Alerta de seguridad", "Alerta de seguridad finalizada"), "alarm": ("Alarma activada", "Alarma finalizada"),
+           "tamper": ("Manipulación detectada", "Manipulación finalizada"), "span": "de {a} a {b}",
+           "test": ("Alerta de prueba de Hemma", "Así llegará una alarma de humo o fuga.")},
+    "eu": {"smoke": ("Kea detektatu da", "Kerik ez jada"), "gas": ("Gasa detektatu da", "Gasik ez jada"),
+           "carbon_monoxide": ("Karbono monoxidoa detektatu da", "Karbono monoxidorik ez jada"), "moisture": ("Ura detektatu da", "Urik ez jada"),
+           "safety": ("Segurtasun-alerta", "Segurtasun-alerta amaituta"), "alarm": ("Alarma aktibatu da", "Alarma amaituta"),
+           "tamper": ("Manipulazioa detektatu da", "Manipulazioa amaituta"), "span": "{a}–{b}",
+           "test": ("Hemmaren proba-alerta", "Horrela iritsiko da ke- edo ihes-alarma bat.")},
 }
 
 
@@ -170,10 +181,13 @@ class HazardWatch:
                 return
             start = time.time() * 1000
             where = self._where(entity_id, new)
-            self.open[entity_id] = {"kind": kind, "start": start, "room": where, "name": str(new.attributes.get("friendly_name") or entity_id)}
+            name = str(new.attributes.get("friendly_name") or entity_id)
+            if kind == "tamper":
+                name = re.sub(r"\s+tamper(ing)?( detection| alarm)?$", "", name, flags=re.I)
+            self.open[entity_id] = {"kind": kind, "start": start, "room": where, "name": name}
             self._changed()
             if old is not None or was_on is False:
-                self.hass.async_create_task(self._push(entity_id, f"{_text(self.hass)[kind][0]}: {where}", True))
+                self.hass.async_create_task(self._push(entity_id, f"{_text(self.hass)[kind][0]}: {name if kind == "tamper" else where}", kind != "tamper"))
         elif not now_on and was_on and entity_id in self.open:
             off_at = time.time() * 1000
             pending = self._clear.pop(entity_id, None)
@@ -192,7 +206,7 @@ class HazardWatch:
                 self._changed()
                 tx = _text(self.hass)
                 span = tx["span"].format(a=self._clock(ep["start"]), b=self._clock(off_at))
-                self.hass.async_create_task(self._push(entity_id, f"{tx[ep['kind']][1]}: {ep['room']}, {span}", False))
+                self.hass.async_create_task(self._push(entity_id, f"{tx[ep['kind']][1]}: {ep["name"] if ep["kind"] == "tamper" else ep["room"]}, {span}", False))
 
             self._clear[entity_id] = async_call_later(self.hass, CLEAR_AFTER, _close)
         else:

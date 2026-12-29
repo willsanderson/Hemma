@@ -1,5 +1,67 @@
 # Changelog
 
+## 2.8
+
+### New
+
+- **A dashboard for each person** ([#117](https://github.com/willsanderson/Hemma/issues/117)): give someone their own rooms, tiles and look. Under Dashboard Settings › Dashboards, add a dashboard, start from a copy of yours or from your rooms in Home Assistant, and choose who it opens for. They see it as soon as they sign in. People with the same name show their username, so you can tell them apart. Your current dashboard stays as it is, as the Default Dashboard.
+- **A dashboard for a device:** a wall tablet or a shared phone can always open the same dashboard, whoever is signed in. Switch between dashboards from the … menu.
+- **System tile:** one place for everything about your home that needs a look. It shows repairs, devices that have gone offline, low batteries and updates, and its popup adds your Home Assistant version, the last backup and how busy the server is. It stays off the dashboard until something needs attention. The Updates tile is still there if you prefer it.
+- **Washers, dryers and dishwashers:** a new Appliance tile shows the time left with a ring that fills as the cycle runs, and says when it's finished or needs attention. Its popup has the program, the current step, the door, energy use and your recent cycles, with Pause and Start when the appliance allows it. Start asks first. It works with Home Connect, SmartThings, LG ThinQ, Miele and Whirlpool, with your own sensors, or with just a smart plug that measures power. Finished stays on the tile until the door opens or you choose Mark as Emptied, and the notification center tells you too. This is new and there are many models, so please open an issue if yours reads wrong.
+- **More behind the System popup:** tap Last Backup for your backup schedule, recent backups, what's in each one, and a Back Up Now button. Tap Version for what's installed, what's new in it, details about the server, and a Restart button. Processor and Memory show a live graph and the apps using the most, and Storage shows what's taking up space. These pages are for administrators, and both buttons ask first.
+- **One design for the detail popups:** System, Network, Energy, Server, Plant, Batteries and Software Updates now share the same layout on phones, tablets and desktops. The main numbers sit in their own tiles at the top, followed by a graph and a short list, and every page keeps the same height. Tap a Server tile for its graph, load and free space. The plant popup has a smaller photo, with the assessment right beside it. On phones the popup stays in place and its pages slide inside it. Row icons are now solid circles that stay readable on any background, and an arrow means the row opens another page of the popup.
+- **System settings:** choose what the tile watches, how long a device has to be offline before it counts, and which devices to ignore. You can also show System as a badge on Home.
+- **Tamper alerts:** when a lock, doorbell or sensor reports tampering, it shows in the notification center. Phones chosen under Dashboard Settings › Notifications › Alarm on Phones get a normal notification. You can turn it off there too.
+- **Calendar changes show right away:** new, moved and deleted events appear on the Calendar tile, in the popup and on screensavers as soon as Home Assistant has them. Before, it could take five minutes.
+- **Do Not Disturb for the screensaver:** under Dashboard Settings › Screensaver, add TVs, switches or helpers, such as a movie night switch. While one of them is on, motion won't wake the screen. It replaces "Don't wake during", takes more than one device and keeps the one you had. Show Now Playing is now a switch.
+- **Zoom in on a camera:** in the full-screen view, pinch, scroll or double-tap to look closer, and drag to look around. Double-tap again for the whole picture. On a keyboard, + and - zoom and 0 resets.
+- **Shuffle and repeat:** speakers that support them have both next to the play controls. Repeat switches between all songs, one song and off.
+- **Move music to another speaker:** open the speaker list and tap Move, and the music carries on there. This works with Sonos and Music Assistant speakers.
+- **A fourth button on tiles with buttons:** the Entity with Buttons tile now takes up to four, and a button can open a dropdown helper. In the tile's settings, each button has its own group.
+- **Brazilian Portuguese:** the dashboard and its settings are now fully in Portuguese when that's your Home Assistant language. Thanks to [@acnazarejr](https://github.com/acnazarejr) ([#136](https://github.com/willsanderson/Hemma/pull/136)).
+- **Spanish and Basque are complete:** every dashboard and settings text is now translated. Thanks to [@jokinzengotita](https://github.com/jokinzengotita) ([#138](https://github.com/willsanderson/Hemma/pull/138), [#139](https://github.com/willsanderson/Hemma/pull/139)).
+- **German, French and Swedish are complete too:** the TV details, timers, sensor history and the newest settings are now translated.
+- **What's new after an update:** the first time you open the dashboard on 2.8, a short introduction says hello and shows the main new features. Each person sees it once.
+- **More icons** ([#140](https://github.com/willsanderson/Hemma/issues/140)): rooms can use a shower, bathtub, toilet, teddy bear, stroller, bookshelf, dumbbell, hanger, cabinet, stairs, tree or swimmer. Tiles also get light switches and five types of outlet. Rooms named in English, German, Spanish, Basque, French, Portuguese, Swedish or Chinese pick a matching icon by themselves.
+- **Shorter device names:** under Dashboard Settings › General, set Device Names to Short Name to leave the device out, so "Entry Switch Front Door Light" shows as "Front Door Light" on tiles and in light, lock and cover popups. Names you typed yourself stay as they are. Also by [@acnazarejr](https://github.com/acnazarejr) ([#137](https://github.com/willsanderson/Hemma/pull/137)).
+- **Clearer names in Dashboard Settings:** settings pages, tile settings and menus have shorter names written in one style, such as Return to Home, Auto-Cycle and Open at Start. Your choices stay as they were. Under Notifications, Include Me now sits right below People.
+
+Restart Home Assistant once after updating to turn on dashboards for each person, tamper alerts on phones and the release notes of your current version.
+
+### Fixes
+
+- **Release notes on Home Assistant 2026.12:** many updates showed "[object Object]" in place of their release notes. They now show the full notes, along with any warning Home Assistant adds to an update.
+- **Complete notes instead of a cut-off summary:** when an integration only supplies a short summary and links to GitHub, the full notes are read from there. Restart Home Assistant once after updating to turn this on.
+- **Easier to read:** links to contributors and pull requests are left out, and an update that only calls itself "Server" or "Firmware" shows its full name.
+- **Repairs open inside the dashboard:** tapping a repair in the Updates popup or the notification center shows what's wrong and the button to fix it, such as Restart, which asks before it restarts. Before, it took you to Home Assistant's settings.
+- **Renamed rooms and tiles show everywhere** ([#117](https://github.com/willsanderson/Hemma/issues/117)): after renaming a room, phones kept the old name, new tile names could go missing there, and the room could lose its Climate and Lights groups on desktop. A home that already has this corrects itself the next time you save Dashboard Settings.
+- **New rooms and room order reach the phone:** a room you add now gets its own section on Home, and moving a room moves its section too.
+- **Days follow your home's time zone:** energy charts start the day at midnight at home, even on a phone or tablet set to another time zone. Sensor history, camera activity and "Yesterday" follow the time zone in your Home Assistant profile.
+- **One light on:** in Portuguese, Spanish and French, a single light now reads correctly, such as "1 acesa" instead of "1 acesas".
+- **Alarm history in Spanish and Basque:** alerts sent to phones are now in those languages too.
+- **Tile settings preview:** the preview could show an empty circle the first time an icon was used. A tile that only shows when needed now previews with its real status while it's hidden, and it stays visible while you edit so you can reach it.
+- **Dashboard Settings loading:** the placeholder now lines up with the list that replaces it.
+- **People popup:** tapping someone's tile, or a notification that they arrived or left, opens their own popup with where they are, a map and their phone's battery. It had been opening Home Assistant's plain dialog. Single Camera and Doorbell tiles had the same problem. Someone at home without a photo also has a visible icon on their tile again. Tiles now have the same blue circle behind the photo as the popup.
+- **Artwork opens smoothly from its tile:** on a TV, console or speaker that's playing, the picture now grows from the tile's round icon into the popup and back again. An empty shadow no longer stays behind, and the picture no longer jumps between shapes.
+- **Rows that only show information:** they no longer react to the mouse in the Updates and System popups.
+- **Clearing a device in settings:** once a sensor or other device was picked, there was no way to take it out again. Every optional device list now has None at the top.
+- **Screensaver settings:** picking a motion sensor shows the rest of its settings right away instead of after a refresh, the list only offers motion, occupancy and presence sensors, and the preview has even space around it.
+- **Network speeds in any unit:** a router that reports in kB/s, MB/s or bit/s now shows the right speed on the Network tile, in its popup and in the graph. If you changed the tile's limits to make up for this, set them in Mbit/s.
+- **Motion is not a ring:** on a camera named "Doorbell", its motion and person sensors no longer say that someone rang, or show up as rings in the camera's activity.
+- **One low battery level:** Low Battery Level under Notifications now also applies to the Batteries and System tiles, which always used 20%.
+- **Notifications that open the right popup:** tapping a low battery alert opens Batteries, and tapping something recently added opens Recently Added, even when those tiles aren't on your dashboard.
+- **One look for every settings page:** a tile's settings now match the rest of Dashboard Settings. Switches are the same size everywhere, and rows, headings and margins line up from page to page.
+- **Going back in the media library:** Back now returns to the folder you were in, even while the next one is still loading, and keeps your filter and your place in the list.
+- **Thermostats that start at 0°:** a thermostat whose lowest temperature is 0 can now be set over its whole range. One that doesn't report its limits gets sensible ones in Celsius too.
+- **One speaker, one row:** a speaker that is in Home Assistant directly and again through Music Assistant shows once in Now Playing and in the media badge.
+- **Home Assistant icon:** it sat a little low in its circle. It's now centered.
+- **Speaker list in full screen:** on tablets and desktops it opens beside its button instead of stretching across the whole screen.
+- **Number settings:** long names, such as "Carbon Dioxide Limit (ppm)", are no longer cut off.
+- **Updates popup spacing:** on tablets and desktops, the Repairs heading no longer touches the updates above it.
+- **The right font on phones:** with Home Assistant's default theme, the phone dashboard used Roboto while its popups and the tablet used the device's own font. They now match. A theme that sets its own font still applies.
+- **Popups close smoothly:** in Focus on tablets and desktops, the dimmed background now fades all the way out with the popup instead of cutting off partway.
+- **Many rooms on a tablet:** in Focus, a long room bar no longer covers the date and the temperature. Swipe it to reach the rest.
+
 ## 2.7.6
 
 ### New

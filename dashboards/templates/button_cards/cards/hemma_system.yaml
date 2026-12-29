@@ -1,0 +1,41 @@
+hemma_system:
+  template:
+    - hemma_entity
+    - hemma_popup_system
+
+  triggers_update: all
+
+  variables:
+    icon: home-assistant
+    show_when: active
+    idle: |
+      [[[ return !(window.hemmaSystem && window.hemmaSystem.model(hass).active); ]]]
+
+  hold_action:
+    action: more-info
+
+  state_display: |
+    [[[ return window.hemmaSystem ? window.hemmaSystem.word(window.hemmaSystem.model(hass)) : ''; ]]]
+
+  state:
+    - operator: template
+      value: |
+        [[[ return !!(window.hemmaSystem && window.hemmaSystem.model(hass).active); ]]]
+      styles:
+        card:
+          - "--hemma-active-overlay-opacity": "1"
+          - --hemma-entity-overlay-tint: var(--hemma-entity-active-tint-current, rgba(255,255,255,0.94))
+          - "--hemma-active-overlay-dur": "0s"
+          - --hemma-entity-top-gradient: none
+          - box-shadow: var(--button-card-box-shadow-active, var(--button-card-box-shadow)) !important
+        name:
+          - color: var(--hemma-entity-name-active, var(--primary-text-color))
+        state:
+          - color: var(--hemma-entity-state-active-color)
+        img_cell:
+          - opacity: "1 !important"
+          - filter: none !important
+          - background: "var(--hemma-color-blue, #0a84ff) !important"
+        entity_picture:
+          - opacity: "1 !important"
+          - filter: none !important

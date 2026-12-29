@@ -114,6 +114,7 @@ def main() -> int:
     used = {k for k in en if k.startswith("studio.")}
     for path, line, key, default in call_sites():
         used.add(key)
+        used.add(key + "_one")
         if key not in en:
             errors.append("%s:%d  key not in en.json: %r" % (path, line, key))
         elif en[key] != default:
