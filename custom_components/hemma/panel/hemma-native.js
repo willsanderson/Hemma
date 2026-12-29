@@ -3991,6 +3991,7 @@ class HemmaNativePanel extends HTMLElement {
     this._edStyle = this._edHomeStyle(this._studio);
     this._edPrint = s._lastPrint;
     this._wireEdit();
+    if ((this._rows || []).some((r) => !r.fav && !this._edByName(r.name))) this._edPreview(true, true);
     s._edUsed = true; s._edAt = Date.now();
     this._edHead();
     ed.querySelector(".edq").disabled = false;

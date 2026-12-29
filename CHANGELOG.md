@@ -32,6 +32,8 @@ Restart Home Assistant once after updating to turn on dashboards for each person
 - **Complete notes instead of a cut-off summary:** when an integration only supplies a short summary and links to GitHub, the full notes are read from there. Restart Home Assistant once after updating to turn this on.
 - **Easier to read:** links to contributors and pull requests are left out, and an update that only calls itself "Server" or "Firmware" shows its full name.
 - **Repairs open inside the dashboard:** tapping a repair in the Updates popup or the notification center shows what's wrong and the button to fix it, such as Restart, which asks before it restarts. Before, it took you to Home Assistant's settings.
+- **Renamed rooms and tiles show everywhere** ([#117](https://github.com/willsanderson/Hemma/issues/117)): after renaming a room, phones kept the old name, new tile names could go missing there, and the room could lose its Climate and Lights groups on desktop. A home that already has this corrects itself the next time you save Dashboard Settings.
+- **New rooms and room order reach the phone:** a room you add now gets its own section on Home, and moving a room moves its section too.
 - **Days follow your home's time zone:** energy charts start the day at midnight at home, even on a phone or tablet set to another time zone. Sensor history, camera activity and "Yesterday" follow the time zone in your Home Assistant profile.
 - **One light on:** in Portuguese, Spanish and French, a single light now reads correctly, such as "1 acesa" instead of "1 acesas".
 - **Alarm history in Spanish and Basque:** alerts sent to phones are now in those languages too.

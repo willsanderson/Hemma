@@ -861,6 +861,18 @@ function linkPair(dstate, mstate) {
     if (at >= 0) usedSection.add(at);
     return { room: i, section: at < 0 ? null : at, overview };
   });
+  // A room renamed by an older Hemma left its section under the old name; its tiles still tell whose it is.
+  links.forEach((l) => {
+    if (l.section !== null || l.overview) return;
+    const keys = new Set((rooms[l.room].tiles || []).filter(Boolean).map(tileTwinKey));
+    let at = -1, best = 0;
+    sections.forEach((sc, n) => {
+      if (usedSection.has(n) || isFav(sc)) return;
+      const tiles = (sc.tiles || []).filter(Boolean), hit = tiles.filter((t) => keys.has(tileTwinKey(t))).length;
+      if (hit * 2 > tiles.length && hit > best) { at = n; best = hit; }
+    });
+    if (at >= 0) { usedSection.add(at); l.section = at; }
+  });
   const orphanSections = sections
     .map((sc, n) => (usedSection.has(n) ? null : { section: n, name: sc.name }))
     .filter(Boolean);
@@ -1261,6 +1273,29 @@ function syncPairTiles(pair) {
   return { synced, added, dropped, moved, unmatched };
 }
 
+function syncPairNames(pair) {
+  const rooms = (pair.desktop.compact || {}).rooms || [];
+  const sections = (pair.mobile.compact || {}).rooms || [];
+  const moved = new Map();
+  (pair.link.links || []).forEach((l) => {
+    const room = rooms[l.room], sec = l.section === null ? null : sections[l.section];
+    if (!room || !sec || isFav(sec) || !String(room.name || "").trim() || sec.name === room.name) return;
+    moved.set(sec.name, room.name);
+    sec.name = room.name;
+  });
+  if (!moved.size) return 0;
+  (((pair.mobile || {}).chrome || {}).items || []).forEach((it) => {
+    const c = it.card;
+    if (!c) return;
+    if (c.type === FILTER_OVERLAY && moved.has(c.room)) c.room = moved.get(c.room);
+    const chips = c.template === MOBILE_CHIPS && (c.variables || {}).room_chips;
+    if (!chips) return;
+    const keys = new Map([...moved].map(([a, b]) => [roomKeyOf(a), roomKeyOf(b)]));
+    c.variables.room_chips = Object.fromEntries(Object.entries(chips).map(([k, v]) => [keys.get(k) || k, v]));
+  });
+  return moved.size;
+}
+
 // Rooms come and go on the wide side; the phone's sections have to follow.
 // linkPair already works out which side is missing a partner, but until now
 // that only reached the log, so a deleted room left its phone section behind.
@@ -1269,6 +1304,14 @@ function syncPairSections(pair) {
   const mobile = pair.mobile.compact || {};
   const sections = mobile.rooms || [];
   if (!rooms.length || !sections.length) return { added: 0, removed: 0 };
+
+  const linked = new Set((pair.link.links || []).map((l) => l.room));
+  const fresh = rooms.map((r, i) => ({ room: i, name: r.name })).filter((o) => !linked.has(o.room));
+  if (fresh.length) {
+    pair.link = { ...pair.link, links: pair.link.links.concat(fresh.map((o) => ({ room: o.room, section: null, overview: false }))),
+      orphanRooms: (pair.link.orphanRooms || []).concat(fresh) };
+  }
+  syncPairNames(pair);
 
   // Hemma only takes back what Hemma put there. A section holding anything
   // placed by hand keeps its tiles, so it keeps its section.
@@ -1305,7 +1348,19 @@ function syncPairSections(pair) {
     added++;
   });
 
-  if (added || removed) pair.link = linkPair(pair.desktop, pair.mobile);
+  if (added || removed) {
+    const items = (pair.mobile.chrome || {}).items;
+    if (items) {
+      const count = (mobile.rooms || []).length, kept = items.filter((it) => it.room === undefined || it.room < count);
+      const have = new Set(kept.map((it) => it.room));
+      let at = kept.length;
+      kept.forEach((it, i) => { if (it.room !== undefined) at = i + 1; });
+      const extra = mobile.rooms.map((_, n) => n).filter((n) => !have.has(n)).map((n) => ({ room: n }));
+      kept.splice(at, 0, ...extra);
+      pair.mobile.chrome.items = kept;
+    }
+    pair.link = linkPair(pair.desktop, pair.mobile);
+  }
   return { added, removed };
 }
 
@@ -13965,6 +14020,7 @@ class HemmaPanel extends HTMLElement {
     return {
       s: [s.compact, s.scaffold, s.extras, s.chrome].map(clone),
       m: p && p.safe !== false ? [p.mobile.compact, p.mobile.chrome, p.mobile.scaffold].map(clone) : null,
+      l: p && p.safe !== false ? clone(p.link) : null,
       t: clone(this._tapEdits || {}),
       h: this._themeEdit,
       st: this._startEdit,
@@ -14033,7 +14089,7 @@ class HemmaPanel extends HTMLElement {
     const cur = this._snap(), out = clone(snap);
     out.s = (out.s || []).map((x, i) => (x === null && cur.s[i] === undefined ? undefined : x));
     if (out.m && cur.m) out.m = out.m.map((x, i) => (x === null && cur.m[i] === undefined ? undefined : x));
-    if (!!out.m !== !!cur.m) out.m = cur.m;
+    if (!!out.m !== !!cur.m) { out.m = cur.m; out.l = cur.l; }
     if (out.h === null) out.h = undefined;
     return out;
   }
@@ -14071,7 +14127,10 @@ class HemmaPanel extends HTMLElement {
       ? (room.tiles || []).findIndex((t) => this._tileKey(t) === this._sel.key) : -1;
     [s.compact, s.scaffold, s.extras, s.chrome] = snap.s;
     const p = this._pair;
-    if (snap.m && p && p.safe !== false) [p.mobile.compact, p.mobile.chrome, p.mobile.scaffold] = snap.m;
+    if (snap.m && p && p.safe !== false) {
+      [p.mobile.compact, p.mobile.chrome, p.mobile.scaffold] = snap.m;
+      p.link = snap.l || linkPair(p.desktop, p.mobile);
+    }
     this._tapEdits = snap.t || {};
     this._themeEdit = snap.h;
     this._startEdit = snap.st;
@@ -14401,6 +14460,9 @@ class HemmaPanel extends HTMLElement {
     L.links = L.links.filter((l) => l.room >= 0).sort((a, b) => a.room - b.room);
     L.orphanRooms = (L.orphanRooms || []).map((o) => Object.assign({}, o, { room: rooms.indexOf(was[o.room]) })).filter((o) => o.room >= 0);
     const secs = (P.mobile && P.mobile.compact && P.mobile.compact.rooms) || [];
+    const mine = L.links.filter((l) => l.section !== null && !isFav(secs[l.section])), slots = mine.map((l) => l.section).sort((a, b) => a - b);
+    const from = mine.map((l) => secs[l.section]);
+    mine.forEach((l, i) => { secs[slots[i]] = from[i]; l.section = slots[i]; });
     gone.forEach((n) => { if (!(L.orphanSections || []).some((o) => o.section === n)) (L.orphanSections = L.orphanSections || []).push({ section: n, name: (secs[n] || {}).name }); });
   }
 
