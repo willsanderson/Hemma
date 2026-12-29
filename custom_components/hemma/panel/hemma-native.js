@@ -1432,7 +1432,7 @@ const CSS = `
   :host(.mini.lt.tab) .page.sideon .side button.tg, :host(.mini.lt.fd:not(.tab):not(.ph)) .page .side button.tg { background: rgba(255,255,255,.8); color: #111; }
   :host(.mini.fd:not(.tab):not(.ph)) .page .side button.tg::before, :host(.mini.fd:not(.tab):not(.ph)) .page .side button.tg::after, :host(.mini.tab) .page.sideon .side button.tg::before, :host(.mini.tab) .page.sideon .side button.tg::after { display: none; }
   :host(.tab) .page.sideon .side button.tg.tg { position: fixed; left: calc(var(--sw, 264px) - 54px); top: 32px; opacity: 1; }
-  :host(.fd) .nav { position: absolute; z-index: 2; top: 42px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 4px; box-sizing: border-box; height: 44px; max-width: calc(100% - 420px); padding: 0 6px; border-radius: 9999px; overflow-x: auto; scrollbar-width: none; pointer-events: auto; background: var(--hv-tab-fill, var(--hemma-pill-fill, rgba(40,40,44,.78))); transition: opacity .3s ease; }
+  :host(.fd) .nav { position: absolute; z-index: 2; top: 42px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 4px; box-sizing: border-box; height: 44px; max-width: calc(100% - 9vw - 452px); padding: 0 6px; border-radius: 9999px; overflow-x: auto; scrollbar-width: none; pointer-events: auto; background: var(--hv-tab-fill, var(--hemma-pill-fill, rgba(40,40,44,.78))); transition: opacity .3s ease; }
   :host(.mini.fd) .nav { background: rgba(255,255,255,.2); }
   :host(.fd.cat:not(.tab):not(.ph)) .main:not(.fx) { padding-top: 39.1px; }
   :host(.fd.cat:not(.tab):not(.ph)) .hdr .back { top: 42px; }
@@ -1920,6 +1920,7 @@ const WL_HELLO = "M-3.8 222.0C58.6 194.0 133.4 118.0 154.6 54.0C166.4 18.0 162.8
 const WL_CSS = `
 .wl.nw .wl-art{background:radial-gradient(circle at 12% 0,#c79d51,transparent 62%),radial-gradient(circle at 92% 110%,#6b3b5a,transparent 72%),radial-gradient(circle at 90% -10%,#e39a6f,transparent 55%),#bb644c}
 .wl.nw:not(.ph) .wl-art{height:min(300px,38vh)}
+.wl.nw .wl-tx :is(h2,p){text-wrap:balance}
 .wl-tx small{font-size:14px;line-height:1.2;font-weight:600;color:#6b6e75}
 .wl.hl .wl-sh{visibility:hidden;transition:none}
 .wl.hl .wl-scrim{background:none;transition:none}
@@ -2629,7 +2630,7 @@ class HemmaNativePanel extends HTMLElement {
       { t: T("native.wl_app_t", "Washer, dryer, dishwasher"), b: T("native.wl_app_b", "See the time left and when it's done."),
         a: `<div class="wl-st">${tl(0, ring("washer", 38), T("appliance.washer", "Washer"), left(0, 32))}${tl(1, ring("dryer", 72), T("appliance.dryer", "Dryer"), left(1, 5))}${tl(2, ring("dishwasher", 0), T("appliance.dishwasher", "Dishwasher"), T("appliance.finished", "Finished"))}</div>` },
       { t: T("native.wl_mus_t", "Move the music"), b: T("native.wl_mus_b", "Send it to another Sonos or Music Assistant speaker. Shuffle and repeat are new too."),
-        a: `<div class="wl-mv wl-up"><div><div class="wl-al"></div><span>Slow Burn<em>June Atlas</em></span></div><div>${ic("homepod-fill")}<span>${tx("studio.kitchen", "Kitchen")}</span>${eq("wl-a1")}</div><div>${ic("homepod-fill")}<span>${tx("native.wl_room", "Living Room")}</span>${eq("wl-a2")}</div></div>` },
+        a: `<div class="wl-mv wl-up"><div><div class="wl-al"></div><span>Slow Burn<em>June Atlas</em></span></div><div>${ic("homepod-fill")}<span>${tx("native.wl_kitchen", "Kitchen")}</span>${eq("wl-a1")}</div><div>${ic("homepod-fill")}<span>${tx("native.wl_room", "Living Room")}</span>${eq("wl-a2")}</div></div>` },
     ];
     const pages = news ? isNew.filter(Boolean) : [
       { t: T("native.wl_home_t", "A new Home"),

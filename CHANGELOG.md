@@ -21,6 +21,7 @@
 - **Brazilian Portuguese:** the dashboard and its settings are now fully in Portuguese when that's your Home Assistant language. Thanks to [@acnazarejr](https://github.com/acnazarejr) ([#136](https://github.com/willsanderson/Hemma/pull/136)).
 - **Spanish and Basque are complete:** every dashboard and settings text is now translated. Thanks to [@jokinzengotita](https://github.com/jokinzengotita) ([#138](https://github.com/willsanderson/Hemma/pull/138), [#139](https://github.com/willsanderson/Hemma/pull/139)).
 - **German, French and Swedish are complete too:** the TV details, timers, sensor history and the newest settings are now translated.
+- **What's new after an update:** the first time you open the dashboard on 2.8, a short introduction says hello and shows the main new features. Each person sees it once.
 - **More icons** ([#140](https://github.com/willsanderson/Hemma/issues/140)): rooms can use a shower, bathtub, toilet, teddy bear, stroller, bookshelf, dumbbell, hanger, cabinet, stairs, tree or swimmer. Tiles also get light switches and five types of outlet. Rooms named in English, German, Spanish, Basque, French, Portuguese, Swedish or Chinese pick a matching icon by themselves.
 - **Shorter device names:** under Dashboard Settings › General, set Device Names to Short Name to leave the device out, so "Entry Switch Front Door Light" shows as "Front Door Light" on tiles and in light, lock and cover popups. Names you typed yourself stay as they are. Also by [@acnazarejr](https://github.com/acnazarejr) ([#137](https://github.com/willsanderson/Hemma/pull/137)).
 - **Clearer names in Dashboard Settings:** settings pages, tile settings and menus have shorter names written in one style, such as Return to Home, Auto-Cycle and Open at Start. Your choices stay as they were. Under Notifications, Include Me now sits right below People.
@@ -59,6 +60,7 @@ Restart Home Assistant once after updating to turn on dashboards for each person
 - **Updates popup spacing:** on tablets and desktops, the Repairs heading no longer touches the updates above it.
 - **The right font on phones:** with Home Assistant's default theme, the phone dashboard used Roboto while its popups and the tablet used the device's own font. They now match. A theme that sets its own font still applies.
 - **Popups close smoothly:** in Focus on tablets and desktops, the dimmed background now fades all the way out with the popup instead of cutting off partway.
+- **Many rooms on a tablet:** in Focus, a long room bar no longer covers the date and the temperature. Swipe it to reach the rest.
 
 ## 2.7.6
 
