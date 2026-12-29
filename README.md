@@ -11,6 +11,13 @@
 
 <a href="#make-it-yours">Make it yours</a>&emsp;<a href="#install">Install</a>&emsp;<a href="#set-up">Set up</a>&emsp;<a href="#using-it">Using it</a>&emsp;<a href="CHANGELOG.md">Changelog</a>
 
+<a href="https://github.com/user-attachments/assets/4044cd54-76e2-477d-84b0-c726bb3c9382">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme-video-dark.webp" />
+    <img src="docs/images/readme-video-light.webp" alt="Play the video: three tablets with a screensaver, Home over a photo and Home in Minimal." />
+  </picture>
+</a>
+
 </div>
 
 <br/>
