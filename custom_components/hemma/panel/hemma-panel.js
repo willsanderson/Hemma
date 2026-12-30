@@ -17988,6 +17988,7 @@ class HemmaPanel extends HTMLElement {
     const sr = sc.getBoundingClientRect(), ir = insp.getBoundingClientRect();
     if (!sr.width || !ir.width) return null;
     const clip = document.createElement("div");
+    clip.className = "pushghost";
     clip.style.cssText = `position:fixed;left:${sr.left}px;top:${sr.top}px;width:${sr.width}px;height:${sr.height}px;overflow:hidden;pointer-events:none;contain:layout paint`;
     const g = insp.cloneNode(false);
     g.removeAttribute("id");
@@ -18017,17 +18018,19 @@ class HemmaPanel extends HTMLElement {
   _playPush(clip, dir) {
     const insp = this.$("pane") && this.$("pane").parentElement, g = clip.firstChild;
     const W = clip.offsetWidth, D = 500, E = "cubic-bezier(.32,.72,0,1)";
-    const done = () => { clip.remove(); if (clip._sc) clip._sc.style.zIndex = ""; };
+    const done = () => { clip.remove(); if (clip._sc) clip._sc.style.zIndex = ""; if (this._pushing === run) this._pushing = null; };
+    let run = null;
     if (!insp || !g) return done();
     if (dir > 0) {
       insp.animate([{ transform: `translateX(${W}px)` }, { transform: "none" }], { duration: D, easing: E });
-      g.animate([{ transform: "none", opacity: 1 }, { transform: `translateX(${-W * 0.3}px)`, opacity: 0 }], { duration: D, easing: E, fill: "forwards" })
+      run = g.animate([{ transform: "none", opacity: 1 }, { transform: `translateX(${-W * 0.3}px)`, opacity: 0 }], { duration: D, easing: E, fill: "forwards" })
         .finished.then(done, done);
     } else {
       insp.animate([{ transform: `translateX(${-W * 0.3}px)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: D, easing: E });
-      g.animate([{ transform: `translateX(${clip._from}px)` }, { transform: `translateX(${W}px)` }], { duration: D, easing: E, fill: "forwards" })
+      run = g.animate([{ transform: `translateX(${clip._from}px)` }, { transform: `translateX(${W}px)` }], { duration: D, easing: E, fill: "forwards" })
         .finished.then(done, done);
     }
+    this._pushing = run;
   }
 
   _edgeSwipe() {
@@ -19564,7 +19567,11 @@ class HemmaPanel extends HTMLElement {
           const user = (users.find((u) => u.id === p.id) || {}).username || "", twin = list.some((o) => o !== p && low(o.name) === low(p.name));
           return { ...p, twin, person: mine.has(p.id), user: user && (twin || low(user) !== low(p.name)) ? user : "" };
         });
-      }, () => { this._brdPeople = this._brdPeople || []; }).then(() => { this._brdPeopleP = null; if (this._sel && this._sel.label === "Dashboards") this._renderForm(); });
+      }, () => { this._brdPeople = this._brdPeople || []; }).then(async () => {
+        while (this._pushing) await this._pushing;
+        this._brdPeopleP = null;
+        if (this._sel && this._sel.label === "Dashboards") this._renderForm();
+      });
     }
     const who = (b) => (b.users || []).map((id) => people.find((p) => p.id === id)).filter(Boolean);
     const names = (list) => { try { return new Intl.ListFormat((this._hass && this._hass.language) || "en", { type: "conjunction" }).format(list); } catch (e) { return list.join(", "); } };
@@ -20665,6 +20672,7 @@ class HemmaPanel extends HTMLElement {
   _captureCards() {
     const map = new Map();
     this.shadowRoot.querySelectorAll("[data-k]:not([data-k='__map'])").forEach((c) => {
+      if (c.closest(".pushghost")) return;
       const r = c.getBoundingClientRect();
       if (!r.width && !r.height) return;
       map.set(c.dataset.k, r);
@@ -20678,6 +20686,7 @@ class HemmaPanel extends HTMLElement {
     if (motion) return;
 
     this.shadowRoot.querySelectorAll("[data-k]:not([data-k='__map'])").forEach((c) => {
+      if (c.closest(".pushghost")) return;
       const b = before.get(c.dataset.k);
       const a = c.getBoundingClientRect();
       // Same rule at the other end: a card with no box now cannot be animated.

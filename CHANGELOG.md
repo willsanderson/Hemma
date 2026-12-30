@@ -5,6 +5,7 @@
 ### Fixes
 
 - **New motion sensors show up:** when a room's old motion or occupancy sensor was removed or replaced, the room kept looking for it. A new sensor in the room now takes over, and a badge set to Automatic no longer uses an earlier pick on phones, in the sidebar or in room titles. On dashboards that use the classic sidebar, save once in Dashboard Settings to update it.
+- **Opening Dashboards in settings:** the page slides in smoothly instead of jumping up partway, and its text no longer starts out inside a gray box.
 
 ## 2.8
 

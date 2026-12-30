@@ -71,7 +71,7 @@ const ELIST = `
 .band.detail .card .advsum .advplus { margin-left: auto !important; width: 26px !important; height: 26px !important; flex: none !important; }
 .band.detail .card.grouped > .adv { margin-top: 10px !important; background: var(--el-card); border-radius: 12px; overflow: hidden; }
 .band.detail .card.grouped > .adv::before { display: none; }
-.band.detail .card.sel { background: none !important; padding: 0 !important; box-shadow: none !important; border: 0 !important; }
+.band.detail .card.sel { background: none !important; padding: 0 !important; box-shadow: none !important; border: 0 !important; transition: none !important; }
 .band.detail .card.sel:not(.grouped) { background: var(--el-card) !important; border-radius: 22px !important; overflow: hidden; }
 .band.detail .card.grouped > .subcard { background: var(--el-card) !important; border: 0 !important; box-shadow: none !important; border-radius: 22px !important; margin: 0 !important; padding: 0 !important; overflow: hidden; }
 .band.detail .card.grouped > .subtitle { margin: 22px 16px 7px !important; padding: 0 !important; font-size: 12px !important; font-weight: 600 !important; letter-spacing: .04em; text-transform: uppercase; color: var(--el-2) !important; }
