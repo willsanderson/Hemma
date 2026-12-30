@@ -5354,32 +5354,18 @@ class HemmaNativePanel extends HTMLElement {
     this._bubS = { sL, sR, dt, t0: performance.now() };
     nav.classList.remove("nbland");
     clearTimeout(this._bubLand);
-    this._bubLand = setTimeout(() => { if (nav.querySelector(".nbub") === B) nav.classList.add("nbland"); }, opt.duration * 0.35);
+    const held = () => !!(this._navDrag && this._navDrag.live);
+    this._bubDone = null;
+    this._bubLand = setTimeout(() => { if (nav.querySelector(".nbub") === B && !(held() && k !== a.on)) nav.classList.add("nbland"); }, opt.duration * 0.35);
     const done = () => {
       if (!B.isConnected || nav.querySelector(".nbub") !== B) return;
       nav.classList.add("nbq");
       B.remove();
       nav.classList.remove("lensing", "nbland");
-      this._lensTo = null; this._bubS = null;
+      this._lensTo = null; this._bubS = null; this._bubDone = null;
       requestAnimationFrame(() => requestAnimationFrame(() => nav.classList.remove("nbq")));
     };
-    anims[0].finished.then(done, () => {});
-  }
-
-  _lensGlass(hdr, nav) {
-    const L = document.createElement("div");
-    L.className = "nlens";
-    L.innerHTML = '<i class="lb"></i><div class="nav lm"></div><i class="lr"></i>';
-    const lm = L.querySelector(".lm"), q = nav.getBoundingClientRect(), cs = getComputedStyle(nav);
-    lm.innerHTML = nav.innerHTML;
-    lm.querySelectorAll(".on").forEach((n) => n.classList.remove("on"));
-    Object.assign(lm.style, { width: q.width + "px", height: q.height + "px", padding: cs.padding, gap: cs.gap, marginLeft: -nav.scrollLeft + "px" });
-    hdr.appendChild(L);
-    return L;
-  }
-
-  _lensMag(lx, ly, w, h, nx, ny, m) {
-    return { left: nx - lx + "px", top: ny - ly + "px", transformOrigin: `${lx + w / 2 - nx}px ${ly + h / 2 - ny}px`, transform: `scale(${m.toFixed(3)})` };
+    anims[0].finished.then(() => { if (held()) this._bubDone = done; else done(); }, () => {});
   }
 
   _navPress(hdr) {
@@ -5396,8 +5382,9 @@ class HemmaNativePanel extends HTMLElement {
     });
     if (nav._dragWired) return;
     nav._dragWired = true;
-    const tabs = () => [...nav.querySelectorAll("button[data-home], button[data-room]")];
+    const tabs = () => [...nav.querySelectorAll("button[data-home], button[data-room]")], key = (t) => t.dataset.room || "home";
     const near = (x) => tabs().reduce((best, t) => { const r = t.getBoundingClientRect(), d = Math.abs(r.left + r.width / 2 - x); return !best || d < best.d ? { t, d } : best; }, null);
+    const slide = (a, t) => { if (a) this._navLens(hdr, { ...a, on: a.k, k: "drag" }, t); };
     nav.addEventListener("pointermove", (e) => {
       const D = this._navDrag;
       if (!D || D.id !== e.pointerId || this._edit) return;
@@ -5405,21 +5392,15 @@ class HemmaNativePanel extends HTMLElement {
         if (Math.abs(e.clientX - D.x) < 8) return;
         D.live = true;
         try { nav.setPointerCapture(e.pointerId); } catch (x) {}
-        hdr.querySelectorAll(".nlens").forEach((n) => { n.getAnimations().forEach((an) => an.cancel()); n.remove(); });
-        clearTimeout(this._lensT);
-        const L = this._lensGlass(hdr, nav);
-        L.classList.add("drag");
-        nav.classList.add("lensing");
-        D.lens = L;
+        D.a = this._navRect(hdr);
+        D.at = this._lensTo || (D.a && D.a.k);
       }
-      const hr = hdr.getBoundingClientRect(), nr = nav.getBoundingClientRect(), hit = near(e.clientX);
+      const hit = near(e.clientX);
       if (!hit) return;
-      const r = hit.t.getBoundingClientRect(), w = r.width + 8, h = r.height + 10;
-      const cx = Math.max(nr.left + w / 2, Math.min(nr.right - w / 2, e.clientX * 0.6 + (r.left + r.width / 2) * 0.4));
-      const lx = cx - w / 2 - hr.left, ly = r.top + r.height / 2 - h / 2 - hr.top;
-      Object.assign(D.lens.style, { left: lx + "px", top: ly + "px", width: w + "px", height: h + "px" });
-      Object.assign(D.lens.querySelector(".lm").style, this._lensMag(lx, ly, w, h, nr.left - hr.left, nr.top - hr.top, 1.2));
-      D.to = hit.t;
+      D.to = key(hit.t);
+      if (D.to === D.at) return;
+      D.at = D.to;
+      slide(D.a, hit.t);
     });
     const end = (e) => {
       const D = this._navDrag;
@@ -5428,16 +5409,11 @@ class HemmaNativePanel extends HTMLElement {
       if (!D.live) return;
       this._navDragged = true;
       setTimeout(() => { this._navDragged = false; }, 400);
-      const L = D.lens, t = D.to;
-      if (!t || t.classList.contains("on")) {
-        nav.classList.remove("lensing");
-        if (L) L.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: "forwards" }).finished.then(() => L.remove(), () => L.remove());
-        return;
-      }
-      const hr = hdr.getBoundingClientRect(), lr = L.getBoundingClientRect();
-      this._lensFrom = { x: lr.left - hr.left + 4, y: lr.top - hr.top + 5, w: lr.width - 8, h: lr.height - 10, k: "drag" };
-      L.remove();
-      t.click();
+      const on = tabs().find((t) => t.classList.contains("on")), t = e.type === "pointerup" && tabs().find((x) => key(x) === D.to);
+      if (t && t !== on) t.click();
+      else if (!t && on && D.at !== key(on)) { slide(D.a, on); return; }
+      if (nav.classList.contains("lensing")) nav.classList.add("nbland");
+      if (this._bubDone) this._bubDone();
     };
     nav.addEventListener("pointerup", end);
     nav.addEventListener("pointercancel", end);
@@ -8802,8 +8778,7 @@ class HemmaNativePanel extends HTMLElement {
     this._clkFit(hdr.querySelector(".fclk"));
     this._pillShape(hdr.querySelector(".pill"));
     this._root.querySelectorAll("h3.nph .npm").forEach((n) => this._pillShape(n));
-    const lensFrom = this._lensFrom || this._navRect(hdr);
-    this._lensFrom = null;
+    const lensFrom = this._navRect(hdr);
     const navEl = hdr.querySelector(".nav"), navSet = (h) => { [...navEl.childNodes].forEach((c) => { if (!(c.classList && c.classList.contains("nbub"))) c.remove(); }); navEl.insertAdjacentHTML("beforeend", NAVU + h); this._pillShape(navEl); };
     const scoped = page !== "room" && page !== "home" && page !== "scenes" && this._catRoom != null && rooms[this._catRoom] ? this._catRoom : null;
     navSet(`<button type="button" class="tg" aria-label="${esc(T("nav.sidebar", "Sidebar"))}">${TAB_SVG}</button><button type="button" data-home class="${page !== "room" && scoped === null && !(focus && page === "scenes") ? "on" : ""}">${esc(T("nav.home", "Home"))}</button>`
