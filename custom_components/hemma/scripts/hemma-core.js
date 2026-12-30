@@ -1547,10 +1547,11 @@ window.hemmaMenuGlass = {
     const ents = (hass && hass.entities) || {};
     if (roomSensorsFor !== ents) { roomSensorsMemo.clear(); roomSensorsFor = ents; }
     const c = (chips && chips[key]) || {};
-    const memoKey = key + '|' + (c.motion_entity || '') + '|' + (c.occupancy_entity || '') + '|' + (c.motion_badge_entity || '');
-    if (roomSensorsMemo.has(memoKey)) return roomSensorsMemo.get(memoKey);
     const ha = document.querySelector('home-assistant');
     const S = (ha && ha.hass && ha.hass.states) || {};
+    const live = (id) => (id && (S[id] || ents[id]) ? id : '');
+    const memoKey = [key, live(c.motion_entity), live(c.occupancy_entity), live(c.motion_badge_entity)].join('|');
+    if (roomSensorsMemo.has(memoKey)) return roomSensorsMemo.get(memoKey);
     const cls = (id) => ((S[id] || {}).attributes || {}).device_class;
     const slug = (t) => { const s = String(t || '').trim().toLowerCase(); return s.replace(/[^a-z0-9]+/g, '') || s.replace(/[^\p{L}\p{N}]+/gu, ''); };
     const want = String(key || '').replace(/^room_/, '');
@@ -1567,10 +1568,10 @@ window.hemmaMenuGlass = {
       if (!S[id] || e.hidden || e.hidden_by || e.disabled_by || !ok(id)) return false;
       return aids.has(e.area_id || (devs[e.device_id] || {}).area_id);
     }).sort();
-    const set = c.motion_entity && S[c.motion_entity] ? c.motion_entity : null;
-    const motion = c.motion_badge_entity && S[c.motion_badge_entity] ? [c.motion_badge_entity] : set && isCam(set) ? [set] : own((id) => isCam(id) && cls(id) === 'motion');
+    const set = live(c.motion_entity);
+    const motion = live(c.motion_badge_entity) ? [c.motion_badge_entity] : set && isCam(set) ? [set] : own((id) => isCam(id) && cls(id) === 'motion');
     const occ = own((id) => !isCam(id) && id.indexOf('binary_sensor.') === 0 && ['occupancy', 'presence'].indexOf(cls(id)) >= 0);
-    const occupancy = c.occupancy_entity ? [c.occupancy_entity] : set && !isCam(set) ? [set]
+    const occupancy = live(c.occupancy_entity) ? [c.occupancy_entity] : set && !isCam(set) ? [set]
       : occ.length ? occ : own((id) => !isCam(id) && id.indexOf('binary_sensor.') === 0 && cls(id) === 'motion');
     const out = { motion, occupancy };
     roomSensorsMemo.set(memoKey, out);

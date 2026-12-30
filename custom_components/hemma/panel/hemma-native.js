@@ -9254,7 +9254,7 @@ class HemmaNativePanel extends HTMLElement {
     this._root.querySelectorAll(".side [data-room]").forEach((b) => {
       const r = this._layout.rooms[+b.dataset.room], dot = b.querySelector(".sm");
       if (!dot || !r) return;
-      const V = r.V || {}, m = (V.badge_mode || {}).occupancy === "auto" ? null : V.occupancy_entity || (r.sensors || {}).motion || V.motion_entity;
+      const V = r.V || {}, m = (V.badge_mode || {}).occupancy === "auto" ? null : [V.occupancy_entity, (r.sensors || {}).motion, V.motion_entity].find((id) => id && S[id]);
       let on = !!(m && S[m] && S[m].state === "on");
       if (!m && r.area) on = this._roomSensors(r).occupancy.some((id) => S[id] && S[id].state === "on");
       else if (!m && window.hemmaRoomSensors) {

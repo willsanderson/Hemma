@@ -527,6 +527,7 @@ const BADGE_CUSTOM = {
 };
 const badgePicked = (bid, V) => (BADGE_CUSTOM[bid] || []).some((k) => { const v = (V || {})[k]; return Array.isArray(v) ? v.length > 0 : v !== undefined && v !== null && v !== ""; });
 // The Source choice is stored apart from the picks, so switching to Automatic and back keeps them.
+const occupancyPick = (V) => (((V || {}).badge_mode || {}).occupancy === "auto" ? null : (V || {}).occupancy_entity || (V || {}).motion_entity || null);
 const badgeMode = (bid, V) => { const m = ((V || {}).badge_mode || {})[bid]; return m === "auto" || m === "custom" ? m : badgePicked(bid, V) ? "custom" : "auto"; };
 const badgeCustom = (bid, V) => badgeMode(bid, V) === "custom";
 function badgeAutoIds(self, room, bid) {
@@ -1149,8 +1150,9 @@ function syncRoomChips(pair) {
       }
     }
     if (V.show_lights !== false) set("lights_entity", V.light_group_entity);
-    set("motion_badge_entity", V.motion_badge_entity);
-    set("occupancy_entity", V.occupancy_entity);
+    const auto = V.badge_mode || {};
+    if (auto.motion !== "auto") set("motion_badge_entity", V.motion_badge_entity);
+    if (auto.occupancy !== "auto") set("occupancy_entity", V.occupancy_entity);
     chips[key] = next;
     if (next.temp_entity || next.humidity_entity || next.entity_quality
       || next.lights_entity || next.motion_entity) filled++;
@@ -2509,7 +2511,7 @@ function applyMotion(cfg, rooms) {
   if (!cfg) return;
   const byName = {};
   (rooms || []).forEach((r) => {
-    if (r && r.name) byName[r.name] = (r.variables || {}).occupancy_entity || (r.variables || {}).motion_entity;
+    if (r && r.name) byName[r.name] = occupancyPick(r.variables);
   });
   eachObject(cfg, (o) => {
     if (!o || o.template !== MOBILE_HEADER || !o.name) return;
@@ -3062,11 +3064,12 @@ const roomSensors = (hass, key, chips) => {
     if (!S[id] || e.hidden || e.hidden_by || e.disabled_by || !ok(id)) return false;
     return aids.has(e.area_id || (devs[e.device_id] || {}).area_id);
   }).sort();
-  const set = c.motion_entity && S[c.motion_entity] ? c.motion_entity : null;
-  const motion = c.motion_badge_entity && S[c.motion_badge_entity] ? [c.motion_badge_entity] : set && isCam(set) ? [set]
+  const live = (id) => (id && (S[id] || ents[id]) ? id : null);
+  const set = live(c.motion_entity);
+  const motion = live(c.motion_badge_entity) ? [c.motion_badge_entity] : set && isCam(set) ? [set]
     : own((id) => isCam(id) && cls(id) === "motion" && (id.indexOf("event.") === 0 || id.indexOf("binary_sensor.") === 0));
   const occ = own((id) => !isCam(id) && id.indexOf("binary_sensor.") === 0 && ["occupancy", "presence"].indexOf(cls(id)) >= 0);
-  const occupancy = c.occupancy_entity ? [c.occupancy_entity] : set && !isCam(set) ? [set]
+  const occupancy = live(c.occupancy_entity) ? [c.occupancy_entity] : set && !isCam(set) ? [set]
     : occ.length ? occ : own((id) => !isCam(id) && id.indexOf("binary_sensor.") === 0 && cls(id) === "motion");
   return { motion, occupancy };
 };
@@ -3317,15 +3320,15 @@ function retargetRoutes(root, urlPath, rooms, extras) {
       node.routes = rooms
         .map((r) => {
           const route = { url: `/${urlPath}/${r.path}`, label: r.name, icon: roomIcon(r.name), glyph: roomGlyph(r.name, r) };
-          const m = (r.variables || {}).occupancy_entity || (r.variables || {}).motion_entity;
+          const m = occupancyPick(r.variables);
           const slug = ((s) => s.replace(/[^a-z0-9]+/g, "") || s.replace(/[^\p{L}\p{N}]+/gu, ""))(String(r.name || "").trim().toLowerCase());
           // The global helper is a mute switch: absent means nothing to mute.
           route.badge = { show: "[[[ const b = states['input_boolean.hemma_motion_badges'];"
             + " if (b && b.state !== 'on') return false;"
-            + (m ? " const s = states['" + m + "']; return !!s && s.state === 'on'; ]]]"
-              : " const ha = document.querySelector('home-assistant');"
-              + " const R = window.hemmaRoomSensors ? window.hemmaRoomSensors(ha && ha.hass, 'room_" + slug + "', null) : null;"
-              + " return !!R && R.occupancy.some((id) => states[id] && states[id].state === 'on'); ]]]") };
+            + (m ? " const s = states['" + m + "']; if (s) return s.state === 'on';" : "")
+            + " const ha = document.querySelector('home-assistant');"
+            + " const R = window.hemmaRoomSensors ? window.hemmaRoomSensors(ha && ha.hass, 'room_" + slug + "', null) : null;"
+            + " return !!R && R.occupancy.some((id) => states[id] && states[id].state === 'on'); ]]]" };
           return route;
         })
         .concat(clone(keep));
