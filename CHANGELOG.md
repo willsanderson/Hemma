@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.8.2
+
+### Fixes
+
+- **Dragging along the room bar:** on desktops and tablets, a second, larger room bar appeared in the top left corner. The selection now slides along the bar and follows your finger or the pointer, as it does on phones. Let go to open that room.
+
 ## 2.8.1
 
 ### New
