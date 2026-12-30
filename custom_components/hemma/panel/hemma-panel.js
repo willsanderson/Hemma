@@ -16889,7 +16889,7 @@ class HemmaPanel extends HTMLElement {
     mine.forEach((c) => c.remove());
     slot.style.display = "none";
     const hi = rooms.indexOf(home);
-    const favs = (r) => { const n = (r.tiles || []).length; return n === 1 ? _sx("1 favorite") : _sx("{n} favorites", { n }); };
+    const favs = (r) => { const n = ((this._favSection(r) || r).tiles || []).filter((t) => { const v = ((t || {}).variables || {}).enabled; return t && v !== false && v !== "false"; }).length; return n === 1 ? _sx("1 favorite") : _sx("{n} favorites", { n }); };
     const brd = dash.find((c) => c.dataset.k === "Dashboards");
     if (brd) {
       this._brdStale = true;
