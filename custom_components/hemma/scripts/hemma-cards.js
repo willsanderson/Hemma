@@ -648,7 +648,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       const F = this._fxSet();
       if (!F) return;
       const names = [...F.by.keys()], items = (F.off.size ? [['__off', T('lights.off', 'Off')]] : []);
-      if (names.length + items.length <= FX_MENU_MAX) { capPick(b, items.concat(names.map((n) => [n, n])), this._fxNow(), (n) => this._fxRun(n)); return; }
+      if (names.length + items.length <= FX_MENU_MAX) { capPick(b, items.concat(names.map((n) => [n, n])), this._fxNow(), (n) => this._fxRun(n), null, true); return; }
       this._fxPage(items.concat(names.sort((x, y) => x.localeCompare(y, undefined, { numeric: true, sensitivity: 'base' })).map((n) => [n, n])));
     }
     _fxPage(items) {
@@ -2445,7 +2445,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     .gmenu.mac button { height: 24px; border-radius: 7px; font-size: 13px; font-weight: 400; color: rgba(var(--hv-pk, 255,255,255),0.9); padding: 0 14px 0 25px; transition: none; }
     .gmenu.mac button.on::before { left: 8px; width: 11px; height: 11px; margin-top: -5.5px; }
     .gmenu.mac button.hl { color: var(--hv-pi, #fff); }
-    .gmenu.mac.dim { background: rgba(30,31,34,0.7); -webkit-backdrop-filter: blur(30px) saturate(1.4) brightness(0.82); backdrop-filter: blur(30px) saturate(1.4) brightness(0.82); }
+    .gmenu.dim:not(.hv) { background: rgba(30,31,34,0.7); -webkit-backdrop-filter: blur(30px) saturate(1.4) brightness(0.82); backdrop-filter: blur(30px) saturate(1.4) brightness(0.82); }
     .gmenu.mac button.hl { background: #0a84ff; background: AccentColor; box-shadow: none; }
     .capsel.held, .grp.held, .ct.held, .btn.held { opacity: 0.55; transition: none; }
     .gmenu.act button { padding-left: 18px; }
@@ -2469,7 +2469,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     .gmenu.hv.hvday.mac button.hl { color: #fff; background: #1c1c1e; }
     @media (max-width: 768px) { .caps { --caps-mb: 80px; } }
   `;
-  const capPick = (cap, items, current, onPick, host) => {
+  const capPick = (cap, items, current, onPick, host, dim) => {
     const wrap = host || cap.closest('.wrap');
     const old = wrap.querySelector('.gmenu') || (wrap._gmenu && wrap._gmenu.isConnected ? wrap._gmenu : null);
     if (old) { old._close(); return; }
@@ -2478,7 +2478,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const m = document.createElement('div');
     const hvc = document.documentElement.classList;
-    m.className = 'gmenu' + (mac ? ' mac' : '') + (current == null ? ' act' : '') + (hvc.contains('hemma-hv') ? (hvc.contains('hv-light') ? ' hv hvday' : ' hv') : '');
+    m.className = 'gmenu' + (mac ? ' mac' : '') + (dim ? ' dim' : '') + (current == null ? ' act' : '') + (hvc.contains('hemma-hv') ? (hvc.contains('hv-light') ? ' hv hvday' : ' hv') : '');
     m.innerHTML = items.map(([k, l, ic, sub, dv]) => `<button type="button" data-k="${esc(k)}" class="${[k === current ? 'on' : '', sub ? 'two' : '', dv ? 'dv' : ''].join(' ').trim()}">${sub ? `<span class="g2">${esc(l)}<small>${esc(sub)}</small></span>` : esc(l)}${ic ? `<i class="gi">${ic}</i>` : ''}</button>`).join('');
     m.style.visibility = 'hidden';
     wrap.appendChild(m);
