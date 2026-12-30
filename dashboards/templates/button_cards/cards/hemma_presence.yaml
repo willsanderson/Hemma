@@ -18,6 +18,7 @@ hemma_presence:
     [[[
       return entity?.attributes?.entity_picture
         || hass.states[variables?.person_entity]?.attributes?.entity_picture
+        || window.hemmaIconUrl?.('person')
         || null;
     ]]]
 
@@ -32,12 +33,13 @@ hemma_presence:
       right: 0 !important;
       bottom: 0 !important;
       left: 0 !important;
-      width: 100% !important;
-      height: 100% !important;
+      width: var(--hemma-face-size, 100%) !important;
+      height: var(--hemma-face-size, 100%) !important;
       max-width: 100% !important;
       max-height: 100% !important;
-      object-fit: cover !important;
-      border-radius: 50% !important;
+      margin: auto !important;
+      object-fit: var(--hemma-face-fit, cover) !important;
+      border-radius: var(--hemma-face-radius, 50%) !important;
       opacity: 1 !important;
       z-index: 10 !important;
       flex: none !important;
@@ -47,6 +49,18 @@ hemma_presence:
   styles:
     card:
       - --hemma-icon-mask-active: "0"
+      - --hemma-face-size: >
+          [[[
+            return (entity?.attributes?.entity_picture || hass.states[variables?.person_entity]?.attributes?.entity_picture) ? '100%' : '52%';
+          ]]]
+      - --hemma-face-fit: >
+          [[[
+            return (entity?.attributes?.entity_picture || hass.states[variables?.person_entity]?.attributes?.entity_picture) ? 'cover' : 'contain';
+          ]]]
+      - --hemma-face-radius: >
+          [[[
+            return (entity?.attributes?.entity_picture || hass.states[variables?.person_entity]?.attributes?.entity_picture) ? '50%' : '0';
+          ]]]
       - background: >
           [[[
             const s = (entity?.state || '').toLowerCase().replace(/_/g, ' ');
@@ -65,6 +79,7 @@ hemma_presence:
           ]]]
       - --hemma-icon-circle-bg: >
           [[[
+            if (!(entity?.attributes?.entity_picture || hass.states[variables?.person_entity]?.attributes?.entity_picture)) return 'linear-gradient(135deg, var(--hemma-color-blue, #0A84FF), #3a5bd9)';
             const s = (entity?.state || '').toLowerCase().replace(/_/g, ' ');
             const home = s === 'home' || s === 'just arrived';
             return home

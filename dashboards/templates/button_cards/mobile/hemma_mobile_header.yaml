@@ -136,7 +136,7 @@ hemma_mobile_header:
               if (!direct && !helper) return 0;
               const mute = states['input_boolean.hemma_motion_badges'];
               const badgesOn = !mute || mute.state === 'on';
-              const sensorId = direct || states[helper]?.state?.trim();
+              const sensorId = [direct, states[helper]?.state?.trim()].find((id) => id && states[id]);
               const R = !sensorId && window.hemmaRoomSensors ? window.hemmaRoomSensors(hass, 'room_' + slug, null) : null;
               const active = badgesOn && (sensorId ? states[sensorId]?.state === 'on' : !!R && R.occupancy.some((id) => states[id]?.state === 'on'));
               return active ? 1 : 0;

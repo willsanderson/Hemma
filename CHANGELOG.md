@@ -1,5 +1,25 @@
 # Changelog
 
+## 2.8.1
+
+### New
+
+- **Try it in your browser:** the [demo](https://willsanderson.github.io/Hemma/) is a made-up home you can tap through, settings included, with nothing to install.
+- **Light effects:** lights with effects, such as LIFX, Hue, Govee and WLED, have an Effect menu in their popup. Long lists open as a page you can search. A group shows the effects of all its lights.
+
+### Changes
+
+- **Toggle buttons are off by default:** lock and thermostat tiles no longer show one, since tapping the icon or opening the popup does the same thing. To bring it back, turn on Toggle Button in the tile's settings.
+
+### Fixes
+
+- **New motion sensors show up:** when a room's old motion or occupancy sensor was removed or replaced, the room kept looking for it. A new sensor in the room now takes over, and a badge set to Automatic no longer uses an earlier pick on phones, in the sidebar or in room titles. On dashboards that use the classic sidebar, save once in Dashboard Settings to update it.
+- **Opening Dashboards in settings:** the page slides in smoothly instead of jumping up partway, and its text no longer starts out inside a gray box.
+- **Popups that opened empty:** if a popup's tile went away while it was open, every popup after it stayed invisible until you reloaded the page.
+- **Dragging large tiles:** when you rearrange a dashboard, a large tile keeps its look while you drag it. It used to switch to the small tile's layout.
+- **People without a photo:** their tile and popup show a person icon. On some dashboards the circle was empty.
+- **Favorites count:** Home in Dashboard Settings now counts only the favorites that Home shows, not the hidden ones too.
+
 ## 2.8
 
 ### New

@@ -205,6 +205,8 @@
 	"lights.color": "Färg",
 	"lights.control": "Belysningskontroll",
 	"lights.done": "Klar",
+	"lights.effect": "Effekt",
+	"lights.effect_mixed": "Blandat",
 	"lights.favorite": "Favorit {n}",
 	"lights.lighting": "Belysning",
 	"lights.n_lights": "{n} lampor",

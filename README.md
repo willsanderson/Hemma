@@ -9,7 +9,7 @@
 [![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.9%2B-E07A4E?style=flat-square&labelColor=2A2420&logo=homeassistant&logoColor=white)](https://www.home-assistant.io)
 [![Marketplace](https://img.shields.io/badge/Marketplace-Hemma-E07A4E?style=flat-square&labelColor=2A2420)](https://my.home-assistant.io/redirect/hacs_repository/?owner=willsanderson&repository=Hemma&category=integration)
 
-<a href="#make-it-yours">Make it yours</a>&emsp;<a href="#install">Install</a>&emsp;<a href="#set-up">Set up</a>&emsp;<a href="#using-it">Using it</a>&emsp;<a href="CHANGELOG.md">Changelog</a>
+<a href="https://willsanderson.github.io/Hemma/"><b>Try the demo</b></a>&emsp;<a href="#make-it-yours">Make it yours</a>&emsp;<a href="#install">Install</a>&emsp;<a href="#set-up">Set up</a>&emsp;<a href="#using-it">Using it</a>&emsp;<a href="CHANGELOG.md">Changelog</a>
 
 https://github.com/user-attachments/assets/6dbb8408-a807-4978-9bd4-3b09275ef7c6
 
@@ -17,6 +17,8 @@ https://github.com/user-attachments/assets/6dbb8408-a807-4978-9bd4-3b09275ef7c6
 
 <br/>
 Install Hemma and it builds a dashboard from the rooms and devices you already have in Home Assistant. Every room gets its own page, along with climate, lights, people, media, security and energy.
+
+**[Try the demo in your browser](https://willsanderson.github.io/Hemma/)**. It's a made-up home, so tap anything.
 
 <p align="center">
   <picture>

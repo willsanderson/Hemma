@@ -205,6 +205,8 @@
   "lights.color": "Kolorea",
   "lights.control": "Argien kontrola",
   "lights.done": "Eginda",
+  "lights.effect": "Efektua",
+  "lights.effect_mixed": "Nahasia",
   "lights.favorite": "{n}. gogokoa",
   "lights.lighting": "Argiztapena",
   "lights.n_lights": "{n} argi",

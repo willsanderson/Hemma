@@ -1,5 +1,5 @@
 
-const PANEL_VERSION = "2.8.0";
+const PANEL_VERSION = "2.8.1";
 const SETUP_KEY = "hemma_panel_setup";
 const TEMPLATES_URL = "/api/hemma/templates";
 const TEMPLATES_URL_STATIC = "/hemma_panel/hemma-templates.json";
@@ -527,6 +527,7 @@ const BADGE_CUSTOM = {
 };
 const badgePicked = (bid, V) => (BADGE_CUSTOM[bid] || []).some((k) => { const v = (V || {})[k]; return Array.isArray(v) ? v.length > 0 : v !== undefined && v !== null && v !== ""; });
 // The Source choice is stored apart from the picks, so switching to Automatic and back keeps them.
+const occupancyPick = (V) => (((V || {}).badge_mode || {}).occupancy === "auto" ? null : (V || {}).occupancy_entity || (V || {}).motion_entity || null);
 const badgeMode = (bid, V) => { const m = ((V || {}).badge_mode || {})[bid]; return m === "auto" || m === "custom" ? m : badgePicked(bid, V) ? "custom" : "auto"; };
 const badgeCustom = (bid, V) => badgeMode(bid, V) === "custom";
 function badgeAutoIds(self, room, bid) {
@@ -1149,8 +1150,9 @@ function syncRoomChips(pair) {
       }
     }
     if (V.show_lights !== false) set("lights_entity", V.light_group_entity);
-    set("motion_badge_entity", V.motion_badge_entity);
-    set("occupancy_entity", V.occupancy_entity);
+    const auto = V.badge_mode || {};
+    if (auto.motion !== "auto") set("motion_badge_entity", V.motion_badge_entity);
+    if (auto.occupancy !== "auto") set("occupancy_entity", V.occupancy_entity);
     chips[key] = next;
     if (next.temp_entity || next.humidity_entity || next.entity_quality
       || next.lights_entity || next.motion_entity) filled++;
@@ -2509,7 +2511,7 @@ function applyMotion(cfg, rooms) {
   if (!cfg) return;
   const byName = {};
   (rooms || []).forEach((r) => {
-    if (r && r.name) byName[r.name] = (r.variables || {}).occupancy_entity || (r.variables || {}).motion_entity;
+    if (r && r.name) byName[r.name] = occupancyPick(r.variables);
   });
   eachObject(cfg, (o) => {
     if (!o || o.template !== MOBILE_HEADER || !o.name) return;
@@ -3062,11 +3064,12 @@ const roomSensors = (hass, key, chips) => {
     if (!S[id] || e.hidden || e.hidden_by || e.disabled_by || !ok(id)) return false;
     return aids.has(e.area_id || (devs[e.device_id] || {}).area_id);
   }).sort();
-  const set = c.motion_entity && S[c.motion_entity] ? c.motion_entity : null;
-  const motion = c.motion_badge_entity && S[c.motion_badge_entity] ? [c.motion_badge_entity] : set && isCam(set) ? [set]
+  const live = (id) => (id && (S[id] || ents[id]) ? id : null);
+  const set = live(c.motion_entity);
+  const motion = live(c.motion_badge_entity) ? [c.motion_badge_entity] : set && isCam(set) ? [set]
     : own((id) => isCam(id) && cls(id) === "motion" && (id.indexOf("event.") === 0 || id.indexOf("binary_sensor.") === 0));
   const occ = own((id) => !isCam(id) && id.indexOf("binary_sensor.") === 0 && ["occupancy", "presence"].indexOf(cls(id)) >= 0);
-  const occupancy = c.occupancy_entity ? [c.occupancy_entity] : set && !isCam(set) ? [set]
+  const occupancy = live(c.occupancy_entity) ? [c.occupancy_entity] : set && !isCam(set) ? [set]
     : occ.length ? occ : own((id) => !isCam(id) && id.indexOf("binary_sensor.") === 0 && cls(id) === "motion");
   return { motion, occupancy };
 };
@@ -3317,15 +3320,15 @@ function retargetRoutes(root, urlPath, rooms, extras) {
       node.routes = rooms
         .map((r) => {
           const route = { url: `/${urlPath}/${r.path}`, label: r.name, icon: roomIcon(r.name), glyph: roomGlyph(r.name, r) };
-          const m = (r.variables || {}).occupancy_entity || (r.variables || {}).motion_entity;
+          const m = occupancyPick(r.variables);
           const slug = ((s) => s.replace(/[^a-z0-9]+/g, "") || s.replace(/[^\p{L}\p{N}]+/gu, ""))(String(r.name || "").trim().toLowerCase());
           // The global helper is a mute switch: absent means nothing to mute.
           route.badge = { show: "[[[ const b = states['input_boolean.hemma_motion_badges'];"
             + " if (b && b.state !== 'on') return false;"
-            + (m ? " const s = states['" + m + "']; return !!s && s.state === 'on'; ]]]"
-              : " const ha = document.querySelector('home-assistant');"
-              + " const R = window.hemmaRoomSensors ? window.hemmaRoomSensors(ha && ha.hass, 'room_" + slug + "', null) : null;"
-              + " return !!R && R.occupancy.some((id) => states[id] && states[id].state === 'on'); ]]]") };
+            + (m ? " const s = states['" + m + "']; if (s) return s.state === 'on';" : "")
+            + " const ha = document.querySelector('home-assistant');"
+            + " const R = window.hemmaRoomSensors ? window.hemmaRoomSensors(ha && ha.hass, 'room_" + slug + "', null) : null;"
+            + " return !!R && R.occupancy.some((id) => states[id] && states[id].state === 'on'); ]]]" };
           return route;
         })
         .concat(clone(keep));
@@ -3642,7 +3645,6 @@ TILE_GROUP.cover_group = TILE_GROUP.cover;
 
 const TOGGLE_FIELD = { key: "show_toggle", label: "Toggle Button", type: "bool",
   boolDefault: false };
-const TOGGLE_FIELD_ON = { ...TOGGLE_FIELD, boolDefault: true };
 
 const MEDIA_ACTIVE_STATES = {
   "": [],
@@ -3969,7 +3971,7 @@ const TILE_TYPES = [
       { key: "temp_sensor", label: "Temperature Sensor", domains: ["sensor"], classes: ["temperature"] },
       { key: "temp_step", label: "Temperature Steps", type: "select", options: ["", "1", "0.5"],
         optionLabels: { "": "Device", "1": "1°", "0.5": "0.5°" } },
-      TOGGLE_FIELD_ON,
+      TOGGLE_FIELD,
     ] },
   { id: "media", label: "Media Player", template: "hemma_media",
     domains: ["media_player"], fields: [
@@ -3992,7 +3994,7 @@ const TILE_TYPES = [
     domains: ["cover"], fields: [ICON_OPEN_FIELD, ICON_CLOSED_FIELD] },
   { id: "lock", 
     label: "Lock", template: "hemma_lock",
-    domains: ["lock"], fields: [TOGGLE_FIELD_ON, ICON_LOCKED_FIELD, ICON_UNLOCKED_FIELD,
+    domains: ["lock"], fields: [TOGGLE_FIELD, ICON_LOCKED_FIELD, ICON_UNLOCKED_FIELD,
       { key: "show_battery", label: "Show Battery", type: "bool", boolDefault: false }] },
   { id: "vacuum", label: "Vacuum", template: "hemma_vacuum",
     domains: ["vacuum"], fields: [
@@ -4119,7 +4121,7 @@ const TILE_TYPES = [
   { id: "lock_group", label: "Lock Group", hidden: true, multiEntity: true,
     template: ["hemma_lock", "hemma_popup_lock"],
     domains: ["lock"], fields: [
-      TOGGLE_FIELD_ON, ICON_LOCKED_FIELD, ICON_UNLOCKED_FIELD,
+      TOGGLE_FIELD, ICON_LOCKED_FIELD, ICON_UNLOCKED_FIELD,
       { key: "show_battery", label: "Show Battery", type: "bool", boolDefault: false },
       { key: "room_name", label: "Popup Title", type: "text", advanced: true },
     ] },
@@ -16886,7 +16888,7 @@ class HemmaPanel extends HTMLElement {
     mine.forEach((c) => c.remove());
     slot.style.display = "none";
     const hi = rooms.indexOf(home);
-    const favs = (r) => { const n = (r.tiles || []).length; return n === 1 ? _sx("1 favorite") : _sx("{n} favorites", { n }); };
+    const favs = (r) => { const n = ((this._favSection(r) || r).tiles || []).filter((t) => { const v = ((t || {}).variables || {}).enabled; return t && v !== false && v !== "false"; }).length; return n === 1 ? _sx("1 favorite") : _sx("{n} favorites", { n }); };
     const brd = dash.find((c) => c.dataset.k === "Dashboards");
     if (brd) {
       this._brdStale = true;
@@ -17985,6 +17987,7 @@ class HemmaPanel extends HTMLElement {
     const sr = sc.getBoundingClientRect(), ir = insp.getBoundingClientRect();
     if (!sr.width || !ir.width) return null;
     const clip = document.createElement("div");
+    clip.className = "pushghost";
     clip.style.cssText = `position:fixed;left:${sr.left}px;top:${sr.top}px;width:${sr.width}px;height:${sr.height}px;overflow:hidden;pointer-events:none;contain:layout paint`;
     const g = insp.cloneNode(false);
     g.removeAttribute("id");
@@ -18008,13 +18011,14 @@ class HemmaPanel extends HTMLElement {
     if (drift) g.style.top = (ir.top - sr.top + drift) + "px";
     clip._from = this._pushFrom || 0;
     this._pushFrom = 0;
+    this._pushing = clip._run = new Promise((r) => { clip._ran = r; });
     return clip;
   }
 
   _playPush(clip, dir) {
     const insp = this.$("pane") && this.$("pane").parentElement, g = clip.firstChild;
     const W = clip.offsetWidth, D = 500, E = "cubic-bezier(.32,.72,0,1)";
-    const done = () => { clip.remove(); if (clip._sc) clip._sc.style.zIndex = ""; };
+    const done = () => { clip.remove(); if (clip._sc) clip._sc.style.zIndex = ""; if (this._pushing === clip._run) this._pushing = null; clip._ran(); };
     if (!insp || !g) return done();
     if (dir > 0) {
       insp.animate([{ transform: `translateX(${W}px)` }, { transform: "none" }], { duration: D, easing: E });
@@ -19561,7 +19565,11 @@ class HemmaPanel extends HTMLElement {
           const user = (users.find((u) => u.id === p.id) || {}).username || "", twin = list.some((o) => o !== p && low(o.name) === low(p.name));
           return { ...p, twin, person: mine.has(p.id), user: user && (twin || low(user) !== low(p.name)) ? user : "" };
         });
-      }, () => { this._brdPeople = this._brdPeople || []; }).then(() => { this._brdPeopleP = null; if (this._sel && this._sel.label === "Dashboards") this._renderForm(); });
+      }, () => { this._brdPeople = this._brdPeople || []; }).then(async () => {
+        while (this._pushing) await this._pushing;
+        this._brdPeopleP = null;
+        if (this._sel && this._sel.label === "Dashboards") this._renderForm();
+      });
     }
     const who = (b) => (b.users || []).map((id) => people.find((p) => p.id === id)).filter(Boolean);
     const names = (list) => { try { return new Intl.ListFormat((this._hass && this._hass.language) || "en", { type: "conjunction" }).format(list); } catch (e) { return list.join(", "); } };
@@ -20662,6 +20670,7 @@ class HemmaPanel extends HTMLElement {
   _captureCards() {
     const map = new Map();
     this.shadowRoot.querySelectorAll("[data-k]:not([data-k='__map'])").forEach((c) => {
+      if (c.closest(".pushghost")) return;
       const r = c.getBoundingClientRect();
       if (!r.width && !r.height) return;
       map.set(c.dataset.k, r);
@@ -20675,6 +20684,7 @@ class HemmaPanel extends HTMLElement {
     if (motion) return;
 
     this.shadowRoot.querySelectorAll("[data-k]:not([data-k='__map'])").forEach((c) => {
+      if (c.closest(".pushghost")) return;
       const b = before.get(c.dataset.k);
       const a = c.getBoundingClientRect();
       // Same rule at the other end: a card with no box now cannot be animated.

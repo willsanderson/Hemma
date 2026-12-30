@@ -7,7 +7,7 @@ hemma_lock:
 
   variables:
     mobile_filter_category: security
-    show_toggle: true
+    show_toggle: false
     icon_locked: lock-fill
     icon_unlocked: lock-open-fill
     open_doors: |
