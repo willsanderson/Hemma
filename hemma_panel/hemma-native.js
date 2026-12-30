@@ -3033,6 +3033,7 @@ class HemmaNativePanel extends HTMLElement {
     if (d === "climate") return "thermostat";
     if (d === "plant") return "plant";
     if (d === "timer") return "timer";
+    if (d === "person") return "person";
     if (d === "switch") return "plug";
     if (d === "lock") return st.state === "unlocked" ? "lock-open" : "lock";
     if (d === "cover") return dc === "curtain" ? (open ? "curtain-open" : "curtain-closed") : dc === "blind" ? (open ? "blinds-vertical-open" : "blinds-vertical-closed") : (open ? "window-shade-open" : "window-shade-closed");

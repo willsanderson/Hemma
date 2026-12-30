@@ -63,19 +63,24 @@
 
     dress() {
       const light = { "light.floor_lamp": 140, "light.table_lamp": 110, "light.pendants": 190, "light.counter_lights": 150, "light.bedside_lamp": 90 };
+      const effects = {
+        "light.floor_lamp": ["effect_stop", "effect_colorloop", "effect_flame", "effect_pulse", "effect_morph", "effect_sky"],
+        "light.table_lamp": ["off", ..."Aurora,Autumn Leaves,Blossom,Breathe,Bubbles,Campfire,Candle,Chase,Cherry,Christmas,City Lights,Clouds,Comet,Coral Reef,Crossing,Daybreak,Deep Sea,Desert,Dusk,Fairy Lights,Fall,Fireflies,Fireworks,Flow,Forest,Galaxy,Glacier,Halloween,Harvest,Heartbeat,Ice,Lagoon,Lava,Lightning,Meadow,Meteor,Midnight,Milky Way,Mist,Moonlight,Morning,Northern Lights,Ocean,Party,Pastel,Rainbow,Rainfall,Reading,Ripple,River,Romance,Snow,Sparkle,Spring,Starry Night,Stream,Summer,Sunrise,Sunset,Thunder,Twinkle,Volcano,Waterfall,Waves,Winter".split(",")],
+      };
       Object.keys(this.states).forEach((id) => {
         const dom = id.split(".")[0];
-        if (dom === "light") {
+        if (dom === "light" && !this.states[id].attributes.entity_id) {
           const b = light[id], on = this.states[id].state === "on";
           this.last = this.last || {};
           this.last[id] = { brightness: b || 128, color_mode: "color_temp", color_temp_kelvin: 2900 };
-          this.set(id, null, { supported_color_modes: ["color_temp", "hs"], min_color_temp_kelvin: 2000, max_color_temp_kelvin: 6500, ...(on ? this.last[id] : { brightness: null, color_mode: null }) });
+          this.set(id, null, { supported_color_modes: ["color_temp", "hs"], min_color_temp_kelvin: 2000, max_color_temp_kelvin: 6500, ...(effects[id] ? { effect_list: effects[id], effect: null, supported_features: 4 } : {}), ...(on ? this.last[id] : { brightness: null, color_mode: null }) });
         }
         if (dom === "climate") this.set(id, null, { hvac_modes: ["off", "heat", "cool"], fan_modes: ["auto", "low", "high"], min_temp: 50, max_temp: 90, target_temp_step: 1, supported_features: 393 });
         if (dom === "cover") this.set(id, null, { supported_features: 15 });
         if (dom === "fan") this.set(id, null, { supported_features: 49 });
         if (dom === "media_player") this.set(id, null, { supported_features: 1 | 2 | 4 | 8 | 16 | 32 | 4096 | 16384 | 32768 | 262144 | 524288 });
       });
+      this.groups();
       this.song = 0;
       this.playing("media_player.living_room_speaker", 41);
       this.set("sensor.dishwasher_program_finish_time", iso(Date.now() + 38 * 6e4));
@@ -85,6 +90,17 @@
       const up = h >= 7.3 && h < 17.2, rise = at(h < 7.3 ? 0 : 1, 7.3), set = at(h < 17.2 ? 0 : 1, 17.2);
       this.set("sun.sun", up ? "above_horizon" : "below_horizon", { elevation: up ? 28 : -30, azimuth: 180, rising: h < 12, next_rising: rise.toISOString(), next_setting: set.toISOString(), next_dawn: new Date(+rise - 18e5).toISOString(), next_dusk: new Date(+set + 18e5).toISOString(), next_noon: at(h < 12.2 ? 0 : 1, 12.2).toISOString(), next_midnight: at(1, 0.2).toISOString() });
       if (!up) this.set("weather.home", "clear-night");
+    }
+
+    groups() {
+      Object.values(this.states).filter((g) => g.entity_id.startsWith("light.") && g.attributes.entity_id).forEach((g) => {
+        const all = g.attributes.entity_id.map((id) => this.states[id]), on = all.filter((s) => s.state === "on"), A = (on[0] || all[0]).attributes, pick = {};
+        ["supported_color_modes", "min_color_temp_kelvin", "max_color_temp_kelvin", "color_mode", "color_temp_kelvin", "hs_color", "rgb_color"].forEach((k) => { pick[k] = A[k]; });
+        const list = [...new Set(all.flatMap((s) => s.attributes.effect_list || []))];
+        const next = { ...g.attributes, ...pick, brightness: on.length ? Math.round(on.reduce((n, s) => n + s.attributes.brightness, 0) / on.length) : null, ...(list.length ? { effect_list: list, effect: on.length ? on[0].attributes.effect || null : null, supported_features: 4 } : {}) };
+        const state = on.length ? "on" : "off";
+        if (state !== g.state || JSON.stringify(next) !== JSON.stringify(g.attributes)) this.put(g.entity_id, state, next);
+      });
     }
 
     playing(id, pos, state) {
@@ -152,6 +168,11 @@
     }
 
     serve(dom, svc, data) {
+      this.handle(dom, svc, data);
+      this.groups();
+    }
+
+    handle(dom, svc, data) {
       const ids = [].concat((data || {}).entity_id || []).filter((id) => this.states[id]);
       if (dom === "homeassistant" && /^(toggle|turn_on|turn_off)$/.test(svc)) { ids.forEach((id) => this.act(id.split(".")[0], svc, id, data)); return; }
       if (dom === "homeassistant" || dom === "update" || dom === "calendar") { note("Not available in the demo"); return; }
@@ -169,6 +190,7 @@
 
     act(dom, svc, id, data) {
       const s = this.states[id], a = s.attributes, flip = (on, off) => (svc === "toggle" ? (s.state === on ? off : on) : svc === "turn_on" ? on : off);
+      if (dom === "light" && a.entity_id) { const to = flip("turn_on", "turn_off"); a.entity_id.forEach((m) => this.act("light", to, m, data)); return; }
       if (dom === "light") {
         const on = flip("on", "off") === "on";
         if (on) {
@@ -178,6 +200,8 @@
           if (data.color_temp_kelvin) { L.color_mode = "color_temp"; L.color_temp_kelvin = data.color_temp_kelvin; L.hs_color = L.rgb_color = null; }
           if (data.hs_color) { L.color_mode = "hs"; L.hs_color = data.hs_color; L.rgb_color = this.rgb(data.hs_color); L.color_temp_kelvin = null; }
           if (data.rgb_color) { L.color_mode = "hs"; L.rgb_color = data.rgb_color; L.hs_color = this.hs(data.rgb_color); L.color_temp_kelvin = null; }
+          if (data.effect !== undefined) L.effect = /^(off|effect_stop)$/.test(data.effect) ? null : data.effect;
+          else if (data.color_temp_kelvin || data.hs_color || data.rgb_color) L.effect = null;
           this.last[id] = L;
           if (!L.brightness) this.set(id, "off", { brightness: null }); else this.set(id, "on", L);
         } else this.set(id, "off", { brightness: null, color_mode: null });
@@ -371,7 +395,13 @@
       } catch (e) {}
     }
   });
-  const icons = {};
+  const icons = {}, DOMAIN = { light: "lightbulb", sensor: "eye", binary_sensor: "radiobox-blank", switch: "toggle-switch", person: "account", lock: "lock", camera: "video", weather: "weather-partly-cloudy", update: "package-up", button: "gesture-tap-button", input_boolean: "toggle-switch" };
+  customElements.define("ha-state-icon", class extends HTMLElement {
+    set stateObj(s) {
+      const i = this.firstElementChild || this.appendChild(document.createElement("ha-icon"));
+      i.icon = this.icon || s.attributes.icon || "mdi:" + (DOMAIN[s.entity_id.split(".")[0]] || "eye");
+    }
+  });
 
   window.loadCardHelpers = async () => ({
     createCardElement: (c) => {
