@@ -4599,10 +4599,11 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
   const AWAY_ICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.6 11.9 11 4.35 17.2 9.9M5 10.6V19H17V17M12 13H21'/%3E%3Cpath d='M20.6 10.4 23.2 13 20.6 15.6Z' fill='%23000' stroke-width='.9'/%3E%3C/svg%3E";
   const PERSON_CSS = `
     .wrap.person { padding-top: 46px; }
-    .person .av { position: relative; flex: none; width: 104px; height: 104px; margin: 26px 0 0; border-radius: 50%; display: grid; place-items: center; font-size: 38px; font-weight: 700; color: var(--hv-pi, #fff);
+    .person .av { position: relative; flex: none; width: 104px; height: 104px; margin: 26px 0 0; border-radius: 50%; display: grid; place-items: center;
       background: linear-gradient(135deg, var(--hemma-color-blue, #0A84FF), #3a5bd9); box-shadow: 0 0 0 3px rgba(255,255,255,0.16); }
     .person .av img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
     .person .av img:not([src]) { display: none; }
+    .person .av .ini { width: 52%; height: 52%; background: #fff; -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat; } .person .av .ini[hidden] { display: none; }
     .person .zb { position: absolute; right: 0; bottom: 2px; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; box-shadow: 0 0 0 3px rgba(32,32,36,0.95); }
     .person .zb[hidden] { display: none; }
     .person .zb i { width: 17px; height: 17px; display: block; background: #fff; -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat; }
@@ -4624,7 +4625,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     .person .pr span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .person .pr em { font-style: normal; font-weight: 600; color: rgba(var(--hv-pk, 255,255,255),0.82); white-space: nowrap; font-variant-numeric: tabular-nums; display: flex; align-items: center; gap: 7px; }
     .person .pr em svg { display: block; flex: none; } .person .pr em.low { color: #FF453A; } .person .pr em.chg { color: var(--hv-batt-chg-ink, #30D158); }
-    @media (max-width: 768px) { .person .av { width: 120px; height: 120px; font-size: 44px; margin-top: 40px; } .person .pmap { height: 220px; } }
+    @media (max-width: 768px) { .person .av { width: 120px; height: 120px; margin-top: 40px; } .person .pmap { height: 220px; } }
   `;
   class HemmaPersonPanel extends HTMLElement {
     constructor() { super(); this.attachShadow({ mode: 'open' }); }
@@ -4638,7 +4639,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       this._built = true;
       const root = this.shadowRoot;
       root.innerHTML = `<style>${SHEET_CSS}${PERSON_CSS}${BIG_CSS}</style><div class="wrap person"><div class="hd"><b></b><span></span></div>`
-        + `<div class="av"><img alt=""><span class="ini"></span><span class="zb" hidden><i></i></span></div><div class="pmap" hidden></div><div class="pdet"></div>`
+        + `<div class="av"><img alt=""><i class="ini" style="--i:url(&quot;${iconUrl('person')}&quot;)" hidden></i><span class="zb" hidden><i></i></span></div><div class="pmap" hidden></div><div class="pdet"></div>`
         + `<button type="button" class="corner gear" aria-label="${esc(T('lights.settings', 'Settings'))}"><i style="--i:url(&quot;${GEAR_SOLID}&quot;)"></i></button></div>`;
       root.querySelector('.gear').onclick = () => this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: this._config.entity }, bubbles: true, composed: true }));
       this._paint();
@@ -4667,7 +4668,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       root.querySelector('.hd span').textContent = where + ' ' + T('presence.since', 'since {t}', { t: when });
       const img = root.querySelector('.av img');
       if (a.entity_picture) { if (img.getAttribute('src') !== a.entity_picture) img.src = a.entity_picture; } else img.removeAttribute('src');
-      root.querySelector('.ini').textContent = a.entity_picture ? '' : String(name).trim().charAt(0).toUpperCase();
+      root.querySelector('.ini').hidden = !!a.entity_picture;
       // The badge says where: the house at home, the zone's own icon in a zone, an arrow when out.
       const zb = root.querySelector('.zb'), zi = zb.querySelector('i');
       const zIcon = zone && zone.attributes.icon;
@@ -15208,9 +15209,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
         } else {
           const own = cloneShown(av).el;
           Object.assign(own.style, { position: 'absolute', left: '0', top: '0', overflow: 'hidden', visibility: 'visible' });
-          const ini = av.querySelector('.ini');
           if (own.lastChild && hero.badge && !hero.badge.hidden) own.lastChild.remove();
-          if (ini && ini.textContent.trim()) { const t = cloneText(ini), h = ini.getBoundingClientRect(); Object.assign(t.el.style, { position: 'absolute', left: (h.left - ar.left) + 'px', top: (h.top - ar.top) + 'px', overflow: 'visible' }); own.appendChild(t.el); }
           back.appendChild(own);
         }
         const full = grow ? 0.3 : 0.9;
