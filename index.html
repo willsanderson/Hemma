@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hemma demo</title>
+<meta name="description" content="Try the Hemma dashboard for Home Assistant with a pretend home.">
+<meta property="og:title" content="Hemma demo">
+<meta property="og:description" content="Try the Hemma dashboard for Home Assistant with a pretend home.">
+<meta property="og:image" content="https://willsanderson.github.io/Hemma/preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:,">
+<style>
+html, body { margin: 0; height: 100%; background: #1d2a30; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+#demo-note { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 24px); transform: translate(-50%, 12px); max-width: calc(100vw - 48px); box-sizing: border-box; padding: 11px 18px; border-radius: 22px; background: rgba(28,28,30,.92); color: #fff; font-size: 14px; line-height: 1.35; text-align: center; opacity: 0; transition: opacity .25s, transform .25s; pointer-events: none; z-index: 2147483647; }
+#demo-note.on { opacity: 1; transform: translate(-50%, 0); }
+</style>
+<script src="/Hemma/demo.js" data-base="/Hemma/"></script>
+</head>
+<body>
+<home-assistant></home-assistant>
+<div id="demo-note" role="status"></div>
+</body>
+</html>
