@@ -540,7 +540,8 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
   const FX_MENU_MAX = 14;
   const fxName = (h, st, v) => {
     const raw = String(v), f = h.formatEntityAttributeValue ? h.formatEntityAttributeValue(st, 'effect', v) : raw;
-    if (f && f !== raw) return f;
+    const flat = (x) => String(x || '').toLowerCase().replace(/[\s_-]+/g, '');
+    if (f && flat(f) !== flat(raw)) return f;
     const n = raw.replace(/^effect[_ ]/i, '').replace(/^colou?r[_ ]?loop$/i, 'Color Loop').replace(/_/g, ' ').trim();
     return /[A-Z]/.test(n) ? n : n.replace(/(^|\s)[a-z]/g, (c) => c.toUpperCase());
   };
