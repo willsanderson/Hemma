@@ -3645,7 +3645,6 @@ TILE_GROUP.cover_group = TILE_GROUP.cover;
 
 const TOGGLE_FIELD = { key: "show_toggle", label: "Toggle Button", type: "bool",
   boolDefault: false };
-const TOGGLE_FIELD_ON = { ...TOGGLE_FIELD, boolDefault: true };
 
 const MEDIA_ACTIVE_STATES = {
   "": [],
@@ -3972,7 +3971,7 @@ const TILE_TYPES = [
       { key: "temp_sensor", label: "Temperature Sensor", domains: ["sensor"], classes: ["temperature"] },
       { key: "temp_step", label: "Temperature Steps", type: "select", options: ["", "1", "0.5"],
         optionLabels: { "": "Device", "1": "1°", "0.5": "0.5°" } },
-      TOGGLE_FIELD_ON,
+      TOGGLE_FIELD,
     ] },
   { id: "media", label: "Media Player", template: "hemma_media",
     domains: ["media_player"], fields: [
@@ -3995,7 +3994,7 @@ const TILE_TYPES = [
     domains: ["cover"], fields: [ICON_OPEN_FIELD, ICON_CLOSED_FIELD] },
   { id: "lock", 
     label: "Lock", template: "hemma_lock",
-    domains: ["lock"], fields: [TOGGLE_FIELD_ON, ICON_LOCKED_FIELD, ICON_UNLOCKED_FIELD,
+    domains: ["lock"], fields: [TOGGLE_FIELD, ICON_LOCKED_FIELD, ICON_UNLOCKED_FIELD,
       { key: "show_battery", label: "Show Battery", type: "bool", boolDefault: false }] },
   { id: "vacuum", label: "Vacuum", template: "hemma_vacuum",
     domains: ["vacuum"], fields: [
@@ -4122,7 +4121,7 @@ const TILE_TYPES = [
   { id: "lock_group", label: "Lock Group", hidden: true, multiEntity: true,
     template: ["hemma_lock", "hemma_popup_lock"],
     domains: ["lock"], fields: [
-      TOGGLE_FIELD_ON, ICON_LOCKED_FIELD, ICON_UNLOCKED_FIELD,
+      TOGGLE_FIELD, ICON_LOCKED_FIELD, ICON_UNLOCKED_FIELD,
       { key: "show_battery", label: "Show Battery", type: "bool", boolDefault: false },
       { key: "room_name", label: "Popup Title", type: "text", advanced: true },
     ] },

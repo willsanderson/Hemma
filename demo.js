@@ -33,6 +33,25 @@
     return base + swing * (0.55 * Math.sin((h + s) * 0.26) + 0.3 * Math.sin((h * 1.7 + s) * 0.9) + 0.15 * Math.sin(h * 7.3 + s));
   };
 
+  // Kilowatt-hours for each hour of the day, midnight first.
+  const DAILY = {
+    "sensor.energy_heat_pump": [.3, .3, .3, .32, .4, .62, .7, .52, .34, .25, .2, .18, .16, .16, .18, .24, .36, .5, .56, .52, .46, .4, .34, .3],
+    "sensor.energy_water_heater": [0, 0, 0, 0, 0, .1, .72, .58, .2, 0, 0, 0, .06, 0, 0, 0, 0, .1, .3, .36, .24, .1, 0, 0],
+    "sensor.energy_fridge": Array(24).fill(.055),
+    "sensor.energy_oven": [0, 0, 0, 0, 0, 0, 0, .16, .1, 0, 0, 0, .14, 0, 0, 0, 0, .3, .8, .34, 0, 0, 0, 0],
+    "sensor.energy_dishwasher": [0, 0, 0, 0, 0, 0, 0, 0, .3, .42, .08, 0, 0, 0, 0, 0, 0, 0, 0, 0, .34, .4, .06, 0],
+    "sensor.energy_lights": [.02, .01, .01, .01, .01, .02, .07, .08, .04, .02, .02, .02, .02, .02, .02, .03, .06, .1, .13, .14, .14, .12, .08, .04],
+    "sensor.energy_tv": [.01, .01, .01, .01, .01, .01, .01, .03, .02, .01, .01, .01, .01, .01, .01, .01, .03, .07, .1, .13, .14, .12, .06, .01],
+  };
+  const used = (id, from, to) => {
+    let sum = 0;
+    for (let t = Math.floor(from / 36e5) * 36e5; t < to; t += 36e5) {
+      const d = new Date(t), h = DAILY[id][d.getHours()], day = seedOf(id + d.toDateString()) % 100 / 100, hour = seedOf(id + t) % 100 / 100;
+      sum += h * (0.7 + 0.6 * day) * (0.8 + 0.4 * hour) * (Math.min(to, t + 36e5) - Math.max(from, t)) / 36e5;
+    }
+    return sum;
+  };
+
   const SONGS = [["Slow Burn", "June Atlas", "Slow Burn", 214, "ember"], ["Undertow", "The Tidelines", "Open Water", 187, "tide"], ["Split Light", "Marlow & Fern", "Prism", 241, "prism"]];
 
   class Home {
@@ -138,7 +157,11 @@
         if (!s) return;
         const row = (st, t, a) => ({ s: String(st), lu: t / 1000, ...(q.no_attributes ? {} : { a: a || s.attributes }) }), r = this.range(id);
         const rows = [];
-        if (r) {
+        if (DAILY[id]) {
+          const step = Math.max(3e5, (to - from) / 240);
+          let v = Number(s.state) - used(id, from, Date.now());
+          for (let t = from; t < to - step; t += step) { rows.push(row(v.toFixed(2), t)); v += used(id, t, t + step); }
+        } else if (r) {
           const step = Math.max(3e5, (to - from) / 240), dp = (String(s.state).split(".")[1] || "").length;
           for (let t = from; t < to - step; t += step) rows.push(row(Math.max(0, wave(id, t, r[0], r[1])).toFixed(dp), t));
         } else if (/^(light|lock|fan|media_player|person)\./.test(id)) {
@@ -159,6 +182,12 @@
         const r = this.range(id);
         if (!r) return;
         out[id] = [];
+        if (DAILY[id]) {
+          const next = (t) => (step < 864e5 ? t + step : new Date(t).setDate(new Date(t).getDate() + Math.round(step / 864e5)));
+          const t0 = Date.parse(q.start_time);
+          for (let t = step < 864e5 ? Math.floor(t0 / step) * step : t0; t < to; t = next(t)) out[id].push({ start: t, end: next(t), change: used(id, t, Math.min(to, next(t))) });
+          return;
+        }
         for (let t = Math.floor(Date.parse(q.start_time) / step) * step; t < to; t += step) {
           const m = Math.max(0, wave(id, t, r[0], r[1]));
           out[id].push({ start: t, end: t + step, mean: m, min: m - r[1] * 0.2, max: m + r[1] * 0.2, change: (m / 1000) * (step / 36e5) });
@@ -298,7 +327,7 @@
         case "recorder/statistics_during_period": return this.stats(m);
         case "logbook/get_events": return [];
         case "repairs/list_issues": return { issues: [] };
-        case "energy/get_prefs": return { energy_sources: [], device_consumption: [] };
+        case "energy/get_prefs": return { energy_sources: [], device_consumption: Object.keys(DAILY).map((id) => ({ stat_consumption: id, name: this.states[id].attributes.friendly_name.replace(" Energy", "") })) };
         case "assist_pipeline/pipeline/list": return { pipelines: [], preferred_pipeline: null };
         case "frontend/get_user_data": return { value: m.key === "hemma_welcome" ? { seen: "99.0.0" } : this.user[m.key] || null };
         case "frontend/set_user_data": this.user[m.key] = m.value; return null;
