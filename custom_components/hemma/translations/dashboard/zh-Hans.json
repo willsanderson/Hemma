@@ -205,6 +205,8 @@
   "lights.color": "颜色",
   "lights.control": "灯光控制",
   "lights.done": "完成",
+  "lights.effect": "效果",
+  "lights.effect_mixed": "混合",
   "lights.favorite": "收藏 {n}",
   "lights.lighting": "灯光",
   "lights.n_lights": "{n} 盏灯",

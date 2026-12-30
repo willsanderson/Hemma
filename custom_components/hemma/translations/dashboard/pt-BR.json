@@ -205,6 +205,8 @@
   "lights.color": "Cor",
   "lights.control": "Controle de iluminação",
   "lights.done": "Concluir",
+  "lights.effect": "Efeito",
+  "lights.effect_mixed": "Misto",
   "lights.favorite": "Favorito {n}",
   "lights.lighting": "Iluminação",
   "lights.n_lights": "{n} luzes",

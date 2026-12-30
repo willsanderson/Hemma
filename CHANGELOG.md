@@ -2,6 +2,10 @@
 
 ## 2.8.1
 
+### New
+
+- **Light effects:** lights with effects, such as LIFX, Hue, Govee and WLED, have an Effect menu in their popup. Long lists open as a page you can search. A group shows the effects of all its lights.
+
 ### Fixes
 
 - **New motion sensors show up:** when a room's old motion or occupancy sensor was removed or replaced, the room kept looking for it. A new sensor in the room now takes over, and a badge set to Automatic no longer uses an earlier pick on phones, in the sidebar or in room titles. On dashboards that use the classic sidebar, save once in Dashboard Settings to update it.
