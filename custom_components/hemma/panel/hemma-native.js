@@ -1368,12 +1368,12 @@ const CSS = `
   @media (prefers-reduced-motion: reduce) { .dbell, .dbell.on { transition: none; } }
   .t.off > :not(.rsz):not(.rm) { opacity: .55; }
   .main.fx .frow .ftg { display: block; position: absolute; top: 22px; right: 15px; width: 42px; height: 24px; box-sizing: border-box; border-radius: 12px; background: transparent; box-shadow: inset 0 0 0 2px var(--hemma-toggle-off-color, rgba(255,255,255,.8)); transition: background-color .2s ease, box-shadow .2s ease; cursor: pointer; }
-  .main.fx .frow .ftg::after, .t.hlift .ftg::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--hemma-toggle-off-color, rgba(255,255,255,.8)); transition: transform .2s ease, background-color .2s ease; }
+  .main.fx .frow .ftg::after, .t:is(.hlift, .ghost) .ftg::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--hemma-toggle-off-color, rgba(255,255,255,.8)); transition: transform .2s ease, background-color .2s ease; }
   .main.fx .frow .ftg.on { background: var(--hemma-toggle-track-fill, rgba(0,0,0,.75)); box-shadow: none; }
   .main.fx .frow .t:not(.on) .ftg { background: rgba(0,0,0,.22); box-shadow: none; }
   :host(.glass) .main.fx .frow .t:not(.on) .ftg { background: rgba(0,0,0,.2); }
-  .main.fx .frow .t:not(.on) .ftg::after { background: #fff; }
-  .main.fx .frow .ftg.on::after, .t.hlift .ftg.on::after { transform: translateX(18px); background: #fff; }
+  .main.fx .frow .t:not(.on) .ftg::after, .t:is(.hlift, .ghost):not(.on) .ftg::after { background: #fff; }
+  .main.fx .frow .ftg.on::after, .t:is(.hlift, .ghost) .ftg.on::after { transform: translateX(18px); background: #fff; }
   :host(.edit) .main.fx .frow .ftg { pointer-events: none; }
   :host(.edit) .main.fx .frow .t { touch-action: pan-x pan-y; }
   :host(.tab) .main.fx { --fcol0: clamp(237px, calc(3.76vw + 193.6px), 260px); --fcol: calc(var(--fcol0) * var(--twk, 1)); --fh: calc(var(--fcol0) / 1.487); }
@@ -6053,6 +6053,18 @@ class HemmaNativePanel extends HTMLElement {
     return t;
   }
 
+  _pinLook(b, copy) {
+    const skip = /^(position|left|top|right|bottom|inset|margin|z-index|transform|rotate|translate|scale|opacity|animation|transition|box-shadow|pointer-events|visibility)/;
+    const pin = (src, dst) => {
+      const cs = getComputedStyle(src);
+      for (let i = 0; i < cs.length; i++) { const k = cs[i]; if (!/^(animation|transition|pointer-events)/.test(k)) dst.style.setProperty(k, cs.getPropertyValue(k)); }
+      [...src.children].forEach((c, j) => { if (dst.children[j]) pin(c, dst.children[j]); });
+    };
+    [...b.children].filter((n) => !n.matches(".rsz, .rm, .hb")).forEach((c, j) => { if (copy.children[j]) pin(c, copy.children[j]); });
+    const cs = getComputedStyle(b);
+    for (let i = 0; i < cs.length; i++) { const k = cs[i]; if (!skip.test(k) && k !== "width" && k !== "height") copy.style.setProperty(k, cs.getPropertyValue(k)); }
+  }
+
   _holdPrep(b, pinAll) {
     const R = this._root, r = b.getBoundingClientRect(), calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (!r.width || R.querySelector(".hlift")) return null;
@@ -6063,15 +6075,7 @@ class HemmaNativePanel extends HTMLElement {
     lift.classList.remove("sel", "lift");
     lift.querySelectorAll(".rsz, .rm, .hb").forEach((n) => n.remove());
     if (pinAll || !this._host.classList.contains("ph")) {
-      const skip = /^(position|left|top|right|bottom|inset|margin|z-index|transform|rotate|translate|scale|opacity|animation|transition|box-shadow|pointer-events|visibility)/;
-      const pin = (src, dst) => {
-        const cs = getComputedStyle(src);
-        for (let i = 0; i < cs.length; i++) { const k = cs[i]; if (!/^(animation|transition|pointer-events)/.test(k)) dst.style.setProperty(k, cs.getPropertyValue(k)); }
-        [...src.children].forEach((c, j) => { if (dst.children[j]) pin(c, dst.children[j]); });
-      };
-      [...b.children].filter((n) => !n.matches(".rsz, .rm, .hb")).forEach((c, j) => { if (lift.children[j]) pin(c, lift.children[j]); });
-      const cs = getComputedStyle(b);
-      for (let i = 0; i < cs.length; i++) { const k = cs[i]; if (!skip.test(k) && k !== "width" && k !== "height") lift.style.setProperty(k, cs.getPropertyValue(k)); }
+      this._pinLook(b, lift);
     }
     Object.assign(lift.style, box(0), { rotate: "0deg", animation: "none", boxShadow: "none" });
     R.appendChild(lift);
@@ -6581,7 +6585,8 @@ class HemmaNativePanel extends HTMLElement {
       ghost = b.cloneNode(true);
       ghost.classList.remove("sel", "lift", "slot");
       ghost.classList.add("ghost");
-      ghost.querySelectorAll(".rm").forEach((n) => n.remove());
+      ghost.querySelectorAll(".rsz, .rm, .hb").forEach((n) => n.remove());
+      if (!this._host.classList.contains("ph")) this._pinLook(b, ghost);
       const bc = getComputedStyle(b).backgroundColor;
       if (!/^rgb\(|rgba\([^)]*,\s*1\)$/.test(bc)) ghost.style.background = `linear-gradient(${bc}, ${bc}), var(--hvbg)`;
       Object.assign(ghost.style, { left: "0px", top: "0px", width: r.width + "px", height: r.height + "px", rotate: "0deg", transform: `translate(${r.left}px, ${r.top}px)` });
@@ -7714,7 +7719,7 @@ class HemmaNativePanel extends HTMLElement {
   _cardHtml(c, i) {
     const st = this._hass.states[c.entity], r = this._kindState(c), k = this._kind(c);
     const name = this._customName(c.entity, r.name || c.name) || (c.entity ? this._fname(c.entity, st) : "");
-    const V = c.V || {}, tg = V.show_toggle === true || (V.show_toggle == null && k === "lock");
+    const V = c.V || {}, tg = V.show_toggle === true;
     const tgOn = st && ["on", "open", "opening", "playing", "unlocked", "unlocking", "cleaning", "returning", "cool", "heat"].concat([].concat((c.V || {}).active_states || []).map((x) => String(x).toLowerCase())).includes(String(st.state).toLowerCase());
     const sz = String(V.size || "").toLowerCase(), big = sz === "large" || (this._host.classList.contains("ph") && k === "entity_actions" && sz !== "small");
     return `<button type="button" class="t${r.on ? " on" : ""}${r.off ? " off" : ""}${r.hide ? " hide" : ""}${big ? " big" : ""}" data-e="${esc(c.entity)}"${c.id ? ` data-tid="${esc(c.id)}"` : ""} data-d="${esc(String(c.entity || "").split(".")[0])}" data-c="${i}"${r.icon && k !== "thermostat" ? ` data-icon="${esc(r.icon)}"` : ""} style="--c:${r.color}${r.colorOff ? `;--co:${r.colorOff}` : ""}"><span class="ic"></span>${tg ? `<span class="ftg${tgOn ? " on" : ""}" data-tg role="switch" aria-checked="${tgOn ? "true" : "false"}"></span>` : ""}<span class="tx"><b>${esc(name)}</b><span>${esc(this._tileText(r, big))}</span></span></button>`;
