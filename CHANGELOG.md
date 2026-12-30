@@ -4,6 +4,7 @@
 
 ### New
 
+- **Try it in your browser:** the [demo](https://willsanderson.github.io/Hemma/) is a made-up home you can tap through, settings included, with nothing to install.
 - **Light effects:** lights with effects, such as LIFX, Hue, Govee and WLED, have an Effect menu in their popup. Long lists open as a page you can search. A group shows the effects of all its lights.
 
 ### Changes
