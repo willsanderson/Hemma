@@ -243,7 +243,7 @@ Hemma keeps your layout in its own file and builds ordinary Home Assistant dashb
 - The French translation was contributed in [#101](https://github.com/willsanderson/Hemma/issues/101).
 - The Brazilian Portuguese translation was contributed by [@acnazarejr](https://github.com/acnazarejr) in [#136](https://github.com/willsanderson/Hemma/pull/136).
 - Built and maintained by [@willsanderson](https://github.com/willsanderson).
-- Developed with [Claude Code](https://claude.com/claude-code). Every feature is my design, every change is tested on real phones, tablets and desktops, and a release ships only after the automated test suite passes.
+- Developed with [Claude Code](https://claude.com/claude-code). Every feature is my design. I test on real phones, tablets and desktops, and the release notes say when something still needs testing on real devices. A release ships only after the automated test suite passes.
 
 [GPL-3.0](LICENSE). Versions up to 2.4.1 were released under MIT; see [NOTICE](NOTICE).
 
