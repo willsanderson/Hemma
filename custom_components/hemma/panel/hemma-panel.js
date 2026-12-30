@@ -18012,25 +18012,24 @@ class HemmaPanel extends HTMLElement {
     if (drift) g.style.top = (ir.top - sr.top + drift) + "px";
     clip._from = this._pushFrom || 0;
     this._pushFrom = 0;
+    this._pushing = clip._run = new Promise((r) => { clip._ran = r; });
     return clip;
   }
 
   _playPush(clip, dir) {
     const insp = this.$("pane") && this.$("pane").parentElement, g = clip.firstChild;
     const W = clip.offsetWidth, D = 500, E = "cubic-bezier(.32,.72,0,1)";
-    const done = () => { clip.remove(); if (clip._sc) clip._sc.style.zIndex = ""; if (this._pushing === run) this._pushing = null; };
-    let run = null;
+    const done = () => { clip.remove(); if (clip._sc) clip._sc.style.zIndex = ""; if (this._pushing === clip._run) this._pushing = null; clip._ran(); };
     if (!insp || !g) return done();
     if (dir > 0) {
       insp.animate([{ transform: `translateX(${W}px)` }, { transform: "none" }], { duration: D, easing: E });
-      run = g.animate([{ transform: "none", opacity: 1 }, { transform: `translateX(${-W * 0.3}px)`, opacity: 0 }], { duration: D, easing: E, fill: "forwards" })
+      g.animate([{ transform: "none", opacity: 1 }, { transform: `translateX(${-W * 0.3}px)`, opacity: 0 }], { duration: D, easing: E, fill: "forwards" })
         .finished.then(done, done);
     } else {
       insp.animate([{ transform: `translateX(${-W * 0.3}px)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: D, easing: E });
-      run = g.animate([{ transform: `translateX(${clip._from}px)` }, { transform: `translateX(${W}px)` }], { duration: D, easing: E, fill: "forwards" })
+      g.animate([{ transform: `translateX(${clip._from}px)` }, { transform: `translateX(${W}px)` }], { duration: D, easing: E, fill: "forwards" })
         .finished.then(done, done);
     }
-    this._pushing = run;
   }
 
   _edgeSwipe() {
