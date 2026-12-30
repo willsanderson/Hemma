@@ -11181,7 +11181,7 @@ window.hemmaMenuGlass = {
       var root = this.shadowRoot;
       var g = root.querySelector('.glass');
       var rim = root.querySelector('.rim');
-      [g, this._header, this.content, root.querySelector('.grab')].forEach(function (e) {
+      [this.surface, g, this._header, this.content, root.querySelector('.grab')].forEach(function (e) {
         if (e) e.getAnimations().forEach(function (a) { a.cancel(); });
       });
       ['inset', 'left', 'top', 'width', 'height', 'overflow', 'animation', 'box-shadow', 'visibility'].forEach(function (k) { g.style.removeProperty(k); });
