@@ -46,11 +46,12 @@ def _is_retired(full: str) -> bool:
 
 def _soften(src: str, dst: str, recipe: tuple[float, float, float, float]) -> None:
     """A room photo lightly blurred at the top, easing into a heavy blur lower down."""
-    from PIL import Image, ImageFilter
+    from PIL import Image, ImageFilter, ImageOps
 
     top, bottom, start, end = recipe
     with Image.open(src) as raw:
-        im = raw.convert("RGB")
+        # Browsers turn the original by its EXIF orientation; the copy is saved without EXIF, so turn it here.
+        im = ImageOps.exif_transpose(raw).convert("RGB")
     if im.width != 1600:
         im = im.resize((1600, round(im.height * 1600 / im.width)), Image.LANCZOS)
     w, h = im.size
@@ -71,7 +72,8 @@ def _soft_file(cache_root: str, prefix: str, name: str, src: str) -> str | None:
     """The softened copy of src, made once; the name carries its recipe, so changing one look never voids the other."""
     st = os.stat(src)
     stem, _ext = os.path.splitext(name)
-    tag = hashlib.md5(repr(SOFT[prefix]).encode()).hexdigest()[:8]
+    # "upright" retires copies made before EXIF orientation was applied.
+    tag = hashlib.md5(repr((SOFT[prefix], "upright")).encode()).hexdigest()[:8]
     dst = _under(os.path.join(cache_root, prefix.rstrip("/")), f"{stem}-{int(st.st_mtime)}-{st.st_size}-{tag}.jpg")
     if dst is None:
         return None
@@ -195,6 +197,12 @@ class HemmaAssetsView(HomeAssistantView):
                 full = _under(base, rel)
                 if full and os.path.isfile(full):
                     return full
+                # The dashboards always link .jpg, while an upload keeps its own format.
+                if full and rel.startswith("rooms/") and rel.endswith(".jpg"):
+                    for ext in PHOTO_EXTS:
+                        other = full[:-4] + ext
+                        if os.path.isfile(other):
+                            return other
             return None
 
         def _private(found: str) -> bool:
