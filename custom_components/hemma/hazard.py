@@ -176,7 +176,8 @@ class HazardWatch:
             pending = self._clear.pop(entity_id, None)
             if pending:
                 pending()
-            if entity_id in self.open:
+            # Only a retrigger inside the clear window belongs to the same episode; one left open by a restart must not mute a new alert.
+            if pending and entity_id in self.open:
                 self._save()
                 return
             start = time.time() * 1000
@@ -188,11 +189,9 @@ class HazardWatch:
             self._changed()
             if old is not None or was_on is False:
                 self.hass.async_create_task(self._push(entity_id, f"{_text(self.hass)[kind][0]}: {name if kind == "tamper" else where}", kind != "tamper"))
-        elif not now_on and was_on and entity_id in self.open:
+        elif not now_on and entity_id in self.open and entity_id not in self._clear:
+            # Not tied to was_on: a restart inside the clear window loses the timer after "off" was already stored.
             off_at = time.time() * 1000
-            pending = self._clear.pop(entity_id, None)
-            if pending:
-                pending()
 
             @callback
             def _close(_now) -> None:
