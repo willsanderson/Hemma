@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.8.5
+
+### Fixes
+
+- **Missing light tiles when setting up rooms:** a wall switch or ceiling fan with both a fan and a light only got a tile for the fan. The light now gets one too, and so does each light on a two-way dimmer, and any light that isn't part of the room's light group. This applies when rooms are filled in, so existing dashboards stay as they are. To add a light to one, open the room in Dashboard Settings and add a tile.
+
 ## 2.8.4
 
 ### New
