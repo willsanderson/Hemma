@@ -1,5 +1,5 @@
 
-const PANEL_VERSION = "2.8.4";
+const PANEL_VERSION = "2.8.5";
 const SETUP_KEY = "hemma_panel_setup";
 const TEMPLATES_URL = "/api/hemma/templates";
 const TEMPLATES_URL_STATIC = "/hemma_panel/hemma-templates.json";
@@ -2723,7 +2723,13 @@ function autoFillRooms(rooms, reg) {
     const st = states[e.entity_id];
     if (!st || st.state === "unavailable") return;
     const area = e.area_id || devArea[e.device_id];
-    if (area) (byArea[area] = byArea[area] || []).push({ ...st, dev: e.device_id || null });
+    if (area) (byArea[area] = byArea[area] || []).push({ ...st, dev: e.device_id || null, via: e.platform || "" });
+  });
+  const PURE = /purifier|air ?clean/i;
+  const cleans = new Set((reg.devices || []).filter((d) => d && PURE.test([d.name_by_user, d.name, d.model].join(" "))).map((d) => d.id));
+  (reg.entities || []).forEach((e) => {
+    const st = e && e.device_id && states[e.entity_id], a = (st && st.attributes) || {};
+    if (st && (/^(pm1|pm25|pm10|aqi)$/.test(a.device_class) || /filter_?(life|remaining|left)/.test(e.entity_id) || (e.entity_id.indexOf("fan.") === 0 && PURE.test(a.friendly_name || e.entity_id)))) cleans.add(e.device_id);
   });
   let n = 0;
   rooms.forEach((room) => {
@@ -2738,21 +2744,23 @@ function autoFillRooms(rooms, reg) {
       return cut && cut.toLowerCase() !== String(room.name).toLowerCase() ? cut : "";
     };
     const tiles = [];
-    const seen = new Set();
-    // A purifier's or TV's own light is part of that device, not a lamp in the room.
-    const busy = new Set(list.filter((st) => st.dev && ["fan", "humidifier", "media_player", "climate", "vacuum"].includes(dom(st))).map((st) => st.dev));
+    const seen = new Map();
+    // A purifier's or TV's own light is part of that device; a ceiling fan's light is a lamp in the room.
+    const has = (d, ...ds) => list.some((x) => x.dev === d && ds.includes(dom(x)));
+    const partOf = (st) => !!st.dev && (cleans.has(st.dev) || has(st.dev, "humidifier", "media_player", "vacuum")
+      || (has(st.dev, "fan") ? /display|panel|indicator|status|night ?light/i.test((st.attributes || {}).friendly_name || st.entity_id) : has(st.dev, "climate")));
     list.forEach((st) => {
-      if (inGroup.has(st.entity_id) || (dom(st) === "light" && groups.length && !groups.includes(st))) return;
+      if (inGroup.has(st.entity_id)) return;
       let id = AUTO_DOMAIN[dom(st)];
-      if (!id || (id === "light" && st.dev && busy.has(st.dev))) return;
-      // One tile per device: a lock or thermostat often comes as a cloud and a local entity.
-      if (st.dev) { const k = st.dev + "|" + dom(st); if (seen.has(k)) return; seen.add(k); }
-      if (id === "fan" && /purifier|air ?clean/i.test((st.attributes || {}).friendly_name || st.entity_id)) id = "air_purifier";
+      if (!id || (id === "light" && partOf(st))) return;
+      // One tile per device: a lock or thermostat often comes as a cloud and a local entity. A two-way dimmer is two lamps.
+      const twin = (k) => { if (seen.has(k) && !(["light", "cover", "fan"].includes(dom(st)) && seen.get(k) === st.via)) return true; if (!seen.has(k)) seen.set(k, st.via); return false; };
+      if (st.dev && twin(st.dev + "|" + dom(st))) return;
+      if (id === "fan" && PURE.test((st.attributes || {}).friendly_name || st.entity_id)) id = "air_purifier";
       const type = TILE_TYPES.find((t) => t.id === id);
       const name = short(st) || (id === "light" && groups.includes(st) ? _sx("Lights") : _sx(type ? type.label : ""));
       // The same device through two integrations (a lock's cloud and local entity) shows up once.
-      if (!type || seen.has(id + "|" + name.toLowerCase())) return;
-      seen.add(id + "|" + name.toLowerCase());
+      if (!type || twin(id + "|" + name.toLowerCase())) return;
       tiles.push({ at: AUTO_TILES.indexOf(id) - (groups.includes(st) ? 0.5 : 0), tile: { ...newTile(type), entity: st.entity_id, name } });
     });
     tiles.sort((x, y) => x.at - y.at);
