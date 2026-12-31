@@ -1600,6 +1600,13 @@ window.hemmaMenuGlass = {
     roomSensorsMemo.set(memoKey, out);
     return out;
   };
+  window.hemmaNavMotion = function (states, key, own) {
+    const mute = states['input_boolean.hemma_motion_badges'];
+    if (mute && mute.state !== 'on') return false;
+    if (own && states[own]) return states[own].state === 'on';
+    const ha = document.querySelector('home-assistant');
+    return window.hemmaRoomSensors(ha && ha.hass, key, null).occupancy.some((id) => states[id] && states[id].state === 'on');
+  };
   // Ring's motion event can go quiet while the same device's last-activity sensor keeps the real time; the later one wins.
   const stampSibs = new Map();
   let stampFor = null;

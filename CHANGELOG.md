@@ -10,6 +10,9 @@
 - **PNG and WebP room photos** now show up, and blurred backgrounds from phone photos are no longer sideways. Thanks to @chr-braun.
 - **Many rooms in the room bar:** the bar's background stays in place while you scroll through the rooms, and the room you're in scrolls into view.
 - **Tablet and phone preview:** the preview in Dashboard Settings kept loading forever when Home had no tiles.
+- **Song position:** holding the position line still for a few seconds no longer makes it jump away from your finger.
+- **Large homes:** saving failed at around 45 rooms and setup failed at around 60. Both now work with up to about 65 rooms.
+- **Rooms named only with an emoji:** two of them stopped the phone's room filters from being set up.
 
 ## 2.8.2
 

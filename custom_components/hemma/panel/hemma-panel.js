@@ -3322,13 +3322,7 @@ function retargetRoutes(root, urlPath, rooms, extras) {
           const route = { url: `/${urlPath}/${r.path}`, label: r.name, icon: roomIcon(r.name), glyph: roomGlyph(r.name, r) };
           const m = occupancyPick(r.variables);
           const slug = ((s) => s.replace(/[^a-z0-9]+/g, "") || s.replace(/[^\p{L}\p{N}]+/gu, ""))(String(r.name || "").trim().toLowerCase());
-          // The global helper is a mute switch: absent means nothing to mute.
-          route.badge = { show: "[[[ const b = states['input_boolean.hemma_motion_badges'];"
-            + " if (b && b.state !== 'on') return false;"
-            + (m ? " const s = states['" + m + "']; if (s) return s.state === 'on';" : "")
-            + " const ha = document.querySelector('home-assistant');"
-            + " const R = window.hemmaRoomSensors ? window.hemmaRoomSensors(ha && ha.hass, 'room_" + slug + "', null) : null;"
-            + " return !!R && R.occupancy.some((id) => states[id] && states[id].state === 'on'); ]]]" };
+          route.badge = { show: "[[[ return !!window.hemmaNavMotion && window.hemmaNavMotion(states, 'room_" + slug + "'" + (m ? ", '" + m + "'" : "") + "); ]]]" };
           return route;
         })
         .concat(clone(keep));
@@ -13843,10 +13837,9 @@ class HemmaPanel extends HTMLElement {
     const cur = ((this._hass || {}).states || {})[ent];
     if (!cur) return;
     const have = (cur.attributes || {}).options || [];
-    const keys = (rooms || ((this._state || {}).compact || {}).rooms || [])
+    const keys = [...new Set((rooms || ((this._state || {}).compact || {}).rooms || [])
       .filter((r) => r && r.name && !isFav(r))
-      .map((r) => r.name)
-      .map(roomKeyOf);
+      .map((r) => roomKeyOf(r.name)))];
     add = add || !!(this._embedHost && (this._embedHost._boards || []).length > 1);
     // room_scenes is a category that happens to share the prefix, never a room.
     const kept = add ? have.slice() : have.filter((o) => o === "room_scenes" || !/^room_/.test(o));

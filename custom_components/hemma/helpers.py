@@ -15,11 +15,11 @@ import voluptuous as vol
 
 from homeassistant.components import websocket_api
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import EVENT_HOMEASSISTANT_STARTED
-from homeassistant.core import CoreState, Event, HomeAssistant, ServiceCall, callback
+from homeassistant.core import Event, HomeAssistant, ServiceCall, callback
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.event import async_call_later, async_track_state_change_event
+from homeassistant.helpers.start import async_at_started
 from homeassistant.util.yaml import load_yaml
 
 from .const import ASSETS_URL_BASE, DOMAIN, SCRIPTS_URL_BASE
@@ -244,16 +244,13 @@ async def async_setup_helpers(hass: HomeAssistant, entry: ConfigEntry) -> None:
 
     entry.async_on_unload(async_track_state_change_event(hass, list(RESTART_DONE), _restart_done))
 
-    async def _run(_event: Event | None = None) -> None:
+    async def _run(_hass: HomeAssistant) -> None:
         try:
             await _ensure(hass)
         except Exception:  # noqa: BLE001 - never block setup over helpers
             _LOGGER.exception("Hemma: could not set up its helpers")
 
-    if hass.state is CoreState.running:
-        hass.async_create_task(_run())
-    else:
-        entry.async_on_unload(hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STARTED, _run))
+    entry.async_on_unload(async_at_started(hass, _run))
 
 
 async def _remove_helpers(hass: HomeAssistant) -> int:
@@ -283,20 +280,22 @@ async def _remove_resources(hass: HomeAssistant) -> int:
 
 async def _remove_dashboards(hass: HomeAssistant) -> int:
     """Delete the dashboards Hemma made, after a backup; its own layout stays on disk, so adding Hemma again brings it back."""
-    from .layout import _data, _hero_of, _store, _write_backup
+    from .layout import _data, _hero_of, _store, _urls, _write_backup
 
     ll = hass.data.get("lovelace")
     boards = getattr(ll, "dashboards", None) or {}
     data = await _data(hass)
     layout = data.get("layout")
     urls = [str(i.get("url", "")) for i in (ll.resources.async_items() if hasattr(ll.resources, "async_items") else [])]
-    if not layout and any("button-card" in u for u in urls):
+    has_button_card = any("button-card" in u for u in urls)
+    if not layout and has_button_card:
         return 0
+    own = set((await _urls(hass)).values())
     coll = inspect.unwrap(hass.data["websocket_api"]["lovelace/dashboards/create"][0]).__self__.storage_collection
     found: dict[str, tuple[str, dict]] = {}
     for item in coll.async_items():
         board = boards.get(item.get("url_path"))
-        if board is None or getattr(board, "mode", None) != "storage":
+        if board is None or getattr(board, "mode", None) != "storage" or (has_button_card and item["url_path"] not in own):
             continue
         try:
             cfg = await board.async_load(False)
