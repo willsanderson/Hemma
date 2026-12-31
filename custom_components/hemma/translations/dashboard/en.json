@@ -2457,5 +2457,10 @@
   "studio.notify": "Notify",
   "studio.device_names": "Device Names",
   "studio.full_name": "Full Name",
-  "studio.short_name": "Short Name"
+  "studio.short_name": "Short Name",
+  "studio.importing": "Importing…",
+  "studio.boards_import_named": "Import “{name}”…",
+  "studio.boards_import_left_out": "These rooms can't be read and will be left out: {names}.",
+  "studio.group_rooms_by_floor": "Group Rooms by Floor",
+  "native.other_rooms": "Other Rooms"
 }

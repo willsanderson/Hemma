@@ -38,11 +38,9 @@ PHOTOS_DIR = "hemma"
 LEGACY_ROOMS_DIR = "www/hemma/rooms"
 FONT_CSS = "fonts/hanken-grotesk.css"
 
-# The panel keeps the url it was given in 2.0.5; only its title changed.
+# Not in the sidebar: Home loads its editor from this panel, and older dashboards open it from their Edit button.
 PANEL_URL = "hemma-studio"
 PANEL_TITLE = "Hemma"
-SIDEBAR_TITLE = "Hemma Studio"
-PANEL_ICON = "mdi:view-dashboard-edit"
 
 # Registered at /hemma before the rename, so setup removes the old one.
 LEGACY_PANEL_URL = "hemma"

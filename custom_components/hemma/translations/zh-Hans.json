@@ -10,7 +10,7 @@
       "already_configured": "Hemma 已设置。"
     },
     "create_entry": {
-      "default": "Hemma 已就绪。[打开 Hemma](/hemma-studio) 创建仪表盘，之后也可随时从侧边栏打开。"
+      "default": "Hemma 已就绪。[立即打开](/hemma/home)，之后也可随时从侧边栏选择 Home。"
     }
   },
   "issues": {

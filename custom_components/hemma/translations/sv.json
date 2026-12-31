@@ -10,7 +10,7 @@
       "already_configured": "Hemma är redan konfigurerad."
     },
     "create_entry": {
-      "default": "Hemma är redo. [Öppna Hemma](/hemma-studio) för att skapa din instrumentpanel, eller hitta det i sidomenyn när du vill."
+      "default": "Hemma är redo. [Öppna det nu](/hemma/home), eller välj Home i sidomenyn när du vill."
     }
   },
   "issues": {

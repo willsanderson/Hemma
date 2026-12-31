@@ -2457,5 +2457,10 @@
   "studio.notify": "Jakinarazi",
   "studio.device_names": "Gailuen izenak",
   "studio.full_name": "Izen osoa",
-  "studio.short_name": "Izen laburra"
+  "studio.short_name": "Izen laburra",
+  "studio.importing": "Inportatzen…",
+  "studio.boards_import_named": "Inportatu «{name}»…",
+  "studio.boards_import_left_out": "Gela hauek ezin dira irakurri eta kanpoan geratuko dira: {names}.",
+  "studio.group_rooms_by_floor": "Taldekatu gelak solairuka",
+  "native.other_rooms": "Beste gelak"
 }

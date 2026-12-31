@@ -61,7 +61,7 @@ views:
         name: Home
         variables:
           # Image Configuration
-          # Upload your own photos in Hemma Studio, or place them at
+          # Upload your own photos in Dashboard Settings, or place them at
           # /config/hemma/rooms/home.jpg (light) and home-night.jpg (dark).
           image: home-demo
           # Define all room images here once and reuse them across rooms via the YAML anchor.

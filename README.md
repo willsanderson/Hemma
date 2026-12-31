@@ -216,7 +216,7 @@ Your old dashboards are kept, renamed **Home (Old)** and **Home Mobile (Old)**, 
 
 Update as above. If you copied `packages/hemma_helpers.yaml` for 2.3, Hemma takes those helpers over and you can remove the file and the `packages:` line whenever you like. Keep the `frontend: themes:` line: Home Assistant loads Hemma's theme through it.
 
-Coming from Hemma 2.0 and its YAML dashboards? Open **Dashboard Settings** and choose **Import from YAML**. Hemma reads your rooms, entities and badges, shows you what it found, and builds your new dashboard from them.
+Coming from Hemma 2.0 and its YAML dashboards? Open **Dashboard Settings**, choose **Dashboards** and import it from the list. Hemma reads your rooms, entities and badges and builds a new dashboard from them. Your YAML dashboard isn't changed.
 
 </details>
 

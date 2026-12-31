@@ -2457,5 +2457,10 @@
 	"studio.notify": "Avisera",
 	"studio.device_names": "Enhetsnamn",
 	"studio.full_name": "Hela namnet",
-	"studio.short_name": "Kort namn"
+	"studio.short_name": "Kort namn",
+	"studio.importing": "Importerar…",
+	"studio.boards_import_named": "Importera ”{name}”…",
+	"studio.boards_import_left_out": "De här rummen kan inte läsas och utelämnas: {names}.",
+	"studio.group_rooms_by_floor": "Gruppera rum efter våning",
+	"native.other_rooms": "Övriga rum"
 }

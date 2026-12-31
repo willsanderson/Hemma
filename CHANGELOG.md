@@ -1,5 +1,22 @@
 # Changelog
 
+## 2.8.4
+
+### New
+
+- **Rooms by floor:** if you use floors in Home Assistant, the sidebar can group your rooms under them, lowest level first. Turn on Group Rooms by Floor in Dashboard Settings, under Layout. Each floor folds away on its own. Suggested by @dbrussig.
+- **Import and export in Dashboard Settings:** Dashboards now has Import from File, and each dashboard has Export Dashboard. If you have an older YAML dashboard, it's listed there to import too. Importing adds a dashboard next to the ones you have and no longer needs button-card.
+- **Pictures on script tiles:** a script, button or scene with an `entity_picture` shows it on its tile, such as a radio station's logo.
+
+### Changes
+
+- **The old Hemma Studio page is gone from the sidebar.** Everything is in Dashboard Settings on Home, and the old address takes you there. If you still use an older dashboard with button-card, its Edit button opens the old editor as before.
+- **After installing,** the link opens Home and sets it up right away. It used to open the old editor.
+
+### Fixes
+
+- **Room icons in the sidebar:** rooms showed a house until the settings had loaded, and always did for people who aren't administrators. A room without an icon of its own now uses its area's icon from Home Assistant.
+
 ## 2.8.3
 
 ### Fixes
