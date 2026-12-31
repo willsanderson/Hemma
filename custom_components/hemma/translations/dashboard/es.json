@@ -2168,6 +2168,8 @@
   "sensor.since_now": "hasta ahora",
   "studio.hazard_none": "No hay teléfonos con la app de Home Assistant",
   "studio.hazard_phones": "Alarma en teléfonos",
+  "studio.hazard_repeat": "Repetir hasta visto",
+  "studio.hazard_repeat_note": "Repite la alerta cada 2 minutos durante un máximo de una hora, hasta que alguien toque «Visto».",
   "studio.hazard_sent": "Prueba enviada",
   "studio.hazard_test": "Enviar alerta de prueba",
   "studio.sky": "Cielo",

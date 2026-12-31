@@ -1111,6 +1111,8 @@
   "studio.hazard_none": "No phones with the Home Assistant app",
   "studio.hazard_phones": "Alarm on Phones",
   "studio.hazard_phones_note": "Smoke, gas, leaks and the alarm make a loud alert, even on silent. Tampering sends a normal one.",
+  "studio.hazard_repeat": "Repeat Until Seen",
+  "studio.hazard_repeat_note": "Repeats the alert every 2 minutes for up to an hour, until someone taps Seen.",
   "studio.hazard_sent": "Test sent",
   "studio.hazard_test": "Send Test Alert",
   "studio.set_as_start_page": "Set as Start Page",

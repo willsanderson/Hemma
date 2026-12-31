@@ -25,37 +25,41 @@ CLASSES = {"smoke", "gas", "carbon_monoxide", "moisture", "safety", "tamper"}
 CLEAR_AFTER = 60
 KEEP_DAYS = 30
 MAX_ENDED = 100
+REPEAT_EVERY = 120
+REPEAT_MAX = 30
+ACK = "HEMMA_HAZARD_ACK"
+ACK_EVENT = "mobile_app_notification_action"
 
 TEXT = {
     "en": {"smoke": ("Smoke detected", "Smoke cleared"), "gas": ("Gas detected", "Gas cleared"),
            "carbon_monoxide": ("Carbon monoxide detected", "Carbon monoxide cleared"), "moisture": ("Water detected", "Water cleared"),
            "safety": ("Safety alert", "Safety alert cleared"), "alarm": ("Alarm triggered", "Alarm ended"),
-           "tamper": ("Tampering detected", "Tampering ended"), "span": "{a} to {b}", "test": ("Hemma test alert", "This is how a smoke or leak alarm will arrive.")},
+           "tamper": ("Tampering detected", "Tampering ended"), "span": "{a} to {b}", "seen": "Seen", "test": ("Hemma test alert", "This is how a smoke or leak alarm will arrive.")},
     "sv": {"smoke": ("Rök upptäckt", "Röken har försvunnit"), "gas": ("Gas upptäckt", "Gasen har försvunnit"),
            "carbon_monoxide": ("Kolmonoxid upptäckt", "Kolmonoxiden har försvunnit"), "moisture": ("Vatten upptäckt", "Vattnet är borta"),
            "safety": ("Säkerhetslarm", "Säkerhetslarmet är över"), "alarm": ("Larmet har utlösts", "Larmet är över"),
-           "tamper": ("Manipulation upptäckt", "Manipulationen är över"), "span": "{a} till {b}", "test": ("Hemma testlarm", "Så här kommer ett rök- eller läckagelarm fram.")},
+           "tamper": ("Manipulation upptäckt", "Manipulationen är över"), "span": "{a} till {b}", "seen": "Sett", "test": ("Hemma testlarm", "Så här kommer ett rök- eller läckagelarm fram.")},
     "de": {"smoke": ("Rauch erkannt", "Rauch vorbei"), "gas": ("Gas erkannt", "Gas vorbei"),
            "carbon_monoxide": ("Kohlenmonoxid erkannt", "Kohlenmonoxid vorbei"), "moisture": ("Wasser erkannt", "Wasser vorbei"),
            "safety": ("Sicherheitsalarm", "Sicherheitsalarm vorbei"), "alarm": ("Alarm ausgelöst", "Alarm beendet"),
-           "tamper": ("Manipulation erkannt", "Manipulation vorbei"), "span": "{a} bis {b}", "test": ("Hemma Testalarm", "So kommt ein Rauch- oder Wasseralarm an.")},
+           "tamper": ("Manipulation erkannt", "Manipulation vorbei"), "span": "{a} bis {b}", "seen": "Gesehen", "test": ("Hemma Testalarm", "So kommt ein Rauch- oder Wasseralarm an.")},
     "fr": {"smoke": ("Fumée détectée", "Fumée dissipée"), "gas": ("Gaz détecté", "Gaz dissipé"),
            "carbon_monoxide": ("Monoxyde de carbone détecté", "Monoxyde de carbone dissipé"), "moisture": ("Eau détectée", "Eau disparue"),
            "safety": ("Alerte de sécurité", "Alerte de sécurité terminée"), "alarm": ("Alarme déclenchée", "Alarme terminée"),
-           "tamper": ("Tentative de manipulation détectée", "Manipulation terminée"), "span": "{a} à {b}", "test": ("Alerte de test Hemma", "Voici comment arrivera une alarme fumée ou fuite.")},
+           "tamper": ("Tentative de manipulation détectée", "Manipulation terminée"), "span": "{a} à {b}", "seen": "Vu", "test": ("Alerte de test Hemma", "Voici comment arrivera une alarme fumée ou fuite.")},
     "zh-Hans": {"smoke": ("检测到烟雾", "烟雾已消除"), "gas": ("检测到燃气", "燃气已消除"),
                 "carbon_monoxide": ("检测到一氧化碳", "一氧化碳已消除"), "moisture": ("检测到漏水", "漏水已消除"),
                 "safety": ("安全警报", "安全警报已解除"), "alarm": ("警报已触发", "警报已结束"),
-                "tamper": ("检测到拆动", "拆动已结束"), "span": "{a} 至 {b}", "test": ("Hemma 测试警报", "烟雾或漏水警报会这样送达。")},
+                "tamper": ("检测到拆动", "拆动已结束"), "span": "{a} 至 {b}", "seen": "已知晓", "test": ("Hemma 测试警报", "烟雾或漏水警报会这样送达。")},
     "es": {"smoke": ("Humo detectado", "Ya no hay humo"), "gas": ("Gas detectado", "Ya no hay gas"),
            "carbon_monoxide": ("Monóxido de carbono detectado", "Ya no hay monóxido de carbono"), "moisture": ("Agua detectada", "Ya no hay agua"),
            "safety": ("Alerta de seguridad", "Alerta de seguridad finalizada"), "alarm": ("Alarma activada", "Alarma finalizada"),
-           "tamper": ("Manipulación detectada", "Manipulación finalizada"), "span": "de {a} a {b}",
+           "tamper": ("Manipulación detectada", "Manipulación finalizada"), "span": "de {a} a {b}", "seen": "Visto",
            "test": ("Alerta de prueba de Hemma", "Así llegará una alarma de humo o fuga.")},
     "eu": {"smoke": ("Kea detektatu da", "Kerik ez jada"), "gas": ("Gasa detektatu da", "Gasik ez jada"),
            "carbon_monoxide": ("Karbono monoxidoa detektatu da", "Karbono monoxidorik ez jada"), "moisture": ("Ura detektatu da", "Urik ez jada"),
            "safety": ("Segurtasun-alerta", "Segurtasun-alerta amaituta"), "alarm": ("Alarma aktibatu da", "Alarma amaituta"),
-           "tamper": ("Manipulazioa detektatu da", "Manipulazioa amaituta"), "span": "{a}–{b}",
+           "tamper": ("Manipulazioa detektatu da", "Manipulazioa amaituta"), "span": "{a}–{b}", "seen": "Ikusita",
            "test": ("Hemmaren proba-alerta", "Horrela iritsiko da ke- edo ihes-alarma bat.")},
 }
 
@@ -89,22 +93,25 @@ class HazardWatch:
         self.hass = hass
         self._store: Store[dict[str, Any]] = Store(hass, 1, STORE_KEY)
         self.phones: list[str] = []
+        self.repeat: bool = False
         self.last: dict[str, bool] = {}
         self.open: dict[str, dict[str, Any]] = {}
         self.ended: list[dict[str, Any]] = []
         self._clear: dict[str, Any] = {}
+        self._repeat: dict[str, Any] = {}
         self._subs: set = set()
 
     async def async_load(self) -> None:
         data = await self._store.async_load() or {}
         self.phones = list(data.get("phones") or [])
+        self.repeat = bool(data.get("repeat"))
         self.last = dict(data.get("last") or {})
         self.open = dict(data.get("open") or {})
         self.ended = list(data.get("ended") or [])
         self._trim()
 
     def _save(self) -> None:
-        self._store.async_delay_save(lambda: {"phones": self.phones, "last": self.last, "open": self.open, "ended": self.ended}, 1)
+        self._store.async_delay_save(lambda: {"phones": self.phones, "repeat": self.repeat, "last": self.last, "open": self.open, "ended": self.ended}, 1)
 
     def _trim(self) -> None:
         horizon = time.time() * 1000 - KEEP_DAYS * 864e5
@@ -143,7 +150,78 @@ class HazardWatch:
             return t.strftime("%I:%M %p").lstrip("0")
         return t.strftime("%H:%M")
 
-    async def _push(self, entity_id: str, message: str, critical: bool) -> None:
+    def _alert_text(self, kind: str, room: str, name: str) -> str:
+        return f"{_text(self.hass)[kind][0]}: {name if kind == 'tamper' else room}"
+
+    @callback
+    def _cancel_repeat(self, entity_id: str) -> None:
+        unsub = self._repeat.pop(entity_id, None)
+        if unsub:
+            unsub()
+
+    def _schedule_repeat(self, entity_id: str, start: float) -> None:
+        self._cancel_repeat(entity_id)
+
+        @callback
+        def _later(_now) -> None:
+            self._repeat.pop(entity_id, None)
+            if self._tick(entity_id, start):
+                self._schedule_repeat(entity_id, start)
+
+        self._repeat[entity_id] = async_call_later(self.hass, REPEAT_EVERY, _later)
+
+    @callback
+    def _alert(self, entity_id: str, ep: dict[str, Any]) -> None:
+        critical = ep["kind"] != "tamper"
+        ack = f"{ACK}::{entity_id}::{int(ep['start'])}" if critical and self.repeat else None
+        self.hass.async_create_task(self._push(entity_id, self._alert_text(ep["kind"], ep["room"], ep["name"]), critical, ack))
+
+    @callback
+    def _tick(self, entity_id: str, start: float) -> bool:
+        ep = self.open.get(entity_id)
+        if (
+            not self.repeat
+            or ep is None
+            or ep.get("start") != start
+            or ep.get("acked")
+            or ep.get("repeats", 0) >= REPEAT_MAX
+        ):
+            return False
+        if self.last.get(entity_id) is True and self.hass.states.get(entity_id) is not None:
+            self._alert(entity_id, ep)
+            ep["repeats"] = ep.get("repeats", 0) + 1
+            self._save()
+        return True
+
+    @callback
+    def resume(self) -> None:
+        if not self.repeat:
+            return
+        for entity_id, ep in self.open.items():
+            if ep.get("kind") != "tamper" and not ep.get("acked"):
+                self._schedule_repeat(entity_id, ep["start"])
+
+    @callback
+    def on_ack(self, event: Event) -> None:
+        try:
+            action = event.data.get("action")
+            if not isinstance(action, str):
+                return
+            parts = action.split("::")
+            if len(parts) != 3 or parts[0] != ACK:
+                return
+            entity_id, start = parts[1], int(parts[2])
+            ep = self.open.get(entity_id)
+            if not ep or int(ep["start"]) != start or ep.get("acked"):
+                return
+            ep["acked"] = time.time() * 1000
+            self._cancel_repeat(entity_id)
+            self._changed()
+            self.hass.async_create_task(self._push(entity_id, f"{self._alert_text(ep['kind'], ep['room'], ep['name'])} · {_text(self.hass)['seen']}", False))
+        except Exception:  # noqa: BLE001 - a malformed notification action must never break the bus
+            return
+
+    async def _push(self, entity_id: str, message: str, critical: bool, ack: str | None = None) -> None:
         tag = "hemma-hazard-" + entity_id.replace(".", "-")
         data: dict[str, Any] = {"tag": tag, "url": "/hemma/home", "clickAction": "/hemma/home", "ttl": 0, "priority": "high"}
         if critical:
@@ -151,6 +229,8 @@ class HazardWatch:
             data["channel"] = "alarm_stream"
         else:
             data["push"] = {"interruption-level": "active"}
+        if ack:
+            data["actions"] = [{"action": ack, "title": _text(self.hass)["seen"]}]
         for svc in self.phones:
             if self.hass.services.has_service("notify", svc):
                 try:
@@ -188,7 +268,9 @@ class HazardWatch:
             self.open[entity_id] = {"kind": kind, "start": start, "room": where, "name": name}
             self._changed()
             if old is not None or was_on is False:
-                self.hass.async_create_task(self._push(entity_id, f"{_text(self.hass)[kind][0]}: {name if kind == "tamper" else where}", kind != "tamper"))
+                self._alert(entity_id, self.open[entity_id])
+                if kind != "tamper" and self.repeat:
+                    self._schedule_repeat(entity_id, start)
         elif not now_on and entity_id in self.open and entity_id not in self._clear:
             # Not tied to was_on: a restart inside the clear window loses the timer after "off" was already stored.
             off_at = time.time() * 1000
@@ -196,6 +278,7 @@ class HazardWatch:
             @callback
             def _close(_now) -> None:
                 self._clear.pop(entity_id, None)
+                self._cancel_repeat(entity_id)
                 ep = self.open.pop(entity_id, None)
                 if not ep:
                     return
@@ -247,17 +330,24 @@ def ws_subscribe(hass: HomeAssistant, connection, msg: dict) -> None:
 @callback
 def ws_get(hass: HomeAssistant, connection, msg: dict) -> None:
     watch: HazardWatch = hass.data[DATA_KEY]
-    connection.send_result(msg["id"], {"phones": watch.phone_list(), "selected": watch.phones})
+    connection.send_result(msg["id"], {"phones": watch.phone_list(), "selected": watch.phones, "repeat": watch.repeat})
 
 
-@websocket_api.websocket_command({vol.Required("type"): "hemma/hazard/set", vol.Required("phones"): [str]})
+@websocket_api.websocket_command({vol.Required("type"): "hemma/hazard/set", vol.Required("phones"): [str], vol.Optional("repeat"): bool})
 @websocket_api.require_admin
 @callback
 def ws_set(hass: HomeAssistant, connection, msg: dict) -> None:
     watch: HazardWatch = hass.data[DATA_KEY]
     watch.phones = [p for p in msg["phones"] if p.startswith("mobile_app_")]
+    if "repeat" in msg:
+        watch.repeat = msg["repeat"]
+        if watch.repeat:
+            watch.resume()
+        else:
+            for entity_id in list(watch._repeat):
+                watch._cancel_repeat(entity_id)
     watch._save()
-    connection.send_result(msg["id"], {"selected": watch.phones})
+    connection.send_result(msg["id"], {"selected": watch.phones, "repeat": watch.repeat})
 
 
 @websocket_api.websocket_command({vol.Required("type"): "hemma/hazard/test", vol.Required("phones"): [str]})
@@ -282,5 +372,7 @@ async def async_setup_hazard(hass: HomeAssistant) -> None:
     await watch.async_load()
     hass.data[DATA_KEY] = watch
     hass.bus.async_listen(EVENT_STATE_CHANGED, watch.on_state)
+    hass.bus.async_listen(ACK_EVENT, watch.on_ack)
+    watch.resume()
     for cmd in (ws_subscribe, ws_get, ws_set, ws_test):
         websocket_api.async_register_command(hass, cmd)

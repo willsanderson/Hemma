@@ -1111,6 +1111,8 @@
   "studio.hazard_none": "Nenhum celular com o aplicativo Home Assistant",
   "studio.hazard_phones": "Alarme nos celulares",
   "studio.hazard_phones_note": "Fumaça, gás, vazamentos e o alarme emitem um alerta sonoro, mesmo no modo silencioso. Violações enviam uma notificação normal.",
+  "studio.hazard_repeat": "Repetir até visto",
+  "studio.hazard_repeat_note": "Repete o alerta a cada 2 minutos por até uma hora, até alguém tocar em “Visto”.",
   "studio.hazard_sent": "Teste enviado",
   "studio.hazard_test": "Enviar alerta de teste",
   "studio.set_as_start_page": "Definir como página inicial",
