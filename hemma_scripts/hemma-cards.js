@@ -13549,7 +13549,8 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
         pos = Math.max(0, d - secs(ta.stream_remaining));
         if (t && t.state === 'playing' && t.last_updated) pos += (Date.now() - Date.parse(t.last_updated)) / 1000;
       } else if (s.state === 'playing' && a.media_position_updated_at) pos += (Date.now() - Date.parse(a.media_position_updated_at)) / 1000;
-      if (this._seekHold && Date.now() - this._seekHold.at < 3000) pos = this._seekHold.pos;
+      const held = root.querySelector('.seek');
+      if (this._seekHold && ((held && held._drag) || Date.now() - this._seekHold.at < 3000)) pos = this._seekHold.pos;
       pos = Math.min(pos, d || pos);
       seek.style.width = d ? (pos / d * 100) + '%' : '0';
       // With no duration the bar stays, empty.
