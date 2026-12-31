@@ -8797,6 +8797,9 @@ class HemmaNativePanel extends HTMLElement {
       if (this._host.classList.contains("fd")) { if (this._edit && !this._setm) return; this._sideFd = !this._sideFd; this._sideMorph(this._sideFd); this._pvSideSync(); return; }
       this._side = !this._side; try { if (!PV) localStorage.setItem("hemma_native_side", this._side ? "1" : "0"); } catch (e) {} this._sideMorph(this._side); }; });
     if (lensFrom) this._navLens(hdr, lensFrom);
+    const beside = tab ? [...hdr.querySelectorAll(".pill, .wx")].filter((n) => n.offsetWidth).map((n) => n.offsetLeft) : [];
+    const side = beside.length ? hdr.offsetWidth - Math.min(...beside) + 8 : 0;
+    navEl.style.maxWidth = side > 120 ? `calc(100% - ${2 * side}px)` : "";
     this._navReveal(navSc, !!lensFrom);
     this._navPress(hdr);
     R.querySelectorAll("[data-home]").forEach((b) => { b.onclick = () => this._go("home"); });

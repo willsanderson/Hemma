@@ -8,7 +8,7 @@
 - **Uninstalling cleans up:** deleting the integration now also removes its dashboards, helpers and resources. The dashboards are backed up in `/config/hemma_backups/` first, and your layout is kept in case you install it again. If you still use an older dashboard with button-card, that dashboard stays.
 - **Smoke and leak alerts after a restart:** if Home Assistant restarted within a minute of an alarm clearing, the next alarm from that sensor could stay silent. Thanks to @chr-braun.
 - **PNG and WebP room photos** now show up, and blurred backgrounds from phone photos are no longer sideways. Thanks to @chr-braun.
-- **Many rooms in the room bar:** the bar's background stays in place while you scroll through the rooms, and the room you're in scrolls into view.
+- **Many rooms in the room bar:** the bar's background stays in place while you scroll through the rooms, and the room you're in scrolls into view. On tablets it no longer runs into the weather or the buttons in the top right corner.
 - **Tablet and phone preview:** the preview in Dashboard Settings kept loading forever when Home had no tiles.
 - **Song position:** holding the position line still for a few seconds no longer makes it jump away from your finger.
 - **Large homes:** saving failed at around 45 rooms and setup failed at around 60. Both now work with up to about 65 rooms.
