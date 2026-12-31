@@ -2460,5 +2460,10 @@
 	"studio.notify": "Benachrichtigen",
 	"studio.device_names": "Gerätenamen",
 	"studio.full_name": "Voller Name",
-	"studio.short_name": "Kurzer Name"
+	"studio.short_name": "Kurzer Name",
+	"studio.importing": "Wird importiert …",
+	"studio.boards_import_named": "„{name}“ importieren …",
+	"studio.boards_import_left_out": "Diese Räume können nicht gelesen werden und fehlen im neuen Dashboard: {names}.",
+	"studio.group_rooms_by_floor": "Räume nach Etage gruppieren",
+	"native.other_rooms": "Weitere Räume"
 }

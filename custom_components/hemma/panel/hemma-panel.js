@@ -1,5 +1,5 @@
 
-const PANEL_VERSION = "2.8.3";
+const PANEL_VERSION = "2.8.4";
 const SETUP_KEY = "hemma_panel_setup";
 const TEMPLATES_URL = "/api/hemma/templates";
 const TEMPLATES_URL_STATIC = "/hemma_panel/hemma-templates.json";
@@ -1506,7 +1506,7 @@ const fieldFault = (f, val, hass) => {
   return (f.check && f.check(st, hass)) || "";
 };
 
-let BG_DEV = "desk";
+let BG_DEV = "desk", HAS_FLOORS = false;
 const phoneBd = (v) => v.hemma_hv_backdrop_phone || v.hemma_hv_backdrop || "photo";
 const HV_PALS = ["dynamic", "lagoon", "sunset", "orchard", "mist", "ember", "slate", "dune", "harbor"];
 const HV_PAL_SW = {"pal:lagoon": "linear-gradient(135deg, #6db3ad, #12919e 55%, #1d4f6e)", "pal:sunset": "linear-gradient(135deg, #c79d51, #bb644c 55%, #6b3b5a)", "pal:orchard": "linear-gradient(135deg, #9dae63, #648d59 55%, #3e5f4a)", "pal:mist": "linear-gradient(135deg, #9aa6b5, #708299 55%, #3e4a5e)", "pal:ember": "linear-gradient(135deg, #cd9968, #b76945 55%, #4f3027)", "pal:slate": "linear-gradient(135deg, #a0a5ad, #79818d 55%, #30343c)", "pal:dune": "linear-gradient(135deg, #b9a080, #9f7657 55%, #5a4334)", "pal:harbor": "linear-gradient(135deg, #96a7b5, #5e86a0 55%, #1f3a4f)", "pal:dynamic": "conic-gradient(#bb644c, #a97500, #648d59, #12919e, #708299, #5e86a0, #79818d, #9f7657, #bb644c)", "": "linear-gradient(135deg, #c9d2d4, #5d6a6e)"};
@@ -1589,6 +1589,8 @@ const SECTIONS = [
       { key: "phone_tab_bar", label: "Tab Bar", type: "bool",
         boolDefault: true, auto: true, scope: "dashboard" },
       { key: "sidebar_open", label: "Open at Start", type: "bool",
+        boolDefault: false, auto: true, scope: "dashboard" },
+      { key: "sidebar_floors", label: "Group Rooms by Floor", type: "bool", when: () => HAS_FLOORS,
         boolDefault: false, auto: true, scope: "dashboard" },
     ],
   },
@@ -2311,7 +2313,7 @@ const EMBED_SUBS = {
   ],
   Layout: [
     { id: "layout", label: "Layout", keys: ["home_layout", "home_layout_tablet", "hemma_tile_width"] },
-    { id: "side", label: "Sidebar", keys: ["sidebar_open"] },
+    { id: "side", label: "Sidebar", keys: ["sidebar_open", "sidebar_floors"] },
     { id: "phone", label: "Phone", keys: ["phone_tab_bar"] },
   ],
   Screensaver: [
@@ -5412,8 +5414,28 @@ class HemmaPanel extends HTMLElement {
     }).catch(() => {});
   }
 
+  // Dashboard Settings on Home is the editor; this page only stays for the Edit button of an older dashboard.
+  _retired() {
+    const P = (this._hass && this._hass.panels) || {};
+    if (this._embedDash || !P.hemma || window.location.pathname.split("/")[1] !== "hemma-studio") return false;
+    const asked = P[this._dashFromRoute()];
+    if (asked && asked.component_name === "lovelace") return false;
+    if (!this._leaving) {
+      this._leaving = true;
+      setTimeout(() => {
+        this._leaving = false;
+        if (window.location.pathname.split("/")[1] !== "hemma-studio") return;
+        window.history.replaceState(null, "", "/hemma/home");
+        window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: true } }));
+      }, 0);
+    }
+    return true;
+  }
+
   set hass(hass) {
     this._hass = hass;
+    HAS_FLOORS = !!this._embedDash && Object.keys(hass.floors || {}).length > 0;
+    if (!this._built && this._retired()) return;
     this._loadUserIcons();
     const dark = !(hass.themes && hass.themes.darkMode === false);
     this._lightTheme = !dark;
@@ -12818,6 +12840,52 @@ class HemmaPanel extends HTMLElement {
       .map((v) => ((v.cards || [])[0] || {}).name || v.title || v.path);
   }
 
+  _importDesk(src, sib, bundle, url_path) {
+    const ex = extractAny(src.cfg);
+    const rooms = ex.compact.rooms || [];
+    this._log(`read ${rooms.length} room(s) from "${src.url_path}"`);
+    (ex.warnings || []).forEach((w) => this._log(w, "warn"));
+    const extras = { ...clone(ex.extras || {}) };
+    const rt = refreshTemplates(ex.templates, bundle.templates, extras[FINGERPRINT_KEY]);
+    extras[FINGERPRINT_KEY] = rt.prints;
+    if (rt.kept) {
+      this._log(`kept ${rt.kept} template(s) you had changed: ` + rt.mine.join(", "), "ok");
+    }
+    if (rt.foreign.length || rt.orphan.length) {
+      const carried = rt.foreign.concat(rt.orphan);
+      this._log(`brought across ${carried.length} template(s) of your own: `
+        + carried.join(", "), "ok");
+    }
+    seedScenePrefs(rooms, [src.cfg, sib && sib.cfg]);
+    const built = expandConfig(ex.compact, ex.scaffold, extras, rt.templates);
+    const fixed = retargetRoutes(built, url_path, rooms);
+    applyScenePick(fixed.config, rooms);
+    this._log(`rewrote ${fixed.rewritten} navigation route list(s)`);
+    const drift = this._importVerify(fixed.config);
+    if (drift) {
+      const named = drift.length ? drift.map((d) => "“" + d + "”").join(", ") : _sx("This dashboard");
+      throw Object.assign(new Error("round trip differs: " + (drift.join(", ") || "top level")), {
+        reason: (drift.length === 1 || !drift.length
+          ? _sx("{name} has changes that can't be rebuilt exactly, so editing here could alter them. Nothing was imported.", { name: named })
+          : _sx("{name} have changes that can't be rebuilt exactly, so editing here could alter them. Nothing was imported.", { name: named })),
+      });
+    }
+    return { ex, rooms, rt, config: fixed.config };
+  }
+
+  _importPhone(sib, rt, rooms) {
+    const mex = extractMobileConfig(sib.cfg);
+    const mextras = { ...clone(mex.extras || {}) };
+    mextras[FINGERPRINT_KEY] = rt.prints;
+    const mcfg = expandAny(
+      { ...mex, surface: "mobile" },
+      { extras: mextras, templates: rt.templates });
+    applyScenePick(mcfg, rooms);
+    if (this._importVerify(mcfg)) throw new Error("phone layout round trip differs");
+    this._log(`read phone layout with ${(mex.compact.rooms || []).length} section(s)`, "ok");
+    return mcfg;
+  }
+
   async _import(src, url_path, title, all, issues) {
     const s = this._flowScreen({
       icon: "import",
@@ -12837,39 +12905,10 @@ class HemmaPanel extends HTMLElement {
 
     try {
       const bundle = await this._bundleOnce();
-      const ex = extractAny(src.cfg);
-      const rooms = ex.compact.rooms || [];
-      this._log(`read ${rooms.length} room(s) from "${src.url_path}"`);
-      (ex.warnings || []).forEach((w) => this._log(w, "warn"));
       prog.at(1);
-
-      const extras = { ...clone(ex.extras || {}) };
-      const rt = refreshTemplates(ex.templates, bundle.templates, extras[FINGERPRINT_KEY]);
-      extras[FINGERPRINT_KEY] = rt.prints;
-      if (rt.kept) {
-        this._log(`kept ${rt.kept} template(s) you had changed: ` + rt.mine.join(", "), "ok");
-      }
-      if (rt.foreign.length || rt.orphan.length) {
-        const carried = rt.foreign.concat(rt.orphan);
-        this._log(`brought across ${carried.length} template(s) of your own: `
-          + carried.join(", "), "ok");
-      }
       const sib = (all || []).find(
         (d) => d.kind === "mobile" && d.url_path === src.url_path + "-mobile");
-      seedScenePrefs(rooms, [src.cfg, sib && sib.cfg]);
-      const built = expandConfig(ex.compact, ex.scaffold, extras, rt.templates);
-      const fixed = retargetRoutes(built, url_path, rooms);
-      applyScenePick(fixed.config, rooms);
-      this._log(`rewrote ${fixed.rewritten} navigation route list(s)`);
-      const drift = this._importVerify(fixed.config);
-      if (drift) {
-        const named = drift.length ? drift.map((d) => "“" + d + "”").join(", ") : _sx("This dashboard");
-        throw Object.assign(new Error("round trip differs: " + (drift.join(", ") || "top level")), {
-          reason: (drift.length === 1 || !drift.length
-            ? _sx("{name} has changes that can't be rebuilt exactly, so editing here could alter them. Nothing was imported.", { name: named })
-            : _sx("{name} have changes that can't be rebuilt exactly, so editing here could alter them. Nothing was imported.", { name: named })),
-        });
-      }
+      const { ex, rooms, rt, config } = this._importDesk(src, sib, bundle, url_path);
       prog.at(2);
 
       const made = await this._hass.callWS({
@@ -12879,21 +12918,14 @@ class HemmaPanel extends HTMLElement {
       });
       created.push({ url_path, id: made && made.id });
       await this._hass.callWS({
-        type: "lovelace/config/save", url_path, config: fixed.config });
+        type: "lovelace/config/save", url_path, config });
       this._log(`created "${url_path}"`, "ok");
       prog.at(3);
 
       let paired = false;
       if (sib) {
         try {
-          const mex = extractMobileConfig(sib.cfg);
-          const mextras = { ...clone(mex.extras || {}) };
-          mextras[FINGERPRINT_KEY] = rt.prints;
-          const mcfg = expandAny(
-            { ...mex, surface: "mobile" },
-            { extras: mextras, templates: rt.templates });
-          applyScenePick(mcfg, rooms);
-          if (this._importVerify(mcfg)) throw new Error("phone layout round trip differs");
+          const mcfg = this._importPhone(sib, rt, rooms);
           const mmade = await this._hass.callWS({
             type: "lovelace/dashboards/create",
             url_path: url_path + "-mobile", title: _sx("{name} Mobile", { name: title }),
@@ -12902,8 +12934,6 @@ class HemmaPanel extends HTMLElement {
           created.push({ url_path: url_path + "-mobile", id: mmade && mmade.id });
           await this._hass.callWS({ type: "lovelace/config/save",
             url_path: url_path + "-mobile", config: mcfg });
-          this._log(`imported phone layout with `
-            + `${(mex.compact.rooms || []).length} section(s)`, "ok");
           paired = true;
         } catch (e) {
           this._log("phone layout not imported: " + e.message, "warn");
@@ -13968,34 +13998,40 @@ class HemmaPanel extends HTMLElement {
     }), 0);
   }
 
-  async _exportDash() {
+  async _exportDash(brd) {
     const url = this._dashUrl;
     if (!url) return;
     const entry = (this._dashList || []).find((d) => d.url_path === url) || {};
-    const name = entry.title || url;
+    const name = brd ? this._brdLabel(brd) : entry.title || url;
+    const here = !brd || brd.id === (this._board || "main");
     try {
-      const desktop = await this._ws({ type: "lovelace/config", url_path: url });
+      const other = here ? null : await this._hass.callWS({ type: "hemma/layout/dashboards", board: brd.id });
+      const kept = other && other.desktop && (brd.id !== "main" || other.owned) ? other : null;
       const mpath = mobilePathOf(url);
-      const mobile = (this._dashList || []).some((d) => d.url_path === mpath)
-        ? await this._ws({ type: "lovelace/config", url_path: mpath }) : null;
+      const read = (u) => (here ? this._ws({ type: "lovelace/config", url_path: u }) : this._hass.callWS({ type: "lovelace/config", url_path: u }));
+      const desktop = kept ? kept.desktop : await read(url);
+      const mobile = kept ? kept.mobile : !here ? await read(mpath).catch(() => null)
+        : (this._dashList || []).some((d) => d.url_path === mpath) ? await read(mpath) : null;
       const data = JSON.stringify({ hemma_export: 1, version: PANEL_VERSION, dashboard: url, title: name,
         desktop, mobile: isMobileConfig(mobile || {}) ? mobile : null }, null, 2);
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([data], { type: "application/json" }));
-      a.download = "hemma-" + url + "-" + new Date().toISOString().slice(0, 10) + ".json";
+      a.download = "hemma-" + ((brd && slug(name)) || url) + "-" + new Date().toISOString().slice(0, 10) + ".json";
       document.body.appendChild(a);
       a.click();
       setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
       this._log(`exported "${url}"` + (mobile ? ` with "${mpath}"` : ""), "ok");
-      this._status(this._isDirty() ? _sx("Exported the saved version. Unsaved changes aren't included.")
-        : _sx("Exported {name}.", { name }), "ok");
+      const done = here && this._isDirty() ? _sx("Exported the saved version. Unsaved changes aren't included.")
+        : _sx("Exported {name}.", { name });
+      if (brd && this._embedToast) this._embedToast(done); else this._status(done, "ok");
     } catch (e) {
-      this._status(_sx("Couldn't export this dashboard: {error}", { error: (e && e.message) || String(e) }), "err");
+      const bad = _sx("Couldn't export this dashboard: {error}", { error: (e && e.message) || String(e) });
+      if (brd && this._embedToast) this._embedToast(bad); else this._status(bad, "err");
     }
   }
 
   // Reads an Export (or a Repair backup) and hands it to the same review as a YAML dashboard.
-  _importFile() {
+  _importFile(take) {
     const inp = document.createElement("input");
     inp.type = "file";
     inp.accept = ".json,application/json";
@@ -14009,12 +14045,14 @@ class HemmaPanel extends HTMLElement {
       try { data = JSON.parse(await f.text()); } catch (e) { data = null; }
       const cfg = data && (data.desktop || (Array.isArray(data.views) ? data : null));
       if (!cfg || !Array.isArray(cfg.views) || isMobileConfig(cfg)) {
+        if (take) return this._importStop(_sx("That file isn't a Hemma dashboard export."));
         return this._status(_sx("That file isn't a Hemma dashboard export."), "err");
       }
       const stem = String(data.dashboard || "imported").replace(/[-_]mobile$/i, "");
       const src = { url_path: stem, title: data.title || f.name.replace(/\.json$/i, ""), kind: "wide", cfg };
       const mob = data.mobile && Array.isArray(data.mobile.views) && isMobileConfig(data.mobile)
         ? [{ url_path: stem + "-mobile", title: "", kind: "mobile", cfg: data.mobile }] : [];
+      if (take) return take(src, [src].concat(mob));
       this._importReview(src, [src], [src].concat(mob), {});
     };
     inp.click();
@@ -19545,6 +19583,39 @@ class HemmaPanel extends HTMLElement {
     this._renderForm();
   }
 
+  _importStop(message) {
+    return this._ask({ title: _sx("Import Didn't Finish"), confirmLabel: _sx("OK"), noCancel: true, message });
+  }
+
+  async _brdImport(src, all) {
+    if (this._brdBusy) return;
+    const c = this._importCounts(src);
+    if (c.error || !c.rooms.length) return this._importStop(_sx("None of this dashboard's pages are laid out as Hemma rooms. Nothing has been changed."));
+    const lost = [...new Set(this._importIssues(c.ex, src.cfg, false).filter((i) => i.level === "skip" && i.room).map((i) => i.room))];
+    const yes = await this._ask({ title: _sx("Import Your Dashboard"), confirmLabel: _sx("Import"),
+      message: _sx("Your rooms and tiles will be copied to a new dashboard. The original won't be changed.")
+        + (lost.length ? " " + _sx("These rooms can't be read and will be left out: {names}.", { names: lost.join(", ") }) : "") });
+    if (!yes || this._brdBusy) return;
+    this._brdBusy = "import";
+    this._renderForm();
+    let r = null;
+    try {
+      const bundle = await this._bundleOnce(), url = this._embedDash, sink = {};
+      const sib = (all || []).find((d) => d.kind === "mobile" && d.url_path === src.url_path + "-mobile");
+      const { rooms, rt, config } = this._importDesk(src, sib, bundle, url);
+      if (sib) try { sink.mobile = this._importPhone(sib, rt, rooms); } catch (e) { this._log("phone layout not imported: " + e.message, "warn"); }
+      if (!sink.mobile) await this._createMobileSibling(url, "", rooms.filter((x) => x.path !== "home").map((x) => x.name || x.path), bundle, rooms, sink);
+      await this._syncFilterOptions(rooms.filter((x) => x.path !== "home"), true);
+      const was = String(src.title || "").trim().slice(0, 28) || _sx("Dashboard");
+      const name = (this._embedHost._boards || []).some((x) => this._brdLabel(x) === was) ? _sx("{name} (imported)", { name: was }) : was;
+      r = await this._brdDo({ type: "hemma/boards/create", name: name.slice(0, 40), icon: "", users: [], desktop: config, mobile: sink.mobile || null });
+    } catch (e) {
+      this._importStop(e.reason || this._plainError(e));
+    } finally { this._brdBusy = false; }
+    if (r) { this._brdSel = r.id; this._navDir = 1; this._toLevelTop = true; }
+    this._renderForm();
+  }
+
   _boardsField(fs) {
     const host = this._embedHost, boards = host._boards || [], many = boards.length > 1;
     if (this._brdSel && this._brdSel !== "new" && !this._brdOf(this._brdSel)) this._brdSel = null;
@@ -19664,6 +19735,7 @@ class HemmaPanel extends HTMLElement {
       const acts = [];
       if (b.id !== now) acts.push(act(_sx("Edit This Dashboard"), () => host._boardGo(b.id, true)));
       acts.push(act(this._brdBusy ? _sx("Creating…") : _sx("Duplicate Dashboard"), () => this._brdMake({ name: _sx("{name} Copy", { name: this._brdLabel(b) }).slice(0, 40), icon: b.icon || (main ? "home" : ""), from: b.id })));
+      acts.push(act(_sx("Export Dashboard"), () => this._exportDash(b)));
       if (!main) acts.push(act(_sx("Delete Dashboard…"), async () => {
         const ok = await this._ask({ title: _sx("Delete “{name}”?", { name: this._brdLabel(b) }), confirmLabel: _sx("Delete"), destructive: true,
           message: this._brdSay(this._brdOf("main"), "Everyone who uses it goes back to {name}. A copy is kept in the hemma_backups folder.", "Everyone who uses it goes back to the default dashboard. A copy is kept in the hemma_backups folder.") });
@@ -19676,6 +19748,12 @@ class HemmaPanel extends HTMLElement {
       return;
     }
 
+    const yaml = this._yamlCache || [];
+    if (!this._yamlCache && !this._yamlP && this._yamlCandidates().length) this._yamlP = this._yamlHemma().then(async (f) => {
+      while (this._pushing) await this._pushing;
+      this._yamlP = null;
+      if (f.length && this._sel && this._sel.label === "Dashboards" && !this._brdSel) this._renderForm();
+    });
     const COLORS = ["orange", "indigo", "green", "pink", "teal", "purple"], HEX = { orange: "#FF9230", indigo: "#6155F5", green: "#30d158", pink: "#FF375F", teal: "#00C3D0", purple: "#CB30E0" };
     box(null, boards.map((b, i) => {
       const x = el("div", "row lrow goto camrow brdrow"), si = el("span", "sicon"), l = el("label"), main = b.id === "main", u = who(b);
@@ -19691,7 +19769,9 @@ class HemmaPanel extends HTMLElement {
       x.append(si, l, faces, el("span", "camchev"));
       x.onclick = () => go(b.id);
       return x;
-    }).concat(act(_sx("Add Dashboard…"), () => { this._brdNew = null; go("new"); })));
+    }).concat(act(_sx("Add Dashboard…"), () => { this._brdNew = null; go("new"); }),
+      act(this._brdBusy === "import" ? _sx("Importing…") : _sx("Import from File…"), () => this._importFile((src, all) => this._brdImport(src, all))),
+      yaml.filter((d) => d.kind === "wide").map((d) => act(_sx("Import “{name}”…", { name: d.title || d.url_path }), () => this._brdImport(d, yaml)))));
     if (many) {
       const labels = { "": _sx("Automatic") };
       boards.forEach((b) => { labels[b.id] = this._brdLabel(b); });

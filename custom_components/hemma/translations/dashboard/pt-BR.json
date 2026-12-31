@@ -2457,5 +2457,10 @@
   "studio.notify": "Notificar",
   "studio.device_names": "Nomes dos dispositivos",
   "studio.full_name": "Nome completo",
-  "studio.short_name": "Nome curto"
+  "studio.short_name": "Nome curto",
+  "studio.importing": "Importando…",
+  "studio.boards_import_named": "Importar “{name}”…",
+  "studio.boards_import_left_out": "Estes cômodos não podem ser lidos e ficarão de fora: {names}.",
+  "studio.group_rooms_by_floor": "Agrupar cômodos por andar",
+  "native.other_rooms": "Outros cômodos"
 }

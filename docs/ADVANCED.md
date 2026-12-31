@@ -7,7 +7,7 @@ as YAML.
 
 Everything below still works. Hemma and YAML produce the same dashboard, and
 you can move between them: Hemma can import an existing YAML dashboard, and
-**Export dashboard** in Dashboard Settings saves Hemma's layout as an ordinary
+**Export Dashboard** in Dashboard Settings (Dashboards, then the dashboard) saves Hemma's layout as an ordinary
 dashboard file. Since 2.7 Hemma keeps its layout in
 `/config/.storage/hemma.layout`; a dashboard you run in YAML mode is never
 touched.

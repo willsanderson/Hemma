@@ -337,6 +337,7 @@ const CSS = `
   .bd[data-ent]:focus-visible, .bd[data-mi]:focus-visible, .bd[data-lt]:focus-visible, .bd[data-vac]:focus-visible { outline: 2px solid rgba(255,255,255,.6); outline-offset: 3px; border-radius: 12px; }
   .mwrap { position: fixed; inset: 0; z-index: 70; pointer-events: none; }
   :host(.edit) .side .hd i { display: none; }
+  .side button i.hai, .sghost i.hai { display: grid; place-items: center; background: none; -webkit-mask: none; mask: none; --mdc-icon-size: 24px; }
   .side .hd .hp { all: unset; box-sizing: border-box; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: rgba(255,255,255,.16); cursor: pointer; }
   .side .sgrip { position: absolute; top: 0; bottom: 0; right: 0; width: 14px; z-index: 3; cursor: col-resize; touch-action: none; display: none; }
   :host(.tab) .side .sgrip { width: 24px; }
@@ -2911,8 +2912,10 @@ class HemmaNativePanel extends HTMLElement {
   }
 
   _applyRooms(cfg) {
-    { let rt = null; const f = (n) => { if (!n || typeof n !== "object" || rt) return; if (Array.isArray(n)) { n.forEach(f); return; } if (Array.isArray(n.routes)) { rt = n.routes; return; } Object.values(n).forEach(f); }; f(cfg); this._scenesOff = !!rt && !rt.some((r) => r && !r.url); }
+    const glyphs = {};
+    { let rt = null; const f = (n) => { if (!n || typeof n !== "object" || rt) return; if (Array.isArray(n)) { n.forEach(f); return; } if (Array.isArray(n.routes)) { rt = n.routes; return; } Object.values(n).forEach(f); }; f(cfg); this._scenesOff = !!rt && !rt.some((r) => r && !r.url); (rt || []).forEach((r) => { if (r && r.url && r.glyph) glyphs[String(r.url).split("/").pop()] = r.glyph; }); }
     const rooms = this._roomsFromCfg(cfg);
+    rooms.forEach((r) => { r.glyph = glyphs[r.id] || null; });
     if (!rooms.length) return;
     const cur = (this._layout.rooms[this._room] || {}).id;
     this._layout.rooms = rooms;
@@ -3050,7 +3053,7 @@ class HemmaNativePanel extends HTMLElement {
   _paintIcon(ic, st, ts) {
     const dm = domainOf(st.entity_id);
     const bad = this._artBad || (this._artBad = new Map()), A = st.attributes, said = st.entity_id + "|" + (A.media_content_id || A.media_title || "");
-    let pic = (dm === "person" || (dm === "media_player" && (st.state === "playing" || st.state === "paused"))) && (A.entity_picture_local || A.entity_picture);
+    let pic = (["person", "script", "button", "input_button", "scene"].includes(dm) || (dm === "media_player" && (st.state === "playing" || st.state === "paused"))) && (A.entity_picture_local || A.entity_picture);
     if (pic && bad.get(st.entity_id) === said) pic = null;
     if (pic) {
       const src = this._hass.hassUrl ? this._hass.hassUrl(pic) : pic;
@@ -4050,7 +4053,7 @@ class HemmaNativePanel extends HTMLElement {
     this._edSearchWire(ed);
     this._edSheet(ed);
     const cur = this._page === "home" ? T("nav.home", "Home") : this._page === "room" ? (this._layout.rooms[this._room] || {}).name || "" : "";
-    if (cur) { ed.querySelector(".edroom span").textContent = cur; ed.querySelector(".edroom i").style.setProperty("--i", this._roomIconFor(cur)); }
+    if (cur) { ed.querySelector(".edroom span").textContent = cur; ed.querySelector(".edroom i").style.setProperty("--i", this._roomIconAt(cur)); }
     ed.querySelector(".edq").disabled = true;
     if (!this._host.classList.contains("pe")) { const show = this._edPanel !== false; this._host.classList.toggle("edp", show); if (show) requestAnimationFrame(() => requestAnimationFrame(() => ed.classList.add("in"))); }
     const fail = (msg) => {
@@ -4147,16 +4150,17 @@ class HemmaNativePanel extends HTMLElement {
     h.appendChild(s);
   }
 
-  _roomIconAt(name) {
-    const r = ((this._layout && this._layout.rooms) || []).find((x) => x.name === name);
-    if (r && r.icon) return this._icon(r.icon);
-    if (this._studioWarm && this._studioWarm._embedRoomGlyph) { const g = this._studioWarm._embedRoomGlyph({ name }); if (g) return this._icon(g); }
-    return this._roomIconFor(name);
+  _roomGlyph(r) {
+    if (r.icon) return r.icon;
+    const w = this._studioWarm, g = (w && w._embedRoomGlyph && w._embedRoomGlyph({ name: r.name })) || r.glyph;
+    if (g && g !== "default") return g;
+    const area = ((this._hass && this._hass.areas) || {})[r.area], k = `${r.id || ""} ${r.name || ""}`.toLowerCase();
+    return (area && area.icon) || (/living/.test(k) ? "living-room" : /kitchen/.test(k) ? "kitchen" : /bed/.test(k) ? "bedroom" : /dining/.test(k) ? "dining" : "home");
   }
 
-  _roomIconFor(name) {
-    const k = String(name || "").toLowerCase();
-    return this._icon(/living/.test(k) ? "living-room" : /kitchen/.test(k) ? "kitchen" : /bed/.test(k) ? "bedroom" : /dining/.test(k) ? "dining" : "home");
+  _roomIconAt(name) {
+    const r = ((this._layout && this._layout.rooms) || []).find((x) => x.name === name), n = this._roomGlyph(r || { name });
+    return this._icon(n.indexOf(":") > 0 ? "home" : n);
   }
 
   _tileIconFor(id) {
@@ -4169,7 +4173,7 @@ class HemmaNativePanel extends HTMLElement {
     if (!ed) return;
     const st = s && s._state, r = st && st.compact.rooms[s._room];
     const rb = ed.querySelector(".edroom");
-    if (rb && r) { rb.querySelector("span").textContent = r.name || ""; rb.querySelector("i").style.setProperty("--i", this._roomIconFor(r.name)); rb.setAttribute("aria-label", T("native.room_menu", "Room: {name}", { name: r.name || "" })); }
+    if (rb && r) { rb.querySelector("span").textContent = r.name || ""; rb.querySelector("i").style.setProperty("--i", this._roomIconAt(r.name)); rb.setAttribute("aria-label", T("native.room_menu", "Room: {name}", { name: r.name || "" })); }
     const u = ed.querySelector(".edu"), d = ed.querySelector(".edr");
     if (u) u.disabled = !(st && (s._undoStack || []).length);
     if (d) d.disabled = !(st && (s._redoStack || []).length);
@@ -4518,7 +4522,7 @@ class HemmaNativePanel extends HTMLElement {
     add({ kind: "action", tag: A, label: T("native.room_icon", "Change room icon"), icon: this._icon("home"), words: "icon room", run: () => s._roomIconMenu(this._root.querySelector(".edroom"), s._room) });
     add({ kind: "action", tag: A, label: T("native.undo", "Undo"), icon: this._icon("backward"), words: "undo back", run: () => s._undo() });
     add({ kind: "action", tag: A, label: T("native.redo", "Redo"), icon: this._icon("forward"), words: "redo again", run: () => s._redo() });
-    rooms.forEach((r) => add({ kind: "room", tag: RM, label: r.name, icon: this._roomIconFor(r.name), words: "room", run: () => this._edGoThen(r, () => {}) }));
+    rooms.forEach((r) => add({ kind: "room", tag: RM, label: r.name, icon: this._roomIconAt(r.name), words: "room", run: () => this._edGoThen(r, () => {}) }));
     (s._embedSections ? s._embedSections() : []).forEach((sec) => add({ kind: "setting", tag: SE, label: sec.label, sub: s._state.compact.rooms[s._room] && s._state.compact.rooms[s._room].name, icon: sec.icon ? this._icon(sec.icon) : this._icon("settings"), words: "settings", run: () => { s._sel = null; s._select({ group: sec.group, key: sec.key, label: sec.label }); } }));
     const has = new Set();
     rooms.forEach((r) => (r.tiles || []).forEach((t) => {
@@ -5059,6 +5063,19 @@ class HemmaNativePanel extends HTMLElement {
     if (n > 0) this._host.style.setProperty("--sw", `min(${n}px, 45vw)`);
   }
 
+  _sideFloors(rooms) {
+    const F = (this._hass && this._hass.floors) || {}, A = (this._hass && this._hass.areas) || {}, all = [{ id: null, name: T("nav.rooms", "Rooms"), rooms: rooms.map((r, i) => i) }];
+    this._floored = false;
+    if ((this._dashV || {}).sidebar_floors !== true || (this._edit && !this._setm)) return all;
+    const by = {}, loose = [];
+    rooms.forEach((r, i) => { const f = F[(A[r.area] || {}).floor_id]; if (f) (by[f.floor_id] = by[f.floor_id] || []).push(i); else loose.push(i); });
+    const lv = (f) => (f.level == null ? Infinity : f.level);
+    const out = Object.keys(by).map((id) => F[id]).sort((a, b) => (lv(a) === lv(b) ? String(a.name).localeCompare(String(b.name)) : lv(a) - lv(b))).map((f) => ({ id: f.floor_id, name: f.name, rooms: by[f.floor_id] }));
+    if (!out.length) return all;
+    this._floored = true;
+    return loose.length ? out.concat({ id: "", name: T("native.other_rooms", "Other Rooms"), rooms: loose }) : out;
+  }
+
   // Rooms and Categories fold away from their header like a Finder sidebar section, and stay folded across visits.
   _sideFoldWire(side) {
     if (!side) return;
@@ -5067,7 +5084,7 @@ class HemmaNativePanel extends HTMLElement {
     const groups = [...side.querySelectorAll(":scope > .hd")].map((hd) => {
       const items = [];
       for (let n = hd.nextElementSibling; n && !n.classList.contains("hd"); n = n.nextElementSibling) if (n.tagName === "BUTTON") items.push(n);
-      return { hd, items, key: hd.classList.contains("cat") ? "cat" : "rooms" };
+      return { hd, items, key: hd.classList.contains("cat") ? "cat" : hd.dataset.floor !== undefined ? "floor:" + hd.dataset.floor : "rooms" };
     });
     const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     groups.forEach((g) => {
@@ -6863,7 +6880,7 @@ class HemmaNativePanel extends HTMLElement {
       setTimeout(() => { s._embedMoveRoom(sr, beforeRoom); this._edPreview(true); }, 300);
     };
     b.addEventListener("pointerdown", (e) => {
-      if (!this._edit || e.button > 0 || e.target.closest(".rd") || id !== null) return;
+      if (!this._edit || this._floored || e.button > 0 || e.target.closest(".rd") || id !== null) return;
       sy = ly = e.clientY; id = e.pointerId; drag = false;
       gy = e.clientY - b.getBoundingClientRect().top;
       armed = e.pointerType === "mouse";
@@ -8720,7 +8737,7 @@ class HemmaNativePanel extends HTMLElement {
     this._flatSync();
     if (this._page === "scenes" && !this._scenes(null).length) this._page = "home";
     const R = this._root, rooms = this._layout.rooms, room = rooms[this._room], page = this._page || "room";
-    const roomIcon = (r) => { if (r.icon) return this._icon(r.icon); if (this._studioWarm && this._studioWarm._embedRoomGlyph) { const g = this._studioWarm._embedRoomGlyph({ name: r.name }); if (g) return this._icon(g); } const k = String(r.id || "").replace(/_/g, "-"); return this._icon(/living/.test(k) ? "living-room" : /kitchen/.test(k) ? "kitchen" : /bed/.test(k) ? "bedroom" : /dining/.test(k) ? "dining" : "home"); };
+    const roomIcon = (r) => { const n = this._roomGlyph(r); return n.indexOf(":") > 0 ? `<i class="hai"><ha-icon icon="${esc(n)}"></ha-icon></i>` : `<i style="--i:${this._icon(n)}"></i>`; };
     const tab = this._host.classList.contains("tab"), ph = this._host.classList.contains("ph");
     const focus = this._focusOn(), scOn = focus && this._scenes(null).length > 0, F = focus && (page === "home" || page === "room"), FC = focus && CATS.some(([k]) => k === page);
     R.querySelector(".page").classList.toggle("catp", page !== "room" && page !== "home" && !FC);
@@ -8736,8 +8753,10 @@ class HemmaNativePanel extends HTMLElement {
     if (fd && this._sideFd == null) this._sideFd = (this._dashV || {}).sidebar_open === true;
     try { if (this._side == null) this._side = localStorage.getItem("hemma_native_side") === "1"; } catch (e) {}
     R.querySelector(".page").classList.toggle("sideon", (tab && !!this._side) || (fd && (!!this._sideFd || (!!this._edit && !this._setm))));
+    const roomRow = (r, i) => `<button type="button" data-room="${i}" class="${page === "room" && i === this._room ? "on" : ""}">${roomIcon(r)}<span class="rn">${esc(r.name)}</span><span class="sm${(this._smOn || {})[r.name] ? " on" : ""}"><img alt="" src="${window.hemmaIconUrl ? window.hemmaIconUrl("person-walking-motion") : ""}"></span>${this._edit ? `<span class="rd" role="button" tabindex="0" aria-label="${esc(T("native.room_options", "Options for {name}", { name: r.name }))}"></span>` : ""}</button>`;
+    const floors = this._sideFloors(rooms);
     R.querySelector(".side").innerHTML = `<button type="button" class="tg" aria-label="${esc(T("nav.sidebar", "Sidebar"))}"><svg class="nvb" viewBox="0 0 25 19.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="1" y="1" width="23" height="17.5" rx="4"/><path d="M7.4 5.1h10.2"/></svg></button><div class="clock"></div><button type="button" class="homeb${page === "home" ? " on" : ""}"><i style="--i:${this._icon("home")}"></i>${esc(T("nav.home", "Home"))}</button>${scOn ? `<button type="button" class="homeb scb${page === "scenes" ? " on" : ""}" data-scenes><i style="--i:${this._icon("scenes")}"></i>${esc(T("nav.scenes", "Scenes"))}</button>` : ""}`
-      + `<div class="hd">${esc(T("nav.rooms", "Rooms"))}<i></i>${this._edit ? `<button type="button" class="hp" aria-label="${esc(T("native.add_room", "Add a room"))}" title="${esc(T("native.add_room", "Add a room"))}"></button>` : ""}</div>` + rooms.map((r, i) => `<button type="button" data-room="${i}" class="${page === "room" && i === this._room ? "on" : ""}"><i style="--i:${roomIcon(r)}"></i><span class="rn">${esc(r.name)}</span><span class="sm${(this._smOn || {})[r.name] ? " on" : ""}"><img alt="" src="${window.hemmaIconUrl ? window.hemmaIconUrl("person-walking-motion") : ""}"></span>${this._edit ? `<span class="rd" role="button" tabindex="0" aria-label="${esc(T("native.room_options", "Options for {name}", { name: r.name }))}"></span>` : ""}</button>`).join("")
+      + floors.map((f, n) => `<div class="hd"${f.id == null ? "" : ` data-floor="${esc(f.id)}"`}>${esc(f.name)}<i></i>${this._edit && !n ? `<button type="button" class="hp" aria-label="${esc(T("native.add_room", "Add a room"))}" title="${esc(T("native.add_room", "Add a room"))}"></button>` : ""}</div>` + f.rooms.map((i) => roomRow(rooms[i], i)).join("")).join("")
       + `<div class="hd cat">${esc(T("nav.categories", "Categories"))}<i></i></div>` + CATS.map(([k, l, ic]) => `<button type="button" class="cat${page === k ? " on" : ""}" data-cat="${k}"><i style="--i:${this._icon(ic)}"></i>${esc(categoryLabel(k, l))}</button>`).join("");
     this._gripWire(R.querySelector(".side"));
     this._sideFoldWire(R.querySelector(".side"));

@@ -10,7 +10,7 @@
       "already_configured": "Hemma ya está configurado."
     },
     "create_entry": {
-      "default": "Hemma está listo. [Abre Hemma](/hemma-studio) para crear tu panel de control, o búscalo en la barra lateral cuando quieras."
+      "default": "Hemma está listo. [Ábrelo ahora](/hemma/home) o elige Home en la barra lateral cuando quieras."
     }
   },
   "issues": {

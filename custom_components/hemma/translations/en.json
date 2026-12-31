@@ -10,7 +10,7 @@
       "already_configured": "Hemma is already set up."
     },
     "create_entry": {
-      "default": "Hemma is ready. [Open Hemma](/hemma-studio) to create your dashboard, or find it in the sidebar any time."
+      "default": "Hemma is ready. [Open it now](/hemma/home), or choose Home in the sidebar any time."
     }
   },
   "issues": {

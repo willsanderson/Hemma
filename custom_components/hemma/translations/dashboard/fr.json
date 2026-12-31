@@ -2460,5 +2460,10 @@
   "studio.notify": "Notifier",
   "studio.device_names": "Noms des appareils",
   "studio.full_name": "Nom complet",
-  "studio.short_name": "Nom court"
+  "studio.short_name": "Nom court",
+  "studio.importing": "Importation…",
+  "studio.boards_import_named": "Importer « {name} »…",
+  "studio.boards_import_left_out": "Ces pièces ne peuvent pas être lues et ne seront pas incluses : {names}.",
+  "studio.group_rooms_by_floor": "Grouper les pièces par étage",
+  "native.other_rooms": "Autres pièces"
 }
