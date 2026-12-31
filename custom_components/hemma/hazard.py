@@ -174,6 +174,7 @@ class HazardWatch:
     def _alert(self, entity_id: str, ep: dict[str, Any]) -> None:
         critical = ep["kind"] != "tamper"
         ack = f"{ACK}::{entity_id}::{int(ep['start'])}" if critical and self.repeat else None
+        ep["alerted"] = True
         self.hass.async_create_task(self._push(entity_id, self._alert_text(ep["kind"], ep["room"], ep["name"]), critical, ack))
 
     @callback
@@ -198,7 +199,8 @@ class HazardWatch:
         if not self.repeat:
             return
         for entity_id, ep in self.open.items():
-            if ep.get("kind") != "tamper" and not ep.get("acked"):
+            # A sensor that was already on when Hemma first saw it never sent an alert, so there is nothing to repeat.
+            if ep.get("alerted") and ep.get("kind") != "tamper" and not ep.get("acked"):
                 self._schedule_repeat(entity_id, ep["start"])
 
     @callback
