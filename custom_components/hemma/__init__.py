@@ -29,7 +29,7 @@ from .theme import async_setup_theme
 from .native import async_setup_native, async_unload_native
 from .boards import async_setup_boards
 from .layout import async_setup_layout
-from .helpers import async_setup_helpers
+from .helpers import async_remove_setup, async_setup_helpers
 from .template_refresh import async_setup_template_refresh
 from .const import (
     ASSETS_DIR,
@@ -267,5 +267,6 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
-    """Take Home out of the sidebar when Hemma is deleted."""
+    """Take Home and everything setup added out of Home Assistant when Hemma is deleted."""
     async_unload_native(hass)
+    await async_remove_setup(hass)

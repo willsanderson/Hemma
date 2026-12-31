@@ -1,5 +1,5 @@
 
-const PANEL_VERSION = "2.8.2";
+const PANEL_VERSION = "2.8.3";
 const SETUP_KEY = "hemma_panel_setup";
 const TEMPLATES_URL = "/api/hemma/templates";
 const TEMPLATES_URL_STATIC = "/hemma_panel/hemma-templates.json";
@@ -3322,13 +3322,7 @@ function retargetRoutes(root, urlPath, rooms, extras) {
           const route = { url: `/${urlPath}/${r.path}`, label: r.name, icon: roomIcon(r.name), glyph: roomGlyph(r.name, r) };
           const m = occupancyPick(r.variables);
           const slug = ((s) => s.replace(/[^a-z0-9]+/g, "") || s.replace(/[^\p{L}\p{N}]+/gu, ""))(String(r.name || "").trim().toLowerCase());
-          // The global helper is a mute switch: absent means nothing to mute.
-          route.badge = { show: "[[[ const b = states['input_boolean.hemma_motion_badges'];"
-            + " if (b && b.state !== 'on') return false;"
-            + (m ? " const s = states['" + m + "']; if (s) return s.state === 'on';" : "")
-            + " const ha = document.querySelector('home-assistant');"
-            + " const R = window.hemmaRoomSensors ? window.hemmaRoomSensors(ha && ha.hass, 'room_" + slug + "', null) : null;"
-            + " return !!R && R.occupancy.some((id) => states[id] && states[id].state === 'on'); ]]]" };
+          route.badge = { show: "[[[ return !!window.hemmaNavMotion && window.hemmaNavMotion(states, 'room_" + slug + "'" + (m ? ", '" + m + "'" : "") + "); ]]]" };
           return route;
         })
         .concat(clone(keep));
@@ -12273,6 +12267,20 @@ class HemmaPanel extends HTMLElement {
     return sink;
   }
 
+  // Home is the page people open. A first dashboard becomes Home and a later one joins it; only an old button-card setup still gets a dashboard of its own.
+  async _createTarget() {
+    const p = (this._hass.panels || {}).hemma;
+    if (!p) return { kind: "dashboard" };
+    const own = (p.config && p.config.hemma) || {};
+    if (own.dash) {
+      const ly = await this._layoutCfgs();
+      if (ly && ly.desktop) return { kind: "board", dash: own.dash };
+      const list = await this._hass.callWS({ type: "lovelace/dashboards/list" });
+      if ((list || []).some((d) => d.url_path === own.dash)) return { kind: "board", dash: own.dash };
+    }
+    return { kind: !own.dash && this._state && customElements.get("button-card") ? "dashboard" : "home" };
+  }
+
   async _create(url_path, title, picked, prep, quiet, sink) {
     const s = quiet ? null : this._flowScreen({
       icon: "rooms",
@@ -12289,6 +12297,8 @@ class HemmaPanel extends HTMLElement {
     this._clearLog();
 
     try {
+      const to = quiet ? { kind: "dashboard" } : await this._createTarget();
+      if (to.kind === "board") { sink = {}; url_path = to.dash; }
       const bundle = await this._bundleOnce();
       this._log(`templates bundle: ${Object.keys(bundle.templates).length} templates`);
       prog.at(1);
@@ -12338,8 +12348,15 @@ class HemmaPanel extends HTMLElement {
         sink.desktop = config;
         await this._createMobileSibling(url_path, title, picked, bundle, rooms, sink);
         await this._syncFilterOptions(rooms.filter((r) => r.path !== "home"), true);
-        return sink;
+        if (quiet) return sink;
+        prog.at(3);
+        const made = await this._hass.callWS({ type: "hemma/boards/create", name: title.slice(0, 60), users: [], desktop: sink.desktop, mobile: sink.mobile || null });
+        prog.at(4);
+        this._setupClear();
+        this._flowDone({ title, rooms, paired: !!sink.mobile, board: made.id });
+        return;
       }
+      if (to.kind === "home") await this._hass.callWS({ type: "hemma/native/dash", dash: { desktop: url_path, mobile: url_path + "-mobile", migrated: true } });
 
       try {
         await this._hass.callWS({
@@ -12347,7 +12364,7 @@ class HemmaPanel extends HTMLElement {
           url_path,
           title,
           icon: "mdi:home",
-          show_in_sidebar: !quiet,
+          show_in_sidebar: !quiet && to.kind !== "home",
           require_admin: false,
         });
       } catch (e) {
@@ -12366,7 +12383,7 @@ class HemmaPanel extends HTMLElement {
       this._setupClear();
 
       await this._flowRelist();
-      this._flowDone({ url_path, title, rooms, paired });
+      this._flowDone({ url_path, title: to.kind === "home" ? "Home" : title, rooms, paired, home: to.kind === "home" });
     } catch (e) {
       if (quiet) throw e;
       this._log("create failed: " + e.message, "err");
@@ -12973,18 +12990,18 @@ class HemmaPanel extends HTMLElement {
 
   // Shared by Create and Import: the same arrival and the same two ways on.
   _flowDone(opts) {
-    const rooms = opts.rooms || [];
+    const rooms = opts.rooms || [], native = !!(opts.home || opts.board), path = native ? "hemma" : opts.url_path;
     const s = this._flowScreen({
       icon: "check", tone: "ok",
       title: _sx("Your Dashboard Is Ready"),
-      lede: (rooms.length === 1
+      lede: opts.board ? opts.title : (rooms.length === 1
         ? _sx("“{name}” is in the sidebar with 1 room.", { name: opts.title })
         : _sx("“{name}” is in the sidebar with {n} rooms.", { name: opts.title, n: rooms.length }))
         + (opts.fromYaml ? " " + _sx("Your original dashboard hasn't changed.") : ""),
     });
     const list = this._flowGroup(s.body);
     this._flowRow(list, {
-      icon: "dashboard", tint: FLOW_TINT.gray, title: _sx("Dashboard"), detail: "/" + opts.url_path,
+      icon: "dashboard", tint: FLOW_TINT.gray, title: _sx("Dashboard"), detail: "/" + path,
     });
     this._flowRow(list, {
       icon: "phone", tint: FLOW_TINT.gray, title: _sx("Phone Layout"),
@@ -13005,9 +13022,11 @@ class HemmaPanel extends HTMLElement {
     }
 
     this._flowButton(s.acts, _sx("Open Dashboard"), () => this._flowLeave(() => {
-      this._remember(opts.url_path);
-      window.location.assign("/" + opts.url_path);
-    }), true);
+      if (opts.url_path) this._remember(opts.url_path);
+      if (native) { try { if (opts.board) sessionStorage.setItem("hemma_board_visit", opts.board); else sessionStorage.removeItem("hemma_board_visit"); } catch (e) {} }
+      window.location.assign(native ? "/hemma/home" : "/" + opts.url_path);
+    }), !opts.board);
+    if (opts.board) return;
     this._flowButton(s.acts, _sx("Start Editing"), () => this._flowLeave(() => {
       this._remember(opts.url_path);
       this._refreshDashboards(opts.url_path);
@@ -13018,10 +13037,10 @@ class HemmaPanel extends HTMLElement {
       try {
         for (const [get, set] of [["frontend/get_system_data", "frontend/set_system_data"], ["frontend/get_user_data", "frontend/set_user_data"]]) {
           const cur = ((await this._hass.callWS({ type: get, key: "core" })) || {}).value || {};
-          await this._hass.callWS({ type: set, key: "core", value: { ...cur, default_panel: opts.url_path } });
+          await this._hass.callWS({ type: set, key: "core", value: { ...cur, default_panel: path } });
         }
         def.textContent = _sx("Default Dashboard");
-        this._log(`"${opts.url_path}" is now the default dashboard`, "ok");
+        this._log(`"${path}" is now the default dashboard`, "ok");
       } catch (e) {
         def.disabled = false;
         this._log("could not make it the default dashboard: " + e.message, "err");
@@ -13818,10 +13837,9 @@ class HemmaPanel extends HTMLElement {
     const cur = ((this._hass || {}).states || {})[ent];
     if (!cur) return;
     const have = (cur.attributes || {}).options || [];
-    const keys = (rooms || ((this._state || {}).compact || {}).rooms || [])
+    const keys = [...new Set((rooms || ((this._state || {}).compact || {}).rooms || [])
       .filter((r) => r && r.name && !isFav(r))
-      .map((r) => r.name)
-      .map(roomKeyOf);
+      .map((r) => roomKeyOf(r.name)))];
     add = add || !!(this._embedHost && (this._embedHost._boards || []).length > 1);
     // room_scenes is a category that happens to share the prefix, never a room.
     const kept = add ? have.slice() : have.filter((o) => o === "room_scenes" || !/^room_/.test(o));

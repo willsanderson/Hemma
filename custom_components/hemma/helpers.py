@@ -4,23 +4,25 @@ from __future__ import annotations
 
 import asyncio
 import inspect
+import json
 import logging
 import os
 import re
+import time
 from typing import Any
 
 import voluptuous as vol
 
 from homeassistant.components import websocket_api
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import EVENT_HOMEASSISTANT_STARTED
-from homeassistant.core import CoreState, Event, HomeAssistant, ServiceCall, callback
+from homeassistant.core import Event, HomeAssistant, ServiceCall, callback
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.event import async_call_later, async_track_state_change_event
+from homeassistant.helpers.start import async_at_started
 from homeassistant.util.yaml import load_yaml
 
-from .const import DOMAIN
+from .const import ASSETS_URL_BASE, DOMAIN, SCRIPTS_URL_BASE
 from .theme import async_repair_theme, theme_offered
 
 _LOGGER = logging.getLogger(__name__)
@@ -242,13 +244,84 @@ async def async_setup_helpers(hass: HomeAssistant, entry: ConfigEntry) -> None:
 
     entry.async_on_unload(async_track_state_change_event(hass, list(RESTART_DONE), _restart_done))
 
-    async def _run(_event: Event | None = None) -> None:
+    async def _run(_hass: HomeAssistant) -> None:
         try:
             await _ensure(hass)
         except Exception:  # noqa: BLE001 - never block setup over helpers
             _LOGGER.exception("Hemma: could not set up its helpers")
 
-    if hass.state is CoreState.running:
-        hass.async_create_task(_run())
-    else:
-        entry.async_on_unload(hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STARTED, _run))
+    entry.async_on_unload(async_at_started(hass, _run))
+
+
+async def _remove_helpers(hass: HomeAssistant) -> int:
+    spec: dict[str, Any] = await hass.async_add_executor_job(load_yaml, SPEC)
+    gone = 0
+    for domain in HELPER_DOMAINS:
+        coll = _collection(hass, domain)
+        for key in spec.get(domain) or {}:
+            if key in (getattr(coll, "data", None) or {}):
+                await coll.async_delete_item(key)
+                gone += 1
+    return gone
+
+
+async def _remove_resources(hass: HomeAssistant) -> int:
+    res = getattr(hass.data.get("lovelace"), "resources", None)
+    if not hasattr(res, "async_delete_item"):
+        return 0
+    if not res.loaded:
+        await res.async_load()
+        res.loaded = True
+    mine = [i["id"] for i in res.async_items() if str(i.get("url", "")).startswith((SCRIPTS_URL_BASE + "/", ASSETS_URL_BASE + "/"))]
+    for item_id in mine:
+        await res.async_delete_item(item_id)
+    return len(mine)
+
+
+async def _remove_dashboards(hass: HomeAssistant) -> int:
+    """Delete the dashboards Hemma made, after a backup; its own layout stays on disk, so adding Hemma again brings it back."""
+    from .layout import _data, _hero_of, _store, _urls, _write_backup
+
+    ll = hass.data.get("lovelace")
+    boards = getattr(ll, "dashboards", None) or {}
+    data = await _data(hass)
+    layout = data.get("layout")
+    urls = [str(i.get("url", "")) for i in (ll.resources.async_items() if hasattr(ll.resources, "async_items") else [])]
+    has_button_card = any("button-card" in u for u in urls)
+    if not layout and has_button_card:
+        return 0
+    own = set((await _urls(hass)).values())
+    coll = inspect.unwrap(hass.data["websocket_api"]["lovelace/dashboards/create"][0]).__self__.storage_collection
+    found: dict[str, tuple[str, dict]] = {}
+    for item in coll.async_items():
+        board = boards.get(item.get("url_path"))
+        if board is None or getattr(board, "mode", None) != "storage" or (has_button_card and item["url_path"] not in own):
+            continue
+        try:
+            cfg = await board.async_load(False)
+        except Exception:  # noqa: BLE001 - an empty dashboard is not Hemma's
+            continue
+        if not any(k.startswith("hemma_") for k in cfg.get("button_card_templates") or {}):
+            continue
+        views = cfg.get("views") or []
+        if any(_hero_of(v) for v in views) or any(f'"{k}"' in json.dumps(views) for k in ("hemma_mobile_bg", "hemma_mobile_header")):
+            found[item["url_path"]] = (item["id"], cfg)
+    if not found:
+        return 0
+    stamp = time.strftime("%Y%m%d-%H%M%S") + "-uninstalled"
+    await hass.async_add_executor_job(_write_backup, hass.config.path(), stamp, {url: cfg for url, (_, cfg) in found.items()})
+    if layout and (layout.get("source") or {}).get("mirror", True):
+        await _store(hass).async_save({**data, "layout": {**layout, "source": {**(layout.get("source") or {}), "mirror": False}}})
+    for item_id, _ in found.values():
+        await coll.async_delete_item(item_id)
+    return len(found)
+
+
+async def async_remove_setup(hass: HomeAssistant) -> None:
+    """Take back what setup added to Home Assistant when the integration is deleted."""
+    for what, fn in (("dashboards", _remove_dashboards), ("helpers", _remove_helpers), ("resources", _remove_resources)):
+        try:
+            _LOGGER.info("Hemma: removed %d %s", await fn(hass), what)
+        except Exception:  # noqa: BLE001 - one failed step must not keep the rest behind
+            _LOGGER.exception("Hemma: could not remove its %s", what)
+    ir.async_delete_issue(hass, DOMAIN, "helpers_missing")
