@@ -1203,8 +1203,9 @@ const CSS = `
   .status { left: 16px; }
   .status span { margin-left: .9em; }
   .batt { right: 15px; display: flex; align-items: center; }
-  :host(.tab) .nav { position: absolute; z-index: 2; top: 36.5px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 4px; box-sizing: border-box; height: 44px; max-width: calc(100% - 240px); padding: 0 6.7px; border-radius: 9999px; overflow-x: auto; scrollbar-width: none; pointer-events: auto; background: var(--hv-tab-fill, var(--hemma-pill-fill, rgba(40,40,44,.78))); -webkit-backdrop-filter: var(--hemma-pill-backdrop, none); backdrop-filter: var(--hemma-pill-backdrop, none); transition: opacity .24s ease; }
-  .nav::-webkit-scrollbar { display: none; }
+  :host(.tab) .nav { position: absolute; z-index: 2; top: 36.5px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 4px; box-sizing: border-box; height: 44px; max-width: calc(100% - 240px); --nvp: 6.7px; border-radius: 9999px; pointer-events: auto; background: var(--hv-tab-fill, var(--hemma-pill-fill, rgba(40,40,44,.78))); -webkit-backdrop-filter: var(--hemma-pill-backdrop, none); backdrop-filter: var(--hemma-pill-backdrop, none); transition: opacity .24s ease; }
+  .nvs { position: relative; display: flex; align-items: center; gap: 4px; box-sizing: border-box; flex: 1 1 auto; min-width: 0; height: 100%; padding: 0 var(--nvp, 6px); border-radius: inherit; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+  .nvs::-webkit-scrollbar { display: none; }
   .nav button { all: unset; box-sizing: border-box; flex: none; height: 36px; padding: 0 16px; border-radius: 9999px; font-size: 17px; font-weight: 500; line-height: 36px; opacity: 1; cursor: pointer; white-space: nowrap; }
   .nav button.on { opacity: 1; background: var(--hv-nav-active, rgba(255,255,255,.16)); }
   .nav button { transition: background-color .16s ease; }
@@ -1235,9 +1236,9 @@ const CSS = `
   .nbub .c { border-radius: 50%; }
   .nbub .m { width: 100px; }
   .nbub .gl { position: absolute; left: 0; top: 0; width: 100px; height: 100%; opacity: 0; transform-origin: 0 50%; will-change: transform, opacity; background: radial-gradient(closest-side, rgba(255,255,255,.5) 0%, rgba(255,255,255,.46) 35%, rgba(255,255,255,.36) 60%, rgba(255,255,255,.2) 80%, rgba(255,255,255,.07) 92%, rgba(255,255,255,0) 100%); }
-  .nav > button { position: relative; z-index: 1; }
-  .nav.lensing > button, .nav.nbq > button { transition: color .22s ease !important; }
-  :host(.glass) .nav.lensing:not(.nbland) > button.on:not(.tg) { color: inherit; }
+  .nvs > button { position: relative; z-index: 1; }
+  .nav.lensing .nvs > button, .nav.nbq .nvs > button { transition: color .22s ease !important; }
+  :host(.glass) .nav.lensing:not(.nbland) .nvs > button.on:not(.tg) { color: inherit; }
   .nav .tg, .side .tg { display: grid; place-items: center; padding: 0 12px; opacity: .9; }
   .tg svg { display: block; width: 16.7px; height: 13.2px; }
   .side .tg { all: unset; position: fixed; z-index: 31; left: 16px; top: 40.5px; height: 36px; padding: 0 12px; display: none; place-items: center; cursor: pointer; }
@@ -1432,7 +1433,7 @@ const CSS = `
   :host(.mini.lt.tab) .page.sideon .side button.tg, :host(.mini.lt.fd:not(.tab):not(.ph)) .page .side button.tg { background: rgba(255,255,255,.8); color: #111; }
   :host(.mini.fd:not(.tab):not(.ph)) .page .side button.tg::before, :host(.mini.fd:not(.tab):not(.ph)) .page .side button.tg::after, :host(.mini.tab) .page.sideon .side button.tg::before, :host(.mini.tab) .page.sideon .side button.tg::after { display: none; }
   :host(.tab) .page.sideon .side button.tg.tg { position: fixed; left: calc(var(--sw, 264px) - 54px); top: 32px; opacity: 1; }
-  :host(.fd) .nav { position: absolute; z-index: 2; top: 42px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 4px; box-sizing: border-box; height: 44px; max-width: calc(100% - 9vw - 452px); padding: 0 6px; border-radius: 9999px; overflow-x: auto; scrollbar-width: none; pointer-events: auto; background: var(--hv-tab-fill, var(--hemma-pill-fill, rgba(40,40,44,.78))); transition: opacity .3s ease; }
+  :host(.fd) .nav { position: absolute; z-index: 2; top: 42px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 4px; box-sizing: border-box; height: 44px; max-width: calc(100% - 9vw - 452px); --nvp: 6px; border-radius: 9999px; pointer-events: auto; background: var(--hv-tab-fill, var(--hemma-pill-fill, rgba(40,40,44,.78))); transition: opacity .3s ease; }
   :host(.mini.fd) .nav { background: rgba(255,255,255,.2); }
   :host(.fd.cat:not(.tab):not(.ph)) .main:not(.fx) { padding-top: 39.1px; }
   :host(.fd.cat:not(.tab):not(.ph)) .hdr .back { top: 42px; }
@@ -2554,7 +2555,7 @@ class HemmaNativePanel extends HTMLElement {
       if (has("wx")) { const id = this._wxId(); if (id) this._moreInfo(id); }
     });
     this._root.addEventListener("click", (e) => { const t = e.composedPath().find((n) => n.classList && (n.classList.contains("t") || n.classList.contains("np"))); if (t) { this._tapEl = t; this._tapAt = Date.now(); } }, true);
-    this._root.innerHTML = `<style>${CSS}</style><div class="bdl"></div><div class="ntop"></div><div class="page"><nav class="side"></nav><div class="col"><main class="main"></main><div class="hdr"><div class="bdl vwp"></div><div class="veil"></div>${VBL}<div class="mini"></div><div class="nav"></div></div></div><div class="tbar"><div class="status"></div><div class="batt"></div></div></div>`;
+    this._root.innerHTML = `<style>${CSS}</style><div class="bdl"></div><div class="ntop"></div><div class="page"><nav class="side"></nav><div class="col"><main class="main"></main><div class="hdr"><div class="bdl vwp"></div><div class="veil"></div>${VBL}<div class="mini"></div><div class="nav"><div class="nvs"></div></div></div></div><div class="tbar"><div class="status"></div><div class="batt"></div></div></div>`;
     if (!customElements.get("hemma-icon") && !window.hemmaIconUrl) {
       try {
         let res = [];
@@ -5007,7 +5008,7 @@ class HemmaNativePanel extends HTMLElement {
     const wait = () => {
       if (this._pvFrame !== fr) return;
       const k = this._pvKid();
-      if (k && k._layout && k._hass && k._root.querySelector(".main .grid, .main .np, .main h3")) { this._pvReady = fr; if (this._pvShown) this._pvShow(this._pvShown); return; }
+      if (k && k._layout && k._hass && k._root.querySelector(".main > :not(.setup)")) { this._pvReady = fr; if (this._pvShown) this._pvShow(this._pvShown); return; }
       if (++n < 400) setTimeout(wait, 150);
       else { const ld = f.querySelector(".ld"); if (ld) ld.textContent = T("native.pv_fail", "The preview couldn't load."); }
     };
@@ -5168,6 +5169,7 @@ class HemmaNativePanel extends HTMLElement {
     const ghost = nav.cloneNode(true);
     ghost.removeAttribute("id");
     ghost.querySelectorAll(":scope > u").forEach((u) => u.remove());
+    const navAt = nav.querySelector(".nvs").scrollLeft, putGhost = () => { R.appendChild(ghost); ghost.querySelector(".nvs").scrollLeft = navAt; };
     Object.assign(ghost.style, { position: "fixed", left: P.left + "px", top: P.top + "px", width: P.width + "px", height: P.height + "px", right: "auto", margin: "0", transform: "none", transition: "none", zIndex: "31", pointerEvents: "none", maxWidth: "none" });
     const finish = () => {
       if (over) return; over = true; this._smg = null; quiet(false); g.remove(); ghost.remove();
@@ -5183,7 +5185,7 @@ class HemmaNativePanel extends HTMLElement {
     if (open) {
       kids.forEach((k) => { k.style.opacity = "0"; });
       nav.style.transition = "none"; nav.style.opacity = "0";
-      R.appendChild(ghost);
+      putGhost();
       page.classList.add("sideon");
       const sr = side.getBoundingClientRect();
       if (getComputedStyle(side).position === "static") side.style.position = "relative";
@@ -5196,7 +5198,7 @@ class HemmaNativePanel extends HTMLElement {
     } else {
       kids.forEach((k) => { k.style.opacity = "0"; });
       nav.style.transition = "none"; nav.style.opacity = "0";
-      R.appendChild(ghost);
+      putGhost();
       page.classList.remove("sideon");
       ghost.animate(nf, { duration: T, easing: "linear", fill: "forwards" });
       inner.animate(inf, { duration: T, easing: "linear", fill: "forwards" });
@@ -5294,7 +5296,7 @@ class HemmaNativePanel extends HTMLElement {
   }
 
   _navLens(hdr, a, to) {
-    const nav = hdr.querySelector(".nav"), on = to || nav.querySelector("button.on");
+    const nav = hdr.querySelector(".nav"), sc = nav.querySelector(".nvs"), on = to || nav.querySelector("button.on");
     if (!on) return;
     const key = (b) => b.dataset.room || (b.hasAttribute("data-home") ? "home" : "scenes"), k = key(on);
     const live = nav.querySelector(".nbub");
@@ -5304,7 +5306,7 @@ class HemmaNativePanel extends HTMLElement {
     const fill = old ? getComputedStyle(old).backgroundColor : "";
     if (fill && !/^rgba\([^)]*,\s*0\)$/.test(fill)) this._bubFill = fill;
     const c = this._rgbaNums(this._bubFill || "rgba(255,255,255,.16)", [255, 255, 255, 0.16]);
-    const glass = this._isGlass(), nr = nav.getBoundingClientRect(), hr = hdr.getBoundingClientRect(), r = on.getBoundingClientRect(), sx = nav.scrollLeft;
+    const glass = this._isGlass(), nr = sc.getBoundingClientRect(), hr = hdr.getBoundingClientRect(), r = on.getBoundingClientRect(), sx = sc.scrollLeft;
     const H = r.height, top = r.top - nr.top, L1 = r.left - nr.left + sx, R1 = L1 + r.width;
     let cur = { L: a.x + hr.left - nr.left + sx, R: a.x + hr.left - nr.left + sx + a.w, vL: 0, vR: 0 };
     const S = this._bubS;
@@ -5322,7 +5324,7 @@ class HemmaNativePanel extends HTMLElement {
     B.querySelectorAll(".bb i, .bs i").forEach((e) => { e.style.background = `rgb(${c[0]} ${c[1]} ${c[2]})`; });
     const alpha = c.length > 3 ? +c[3] : 1;
     B.querySelector(".bb").style.opacity = alpha;
-    nav.prepend(B);
+    sc.prepend(B);
     nav.classList.add("lensing");
     const dt = 1 / 120, sim = (x0, v0, x1, resp, z) => {
       const w = 2 * Math.PI / resp, kk = w * w, cc = 2 * z * w, xs = [x0], vs = [v0];
@@ -5368,9 +5370,16 @@ class HemmaNativePanel extends HTMLElement {
     anims[0].finished.then(() => { if (held()) this._bubDone = done; else done(); }, () => {});
   }
 
+  _navReveal(sc, glide) {
+    const on = sc.querySelector("button.on");
+    if (!on || sc.scrollWidth <= sc.clientWidth + 1) return;
+    const b = on.getBoundingClientRect(), v = sc.getBoundingClientRect(), pad = 40, d = b.left < v.left + pad ? b.left - v.left - pad : b.right > v.right - pad ? b.right - v.right + pad : 0;
+    if (d) sc.scrollBy({ left: d, behavior: glide ? "smooth" : "auto" });
+  }
+
   _navPress(hdr) {
     const nav = hdr.querySelector(".nav");
-    if (nav) this._afterXing(() => { nav.style.touchAction = nav.scrollWidth > nav.clientWidth + 1 ? "" : "pan-y"; });
+    if (nav) this._afterXing(() => { const sc = nav.querySelector(".nvs"); sc.style.touchAction = sc.scrollWidth > sc.clientWidth + 1 ? "" : "pan-y"; });
     hdr.querySelectorAll(".nav button[data-home], .nav button[data-room]").forEach((b) => {
       b.onpointerdown = (e) => {
         if (e.button || this._edit) return;
@@ -8779,7 +8788,7 @@ class HemmaNativePanel extends HTMLElement {
     this._pillShape(hdr.querySelector(".pill"));
     this._root.querySelectorAll("h3.nph .npm").forEach((n) => this._pillShape(n));
     const lensFrom = this._navRect(hdr);
-    const navEl = hdr.querySelector(".nav"), navSet = (h) => { [...navEl.childNodes].forEach((c) => { if (!(c.classList && c.classList.contains("nbub"))) c.remove(); }); navEl.insertAdjacentHTML("beforeend", NAVU + h); this._pillShape(navEl); };
+    const navEl = hdr.querySelector(".nav"), navSc = navEl.querySelector(".nvs"), navX = navSc.scrollLeft, navSet = (h) => { navEl.querySelectorAll(":scope > u").forEach((u) => u.remove()); navEl.insertAdjacentHTML("afterbegin", NAVU); [...navSc.childNodes].forEach((c) => { if (!(c.classList && c.classList.contains("nbub"))) c.remove(); }); navSc.insertAdjacentHTML("beforeend", h); navSc.scrollLeft = navX; this._pillShape(navEl); };
     const scoped = page !== "room" && page !== "home" && page !== "scenes" && this._catRoom != null && rooms[this._catRoom] ? this._catRoom : null;
     navSet(`<button type="button" class="tg" aria-label="${esc(T("nav.sidebar", "Sidebar"))}">${TAB_SVG}</button><button type="button" data-home class="${page !== "room" && scoped === null && !(focus && page === "scenes") ? "on" : ""}">${esc(T("nav.home", "Home"))}</button>`
       + rooms.map((r, i) => `<button type="button" data-room="${i}" class="${(page === "room" && i === this._room) || i === scoped ? "on" : ""}">${esc(r.name)}</button>`).join("")
@@ -8788,6 +8797,7 @@ class HemmaNativePanel extends HTMLElement {
       if (this._host.classList.contains("fd")) { if (this._edit && !this._setm) return; this._sideFd = !this._sideFd; this._sideMorph(this._sideFd); this._pvSideSync(); return; }
       this._side = !this._side; try { if (!PV) localStorage.setItem("hemma_native_side", this._side ? "1" : "0"); } catch (e) {} this._sideMorph(this._side); }; });
     if (lensFrom) this._navLens(hdr, lensFrom);
+    this._navReveal(navSc, !!lensFrom);
     this._navPress(hdr);
     R.querySelectorAll("[data-home]").forEach((b) => { b.onclick = () => this._go("home"); });
     R.querySelectorAll("[data-scenes]").forEach((b) => { b.onclick = () => (b.classList.contains("scn") ? this._scenesMenu(b) : this._go("scenes")); });

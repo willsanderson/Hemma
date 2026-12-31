@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.8.3
+
+### Fixes
+
+- **"Configuration error" after installing:** opening Hemma Studio before Home made a dashboard that needed button-card, so without it you only saw a red error. Studio now sets up Home itself. If you already have the broken dashboard, opening it takes you to Home.
+- **Uninstalling cleans up:** deleting the integration now also removes its dashboards, helpers and resources. The dashboards are backed up in `/config/hemma_backups/` first, and your layout is kept in case you install it again. If you still use an older dashboard with button-card, that dashboard stays.
+- **Smoke and leak alerts after a restart:** if Home Assistant restarted within a minute of an alarm clearing, the next alarm from that sensor could stay silent. Thanks to @chr-braun.
+- **PNG and WebP room photos** now show up, and blurred backgrounds from phone photos are no longer sideways. Thanks to @chr-braun.
+- **Many rooms in the room bar:** the bar's background stays in place while you scroll through the rooms, and the room you're in scrolls into view.
+- **Tablet and phone preview:** the preview in Dashboard Settings kept loading forever when Home had no tiles.
+
 ## 2.8.2
 
 ### Fixes

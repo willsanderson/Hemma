@@ -1,8 +1,6 @@
 name: Issue Triage
 # Needs the repo secret CLAUDE_CODE_OAUTH_TOKEN (from `claude setup-token`).
 on:
-  issues:
-    types: [opened]
   workflow_dispatch:
     inputs:
       issue_number:

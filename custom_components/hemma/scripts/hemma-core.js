@@ -1365,6 +1365,29 @@ window.hemmaMenuGlass = {
         if (c && c.migrated && seg && (seg === c.dash || seg === c.mobile)) sessionStorage.setItem('hemma_old', seg);
       } catch (e) {}
     };
+    // Without button-card a dashboard built from Hemma's old cards is only a "Configuration error", so Home opens in its place.
+    var notOurs = {};
+    var rescue = function (n) {
+      try {
+        if (window.top !== window || customElements.get('button-card')) return;
+        var h = document.querySelector('home-assistant'), hs = h && h.hass;
+        if (!hs || !hs.panels || !hs.callWS) { if (n > 0) setTimeout(function () { rescue(n - 1); }, 250); return; }
+        var seg = location.pathname.split('/')[1], p = hs.panels[seg];
+        if (!hs.panels.hemma || !p || p.component_name !== 'lovelace' || seg === 'lovelace' || notOurs[seg]) return;
+        Promise.all([hs.callWS({ type: 'lovelace/config', url_path: seg }), hs.callWS({ type: 'lovelace/resources' })]).then(function (r) {
+          var ours = Object.keys((r[0] || {}).button_card_templates || {}).some(function (k) { return k.indexOf('hemma_') === 0; }) && JSON.stringify(r[0].views || []).indexOf('custom:button-card') >= 0;
+          if (!ours) { notOurs[seg] = 1; return; }
+          if ((r[1] || []).some(function (x) { return /button-card/.test(x.url || ''); })) return;
+          setTimeout(function () {
+            if (customElements.get('button-card') || location.pathname.split('/')[1] !== seg) return;
+            history.replaceState(null, '', '/hemma/home');
+            window.dispatchEvent(new CustomEvent('location-changed', { detail: { replace: true } }));
+          }, 1500);
+        }).catch(function () {});
+      } catch (e) {}
+    };
+    rescue(40);
+    window.addEventListener('location-changed', function () { setTimeout(function () { rescue(0); }, 0); });
     window.addEventListener('location-changed', function () { var fresh = Date.now() - oldBoot < 5000; setTimeout(function () { if (fresh) oldTry(8); else oldAllow(); }, 0); });
     oldTry(40);
   }
