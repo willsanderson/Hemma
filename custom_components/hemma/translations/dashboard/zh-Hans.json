@@ -2129,6 +2129,8 @@
   "sensor.since_now": "至今",
   "studio.hazard_none": "未找到安装了 Home Assistant 应用的手机",
   "studio.hazard_phones": "手机警报",
+  "studio.hazard_repeat": "重复直至已知晓",
+  "studio.hazard_repeat_note": "每 2 分钟重复发送警报，最长一小时，直到有人点击“已知晓”。",
   "studio.hazard_sent": "已发送测试警报",
   "studio.hazard_test": "发送测试警报",
   "timer.cancel": "取消",

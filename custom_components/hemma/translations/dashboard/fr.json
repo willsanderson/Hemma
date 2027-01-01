@@ -2343,6 +2343,8 @@
   "studio.system_tv_note": "Les téléviseurs et les enceintes n’apparaissent jamais, car beaucoup passent hors ligne une fois éteints.",
   "studio.tampering": "Manipulation",
   "studio.hazard_phones_note": "La fumée, le gaz, les fuites et l’alarme déclenchent une alerte sonore, même en silencieux. Une manipulation envoie une notification normale.",
+  "studio.hazard_repeat": "Répéter jusqu’à vu",
+  "studio.hazard_repeat_note": "Répète l’alerte toutes les 2 minutes pendant au plus une heure, jusqu’à ce que quelqu’un appuie sur « Vu ».",
   "studio.hazard_sent": "Test envoyé",
   "studio.hazard_test": "Envoyer une alerte test",
   "network.traffic": "Trafic",

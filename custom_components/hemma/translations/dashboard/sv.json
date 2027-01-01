@@ -1110,6 +1110,8 @@
 	"studio.harbor": "Hamn",
 	"studio.hazard_none": "Inga telefoner med Home Assistant-appen",
 	"studio.hazard_phones": "Larm på telefoner",
+	"studio.hazard_repeat": "Upprepa tills sedd",
+	"studio.hazard_repeat_note": "Upprepar larmet varannan minut i upp till en timme, tills någon trycker på Sett.",
 	"studio.hazard_sent": "Test skickat",
 	"studio.hazard_test": "Skicka testlarm",
 	"studio.set_as_start_page": "Använd som startsida",

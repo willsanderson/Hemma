@@ -2168,6 +2168,8 @@
   "sensor.since_now": "orain arte",
   "studio.hazard_none": "Ez dago Home Assistant-en aplikazioa duen telefonorik",
   "studio.hazard_phones": "Alarma telefonoetan",
+  "studio.hazard_repeat": "Errepikatu ikusi arte",
+  "studio.hazard_repeat_note": "Abisua 2 minuturo errepikatzen du, gehienez ordu bat arte, norbaitek «Ikusita» sakatzen duen arte.",
   "studio.hazard_sent": "Proba bidali da",
   "studio.hazard_test": "Bidali proba-alerta",
   "studio.sky": "Zerua",
