@@ -2491,6 +2491,7 @@ function applyCameras(cfg, rooms) {
     motion: num(V.cameras_motion_minutes, 5),
   };
   if (Array.isArray(V.cameras_hidden)) cfg.hemma_cameras.hidden = V.cameras_hidden.slice();
+  if (Array.isArray(V.cameras_security_off)) cfg.hemma_cameras.security_off = V.cameras_security_off.slice();
 }
 
 // On the phone the section sits right under Now Playing, as on Overview.
@@ -11467,6 +11468,8 @@ class HemmaPanel extends HTMLElement {
   }
 
   async _layoutSave(url, cfg, mcfg, pair) {
+    // A copy read before the last save still has its old number, and this save would be refused as someone else's change.
+    this._lyP = null;
     const ly = await this._layoutCfgs(), src = (ly && ly.source) || {}, brd = this._board;
     if (brd && (!ly || url !== src.desktop)) throw Object.assign(new Error("This dashboard could not be read"), { code: "not_found" });
     if (!ly || url !== src.desktop || (pair && pair.mobileUrl && pair.mobileUrl !== src.mobile)) return false;
@@ -12551,10 +12554,27 @@ class HemmaPanel extends HTMLElement {
   }
 
   // Which of them are Hemma's. One read each, once per session.
+  // Dashboards made in the old editor: in Home Assistant's storage, and not the one Home keeps as its copy.
+  _olderCandidates() {
+    const home = this._embedDash, own = new Set([home, home && mobilePathOf(home)]);
+    return this._yamlCandidates().concat((this._dashList || [])
+      .filter((d) => d.mode === "storage" && !own.has(d.url_path) && String(d.id || "").indexOf("hemma-layout-") !== 0)
+      .map((d) => ({ url_path: d.url_path, title: d.title || d.url_path })));
+  }
+
+  async _olderHemma(fresh) {
+    if (!this._olderCache || fresh) this._olderCache = await this._scanHemma(this._olderCandidates());
+    return this._olderCache;
+  }
+
   async _yamlHemma(fresh) {
-    if (this._yamlCache && !fresh) return this._yamlCache;
+    if (!this._yamlCache || fresh) this._yamlCache = await this._scanHemma(this._yamlCandidates());
+    return this._yamlCache;
+  }
+
+  async _scanHemma(list) {
     const found = [];
-    for (const c of this._yamlCandidates()) {
+    for (const c of list) {
       try {
         const cfg = await this._hass.callWS({
           type: "lovelace/config", url_path: c.url_path });
@@ -12571,7 +12591,6 @@ class HemmaPanel extends HTMLElement {
         // Unreadable means not importable. Nothing to say about it.
       }
     }
-    this._yamlCache = found;
     return found;
   }
 
@@ -19449,7 +19468,10 @@ class HemmaPanel extends HTMLElement {
         r.append(l, this._boolSwitch(on, true, (v) => { set(v !== false); this._syncPreview(); this._renderForm(); }, label));
         fs.appendChild(r);
       };
-      swRow(_sx("Show on Home"), !hidden.includes(cam), (on) => put("cameras_hidden", toggle(hidden, cam, on)));
+      // Security follows Home until one of the two is changed, so cameras hidden before this switch existed stay hidden.
+      const secSet = Array.isArray(get("cameras_security_off")), secOff = secSet ? get("cameras_security_off") : hidden;
+      swRow(_sx("Show on Home"), !hidden.includes(cam), (on) => { if (!secSet) put("cameras_security_off", hidden.slice()); put("cameras_hidden", toggle(hidden, cam, on)); });
+      swRow(_sx("Show on Security"), !secOff.includes(cam), (on) => put("cameras_security_off", toggle(secOff, cam, on)));
       if (areaName(cam)) swRow(_sx("Show in {room}", { room: areaName(cam) }), !off.includes(cam), (on) => put("cameras_room_off", toggle(off, cam, on)));
       const pf = get("cameras_preview_from"), map = pf && typeof pf === "object" && !Array.isArray(pf) ? pf : {};
       const srcs = Object.keys(S).filter((id) => id.startsWith("camera.") && id !== cam && !gone(id)).sort((a, b) => name(a).localeCompare(name(b)));
@@ -19757,10 +19779,10 @@ class HemmaPanel extends HTMLElement {
       return;
     }
 
-    const yaml = this._yamlCache || [];
-    if (!this._yamlCache && !this._yamlP && this._yamlCandidates().length) this._yamlP = this._yamlHemma().then(async (f) => {
+    const older = this._olderCache || [];
+    if (!this._olderCache && !this._olderP && this._olderCandidates().length) this._olderP = this._olderHemma().then(async (f) => {
       while (this._pushing) await this._pushing;
-      this._yamlP = null;
+      this._olderP = null;
       if (f.length && this._sel && this._sel.label === "Dashboards" && !this._brdSel) this._renderForm();
     });
     const COLORS = ["orange", "indigo", "green", "pink", "teal", "purple"], HEX = { orange: "#FF9230", indigo: "#6155F5", green: "#30d158", pink: "#FF375F", teal: "#00C3D0", purple: "#CB30E0" };
@@ -19780,7 +19802,7 @@ class HemmaPanel extends HTMLElement {
       return x;
     }).concat(act(_sx("Add Dashboard…"), () => { this._brdNew = null; go("new"); }),
       act(this._brdBusy === "import" ? _sx("Importing…") : _sx("Import from File…"), () => this._importFile((src, all) => this._brdImport(src, all))),
-      yaml.filter((d) => d.kind === "wide").map((d) => act(_sx("Import “{name}”…", { name: d.title || d.url_path }), () => this._brdImport(d, yaml)))));
+      older.filter((d) => d.kind === "wide").map((d) => act(_sx("Import “{name}”…", { name: d.title || d.url_path }), () => this._brdImport(d, older)))));
     if (many) {
       const labels = { "": _sx("Automatic") };
       boards.forEach((b) => { labels[b.id] = this._brdLabel(b); });

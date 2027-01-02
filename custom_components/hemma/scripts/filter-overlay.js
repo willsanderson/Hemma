@@ -1181,7 +1181,7 @@
         styles: { card: [{ padding: `${pad}px var(--hemma-rail-left, 16px) 10px calc(max(var(--hemma-measured-safe-left, 0px), var(--hemma-rail-left, 16px)) + ${LANDSCAPE_GUTTER_CALC})` }], custom_fields: { arrow: [{ display: 'none' }] } },
       });
       const camOn = CV && CV.on(CS) && this._hass;
-      const camIds = camOn ? (roomMode ? CV.list(this._hass, CS, { area: roomMode }) : this._config.filter_category === 'security' && CS.security !== false ? CV.list(this._hass, CS) : []) : [];
+      const camIds = camOn ? (roomMode ? CV.list(this._hass, CS, { area: roomMode }) : this._config.filter_category === 'security' && CS.security !== false ? CV.list(this._hass, Array.isArray(CS.security_off) ? Object.assign({}, CS, { hidden: CS.security_off }) : CS) : []) : [];
       if (camIds.length) {
         this._appendRevealCard(camHead(roomMode ? 18 : 24), this._contentEl, 0);
         this._appendRevealCard({ type: 'custom:hemma-camera-strip', cameras: camIds }, this._contentEl, 0);

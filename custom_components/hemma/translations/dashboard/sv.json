@@ -904,6 +904,7 @@
 	"studio.cameras_from_ha_note": "Kameror från Home Assistant visas här automatiskt.",
 	"studio.show_cameras_on_home": "Visa kameror på Hem",
 	"studio.show_on_home": "Visa på Hem",
+	"studio.show_on_security": "Visa i Säkerhet",
 	"studio.show_in_room": "Visa i {room}",
 	"studio.preview_picture": "Förhandsbild",
 	"studio.this_camera": "Den här kameran",

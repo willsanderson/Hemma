@@ -2008,6 +2008,7 @@
   "studio.show_name_dashboard": "在儀表板上顯示{name}",
   "studio.show_now_playing": "顯示正在播放",
   "studio.show_on_home": "在「首頁」顯示",
+  "studio.show_on_security": "在「安防」顯示",
   "studio.show_rooms": "顯示房間",
   "studio.show_streams": "顯示串流",
   "studio.show_streams_from": "顯示以下用戶的串流",

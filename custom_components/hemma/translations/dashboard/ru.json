@@ -904,6 +904,7 @@
   "studio.cameras_from_ha_note": "Камеры Home Assistant появляются здесь автоматически.",
   "studio.show_cameras_on_home": "Показывать камеры на главной",
   "studio.show_on_home": "Показывать на главной",
+  "studio.show_on_security": "Показывать в разделе «Безопасность»",
   "studio.show_in_room": "Показывать в комнате {room}",
   "studio.preview_picture": "Изображение предпросмотра",
   "studio.this_camera": "Эта камера",
@@ -2457,5 +2458,10 @@
   "studio.notify": "Уведомить",
   "studio.device_names": "Названия устройств",
   "studio.full_name": "Полное название",
-  "studio.short_name": "Краткое название"
+  "studio.short_name": "Краткое название",
+  "studio.importing": "Импорт…",
+  "studio.boards_import_named": "Импортировать «{name}»…",
+  "studio.boards_import_left_out": "Эти комнаты не удалось прочитать, они не будут импортированы: {names}.",
+  "studio.group_rooms_by_floor": "Группировать комнаты по этажам",
+  "native.other_rooms": "Другие комнаты"
 }

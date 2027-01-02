@@ -2,10 +2,20 @@
 
 ## 2.8.6
 
+### New
+
+- **Russian:** the dashboard and its settings are now fully translated. Thanks to @makiss92.
+- **Traditional Chinese:** fully translated too, including alerts sent to phones. Thanks to @zetaho2003.
+
 ### Fixes
 
 - **Restart required on Home Assistant 2027.1:** after updating something from the Marketplace, Updates still tells you a restart is needed. 2027.1 reports this in a new way.
 - **TV remote:** the remote opens again when a TV's player and its remote come from two integrations, such as Google Cast and Android TV Remote. If it still doesn't, put the player and its remote in the same room in Home Assistant. With two TVs of the same model, give the player and its remote matching entity IDs, like `media_player.bedroom_tv` and `remote.bedroom_tv`.
+- **Dashboards made in the old Hemma Studio:** they didn't show up anywhere in Dashboard Settings, so a second dashboard looked lost. They're now listed under Dashboards, where you can import them. The original isn't changed.
+- **Cameras on Security:** hiding a camera on Home also hid it on Security. Each camera now has its own Show on Security switch. Cameras you already hid stay hidden on both until you turn it on.
+- **Home Assistant menu:** in the Glass style, the menu was see-through when opened from the dashboard, so its text ran into the rooms behind it. It now has a solid background.
+- **Include in Favorites:** the switch showed off after a reload while the tile was still in Favorites. Thanks to @AdamT77, and to @DDespo for finding the cause.
+- **Saving twice in a row:** a quick second save could say the dashboard was changed on another device.
 
 ## 2.8.5
 

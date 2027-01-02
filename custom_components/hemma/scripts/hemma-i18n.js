@@ -7086,6 +7086,7 @@
     "native.old_dash": "{name} (старый)",
     "native.one_change": "1 изменение",
     "native.one_unsaved": "1 несохранённое изменение",
+    "native.other_rooms": "Другие комнаты",
     "native.pause_all": "Приостановить всё",
     "native.pin": "Закрепить",
     "native.pinned": "Закреплено",

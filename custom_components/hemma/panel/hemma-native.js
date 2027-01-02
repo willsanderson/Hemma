@@ -9291,7 +9291,7 @@ class HemmaNativePanel extends HTMLElement {
     if (this._page === "room") return this._layout ? this._roomCams(this._layout.rooms[this._room]) : null;
     if (this._page !== "security") return null;
     const room = this._catRoom != null && this._layout ? this._layout.rooms[this._catRoom] : null;
-    return room ? this._roomCams(room) : this._camSet();
+    return room ? this._roomCams(room) : this._camSet(false, true);
   }
 
   _camHead() { return `<h3 class="lk" data-cams>${esc(T("cameras.title", "Cameras"))}<i style="--i:${CHEV}"></i></h3>`; }
@@ -9616,12 +9616,13 @@ class HemmaNativePanel extends HTMLElement {
     return cam.ids.concat(all.filter((id) => !cam.ids.includes(id)));
   }
 
-  _camSet(any) {
+  _camSet(any, sec) {
     const V = this._dashV || {};
     if ((!any && V.cameras_section !== true) || !window.hemmaCams || !customElements.get("hemma-camera-strip")) return null;
     const num = (v, d) => (Number(v) > 0 ? Number(v) : d), pf = V.cameras_preview_from;
     const S = { enabled: true, cameras: Array.isArray(V.cameras_list) ? V.cameras_list.slice() : [], security: true, refresh: num(V.cameras_refresh, 10), preview: pf && typeof pf === "object" && !Array.isArray(pf) ? { ...pf } : {}, motion: num(V.cameras_motion_minutes, 5) };
-    if (Array.isArray(V.cameras_hidden) && !any) S.hidden = V.cameras_hidden.slice();
+    const hide = sec && Array.isArray(V.cameras_security_off) ? V.cameras_security_off : V.cameras_hidden;
+    if (Array.isArray(hide) && !any) S.hidden = hide.slice();
     let ids = [];
     try { ids = window.hemmaCams.list(this._hass, S) || []; } catch (e) {}
     return ids.length ? { S, ids } : null;
@@ -10408,9 +10409,11 @@ class HemmaNativePanel extends HTMLElement {
     this._root.appendChild(scrim);
     scrim.animate([{ opacity: 0 }, { opacity: 1 }], { duration: still ? 0 : 280, easing: "ease-out" });
     S.position = "fixed"; S.inset = "0"; S.display = "block"; S.zIndex = "60";
+    // The clip below cuts the menu's blur off from the dashboard behind it, so it needs a solid ground.
+    S.setProperty("background-color", "var(--hemma-perf-sidebar-fill, rgb(18,20,24))", "important");
     let anim = null;
     const w = sb ? Math.round(sb.getBoundingClientRect().width) : 0;
-    const done = () => { ["position", "inset", "display", "z-index"].forEach((k) => S.removeProperty(k)); S.removeProperty("clip-path"); scrim.remove(); this._haSb = null; window.removeEventListener("location-changed", quick); document.removeEventListener("keydown", key, true); };
+    const done = () => { ["position", "inset", "display", "z-index", "background-color"].forEach((k) => S.removeProperty(k)); S.removeProperty("clip-path"); scrim.remove(); this._haSb = null; window.removeEventListener("location-changed", quick); document.removeEventListener("keydown", key, true); };
     const close = () => {
       if (this._haSb !== close) return;
       this._haSb = () => {};

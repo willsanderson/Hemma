@@ -5511,7 +5511,7 @@ window.hemmaMenuGlass = {
       // Cameras sit under Now Playing on Home, first in a room (its own cameras) and first on Security.
       const CS = cfg && cfg.hemma_cameras, CV = window.hemmaCams;
       if (CV && CV.on(CS) && ((k === 'home') || (k === 'security' && !scope))) {
-        const ids = CV.list(this._hass, CS, k === 'home' && scope ? { area: scope } : null);
+        const ids = CV.list(this._hass, k === 'security' && Array.isArray(CS.security_off) ? Object.assign({}, CS, { hidden: CS.security_off }) : CS, k === 'home' && scope ? { area: scope } : null);
         if (ids.length) {
           const box = group();
           const h = document.createElement('h2');

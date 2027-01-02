@@ -904,6 +904,7 @@
 	"studio.cameras_from_ha_note": "Kameras aus Home Assistant erscheinen hier automatisch.",
 	"studio.show_cameras_on_home": "Kameras in Zuhause zeigen",
 	"studio.show_on_home": "In Zuhause zeigen",
+	"studio.show_on_security": "In Sicherheit zeigen",
 	"studio.show_in_room": "In {room} zeigen",
 	"studio.preview_picture": "Vorschaubild",
 	"studio.this_camera": "Diese Kamera",
