@@ -1,0 +1,50 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Hemma",
+        "description": "將 Hemma 新增到側邊欄，你可以從那裡設定儀表板。"
+      }
+    },
+    "abort": {
+      "already_configured": "Hemma 已設定。"
+    },
+    "create_entry": {
+      "default": "Hemma 已就緒。[立即開啟](/hemma/home)，之後亦可隨時從側邊欄選擇 Home。"
+    }
+  },
+  "issues": {
+    "theme_not_loaded": {
+      "title": "無法載入 Hemma 主題",
+      "description": "Home Assistant 透過 `configuration.yaml` 載入主題。請加入以下設定，或將 `themes:` 一行加入到現有的 `frontend:` 區段中：\n\n```yaml\nfrontend:\n  themes: !include_dir_merge_named themes\n```\n\n然後重啟 Home Assistant。Hemma 會自動更新 `themes/hemma/` 中的主題檔案。"
+    },
+    "theme_replaced": {
+      "title": "Hemma 主題已更新",
+      "description": "Hemma 現時會自動更新主題，已替換 `themes/hemma/` 中的副本。原副本有修改，已備份到 `{path}`。\n\n如需保留自訂修改，請將主題複製到新檔案，並為主題指定一個新名稱。"
+    },
+    "theme_duplicate": {
+      "title": "發現重複的 Hemma 主題",
+      "description": "Hemma 會自動更新 `themes/hemma/hemma.yaml` 中的主題，但以下檔案亦定義了名為 Hemma 的主題：`{paths}`。\n\n請刪除重複的主題，或更改其名稱，以便 Hemma 繼續更新主題。"
+    },
+    "helpers_missing": {
+      "title": "無法建立部分 Hemma 輔助元素",
+      "description": "Hemma 會在「設定 > 裝置與服務 > 輔助元素」下自動建立輔助元素，但以下項目未能建立：{helpers}。請從側邊欄開啟 Hemma，點擊「修復」，或從 ⋯ 選單選擇「重新執行設定」。如有同名實體且該實體並非輔助元素，請先重新命名或移除它。"
+    }
+  },
+  "services": {
+    "light_smart_toggle": {
+      "name": "智能切換燈光",
+      "description": "關閉燈光或燈光群組，並記住當時開啟的燈。再次切換時只開啟這些燈。",
+      "fields": {
+        "light_entity": {
+          "name": "燈光",
+          "description": "選擇一盞燈、一個燈光群組或多盞燈，一併關閉並還原之前的開啟狀態。"
+        },
+        "key": {
+          "name": "識別碼",
+          "description": "選填。為記住的燈光組合指定名稱，以便下次還原同一組燈光。"
+        }
+      }
+    }
+  }
+}
