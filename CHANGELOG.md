@@ -5,7 +5,7 @@
 ### Fixes
 
 - **Restart required on Home Assistant 2027.1:** after updating something from the Marketplace, Updates still tells you a restart is needed. 2027.1 reports this in a new way.
-- **TV remote:** the remote opens again when a TV's player and its remote come from two integrations, such as Google Cast and Android TV Remote. With two TVs of the same model, give the player and its remote the same name so the right one opens.
+- **TV remote:** the remote opens again when a TV's player and its remote come from two integrations, such as Google Cast and Android TV Remote. If it still doesn't, put the player and its remote in the same room in Home Assistant. With two TVs of the same model, give the player and its remote matching entity IDs, like `media_player.bedroom_tv` and `remote.bedroom_tv`.
 
 ## 2.8.5
 

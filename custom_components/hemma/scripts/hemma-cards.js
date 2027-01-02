@@ -12537,11 +12537,11 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       const macs = (d) => (d.connections || []).filter((c) => c && (c[0] === 'mac' || c[0] === 'bluetooth')).map((c) => flat(c[1])).filter(Boolean);
       const mine = macs(me), byMac = rms.find((id) => macs(dv(id)).some((m) => mine.includes(m)));
       if (byMac) return byMac;
-      // Only when one TV of this maker and model exists: with two it could steer the wrong one.
+      // Android TV Remote may know another MAC than the player. Only for one TV of this maker and model, in the same room: two could be mixed up.
       const kind = (d) => { const a = flat(String(d.manufacturer || '').replace(/\b(inc|llc|ltd|corp|corporation|co)\b\.?/gi, '')), b = flat(String(d.model || '').replace(/\s*\((Android|Fire) TV\)\s*$/i, '')); return a && b ? a + '|' + b : ''; };
-      const k = kind(me), plat = (ents[mp] || {}).platform, count = (dom, ok) => new Set(Object.keys(ents).filter((id) => id.indexOf(dom) === 0 && ok(ents[id].platform) && kind(dv(id)) === k).map((id) => ents[id].device_id)).size;
+      const room = (id) => (ents[id] || {}).area_id || dv(id).area_id || '', k = kind(me), plat = (ents[mp] || {}).platform, count = (dom, ok) => new Set(Object.keys(ents).filter((id) => id.indexOf(dom) === 0 && ok(ents[id].platform) && kind(dv(id)) === k).map((id) => ents[id].device_id)).size;
       if (!k || count('remote.', (p) => REMOTE_KEYS[p]) !== 1 || count('media_player.', (p) => p === plat) !== 1) return null;
-      return rms.find((id) => kind(dv(id)) === k) || null;
+      return rms.find((id) => ents[id].platform === 'androidtv_remote' && kind(dv(id)) === k && room(id) === room(mp)) || null;
     }
     // One entry per remote: a TV can be here through several integrations.
     _remotePlayers() {
