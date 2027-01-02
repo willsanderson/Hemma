@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.8.6
+
+### Fixes
+
+- **Restart required on Home Assistant 2027.1:** after updating something from the Marketplace, Updates still tells you a restart is needed. 2027.1 reports this in a new way.
+- **TV remote:** the remote opens again when a TV's player and its remote come from two integrations, such as Google Cast and Android TV Remote. With two TVs of the same model, give the player and its remote the same name so the right one opens.
+
 ## 2.8.5
 
 ### Fixes

@@ -1266,20 +1266,39 @@ window.hemmaMenuGlass = {
 })();
 
 
-// Apps installed from HA's store ask for a restart through Repairs, not on the update entity.
+// Apps installed from HA's store ask for a restart through Repairs, from 2027.1 through the system state; never on the update entity.
 (function () {
-  var owed = [], busy = false, at = 0, subbed = false;
+  var owed = [], fixes = [], waits = [], names = {}, busy = false, at = 0, subbed = false, conn = null;
   var hass = function () { var h = document.querySelector('home-assistant'); return (h && h.hass) || null; };
+  function tell() {
+    var next = fixes.concat(waits.filter(function (d) { return !fixes.some(function (f) { return f.domain === d; }); }).map(function (d) { return { id: 'state:' + d, domain: d, name: names[d] }; }));
+    if (JSON.stringify(next) === JSON.stringify(owed)) return;
+    owed = next;
+    window.dispatchEvent(new CustomEvent('hemma-restart-owed'));
+  }
+  function watch(h) {
+    if (conn === h.connection || typeof h.connection.subscribeMessage !== 'function') return;
+    conn = h.connection;
+    var turn = 0;
+    Promise.resolve(conn.subscribeMessage(function (s) {
+      var mine = ++turn, list = s && s.home_assistant_restart_required && !s.home_assistant_restart_dismissed ? s.home_assistant_restart_sources || [] : [];
+      Promise.all(list.map(function (d) {
+        if (names[d]) return null;
+        return h.connection.sendMessagePromise({ type: 'manifest/get', integration: d }).then(function (m) { names[d] = (m && m.name) || ''; }, function () {}).then(function () {
+          if (!names[d]) names[d] = String(d).split('_').map(function (w) { return w.charAt(0).toUpperCase() + w.slice(1); }).join(' ');
+        });
+      })).then(function () { if (mine === turn) { waits = list; tell(); } });
+    }, { type: 'subscribe_system_state' })).catch(function () {});
+  }
   function load() {
     var h = hass();
     if (!h || !h.connection || busy || !(h.user && h.user.is_admin)) return;
+    watch(h);
     busy = true; at = Date.now();
     h.connection.sendMessagePromise({ type: 'repairs/list_issues' }).then(function (r) {
-      var next = ((r && r.issues) || []).filter(function (i) { return !i.ignored && i.translation_key === 'restart_required'; })
-        .map(function (i) { return { id: i.issue_id, name: (i.translation_placeholders || {}).name || i.issue_domain || i.domain }; });
-      var changed = JSON.stringify(next) !== JSON.stringify(owed);
-      owed = next;
-      if (changed) window.dispatchEvent(new CustomEvent('hemma-restart-owed'));
+      fixes = ((r && r.issues) || []).filter(function (i) { return !i.ignored && i.translation_key === 'restart_required'; })
+        .map(function (i) { return { id: i.issue_id, domain: i.issue_domain || '', name: (i.translation_placeholders || {}).name || i.issue_domain || i.domain }; });
+      tell();
     }, function () {}).then(function () { busy = false; });
     if (!subbed) { subbed = true; try { h.connection.subscribeEvents(function () { setTimeout(load, 300); if (window._hemmaRepairs) setTimeout(window._hemmaRepairs.load, 300); }, 'repairs_issue_registry_updated').catch(function () { subbed = false; }); } catch (e) { subbed = false; } }
   }

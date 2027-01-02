@@ -3562,7 +3562,7 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
       const owed = (e) => e.state === 'off' && /restart/i.test(String(e.attributes.release_summary || '')) && e.attributes.installed_version === e.attributes.latest_version;
       const pending = ids.filter((id) => S[id].state === 'on'), restart = ids.filter((id) => owed(S[id])), extra = [];
       const lc = (v) => String(v || '').toLowerCase().replace(/\s+(update|firmware)$/, '').trim();
-      (window.hemmaRestartOwed ? window.hemmaRestartOwed() : []).forEach((x) => { const id = ids.find((i) => lc(S[i].attributes.friendly_name) === lc(x.name) || lc(nameOf(S[i])) === lc(x.name)); if (id) { if (!restart.includes(id) && !pending.includes(id)) restart.push(id); } else if (!extra.includes(x.name)) extra.push(x.name); });
+      (window.hemmaRestartOwed ? window.hemmaRestartOwed() : []).forEach((x) => { const id = (x.domain && ids.find((i) => String(S[i].attributes.entity_picture || '').includes('/' + x.domain + '/'))) || ids.find((i) => lc(S[i].attributes.friendly_name) === lc(x.name) || lc(nameOf(S[i])) === lc(x.name)); if (id) { if (!restart.includes(id) && !pending.includes(id)) restart.push(id); } else if (!extra.includes(x.name)) extra.push(x.name); });
       root.querySelector('.hd b').textContent = (!this._all && this._config.name) || T('updates.title', 'Software Updates');
       root.querySelector('.hd span').textContent = pending.length ? (pending.length === 1 ? T('updates.one', '1 Update') : T('updates.n', '{n} Updates', { n: pending.length }))
         : restart.length || extra.length ? Tt('updates.restart_required', 'Restart required') : Tt('updates.up_to_date', 'Up to date');
@@ -12506,7 +12506,6 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       if (!(src.key === 'steam' || /steam/i.test(String(src.source || '') + ' ' + String(src.entity || '')))) return null;
       return st.attributes.game_id ? st : null;
     }
-    // The remote Home Assistant has for this player: on its device, or named as it is.
     // The room the player is in, which names the player popup.
     _room() {
       const h = this._hass, reg = (h.entities || {})[this._config.entity] || {}, dv = reg.device_id && (h.devices || {})[reg.device_id];
@@ -12526,10 +12525,34 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       const atv = reg.platform === 'apple_tv' && !pod;
       return { name: (atv && area && area.name) || fn, icon: atv ? RM_I.atv : RM_I.tv, pod };
     }
+    // The remote Home Assistant has for this player: on its device, named as it is, or on the same TV through another integration.
     _remoteFor(mp) {
-      const h = this._hass, ents = h.entities || {}, dev = (ents[mp] || {}).device_id, S = h.states;
+      const h = this._hass, ents = h.entities || {}, D = h.devices || {}, dev = (ents[mp] || {}).device_id, S = h.states;
       const same = Object.keys(S).filter((id) => id.indexOf('remote.') === 0 && S[id].state !== 'unavailable' && REMOTE_KEYS[(ents[id] || {}).platform]);
-      return (dev && same.find((id) => (ents[id] || {}).device_id === dev)) || same.find((id) => id === 'remote.' + String(mp).split('.')[1]) || null;
+      return (dev && same.find((id) => (ents[id] || {}).device_id === dev)) || same.find((id) => id === 'remote.' + String(mp).split('.')[1]) || this._remoteTwin(mp, same, ents, D[dev], D) || null;
+    }
+    _remoteTwin(mp, rms, ents, me, D) {
+      if (!me || !rms.length) return null;
+      const dv = (id) => D[(ents[id] || {}).device_id] || {}, flat = (v) => String(v || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+      const macs = (d) => (d.connections || []).filter((c) => c && (c[0] === 'mac' || c[0] === 'bluetooth')).map((c) => flat(c[1])).filter(Boolean);
+      const mine = macs(me), byMac = rms.find((id) => macs(dv(id)).some((m) => mine.includes(m)));
+      if (byMac) return byMac;
+      // Only when one TV of this maker and model exists: with two it could steer the wrong one.
+      const kind = (d) => { const a = flat(String(d.manufacturer || '').replace(/\b(inc|llc|ltd|corp|corporation|co)\b\.?/gi, '')), b = flat(String(d.model || '').replace(/\s*\((Android|Fire) TV\)\s*$/i, '')); return a && b ? a + '|' + b : ''; };
+      const k = kind(me), plat = (ents[mp] || {}).platform, count = (dom, ok) => new Set(Object.keys(ents).filter((id) => id.indexOf(dom) === 0 && ok(ents[id].platform) && kind(dv(id)) === k).map((id) => ents[id].device_id)).size;
+      if (!k || count('remote.', (p) => REMOTE_KEYS[p]) !== 1 || count('media_player.', (p) => p === plat) !== 1) return null;
+      return rms.find((id) => kind(dv(id)) === k) || null;
+    }
+    // One entry per remote: a TV can be here through several integrations.
+    _remotePlayers() {
+      const ents = this._hass.entities || {}, by = new Map();
+      Object.keys(this._hass.states).filter((id) => id.indexOf('media_player.') === 0).forEach((id) => {
+        const rm = this._remoteFor(id);
+        if (!rm) return;
+        const own = (x) => (x === this._rmp ? 2 : (ents[x] || {}).device_id && (ents[x] || {}).device_id === (ents[rm] || {}).device_id ? 1 : 0), was = by.get(rm);
+        if (!was || own(id) > own(was)) by.set(rm, id);
+      });
+      return [...by.values()].filter((id) => id === this._rmp || !this._rmDev(id).pod);
     }
     _tv() { const s = this._st(), a = (s && s.attributes) || {}; return a.device_class === 'tv' || /(^|_)(tv|apple_tv|shield)/.test(this._config.entity) || (a.source_list || []).length >= 3; }
     _mode(s) {
@@ -12738,7 +12761,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       if (!page) return;
       const wrap = root.querySelector('.wrap');
       this._rmp = this._rmp || this._config.entity;
-      const players = () => Object.keys(this._hass.states).filter((id) => id.indexOf('media_player.') === 0 && this._remoteFor(id) && (id === this._rmp || !this._rmDev(id).pod));
+      const players = () => this._remotePlayers();
       const plat = () => ((this._hass.entities || {})[this._rid] || {}).platform || '';
       const send = (cmd, hold) => this._rid && this._hass.callService('remote', 'send_command', Object.assign({ entity_id: this._rid, command: (REMOTE_KEYS[plat()] || {})[cmd] || cmd }, hold && plat() === 'apple_tv' ? { hold_secs: 1 } : {})).catch(() => {});
       // A long press does what holding the Siri Remote's button does; the tap that would follow is then dropped.
@@ -12975,7 +12998,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
       const d = this._rmDev(this._rmp), rtv = page.querySelector('.rdev .rtv');
       page.querySelector('.rdev b').textContent = d.name || this._name();
       if (rtv._ic !== d.icon) { rtv._ic = d.icon; rtv.innerHTML = d.icon; }
-      page.querySelector('.rdev').classList.toggle('many', Object.keys(this._hass.states).filter((id) => id.indexOf('media_player.') === 0 && this._remoteFor(id) && !this._rmDev(id).pod).length > 1);
+      page.querySelector('.rdev').classList.toggle('many', this._remotePlayers().filter((id) => !this._rmDev(id).pod).length > 1);
       page.querySelector('.rpow').style.visibility = f(MF.ON) || f(MF.OFF) ? '' : 'hidden';
       const xa = (x && x.attributes) || {}, seekable = (Number(xa.supported_features) & MF.SEEK) && Number(xa.media_duration) > 0;
       const rplat = ((this._hass.entities || {})[this._rid] || {}).platform;
