@@ -10340,6 +10340,8 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
     };
     let rootEl = null;
     const settings = () => {
+      const own = window.hemmaCamSet && window.hemmaCamSet();
+      if (own) return own;
       if (!rootEl || !rootEl.isConnected) rootEl = findRoot();
       const c = rootEl && rootEl.lovelace && rootEl.lovelace.config;
       return (c && c.hemma_cameras) || null;
@@ -10555,7 +10557,7 @@ ${CLOUD_CSS}    .bg.photo { inset: -120px; background: var(--ph) center / cover 
         // A snapshot feed takes a new picture on every fetch, so its picture is as old as the fetch.
         const at = CAMS.previewOf(h, id) ? Date.now() : CAMS.shotAt(h, id) || (fresh ? Date.now() : first ? null : b._at);
         if (live && (at == null || live.at > at)) { if (b.querySelector('img').src !== live.src) show(live.src, live.at, h); else b._paint(h); return; }
-        if (fresh || first || !b.classList.contains('in')) show(url, at, h); else b._paint(h);
+        if (fresh || first || CAMS.previewOf(h, id) || !b.classList.contains('in')) show(url, at, h); else b._paint(h);
       };
       im.onerror = () => {
         b._busy = false;

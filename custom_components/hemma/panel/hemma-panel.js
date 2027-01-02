@@ -15679,7 +15679,7 @@ class HemmaPanel extends HTMLElement {
         const rooms = targets(f);
         rooms.forEach((r) => {
           if (ENERGY_SLOT.test(key)) r.variables.energy_subs_auto = false;
-          if (value === undefined || value === "" || (Array.isArray(value) && !value.length)) delete r.variables[key];
+          if (value === undefined || value === "" || (Array.isArray(value) && !value.length && key !== "cameras_security_off")) delete r.variables[key];
           else r.variables[key] = value;
         });
         this._mirrorToPair(key, value, rooms);

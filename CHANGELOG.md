@@ -13,6 +13,7 @@
 - **TV remote:** the remote opens again when a TV's player and its remote come from two integrations, such as Google Cast and Android TV Remote. If it still doesn't, put the player and its remote in the same room in Home Assistant. With two TVs of the same model, give the player and its remote matching entity IDs, like `media_player.bedroom_tv` and `remote.bedroom_tv`.
 - **Dashboards made in the old Hemma Studio:** they didn't show up anywhere in Dashboard Settings, so a second dashboard looked lost. They're now listed under Dashboards, where you can import them. The original isn't changed.
 - **Cameras on Security:** hiding a camera on Home also hid it on Security. Each camera now has its own Show on Security switch. Cameras you already hid stay hidden on both until you turn it on.
+- **Outdated camera pictures on Home:** if you picked another camera under Preview picture, Home ignored it and kept showing the camera's own picture, such as the last recording. It now shows the one you picked. How often pictures refresh now applies to the camera pop-ups on Home too.
 - **Home Assistant menu:** in the Glass style, the menu was see-through when opened from the dashboard, so its text ran into the rooms behind it. It now has a solid background.
 - **Include in Favorites:** the switch showed off after a reload while the tile was still in Favorites. Thanks to @AdamT77, and to @DDespo for finding the cause.
 - **Saving twice in a row:** a quick second save could say the dashboard was changed on another device.
