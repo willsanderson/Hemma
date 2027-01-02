@@ -2143,6 +2143,7 @@ class HemmaNativePanel extends HTMLElement {
     };
     window.addEventListener("keydown", this._onKeyCap, true);
     window.addEventListener("keydown", this._onKey);
+    window.hemmaCamSet = () => (this.isConnected && this._dashV ? this._camBase(this._dashV) : null);
     window.hemmaSensorPop = (id) => this.isConnected && !this._miBusy && this._sensorPop(id);
     window.hemmaOpenUpdates = (id, repair) => { if (!this.isConnected || !customElements.get("hemma-updates-panel")) return false; this._openPanel(id || "update.repairs", Object.assign({ type: "custom:hemma-updates-panel" }, id ? {} : { name: T("updates.title", "Software Updates") }, repair ? { repair } : {})); return true; };
     const tilesOf = (tpl) => ((this._layout && this._layout.rooms) || []).flatMap((r) => r.cards || []).filter((c) => c && !c.cc && (c.tpl || []).includes(tpl));
@@ -5596,7 +5597,8 @@ class HemmaNativePanel extends HTMLElement {
     const favR = m.phone ? m.room : this._edFav();
     const roomName = m.room === favR ? T("nav.favorites", "Favorites") : m.room.name;
     const tkey = (x) => { const c = (x.custom_fields || {}).card || {}; return JSON.stringify(x.template === "hemma_custom" ? [x.template, x.name || "", c.type || "", c.entity || ""] : [x.template || x.type, x.entity || ""]); };
-    const twin = (x) => !!x && (x.hemma_id && t.hemma_id ? x.hemma_id === t.hemma_id : tkey(x) === tkey(t));
+    // Ids only match until the next load: saving gives a tile's copy on Home an id of its own.
+    const twin = (x) => !!x && ((!!x.hemma_id && x.hemma_id === t.hemma_id) || tkey(x) === tkey(t));
     const favIdx = () => favR ? (favR.tiles || []).findIndex(twin) : -1;
     const inRoom = () => s._state.compact.rooms.some((r) => r !== favR && (r.tiles || []).some(twin));
     const favOn = () => m.room !== favR || inRoom() ? favIdx() >= 0 : V().enabled !== false && V().enabled !== "false";
@@ -9290,7 +9292,7 @@ class HemmaNativePanel extends HTMLElement {
     if (this._page === "room") return this._layout ? this._roomCams(this._layout.rooms[this._room]) : null;
     if (this._page !== "security") return null;
     const room = this._catRoom != null && this._layout ? this._layout.rooms[this._catRoom] : null;
-    return room ? this._roomCams(room) : this._camSet();
+    return room ? this._roomCams(room) : this._camSet(false, true);
   }
 
   _camHead() { return `<h3 class="lk" data-cams>${esc(T("cameras.title", "Cameras"))}<i style="--i:${CHEV}"></i></h3>`; }
@@ -9615,12 +9617,17 @@ class HemmaNativePanel extends HTMLElement {
     return cam.ids.concat(all.filter((id) => !cam.ids.includes(id)));
   }
 
-  _camSet(any) {
+  _camBase(V) {
+    const num = (v, d) => (Number(v) > 0 ? Number(v) : d), pf = V.cameras_preview_from;
+    return { enabled: true, cameras: [], security: true, refresh: num(V.cameras_refresh, 10), preview: pf && typeof pf === "object" && !Array.isArray(pf) ? { ...pf } : {}, motion: num(V.cameras_motion_minutes, 5) };
+  }
+
+  _camSet(any, sec) {
     const V = this._dashV || {};
     if ((!any && V.cameras_section !== true) || !window.hemmaCams || !customElements.get("hemma-camera-strip")) return null;
-    const num = (v, d) => (Number(v) > 0 ? Number(v) : d), pf = V.cameras_preview_from;
-    const S = { enabled: true, cameras: Array.isArray(V.cameras_list) ? V.cameras_list.slice() : [], security: true, refresh: num(V.cameras_refresh, 10), preview: pf && typeof pf === "object" && !Array.isArray(pf) ? { ...pf } : {}, motion: num(V.cameras_motion_minutes, 5) };
-    if (Array.isArray(V.cameras_hidden) && !any) S.hidden = V.cameras_hidden.slice();
+    const S = { ...this._camBase(V), cameras: Array.isArray(V.cameras_list) ? V.cameras_list.slice() : [] };
+    const hide = sec && Array.isArray(V.cameras_security_off) ? V.cameras_security_off : V.cameras_hidden;
+    if (Array.isArray(hide) && !any) S.hidden = hide.slice();
     let ids = [];
     try { ids = window.hemmaCams.list(this._hass, S) || []; } catch (e) {}
     return ids.length ? { S, ids } : null;
@@ -9631,8 +9638,7 @@ class HemmaNativePanel extends HTMLElement {
     if (!C || !H || !room || !room.area || !customElements.get("hemma-camera-strip")) return null;
     const E = H.entities || {}, D = H.devices || {}, off = Array.isArray(V.cameras_room_off) ? V.cameras_room_off : [], pin = V.cameras_room && typeof V.cameras_room === "object" ? V.cameras_room : {};
     const areaOf = (id) => { if (pin[id]) return pin[id]; const e = E[id] || {}; return e.area_id || (D[e.device_id] || {}).area_id || null; };
-    const pf = V.cameras_preview_from, num = (v, d) => (Number(v) > 0 ? Number(v) : d);
-    const S = { enabled: true, cameras: [], security: true, refresh: num(V.cameras_refresh, 10), preview: pf && typeof pf === "object" && !Array.isArray(pf) ? { ...pf } : {}, motion: num(V.cameras_motion_minutes, 5) };
+    const S = this._camBase(V);
     let ids = [];
     try { ids = (C.list(H, S) || []).filter((id) => areaOf(id) === room.area && !off.includes(id)); } catch (e) {}
     return ids.length ? { S, ids } : null;
@@ -10407,9 +10413,11 @@ class HemmaNativePanel extends HTMLElement {
     this._root.appendChild(scrim);
     scrim.animate([{ opacity: 0 }, { opacity: 1 }], { duration: still ? 0 : 280, easing: "ease-out" });
     S.position = "fixed"; S.inset = "0"; S.display = "block"; S.zIndex = "60";
+    // The clip below cuts the menu's blur off from the dashboard behind it, so it needs a solid ground.
+    S.setProperty("background-color", "var(--hemma-perf-sidebar-fill, rgb(18,20,24))", "important");
     let anim = null;
     const w = sb ? Math.round(sb.getBoundingClientRect().width) : 0;
-    const done = () => { ["position", "inset", "display", "z-index"].forEach((k) => S.removeProperty(k)); S.removeProperty("clip-path"); scrim.remove(); this._haSb = null; window.removeEventListener("location-changed", quick); document.removeEventListener("keydown", key, true); };
+    const done = () => { ["position", "inset", "display", "z-index", "background-color"].forEach((k) => S.removeProperty(k)); S.removeProperty("clip-path"); scrim.remove(); this._haSb = null; window.removeEventListener("location-changed", quick); document.removeEventListener("keydown", key, true); };
     const close = () => {
       if (this._haSb !== close) return;
       this._haSb = () => {};

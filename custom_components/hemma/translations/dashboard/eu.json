@@ -887,6 +887,7 @@
   "studio.cameras_from_ha_note": "Home Assistant-eko kamerak hemen agertzen dira automatikoki.",
   "studio.show_cameras_on_home": "Erakutsi kamerak Hasieran",
   "studio.show_on_home": "Erakutsi Hasieran",
+  "studio.show_on_security": "Erakutsi Segurtasunan",
   "studio.show_in_room": "Erakutsi hemen: {room}",
   "studio.preview_picture": "Aurrebista-irudia",
   "studio.this_camera": "Kamera hau",
