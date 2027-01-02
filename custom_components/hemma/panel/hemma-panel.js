@@ -1120,7 +1120,8 @@ const CHIPS_ROOM_KEYS = ["temp_entity", "humidity_entity", "entity_quality",
 
 function tileTwin(a, b) {
   if (!a || !b) return false;
-  return a.hemma_id && b.hemma_id ? a.hemma_id === b.hemma_id : tileTwinKey(a) === tileTwinKey(b);
+  // Ids only match until the next load: saving gives a tile's copy on Home an id of its own.
+  return (!!a.hemma_id && a.hemma_id === b.hemma_id) || tileTwinKey(a) === tileTwinKey(b);
 }
 
 function syncRoomChips(pair) {

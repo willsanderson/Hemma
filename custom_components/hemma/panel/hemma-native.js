@@ -5596,7 +5596,8 @@ class HemmaNativePanel extends HTMLElement {
     const favR = m.phone ? m.room : this._edFav();
     const roomName = m.room === favR ? T("nav.favorites", "Favorites") : m.room.name;
     const tkey = (x) => { const c = (x.custom_fields || {}).card || {}; return JSON.stringify(x.template === "hemma_custom" ? [x.template, x.name || "", c.type || "", c.entity || ""] : [x.template || x.type, x.entity || ""]); };
-    const twin = (x) => !!x && (x.hemma_id && t.hemma_id ? x.hemma_id === t.hemma_id : tkey(x) === tkey(t));
+    // Ids only match until the next load: saving gives a tile's copy on Home an id of its own.
+    const twin = (x) => !!x && ((!!x.hemma_id && x.hemma_id === t.hemma_id) || tkey(x) === tkey(t));
     const favIdx = () => favR ? (favR.tiles || []).findIndex(twin) : -1;
     const inRoom = () => s._state.compact.rooms.some((r) => r !== favR && (r.tiles || []).some(twin));
     const favOn = () => m.room !== favR || inRoom() ? favIdx() >= 0 : V().enabled !== false && V().enabled !== "false";
